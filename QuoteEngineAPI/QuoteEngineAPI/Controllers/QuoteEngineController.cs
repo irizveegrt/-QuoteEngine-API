@@ -11,11 +11,6 @@ namespace QuoteEngineAPI.Controllers
     [Route("[controller]")]
     public class QuoteEngineController : ControllerBase
     {
-        private static readonly string[] Summaries = new[]
-        {
-            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-        };
-
         private readonly ILogger<QuoteEngineController> _logger;
 
         public QuoteEngineController(ILogger<QuoteEngineController> logger)
@@ -24,16 +19,10 @@ namespace QuoteEngineAPI.Controllers
         }
 
         [HttpPost]
-        public IEnumerable<WeatherForecast> Quote()
+        public Int32 Quote(QuoteRequest request)
         {
-            var rng = new Random();
-            return Enumerable.Range(1, 5).Select(index => new WeatherForecast
-            {
-                Date = DateTime.Now.AddDays(index),
-                TemperatureC = rng.Next(-20, 55),
-                Summary = Summaries[rng.Next(Summaries.Length)]
-            })
-            .ToArray();
+            _logger.LogInformation("request received", request);
+            return 1;
         }
     }
 }

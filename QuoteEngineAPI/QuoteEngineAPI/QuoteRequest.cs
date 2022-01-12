@@ -1,17 +1,14 @@
 using System;
-using System.Generics;
+using System.Collections.Generic;
 
 namespace QuoteEngineAPI
 {
     public class QuoteRequest
     {
-        public DateTime Date { get; set; }
 
         public string CustomerName { get; set; }
 
         public string OpportunityName { get; set; }
-
-        public string CustomerName { get; set; }
 
         public List<Location> Locations { get;set;}
     }
