@@ -1,0 +1,6 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/QuoteEngineAPI/QuoteEngineAPI/obj
+/QuoteEngineAPI/QuoteEngineAPI/bin/Debug/net5.0
