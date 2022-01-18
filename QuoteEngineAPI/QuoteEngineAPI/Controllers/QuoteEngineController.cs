@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Domain.Repositories;
+using Core;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -12,17 +14,19 @@ namespace QuoteEngineAPI.Controllers
     public class QuoteEngineController : ControllerBase
     {
         private readonly ILogger<QuoteEngineController> _logger;
-
-        public QuoteEngineController(ILogger<QuoteEngineController> logger)
+        private readonly QuoteRepository _quoteRepository;
+        public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger)
         {
             _logger = logger;
+            _quoteRepository = quoteRepository;
         }
 
         [HttpPost]
         public Int32 Quote(QuoteRequest request)
         {
             _logger.LogInformation("request received", request);
-            return 1;
+            var qId = _quoteRepository.SaveQuoteRequest(request).Result;
+            return qId;
         }
 
         [HttpGet("{quoteId}/status")]
