@@ -129,8 +129,8 @@ namespace Domain.Repositories
 					var record = new SqlDataRecord(metaData);
 					record.SetValue(3, product.ProductType);
 					record.SetValue(2, product.LengthOfTerm);
-					record.SetValue(5, product.Speed);
-					record.SetValue(7, product.Term);
+					record.SetValue(5, (Decimal) product.Speed);
+					record.SetValue(9, product.Term);
 					record.SetValue(4, product.AccessType);
 					dataTable.Add(record);
 				}

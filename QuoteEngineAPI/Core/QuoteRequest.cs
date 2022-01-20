@@ -90,6 +90,6 @@ namespace Core
         public string Term { get;set;}
         public string AccessType { get;set;}
         public string LengthOfTerm { get;set;}
-        public string Speed { get;set;}
+        public decimal Speed { get;set;}
     }
 }
