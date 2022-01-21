@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 using StandardAddressDataAccess;
 using StandardAddressAPI.Models;
 
-namespace StandardAddress
+namespace StandardAddressAPI
 {
     public class Startup
     {
@@ -25,24 +25,24 @@ namespace StandardAddress
         }
 
         public IConfiguration Configuration { get; }
-
+       
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+           
             services.Configure<DatabaseOptions>(options =>
             {
                 options.QuotingSqlServerConnectionString = Configuration.GetConnectionString("QuotingSqlServer");
-               
             });
-
+            
             services.Configure<ServerConfiguration>(options =>
             {
                 options.MelissaDataClientBaseUrl = Configuration.GetSection("Server")["MelissaDataClientLink"];
             });
-
-            services.AddControllers();
-
+           
             services.AddScoped<StandardAddressRepository>();
+            
+            services.AddControllers();
 
             services.AddSwaggerGen(c =>
             {
@@ -53,6 +53,8 @@ namespace StandardAddress
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+           
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();

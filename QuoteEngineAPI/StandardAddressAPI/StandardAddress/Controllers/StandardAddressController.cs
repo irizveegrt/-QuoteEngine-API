@@ -11,7 +11,10 @@ using Newtonsoft.Json.Linq;
 using StandardAddress.Model;
 using StandardAddressDataAccess;
 using System.Collections.ObjectModel;
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+using StandardAddressDataAccess.Configuration;
+using Microsoft.Extensions.Logging;
+using StandardAddressAPI.Models;
+using Microsoft.Extensions.Options;
 
 namespace StandardAddressAPI.Controllers
 {
@@ -19,14 +22,29 @@ namespace StandardAddressAPI.Controllers
     [ApiController]
     public class StandardAddressController : ControllerBase
     {
+        private readonly ILogger<StandardAddressController> _logger;
+        private readonly StandardAddressRepository _repository;
+
+        private readonly ServerConfiguration _config;
+
+        private readonly 
         static string _address = "http://localhost:60945/api/MelissaAddress";
-        
-        // POST api/<StandardAddressController>
+
+
+        public StandardAddressController(StandardAddressRepository repository,
+            IOptionsMonitor<ServerConfiguration> config, 
+            ILogger<StandardAddressController> logger)
+        {
+            _repository = repository;
+            _config = config.CurrentValue;
+            _logger = logger;
+        }
+
         [HttpPost]
         public async Task<object> Post([FromBody] RequestAddress requestAddress)
         {
-            var client = new RestClient(_address);
-
+            var client = new RestClient(_config.MelissaDataClientBaseUrl);
+            client = new RestClient(_address);
             var request = new RestRequest()
                 .AddJsonBody(requestAddress);
 
@@ -39,12 +57,10 @@ namespace StandardAddressAPI.Controllers
             var lstResponse= items.ToObject<List<StandardAddressResponse>>();
            
             //Write to database
-            //StandardAddressRepository repository=new StandardAddressRepository();
-            var returned= await repository.SaveResponse(lstResponse);
+            var returned= await _repository.SaveResponse(lstResponse);
 
             //write to RabbitMQ queue
-
-
+             
 
             return result;
 

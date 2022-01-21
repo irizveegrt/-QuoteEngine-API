@@ -1,10 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "grKDj1ZfYBWCDEG6U22ShJlPyWkgCDrCNcexLtz8Wxa+rCgy7CFsafZfqpsgvuldxGysS59DmlLgvJBg1Olftw==",
+  "dgSpecHash": "hLZtYZjWHVfmv55Cz955Bw7ORj9gzdkQf8bC45wU2RublV24ASntOl8GsG4CISS0jn/vjB9CUYalb1SMXCe0jw==",
   "success": true,
   "projectFilePath": "C:\\GraniteGitHub\\QuoteEngineAPI\\StandardAddressAPI\\StandardAddressDataAccess\\StandardAddressDataAccess.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\matin\\.nuget\\packages\\dapper\\2.0.123\\dapper.2.0.123.nupkg.sha512",
+    "C:\\Users\\matin\\.nuget\\packages\\microsoft.extensions.configuration\\6.0.0\\microsoft.extensions.configuration.6.0.0.nupkg.sha512",
+    "C:\\Users\\matin\\.nuget\\packages\\microsoft.extensions.configuration.abstractions\\6.0.0\\microsoft.extensions.configuration.abstractions.6.0.0.nupkg.sha512",
     "C:\\Users\\matin\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\6.0.0\\microsoft.extensions.dependencyinjection.abstractions.6.0.0.nupkg.sha512",
     "C:\\Users\\matin\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\6.0.0\\microsoft.extensions.logging.abstractions.6.0.0.nupkg.sha512",
     "C:\\Users\\matin\\.nuget\\packages\\microsoft.extensions.options\\6.0.0\\microsoft.extensions.options.6.0.0.nupkg.sha512",

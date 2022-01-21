@@ -9,6 +9,7 @@ using System.Data;
 using Dapper;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using StandardAddressDataAccess.Configuration;
 
 namespace StandardAddressDataAccess
@@ -17,22 +18,21 @@ namespace StandardAddressDataAccess
 	{
 		private DatabaseOptions _databaseOptions;
 		private ILogger _logger;
-
-		public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+		
+        public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
 		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<StandardAddressRepository>();
-		}
-
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<StandardAddressRepository>();
+        }
 
 		public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses)
 		{
 			var p = new DynamicParameters();
 			DataTable dtTableType = GetAddressReponseDataTable(addresses);
-			
-			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
 
-			p.Add("@@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
+			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
+			
+			p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@AddressData", value: dtTableType.AsTableValuedParameter("[Addresses.AddressResponse]"));
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -75,8 +75,8 @@ namespace StandardAddressDataAccess
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
 				drow["Notes"] = item.Results;
-
-				if(item.Results.Contains("AS"))
+				
+				if (item.Results.Split(',').Any(c=>c.StartsWith("AS")))
 					drow["IsValidAddress"] = 1; //valid
 				else
 					drow["IsValidAddress"] = 0;
@@ -100,7 +100,7 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
 
-			return null;
+			return dt;
 		}
 
 	}
