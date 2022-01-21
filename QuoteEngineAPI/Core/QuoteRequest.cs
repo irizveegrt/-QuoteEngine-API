@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace QuoteEngineAPI
+namespace Core
 {
 
     public class QuoteResponse
@@ -90,6 +90,6 @@ namespace QuoteEngineAPI
         public string Term { get;set;}
         public string AccessType { get;set;}
         public string LengthOfTerm { get;set;}
-        public string Speed { get;set;}
+        public decimal Speed { get;set;}
     }
 }
