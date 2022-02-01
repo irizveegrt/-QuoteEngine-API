@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.32002.261
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineAPI", "QuoteEngineAPI\QuoteEngineAPI.csproj", "{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "QuoteRepository\Domain.csproj", "{80127CF8-8938-4D5F-9A34-0E5A01413A05}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80127CF8-8938-4D5F-9A34-0E5A01413A05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80127CF8-8938-4D5F-9A34-0E5A01413A05}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80127CF8-8938-4D5F-9A34-0E5A01413A05}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80127CF8-8938-4D5F-9A34-0E5A01413A05}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0D355C66-4CCF-49C2-82B8-318674C28493}
+	EndGlobalSection
+EndGlobal
