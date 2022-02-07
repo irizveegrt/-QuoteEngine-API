@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31424.327
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceAvailabilityAPI", "ServiceAvailabilityAPI\ServiceAvailabilityAPI.csproj", "{983D44CA-9F72-404E-A904-9986172A0B4E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{49BB5031-21F8-419B-B206-532327A55F9F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{983D44CA-9F72-404E-A904-9986172A0B4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{983D44CA-9F72-404E-A904-9986172A0B4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{983D44CA-9F72-404E-A904-9986172A0B4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{983D44CA-9F72-404E-A904-9986172A0B4E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49BB5031-21F8-419B-B206-532327A55F9F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49BB5031-21F8-419B-B206-532327A55F9F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49BB5031-21F8-419B-B206-532327A55F9F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49BB5031-21F8-419B-B206-532327A55F9F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {034445C2-7F44-41D2-A16D-FB73039C33EC}
+	EndGlobalSection
+EndGlobal
