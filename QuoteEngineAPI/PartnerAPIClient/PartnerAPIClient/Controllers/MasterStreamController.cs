@@ -36,7 +36,6 @@ namespace PartnerAPIClient.Controllers
         [HttpPost]
         public string Post([FromBody] MSRequest msRequest)
         {
-          
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
 
             var client = new RestClient(_config.MasterStreamAPIUrl)
@@ -45,19 +44,31 @@ namespace PartnerAPIClient.Controllers
             };
 
             var request = new RestRequest("v2/rfqeasyquote",Method.Post);
-            
-            request.AddJsonBody(requestBodyJson);
+
+            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
+            request.AddJsonBody(requestBodyJsonElement);
 
             var response = client.ExecuteAsync(request);
-           // var response = client.PostAsync<object>(request);
-
+           
             var result = response.Result;
             //response.IsCompletedSuccessfully
-            //Note: error: {"error":"Term must be an allowed value: 1, 1 & 2, 1 & 2 & 3, 1 & 2 & 3 & 5, 1 & 3, 2, 2 & 3, 3, 5"}
-
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-           //RestSharp.ResponseStatus.
-            return (resultObj["rfqId"]).ToString();
+            if (result.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                try
+                {
+                    JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
+                    return ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
+                }
+                catch (Exception ex)
+                {
+                    throw;
+                }
+            }
+            
+                
+            return string.Empty;
         }
 
         [HttpGet("{rqf_id}")]
