@@ -1,0 +1,18 @@
+﻿using AutoMapper;
+using EventBus.Messages.Events;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace StandardAddressAPI.Mapper
+{
+	public class AddressStandardizeProfile : Profile
+	{
+		public AddressStandardizeProfile()
+		{
+			// TODO: resolve to command pattern
+			CreateMap<AddressStandardizeEvent, AddressStandardizeEvent>().ReverseMap();
+		}
+	}
+}
