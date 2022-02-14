@@ -10,9 +10,10 @@ namespace Core
         {
             Locations = new List<LocationResponse>();
         }
-        public string CustomerName { get; set; }
+        public int RequestTypeID { get; set; }
+        public int QuoteRequestLocationProductID { get; set; }
 
-        public string OpportunityName { get; set; }
+        public string RFQID { get; set; }
 
         public List<LocationResponse> Locations{ get; set; }
     }
@@ -57,39 +58,8 @@ namespace Core
 
     public class ServiceAvailabilityRequest
     {
-        public ServiceAvailabilityRequest()
-        {
-            Locations = new List<Location>();
-        }
-        public string CustomerName { get; set; }
-
-        public string OpportunityName { get; set; }
-
-        public List<Location> Locations { get;set;}
+        public int RequestTypeID { get; set; }
+        public int QuoteRequestLocationProductID { get; set; }
     }
 
-    public class Location
-    {
-        public Location()
-        {
-            Products = new List<Product>();
-        }
-        public string Name { get;set;}
-        public string Phone { get;set;}
-        public string Address { get;set;}
-        public string City { get;set;}
-        public string State { get;set;}
-        public string Zip { get;set;}
-        public string Notes { get;set;}
-        public List<Product> Products { get;set;}
-    }
-
-    public class Product
-    {
-        public string ProductType { get;set;}
-        public string Term { get;set;}
-        public string AccessType { get;set;}
-        public string LengthOfTerm { get;set;}
-        public decimal Speed { get;set;}
-    }
 }
