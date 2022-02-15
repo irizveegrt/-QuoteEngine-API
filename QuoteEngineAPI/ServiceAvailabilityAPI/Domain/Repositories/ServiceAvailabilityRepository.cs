@@ -35,7 +35,8 @@ namespace Domain.Repositories
 
 			p.Add("@RequestTypeID", value: newServiceAvailability.RequestTypeID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			
-			p.Add("@QuoteRequestLocationProductID", value: newServiceAvailability.QuoteRequestLocationProductID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestLocationProductIDs", GetIDsTableParameter(newServiceAvailability).AsTableValuedParameter("[dbo].[IDs]")); 
+
 			p.Add("@RFQNumber", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerRequestID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
@@ -46,10 +47,10 @@ namespace Domain.Repositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
-			await cnn.QueryAsync("Quoting.ServiceAvailability.SavePartnerRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			await cnn.QueryAsync("Serviceability.SavePartnerRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			
-			if (p.Get<dynamic>("@ServiceAvailabilityRequestId") == null)
+			if (p.Get<dynamic>("@PartnerRequestID") == null)
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
@@ -59,5 +60,23 @@ namespace Domain.Repositories
 			return (p.Get<dynamic>("@PartnerRequestID") == null) ? 0 : p.Get<int>("@PartnerRequestID");
 
 		}
+
+		private List<SqlDataRecord> GetIDsTableParameter(ServiceAvailabilityRequest req)
+		{
+
+			var dataTable = new List<SqlDataRecord>();
+			SqlMetaData[] metaData =
+			{
+				new SqlMetaData("ID", SqlDbType.Int)
+			};
+			
+			var record = new SqlDataRecord(metaData);
+			record.SetValue(0, req.QuoteRequestLocationProductID);
+			dataTable.Add(record);
+			
+
+			return dataTable;
+		}
+
 	}
 }
