@@ -114,6 +114,7 @@ namespace Domain.Repositories
 			{
 				new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
 				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
+				new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.Int),
 				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
@@ -127,11 +128,12 @@ namespace Domain.Repositories
 			{
 				foreach (var product in location.Products) {
 					var record = new SqlDataRecord(metaData);
-					record.SetValue(3, product.ProductType);
-					record.SetValue(2, product.LengthOfTerm);
-					record.SetValue(5, product.Speed);
-					record.SetValue(9, product.Term);
-					record.SetValue(4, product.AccessType);
+					record.SetValue(2, product.graniteQuoteLocationProductID);
+					record.SetValue(4, product.ProductType);
+					record.SetValue(3, product.LengthOfTerm);
+					record.SetValue(6, product.Speed);
+					record.SetValue(10, product.Term);
+					record.SetValue(5, product.AccessType);
 					dataTable.Add(record);
 				}
 			}

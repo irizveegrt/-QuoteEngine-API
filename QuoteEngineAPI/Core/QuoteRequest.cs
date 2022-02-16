@@ -86,10 +86,15 @@ namespace Core
 
     public class Product
     {
+        public string graniteQuoteLocationProductID { get; set; }
+        public string ProductFamily { get; set; }
         public string ProductType { get;set;}
-        public string Term { get;set;}
         public string AccessType { get;set;}
-        public string LengthOfTerm { get;set;}
-        public decimal Speed { get;set;}
+        public string AccessType2 { get; set; }
+        public string minSpeed { get;set;}
+        public string IpType { get; set; }
+        public string IpBlock { get; set; } //IPQuantity
+        public string Term { get; set; }
+
     }
 }
