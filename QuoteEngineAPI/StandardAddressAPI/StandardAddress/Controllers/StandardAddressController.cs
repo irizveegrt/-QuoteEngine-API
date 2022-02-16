@@ -44,7 +44,7 @@ namespace StandardAddressAPI.Controllers
         public async Task<object> Post([FromBody] RequestAddress requestAddress)
         {
             var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            client = new RestClient(_address);
+            
             var request = new RestRequest()
                 .AddJsonBody(requestAddress);
 
