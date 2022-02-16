@@ -129,13 +129,13 @@ namespace Domain.Repositories
 			{
 				foreach (var product in location.Products) {
 					var record = new SqlDataRecord(metaData);
-					record.SetValue(2, product.graniteQuoteLocationProductID);
+					record.SetValue(2, product.graniteQuoteLocationProductID==""?null: Convert.ToInt32(product.graniteQuoteLocationProductID));
 					record.SetValue(3, product.ProductFamily);
 					record.SetValue(4, product.ProductType);
 					record.SetValue(5, product.AccessType);
-					record.SetValue(6, product.minSpeed);
+					record.SetValue(6, product.minSpeed==""?null: Convert.ToDecimal(product.minSpeed));
 
-					record.SetValue(8, product.IpBlock);
+					record.SetValue(8, product.IpBlock=="" ?null: Convert.ToInt32(product.IpBlock));
 					record.SetValue(9, product.IpType);
 					record.SetValue(10, product.Term);
 					
