@@ -33,7 +33,7 @@ namespace StandardAddressDataAccess
 			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
 			
 			p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@AddressData", value: dtTableType.AsTableValuedParameter("[Addresses.AddressResponse]"));
+			p.Add("@AddressData", value: dtTableType.AsTableValuedParameter("[Addresses].[AddressResponse]"));
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ApplicationName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -43,8 +43,8 @@ namespace StandardAddressDataAccess
 
 			await cnn.ExecuteAsync("Addresses.SaveStandardizationResponse", param: p, commandType: CommandType.StoredProcedure);
 
-			if (p.Get<dynamic>("@ErrInfo").Value != DBNull.Value && !string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").Value.ToString()))
-				throw new Exception(p.Get<dynamic>("@ErrInfo").Value.ToString());
+			if ( !string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
+				throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
 
 			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
