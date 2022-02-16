@@ -86,6 +86,7 @@ namespace Core
 
     public class Product
     {
+        public string graniteQuoteLocationProductID { get; set; }
         public string ProductType { get;set;}
         public string Term { get;set;}
         public string AccessType { get;set;}
