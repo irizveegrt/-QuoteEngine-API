@@ -118,7 +118,8 @@ namespace Domain.Repositories
 				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-				new SqlMetaData("CircuitSpeed", SqlDbType.Decimal,8,2),
+				new SqlMetaData("CircuitSpeed", SqlDbType.Decimal,8,2),  
+
 				new SqlMetaData("CircuitSpeedUnit", SqlDbType.VarChar, 25),
 				new SqlMetaData("IpQuantity", SqlDbType.Int),
 				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
@@ -129,11 +130,15 @@ namespace Domain.Repositories
 				foreach (var product in location.Products) {
 					var record = new SqlDataRecord(metaData);
 					record.SetValue(2, product.graniteQuoteLocationProductID);
+					record.SetValue(3, product.ProductFamily);
 					record.SetValue(4, product.ProductType);
-					record.SetValue(3, product.LengthOfTerm);
-					record.SetValue(6, product.Speed);
-					record.SetValue(10, product.Term);
 					record.SetValue(5, product.AccessType);
+					record.SetValue(6, product.minSpeed);
+
+					record.SetValue(8, product.IpBlock);
+					record.SetValue(9, product.IpType);
+					record.SetValue(10, product.Term);
+					
 					dataTable.Add(record);
 				}
 			}
