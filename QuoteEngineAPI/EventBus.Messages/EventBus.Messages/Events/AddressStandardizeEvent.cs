@@ -1,6 +1,13 @@
-﻿namespace EventBus.Messages.Events
+﻿using System.Collections.Generic;
+
+namespace EventBus.Messages.Events
 {
-    public class AddressStandardizeEvent : IntegrationBaseEvent
+    public class AddressStandardizeEventList : IntegrationBaseEvent
+    {
+        public List<AddressStandardizeEvent> eventlist { get; set; }
+    }
+
+    public class AddressStandardizeEvent
     {
         public string RecordID { get; set; }
 

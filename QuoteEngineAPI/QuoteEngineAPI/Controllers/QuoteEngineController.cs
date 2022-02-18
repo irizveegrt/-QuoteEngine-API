@@ -20,7 +20,7 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMapper _mapper;
-
+        private static int MaxCount=2;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , IPublishEndpoint publishEndpoint, IMapper mapper)
         {
@@ -30,38 +30,127 @@ namespace QuoteEngineAPI.Controllers
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
+        ////[HttpPost]
+        ////async public Task<Int32> Quote(QuoteRequest request)
+        ////{
+        ////    _logger.LogInformation("request received", request);
+        ////    int qId = 77;
+
+        ////    List<AddressStandardizeEvent> AddressEvents = new List<AddressStandardizeEvent>()
+        ////    {
+        ////         new AddressStandardizeEvent()
+        ////                    {
+        ////                        RecordID = "93",
+        ////                        QuoteID = 86,
+        ////                        AddressLine1 = "location.LocationAddress",
+        ////                        AddressLine2 = null,
+        ////                        City = "location.LocationAddress",
+        ////                        State = "location.LocationAddress",
+        ////                        PostalCode = "02171"
+        ////                    },
+        ////          new AddressStandardizeEvent()
+        ////                    {
+        ////                        RecordID = "92",
+        ////                        QuoteID = 86,
+        ////                        AddressLine1 = "location.LocationAddress",
+        ////                        AddressLine2 = null,
+        ////                        City = "location.LocationAddress",
+        ////                        State = "location.LocationAddress",
+        ////                        PostalCode = "02171"
+        ////                    },
+        ////                            new AddressStandardizeEvent()
+        ////                    {
+        ////                        RecordID = "91",
+        ////                        QuoteID = 86,
+        ////                        AddressLine1 = "location.LocationAddress",
+        ////                        AddressLine2 = null,
+        ////                        City = "location.LocationAddress",
+        ////                        State = "location.LocationAddress",
+        ////                        PostalCode = "02171"
+        ////                    },
+        ////    };
+
+
+
+        ////    AddressStandardizeEventList _obj = new AddressStandardizeEventList()
+        ////    {
+        ////        eventlist = new List<AddressStandardizeEvent>()
+        ////    };
+        ////    _obj.eventlist = AddressEvents;
+
+        ////    // SEND a request to process address to rabbit mq
+        ////    //var eventMessage = _mapper.Map<AddressEventList>(_obj);
+        ////    //await _publishEndpoint.Publish<AddressStandardizeEventList>(eventMessage);
+        ////    await _publishEndpoint.Publish<AddressStandardizeEventList>(_obj);
+
+
+
+        ////    return 9999;
+        ////}
+
+        
         [HttpPost]
         async public Task<Int32> Quote(QuoteRequest request)
         {
             _logger.LogInformation("request received", request);
-            var qId = _quoteRepository.SaveQuoteRequest(request).Result;
-            var count = 1;
-            if (request != null && request.Locations != null && request.Locations.Count > 0)
+            int qId = -1;
+            //SaveQuote in DB
+            var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
+            if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
             {
-                foreach (var location in request.Locations)
+
+                qId = result.Item1;
+                var locations = result.Item2;
+
+                //Queuing
+                AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
                 {
-                    var addressRequest = new AddressEvent()
-                    {
-                        AddressLine1 = location.Address,
-                        QuoteID = qId,
-                        City = location.City,
-                        State = location.State,
-                        PostalCode = location.Zip,
-                        TotalRecords = request.Locations.Count,
-                        RecordID = count.ToString()
+                    eventlist = new List<AddressStandardizeEvent>()
                 };
 
-                // SEND a request to process address to rabbit mq
-                var eventMessage = _mapper.Map<AddressStandardizeEvent>(addressRequest);
+                if (request != null && locations != null && locations.Count > 0)
+                {
+                    var batch = new List<AddressStandardizeEvent>();
 
-                await _publishEndpoint.Publish<AddressStandardizeEvent>(eventMessage);
-                count++;
+                    foreach (var location in locations)
+                    {
+                        batch.Add(new AddressStandardizeEvent() {
+                            RecordID = location.QuoteRequestLocationID.ToString(),
+                            QuoteID = qId,
+                            AddressLine1 = location.LocationAddress,
+                            AddressLine2 = string.Concat(location.LocationAddress, location.BuildingApt, location.FloorSuite),
+                            City = location.City,
+                            State = location.State,
+                            PostalCode = location.ZipCode
+                        });
+
+                        if (batch.Count == MaxCount)
+                        {
+                            // SEND a request to process address to rabbit mq
+                            _objPublish.eventlist = batch;
+                            await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+
+                            batch.Clear();
+                        }
+                    }
+
+                    //Remaining batch
+                    if(batch.Any())
+                    {
+                        // SEND a request to process address to rabbit mq
+                        _objPublish.eventlist = batch;
+                        await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                    }
+
+                    
+
                 }
-
             }
 
             return qId;
         }
+
 
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)

@@ -40,6 +40,7 @@ namespace QuoteEngineAPI
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
+               
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                 });

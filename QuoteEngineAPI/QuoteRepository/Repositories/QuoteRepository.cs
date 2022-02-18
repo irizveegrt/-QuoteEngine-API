@@ -1,6 +1,7 @@
 ﻿using Core;
 using Dapper;
 using Domain.Configuration;
+using Domain.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
@@ -8,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Domain.Repositories
@@ -23,12 +25,12 @@ namespace Domain.Repositories
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
 
-		public async Task<int> SaveQuoteRequest(QuoteRequest newQuote)
+		public async Task<(int, List<LocationDB>)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
 			if (newQuote == null || string.IsNullOrEmpty(newQuote.CustomerName))
 			{
 				_logger.LogError($"Error in SaveQuoteRequest, no customer name present on quote submitted.");
-				return 0;
+				return (0,null);
 			}
 
 			var p = new DynamicParameters();
@@ -52,7 +54,7 @@ namespace Domain.Repositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			await cnn.QueryAsync("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			
 			if (p.Get<dynamic>("@QuoteRequestId") == null)
@@ -61,9 +63,10 @@ namespace Domain.Repositories
 				var errCode = p.Get<dynamic>("@ReturnCode");
 			}
 
-
-			return (p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId");
-
+			return (
+				(p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
+				(LocationList == null ? null : LocationList.ToList())
+				);
 		}
 
 

@@ -12,7 +12,12 @@ namespace QuoteEngineAPI.Mapper
 	{
 		public AddressProfile()
 		{
-			CreateMap<AddressEvent, AddressStandardizeEvent>().ReverseMap();
+			CreateMap<AddressEventList, AddressStandardizeEventList>().ReverseMap();
 		}
+
+		//public AddressProfile()
+		//{
+		//	CreateMap<AddressEvent, AddressStandardizeEvent>().ReverseMap();
+		//}
 	}
 }

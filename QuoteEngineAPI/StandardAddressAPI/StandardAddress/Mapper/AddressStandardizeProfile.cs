@@ -12,7 +12,12 @@ namespace StandardAddressAPI.Mapper
 		public AddressStandardizeProfile()
 		{
 			// TODO: resolve to command pattern
-			CreateMap<AddressStandardizeEvent, AddressStandardizeEvent>().ReverseMap();
+			CreateMap<AddressStandardizeEventList, AddressStandardizeEventList>().ReverseMap();
 		}
+		//public AddressStandardizeProfile()
+		//{
+		//	// TODO: resolve to command pattern
+		//	CreateMap<AddressStandardizeEvent, AddressStandardizeEvent>().ReverseMap();
+		//}
 	}
 }

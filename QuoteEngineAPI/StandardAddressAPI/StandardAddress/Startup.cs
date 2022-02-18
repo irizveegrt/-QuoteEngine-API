@@ -59,7 +59,7 @@ namespace StandardAddressAPI
                 });
             });
             services.AddMassTransitHostedService();
-
+            
             // General Configuration
             services.AddScoped<AddressEventConsumer>();
             services.AddScoped<StandardAddressRepository>();
