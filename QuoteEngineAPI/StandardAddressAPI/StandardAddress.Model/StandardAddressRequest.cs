@@ -9,6 +9,7 @@ namespace StandardAddress.Model
     public partial class RequestAddress
     {
         public ICollection<Address> Addresses { get; set; }
+      
     }
 
     public partial class Address

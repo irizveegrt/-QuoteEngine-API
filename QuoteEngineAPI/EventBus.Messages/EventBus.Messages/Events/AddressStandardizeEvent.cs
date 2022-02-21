@@ -20,7 +20,7 @@ namespace EventBus.Messages.Events
 
         public string PostalCode { get; set; }
 
-        public int QuoteID { get; set; }
-        public int TotalRecords { get; set; }
+        //public int QuoteID { get; set; }
+        //public int TotalRecords { get; set; }
     }
 }

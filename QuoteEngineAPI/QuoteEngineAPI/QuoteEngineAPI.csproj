@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net5.0</TargetFramework>
@@ -21,6 +21,10 @@
     <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
     <ProjectReference Include="..\QuoteRepository\Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Mapper\" />
   </ItemGroup>
 
 </Project>

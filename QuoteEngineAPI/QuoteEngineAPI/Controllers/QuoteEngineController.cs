@@ -41,33 +41,24 @@ namespace QuoteEngineAPI.Controllers
         ////         new AddressStandardizeEvent()
         ////                    {
         ////                        RecordID = "93",
-        ////                        QuoteID = 86,
-        ////                        AddressLine1 = "location.LocationAddress",
-        ////                        AddressLine2 = null,
-        ////                        City = "location.LocationAddress",
-        ////                        State = "location.LocationAddress",
-        ////                        PostalCode = "02171"
+        ////                       // QuoteID = 86,
+        ////                        AddressLine1= "100 Newport Avenue Ext",
+        ////                        AddressLine2="",
+        ////                        City= "Quincy",
+        ////                        State= "MA",
+        ////                        PostalCode= "02171"
         ////                    },
         ////          new AddressStandardizeEvent()
         ////                    {
         ////                        RecordID = "92",
-        ////                        QuoteID = 86,
-        ////                        AddressLine1 = "location.LocationAddress",
-        ////                        AddressLine2 = null,
-        ////                        City = "location.LocationAddress",
-        ////                        State = "location.LocationAddress",
-        ////                        PostalCode = "02171"
+        ////                       // QuoteID = 86,
+        ////                        AddressLine1= "150 Newport Avenue Ext",
+        ////                        AddressLine2="",
+        ////                        City= "Quincy",
+        ////                        State= "MA",
+        ////                        PostalCode= "02171"
         ////                    },
-        ////                            new AddressStandardizeEvent()
-        ////                    {
-        ////                        RecordID = "91",
-        ////                        QuoteID = 86,
-        ////                        AddressLine1 = "location.LocationAddress",
-        ////                        AddressLine2 = null,
-        ////                        City = "location.LocationAddress",
-        ////                        State = "location.LocationAddress",
-        ////                        PostalCode = "02171"
-        ////                    },
+
         ////    };
 
 
@@ -88,12 +79,13 @@ namespace QuoteEngineAPI.Controllers
         ////    return 9999;
         ////}
 
-        
+
         [HttpPost]
-        async public Task<Int32> Quote(QuoteRequest request)
+        async public Task<IActionResult> Quote(QuoteRequest request)
         {
             _logger.LogInformation("request received", request);
             int qId = -1;
+
             //SaveQuote in DB
             var result = _quoteRepository.SaveQuoteRequest(request).Result;
 
@@ -104,51 +96,54 @@ namespace QuoteEngineAPI.Controllers
                 var locations = result.Item2;
 
                 //Queuing
-                AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
-                {
-                    eventlist = new List<AddressStandardizeEvent>()
-                };
+                var batch = new List<AddressStandardizeEvent>();
 
-                if (request != null && locations != null && locations.Count > 0)
+                foreach (var location in locations)
                 {
-                    var batch = new List<AddressStandardizeEvent>();
-
-                    foreach (var location in locations)
+                    batch.Add(new AddressStandardizeEvent()
                     {
-                        batch.Add(new AddressStandardizeEvent() {
-                            RecordID = location.QuoteRequestLocationID.ToString(),
-                            QuoteID = qId,
-                            AddressLine1 = location.LocationAddress,
-                            AddressLine2 = string.Concat(location.LocationAddress, location.BuildingApt, location.FloorSuite),
-                            City = location.City,
-                            State = location.State,
-                            PostalCode = location.ZipCode
-                        });
+                        RecordID = location.QuoteRequestLocationID.ToString(),
+                        //QuoteID = qId,
+                        AddressLine1 = location.LocationAddress,
+                        AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                        City = location.City,
+                        State = location.State,
+                        PostalCode = location.ZipCode
+                    });
 
-                        if (batch.Count == MaxCount)
-                        {
-                            // SEND a request to process address to rabbit mq
-                            _objPublish.eventlist = batch;
-                            await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-
-                            batch.Clear();
-                        }
-                    }
-
-                    //Remaining batch
-                    if(batch.Any())
+                    if (batch.Count == MaxCount)
                     {
                         // SEND a request to process address to rabbit mq
+                        AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
+                        {
+                            eventlist = new List<AddressStandardizeEvent>()
+                        };
                         _objPublish.eventlist = batch;
                         await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+
+                        batch.Clear();
                     }
-
-                    
-
                 }
+
+                //Remaining batch
+                if (batch.Any())
+                {
+                    // SEND a request to process address to rabbit mq
+                    AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
+                    {
+                        eventlist = new List<AddressStandardizeEvent>()
+                    };
+                    _objPublish.eventlist = batch;
+                    await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                }
+
+
+                return Ok(qId);
+
             }
 
-            return qId;
+            
+             return BadRequest();
         }
 
 
