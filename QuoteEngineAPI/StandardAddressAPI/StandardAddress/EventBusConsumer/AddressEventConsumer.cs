@@ -48,6 +48,18 @@ namespace StandardAddressAPI.EventBusConsumer
             var _address = _mapper.Map<List<AddressStandardizeEvent>,List<Address>>(_list);
           
             requestAddress.Addresses = _address;
+            #region Get RequestID
+            try
+            {
+                var requestID = await _repository.SaveRequest(_address);
+                requestAddress.requestRefernce = requestID.ToString();
+            }
+            catch(Exception)
+            {
+                throw ;
+            }
+
+            #endregion
 
             #region Process to get StandardAddress
             //RequestAddress requestAddress= new RequestAddress();
