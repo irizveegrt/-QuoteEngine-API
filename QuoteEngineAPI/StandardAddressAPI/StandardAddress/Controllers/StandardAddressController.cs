@@ -57,7 +57,7 @@ namespace StandardAddressAPI.Controllers
             var lstResponse= items.ToObject<List<StandardAddressResponse>>();
            
             //Write to database
-            var returned= await _repository.SaveResponse(lstResponse);
+          //  var returned= await _repository.SaveResponse(lstResponse);
 
             //write to RabbitMQ queue
              

@@ -49,13 +49,15 @@ namespace StandardAddressAPI.EventBusConsumer
           
             requestAddress.Addresses = _address;
             #region Get RequestID
+            int requestID;
             try
             {
-                var requestID = await _repository.SaveRequest(_address);
+                requestID = await _repository.SaveRequest(_address);
                 requestAddress.requestRefernce = requestID.ToString();
             }
             catch(Exception)
             {
+                _logger.LogInformation("Failed to get RequestID", context);
                 throw ;
             }
 
@@ -76,10 +78,10 @@ namespace StandardAddressAPI.EventBusConsumer
             var lstResponse = items.ToObject<List<StandardAddressResponse>>();
 
             //Write to database
-            var returned = await _repository.SaveResponse(lstResponse);
+            var returned = await _repository.SaveResponse(lstResponse, requestID);
             #endregion
 
-            _logger.LogInformation("Address Standardize Event consumed successfully. {0}", context);
+            _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
         }
 
     
