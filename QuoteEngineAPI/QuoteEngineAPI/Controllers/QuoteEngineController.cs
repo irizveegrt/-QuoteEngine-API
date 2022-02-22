@@ -20,7 +20,7 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMapper _mapper;
-        private static int MaxCount=2;
+        private static int MaxCount=100;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , IPublishEndpoint publishEndpoint, IMapper mapper)
         {
