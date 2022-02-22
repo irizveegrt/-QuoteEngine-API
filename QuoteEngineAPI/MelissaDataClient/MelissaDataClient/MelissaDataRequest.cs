@@ -22,7 +22,7 @@ namespace MelissaDataClient
     public class MelisaDataRequest
     {
         public string CustomerID = "105119878"; //Default Granite Customer License Key
-        public string TransmissionReference = "GraniteRequestTest";
+        public string TransmissionReference = "";//"RequestID";
         public string Format = "JSON";
         public string Actions = "Check";
 
@@ -31,7 +31,7 @@ namespace MelissaDataClient
 
     public class RequestAddress
     {
-
+        public string requestRefernce { get; set; }
         public Address[] addresses { get; set; }
 
 

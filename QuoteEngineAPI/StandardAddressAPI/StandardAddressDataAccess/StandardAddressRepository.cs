@@ -25,7 +25,73 @@ namespace StandardAddressDataAccess
             _logger = loggerFactory.CreateLogger<StandardAddressRepository>();
         }
 
-		public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses)
+		public async Task<int> SaveRequest(List<Address> addresses)
+		{
+			var p = new DynamicParameters();
+
+			try
+			{
+				DataTable dtTableType = GetAddressRequestDataTable(ref addresses);
+
+
+				using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
+
+				p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@QuoteRequestLocationIDs", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
+				p.Add("@RequestID", dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
+
+				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@ApplicationName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+
+				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+				await cnn.ExecuteAsync("Addresses.SaveStandardizationRequest", param: p, commandType: CommandType.StoredProcedure);
+
+				//if (!string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
+				//	throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
+
+				if (p.Get<dynamic>("@ReturnCode") != null)
+				{
+					int errorCode = p.Get<int>("@ReturnCode");
+					if (errorCode != 0)
+					{
+						_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Return Code: {errorCode}");
+						return -1;
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+			}
+
+			return ((p.Get<dynamic>("@RequestID") == null) ? 
+				-1 : 
+				p.Get<int>("@RequestID"));
+				
+		}
+		public DataTable GetAddressRequestDataTable(ref List<Address> addresses)
+		{
+			DataTable dtTable = new DataTable("dbo.IDs");
+			dtTable.Columns.Add("ID", typeof(int));
+
+
+			foreach (var item in addresses)
+			{
+				DataRow drow = dtTable.NewRow();
+
+				drow["ID"] = item.RecordID;
+				//drow["Notes"] = "Batching created";
+
+				dtTable.Rows.Add(drow);
+			}
+
+			return dtTable;
+		}
+
+		public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses, int RequestID)
 		{
 			var p = new DynamicParameters();
 			DataTable dtTableType = GetAddressReponseDataTable(addresses);
@@ -33,6 +99,7 @@ namespace StandardAddressDataAccess
 			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
 			
 			p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@StandardizationRequestID",RequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@AddressData", value: dtTableType.AsTableValuedParameter("[Addresses].[AddressResponse]"));
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -43,8 +110,8 @@ namespace StandardAddressDataAccess
 
 			await cnn.ExecuteAsync("Addresses.SaveStandardizationResponse", param: p, commandType: CommandType.StoredProcedure);
 
-			if ( !string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
-				throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
+			//if ( !string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
+			//	throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
 
 			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
@@ -68,7 +135,7 @@ namespace StandardAddressDataAccess
             {
 				DataRow drow = dtTable.NewRow();
 
-				drow["StandardizationRequestId"] = item.RecordID;
+				drow["QuoteRequestLocationId"] = item.RecordID;
 				drow["Address1"] = item.AddressLine1;
 				drow["Address2"] = item.AddressLine2;
 				drow["City"] = item.City;
@@ -90,7 +157,7 @@ namespace StandardAddressDataAccess
 		{
 
 			DataTable dt = new DataTable(tableTypeName);
-			dt.Columns.Add("StandardizationRequestId", typeof(string));  //int
+			dt.Columns.Add("QuoteRequestLocationId", typeof(int));  //int
 
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));

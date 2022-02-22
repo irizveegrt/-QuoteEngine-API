@@ -44,6 +44,7 @@ namespace StandardAddressAPI
             });
 
             services.AddAutoMapper(typeof(Startup));
+            
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
@@ -59,7 +60,7 @@ namespace StandardAddressAPI
                 });
             });
             services.AddMassTransitHostedService();
-
+            
             // General Configuration
             services.AddScoped<AddressEventConsumer>();
             services.AddScoped<StandardAddressRepository>();

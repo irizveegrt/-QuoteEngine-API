@@ -8,6 +8,7 @@ namespace StandardAddress.Model
 {
     public partial class RequestAddress
     {
+        public string requestRefernce { get; set; }
         public ICollection<Address> Addresses { get; set; }
     }
 

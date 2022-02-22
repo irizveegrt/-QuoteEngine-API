@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EventBus.Messages.Events;
+using StandardAddress.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,9 +11,16 @@ namespace StandardAddressAPI.Mapper
 	public class AddressStandardizeProfile : Profile
 	{
 		public AddressStandardizeProfile()
-		{
+		{	
+			CreateMap<AddressStandardizeEvent, Address>();
+			CreateMap<AddressStandardizeEventList, RequestAddress>();
 			// TODO: resolve to command pattern
-			CreateMap<AddressStandardizeEvent, AddressStandardizeEvent>().ReverseMap();
+			//CreateMap<AddressStandardizeEventList, AddressStandardizeEventList>().ReverseMap();
 		}
+		//public AddressStandardizeProfile()
+		//{
+		//	// TODO: resolve to command pattern
+		//	CreateMap<AddressStandardizeEvent, AddressStandardizeEvent>().ReverseMap();
+		//}
 	}
 }
