@@ -21,9 +21,7 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly ILogger<ServiceAvailabilityController> _logger;
         private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
-        private readonly
-        static string _address = "http://localhost:14079/api/MasterStreamClient";
-
+        
 
         public ServiceAvailabilityController(ServiceAvailabilityRepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
@@ -43,18 +41,18 @@ namespace ServiceAvailabilityAPI.Controllers
             // build request - need stored procedure?
 
             //CALL Master stream.
-            //var client = new RestClient(_config.MasterStreamClientBaseUrl);
-            //client = new RestClient(_address);
-            //var partnerRequest = new RestRequest()
-            //    .AddJsonBody(requestAddress);
+            var client = new RestClient(_config.PartnerAPILinkUrl);
+           
+            var partnerRequest = new RestRequest()
+                .AddJsonBody(requestAddress);
 
-            //var response = client.PostAsync<object>(request);
-            //var result = response.Result;
+            var response = client.PostAsync<object>(request);
+            var result = response.Result;
 
-            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
-            //var items = (resultObj["Records"]);
-            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+            var items = (resultObj["Records"]);
+            var lstResponse = items.ToObject<List<StandardAddressResponse>>();
 
             //Write to database
             // var returned = await _serviceAvailabilityRepository.SaveResponse(lstResponse);

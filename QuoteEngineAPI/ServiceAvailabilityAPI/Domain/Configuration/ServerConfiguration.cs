@@ -7,6 +7,6 @@ namespace Domain.Configuration
 {
     public class ServerConfiguration
     {
-        public string MasterStreamClientBaseUrl { get; set; }
+        public string PartnerAPILinkUrl { get; set; }
     }
 }

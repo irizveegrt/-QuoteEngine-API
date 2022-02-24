@@ -34,6 +34,11 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationCode = "QE";
                 options.ServiceAvailabilitySqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
+            services.Configure<ServerConfiguration>(options =>
+            {
+                options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
+            });
+
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
