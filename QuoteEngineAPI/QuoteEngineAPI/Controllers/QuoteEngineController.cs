@@ -9,6 +9,7 @@ using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
+using Microsoft.AspNetCore.Http;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -30,56 +31,6 @@ namespace QuoteEngineAPI.Controllers
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
-        ////[HttpPost]
-        ////async public Task<Int32> Quote(QuoteRequest request)
-        ////{
-        ////    _logger.LogInformation("request received", request);
-        ////    int qId = 77;
-
-        ////    List<AddressStandardizeEvent> AddressEvents = new List<AddressStandardizeEvent>()
-        ////    {
-        ////         new AddressStandardizeEvent()
-        ////                    {
-        ////                        RecordID = "93",
-        ////                       // QuoteID = 86,
-        ////                        AddressLine1= "100 Newport Avenue Ext",
-        ////                        AddressLine2="",
-        ////                        City= "Quincy",
-        ////                        State= "MA",
-        ////                        PostalCode= "02171"
-        ////                    },
-        ////          new AddressStandardizeEvent()
-        ////                    {
-        ////                        RecordID = "92",
-        ////                       // QuoteID = 86,
-        ////                        AddressLine1= "150 Newport Avenue Ext",
-        ////                        AddressLine2="",
-        ////                        City= "Quincy",
-        ////                        State= "MA",
-        ////                        PostalCode= "02171"
-        ////                    },
-
-        ////    };
-
-
-
-        ////    AddressStandardizeEventList _obj = new AddressStandardizeEventList()
-        ////    {
-        ////        eventlist = new List<AddressStandardizeEvent>()
-        ////    };
-        ////    _obj.eventlist = AddressEvents;
-
-        ////    // SEND a request to process address to rabbit mq
-        ////    //var eventMessage = _mapper.Map<AddressEventList>(_obj);
-        ////    //await _publishEndpoint.Publish<AddressStandardizeEventList>(eventMessage);
-        ////    await _publishEndpoint.Publish<AddressStandardizeEventList>(_obj);
-
-
-
-        ////    return 9999;
-        ////}
-
-
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
@@ -96,22 +47,41 @@ namespace QuoteEngineAPI.Controllers
                 var locations = result.Item2;
 
                 //Queuing
-                var batch = new List<AddressStandardizeEvent>();
-
-                foreach (var location in locations)
+                try
                 {
-                    batch.Add(new AddressStandardizeEvent()
-                    {
-                        RecordID = location.QuoteRequestLocationID.ToString(),
-                        //QuoteID = qId,
-                        AddressLine1 = location.LocationAddress,
-                        AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
-                        City = location.City,
-                        State = location.State,
-                        PostalCode = location.ZipCode
-                    });
 
-                    if (batch.Count == MaxCount)
+
+                    var batch = new List<AddressStandardizeEvent>();
+
+                    foreach (var location in locations)
+                    {
+                        batch.Add(new AddressStandardizeEvent()
+                        {
+                            RecordID = location.QuoteRequestLocationID.ToString(),
+                            //QuoteID = qId,
+                            AddressLine1 = location.LocationAddress,
+                            AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                            City = location.City,
+                            State = location.State,
+                            PostalCode = location.ZipCode
+                        });
+
+                        if (batch.Count == MaxCount)
+                        {
+                            // SEND a request to process address to rabbit mq
+                            AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
+                            {
+                                eventlist = new List<AddressStandardizeEvent>()
+                            };
+                            _objPublish.eventlist = batch;
+                            await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+
+                            batch.Clear();
+                        }
+                    }
+
+                    //Remaining batch
+                    if (batch.Any())
                     {
                         // SEND a request to process address to rabbit mq
                         AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
@@ -120,30 +90,21 @@ namespace QuoteEngineAPI.Controllers
                         };
                         _objPublish.eventlist = batch;
                         await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-
-                        batch.Clear();
                     }
-                }
 
-                //Remaining batch
-                if (batch.Any())
+
+                    return Ok(qId);
+                }
+                catch (Exception ex)
                 {
-                    // SEND a request to process address to rabbit mq
-                    AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
-                    {
-                        eventlist = new List<AddressStandardizeEvent>()
-                    };
-                    _objPublish.eventlist = batch;
-                    await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
                 }
-
-
-                return Ok(qId);
 
             }
 
-            
-             return BadRequest();
+
+            return BadRequest();
         }
 
 
