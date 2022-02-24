@@ -74,7 +74,7 @@ namespace QuoteEngineAPI.Controllers
                                 eventlist = new List<AddressStandardizeEvent>()
                             };
                             _objPublish.eventlist = batch;
-                            wait _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                            await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
 
                             batch.Clear();
                         }
