@@ -57,6 +57,8 @@ namespace Core
 
     public class QuoteRequest
     {
+        public int quoteRequestID { get; set; }
+        public string quoteRequestStatus { get; set; }
         public QuoteRequest()
         {
             Locations = new List<Location>();

@@ -50,6 +50,9 @@ namespace Domain.Repositories
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
+			p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
+
 			p.Add("@OpportunityName", value: string.Empty, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteCustomerName", value: newQuote.CustomerName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
