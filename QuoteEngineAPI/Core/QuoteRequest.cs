@@ -62,9 +62,10 @@ namespace Core
             Locations = new List<Location>();
         }
         public string CustomerName { get; set; }
-
-        public string OpportunityName { get; set; }
-
+        //public string OpportunityName { get; set; }
+        public string ContactName { get; set; }
+        public string Email { get; set; }
+        public string phone { get; set; }
         public List<Location> Locations { get;set;}
     }
 
