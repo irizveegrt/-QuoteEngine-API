@@ -38,21 +38,21 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("request received", request);
             var qId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(request).Result;
 
-            // build request - need stored procedure?
-
+            
             //CALL Master stream.
             var client = new RestClient(_config.PartnerAPILinkUrl);
-           
+            MSRequest requestMS = new MSRequest();
             var partnerRequest = new RestRequest()
-                .AddJsonBody(requestAddress);
+                .AddJsonBody(requestMS);
 
-            var response = client.PostAsync<object>(request);
+            var response = client.PostAsync<object>(partnerRequest);
             var result = response.Result;
 
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+            var rfqId = result.ToString(); 
+            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
-            var items = (resultObj["Records"]);
-            var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+            //var items = (resultObj["Records"]);
+            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
 
             //Write to database
             // var returned = await _serviceAvailabilityRepository.SaveResponse(lstResponse);
