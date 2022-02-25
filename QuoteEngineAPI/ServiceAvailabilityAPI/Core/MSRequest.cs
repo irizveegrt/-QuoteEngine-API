@@ -18,8 +18,8 @@ namespace Core
     {
         public string company  { get; set; }
         public string contact { get; set; }
-        //public string phone { get; set; }
-        //public string email { get; set; }
+        public string phone { get; set; }
+        public string email { get; set; }
     }
 
     public class Location

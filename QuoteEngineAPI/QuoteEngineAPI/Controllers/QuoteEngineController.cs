@@ -20,7 +20,7 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMapper _mapper;
-        private static int MaxCount=100;
+        private static int MaxCount = 100;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , IPublishEndpoint publishEndpoint, IMapper mapper)
         {
@@ -30,56 +30,7 @@ namespace QuoteEngineAPI.Controllers
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
-        ////[HttpPost]
-        ////async public Task<Int32> Quote(QuoteRequest request)
-        ////{
-        ////    _logger.LogInformation("request received", request);
-        ////    int qId = 77;
-
-        ////    List<AddressStandardizeEvent> AddressEvents = new List<AddressStandardizeEvent>()
-        ////    {
-        ////         new AddressStandardizeEvent()
-        ////                    {
-        ////                        RecordID = "93",
-        ////                       // QuoteID = 86,
-        ////                        AddressLine1= "100 Newport Avenue Ext",
-        ////                        AddressLine2="",
-        ////                        City= "Quincy",
-        ////                        State= "MA",
-        ////                        PostalCode= "02171"
-        ////                    },
-        ////          new AddressStandardizeEvent()
-        ////                    {
-        ////                        RecordID = "92",
-        ////                       // QuoteID = 86,
-        ////                        AddressLine1= "150 Newport Avenue Ext",
-        ////                        AddressLine2="",
-        ////                        City= "Quincy",
-        ////                        State= "MA",
-        ////                        PostalCode= "02171"
-        ////                    },
-
-        ////    };
-
-
-
-        ////    AddressStandardizeEventList _obj = new AddressStandardizeEventList()
-        ////    {
-        ////        eventlist = new List<AddressStandardizeEvent>()
-        ////    };
-        ////    _obj.eventlist = AddressEvents;
-
-        ////    // SEND a request to process address to rabbit mq
-        ////    //var eventMessage = _mapper.Map<AddressEventList>(_obj);
-        ////    //await _publishEndpoint.Publish<AddressStandardizeEventList>(eventMessage);
-        ////    await _publishEndpoint.Publish<AddressStandardizeEventList>(_obj);
-
-
-
-        ////    return 9999;
-        ////}
-
-
+        
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
@@ -142,10 +93,23 @@ namespace QuoteEngineAPI.Controllers
 
             }
 
-            
-             return BadRequest();
+
+            return BadRequest();
         }
 
+        [HttpGet("/{quoteId}")]
+        async public void QuoteServiceAvailability(Int32 quoteId)
+        {
+            _logger.LogInformation("Quote for Prequal request - received", quoteId);
+
+            //Get LocationQuotes
+            var result =  _quoteRepository.GetQuoteService(quoteId).Result;
+
+            //Send to Queue
+
+
+            //return "Ok";
+        }
 
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
@@ -154,11 +118,11 @@ namespace QuoteEngineAPI.Controllers
             return "In progress";
         }
 
-        [HttpGet("{quoteId}")]
-        public QuoteResponse QuoteResponse(Int32 quoteId)
-        {
-            _logger.LogInformation("get quote request - received", quoteId);
-            return new QuoteResponse();
-        }
+        //[HttpGet("{quoteId}")]
+        //public QuoteResponse QuoteResponse(Int32 quoteId)
+        //{
+        //    _logger.LogInformation("get quote request - received", quoteId);
+        //    return new QuoteResponse();
+        //}
     }
 }

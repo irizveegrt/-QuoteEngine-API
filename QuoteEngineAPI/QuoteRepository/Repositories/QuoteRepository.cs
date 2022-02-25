@@ -149,6 +149,59 @@ namespace Domain.Repositories
 			return dataTable;
 		}
 
+		#region GetQuote
+		public async Task<IEnumerable<MSRequest>> GetQuoteService(Int32 quoteId)
+		{
 
+			List<MSRequest> _list = new List<MSRequest>();
+			var p = new DynamicParameters();
+
+			p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results= await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProducts", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            if (results != null)
+            {
+				foreach( var item in results)
+                {
+					var i = item.QuoteRequestID;
+					string str = "sad";
+					
+					MSRequest _msRequest = new MSRequest()
+					{
+						customerInfo = new customerInfo() {
+							company = item.QuoteCustomerName,
+							contact=item.QuoteContactName,
+							email= item.QuoteContactEmail,
+							phone=item.QuoteContactNumber
+						},
+						terms = item.Term,
+						config = item,
+						
+						locations = new Domain.Models.Location[1] { new Models.Location() 
+																						{ 
+																							location_name=item.LocationName,
+																							npanxx=item.PhoneNumber.ToString().Substring(0,6),
+																							street=string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+																							city=item.City,
+																							state=item.State,
+																							zip=item.ZipCode
+																						}
+						}
+					};
+					
+                }
+            }
+
+			return null;
+
+		}
+
+		#endregion
 	}
 }
