@@ -57,14 +57,17 @@ namespace Core
 
     public class QuoteRequest
     {
+        public int quoteRequestID { get; set; }
+        public string quoteRequestStatus { get; set; }
         public QuoteRequest()
         {
             Locations = new List<Location>();
         }
         public string CustomerName { get; set; }
-
-        public string OpportunityName { get; set; }
-
+        //public string OpportunityName { get; set; }
+        public string ContactName { get; set; }
+        public string Email { get; set; }
+        public string phone { get; set; }
         public List<Location> Locations { get;set;}
     }
 
@@ -86,10 +89,15 @@ namespace Core
 
     public class Product
     {
+        public string graniteQuoteLocationProductID { get; set; }
+        public string ProductFamily { get; set; }
         public string ProductType { get;set;}
-        public string Term { get;set;}
         public string AccessType { get;set;}
-        public string LengthOfTerm { get;set;}
-        public decimal Speed { get;set;}
+        public string AccessType2 { get; set; }
+        public string minSpeed { get;set;}
+        public string IpType { get; set; }
+        public string IpBlock { get; set; } //IPQuantity
+        public string Term { get; set; }
+
     }
 }

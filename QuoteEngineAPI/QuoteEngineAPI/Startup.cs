@@ -1,5 +1,6 @@
 using Domain.Configuration;
 using Domain.Repositories;
+using MassTransit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -34,6 +35,18 @@ namespace QuoteEngineAPI
                 options.ApplicationCode = "QE";
                 options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("QuoteSqlServerConnectionString");
             });
+
+            services.AddAutoMapper(typeof(Startup));
+
+            // MassTransit-RabbitMQ Configuration
+            services.AddMassTransit(config => {
+               
+                config.UsingRabbitMq((ctx, cfg) => {
+                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+                });
+            });
+            services.AddMassTransitHostedService();
+
             services.AddScoped<QuoteRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
@@ -45,12 +58,12 @@ namespace QuoteEngineAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            if (env.IsDevelopment())
-            {
+            //if (env.IsDevelopment())
+           // {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineAPI v1"));
-            }
+            //}
 
             app.UseHttpsRedirection();
 

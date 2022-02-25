@@ -14,6 +14,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using StandardAddressDataAccess;
 using StandardAddressAPI.Models;
+using MassTransit;
+using EventBus.Messages.Core;
+using StandardAddressAPI.EventBusConsumer;
 
 namespace StandardAddressAPI
 {
@@ -39,7 +42,27 @@ namespace StandardAddressAPI
             {
                 options.MelissaDataClientBaseUrl = Configuration.GetSection("Server")["MelissaDataClientLink"];
             });
-           
+
+            services.AddAutoMapper(typeof(Startup));
+            
+
+            // MassTransit-RabbitMQ Configuration
+            services.AddMassTransit(config => {
+
+                config.AddConsumer<AddressEventConsumer>();
+
+                config.UsingRabbitMq((ctx, cfg) => {
+                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+
+                    cfg.ReceiveEndpoint(EventBusConstants.AddressQueue, c => {
+                        c.ConfigureConsumer<AddressEventConsumer>(ctx);
+                    });
+                });
+            });
+            services.AddMassTransitHostedService();
+            
+            // General Configuration
+            services.AddScoped<AddressEventConsumer>();
             services.AddScoped<StandardAddressRepository>();
             
             services.AddControllers();
@@ -55,12 +78,12 @@ namespace StandardAddressAPI
         {
            
 
-            if (env.IsDevelopment())
-            {
+            //if (env.IsDevelopment())
+            //{
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "StandardAddress v1"));
-            }
+           // }
 
             app.UseHttpsRedirection();
 

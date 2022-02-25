@@ -1,6 +1,7 @@
 ﻿using Core;
 using Dapper;
 using Domain.Configuration;
+using Domain.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
@@ -8,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Domain.Repositories
@@ -23,19 +25,24 @@ namespace Domain.Repositories
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
 
-		public async Task<int> SaveQuoteRequest(QuoteRequest newQuote)
+		public async Task<(int, List<LocationDB>)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
 			if (newQuote == null || string.IsNullOrEmpty(newQuote.CustomerName))
 			{
 				_logger.LogError($"Error in SaveQuoteRequest, no customer name present on quote submitted.");
-				return 0;
+				return (0,null);
 			}
+
+			var dataTableLocation = new List<SqlDataRecord>();
+			var dataTableProduct = new List<SqlDataRecord>();
+			GetLocationAndProductTableParameter(newQuote,out dataTableLocation,out dataTableProduct);
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
 			
-			p.Add("@Locations", value: GetLocationTableParameter(newQuote).AsTableValuedParameter("[dbo].[QuoteLocations]"));
-			p.Add("@Products", value: GetProductTableParameter(newQuote).AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
+			p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
+			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
+
 
 			p.Add("@ParentMacnum", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@SalesRepName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -43,8 +50,14 @@ namespace Domain.Repositories
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
-			p.Add("@OpportunityName", value: newQuote.OpportunityName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
+
+			p.Add("@OpportunityName", value: string.Empty, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteCustomerName", value: newQuote.CustomerName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -52,7 +65,7 @@ namespace Domain.Repositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			await cnn.QueryAsync("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			
 			if (p.Get<dynamic>("@QuoteRequestId") == null)
@@ -61,17 +74,20 @@ namespace Domain.Repositories
 				var errCode = p.Get<dynamic>("@ReturnCode");
 			}
 
-
-			return (p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId");
-
+			return (
+				(p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
+				(LocationList == null ? null : LocationList.ToList())
+				);
 		}
 
-
-		private List<SqlDataRecord> GetLocationTableParameter(QuoteRequest req)
+		private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
 		{
 
-			var dataTable = new List<SqlDataRecord>();
-			SqlMetaData[] metaData =
+			dataTableLocation = new List<SqlDataRecord>();
+			dataTableProduct = new List<SqlDataRecord>();
+			
+			int counter = 0;
+			SqlMetaData[] metaDataLocation =
 			{
 				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
 				new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
@@ -88,55 +104,65 @@ namespace Domain.Repositories
 				new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
 				new SqlMetaData("Notes",SqlDbType.VarChar, 255),
 			};
+			SqlMetaData[] metaDataProduct =
+			{
+				new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
+				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
+				new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.Int),
+				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
+				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
+				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
+				new SqlMetaData("CircuitSpeed", SqlDbType.Decimal,8,2),
+
+				new SqlMetaData("CircuitSpeedUnit", SqlDbType.VarChar, 25), //Must be in MBPS
+				new SqlMetaData("IpQuantity", SqlDbType.Int),
+				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
+				new SqlMetaData("Term",SqlDbType.VarChar, 10),
+			};
+
 			foreach (var location in req.Locations)
 			{
-				var record = new SqlDataRecord(metaData);
-					record.SetValue(2, location.Name);
-					record.SetValue(3, location.Address);
+				var record = new SqlDataRecord(metaDataLocation);
+				
+				record.SetValue(0, ++counter); //QuoteLocationID
+
+				record.SetValue(2, location.Name);
+				record.SetValue(3, location.Address);
 				record.SetValue(4, location.City);
 				record.SetValue(5, location.State);
 				record.SetValue(6, location.Zip);
 				record.SetValue(9, location.Phone);
 				record.SetValue(13, location.Notes);
-			
+				dataTableLocation.Add(record);
 
-				dataTable.Add(record);
-			}
+				foreach (var product in location.Products)
+				{
+					var recordP = new SqlDataRecord(metaDataProduct);
+					var speed = product.minSpeed.Split();
+					decimal speedInMBPS = 0;
+					if (speed[1].Equals("GBPS"))
+						speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
+					else // default as MBPS
+						speedInMBPS = Convert.ToDecimal(speed[0]);
 
-			return dataTable;
-		}
+					recordP.SetValue(1, counter); //QuoteLocationID
 
-		private List<SqlDataRecord> GetProductTableParameter(QuoteRequest req)
-		{
+					recordP.SetValue(2, product.graniteQuoteLocationProductID == "" ? null : Convert.ToInt32(product.graniteQuoteLocationProductID));
+					recordP.SetValue(3, product.ProductFamily);
+					recordP.SetValue(4, product.ProductType);
+					recordP.SetValue(5, product.AccessType);
+					recordP.SetValue(6, speedInMBPS);
+					recordP.SetValue(7, "MBPS");
+					recordP.SetValue(8, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
+					recordP.SetValue(9, product.IpType);
+					recordP.SetValue(10, product.Term);
 
-			var dataTable = new List<SqlDataRecord>();
-			SqlMetaData[] metaData =
-			{
-				new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
-				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
-				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
-				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-				new SqlMetaData("CircuitSpeed", SqlDbType.Decimal,8,2),
-				new SqlMetaData("CircuitSpeedUnit", SqlDbType.VarChar, 25),
-				new SqlMetaData("IpQuantity", SqlDbType.Int),
-				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
-				new SqlMetaData("Term",SqlDbType.VarChar, 10),
-			};
-			foreach (var location in req.Locations)
-			{
-				foreach (var product in location.Products) {
-					var record = new SqlDataRecord(metaData);
-					record.SetValue(3, product.ProductType);
-					record.SetValue(2, product.LengthOfTerm);
-					record.SetValue(5, product.Speed);
-					record.SetValue(9, product.Term);
-					record.SetValue(4, product.AccessType);
-					dataTable.Add(record);
+					dataTableProduct.Add(recordP);
 				}
 			}
 
-			return dataTable;
+			
 		}
+
 	}
 }

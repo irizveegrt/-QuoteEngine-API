@@ -44,7 +44,7 @@ namespace StandardAddressAPI.Controllers
         public async Task<object> Post([FromBody] RequestAddress requestAddress)
         {
             var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            client = new RestClient(_address);
+            
             var request = new RestRequest()
                 .AddJsonBody(requestAddress);
 
@@ -57,7 +57,7 @@ namespace StandardAddressAPI.Controllers
             var lstResponse= items.ToObject<List<StandardAddressResponse>>();
            
             //Write to database
-            var returned= await _repository.SaveResponse(lstResponse);
+          //  var returned= await _repository.SaveResponse(lstResponse);
 
             //write to RabbitMQ queue
              

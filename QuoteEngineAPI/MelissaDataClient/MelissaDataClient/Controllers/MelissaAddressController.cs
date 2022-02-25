@@ -27,6 +27,7 @@ namespace MelissaDataClient.Controllers
         public object Post([FromBody] RequestAddress requestAddress)
         {
             MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
+            melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "": requestAddress.requestRefernce;
             melissaDataRequest.Records = requestAddress.addresses;
 
             var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);

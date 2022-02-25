@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+
+namespace Core
+{
+
+    public class ServiceAvailabilityResponse
+    {
+        public ServiceAvailabilityResponse()
+        {
+            Locations = new List<LocationResponse>();
+        }
+        public int RequestTypeID { get; set; }
+        public int QuoteRequestLocationProductID { get; set; }
+
+        public string RFQID { get; set; }
+
+        public List<LocationResponse> Locations{ get; set; }
+    }
+
+    public class LocationResponse
+    {
+        public LocationResponse()
+        {
+            Providers = new List<Provider>();
+        }
+        public string Name { get; set; }
+        public string Phone { get; set; }
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Zip { get; set; }
+        public string Notes { get; set; }
+        public List<Provider> Providers { get; set; }
+    }
+
+
+    public class Provider
+    {
+        public string Name { get; set; }
+        public string Term { get; set; }
+        public string MRCPrice { get; set; }
+        public string Activation { get; set; }
+        public string MRC_G { get; set; }
+        public string NRC_G{ get; set; }
+        public string Show { get; set; }
+        public string ProductType { get; set; }
+        public string AccessType { get; set; }
+        public string LengthOfTerm { get; set; }
+        public string Speed { get; set; }
+        public string Comments { get; set; }
+        public string Markup { get; set; }
+        public string Total { get; set; }
+        public string Discount { get; set; }
+        public string Vendor { get; set; }
+
+    }
+
+    public class ServiceAvailabilityRequest
+    {
+        public int RequestTypeID { get; set; }
+        public int QuoteRequestLocationProductID { get; set; }
+    }
+
+}
