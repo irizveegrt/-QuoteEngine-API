@@ -150,10 +150,10 @@ namespace Domain.Repositories
 		}
 
 		#region GetQuote
-		public async Task<IEnumerable<MSRequest>> GetQuoteService(Int32 quoteId)
+		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
 		{
 
-			List<MSRequest> _list = new List<MSRequest>();
+			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
 			var p = new DynamicParameters();
 
 			p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
@@ -170,38 +170,60 @@ namespace Domain.Repositories
 				foreach( var item in results)
                 {
 					var i = item.QuoteRequestID;
-					string str = "sad";
-					
-					MSRequest _msRequest = new MSRequest()
+
+					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
-						customerInfo = new customerInfo() {
+						QuoteRequestID = item.QuoteRequestID,
+
+						customerInfo = new customerInfo_DB() {
 							company = item.QuoteCustomerName,
-							contact=item.QuoteContactName,
-							email= item.QuoteContactEmail,
-							phone=item.QuoteContactNumber
+							contact = item.QuoteContactName,
+							email = item.QuoteContactEmail,
+							phone = item.QuoteContactNumber
 						},
-						terms = item.Term,
-						config = item,
 						
-						locations = new Domain.Models.Location[1] { new Models.Location() 
-																						{ 
-																							location_name=item.LocationName,
-																							npanxx=item.PhoneNumber.ToString().Substring(0,6),
-																							street=string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-																							city=item.City,
-																							state=item.State,
-																							zip=item.ZipCode
-																						}
+						////config = GetConfigString(item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString()),//item.CircuitSpeed.ToString()
+						location = new Models.Location_DB()
+						{
+							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+							location_name = item.LocationName,
+							npanxx = item.PhoneNumber.ToString(),
+							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.City,
+							state = item.State,
+							zip = item.ZipCode
+						},
+						product = new Models.Product_DB()
+						{
+							QuoteRequestLocationProductId=item.QuoteRequestLocationProductId,
+							ProductFamily = item.ProductFamily,
+							ProductType= item.ProductType,
+							AccessType= item.AccessType,
+							CircuitSpeed = item.CircuitSpeed.ToString(),
+							Term= item.Term,
+							IpQuantity = item.IpQuantity!=null?item.ToString(): "",
+							IpType=item.IpType!=null? item.IpType.ToString():""
 						}
+						
+						
 					};
-					
-                }
+
+
+					//var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
+
+     //               _msRequest.config = GetConfigString
+     //                   (item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString());//item.CircuitSpeed.ToString()
+
+                    _listQuoteProducts.Add(_msRequest);
+				}
+
+				return _listQuoteProducts;
             }
 
 			return null;
 
 		}
 
-		#endregion
+	#endregion
 	}
 }

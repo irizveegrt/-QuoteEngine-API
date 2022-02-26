@@ -9,6 +9,7 @@ using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
+using Domain.Models;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -97,19 +98,98 @@ namespace QuoteEngineAPI.Controllers
             return BadRequest();
         }
 
-        [HttpGet("/{quoteId}")]
-        async public void QuoteServiceAvailability(Int32 quoteId)
+        [HttpPost("DIA/{quoteId}")]
+        async public Task<IActionResult> QuoteServiceAvailability_DIA(Int32 quoteId)
         {
             _logger.LogInformation("Quote for Prequal request - received", quoteId);
 
             //Get LocationQuotes
-            var result =  _quoteRepository.GetQuoteService(quoteId).Result;
+            var quoteServicableDbContext =  _quoteRepository.GetQuoteService(quoteId).Result.ToList();
+            if(quoteServicableDbContext == null)
+                return NotFound();
+
+            //DIA Mapped : quoteServicableDbContext to MSRequest 
+            // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
+            //Add Filter to get DIA
+            var quoteServicableDbContext_DIA=  quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>()
+            foreach (var item_DIA in quoteServicableDbContext_DIA)
+            {
+                QuoteLocationProductEvent _objRequestForQueue_DIA = new QuoteLocationProductEvent()
+                {
+                    QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
+                   _msDiaRquest = new MSDIARequest()
+                   {
+                       customerInfo= _mapper.Map<customerInfo_DB,customerInfo>(item_DIA.customerInfo),
+                       locations= new EventBus.Messages.Events.Location[1] { new EventBus.Messages.Events.Location()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
+                       
+                       productType= item_DIA.product.ProductType,
+                       terms= item_DIA.product.Term,
+                       config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType,
+                           item_DIA.product.CircuitSpeed)
+
+
+
+
+                   }
+                };
+            }
+               
 
             //Send to Queue
+            try
+            {
+                // SEND a request to process address to rabbit mq
+                AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
+                {
+                    eventlist = new List<AddressStandardizeEvent>()
+                };
+                _objPublish.eventlist = batch;
+                await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
 
-
-            //return "Ok";
+                return Ok(result.Count());
+            }
+            catch(Exception ex)
+            {
+                return BadRequest();
+            }
+            
         }
+
+        /// <summary>
+        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
+        /// </summary>
+        /// <returns></returns>
+        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
+        {
+            if (productType == "DIA")
+            {
+                string config = "FPA/INT/{0}/{1}/N/N";
+
+                config = (productAccess == "T1") ? string.Format(config, "DS1", speed)
+                    : (productAccess == "ANY") ? string.Format(config, "ANY", speed)
+                    : (productAccess == "EOC") ? string.Format(config, "EOC", speed)
+                    : (productAccess == "FW") ? string.Format(config, "EOFW", speed)
+                    : (productAccess == "FE") ? string.Format(config, "FASTE", speed)
+                    : (productAccess == "GE") ? string.Format(config, "GIGE", speed)
+                    : (productAccess == "na") ? string.Format(config, "FIBPLS", speed)
+                    : string.Empty;
+
+
+                return config;
+
+            }
+            return string.Empty;
+        }
+
+
 
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
