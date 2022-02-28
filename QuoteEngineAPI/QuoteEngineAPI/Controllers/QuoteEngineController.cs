@@ -111,16 +111,16 @@ namespace QuoteEngineAPI.Controllers
             //DIA Mapped : quoteServicableDbContext to MSRequest 
             // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
             //Add Filter to get DIA
-            var quoteServicableDbContext_DIA=  quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>()
+            var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
             foreach (var item_DIA in quoteServicableDbContext_DIA)
             {
-                QuoteLocationProductEvent _objRequestForQueue_DIA = new QuoteLocationProductEvent()
+                QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
                 {
                     QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
-                   _msDiaRquest = new MSDIARequest()
-                   {
-                       customerInfo= _mapper.Map<customerInfo_DB,customerInfo>(item_DIA.customerInfo),
-                       locations= new EventBus.Messages.Events.Location[1] { new EventBus.Messages.Events.Location()
+                    _msDiaRquest = new MSDIARequest()
+                    {
+                        customerInfo = _mapper.Map<customerInfo_DB, customerInfo>(item_DIA.customerInfo),
+                        locations = new EventBus.Messages.Events.Location[1] { new EventBus.Messages.Events.Location()
                            {
                                location_name=item_DIA.location.location_name,
                                npanxx=item_DIA.location.npanxx.Substring(0, 6),
@@ -129,37 +129,20 @@ namespace QuoteEngineAPI.Controllers
                                state=item_DIA.location.state,
                                zip=item_DIA.location.zip
                            } },
-                       
-                       productType= item_DIA.product.ProductType,
-                       terms= item_DIA.product.Term,
-                       config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType,
-                           item_DIA.product.CircuitSpeed)
 
+                        productType = item_DIA.product.ProductType,
+                        terms = item_DIA.product.Term,
+                        config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
 
-
-
-                   }
-                };
-            }
+                    }
+            };
                
+                await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
 
-            //Send to Queue
-            try
-            {
-                // SEND a request to process address to rabbit mq
-                AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
-                {
-                    eventlist = new List<AddressStandardizeEvent>()
-                };
-                _objPublish.eventlist = batch;
-                await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-
-                return Ok(result.Count());
-            }
-            catch(Exception ex)
-            {
-                return BadRequest();
-            }
+            } //end for
+            
+            return Ok();
+         
             
         }
 
