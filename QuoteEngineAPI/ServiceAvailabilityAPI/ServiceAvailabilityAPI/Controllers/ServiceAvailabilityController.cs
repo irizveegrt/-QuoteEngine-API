@@ -11,6 +11,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
+using QE.Business.Entities;
 
 namespace ServiceAvailabilityAPI.Controllers
 {

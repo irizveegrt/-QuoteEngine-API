@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\QE.Business.Entities\QE.Business.Entities.csproj" />
-    <ProjectReference Include="..\..\ServiceAvailabilityAPI\Core\ServiceAvailability.Core.csproj" />
+    <ProjectReference Include="..\..\ServiceAvailabilityAPI\Core\Core.csproj" />
   </ItemGroup>
 
 </Project>

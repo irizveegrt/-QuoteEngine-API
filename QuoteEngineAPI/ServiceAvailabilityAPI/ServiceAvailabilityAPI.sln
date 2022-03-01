@@ -5,7 +5,7 @@ VisualStudioVersion = 16.0.31424.327
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceAvailabilityAPI", "ServiceAvailabilityAPI\ServiceAvailabilityAPI.csproj", "{983D44CA-9F72-404E-A904-9986172A0B4E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceAvailability.Core", "Core\ServiceAvailability.Core.csproj", "{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Core", "Core\Core.csproj", "{54AEFED2-2FB7-4E5A-8767-9EC748EA6D9B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Domain", "Domain\Domain.csproj", "{49BB5031-21F8-419B-B206-532327A55F9F}"
 EndProject
