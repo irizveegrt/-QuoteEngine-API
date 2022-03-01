@@ -1,5 +1,7 @@
 using Domain.Configuration;
 using Domain.Repositories;
+using EventBus.Messages.Core;
+using MassTransit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -9,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using ServiceAvailabilityAPI.EventBusConsumer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,6 +42,22 @@ namespace ServiceAvailabilityAPI
                 options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
             });
 
+            // MassTransit-RabbitMQ Configuration
+            services.AddMassTransit(config => {
+
+                config.AddConsumer<ServiceEventConsumer>();
+
+                config.UsingRabbitMq((ctx, cfg) => {
+                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+
+                    cfg.ReceiveEndpoint(EventBusConstants.AddressQueue, c => {
+                        c.ConfigureConsumer<ServiceEventConsumer>(ctx);
+                    });
+                });
+            });
+            services.AddMassTransitHostedService();
+
+            // General Configuration
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>

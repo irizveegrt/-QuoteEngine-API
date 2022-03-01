@@ -10,6 +10,7 @@ using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
 using Domain.Models;
+using QE.Business.Entities;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -118,10 +119,10 @@ namespace QuoteEngineAPI.Controllers
                 QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
                 {
                     QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
-                    _msDiaRquest = new MSDIARequest()
+                    _msDiaRquest = new MSRequest()
                     {
                         customerInfo = _mapper.Map<customerInfo_DB, customerInfo>(item_DIA.customerInfo),
-                        locations = new EventBus.Messages.Events.Location[1] { new EventBus.Messages.Events.Location()
+                        locations = new LocationService[1] { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
                                npanxx=item_DIA.location.npanxx.Substring(0, 6),

@@ -4,4 +4,9 @@
     <TargetFramework>net5.0</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\QE.Business.Entities\QE.Business.Entities.csproj" />
+    <ProjectReference Include="..\..\ServiceAvailabilityAPI\Core\ServiceAvailability.Core.csproj" />
+  </ItemGroup>
+
 </Project>
