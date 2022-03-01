@@ -78,7 +78,7 @@ namespace QEReverseProxy
             var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
             
             var permission = new List<Permission> {
-                              new Permission {  Url="/Quote/", Name="admin"}
+                              new Permission {  Url="/Quote", Name="admin"}
                               //new Permission {  Url="/webapi02/test4", Name="admin"},
                               //new Permission {  Url="/webapi02/test4", Name="admin"},
                           };
