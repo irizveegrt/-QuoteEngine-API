@@ -33,6 +33,7 @@ namespace QuoteEngineAPI.Controllers
 
         
         [HttpPost]
+        
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
             _logger.LogInformation("request received", request);
@@ -98,14 +99,14 @@ namespace QuoteEngineAPI.Controllers
             return BadRequest();
         }
 
-        [HttpPost("DIA/{quoteId}")]
+        [HttpPost("/Quote/Service")]
         async public Task<IActionResult> QuoteServiceAvailability_DIA(Int32 quoteId)
         {
             _logger.LogInformation("Quote for Prequal request - received", quoteId);
 
             //Get LocationQuotes
             var quoteServicableDbContext =  _quoteRepository.GetQuoteService(quoteId).Result.ToList();
-            if(quoteServicableDbContext == null)
+            if(quoteServicableDbContext == null || quoteServicableDbContext.Count==0)
                 return NotFound();
 
             //DIA Mapped : quoteServicableDbContext to MSRequest 

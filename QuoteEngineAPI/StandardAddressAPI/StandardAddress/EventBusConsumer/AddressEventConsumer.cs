@@ -81,7 +81,15 @@ namespace StandardAddressAPI.EventBusConsumer
             var returned = await _repository.SaveResponse(lstResponse, requestID);
             #endregion
 
+
+            await context.RespondAsync<MessageAccepted>(new
+            {
+                Value = $"Received: {context.Message.Id}"
+            });
+
             _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
+       
+        
         }
 
     
