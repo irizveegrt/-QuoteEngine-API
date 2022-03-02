@@ -1,9 +1,12 @@
-﻿using Domain.Configuration;
+﻿using Core;
+using Domain.Configuration;
 using Domain.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using QE.Business.Entities;
+using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,11 +35,29 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             try
             {
-                int quoteRequestLocationID = context.Message.QuoteRequestLocationID;
-
+                int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
                 var locationProduct = context.Message._msDiaRquest;
 
-               // await productService.Publish(product);
+                //Create a Request and Save Request
+                ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
+                {  QuoteRequestLocationProductID = _quoteRequestLocationID };
+
+                var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, locationProduct.config).Result;
+
+
+                //CALL Master stream.
+                var client = new RestClient(_config.PartnerAPILinkUrl);
+                MSRequest requestMS = new MSRequest();
+                var partnerRequest = new RestRequest()
+                    .AddJsonBody(requestMS);
+
+                var response = client.PostAsync<object>(partnerRequest);
+                var result = response.Result;
+
+                var rfqId = result.ToString();
+
+
+                // await productService.Publish(product);
 
                 await context.RespondAsync<MessageAccepted>(new
                 {

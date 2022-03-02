@@ -23,7 +23,7 @@ namespace Domain.Repositories
 			_logger = loggerFactory.CreateLogger<ServiceAvailabilityRepository>();
 		}
 
-		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability)
+		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig="")
 		{
 			if (newServiceAvailability == null || newServiceAvailability.RequestTypeID <= 0 )
 			{
@@ -33,11 +33,13 @@ namespace Domain.Repositories
 
 			var p = new DynamicParameters();
 
-			p.Add("@RequestTypeID", value: newServiceAvailability.RequestTypeID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RequestTypeID", value: MSRequestType.RFQEasyQuote, dbType: DbType.Int32, direction: ParameterDirection.Input); 
 			
 			p.Add("@QuoteRequestLocationProductIDs", GetIDsTableParameter(newServiceAvailability).AsTableValuedParameter("[dbo].[IDs]")); 
 
 			p.Add("@RFQNumber", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
+			
+			p.Add("@configString", value: stringconfig, dbType: DbType.String, direction: ParameterDirection.Input); //ASK ILYA
 
 			p.Add("@PartnerRequestID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 	
