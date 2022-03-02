@@ -109,7 +109,7 @@ namespace QEReverseProxy
                 }*/
                 #endregion
 
-                if (UserPermissions.Where(w => w.Url.ToLower() == '/'+ questUrl.Split('/')[1]).Count() > 0)
+                if (UserPermissions.Where(w => w.Url.ToLower() == '/' + questUrl.Split('/')[1]).Count() > 0)
                 {
                     context.Succeed(requirement);
                 }

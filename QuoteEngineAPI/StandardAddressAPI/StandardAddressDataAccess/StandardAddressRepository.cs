@@ -83,8 +83,6 @@ namespace StandardAddressDataAccess
 				DataRow drow = dtTable.NewRow();
 
 				drow["ID"] = item.RecordID;
-				//drow["Notes"] = "Batching created";
-
 				dtTable.Rows.Add(drow);
 			}
 
