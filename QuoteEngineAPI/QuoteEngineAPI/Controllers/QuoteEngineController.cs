@@ -121,7 +121,6 @@ namespace QuoteEngineAPI.Controllers
                     QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
                     _msDiaRquest = new MSRequest()
                     {
-                        //customerInfo = _mapper.Map<customerInfo_DB, customerInfo>(item_DIA.customerInfo),
                         customerInfo = new customerInfo() { 
                             company =item_DIA.customerInfo.company,
                             contact= item_DIA.customerInfo.contact,
