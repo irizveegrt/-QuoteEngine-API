@@ -5,6 +5,8 @@ using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
 using System;
@@ -36,26 +38,36 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
-                var locationProduct = context.Message._msDiaRquest;
+                var msRequest = context.Message._msDiaRquest;
 
-                //Create a Request and Save Request
+                //1. Create a Request and Save Request
                 ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
-                {  QuoteRequestLocationProductID = _quoteRequestLocationID };
+                {  QuoteRequestLocationProductID = _quoteRequestLocationID,
+                   RequestTypeID= Convert.ToInt32(MSRequestType.RFQEasyQuote)
+                };
 
-                var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, locationProduct.config).Result;
+                var requestId =  _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
-                //CALL Master stream.
+                //2. CALL Master streamwit msRequest
                 var client = new RestClient(_config.PartnerAPILinkUrl);
-                MSRequest requestMS = new MSRequest();
+                
                 var partnerRequest = new RestRequest()
-                    .AddJsonBody(requestMS);
+                    .AddJsonBody(msRequest);
 
                 var response = client.PostAsync<object>(partnerRequest);
                 var result = response.Result;
+                
+                    JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+                    int _rfqTrackNum = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString());
+                    int _rfqId = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString());
+                    string _rfqNote = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqNotes"]).Value.ToString();
+                    int _callRemaining = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString());
 
-                var rfqId = result.ToString();
+                    //3 Save Response
+                    var responsePartnerId = _serviceAvailabilityRepository.SaveServiceAvailabilityResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
 
+                
 
                 // await productService.Publish(product);
 
@@ -66,7 +78,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
-                _logger.LogError("ProductChangedConsumerError", ex);
+                _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
             }
         }
     }

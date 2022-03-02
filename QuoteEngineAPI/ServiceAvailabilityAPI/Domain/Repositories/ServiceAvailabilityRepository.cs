@@ -25,7 +25,7 @@ namespace Domain.Repositories
 
 		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig="")
 		{
-			if (newServiceAvailability == null || newServiceAvailability.RequestTypeID <= 0 )
+			if (newServiceAvailability == null)
 			{
 				_logger.LogError($"Error in SaveServiceAvailabilityRequest, no request type present on ServiceAvailability submitted.");
 				return 0;
@@ -33,13 +33,13 @@ namespace Domain.Repositories
 
 			var p = new DynamicParameters();
 
-			p.Add("@RequestTypeID", value: MSRequestType.RFQEasyQuote, dbType: DbType.Int32, direction: ParameterDirection.Input); 
+			p.Add("@RequestTypeID", value: newServiceAvailability.RequestTypeID, dbType: DbType.Int32, direction: ParameterDirection.Input); 
 			
 			p.Add("@QuoteRequestLocationProductIDs", GetIDsTableParameter(newServiceAvailability).AsTableValuedParameter("[dbo].[IDs]")); 
 
 			p.Add("@RFQNumber", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			
-			p.Add("@configString", value: stringconfig, dbType: DbType.String, direction: ParameterDirection.Input); //ASK ILYA
+			p.Add("@configString", value: stringconfig, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerRequestID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 	
@@ -60,6 +60,46 @@ namespace Domain.Repositories
 
 
 			return (p.Get<dynamic>("@PartnerRequestID") == null) ? 0 : p.Get<int>("@PartnerRequestID");
+
+		}
+
+		public async Task<int> SaveServiceAvailabilityResponse(int partnerRequestID, int rfqTrackNum, int rfqId, string rfqNote,int callRemaining)
+		{
+			if ( partnerRequestID==0 || rfqId == 0)
+			{
+				_logger.LogError($"Error in SaveServiceAvailabilityRequest, no request type present on ServiceAvailability submitted.");
+				return 0;
+			}
+
+			var p = new DynamicParameters();
+
+			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input); 
+
+			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
+			await cnn.QueryAsync("Serviceability.SavePostRFQResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@PartnerResponseID") == null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+
+			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
 

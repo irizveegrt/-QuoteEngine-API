@@ -34,7 +34,7 @@ namespace PartnerAPIClient.Controllers
        
         // POST api/<MasterStreamController>
         [HttpPost]
-        public string Post([FromBody] MSRequest msRequest)
+        public IActionResult Post([FromBody] MSRequest msRequest)
         {
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
 
@@ -54,21 +54,30 @@ namespace PartnerAPIClient.Controllers
            
             var result = response.Result;
             //response.IsCompletedSuccessfully
-            if (result.StatusCode == System.Net.HttpStatusCode.OK)
+            try
             {
-                try
+                if (result.StatusCode == System.Net.HttpStatusCode.OK)
                 {
-                    JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
-                    return ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
+                    //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
+                    //string rfqId = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
+                    return Ok(result.Content);// Ok(rfqId);
                 }
-                catch (Exception ex)
+                else if(result.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
-                    throw;
+                    _logger.Log(LogLevel.Error, result.Content.ToString());
+                    return Ok(result.Content);
+
                 }
+               
             }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, ex.Message.ToString());
+            }
+           
             
                 
-            return string.Empty;
+            return BadRequest();
         }
 
         [HttpGet("{rqf_id}")]

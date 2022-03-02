@@ -146,7 +146,7 @@ namespace QuoteEngineAPI.Controllers
                                zip=item_DIA.location.zip
                            } },
 
-                        productType = item_DIA.product.ProductType,
+                        productType =  "Internet",//item_DIA.product.ProductType ==DIA
                         terms = item_DIA.product.Term,
                         config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
 
@@ -168,17 +168,17 @@ namespace QuoteEngineAPI.Controllers
         /// <returns></returns>
         private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
         {
-            if (productType == "DIA")
+            if (productFamily.Equals("Access",StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA",StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/INT/{0}/{1}/N/N";
-
-                config = (productAccess == "T1") ? string.Format(config, "DS1", speed)
-                    : (productAccess == "ANY") ? string.Format(config, "ANY", speed)
-                    : (productAccess == "EOC") ? string.Format(config, "EOC", speed)
-                    : (productAccess == "FW") ? string.Format(config, "EOFW", speed)
-                    : (productAccess == "FE") ? string.Format(config, "FASTE", speed)
-                    : (productAccess == "GE") ? string.Format(config, "GIGE", speed)
-                    : (productAccess == "na") ? string.Format(config, "FIBPLS", speed)
+                var ispeed = Convert.ToDouble(speed);
+                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
+                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
+                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
+                    : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
+                    : (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
                     : string.Empty;
 
 
