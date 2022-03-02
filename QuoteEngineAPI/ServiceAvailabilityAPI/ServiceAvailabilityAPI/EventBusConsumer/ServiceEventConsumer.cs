@@ -46,7 +46,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                    RequestTypeID= Convert.ToInt32(MSRequestType.RFQEasyQuote)
                 };
 
-                var requestId =  _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
+                var requestId = 10;// _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
                 //2. CALL Master streamwit msRequest
@@ -59,10 +59,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var result = response.Result;
                 
                     JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-                    int _rfqTrackNum = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString());
+                    long _rfqTrackNum = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString());
                     int _rfqId = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString());
                     string _rfqNote = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqNotes"]).Value.ToString();
-                    int _callRemaining = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString());
+                    long _callRemaining = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString());
 
                     //3 Save Response
                     var responsePartnerId = _serviceAvailabilityRepository.SaveServiceAvailabilityResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;

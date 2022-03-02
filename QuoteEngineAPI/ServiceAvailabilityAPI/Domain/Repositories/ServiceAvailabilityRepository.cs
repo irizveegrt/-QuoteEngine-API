@@ -63,7 +63,7 @@ namespace Domain.Repositories
 
 		}
 
-		public async Task<int> SaveServiceAvailabilityResponse(int partnerRequestID, int rfqTrackNum, int rfqId, string rfqNote,int callRemaining)
+		public async Task<int> SaveServiceAvailabilityResponse(int partnerRequestID, long rfqTrackNum, int rfqId, string rfqNote,long callRemaining)
 		{
 			if ( partnerRequestID==0 || rfqId == 0)
 			{
@@ -75,11 +75,11 @@ namespace Domain.Repositories
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int64, direction: ParameterDirection.Input);
 			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input); 
 
-			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 
