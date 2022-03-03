@@ -63,7 +63,7 @@ namespace Domain.Repositories
 
 		}
 
-		public async Task<int> SaveServiceAvailabilityResponse(int partnerRequestID, long rfqTrackNum, int rfqId, string rfqNote,long callRemaining)
+		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, long rfqTrackNum, int rfqId, string rfqNote,long callRemaining)
 		{
 			if ( partnerRequestID==0 || rfqId == 0)
 			{
@@ -103,6 +103,48 @@ namespace Domain.Repositories
 
 		}
 
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID, long rfqTrackNum, int rfqId, string rfqNote, long callRemaining)
+		{
+			if (partnerRequestID == 0 || rfqId == 0)
+			{
+				_logger.LogError($"Error in SaveServiceAvailabilityRequest, no request type present on ServiceAvailability submitted.");
+				return 0;
+			}
+
+			var p = new DynamicParameters();
+
+			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int64, direction: ParameterDirection.Input);
+			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
+
+			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
+
+			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
+			await cnn.QueryAsync("Serviceability.SavePostRFQResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@PartnerResponseID") == null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+
+			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
+
+		}
+
+
+
 		private List<SqlDataRecord> GetIDsTableParameter(ServiceAvailabilityRequest req)
 		{
 
@@ -120,5 +162,39 @@ namespace Domain.Repositories
 			return dataTable;
 		}
 
+		private List<SqlDataRecord> GetDIADetailResponseParameter(ServiceAvailabilityRequest req)
+		{
+
+			var dataTable = new List<SqlDataRecord>();
+			SqlMetaData[] metaData =
+			{
+				new SqlMetaData("RowID", SqlDbType.Int),
+				new SqlMetaData("BuildingName", SqlDbType.VarChar),
+				new SqlMetaData("CustomerKey", SqlDbType.VarChar),
+				new SqlMetaData("Street", SqlDbType.VarChar),
+				new SqlMetaData("Country", SqlDbType.VarChar),
+				new SqlMetaData("City", SqlDbType.VarChar),
+				new SqlMetaData("Postal", SqlDbType.VarChar),
+				new SqlMetaData("PrimaryNumber", SqlDbType.VarChar),
+				new SqlMetaData("StreetName", SqlDbType.VarChar),
+				new SqlMetaData("StreetPrefix", SqlDbType.VarChar),
+				new SqlMetaData("Plus4Code", SqlDbType.VarChar),
+				new SqlMetaData("BuildingCategory", SqlDbType.VarChar),
+				new SqlMetaData("NetworkBuildStatus", SqlDbType.VarChar),
+				new SqlMetaData("AccessMediums", SqlDbType.VarChar),
+				new SqlMetaData("Elevation", SqlDbType.VarChar),
+
+				new SqlMetaData("UniqueKey", SqlDbType.VarChar),
+
+			};
+
+			var record = new SqlDataRecord(metaData);
+			record.SetValue(0, req.QuoteRequestLocationProductID);
+			dataTable.Add(record);
+
+
+			return dataTable;
+		}
+		
 	}
 }

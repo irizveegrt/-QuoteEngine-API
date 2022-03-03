@@ -35,8 +35,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<QuoteLocationProductEvent> context)
         {
-            try
-            {
+            //try
+            //{
                 int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
                 var msRequest = context.Message._msDiaRquest;
 
@@ -46,10 +46,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                    RequestTypeID= Convert.ToInt32(MSRequestType.RFQEasyQuote)
                 };
 
-                var requestId = 10;// _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
+                var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
-                //2. CALL Master streamwit msRequest
+                //2. CALL Master stream with msRequest
                 var client = new RestClient(_config.PartnerAPILinkUrl);
                 
                 var partnerRequest = new RestRequest()
@@ -65,21 +65,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     long _callRemaining = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString());
 
                     //3 Save Response
-                    var responsePartnerId = _serviceAvailabilityRepository.SaveServiceAvailabilityResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
+                    var responsePartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
 
-                
 
-                // await productService.Publish(product);
+                    
+                    //  await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
 
-                await context.RespondAsync<MessageAccepted>(new
+            await context.RespondAsync<MessageAccepted>(new
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
-            }
+            //}
+            //catch (Exception ex)
+            //{
+            //    _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
+            //}
         }
     }
 }

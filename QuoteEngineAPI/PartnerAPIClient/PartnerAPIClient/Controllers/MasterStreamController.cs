@@ -36,7 +36,9 @@ namespace PartnerAPIClient.Controllers
         [HttpPost]
         public IActionResult Post([FromBody] MSRequest msRequest)
         {
-            var requestBodyJson = JsonConvert.SerializeObject(msRequest);
+            try
+            {
+                var requestBodyJson = JsonConvert.SerializeObject(msRequest);
 
             var client = new RestClient(_config.MasterStreamAPIUrl)
             {
@@ -54,8 +56,7 @@ namespace PartnerAPIClient.Controllers
            
             var result = response.Result;
             //response.IsCompletedSuccessfully
-            try
-            {
+           
                 if (result.StatusCode == System.Net.HttpStatusCode.OK)
                 {
                     //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
@@ -65,8 +66,17 @@ namespace PartnerAPIClient.Controllers
                 else if(result.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
                     _logger.Log(LogLevel.Error, result.Content.ToString());
-                    return Ok(result.Content);
+                    var _ret = new CreatedAtActionResult("createdobjectresult", "statuscodeobjects", "", new { message = result.Content.ToString(), messageType="404 Bad Request", currentDate = DateTime.Now });
 
+                    // var _ret= ( new CreatedAtActionResult(new { messageType = "400 Bad Request", message=result.Content.ToString() , currentDate = DateTime.Now }) );
+                    //return _ret;
+                    return Ok(result.Content);
+                }
+                else
+                {
+                    _logger.Log(LogLevel.Error, result.Content.ToString());
+                    var _ret = (new UnauthorizedObjectResult(new { messageType = result.StatusCode, message = result.Content.ToString(), currentDate = DateTime.Now }));
+                    return _ret;
                 }
                
             }
@@ -75,8 +85,6 @@ namespace PartnerAPIClient.Controllers
                 _logger.Log(LogLevel.Error, ex.Message.ToString());
             }
            
-            
-                
             return BadRequest();
         }
 
