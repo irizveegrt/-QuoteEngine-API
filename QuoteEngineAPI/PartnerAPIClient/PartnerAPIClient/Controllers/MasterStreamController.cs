@@ -88,22 +88,22 @@ namespace PartnerAPIClient.Controllers
             return BadRequest();
         }
 
-        [HttpGet("{rqf_id}")]
-        public object Get(string rfq_id)
+        [HttpGet]////("{rfq_num}")]
+        public object Get(string rfq_num)
         {
             var client = new RestClient(_config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
 
-            var request = new RestRequest("v2/quotedetailsplus/"+rfq_id, Method.Get);
+            var request = new RestRequest("v2/allquotedetailsplus/" + rfq_num, Method.Get);
 
             var response =  client.ExecuteAsync(request);
 
             var result = response.Result;
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-            //result.ResponseStatus
-            return resultObj; //rtn.Content;
+            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+            //return result;
+            return result.Content; //rtn.Content;
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Core;
 using Domain.Configuration;
+using Domain.Model;
 using Domain.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -46,7 +47,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                    RequestTypeID= Convert.ToInt32(MSRequestType.RFQEasyQuote)
                 };
 
-                var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
+            var requestId = 10;// _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
                 //2. CALL Master stream with msRequest
@@ -59,6 +60,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var result = response.Result;
                 
                     JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+
+            if (resultObj.ContainsKey("error"))
+            {
+                var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
+                //3 Save Response Error
+                var responseErrorPartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, null, null, null, null,_error).Result;
+
+                return;
+            }
+
                     long _rfqTrackNum = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString());
                     int _rfqId = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString());
                     string _rfqNote = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqNotes"]).Value.ToString();
@@ -68,8 +79,39 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var responsePartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
 
 
-                    
-                    //  await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
+
+
+            #region Get Call
+            //1. Save Request
+            _serviceRequest = new ServiceAvailabilityRequest()
+            {
+                QuoteRequestLocationProductID = _quoteRequestLocationID,
+                RequestTypeID = Convert.ToInt32(MSRequestType.AllQuoteDetailsPlus)
+            };
+
+            var getRequestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest,"", _rfqTrackNum.ToString()).Result;
+
+
+            //2. Get Response from MasterStream (via PartnerApi)
+
+            // var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
+            var partnerGetRequest = new RestRequest()
+                    .AddParameter("rfq_num", _rfqTrackNum.ToString());
+            
+            var responseGet = client.ExecuteAsync(partnerGetRequest);
+            
+
+            var resultGet = responseGet.Result;
+
+            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(resultGet.Content);
+
+            Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+
+            //3 Save Response
+            var responseGetPartnerId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+           
+            #endregion
+            //  await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
 
             await context.RespondAsync<MessageAccepted>(new
                 {

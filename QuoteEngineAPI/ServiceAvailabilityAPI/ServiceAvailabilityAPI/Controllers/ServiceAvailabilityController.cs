@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
 using QE.Business.Entities;
+using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -70,6 +71,28 @@ namespace ServiceAvailabilityAPI.Controllers
         public String ServiceAvailabilityStatus(Int32 ServiceAvailabilityId)
         {
             _logger.LogInformation("status request - received", ServiceAvailabilityId);
+            string _rfqTrackNum = "0884409850";
+
+            var client = new RestClient(_config.PartnerAPILinkUrl);// + "?rfq_num=" + _rfqTrackNum);
+            var partnerGetRequest = new RestRequest()
+                    .AddParameter("rfq_num", _rfqTrackNum.ToString());
+            //var request = new RestRequest(rfq_id, Method.Get);
+
+            var responseGet = client.ExecuteAsync(partnerGetRequest);
+            //Root resultGet = responseGet.Result;
+            //Root resultObjGet = JsonConvert.DeserializeObject<Root>(responseGet.Result.Content);
+
+            var resultGet = responseGet.Result;
+
+            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(resultGet.Content);
+
+            Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+
+            //3 Save Response
+            var responseGetPartnerId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(10, rootobject).Result;
+
+
+
             return "In progress";
         }
 
