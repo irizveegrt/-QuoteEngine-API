@@ -47,7 +47,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                    RequestTypeID= Convert.ToInt32(MSRequestType.RFQEasyQuote)
                 };
 
-            var requestId = 10;// _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
+            var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
                 //2. CALL Master stream with msRequest
@@ -99,11 +99,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     .AddParameter("rfq_num", _rfqTrackNum.ToString());
             
             var responseGet = client.ExecuteAsync(partnerGetRequest);
-            
 
             var resultGet = responseGet.Result;
 
-            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(resultGet.Content);
+            string strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
+
+            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
 
             Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
 

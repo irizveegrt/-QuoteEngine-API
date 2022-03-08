@@ -84,8 +84,10 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var resultGet = responseGet.Result;
 
-            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(resultGet.Content);
+            string strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
 
+            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+            
             Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
 
             //3 Save Response

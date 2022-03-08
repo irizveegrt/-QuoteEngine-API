@@ -167,9 +167,9 @@ namespace Domain.Repositories
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
-					new SqlMetaData("TermMonths", SqlDbType.VarChar,5),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
-                    new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
+					new SqlMetaData("TermMonths", SqlDbType.Int),
+					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
                     new SqlMetaData("QuoteLocationId", SqlDbType.Int),
                     new SqlMetaData("ExternalQuoteId", SqlDbType.VarChar,255),
                     
@@ -184,7 +184,7 @@ namespace Domain.Repositories
                     new SqlMetaData("LocationBecameReadyOn", SqlDbType.DateTime),
 
                     new SqlMetaData("ProductSku", SqlDbType.VarChar,255),
-                    new SqlMetaData("ProductName", SqlDbType.VarChar,4),
+                    new SqlMetaData("ProductName", SqlDbType.VarChar,255),
                     new SqlMetaData("ProductClass", SqlDbType.VarChar,50),
 					new SqlMetaData("ProductSubClass", SqlDbType.VarChar,50),
 					new SqlMetaData("ProductGroup", SqlDbType.VarChar,50),
@@ -201,7 +201,7 @@ namespace Domain.Repositories
                     new SqlMetaData("DistMin", SqlDbType.Decimal,8,2),
                     new SqlMetaData("DistMax", SqlDbType.Decimal,8,2),
                     new SqlMetaData("UnitMin", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("UnitMax", SqlDbType.Decimal),
+                    new SqlMetaData("UnitMax", SqlDbType.Decimal,8,2),
 
 					new SqlMetaData("Quantity", SqlDbType.Int),
                     new SqlMetaData("Amount", SqlDbType.Decimal,8,2),
@@ -217,37 +217,36 @@ namespace Domain.Repositories
 
 				int Count = 0;
                 foreach (var qd in quoteDetail.quotes)
-				{
-					SqlDataRecord record = new SqlDataRecord(metaData);
-					
-					record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
+				{	
 					foreach (var pd in qd.providers)
-					{
-						record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);
-						record.SetValue(record.GetOrdinal("ProviderName"), pd.provider_name);
-						
+					{	
 						foreach (var loc in pd.locations)
-						{
-							Location_Info _location_Info = loc.location_info;
-							
-							record.SetValue(record.GetOrdinal("LocationName"), _location_Info.location_name);
-							record.SetValue(record.GetOrdinal("Npanxx"), _location_Info.npanxx);
-							record.SetValue(record.GetOrdinal("address"), _location_Info.address);
-							record.SetValue(record.GetOrdinal("City"), _location_Info.city);
-							record.SetValue(record.GetOrdinal("State"), _location_Info.state);
-							record.SetValue(record.GetOrdinal("Zip"), _location_Info.zip);
-							record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
-							record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
-							record.SetValue(record.GetOrdinal("LocationBecameReadyOn"),Convert.ToDateTime( _location_Info.became_ready_on));
-
-
-							Quote_Location_Info _quote_location_info = loc.quote_location_info;
-							record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);
-							record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
-
-
+						{	
 							foreach (Sku sku in loc.skus)
 							{
+								SqlDataRecord record = new SqlDataRecord(metaData);
+								record.SetValue(record.GetOrdinal("RowID"), ++Count);
+								record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
+
+								record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);
+								record.SetValue(record.GetOrdinal("ProviderName"), pd.provider_name);
+
+								Location_Info _location_Info = loc.location_info;
+
+								record.SetValue(record.GetOrdinal("LocationName"), _location_Info.location_name);
+								record.SetValue(record.GetOrdinal("Npanxx"), _location_Info.npanxx);
+								record.SetValue(record.GetOrdinal("address"), _location_Info.address);
+								record.SetValue(record.GetOrdinal("City"), _location_Info.city);
+								record.SetValue(record.GetOrdinal("State"), _location_Info.state);
+								record.SetValue(record.GetOrdinal("Zip"), _location_Info.zip);
+								record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
+								record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
+								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), Convert.ToDateTime(_location_Info.became_ready_on));
+
+								Quote_Location_Info _quote_location_info = loc.quote_location_info;
+								record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);
+								record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
+
 								record.SetValue(record.GetOrdinal("ProductSku"), sku.sku);
 								record.SetValue(record.GetOrdinal("ProductName"), sku.name);
 								record.SetValue(record.GetOrdinal("ProductClass"), sku._class);
@@ -258,7 +257,7 @@ namespace Domain.Repositories
 								record.SetValue(record.GetOrdinal("ProductSubType"), sku.subtype);
 								record.SetValue(record.GetOrdinal("Distance"), sku.distance);
 								record.SetValue(record.GetOrdinal("PerLocComments"), sku.per_loc_comments);
-								record.SetValue(record.GetOrdinal("AmountType"), sku.amount);
+								record.SetValue(record.GetOrdinal("AmountType"), sku.amount_type);
 								record.SetValue(record.GetOrdinal("Instance"), sku.instance);
 								record.SetValue(record.GetOrdinal("Market"), sku.market);
 								record.SetValue(record.GetOrdinal("SubMarket"), sku.submarket);
@@ -278,7 +277,6 @@ namespace Domain.Repositories
 								record.SetValue(record.GetOrdinal("PromotionName"), sku.promotion_code);
 								record.SetValue(record.GetOrdinal("PromotionCode"), sku.promotion_code);
 
-								record.SetValue(record.GetOrdinal("RowID"),++Count );
 								dataTable.Add(record);
 							}
 						}
