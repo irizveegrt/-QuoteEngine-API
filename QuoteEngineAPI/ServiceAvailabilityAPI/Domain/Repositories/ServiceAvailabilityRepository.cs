@@ -167,7 +167,7 @@ namespace Domain.Repositories
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
-					//new SqlMetaData("Term_months", SqlDbType.VarChar,5),
+					new SqlMetaData("TermMonths", SqlDbType.VarChar,5),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
                     new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
                     new SqlMetaData("QuoteLocationId", SqlDbType.Int),
@@ -186,7 +186,7 @@ namespace Domain.Repositories
                     new SqlMetaData("ProductSku", SqlDbType.VarChar,255),
                     new SqlMetaData("ProductName", SqlDbType.VarChar,4),
                     new SqlMetaData("ProductClass", SqlDbType.VarChar,50),
-					//new SqlMetaData("ProductSubClass", SqlDbType.VarChar,50),
+					new SqlMetaData("ProductSubClass", SqlDbType.VarChar,50),
 					new SqlMetaData("ProductGroup", SqlDbType.VarChar,50),
                     new SqlMetaData("ProductSubGroup", SqlDbType.VarChar,25),
                     new SqlMetaData("ProductType", SqlDbType.VarChar,25),
@@ -203,8 +203,7 @@ namespace Domain.Repositories
                     new SqlMetaData("UnitMin", SqlDbType.Decimal,8,2),
                     new SqlMetaData("UnitMax", SqlDbType.Decimal),
 
-
-				new SqlMetaData("Quantity", SqlDbType.Int),
+					new SqlMetaData("Quantity", SqlDbType.Int),
                     new SqlMetaData("Amount", SqlDbType.Decimal,8,2),
                     new SqlMetaData("Cost", SqlDbType.Decimal,8,2),
                     new SqlMetaData("Markup", SqlDbType.Decimal,8,2),
@@ -221,7 +220,7 @@ namespace Domain.Repositories
 				{
 					SqlDataRecord record = new SqlDataRecord(metaData);
 					
-					//record.SetValue(record.GetOrdinal("Term_months"), qd.term_months);
+					record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
 					foreach (var pd in qd.providers)
 					{
 						record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);
@@ -252,7 +251,7 @@ namespace Domain.Repositories
 								record.SetValue(record.GetOrdinal("ProductSku"), sku.sku);
 								record.SetValue(record.GetOrdinal("ProductName"), sku.name);
 								record.SetValue(record.GetOrdinal("ProductClass"), sku._class);
-						//record.SetValue(record.GetOrdinal("ProductSubClass"), sku.subclass);
+								record.SetValue(record.GetOrdinal("ProductSubClass"), sku.subclass);
 								record.SetValue(record.GetOrdinal("ProductGroup"), sku.group);
 								record.SetValue(record.GetOrdinal("ProductSubGroup"), sku.subgroup);
 								record.SetValue(record.GetOrdinal("ProductType"), sku.type);
