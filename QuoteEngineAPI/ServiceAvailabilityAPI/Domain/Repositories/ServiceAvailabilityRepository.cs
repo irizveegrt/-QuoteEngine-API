@@ -213,7 +213,16 @@ namespace Domain.Repositories
                     new SqlMetaData("PromotionName", SqlDbType.VarChar,100),
                     new SqlMetaData("PromotionCode", SqlDbType.VarChar,100),
 
-                };
+					//To Granite Transformation
+					new SqlMetaData("GraniteProductFamily", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductType", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductGroup", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteAccessType", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDescription", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
+
+				};
 
 				int Count = 0;
                 foreach (var qd in quoteDetail.quotes)
@@ -276,6 +285,26 @@ namespace Domain.Repositories
 								record.SetValue(record.GetOrdinal("PromotionGroup"), sku.promotion_group);
 								record.SetValue(record.GetOrdinal("PromotionName"), sku.promotion_code);
 								record.SetValue(record.GetOrdinal("PromotionCode"), sku.promotion_code);
+
+								//To Granite Transformation
+								var strTransform = sku.subgroup.Split(" ");
+								var strAccess = strTransform[1].Equals("DS1", StringComparison.OrdinalIgnoreCase) ? "T1"
+									: strTransform[1].Equals("ANY", StringComparison.OrdinalIgnoreCase) ? "ANY"
+									: strTransform[1].Equals("EOC", StringComparison.OrdinalIgnoreCase) ? "EOC"
+									: strTransform[1].Equals("EoFW", StringComparison.OrdinalIgnoreCase) ? "FW"
+									: strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? "FE"
+									: strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? "GE"
+									: strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD
+									: strTransform[1];
+								var strSpeed = strTransform[0].Replace("M", "");
+
+								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
+								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
+								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER3" );
+								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
+								record.SetValue(record.GetOrdinal("GraniteProductDescription"),"DIA" );
+								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
+								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
 
 								dataTable.Add(record);
 							}

@@ -71,7 +71,8 @@ namespace ServiceAvailabilityAPI.Controllers
         public String ServiceAvailabilityStatus(Int32 ServiceAvailabilityId)
         {
             _logger.LogInformation("status request - received", ServiceAvailabilityId);
-            string _rfqTrackNum = "0884409850";
+            string _rfqTrackNum = "1805148146";//"0884409850";
+
 
             var client = new RestClient(_config.PartnerAPILinkUrl);// + "?rfq_num=" + _rfqTrackNum);
             var partnerGetRequest = new RestRequest()
