@@ -82,7 +82,7 @@ namespace Domain.Repositories
 		}
 		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, long? rfqTrackNum, int? rfqId, string rfqNote,long? callRemaining, string errorMsg="")
 		{
-			if ( partnerRequestID==0 || rfqId == 0)
+			if ( partnerRequestID==0 )
 			{
 				_logger.LogError($"Error in SaveRFQEasyQuoteResponse, no request type present on ServiceAvailability submitted.");
 				return 0;
@@ -91,11 +91,19 @@ namespace Domain.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+			
+			if (!string.IsNullOrEmpty(errorMsg))
+			{
+				p.Add("@PartnerStatus", value: "Error", dbType: DbType.String, direction: ParameterDirection.Input);
+				p.Add("@PartnerMessage", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
+			}
+			else
+            {
+				p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+			}
 			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int64, direction: ParameterDirection.Input);
 			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input); 
-
+			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
@@ -119,9 +127,9 @@ namespace Domain.Repositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,Rootobject quoteDetail )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,Rootobject quoteDetail, string errorMsg ="" )
 		{
-			if (partnerRequestID == 0 || quoteDetail ==null)
+			if (partnerRequestID == 0 )
 			{
 				_logger.LogError($"Error in SaveAllQuoteDetailsPlusResponse, no request type present on ServiceAvailability submitted.");
 				return 0;
@@ -132,8 +140,15 @@ namespace Domain.Repositories
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@RFQStatus", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 			
+			if (string.IsNullOrEmpty(errorMsg))
+			{	
+				p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+			}
+			else
+            {
+				p.Add("@PartnerMessage", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
+			}
 			p.Add("@ResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 			
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);

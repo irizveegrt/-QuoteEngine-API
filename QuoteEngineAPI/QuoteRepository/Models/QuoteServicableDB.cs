@@ -11,10 +11,6 @@ namespace Domain.Models
     {
         public int QuoteRequestID { get; set; }
         public customerInfo_DB customerInfo { get; set; }
-        //public string productType { get; set; }
-        //public string config { get; set; } //--DIA
-        //public string terms { get; set; }
-        //public string IpType { get; set; }
         public Location_DB location { get; set; }
         public Product_DB product { get; set; }
     }

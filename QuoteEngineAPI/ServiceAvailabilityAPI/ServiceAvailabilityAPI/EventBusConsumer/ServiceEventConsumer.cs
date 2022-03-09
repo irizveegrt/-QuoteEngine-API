@@ -103,14 +103,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var resultGet = responseGet.Result;
 
             string strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
-
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+            int returnPartnerResponseId = -1;
+            if (strContent.Contains("error"))
+            {
+                JObject obj = JObject.Parse(dobj);
 
-            Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                var _error = (string)obj["error"];
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+            }
+            else
+            {
+                Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                //3 Save Response
+                if (rootobject.rfqStatus == "Completed")
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+                else //Try again using Retry Patter via Polly framework
+                {
 
-            //3 Save Response
-            var responseGetPartnerId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
-           
+                }
+            }
             #endregion
             //  await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
 
