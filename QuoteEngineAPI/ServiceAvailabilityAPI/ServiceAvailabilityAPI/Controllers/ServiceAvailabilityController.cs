@@ -67,36 +67,45 @@ namespace ServiceAvailabilityAPI.Controllers
             return qId;
         }
 
-        [HttpGet("{ServiceAvailabilityId}/status")]
-        public String ServiceAvailabilityStatus(Int32 ServiceAvailabilityId)
+        [HttpGet("{ServiceAvailabilityRfqNum}/status")]
+        public String ServiceAvailability_RFQStatus(Int32 ServiceAvailabilityRfqNum)
         {
-            _logger.LogInformation("status request - received", ServiceAvailabilityId);
-            string _rfqTrackNum = "1805148146";//"0884409850";
+            _logger.LogInformation("status request - received", ServiceAvailabilityRfqNum);
+            int returnPartnerResponseId =-99;
+
+            string _rfqTrackNum = ServiceAvailabilityRfqNum.ToString();  // "0884409850";// "18051481461";
 
 
             var client = new RestClient(_config.PartnerAPILinkUrl);// + "?rfq_num=" + _rfqTrackNum);
             var partnerGetRequest = new RestRequest()
                     .AddParameter("rfq_num", _rfqTrackNum.ToString());
-            //var request = new RestRequest(rfq_id, Method.Get);
+            
 
             var responseGet = client.ExecuteAsync(partnerGetRequest);
-            //Root resultGet = responseGet.Result;
-            //Root resultObjGet = JsonConvert.DeserializeObject<Root>(responseGet.Result.Content);
+          
 
             var resultGet = responseGet.Result;
 
             string strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
 
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-            
-            Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+            if (strContent.Contains("error"))
+            {
+                JObject obj = JObject.Parse(dobj);
 
-            //3 Save Response
-            var responseGetPartnerId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(10, rootobject).Result;
+                var _error = (string)obj["error"];
+                return "Response Error , ResponseID: " + _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(-1, null, _error).Result;
+            }
+            else
+            {
+                Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                //3 Save Response
+                if(rootobject.rfqStatus== "Completed")
+                    return "Response Completed Status, ResponseID" + _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(-1, rootobject).Result;
+            }
 
 
-
-            return "In progress";
+            return returnPartnerResponseId.ToString();
         }
 
         [HttpGet("{ServiceAvailabilityId}")]
