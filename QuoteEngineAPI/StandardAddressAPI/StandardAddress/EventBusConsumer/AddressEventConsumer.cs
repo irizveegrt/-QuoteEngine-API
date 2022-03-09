@@ -20,18 +20,20 @@ namespace StandardAddressAPI.EventBusConsumer
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<AddressEventConsumer> _logger;
-
+        private readonly IPublishEndpoint _publishEndpoint;
         private readonly StandardAddressRepository _repository;
         private readonly ServerConfiguration _config;
 
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
+            IPublishEndpoint publishEndpoint,
             IOptionsMonitor<ServerConfiguration> config
             )
         {
            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _repository = repository;
             _config = config.CurrentValue;
 
@@ -81,15 +83,19 @@ namespace StandardAddressAPI.EventBusConsumer
             var returned = await _repository.SaveResponse(lstResponse, requestID);
             #endregion
 
-
-            await context.RespondAsync<MessageAccepted>(new
+            //send response back to Queue to QuoteEngineAPI
+            // SEND a request to process response to rabbit mq
+            AddressStandardizeResponseEventList addressResponses = new AddressStandardizeResponseEventList();
+            
+            foreach(var add in lstResponse)
             {
-                Value = $"Received: {context.Message.Id}"
-            });
+                var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
+                addressResponses.eventlist.Add(addressEvent);
+            }
+     
+            await _publishEndpoint.Publish<AddressStandardizeResponseEventList>(addressResponses);
 
             _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
-       
-        
         }
 
     

@@ -4,6 +4,10 @@ namespace EventBus.Messages.Events
 {
     public class AddressStandardizeEventList : IntegrationBaseEvent
     {
+        public AddressStandardizeEventList()
+        {
+            eventlist = new List<AddressStandardizeEvent>();
+        }
         public List<AddressStandardizeEvent> eventlist { get; set; }
     }
 
@@ -19,6 +23,7 @@ namespace EventBus.Messages.Events
         public string State { get; set; }
 
         public string PostalCode { get; set; }
+
 
     }
 }
