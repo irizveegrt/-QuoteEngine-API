@@ -80,6 +80,29 @@ namespace Domain.Repositories
 				);
 		}
 
+		public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
+        {
+			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+				var parameters = new { RecordId = recordID };
+				var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
+				where QuoteRequestLocationId IN(
+				select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
+				QuoteRequestID in (
+				select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
+				join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
+				where qlp.QuoteRequestLocationID = @RecordId
+				))");
+
+				var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
+
+				return (
+				(productList == null ? 0 : productList.Count(),
+				productList == null ? null : productList.ToList()
+				));
+			}
+		}
+
 		private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
 		{
 
@@ -140,10 +163,17 @@ namespace Domain.Repositories
 					var recordP = new SqlDataRecord(metaDataProduct);
 					var speed = product.minSpeed.Split();
 					decimal speedInMBPS = 0;
-					if (speed[1].Equals("GBPS"))
-						speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
-					else // default as MBPS
-						speedInMBPS = Convert.ToDecimal(speed[0]);
+					if (speed.Length > 1)
+					{
+						if (speed[1].Equals("GBPS"))
+							speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
+						else // default as MBPS
+							speedInMBPS = Convert.ToDecimal(speed[0]);
+					}
+                    else
+                    {
+						throw new Exception("Invalid speed format -");
+                    }
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 
