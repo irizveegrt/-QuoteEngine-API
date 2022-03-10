@@ -64,7 +64,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     newProduct._msDiaRquest.locations[0].street = e.AddressLine1;
                     newProduct._msDiaRquest.locations[0].zip = e.PostalCode;
 
-                    await _publishEndpoint.Publish(newProduct);
+                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(newProduct);
 
                 }
             }

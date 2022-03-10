@@ -58,6 +58,7 @@ namespace ServiceAvailabilityAPI
             services.AddMassTransitHostedService();
 
             // General Configuration
+            services.AddScoped<ServiceEventConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
