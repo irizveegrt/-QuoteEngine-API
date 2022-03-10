@@ -1,5 +1,5 @@
 using Domain.Configuration;
-using Domain.Repositories;
+using Domain.SARepositories;
 using EventBus.Messages.Core;
 using MassTransit;
 using Microsoft.AspNetCore.Builder;
@@ -50,7 +50,7 @@ namespace ServiceAvailabilityAPI
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
 
-                    cfg.ReceiveEndpoint(EventBusConstants.AddressQueue, c => {
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<ServiceEventConsumer>(ctx);
                     });
                 });

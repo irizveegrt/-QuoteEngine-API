@@ -5,7 +5,7 @@ VisualStudioVersion = 16.0.32002.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineAPI", "QuoteEngineAPI\QuoteEngineAPI.csproj", "{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Domain", "QuoteRepository\Domain.csproj", "{80127CF8-8938-4D5F-9A34-0E5A01413A05}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DomainQE", "QuoteRepository\DomainQE.csproj", "{80127CF8-8938-4D5F-9A34-0E5A01413A05}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Core", "Core\Core.csproj", "{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}"
 EndProject

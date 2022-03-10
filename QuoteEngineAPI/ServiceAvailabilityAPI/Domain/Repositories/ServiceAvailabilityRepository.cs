@@ -1,7 +1,7 @@
 ﻿using Core;
 using Dapper;
 using Domain.Configuration;
-using Domain.Model;
+using Domain.SAModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
@@ -12,7 +12,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Domain.Repositories
+namespace Domain.SARepositories
 {
     public class ServiceAvailabilityRepository
     {

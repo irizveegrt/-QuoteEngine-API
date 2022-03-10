@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Domain.Repositories;
+using DomainQE.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;

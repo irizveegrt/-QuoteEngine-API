@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Repositories;
+using Domain.SARepositories;
 using Core;
 using RestSharp;
 using Newtonsoft.Json.Linq;
@@ -12,7 +12,7 @@ using Newtonsoft.Json;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
 using QE.Business.Entities;
-using Domain.Model;
+using Domain.SAModel;
 
 namespace ServiceAvailabilityAPI.Controllers
 {

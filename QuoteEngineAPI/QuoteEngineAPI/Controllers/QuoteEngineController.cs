@@ -4,14 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Repositories;
 using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Http;
-using Domain.Models;
 using QE.Business.Entities;
+using DomainQE.Repositories;
+using DomainQE.Models;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -116,7 +116,7 @@ namespace QuoteEngineAPI.Controllers
 
             //Get LocationQuotes
             var quoteServicableDbContext =  _quoteRepository.GetQuoteService(quoteId).Result.ToList();
-            if(quoteServicableDbContext == null || quoteServicableDbContext.Count==0)
+            if(quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 return NotFound();
 
             //DIA Mapped : quoteServicableDbContext to MSRequest 

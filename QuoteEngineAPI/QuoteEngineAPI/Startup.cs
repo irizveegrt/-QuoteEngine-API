@@ -1,5 +1,5 @@
-using Domain.Configuration;
-using Domain.Repositories;
+using DomainQE.Configuration;
+using DomainQE.Repositories;
 using EventBus.Messages.Core;
 using MassTransit;
 using Microsoft.AspNetCore.Builder;
@@ -44,6 +44,7 @@ namespace QuoteEngineAPI
             services.AddMassTransit(config =>
             {
                 config.AddConsumer<AddressResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) =>
                 {
@@ -53,11 +54,16 @@ namespace QuoteEngineAPI
                     {
                         c.ConfigureConsumer<AddressResponseEventConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();
             // General Configuration
             services.AddScoped<AddressResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>

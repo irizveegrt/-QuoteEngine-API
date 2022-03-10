@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using Domain.Models;
 using EventBus.Messages.Events;
 using System;
 using System.Collections.Generic;
