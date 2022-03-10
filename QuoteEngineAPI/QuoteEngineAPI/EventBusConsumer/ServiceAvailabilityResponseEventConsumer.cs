@@ -37,7 +37,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<Rootobject> context)
         {
-            _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
+            _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
             // var command = _mapper.Map<command>(context.Message);
             //  var result = await _mediator.Send(command);
             var _list = context.Message.quotes;

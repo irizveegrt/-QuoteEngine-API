@@ -17,18 +17,20 @@ namespace QuoteEngineAPI.EventBusConsumer
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<AddressResponseEventConsumer> _logger;
-
+        private readonly IPublishEndpoint _publishEndpoint;
         private readonly QuoteRepository _repository;
        // private readonly ServerConfiguration _config;
 
         public AddressResponseEventConsumer( IMapper mapper, ILogger<AddressResponseEventConsumer> logger,
-            QuoteRepository repository
+            QuoteRepository repository,
+              IPublishEndpoint publishEndpoint
            // IOptionsMonitor<ServerConfiguration> config
             )
         {
            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _repository = repository;
            // _config = config.CurrentValue;
 
@@ -43,7 +45,31 @@ namespace QuoteEngineAPI.EventBusConsumer
 
             foreach (var e in _list) {
                 _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
-                    }
+                // get products for quote - 
+                var (count, products) = _repository.GetQuoteProductLocationsByQuoteLocationId(e.RecordID).Result;
+
+                foreach (var p in products)
+                {
+                    // map it to QuoteLocationProductEvent
+                    //TODO some mapping issues here - I think we need to
+                    //ensure status of all data is correct - this could get 1 out of 1000 and 
+                    //continue processing even thought they are not complete.
+                    QuoteLocationProductEvent newProduct = new QuoteLocationProductEvent();
+                    newProduct.QuoteRequestLocationID = Int32.Parse(p.QuoteRequestLocationID);
+                    newProduct._msDiaRquest = new QE.Business.Entities.MSRequest();
+                    newProduct._msDiaRquest.locations = new QE.Business.Entities.LocationService[1];
+                    newProduct._msDiaRquest.locations[0] = new QE.Business.Entities.LocationService();
+                    newProduct._msDiaRquest.locations[0].city = e.City;
+                    newProduct._msDiaRquest.locations[0].state = e.State;
+                    newProduct._msDiaRquest.locations[0].street = e.AddressLine1;
+                    newProduct._msDiaRquest.locations[0].zip = e.PostalCode;
+
+                    await _publishEndpoint.Publish(newProduct);
+
+                }
+            }
+
+           
            // TODO: check to see if batches are completed
             //#region Get RequestID
             //int requestID;
