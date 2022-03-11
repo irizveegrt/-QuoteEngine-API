@@ -49,6 +49,9 @@ namespace QEReverseProxy
             var questUrl = fileContext?.Request?.Path.Value?.ToLower();
             var method = fileContext?.Request?.Method;
 
+            var logger = NLog.LogManager.GetCurrentClassLogger();
+            logger.Info("Route Url " + questUrl);
+
           //Assign user permission
             UserPermissions = _userPermissions;
            //Check verified user
@@ -112,10 +115,12 @@ namespace QEReverseProxy
                 if (UserPermissions.Where(w => w.Url.ToLower() == '/' + questUrl.Split('/')[1]).Count() > 0)
                 {
                     context.Succeed(requirement);
+                    logger.Info("Route Url Permission Passed"  );
                 }
                 else
                 {
                     context.Fail();
+                    logger.Info("Route Url Failed");
                 }
             }
             return Task.CompletedTask;
