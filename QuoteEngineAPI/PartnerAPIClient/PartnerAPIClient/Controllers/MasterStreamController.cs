@@ -30,63 +30,80 @@ namespace PartnerAPIClient.Controllers
             _config = config.CurrentValue;
             _logger = logger;
         }
-       
-       
+
+
         // POST api/<MasterStreamController>
         [HttpPost]
-        public string Post([FromBody] MSRequest msRequest)
+        public IActionResult Post([FromBody] MSRequest msRequest)
         {
-            var requestBodyJson = JsonConvert.SerializeObject(msRequest);
-
-            var client = new RestClient(_config.MasterStreamAPIUrl)
+            try
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
-            };
+                var requestBodyJson = JsonConvert.SerializeObject(msRequest);
 
-            var request = new RestRequest("v2/rfqeasyquote",Method.Post);
-
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-
-            request.AddJsonBody(requestBodyJsonElement);
-
-            var response = client.ExecuteAsync(request);
-           
-            var result = response.Result;
-            //response.IsCompletedSuccessfully
-            if (result.StatusCode == System.Net.HttpStatusCode.OK)
-            {
-                try
+                var client = new RestClient(_config.MasterStreamAPIUrl)
                 {
-                    JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
-                    return ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
-                }
-                catch (Exception ex)
+                    Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+                };
+
+                var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+
+                using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+                JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
+                request.AddJsonBody(requestBodyJsonElement);
+
+                var response = client.ExecuteAsync(request);
+
+                var result = response.Result;
+                //response.IsCompletedSuccessfully
+
+                if (result.StatusCode == System.Net.HttpStatusCode.OK)
                 {
-                    throw;
+                    //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
+                    //string rfqId = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
+                    return Ok(result.Content);// Ok(rfqId);
                 }
+                else if (result.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    _logger.Log(LogLevel.Error, result.Content.ToString());
+                    var _ret = new CreatedAtActionResult("createdobjectresult", "statuscodeobjects", "", new { message = result.Content.ToString(), messageType = "404 Bad Request", currentDate = DateTime.Now });
+
+                    // var _ret= ( new CreatedAtActionResult(new { messageType = "400 Bad Request", message=result.Content.ToString() , currentDate = DateTime.Now }) );
+                    //return _ret;
+                    return Ok(result.Content);
+                }
+                else
+                {
+                    _logger.Log(LogLevel.Error, result.Content.ToString());
+                    var _ret = (new UnauthorizedObjectResult(new { messageType = result.StatusCode, message = result.Content.ToString(), currentDate = DateTime.Now }));
+                    return _ret;
+                }
+
             }
-            
-                
-            return string.Empty;
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, ex.Message.ToString());
+            }
+
+            return BadRequest();
         }
 
-        [HttpGet("{rqf_id}")]
-        public object Get(string rfq_id)
+        [HttpGet]////("{rfq_num}")]
+        public object Get(string rfq_num)
         {
             var client = new RestClient(_config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
 
-            var request = new RestRequest("v2/quotedetailsplus/"+rfq_id, Method.Get);
+            var request = new RestRequest("v2/allquotedetailsplus/" + rfq_num, Method.Get);
 
-            var response =  client.ExecuteAsync(request);
+            var response = client.ExecuteAsync(request);
 
             var result = response.Result;
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-            //result.ResponseStatus
-            return resultObj; //rtn.Content;
+            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+            //return result;
+            return result.Content; //rtn.Content;
         }
     }
 }
