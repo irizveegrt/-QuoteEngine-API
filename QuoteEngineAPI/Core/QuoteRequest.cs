@@ -8,52 +8,44 @@ namespace Core
     {
         public QuoteResponse()
         {
-            Locations = new List<LocationResponse>();
+            ProductLocation = new List<ProductLocationResponse>();
         }
-        public string CustomerName { get; set; }
+        public string QuoteID { get; set; }
 
-        public string OpportunityName { get; set; }
-
-        public List<LocationResponse> Locations{ get; set; }
+        public string QuoteStatus { get; set; }
+      
+        public List<ProductLocationResponse> ProductLocation{ get; set; }
     }
 
-    public class LocationResponse
+    public class ProductLocationResponse
     {
-        public LocationResponse()
-        {
-            Providers = new List<Provider>();
-        }
-        public string Name { get; set; }
-        public string Phone { get; set; }
-        public string Address { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public string Zip { get; set; }
-        public string Notes { get; set; }
-        public List<Provider> Providers { get; set; }
-    }
+        public string RecordStatus { get; set; }
 
+        public string RecordErrorInfo { get; set; }
 
-    public class Provider
-    {
-        public string Name { get; set; }
-        public string Term { get; set; }
-        public string MRCPrice { get; set; }
-        public string Activation { get; set; }
-        public string MRC_G { get; set; }
-        public string NRC_G{ get; set; }
-        public string Show { get; set; }
+        public string CheapestProductFlag { get; set; }
         public string ProductType { get; set; }
         public string AccessType { get; set; }
-        public string LengthOfTerm { get; set; }
-        public string Speed { get; set; }
-        public string Comments { get; set; }
-        public string Markup { get; set; }
-        public string Total { get; set; }
-        public string Discount { get; set; }
+        public string ProdutDescription { get; set; }
         public string Vendor { get; set; }
+        public string IPType { get; set; }
+        public string NumberOfIPs { get; set; }
+        public string IPPIMProductPricing { get; set; }
+        public string IPMRCRate { get; set; }
+        public string IPCost { get; set; }
+        public string DownloadSpeed { get; set; }
+        public string UploadSpeed { get; set; }
+        public string ProductTerm { get; set; }
+        public string CircuitPIMProductPricing { get; set; }
+        public string CircuitMRCRate { get; set; }
+        public string CircuitProductCost { get; set; }
+        public string ActivationPIMProductPricingID { get; set; }
+        public string ActivationNRCRate { get; set; }
+        public string ActivationCost { get; set; }
+        public string BuildingStatus { get; set; }
 
     }
+
 
     public class QuoteRequest
     {

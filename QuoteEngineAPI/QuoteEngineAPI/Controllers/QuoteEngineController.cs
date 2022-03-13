@@ -10,6 +10,7 @@ using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Http;
+using System.Text;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -107,7 +108,13 @@ namespace QuoteEngineAPI.Controllers
             return BadRequest();
         }
 
-
+        [HttpPost("/QuoteTest")]
+        public QuoteResponse QuoteTest(QuoteRequest request)
+        {
+            _logger.LogInformation("test request received", request);
+            return buildTestResponse();
+           
+        }
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
@@ -119,7 +126,56 @@ namespace QuoteEngineAPI.Controllers
         public QuoteResponse QuoteResponse(Int32 quoteId)
         {
             _logger.LogInformation("get quote request - received", quoteId);
-            return new QuoteResponse();
+            return buildTestResponse();
+        }
+
+        private QuoteResponse buildTestResponse()
+        {
+            var location = new ProductLocationResponse() {
+                AccessType = RandomString(5),
+                BuildingStatus = "OnNet", //"Nearnet, OffNet"
+                DownloadSpeed = "100",
+                UploadSpeed = "10",
+                CheapestProductFlag = "T",
+                ActivationCost = "1223",
+                ActivationNRCRate ="1",
+                RecordStatus = "COMPLETED",
+                ProdutDescription = "FIBER",
+                ActivationPIMProductPricingID = "123",
+                CircuitMRCRate = "32",
+                CircuitPIMProductPricing = "3",
+                CircuitProductCost = "4",
+                IPCost = "3",
+                IPMRCRate = "5",
+                RecordErrorInfo = "",
+                IPPIMProductPricing = "3",
+                IPType = "1",
+                Vendor = "COMCAST",
+                NumberOfIPs= "10",
+                ProductTerm = "3",
+                ProductType = "DIA"
+            };
+            var resp =  new QuoteResponse()
+            {
+                QuoteID = random.Next(100, 1000).ToString(),
+                QuoteStatus = "Completed"
+            };
+            resp.ProductLocation.Add(location);
+            return resp;
+        }
+        private static Random random = new Random((int)DateTime.Now.Ticks);
+        private string RandomString(int size)
+        {
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var builder = new StringBuilder();
+
+            for (var i = 0; i < size; i++)
+            {
+                var c = pool[random.Next(0, pool.Length)];
+                builder.Append(c);
+            }
+
+            return builder.ToString();
         }
     }
 }
