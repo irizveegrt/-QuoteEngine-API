@@ -57,8 +57,16 @@ namespace QuoteEngineAPI.EventBusConsumer
                     QuoteLocationProductEvent newProduct = new QuoteLocationProductEvent();
                     newProduct.QuoteRequestLocationID = Int32.Parse(p.QuoteRequestLocationID);
                     newProduct._msDiaRquest = new QE.Business.Entities.MSRequest();
-                    newProduct._msDiaRquest.locations = new QE.Business.Entities.LocationService[1];
-                    newProduct._msDiaRquest.locations[0] = new QE.Business.Entities.LocationService();
+                    newProduct._msDiaRquest.customerInfo = new QE.Business.Entities.customerInfo();
+                    newProduct._msDiaRquest.customerInfo.company = "";
+                    newProduct._msDiaRquest.customerInfo.contact = "";
+                    newProduct._msDiaRquest.customerInfo.email = "";
+                    newProduct._msDiaRquest.customerInfo.phone = "";
+                    newProduct._msDiaRquest.productType = "DIA";
+                    newProduct._msDiaRquest.terms = "1";
+                    newProduct._msDiaRquest.config = "";
+                    newProduct._msDiaRquest.locations = new List<QE.Business.Entities.LocationService>();
+                    newProduct._msDiaRquest.locations.Add(new QE.Business.Entities.LocationService());
                     newProduct._msDiaRquest.locations[0].city = e.City;
                     newProduct._msDiaRquest.locations[0].state = e.State;
                     newProduct._msDiaRquest.locations[0].street = e.AddressLine1;

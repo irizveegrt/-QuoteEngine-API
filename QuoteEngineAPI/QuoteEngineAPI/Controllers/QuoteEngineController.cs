@@ -136,7 +136,7 @@ namespace QuoteEngineAPI.Controllers
                             email=item_DIA.customerInfo.email,
                             phone = item_DIA.customerInfo.phone
                         },
-                        locations = new LocationService[1] { new LocationService()
+                        locations = new List<LocationService> { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
                                npanxx=item_DIA.location.npanxx.Substring(0, 6),

@@ -42,7 +42,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //try
             //{
             int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
-            var msRequest = context.Message._msDiaRquest;
+            QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
 
             //1. Create a Request and Save Request
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
@@ -56,13 +56,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             //2. CALL Master stream with msRequest
             var client = new RestClient(_config.PartnerAPILinkUrl);
-
+            client.AddDefaultHeader("Connection","true");
             var partnerRequest = new RestRequest()
                 .AddJsonBody(msRequest);
 
-            var response = client.PostAsync<object>(partnerRequest);
-            var result = response.Result;
-
+            var result = 
+                    await client.PostAsync<MSRequest>(partnerRequest);
+            
             JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
             if (resultObj.ContainsKey("error"))

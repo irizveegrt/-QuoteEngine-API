@@ -50,11 +50,11 @@ namespace QuoteEngineAPI
                 {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
 
-                    cfg.ReceiveEndpoint(EventBusConstants.AddressQueue, c =>
+                    cfg.ReceiveEndpoint(EventBusConstants.AddressResponseQueue, c =>
                     {
                         c.ConfigureConsumer<AddressResponseEventConsumer>(ctx);
                     });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c =>
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseDIAQueue, c =>
                     {
                         c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
                     });

@@ -11,5 +11,9 @@ namespace EventBus.Messages.Core
 		public const string AddressQueue = "address-queue";
 
 		public const string ServiceDIAQueue = "dia-queue";
+
+		public const string AddressResponseQueue = "address-queue-response";
+
+		public const string ServiceResponseDIAQueue = "dia-queue-response";
 	}
 }

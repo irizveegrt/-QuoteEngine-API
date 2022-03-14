@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace QE.Business.Entities
 {
@@ -7,11 +8,15 @@ namespace QE.Business.Entities
     }
     public class MSRequest
     {
+        public MSRequest()
+        {
+            locations = new List<LocationService>();
+        }
         public customerInfo customerInfo { get; set; }
         public string productType { get; set; }
         public string config { get; set; }
         public string terms { get; set; }
-        public LocationService[] locations { get; set; }
+        public List<LocationService> locations { get; set; }
     }
 
     public class customerInfo
