@@ -269,6 +269,75 @@ namespace DomainQE.Repositories
 
 		}
 
-	#endregion
+		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
+		{
+
+			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+			var p = new DynamicParameters();
+
+			p.Add("@QuoteRequestLocationID", value: quoteLocationId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProductsByLocation", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			if (results != null)
+			{
+				foreach (var item in results)
+				{
+					var i = item.QuoteRequestID;
+
+					QuoteServicableDB _msRequest = new QuoteServicableDB()
+					{
+						QuoteRequestID = item.QuoteRequestID,
+
+						customerInfo = new customerInfo_DB()
+						{
+							company = item.QuoteCustomerName,
+							contact = item.QuoteContactName,
+							email = item.QuoteContactEmail,
+							phone = item.QuoteContactNumber
+						},
+
+						location = new Models.Location_DB()
+						{
+							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+							location_name = item.LocationName,
+							npanxx = item.PhoneNumber.ToString(),
+							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.City,
+							state = item.State,
+							zip = item.ZipCode
+						},
+						product = new Models.Product_DB()
+						{
+							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+							ProductFamily = item.ProductFamily,
+							ProductType = item.ProductType,
+							AccessType = item.AccessType,
+							CircuitSpeed = item.CircuitSpeed.ToString(),
+							Term = item.Term,
+							IpQuantity = item.IpQuantity != null ? item.ToString() : "",
+							IpType = item.IpType != null ? item.IpType.ToString() : ""
+						}
+
+
+					};
+
+			
+					_listQuoteProducts.Add(_msRequest);
+				}
+
+				return _listQuoteProducts;
+			}
+
+			return null;
+
+		}
+
+		#endregion
 	}
 }

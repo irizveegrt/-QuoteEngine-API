@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DomainQE.Models;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -6,8 +7,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using QE.Business.Entities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.EventBusConsumer
@@ -43,78 +46,90 @@ namespace QuoteEngineAPI.EventBusConsumer
             //  var result = await _mediator.Send(command);
             var _list = context.Message.eventlist;
 
-            foreach (var e in _list) {
+            foreach (var e in _list)
+            {
                 _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
                 // get products for quote - 
-                var (count, products) = _repository.GetQuoteProductLocationsByQuoteLocationId(e.RecordID).Result;
 
-                foreach (var p in products)
+                //1. Get LocationQuotes
+                var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
+                //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
+                //    return NotFound();
+
+                //DIA Mapped : quoteServicableDbContext to MSRequest 
+                // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
+
+                //2. Add Filter to get DIA
+                var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
+                foreach (var item_DIA in quoteServicableDbContext_DIA)
                 {
-                    // map it to QuoteLocationProductEvent
-                    //TODO some mapping issues here - I think we need to
-                    //ensure status of all data is correct - this could get 1 out of 1000 and 
-                    //continue processing even thought they are not complete.
-                    QuoteLocationProductEvent newProduct = new QuoteLocationProductEvent();
-                    newProduct.QuoteRequestLocationID = Int32.Parse(p.QuoteRequestLocationID);
-                    newProduct._msDiaRquest = new QE.Business.Entities.MSRequest();
-                    newProduct._msDiaRquest.customerInfo = new QE.Business.Entities.customerInfo();
-                    newProduct._msDiaRquest.customerInfo.company = "";
-                    newProduct._msDiaRquest.customerInfo.contact = "";
-                    newProduct._msDiaRquest.customerInfo.email = "";
-                    newProduct._msDiaRquest.customerInfo.phone = "";
-                    newProduct._msDiaRquest.productType = "DIA";
-                    newProduct._msDiaRquest.terms = "1";
-                    newProduct._msDiaRquest.config = "";
-                    newProduct._msDiaRquest.locations = new List<QE.Business.Entities.LocationService>();
-                    newProduct._msDiaRquest.locations.Add(new QE.Business.Entities.LocationService());
-                    newProduct._msDiaRquest.locations[0].city = e.City;
-                    newProduct._msDiaRquest.locations[0].state = e.State;
-                    newProduct._msDiaRquest.locations[0].street = e.AddressLine1;
-                    newProduct._msDiaRquest.locations[0].zip = e.PostalCode;
+                    QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
+                    {
+                        QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
+                        _msDiaRquest = new MSRequest()
+                        {
+                            customerInfo = new customerInfo()
+                            {
+                                company = item_DIA.customerInfo.company,
+                                contact = item_DIA.customerInfo.contact,
+                                email = item_DIA.customerInfo.email,
+                                phone = item_DIA.customerInfo.phone
+                            },
+                            locations = new List<LocationService> { new LocationService()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
 
-                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(newProduct);
+                            productType = "Internet",//item_DIA.product.ProductType ==DIA
+                            terms = item_DIA.product.Term,
+                            config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
 
+                        }
+                    };
+
+                    //3. Publish
+                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
+                    
                 }
             }
-
-           
-           // TODO: check to see if batches are completed
-            //#region Get RequestID
-            //int requestID;
-            //try
-            //{
-            //    requestID = await _repository.SaveRequest(_address);
-            //    requestAddress.requestRefernce = requestID.ToString();
-            //}
-            //catch(Exception)
-            //{
-            //    _logger.LogInformation("Failed to get RequestID", context);
-            //    throw ;
-            //}
-
-            //#endregion
-
-            //#region Process to get StandardAddress
-            ////RequestAddress requestAddress= new RequestAddress();
-            //var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            //var request = new RestRequest()
-            //    .AddJsonBody(requestAddress);
-
-            //var response = client.PostAsync<object>(request);
-            //var result = response.Result;
-
-            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-
-            //var items = (resultObj["Records"]);
-            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
-
-            ////update database
-            //var returned = await _repository.SaveResponse(lstResponse, requestID);
-            //#endregion
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
-    
+        /// <summary>
+        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
+        /// </summary>
+        /// <returns></returns>
+        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
+        {
+            if (productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            {
+                string config = "FPA/INT/{0}/{1}/N/N";
+                var ispeed = Convert.ToDouble(speed);
+                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
+                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
+                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
+                    : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
+                    : (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
+                    : string.Empty;
+
+
+                return config;
+
+            }
+            return string.Empty;
+        }
+
+
+
     }
+
+
 }

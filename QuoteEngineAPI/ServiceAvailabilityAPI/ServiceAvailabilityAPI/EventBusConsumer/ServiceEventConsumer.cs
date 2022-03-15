@@ -54,7 +54,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
-            //2. CALL Master stream with msRequest
+            //2. CALL Master stream with msRequest[POST CALL]
             var client = new RestClient(_config.PartnerAPILinkUrl);
             client.AddDefaultHeader("Connection","true");
             var partnerRequest = new RestRequest()
@@ -85,7 +85,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
 
-            #region Get Call
+            #region // CALL Master stream with msRequest[GET CALL]
             //1. Save Request
             _serviceRequest = new ServiceAvailabilityRequest()
             {
