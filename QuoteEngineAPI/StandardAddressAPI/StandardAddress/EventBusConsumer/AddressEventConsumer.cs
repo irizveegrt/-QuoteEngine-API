@@ -11,6 +11,7 @@ using StandardAddressAPI.Models;
 using StandardAddressDataAccess;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
@@ -65,11 +66,37 @@ namespace StandardAddressAPI.EventBusConsumer
 
             #endregion
 
-            #region Process to get StandardAddress
-            //RequestAddress requestAddress= new RequestAddress();
+            #region Process to get StandardAddress - MD Client
+            ////RequestAddress requestAddress= new RequestAddress();
+            //var client = new RestClient(_config.MelissaDataClientBaseUrl);
+            //var request = new RestRequest()
+            //    .AddJsonBody(requestAddress);
+
+            //var response = client.PostAsync<object>(request);
+            //var result = response.Result;
+
+            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+
+            //var items = (resultObj["Records"]);
+            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+
+            ////Write to database
+            //var returned = await _repository.SaveResponse(lstResponse, requestID);
+            #endregion
+
+            #region Process to get StandardAddress- Direct MD 
+            MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
+            melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
+            melissaDataRequest.Records = requestAddress.Addresses.ToArray();
+
+            var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
+
+            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
             var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            var request = new RestRequest()
-                .AddJsonBody(requestAddress);
+            var request = new RestRequest();
+            request.AddJsonBody(requestBodyJsonElement);
 
             var response = client.PostAsync<object>(request);
             var result = response.Result;

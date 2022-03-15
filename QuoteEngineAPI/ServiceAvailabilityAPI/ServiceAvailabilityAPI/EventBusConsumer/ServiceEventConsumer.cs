@@ -10,9 +10,11 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
+using RestSharp.Authenticators;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -55,13 +57,29 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
             //2. CALL Master stream with msRequest[POST CALL]
-            var client = new RestClient(_config.PartnerAPILinkUrl);
-            client.AddDefaultHeader("Connection","true");
-            var partnerRequest = new RestRequest()
-                .AddJsonBody(msRequest);
+            //var client = new RestClient(_config.PartnerAPILinkUrl);
+            //client.AddDefaultHeader("Connection","true");
+                        //var partnerRequest = new RestRequest()
+            //    .AddJsonBody(msRequest);
+            //
+                        //var result = 
+            //        await client.PostAsync<MSRequest>(partnerRequest);
 
-            var result = 
-                    await client.PostAsync<MSRequest>(partnerRequest);
+
+            var requestBodyJson = JsonConvert.SerializeObject(msRequest);
+            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
+            var client = new RestClient(_config.MasterStreamAPIUrl)
+            {
+                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+            };
+            var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+            request.AddJsonBody(requestBodyJsonElement);
+
+            var response = client.ExecuteAsync(request);
+            var result = response.Result;
+
             
             JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 

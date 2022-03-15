@@ -39,8 +39,18 @@ namespace ServiceAvailabilityAPI
             });
             services.Configure<ServerConfiguration>(options =>
             {
-                options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
+                options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
+                options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
+                options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
+
+                options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
+                options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
             });
+
+            //services.Configure<ServerConfiguration>(options =>
+            //{
+            //    options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
+            //});
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
