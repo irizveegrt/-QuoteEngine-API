@@ -118,16 +118,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //WAIT FOR A 1.5 second.
             _logger.LogInformation("starting call to GET MS - DIA - before 1500 ms delay");
             Thread.Sleep(1500);
-            // var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
-            var partnerGetRequest = new RestRequest()
-                    .AddParameter("rfq_num", _rfqTrackNum.ToString());
+            //// var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
+            ////var partnerGetRequest = new RestRequest()
+            ////        .AddParameter("rfq_num", _rfqTrackNum.ToString());
 
-            var responseGet = client.ExecuteAsync(partnerGetRequest);
+            ////var responseGet = client.ExecuteAsync(partnerGetRequest);
 
-            var resultGet = responseGet.Result;
+            ////var resultGet = responseGet.Result;
+            
+            var clientGetCall = new RestClient(_config.MasterStreamAPIUrl)
+            {
+                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
+            };
 
-            string strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
+            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+
+            var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
+            var resultGetCall = responseGetCall.Result;
+            string strContent = resultGetCall.Content.Replace("\\\"class", "\\\"_class");
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+
             int returnPartnerResponseId = -1;
             if (strContent.Contains("error"))
             {
@@ -156,15 +166,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("starting call to GET MS - DIA - before 5000 ms delay");
                     Thread.Sleep(5000);
                     // var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
-                    partnerGetRequest = new RestRequest()
-                            .AddParameter("rfq_num", _rfqTrackNum.ToString());
+                    //partnerGetRequest = new RestRequest()
+                    //        .AddParameter("rfq_num", _rfqTrackNum.ToString());
 
-                    responseGet = client.ExecuteAsync(partnerGetRequest);
-
-                    resultGet = responseGet.Result;
-
-                    strContent = resultGet.Content.Replace("\\\"class", "\\\"_class");
+                    responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
+                    resultGetCall = responseGetCall.Result;
+                    strContent = resultGetCall.Content.Replace("\\\"class", "\\\"_class");
                     dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+
                     returnPartnerResponseId = -1;
                     if (strContent.Contains("error"))
                     {
