@@ -81,7 +81,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var result = response.Result;
 
             
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
 
             if (resultObj.ContainsKey("error"))
             {
@@ -135,12 +135,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
             var resultGetCall = responseGetCall.Result;
-            string strContent = resultGetCall.Content.Replace("\\\"class", "\\\"_class");
-            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+            string strContent = resultGetCall.Content;
+            //strContent= strContent.Replace("\\\"class", "\\\"_class");
+            strContent = strContent.Replace("\"class", "\"_class");
+           
 
             int returnPartnerResponseId = -1;
             if (strContent.Contains("error"))
             {
+                dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
                 JObject obj = JObject.Parse(dobj);
                 _logger.LogInformation("starting call to GET MS - DIA - error one first call");
                 var _error = (string)obj["error"];
@@ -148,7 +151,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             else
             {
-                Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                //Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
                 //3 Save Response
                 if (rootobject.rfqStatus == "Completed")
                 {
@@ -171,12 +175,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
                     resultGetCall = responseGetCall.Result;
-                    strContent = resultGetCall.Content.Replace("\\\"class", "\\\"_class");
-                    dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+                    strContent = resultGetCall.Content;//.Replace("\\\"class", "\\\"_class");
+                    strContent = strContent.Replace("\"class", "\"_class");
+                    
 
                     returnPartnerResponseId = -1;
                     if (strContent.Contains("error"))
                     {
+                        dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
                         JObject obj = JObject.Parse(dobj);
                         _logger.LogInformation("starting call to GET second time MS - DIA - error");
                         var _error = (string)obj["error"];
@@ -184,7 +190,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
+                        rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
                         //3 Save Response
                         if (rootobject.rfqStatus == "Completed")
                         {
