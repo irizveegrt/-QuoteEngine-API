@@ -1,5 +1,7 @@
 using Domain.Configuration;
-using Domain.Repositories;
+using Domain.SARepositories;
+using EventBus.Messages.Core;
+using MassTransit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -9,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using ServiceAvailabilityAPI.EventBusConsumer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,6 +37,38 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationCode = "QE";
                 options.ServiceAvailabilitySqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
+            services.Configure<ServerConfiguration>(options =>
+            {
+                options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
+                options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
+                options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
+
+                options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
+                options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
+            });
+
+            //services.Configure<ServerConfiguration>(options =>
+            //{
+            //    options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
+            //});
+
+            // MassTransit-RabbitMQ Configuration
+            services.AddMassTransit(config => {
+
+                config.AddConsumer<ServiceEventConsumer>();
+
+                config.UsingRabbitMq((ctx, cfg) => {
+                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
+                        c.ConfigureConsumer<ServiceEventConsumer>(ctx);
+                    });
+                });
+            });
+            services.AddMassTransitHostedService();
+
+            // General Configuration
+            services.AddScoped<ServiceEventConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
@@ -45,12 +80,12 @@ namespace ServiceAvailabilityAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            if (env.IsDevelopment())
-            {
+            //if (env.IsDevelopment())
+            //{
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));
-            }
+            //}
 
             app.UseHttpsRedirection();
 

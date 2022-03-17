@@ -14,6 +14,10 @@ namespace StandardAddressAPI.Mapper
 		{	
 			CreateMap<AddressStandardizeEvent, Address>();
 			CreateMap<AddressStandardizeEventList, RequestAddress>();
+			CreateMap<AddressStandardizeResponseEvent, Address>();
+			CreateMap<StandardAddressResponse, AddressStandardizeResponseEvent>();
+			CreateMap<AddressStandardizeResponseEventList, List<StandardAddressResponse>>();
+			
 			// TODO: resolve to command pattern
 			//CreateMap<AddressStandardizeEventList, AddressStandardizeEventList>().ReverseMap();
 		}

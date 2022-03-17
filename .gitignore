@@ -6,3 +6,5 @@
 obj
 bin
 **/obj
+/QuoteEngineAPI/QEReverseProxy/QEReverseProxy.csproj.user
+/QuoteEngineAPI/MelissaDataClient/MelissaDataClient/MelissaDataClient.csproj.user

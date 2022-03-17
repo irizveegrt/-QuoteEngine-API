@@ -1,5 +1,6 @@
-using Domain.Configuration;
-using Domain.Repositories;
+using DomainQE.Configuration;
+using DomainQE.Repositories;
+using EventBus.Messages.Core;
 using MassTransit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using QuoteEngineAPI.EventBusConsumer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,14 +41,29 @@ namespace QuoteEngineAPI
             services.AddAutoMapper(typeof(Startup));
 
             // MassTransit-RabbitMQ Configuration
-            services.AddMassTransit(config => {
-               
-                config.UsingRabbitMq((ctx, cfg) => {
+            services.AddMassTransit(config =>
+            {
+                config.AddConsumer<AddressResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
+
+                config.UsingRabbitMq((ctx, cfg) =>
+                {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+
+                    cfg.ReceiveEndpoint(EventBusConstants.AddressResponseQueue, c =>
+                    {
+                        c.ConfigureConsumer<AddressResponseEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseDIAQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();
-
+            // General Configuration
+            services.AddScoped<AddressResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>

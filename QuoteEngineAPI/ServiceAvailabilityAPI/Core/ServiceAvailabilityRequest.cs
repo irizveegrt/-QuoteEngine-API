@@ -62,4 +62,10 @@ namespace Core
         public int QuoteRequestLocationProductID { get; set; }
     }
 
+    public enum MSRequestType
+    {
+        RFQEasyQuote=1,
+        AllQuoteDetailsPlus=2
+    }
+
 }

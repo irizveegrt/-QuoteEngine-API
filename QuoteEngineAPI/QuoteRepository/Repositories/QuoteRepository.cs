@@ -1,7 +1,7 @@
 ﻿using Core;
 using Dapper;
-using Domain.Configuration;
-using Domain.Models;
+using DomainQE.Configuration;
+using DomainQE.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
@@ -12,7 +12,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Domain.Repositories
+namespace DomainQE.Repositories
 {
     public class QuoteRepository
     {
@@ -80,6 +80,29 @@ namespace Domain.Repositories
 				);
 		}
 
+		public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
+        {
+			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+				var parameters = new { RecordId = recordID };
+				var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
+				where QuoteRequestLocationId IN(
+				select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
+				QuoteRequestID in (
+				select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
+				join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
+				where qlp.QuoteRequestLocationID = @RecordId
+				))");
+
+				var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
+
+				return (
+				(productList == null ? 0 : productList.Count(),
+				productList == null ? null : productList.ToList()
+				));
+			}
+		}
+
 		private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
 		{
 
@@ -140,10 +163,17 @@ namespace Domain.Repositories
 					var recordP = new SqlDataRecord(metaDataProduct);
 					var speed = product.minSpeed.Split();
 					decimal speedInMBPS = 0;
-					if (speed[1].Equals("GBPS"))
-						speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
-					else // default as MBPS
-						speedInMBPS = Convert.ToDecimal(speed[0]);
+					if (speed.Length > 1)
+					{
+						if (speed[1].Equals("GBPS"))
+							speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
+						else // default as MBPS
+							speedInMBPS = Convert.ToDecimal(speed[0]);
+					}
+                    else
+                    {
+						throw new Exception("Invalid speed format -");
+                    }
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 
@@ -164,5 +194,150 @@ namespace Domain.Repositories
 			
 		}
 
+		#region GetQuote
+		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
+		{
+
+			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+			var p = new DynamicParameters();
+
+			p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results= await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProducts", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            if (results != null)
+            {
+				foreach( var item in results)
+                {
+					var i = item.QuoteRequestID;
+
+					QuoteServicableDB _msRequest = new QuoteServicableDB()
+					{
+						QuoteRequestID = item.QuoteRequestID,
+
+						customerInfo = new customerInfo_DB() {
+							company = item.QuoteCustomerName,
+							contact = item.QuoteContactName,
+							email = item.QuoteContactEmail,
+							phone = item.QuoteContactNumber
+						},
+						
+						////config = GetConfigString(item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString()),//item.CircuitSpeed.ToString()
+						location = new Models.Location_DB()
+						{
+							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+							location_name = item.LocationName,
+							npanxx = item.PhoneNumber.ToString(),
+							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.City,
+							state = item.State,
+							zip = item.ZipCode
+						},
+						product = new Models.Product_DB()
+						{
+							QuoteRequestLocationProductId=item.QuoteRequestLocationProductId,
+							ProductFamily = item.ProductFamily,
+							ProductType= item.ProductType,
+							AccessType= item.AccessType,
+							CircuitSpeed = item.CircuitSpeed.ToString(),
+							Term= item.Term,
+							IpQuantity = item.IpQuantity!=null?item.ToString(): "",
+							IpType=item.IpType!=null? item.IpType.ToString():""
+						}
+						
+						
+					};
+
+
+					//var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
+
+     //               _msRequest.config = GetConfigString
+     //                   (item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString());//item.CircuitSpeed.ToString()
+
+                    _listQuoteProducts.Add(_msRequest);
+				}
+
+				return _listQuoteProducts;
+            }
+
+			return null;
+
+		}
+
+		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
+		{
+
+			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+			var p = new DynamicParameters();
+
+			p.Add("@QuoteRequestLocationID", value: quoteLocationId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProductsByLocation", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			if (results != null)
+			{
+				foreach (var item in results)
+				{
+					var i = item.QuoteRequestID;
+
+					QuoteServicableDB _msRequest = new QuoteServicableDB()
+					{
+						QuoteRequestID = item.QuoteRequestID,
+
+						customerInfo = new customerInfo_DB()
+						{
+							company = item.QuoteCustomerName,
+							contact = item.QuoteContactName,
+							email = item.QuoteContactEmail,
+							phone = item.QuoteContactNumber
+						},
+
+						location = new Models.Location_DB()
+						{
+							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+							location_name = item.LocationName,
+							npanxx = item.PhoneNumber.ToString(),
+							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.City,
+							state = item.State,
+							zip = item.ZipCode
+						},
+						product = new Models.Product_DB()
+						{
+							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+							ProductFamily = item.ProductFamily,
+							ProductType = item.ProductType,
+							AccessType = item.AccessType,
+							CircuitSpeed = item.CircuitSpeed.ToString(),
+							Term = item.Term,
+							IpQuantity = item.IpQuantity != null ? item.ToString() : "",
+							IpType = item.IpType != null ? item.IpType.ToString() : ""
+						}
+
+
+					};
+
+			
+					_listQuoteProducts.Add(_msRequest);
+				}
+
+				return _listQuoteProducts;
+			}
+
+			return null;
+
+		}
+
+		#endregion
 	}
 }

@@ -1,0 +1,135 @@
+﻿using AutoMapper;
+using DomainQE.Models;
+using DomainQE.Repositories;
+using EventBus.Messages.Events;
+using MassTransit;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using QE.Business.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace QuoteEngineAPI.EventBusConsumer
+{ 
+    public class AddressResponseEventConsumer : IConsumer<AddressStandardizeResponseEventList>
+    {
+        //private readonly IMediator _mediator;
+        private readonly IMapper _mapper;
+        private readonly ILogger<AddressResponseEventConsumer> _logger;
+        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly QuoteRepository _repository;
+       // private readonly ServerConfiguration _config;
+
+        public AddressResponseEventConsumer( IMapper mapper, ILogger<AddressResponseEventConsumer> logger,
+            QuoteRepository repository,
+              IPublishEndpoint publishEndpoint
+           // IOptionsMonitor<ServerConfiguration> config
+            )
+        {
+           // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+            _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _repository = repository;
+           // _config = config.CurrentValue;
+
+        }
+
+        public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
+        {
+            _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
+            // var command = _mapper.Map<command>(context.Message);
+            //  var result = await _mediator.Send(command);
+            var _list = context.Message.eventlist;
+
+            foreach (var e in _list)
+            {
+                _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
+                // get products for quote - 
+
+                //1. Get LocationQuotes
+                var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
+                //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
+                //    return NotFound();
+
+                //DIA Mapped : quoteServicableDbContext to MSRequest 
+                // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
+
+                //2. Add Filter to get DIA
+                var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
+                foreach (var item_DIA in quoteServicableDbContext_DIA)
+                {
+                    QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
+                    {
+                        QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
+                        _msDiaRquest = new MSRequest()
+                        {
+                            customerInfo = new customerInfo()
+                            {
+                                company = item_DIA.customerInfo.company,
+                                contact = item_DIA.customerInfo.contact,
+                                email = item_DIA.customerInfo.email,
+                                phone = item_DIA.customerInfo.phone
+                            },
+                            locations = new List<LocationService> { new LocationService()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
+
+                            productType = "Internet",//item_DIA.product.ProductType ==DIA
+                            terms = item_DIA.product.Term,
+                            config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
+
+                        }
+                    };
+
+                    //3. Publish
+                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
+                    
+                }
+            }
+
+            _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
+        }
+
+        /// <summary>
+        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
+        /// </summary>
+        /// <returns></returns>
+        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
+        {
+            if (productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            {
+                string config = "FPA/INT/{0}/{1}/N/N";
+                var ispeed = Convert.ToDouble(speed);
+                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
+                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
+                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
+                    : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
+                    : (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
+                    : string.Empty;
+
+
+                return config;
+
+            }
+            return string.Empty;
+        }
+
+
+
+    }
+
+
+}

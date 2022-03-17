@@ -17,6 +17,24 @@ namespace Core
         public List<ProductLocationResponse> ProductLocation{ get; set; }
     }
 
+    public class QuoteProductLocation
+    {
+        public string QuoteRequestLocationProductId { get; set; }
+        public string QuoteRequestLocationID { get; set; }
+        public string QuoteLocationProductStatusId { get; set; }
+        public string ProductFamily { get; set; }
+        public string ProductType { get; set; }
+        public string AccessType { get; set; }
+        public string CircuitSpeed { get; set; }
+        public string CircuitSpeedUnit { get; set; }
+        public string IpQuantity { get; set; }
+        public string IpType { get; set; }
+        public string Term { get; set; }
+        public string CreatedBy { get; set; }
+        public string CreatedDate { get; set; }
+        public string UpdatedDate { get; set; }
+        public string ExternalQuoteLocationProductID { get; set; }
+    }
     public class ProductLocationResponse
     {
         public string RecordStatus { get; set; }
