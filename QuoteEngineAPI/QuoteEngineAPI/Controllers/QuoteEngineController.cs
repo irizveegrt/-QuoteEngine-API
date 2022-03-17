@@ -4,14 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Http;
-using QE.Business.Entities;
+using System.Text;
 using DomainQE.Repositories;
-using DomainQE.Models;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -23,7 +23,7 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMapper _mapper;
-        private static int MaxCount = 100;
+        private static int MaxCount=100;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , IPublishEndpoint publishEndpoint, IMapper mapper)
         {
@@ -109,87 +109,13 @@ namespace QuoteEngineAPI.Controllers
             return BadRequest();
         }
 
-        [HttpPost("/Quote/Service")]
-        async public Task<IActionResult> QuoteServiceAvailability_DIA(Int32 quoteId)
+        [HttpPost("/QuoteTest")]
+        public QuoteResponse QuoteTest(QuoteRequest request)
         {
-            _logger.LogInformation("Quote for Prequal request - received", quoteId);
-
-            //Get LocationQuotes
-            var quoteServicableDbContext =  _quoteRepository.GetQuoteService(quoteId).Result.ToList();
-            if(quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
-                return NotFound();
-
-            //DIA Mapped : quoteServicableDbContext to MSRequest 
-            // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
-            //Add Filter to get DIA
-            var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
-            foreach (var item_DIA in quoteServicableDbContext_DIA)
-            {
-                QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
-                {
-                    QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
-                    _msDiaRquest = new MSRequest()
-                    {
-                        customerInfo = new customerInfo() { 
-                            company =item_DIA.customerInfo.company,
-                            contact= item_DIA.customerInfo.contact,
-                            email=item_DIA.customerInfo.email,
-                            phone = item_DIA.customerInfo.phone
-                        },
-                        locations = new List<LocationService> { new LocationService()
-                           {
-                               location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
-                               street=item_DIA.location.street,
-                               city= item_DIA.location.city,
-                               state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
-                           } },
-
-                        productType =  "Internet",//item_DIA.product.ProductType ==DIA
-                        terms = item_DIA.product.Term,
-                        config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
-
-                    }
-            };
-               
-                await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
-
-            } //end for
-            
-            return Ok();
-         
-            
+            _logger.LogInformation("test request received", request);
+            return buildTestResponse();
+           
         }
-
-        /// <summary>
-        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
-        /// </summary>
-        /// <returns></returns>
-        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
-        {
-            if (productFamily.Equals("Access",StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA",StringComparison.OrdinalIgnoreCase))
-            {
-                string config = "FPA/INT/{0}/{1}/N/N";
-                var ispeed = Convert.ToDouble(speed);
-                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
-                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
-                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
-                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
-                    : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
-                    : (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
-                    : string.Empty;
-
-
-                return config;
-
-            }
-            return string.Empty;
-        }
-
-
-
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
@@ -197,11 +123,60 @@ namespace QuoteEngineAPI.Controllers
             return "In progress";
         }
 
-        //[HttpGet("{quoteId}")]
-        //public QuoteResponse QuoteResponse(Int32 quoteId)
-        //{
-        //    _logger.LogInformation("get quote request - received", quoteId);
-        //    return new QuoteResponse();
-        //}
+        [HttpGet("{quoteId}")]
+        public QuoteResponse QuoteResponse(Int32 quoteId)
+        {
+            _logger.LogInformation("get quote request - received", quoteId);
+            return buildTestResponse();
+        }
+
+        private QuoteResponse buildTestResponse()
+        {
+            var location = new ProductLocationResponse() {
+                AccessType = RandomString(5),
+                BuildingStatus = "OnNet", //"Nearnet, OffNet"
+                DownloadSpeed = "100",
+                UploadSpeed = "10",
+                CheapestProductFlag = "T",
+                ActivationCost = "1223",
+                ActivationNRCRate ="1",
+                RecordStatus = "COMPLETED",
+                ProdutDescription = "FIBER",
+                ActivationPIMProductPricingID = "123",
+                CircuitMRCRate = "32",
+                CircuitPIMProductPricing = "3",
+                CircuitProductCost = "4",
+                IPCost = "3",
+                IPMRCRate = "5",
+                RecordErrorInfo = "",
+                IPPIMProductPricing = "3",
+                IPType = "1",
+                Vendor = "COMCAST",
+                NumberOfIPs= "10",
+                ProductTerm = "3",
+                ProductType = "DIA"
+            };
+            var resp =  new QuoteResponse()
+            {
+                QuoteID = random.Next(100, 1000).ToString(),
+                QuoteStatus = "Completed"
+            };
+            resp.ProductLocation.Add(location);
+            return resp;
+        }
+        private static Random random = new Random((int)DateTime.Now.Ticks);
+        private string RandomString(int size)
+        {
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var builder = new StringBuilder();
+
+            for (var i = 0; i < size; i++)
+            {
+                var c = pool[random.Next(0, pool.Length)];
+                builder.Append(c);
+            }
+
+            return builder.ToString();
+        }
     }
 }

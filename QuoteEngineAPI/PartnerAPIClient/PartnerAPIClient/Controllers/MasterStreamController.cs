@@ -30,8 +30,8 @@ namespace PartnerAPIClient.Controllers
             _config = config.CurrentValue;
             _logger = logger;
         }
-       
-       
+
+
         // POST api/<MasterStreamController>
         [HttpPost]
         public IActionResult Post([FromBody] MSRequest msRequest)
@@ -40,33 +40,33 @@ namespace PartnerAPIClient.Controllers
             {
                 var requestBodyJson = JsonConvert.SerializeObject(msRequest);
 
-            var client = new RestClient(_config.MasterStreamAPIUrl)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
-            };
+                var client = new RestClient(_config.MasterStreamAPIUrl)
+                {
+                    Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+                };
 
-            var request = new RestRequest("v2/rfqeasyquote",Method.Post);
+                var request = new RestRequest("v2/rfqeasyquote", Method.Post);
 
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+                using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+                JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
 
-            request.AddJsonBody(requestBodyJsonElement);
+                request.AddJsonBody(requestBodyJsonElement);
 
-            var response = client.ExecuteAsync(request);
-           
-            var result = response.Result;
-            //response.IsCompletedSuccessfully
-           
+                var response = client.ExecuteAsync(request);
+
+                var result = response.Result;
+                //response.IsCompletedSuccessfully
+
                 if (result.StatusCode == System.Net.HttpStatusCode.OK)
                 {
                     //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
                     //string rfqId = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString();
                     return Ok(result.Content);// Ok(rfqId);
                 }
-                else if(result.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                else if (result.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
                     _logger.Log(LogLevel.Error, result.Content.ToString());
-                    var _ret = new CreatedAtActionResult("createdobjectresult", "statuscodeobjects", "", new { message = result.Content.ToString(), messageType="404 Bad Request", currentDate = DateTime.Now });
+                    var _ret = new CreatedAtActionResult("createdobjectresult", "statuscodeobjects", "", new { message = result.Content.ToString(), messageType = "404 Bad Request", currentDate = DateTime.Now });
 
                     // var _ret= ( new CreatedAtActionResult(new { messageType = "400 Bad Request", message=result.Content.ToString() , currentDate = DateTime.Now }) );
                     //return _ret;
@@ -78,13 +78,13 @@ namespace PartnerAPIClient.Controllers
                     var _ret = (new UnauthorizedObjectResult(new { messageType = result.StatusCode, message = result.Content.ToString(), currentDate = DateTime.Now }));
                     return _ret;
                 }
-               
+
             }
             catch (Exception ex)
             {
                 _logger.Log(LogLevel.Error, ex.Message.ToString());
             }
-           
+
             return BadRequest();
         }
 
@@ -98,7 +98,7 @@ namespace PartnerAPIClient.Controllers
 
             var request = new RestRequest("v2/allquotedetailsplus/" + rfq_num, Method.Get);
 
-            var response =  client.ExecuteAsync(request);
+            var response = client.ExecuteAsync(request);
 
             var result = response.Result;
             //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());

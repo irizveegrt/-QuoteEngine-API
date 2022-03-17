@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.31410.357
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QEReverseProxy", "QEReverseProxy.csproj", "{0196DF06-1C30-40D7-A532-546AE4352461}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QEReverseProxy", "QEReverseProxy.csproj", "{91E04986-45FE-4EBB-97BA-BAF9426D454C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,15 +11,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0196DF06-1C30-40D7-A532-546AE4352461}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0196DF06-1C30-40D7-A532-546AE4352461}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0196DF06-1C30-40D7-A532-546AE4352461}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0196DF06-1C30-40D7-A532-546AE4352461}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91E04986-45FE-4EBB-97BA-BAF9426D454C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91E04986-45FE-4EBB-97BA-BAF9426D454C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91E04986-45FE-4EBB-97BA-BAF9426D454C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91E04986-45FE-4EBB-97BA-BAF9426D454C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {5443BEC9-03F6-43FF-928D-3BAA81339C66}
+		SolutionGuid = {001910FB-D2D7-43FB-B635-E5BEB3BA282C}
 	EndGlobalSection
 EndGlobal
