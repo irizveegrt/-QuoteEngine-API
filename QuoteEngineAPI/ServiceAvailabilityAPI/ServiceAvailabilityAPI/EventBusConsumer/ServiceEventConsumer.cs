@@ -59,10 +59,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //2. CALL Master stream with msRequest[POST CALL]
             //var client = new RestClient(_config.PartnerAPILinkUrl);
             //client.AddDefaultHeader("Connection","true");
-                        //var partnerRequest = new RestRequest()
+            //var partnerRequest = new RestRequest()
             //    .AddJsonBody(msRequest);
             //
-                        //var result = 
+            //var result = 
             //        await client.PostAsync<MSRequest>(partnerRequest);
 
 
@@ -80,7 +80,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var response = client.ExecuteAsync(request);
             var result = response.Result;
 
-            
+
             JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
 
             if (resultObj.ContainsKey("error"))
@@ -101,8 +101,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var responsePartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
 
 
-
-
             #region // CALL Master stream with msRequest[GET CALL]
             //1. Save Request
             _serviceRequest = new ServiceAvailabilityRequest()
@@ -116,110 +114,82 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             //2. Get Response from MasterStream (via PartnerApi)
             //WAIT FOR A 1.5 second.
-            _logger.LogInformation("starting call to GET MS - DIA - before 1500 ms delay");
-            Thread.Sleep(1500);
-            //// var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
-            ////var partnerGetRequest = new RestRequest()
-            ////        .AddParameter("rfq_num", _rfqTrackNum.ToString());
+            int returnPartnerResponseId = -1;
 
-            ////var responseGet = client.ExecuteAsync(partnerGetRequest);
-
-            ////var resultGet = responseGet.Result;
-            
+            //TODO: implement retry logic - polling if needed.
+            //wait 5 seconds then retry
+            //WAIT FOR A 1.5 second.
             var clientGetCall = new RestClient(_config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
-
             var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+
+        reTryIT:
+            _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
+            Thread.Sleep(20000);
+
 
             var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
             var resultGetCall = responseGetCall.Result;
-            string strContent = resultGetCall.Content;
-            //strContent= strContent.Replace("\\\"class", "\\\"_class");
-            strContent = strContent.Replace("\"class", "\"_class");
-           
+            var strContent = resultGetCall.Content;//.Replace("\\\"class", "\\\"_class");
 
-            int returnPartnerResponseId = -1;
-            if (strContent.Contains("error"))
+            returnPartnerResponseId = -1;
+            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+
+            if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
             {
-                dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+                _logger.LogInformation("Starting call to GET MS - DIA - ReTry");
+                goto reTryIT;
+            }
+            else if (strContent.Contains("error"))
+            {
                 JObject obj = JObject.Parse(dobj);
-                _logger.LogInformation("starting call to GET MS - DIA - error one first call");
+                _logger.LogInformation("starting call to GET MS - DIA - Error");
                 var _error = (string)obj["error"];
+
+                //3 Save Response- Error
                 returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
             }
-            else
+            else if ((string)dobj["rfqStatus"] == "Completed")
             {
-                //Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(dobj);
-                Rootobject rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
-                //3 Save Response
-                if (rootobject.rfqStatus == "Completed")
+                if (strContent.Contains("No quotes returned."))
                 {
-                    _logger.LogInformation("starting call to GET MS - DIA -sucess one first call");
+                    var _error = "No quotes returned.";
+                    _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
+                    //3 Save Response- Error
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+                }
+                else
+                {
+                    strContent = strContent.Replace("\"class", "\"_class");
+                    var rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
+
+                    _logger.LogInformation("Completed call to GET MS DIA - Success");
+
                     returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+                    
                     //publish the response.
                     //TODO: normalize data into event structure.
-                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
+                    //await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
                 }
-                else //Try again using Retry Patter via Polly framework
-                {
-                    //TODO: implement retry logic - polling if needed.
-                    //wait 5 seconds then retry
-                    //WAIT FOR A 1.5 second.
-                    _logger.LogInformation("starting call to GET MS - DIA - before 5000 ms delay");
-                    Thread.Sleep(5000);
-                    // var clientG = new RestClient(_config.PartnerAPILinkUrl);//+"?rfq_num="+_rfqTrackNum); 
-                    //partnerGetRequest = new RestRequest()
-                    //        .AddParameter("rfq_num", _rfqTrackNum.ToString());
+               
 
-                    responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
-                    resultGetCall = responseGetCall.Result;
-                    strContent = resultGetCall.Content;//.Replace("\\\"class", "\\\"_class");
-                    strContent = strContent.Replace("\"class", "\"_class");
-                    
-
-                    returnPartnerResponseId = -1;
-                    if (strContent.Contains("error"))
-                    {
-                        dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-                        JObject obj = JObject.Parse(dobj);
-                        _logger.LogInformation("starting call to GET second time MS - DIA - error");
-                        var _error = (string)obj["error"];
-                        returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
-                    }
-                    else
-                    {
-                        rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
-                        //3 Save Response
-                        if (rootobject.rfqStatus == "Completed")
-                        {
-                            _logger.LogInformation("starting call to GET MS second time - DIA - success");
-                            returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
-                            //publish the response.
-                            //TODO: normalize data into event structure.
-                            await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
-                        }
-                        else //return error - how to do this?
-                        {
-                            //return error
-                            _logger.LogInformation("starting call to GET MS - DIA - error after second call");
-                        }
-                    }
-                }
-                #endregion
-                //  await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
-
-                await context.RespondAsync<MessageAccepted>(new
-                {
-                    Value = $"Received: {context.Message.Id}"
-                });
-                //}
-                //catch (Exception ex)
-                //{
-                //    _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
-                //}
             }
+
+            #endregion
+
+
+            await context.RespondAsync<MessageAccepted>(new
+            {
+                Value = $"Received: {context.Message.Id}"
+            });
+            //}
+            //catch (Exception ex)
+            //{
+            //    _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
+            //}
+
         }
     }
 }

@@ -138,15 +138,17 @@ namespace Domain.SARepositories
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@RFQStatus", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
+			
 			p.Add("@RFQNotes", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
 			
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
+				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 				p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 			}
 			else
             {
+				p.Add("@RFQStatus", value: errorMsg== "No quotes returned."?"Completed":"Error", dbType: DbType.String, direction: ParameterDirection.Input);
 				p.Add("@PartnerMessage", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
 			}
 			p.Add("@ResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
