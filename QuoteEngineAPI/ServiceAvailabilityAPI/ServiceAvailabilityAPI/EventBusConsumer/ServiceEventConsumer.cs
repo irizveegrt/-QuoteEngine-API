@@ -46,6 +46,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
             QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
 
+            #region Call MasterStream [POST Call] & Request and Response
+            
             //1. Create a Request and Save Request
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
@@ -99,7 +101,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             //3 Save Response
             var responsePartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
-
+            #endregion
 
             #region // CALL Master stream with msRequest[GET CALL]
             //1. Save Request
@@ -167,23 +169,56 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+
+                    #region PIM Call
                     
+                    (int count, List<PimSearch>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+                    try
+                    {
+                        
+                        var access_token = PIMHandler.GetToken();
+
+                        
+                        var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
+                        using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
+                        JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
+
+
+                        var pimClient = new RestClient("https://pimapisit.granitenet.com/api/productprice/broadbandquery");
+                        var pimRequest = new RestRequest()
+                            .AddHeader("Authorization", "Bearer " + access_token)
+                            .AddHeader("Content-Type", "application/json")
+                            .AddJsonBody(_pimRequestBodyJsonElement);
+                        var pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
+
+
+
+                    }
+                    catch(Exception e)
+                    {
+
+                    }
+                    #endregion
+
+
                     //publish the response.
                     //TODO: normalize data into event structure.
                     //await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
                 }
-               
+
 
             }
 
             #endregion
 
+           
 
             await context.RespondAsync<MessageAccepted>(new
             {
                 Value = $"Received: {context.Message.Id}"
             });
+
             //}
             //catch (Exception ex)
             //{
@@ -191,5 +226,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //}
 
         }
+
+ 
     }
 }

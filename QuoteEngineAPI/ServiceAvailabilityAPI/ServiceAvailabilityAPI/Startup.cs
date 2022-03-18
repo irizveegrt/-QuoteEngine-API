@@ -35,7 +35,7 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.ServiceAvailabilitySqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
             services.Configure<ServerConfiguration>(options =>
             {

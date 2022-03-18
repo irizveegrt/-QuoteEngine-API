@@ -50,7 +50,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			await cnn.QueryAsync("Serviceability.SavePartnerRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			
@@ -113,7 +113,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			await cnn.QueryAsync("Serviceability.SavePostRFQResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
@@ -158,7 +158,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			await cnn.QueryAsync("Serviceability.SaveAllQuoteDetailsResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
@@ -238,6 +238,7 @@ namespace Domain.SARepositories
 					new SqlMetaData("GraniteProductDescription", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
+					new SqlMetaData("VendorName", SqlDbType.VarChar,100),
 
 				};
 
@@ -304,24 +305,26 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("PromotionCode"), sku.promotion_code);
 
 								//To Granite Transformation
-								var strTransform = sku.subgroup.Split(" ");
+								var strTransform = sku.subgroup.Split(" "); //e.g: "subgroup": "100M FastE",
 								var strAccess = strTransform[1].Equals("DS1", StringComparison.OrdinalIgnoreCase) ? "T1"
 									: strTransform[1].Equals("ANY", StringComparison.OrdinalIgnoreCase) ? "ANY"
 									: strTransform[1].Equals("EOC", StringComparison.OrdinalIgnoreCase) ? "EOC"
 									: strTransform[1].Equals("EoFW", StringComparison.OrdinalIgnoreCase) ? "FW"
 									: strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? "FE"
 									: strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? "GE"
-									: strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD
+									: strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD 
 									: strTransform[1];
 								var strSpeed = strTransform[0].Replace("M", "");
 
 								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
 								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
-								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER3" );
+								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER 3" );
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
 								record.SetValue(record.GetOrdinal("GraniteProductDescription"),"DIA" );
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
+
+								record.SetValue(record.GetOrdinal("VendorName"), DoMapVendor(pd.provider_name));
 
 								dataTable.Add(record);
 							}
@@ -339,7 +342,69 @@ namespace Domain.SARepositories
 			return dataTable;
 		}
 
-		
+		public string DoMapVendor(string providerName)
+        {
+			switch (providerName)
+			{
+				case string s when s.StartsWith("AT&T"):
+					return "AT&T";
+
+				case string s when s.StartsWith("Comcast"):
+					return "Comcast";
+
+				case string s when s.StartsWith("Cox"):
+					return "Cox";
+
+				case "Consolidated Legacy":
+				case "FairPoint":
+					return "Consolidated Communications";
+
+				case string s when s.StartsWith("Frontier"):
+					return "Frontier";
+
+				case string s when s.StartsWith("CenturyLink"):
+				case string x when x.StartsWith("Level 3"):
+					return "Lumen";
+
+				case string s when s.StartsWith("Verizon"):
+					return "Verizon";
+
+				case string s when s.StartsWith("Windstream"):
+					return "Windstream";
+
+				case string s when s.StartsWith("WOW"):
+					return "WOW";
+				
+				default:
+					return providerName;
+			} 
+        }
+		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse(int partnerResponseID)
+		{
+			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+			{
+				var parameters = new { RecordId = partnerResponseID };
+				var query = string.Format(@"select 
+					partnerResponseLocationProductID [CallerQueryId], GraniteProductFamily [ProductFamily],
+					GraniteProductType [ProductType], 'LAYER 3' [ProductGroup],
+					'FE' [AccessType], 'MONTHLY SERVICE' [ProductDetail1],null [ProductDetail2], 
+					'AireSpring' [VendorName], null [StateCode], null [CostLevelTier], 
+					concat(TermMonth/12,' YR' ) [ContractTerm],
+					(GraniteSpeed*1024) [DownloadSpeedInKbps] ,(GraniteSpeed*1024) [UploadSpeedInKbps]
+					from  [Serviceability].[PartnerResponseLocationProductDetail]
+					where PartnerResponseId = @RecordId
+				");
+                  
+
+				var productList = await cnn.QueryAsync<PimSearch>(query, parameters);
+
+				return 
+				(productList == null ? 0 : productList.Count(),
+				 productList == null ? null : productList.ToList()
+				);
+			}
+		}
+
 
 
 
