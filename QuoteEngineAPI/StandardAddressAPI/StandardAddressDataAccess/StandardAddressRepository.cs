@@ -140,7 +140,8 @@ namespace StandardAddressDataAccess
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
 				drow["Notes"] = item.Results;
-				
+				drow["MelissaAddressKey"] = item.MelissaAddressKey;
+
 				if (item.Results.Split(',').Any(c=>c.StartsWith("AS")))
 					drow["IsValidAddress"] = 1; //valid
 				else
