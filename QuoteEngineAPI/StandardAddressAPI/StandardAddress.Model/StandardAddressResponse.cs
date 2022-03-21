@@ -20,6 +20,7 @@ namespace StandardAddress.Model
         public string PostalCode { get; set; }
 
         public string Results { get; set; }
+        public string MelissaAddressKey { get; set; }
     }
 
 
