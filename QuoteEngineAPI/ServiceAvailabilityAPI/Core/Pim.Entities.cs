@@ -58,7 +58,7 @@ namespace Core
         public string productCode { get; set; }
         public string productAlias { get; set; }
         public string country { get; set; }
-        public int ipQuantity { get; set; }
+        public int? ipQuantity { get; set; }
         public int downloadSpeedInKbps { get; set; }
         public int uploadSpeedInKbps { get; set; }
         public string contractTerm { get; set; }

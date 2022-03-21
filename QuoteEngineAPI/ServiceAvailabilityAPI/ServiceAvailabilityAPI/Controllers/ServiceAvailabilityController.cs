@@ -110,15 +110,19 @@ namespace ServiceAvailabilityAPI.Controllers
         //}
 
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
-        public async void ServiceAvailabilityPimLookup(Int32 partnerResponseId)
+        public  PimResponse ServiceAvailabilityPimLookup(Int32 partnerResponseId)
         {
             _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
 
+             (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
+
+            List<int> _quoteRequestLocationProductIDs = _searchList.Select(i => int.Parse(i.CallerQueryId)).ToList();
+
+            int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
+
+
             var access_token = PIMHandler.GetToken();
-
-
-            (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
-
+           
             var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
             using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
             JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
@@ -130,6 +134,17 @@ namespace ServiceAvailabilityAPI.Controllers
                 .AddHeader("Content-Type", "application/json")
                 .AddJsonBody(_pimRequestBodyJsonElement);
             var pimResponse =  pimClient.PostAsync<PimResponse>(pimRequest).Result;
+            //var pimResponse1 = pimClient.PostAsync(pimRequest);
+            //PimResponse pimResponse = JsonConvert.DeserializeObject<PimResponse>(pimResponse1.Result.Content);
+
+            if (pimResponse.status == "success")// && pimResponse.data.Length>0)
+            {
+                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList()).Result;
+            }
+            else
+            {
+                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error").Result;
+            }
 
             return pimResponse;
             

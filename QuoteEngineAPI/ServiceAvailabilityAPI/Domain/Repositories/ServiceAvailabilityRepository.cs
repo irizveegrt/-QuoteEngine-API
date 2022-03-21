@@ -405,7 +405,220 @@ namespace Domain.SARepositories
 			}
 		}
 
+		#region PIM request-Response
+		public DataTable GetIDsDataTable(ref List<int> Ids)
+		{
+			DataTable dtTable = new DataTable("dbo.IDs");
+			dtTable.Columns.Add("ID", typeof(int));
 
+
+			foreach (var item in Ids)
+			{
+				DataRow drow = dtTable.NewRow();
+
+				drow["ID"] = item;
+				dtTable.Rows.Add(drow);
+			}
+
+			return dtTable;
+		}
+
+		public async Task<int> SaveInternalServiceRequestDB(List<int> _Ids, int sourceType)
+		{
+			var p = new DynamicParameters();
+
+			try
+			{
+				DataTable dtTableType = GetIDsDataTable(ref _Ids);
+
+
+				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+
+				p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@QuoteRequestLocationProductIDs", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
+				p.Add("@ServiceSourceID", sourceType, dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@RequestID", dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
+
+				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@ApplicationName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+
+				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+				await cnn.ExecuteAsync("InternalService.SaveRequest", param: p, commandType: CommandType.StoredProcedure);
+
+				//if (!string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
+				//	throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
+
+				if (p.Get<dynamic>("@ReturnCode") != null)
+				{
+					int errorCode = p.Get<int>("@ReturnCode");
+					if (errorCode != 0)
+					{
+						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Code: {errorCode}");
+						return -1;
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+			}
+
+			return ((p.Get<dynamic>("@RequestID") == null) ?
+				-1 :
+				p.Get<int>("@RequestID"));
+
+		}
+
+		public async Task<int> SaveInternalServiceResponseDB(int requestID, List<PimProduct> pimProducts, string errorMsg = "")
+		{
+			var p = new DynamicParameters();
+			try
+			{
+
+				p.Add("@RequestID", value: requestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+
+
+				if (string.IsNullOrEmpty(errorMsg))
+				{
+					p.Add("@ResponseStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+					p.Add("@PIMDetails", GetPIMDetailResponseParameter(pimProducts).AsTableValuedParameter("[InternalService].[PIMDetails]"));
+				}
+				else
+				{
+					p.Add("@ResponseStatus", value: "Error", dbType: DbType.String, direction: ParameterDirection.Input);
+					p.Add("@ResponseError", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
+				}
+				p.Add("@ResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+				p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+				await cnn.QueryAsync("InternalService.SavePIMResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+				if (p.Get<dynamic>("@ResponseID") == null)
+				{
+					var errInfo = p.Get<dynamic>("@ErrInfo");
+					var errCode = p.Get<dynamic>("@ReturnCode");
+
+					if (errInfo != 0)
+					{
+						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Info: {errInfo}");
+						return -1;
+					}
+				}
+				
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+			}
+
+			return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
+
+		}
+
+		private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts)
+		{
+			var dataTable = new List<SqlDataRecord>();
+
+			try
+			{
+				SqlMetaData[] metaData =
+				{
+					new SqlMetaData("HasError", SqlDbType.Bit),
+						new SqlMetaData("RowError",  SqlDbType.VarChar,50),
+						new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
+						new SqlMetaData("Currency",  SqlDbType.VarChar,25),
+						new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
+						new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
+						new SqlMetaData("ProductFamily",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductType",  SqlDbType.VarChar,256),
+						new SqlMetaData("AccessType",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductGroup",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductDesc",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductDetail1",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductDetail2",  SqlDbType.VarChar,256),
+						new SqlMetaData("ProductDetail3",  SqlDbType.VarChar,256),
+						new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
+						new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
+						new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
+						new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
+						new SqlMetaData("Country",  SqlDbType.VarChar,10),
+						new SqlMetaData("IpQuantity",  SqlDbType.Int),
+						new SqlMetaData("DownloadSpeedInKbps",  SqlDbType.Decimal,20,2),
+						new SqlMetaData("UploadSpeedInKbps",  SqlDbType.Decimal,20,2),
+						new SqlMetaData("ContractTerm",  SqlDbType.VarChar,50),
+						new SqlMetaData("ServiceLevelTier",  SqlDbType.VarChar,50),
+						new SqlMetaData("CostLevelTier",  SqlDbType.VarChar,100),
+						new SqlMetaData("VolumeTier",  SqlDbType.VarChar,50),
+						new SqlMetaData("Market",  SqlDbType.VarChar,50),
+						new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
+						new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
+						new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
+						new SqlMetaData("Fixed",  SqlDbType.VarChar,50)
+				};
+
+				foreach (PimProduct pp in pimProducts)
+				{
+					SqlDataRecord record = new SqlDataRecord(metaData);
+					
+					record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
+					record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length>0?pp.errors[0].ToString():"");
+
+					record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32( pp.callerQueryId));
+					record.SetValue(record.GetOrdinal("Currency"), pp.currency);
+
+					record.SetValue(record.GetOrdinal("Price"),Convert.ToDecimal( pp.price));
+					record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
+					record.SetValue(record.GetOrdinal("ProductFamily"), pp.productFamily);
+					record.SetValue(record.GetOrdinal("ProductType"), pp.productType);
+					record.SetValue(record.GetOrdinal("AccessType"), pp.accessType);
+					record.SetValue(record.GetOrdinal("ProductGroup"), pp.productGroup);
+					record.SetValue(record.GetOrdinal("ProductDesc"), pp.productDesc);
+					record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1)? null :  pp.productDetail1.Equals("N/A") ? null :pp.productDetail1);
+					record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
+					record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
+					record.SetValue(record.GetOrdinal("VendorName"), pp.vendorName);
+					record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A")?null:pp.stateCode);
+					record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
+					record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
+					record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
+					record.SetValue(record.GetOrdinal("IpQuantity"),pp.ipQuantity==null? null : pp.ipQuantity);
+					record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"),Convert.ToDecimal( pp.downloadSpeedInKbps));
+					record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal( pp.uploadSpeedInKbps));
+					record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
+					record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
+					record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
+					record.SetValue(record.GetOrdinal("VolumeTier"), string.IsNullOrEmpty(pp.volumeTier) ? null : pp.volumeTier);
+					record.SetValue(record.GetOrdinal("Market"), string.IsNullOrEmpty(pp.market) ? null : pp.market);
+					record.SetValue(record.GetOrdinal("DataPlan"), string.IsNullOrEmpty(pp.dataPlan) ? null : pp.dataPlan);
+					record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
+					record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
+					record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
+
+
+					dataTable.Add(record);
+				}
+			}
+
+			catch (Exception e)
+			{
+				_logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
+			}
+
+			
+			return dataTable;
+		}
+
+		#endregion
 
 
 	}

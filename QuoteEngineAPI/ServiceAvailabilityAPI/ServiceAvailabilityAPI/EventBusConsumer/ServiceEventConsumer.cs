@@ -171,9 +171,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
 
+
+
                     #region PIM Call
                     
                     (int count, List<PimSearch>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+
+                    List<int> _quoteRequestLocationProductIDs = _searchList.Select(i =>  int.Parse( i.CallerQueryId)).ToList();
+
+                    int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
                     try
                     {
                         
@@ -192,12 +198,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             .AddJsonBody(_pimRequestBodyJsonElement);
                         var pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
 
+                        if(pimResponse.status=="success")// && pimResponse.data.Length>0)
+                        {
+                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList()).Result;
+                        }
+                        else
+                        {
+                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error").Result;
+                        }
 
 
                     }
                     catch(Exception e)
                     {
-
+                     
                     }
                     #endregion
 
