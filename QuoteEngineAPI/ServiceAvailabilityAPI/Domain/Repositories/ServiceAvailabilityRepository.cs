@@ -578,15 +578,15 @@ namespace Domain.SARepositories
 
 					record.SetValue(record.GetOrdinal("Price"),Convert.ToDecimal( pp.price));
 					record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
-					record.SetValue(record.GetOrdinal("ProductFamily"), pp.productFamily);
-					record.SetValue(record.GetOrdinal("ProductType"), pp.productType);
-					record.SetValue(record.GetOrdinal("AccessType"), pp.accessType);
-					record.SetValue(record.GetOrdinal("ProductGroup"), pp.productGroup);
-					record.SetValue(record.GetOrdinal("ProductDesc"), pp.productDesc);
+					record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
+					record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
+					record.SetValue(record.GetOrdinal("AccessType"), string.IsNullOrEmpty(pp.accessType) ? null : pp.accessType);
+					record.SetValue(record.GetOrdinal("ProductGroup"), string.IsNullOrEmpty(pp.productGroup) ? null : pp.productGroup);
+					record.SetValue(record.GetOrdinal("ProductDesc"), string.IsNullOrEmpty(pp.productDesc) ? null : pp.productDesc);
 					record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1)? null :  pp.productDetail1.Equals("N/A") ? null :pp.productDetail1);
 					record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
 					record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
-					record.SetValue(record.GetOrdinal("VendorName"), pp.vendorName);
+					record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null: pp.vendorName);
 					record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A")?null:pp.stateCode);
 					record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
 					record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
