@@ -233,12 +233,16 @@ namespace Domain.SARepositories
 					//To Granite Transformation
 					new SqlMetaData("GraniteProductFamily", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteProductType", SqlDbType.VarChar,100),
-					new SqlMetaData("GraniteProductGroup", SqlDbType.VarChar,100),
-					new SqlMetaData("GraniteAccessType", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteProductDescription", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductGroup", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDetail1", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDetail2", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDetail3", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteAccessType", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
-					new SqlMetaData("VendorName", SqlDbType.VarChar,100),
+					
 
 				};
 
@@ -318,13 +322,18 @@ namespace Domain.SARepositories
 
 								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
 								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
+								record.SetValue(record.GetOrdinal("GraniteProductDescription"), "DIA");
 								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER 3" );
+
+								record.SetValue(record.GetOrdinal("GraniteProductDetail1"), "MONTHLY SERVICE");
+								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
+								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
+
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
-								record.SetValue(record.GetOrdinal("GraniteProductDescription"),"DIA" );
+								
+								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name));
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
-
-								record.SetValue(record.GetOrdinal("VendorName"), DoMapVendor(pd.provider_name));
 
 								dataTable.Add(record);
 							}
@@ -379,7 +388,7 @@ namespace Domain.SARepositories
 					return providerName;
 			} 
         }
-		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse(int partnerResponseID)
+		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse_inline(int partnerResponseID)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{
@@ -403,6 +412,61 @@ namespace Domain.SARepositories
 				 productList == null ? null : productList.ToList()
 				);
 			}
+		}
+		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse(int partnerResponseID)
+		{
+
+			List<PimSearch> listPimSearch = new List<PimSearch>();
+			var p = new DynamicParameters();
+
+			p.Add("@PartnerResponseID", value: partnerResponseID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			if (results != null)
+			{
+				foreach (var item in results)
+				{
+					string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
+					_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
+
+
+                    PimSearch _pimSearch = new PimSearch()
+                    {
+                        CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
+						ProductFamily = item.GraniteProductFamily,
+						ProductType = item.GraniteProductType,
+						ProductGroup = item.GraniteProductGroup,
+						AccessType = item.GraniteAccessType,
+						ProductDetail1 = item.GraniteProductDetail1, //"MONTHLY SERVICE",
+						ProductDetail2 = string.IsNullOrEmpty(item.GraniteProductDetail2)?null: item.GraniteProductDetail2,
+						VendorName = item.GraniteVendor,
+						StateCode= _statecode, //DEFAULT NULL
+						CostLevelTier= null,
+						ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+						DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
+						UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
+
+
+                    };
+
+
+                listPimSearch.Add(_pimSearch);
+            }
+
+
+			}
+
+			return
+				(listPimSearch == null ? 0 : listPimSearch.Count(),
+				 listPimSearch == null ? null : listPimSearch.ToList()
+				);
+
 		}
 
 		#region PIM request-Response
@@ -435,7 +499,7 @@ namespace Domain.SARepositories
 				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 
 				p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
-				p.Add("@QuoteRequestLocationProductIDs", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
+				p.Add("@PartnerResponseLocationProductID", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
 				p.Add("@ServiceSourceID", sourceType, dbType: DbType.Int32, direction: ParameterDirection.Input);
 				p.Add("@RequestID", dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
 

@@ -38,7 +38,7 @@ namespace Core
 
     public class PimProduct
     {
-        public int index { get; set; }
+        public int? index { get; set; }
         public string currency { get; set; }
         public int pricingId { get; set; }
         public float price { get; set; }
