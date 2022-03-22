@@ -4,14 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
-using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Http;
 using System.Text;
 using DomainQE.Repositories;
+using DomainQE.Models;
 
 namespace QuoteEngineAPI.Controllers
 {

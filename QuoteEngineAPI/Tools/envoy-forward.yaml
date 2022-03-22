@@ -22,18 +22,22 @@ static_resources:
                             prefix: "/md"
                           route:
                             cluster: melissadata
+                            prefix_rewrite: "/"
                         - match:
                             prefix: "/ms"
                           route:
                             cluster: masterstream
+                            prefix_rewrite: "/"
                         - match:
                             prefix: "/c2f"
                           route:
                             cluster: connected2fiber
+                            prefix_rewrite: "/"
                         - match:
                             prefix: "/a3"
                           route:
                             cluster: a3
+                            prefix_rewrite: "/"
                 http_filters:
                   - name: envoy.filters.http.router
                     typed_config: {}

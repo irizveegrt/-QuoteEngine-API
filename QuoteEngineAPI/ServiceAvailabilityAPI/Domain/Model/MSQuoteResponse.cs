@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Domain.SAModel
+namespace Domain.SAModels
 {
 
     public class Rootobject
