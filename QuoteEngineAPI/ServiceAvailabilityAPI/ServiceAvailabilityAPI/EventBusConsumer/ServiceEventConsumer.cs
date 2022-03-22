@@ -58,16 +58,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
 
-            //2. CALL Master stream with msRequest[POST CALL]
-            //var client = new RestClient(_config.PartnerAPILinkUrl);
-            //client.AddDefaultHeader("Connection","true");
-            //var partnerRequest = new RestRequest()
-            //    .AddJsonBody(msRequest);
-            //
-            //var result = 
-            //        await client.PostAsync<MSRequest>(partnerRequest);
-
-
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
@@ -128,8 +118,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
 
         reTryIT:
-            _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
-            Thread.Sleep(20000);
+            _logger.LogInformation("starting call to GET MS - DIA - before 10000 ms delay,  rfqNum: "+ _rfqTrackNum);
+            Thread.Sleep(10000);
 
 
             var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
@@ -141,7 +131,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
             {
-                _logger.LogInformation("Starting call to GET MS - DIA - ReTry");
+                _logger.LogInformation("Retry call to GET MS - DIA : rfqNum: "+ _rfqTrackNum);
                 goto reTryIT;
             }
             else if (strContent.Contains("error"))
@@ -174,7 +164,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                     #region PIM Call
-                    
+                    _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
                     (int count, List<PimSearch>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
 
                     List<int> _quoteRequestLocationProductIDs = _searchList.Select(i =>  int.Parse( i.CallerQueryId)).ToList();
@@ -182,23 +172,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
                     try
                     {
-                        
-                        var access_token = PIMHandler.GetToken();
+                        _logger.LogInformation("Get PIm Token ");
+                        var access_token = PIMHandler.GetToken(_config.PimAuthUrl, _config.PimClientID, _config.PimClientSecret);
+                        _logger.LogInformation("Received PIm Token And Do Batch productlocations");
 
-                        
                         var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
                         using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
                         JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
 
-                        var pimClient = new RestClient("https://pimapisit.granitenet.com/api/productprice/broadbandquery");
+                        var pimClient = new RestClient(_config.PimBaseUrl);
                         var pimRequest = new RestRequest()
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_pimRequestBodyJsonElement);
                         var pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
 
-                        if(pimResponse.status=="success")// && pimResponse.data.Length>0)
+                        _logger.LogInformation("Received PIm Response ");
+
+                        if (pimResponse.status=="success")// && pimResponse.data.Length>0)
                         {
                             int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList()).Result;
                         }
@@ -211,7 +203,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     catch(Exception e)
                     {
-                     
+                        _logger.LogInformation("Exception thrown - PIM API call ");
                     }
                     #endregion
 

@@ -45,6 +45,11 @@ namespace ServiceAvailabilityAPI
 
                 options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
                 options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
+
+                options.PimAuthUrl = Configuration.GetSection("Server:PIMAPIConfig")["AuthUrl"];
+                options.PimBaseUrl = Configuration.GetSection("Server:PIMAPIConfig")["BaseUrl"];
+                options.PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"]; 
+                options.PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"];
             });
 
             //services.Configure<ServerConfiguration>(options =>

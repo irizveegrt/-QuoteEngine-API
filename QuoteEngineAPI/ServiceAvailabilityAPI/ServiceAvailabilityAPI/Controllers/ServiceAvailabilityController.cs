@@ -121,14 +121,14 @@ namespace ServiceAvailabilityAPI.Controllers
             int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
 
 
-            var access_token = PIMHandler.GetToken();
+            var access_token = PIMHandler.GetToken(_config.PimAuthUrl,_config.PimClientID,_config.PimClientSecret);
            
             var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
             using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
             JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
 
-            var pimClient = new RestClient("https://pimapisit.granitenet.com/api/productprice/broadbandquery");
+            var pimClient = new RestClient(_config.PimBaseUrl);// "https://pimapisit.granitenet.com/api/productprice/broadbandquery");
             var pimRequest = new RestRequest()
                 .AddHeader("Authorization", "Bearer " + access_token)
                 .AddHeader("Content-Type", "application/json")
