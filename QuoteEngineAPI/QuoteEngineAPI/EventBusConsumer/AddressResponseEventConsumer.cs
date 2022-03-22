@@ -50,6 +50,10 @@ namespace QuoteEngineAPI.EventBusConsumer
             {
                 _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
                 // get products for quote - 
+                // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
+                var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
+                await _repository.UpdateQuoteDetailStatus(Int32.Parse(e.RecordID),
+                    isSuccess ? QuoteDetailStatus.AddressStdSuccess: QuoteDetailStatus.AddressStdError);
 
                 //1. Get LocationQuotes
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
@@ -91,10 +95,9 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         }
                     };
-
+                   
                     //3. Publish
                     await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
-                    
                 }
             }
 

@@ -16,7 +16,7 @@ using DomainQE.Repositories;
 namespace QuoteEngineAPI.Controllers
 {
     [ApiController]
-    [Route("Quote")]
+    [Route("qeapi/Quote")]
     public class QuoteEngineController : ControllerBase
     {
         private readonly ILogger<QuoteEngineController> _logger;
@@ -38,7 +38,7 @@ namespace QuoteEngineAPI.Controllers
         {
             _logger.LogInformation("request received", request);
             int qId = -1;
-
+            // QE.Business.Entities.QuoteLevelStatus.Initiated;
             //SaveQuote in DB
             var result = _quoteRepository.SaveQuoteRequest(request).Result;
 
@@ -67,9 +67,10 @@ namespace QuoteEngineAPI.Controllers
                             State = location.State,
                             PostalCode = location.ZipCode
                         });
-
+                        await _quoteRepository.UpdateQuoteDetailStatus(location.QuoteRequestLocationID, QE.Business.Entities.QuoteDetailStatus.AddressStdPending);
                         if (batch.Count == MaxCount)
                         {
+                            
                             // SEND a request to process address to rabbit mq
                             AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
                             {
@@ -77,7 +78,7 @@ namespace QuoteEngineAPI.Controllers
                             };
                             _objPublish.eventlist = batch;
                             await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-
+                            await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
                             batch.Clear();
                         }
                     }
@@ -92,6 +93,7 @@ namespace QuoteEngineAPI.Controllers
                         };
                         _objPublish.eventlist = batch;
                         await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                        await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
                     }
 
 
@@ -105,11 +107,12 @@ namespace QuoteEngineAPI.Controllers
 
             }
 
-
+            //TODO Set error state
+           // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
             return BadRequest();
         }
 
-        [HttpPost("/QuoteTest")]
+        [HttpPost("qeapi/QuoteTest")]
         public QuoteResponse QuoteTest(QuoteRequest request)
         {
             _logger.LogInformation("test request received", request);
