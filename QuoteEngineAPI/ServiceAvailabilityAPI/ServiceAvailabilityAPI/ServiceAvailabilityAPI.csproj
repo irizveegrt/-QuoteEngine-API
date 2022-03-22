@@ -24,7 +24,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
     <ProjectReference Include="..\..\QE.Business.Entities\QE.Business.Entities.csproj" />
-    <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 

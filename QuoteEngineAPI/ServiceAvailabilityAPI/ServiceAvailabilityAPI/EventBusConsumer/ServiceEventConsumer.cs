@@ -1,6 +1,6 @@
-﻿using Core;
-using Domain.Configuration;
+﻿using Domain.Configuration;
 using Domain.SAModel;
+using Domain.SAModels;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
 using MassTransit;

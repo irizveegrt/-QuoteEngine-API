@@ -1,5 +1,4 @@
-﻿using Core;
-using Dapper;
+﻿using Dapper;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using Microsoft.Extensions.Logging;
