@@ -40,6 +40,7 @@ namespace Core
     {
         public int? index { get; set; }
         public string currency { get; set; }
+        public string frequency { get; set; }
         public int pricingId { get; set; }
         public float price { get; set; }
         public object[] errors { get; set; }

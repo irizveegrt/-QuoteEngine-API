@@ -109,5 +109,7 @@ namespace Core
         public string IpBlock { get; set; } //IPQuantity
         public string Term { get; set; }
 
+        public bool IsRouterRequested { get; set; }
+
     }
 }

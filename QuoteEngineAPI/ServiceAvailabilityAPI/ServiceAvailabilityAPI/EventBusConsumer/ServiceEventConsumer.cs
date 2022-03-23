@@ -141,7 +141,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var _error = (string)obj["error"];
 
                 //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId,_quoteRequestLocationID,_rfqTrackNum.ToString(), null, _error).Result;
             }
             else if ((string)dobj["rfqStatus"] == "Completed")
             {
@@ -150,7 +150,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var _error = "No quotes returned.";
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), null, _error).Result;
                 }
                 else
                 {
@@ -159,7 +159,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), rootobject).Result;
 
 
 
@@ -174,7 +174,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         _logger.LogInformation("Get PIm Token ");
                         var access_token = PIMHandler.GetToken(_config.PimAuthUrl, _config.PimClientID, _config.PimClientSecret);
-                        _logger.LogInformation("Received PIm Token And Do Batch productlocations");
+                        _logger.LogInformation("Received PIM Token And Do Batch productlocations");
 
                         var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
                         using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);

@@ -101,7 +101,7 @@ namespace Domain.SARepositories
             {
 				p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 			}
-			p.Add("@RFQTrackingNumber", value: rfqTrackNum, dbType: DbType.Int64, direction: ParameterDirection.Input);
+			p.Add("@RFQTrackingNumber", value: rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
@@ -127,7 +127,7 @@ namespace Domain.SARepositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,Rootobject quoteDetail, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, Rootobject quoteDetail, string errorMsg ="" )
 		{
 			if (partnerRequestID == 0 )
 			{
@@ -138,13 +138,13 @@ namespace Domain.SARepositories
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			
+			p.Add("@RFQTrackingNumber", value: rfqNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
 			
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+				p.Add("@LocationProductData", GetDIADetailResponseParameter( quoteLocationProductID, quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 			}
 			else
             {
@@ -173,7 +173,7 @@ namespace Domain.SARepositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(Rootobject quoteDetail)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, Rootobject quoteDetail)
 		{
             var dataTable = new List<SqlDataRecord>();
 
@@ -184,6 +184,7 @@ namespace Domain.SARepositories
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
+					new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
 					new SqlMetaData("TermMonths", SqlDbType.Int),
 					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
@@ -257,6 +258,7 @@ namespace Domain.SARepositories
 							{
 								SqlDataRecord record = new SqlDataRecord(metaData);
 								record.SetValue(record.GetOrdinal("RowID"), ++Count);
+								record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteLocationProductID); 
 								record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
 
 								record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);
@@ -413,6 +415,11 @@ namespace Domain.SARepositories
 				);
 			}
 		}
+		/// <summary>
+		/// Get Serviceability Response for PIM process
+		/// </summary>
+		/// <param name="partnerResponseID"></param>
+		/// <returns></returns>
 		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse(int partnerResponseID)
 		{
 
@@ -627,7 +634,8 @@ namespace Domain.SARepositories
 						new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
 						new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
 						new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
-						new SqlMetaData("Fixed",  SqlDbType.VarChar,50)
+						new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
+						new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
 				};
 
 				foreach (PimProduct pp in pimProducts)
@@ -667,6 +675,7 @@ namespace Domain.SARepositories
 					record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
 					record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
 					record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
+					record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
 
 
 					dataTable.Add(record);
