@@ -35,7 +35,40 @@ static_resources:
                   host_rewrite_literal: personator.melissadata.net
                   prefix_rewrite: "/v3/WEB/ContactVerify/doContactVerify"
                   cluster: service_melissadata
-
+              - match:
+                  prefix: "/ms1"
+                route:
+                  host_rewrite_literal: mam1.salestreamsoft.com
+                  prefix_rewrite: "/api/rest/v2/rfqeasyquote"
+                  cluster: service_masterstream
+              - match:
+                  prefix: "/ms2"
+                route:
+                  host_rewrite_literal: mam1.salestreamsoft.com
+                  regex_rewrite: 
+                    pattern:
+                      google_re2: {}
+                      regex: '^/ms2/([^/]+)(/.*)$'
+                    substitution: '/api/rest/v2/allquotedetailsplus/\2\1'
+                  cluster: service_masterstream
+              - match:
+                  prefix: "/a3"
+                route:
+                  host_rewrite_literal: granitenet--partial21.my.salesforce.com
+                  prefix_rewrite: "/v3/WEB/ContactVerify/doContactVerify"
+                  cluster: service_a3
+              - match:
+                  prefix: "/c2f1"
+                route:
+                  host_rewrite_literal: api.connected2fiber.com
+                  prefix_rewrite: "/v3/WEB/ContactVerify/doContactVerify"
+                  cluster: service_connected_fiber
+              - match:
+                  prefix: "/c2f2"
+                route:
+                  host_rewrite_literal: api.connected2fiber.com
+                  prefix_rewrite: "/v3/WEB/ContactVerify/doContactVerify"
+                  cluster: service_connected_fiber
   clusters:
   - name: service_envoyproxy_io
     type: LOGICAL_DNS
@@ -73,3 +106,57 @@ static_resources:
       typed_config:
         "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
         sni: personator.melissadata.net
+  - name: service_masterstream
+    type: LOGICAL_DNS
+    # Comment out the following line to test on v6 networks
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: service_masterstream
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address:
+                address: mam1.salestreamsoft.com
+                port_value: 443
+    transport_socket:
+      name: envoy.transport_sockets.tls
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+        sni: mam1.salestreamsoft.com
+  - name: service_connected_fiber
+    type: LOGICAL_DNS
+    # Comment out the following line to test on v6 networks
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: service_connected_fiber
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address:
+                address: api.connected2fiber.com
+                port_value: 443
+    transport_socket:
+      name: envoy.transport_sockets.tls
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+        sni: api.connected2fiber.com
+  - name: service_a3
+    type: LOGICAL_DNS
+    # Comment out the following line to test on v6 networks
+    dns_lookup_family: V4_ONLY
+    load_assignment:
+      cluster_name: service_connected_fiber
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address:
+                address: granitenet--partial21.my.salesforce.com
+                port_value: 443
+    transport_socket:
+      name: envoy.transport_sockets.tls
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+        sni: granitenet--partial21.my.salesforce.com

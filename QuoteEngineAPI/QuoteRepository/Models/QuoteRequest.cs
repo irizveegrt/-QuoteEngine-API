@@ -30,6 +30,8 @@ namespace DomainQE.Models
         public string IpQuantity { get; set; }
         public string IpType { get; set; }
         public string Term { get; set; }
+
+        public bool IsRouterRequested { get; set; }
         public string CreatedBy { get; set; }
         public string CreatedDate { get; set; }
         public string UpdatedDate { get; set; }
@@ -108,6 +110,6 @@ namespace DomainQE.Models
         public string IpType { get; set; }
         public string IpBlock { get; set; } //IPQuantity
         public string Term { get; set; }
-
+        public bool IsRouterRequested { get; set; }
     }
 }
