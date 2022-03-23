@@ -191,6 +191,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("IpQuantity", SqlDbType.Int),
 				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
 				new SqlMetaData("Term",SqlDbType.VarChar, 10),
+				new SqlMetaData("IsRouterRequested",SqlDbType.Int),
 			};
 
 			foreach (var location in req.Locations)
@@ -236,7 +237,7 @@ namespace DomainQE.Repositories
 					recordP.SetValue(8, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
 					recordP.SetValue(9, product.IpType);
 					recordP.SetValue(10, product.Term);
-
+					recordP.SetValue(11, product.IsRouterRequested == true ? 1 : 0);
 					dataTableProduct.Add(recordP);
 				}
 			}
