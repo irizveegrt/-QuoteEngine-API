@@ -136,7 +136,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             returnPartnerResponseId = -1;
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-
+            _logger.LogInformation("Response: " + strContent);
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
             {
                 _logger.LogInformation("Starting call to GET MS - DIA - ReTry");

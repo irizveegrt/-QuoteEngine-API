@@ -134,6 +134,7 @@ namespace StandardAddressDataAccess
 				DataRow drow = dtTable.NewRow();
 
 				drow["QuoteRequestLocationId"] = item.RecordID;
+				drow["ExternalAddressKey"] = "";
 				drow["Address1"] = item.AddressLine1;
 				drow["Address2"] = item.AddressLine2;
 				drow["City"] = item.City;
@@ -155,8 +156,8 @@ namespace StandardAddressDataAccess
 		{
 
 			DataTable dt = new DataTable(tableTypeName);
-			dt.Columns.Add("QuoteRequestLocationId", typeof(int));  //int
-
+			dt.Columns.Add("QuoteRequestLocationId", typeof(int));  //int	
+			dt.Columns.Add("ExternalAddressKey", typeof(string));  //string
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));
 			dt.Columns.Add("City", typeof(string));
