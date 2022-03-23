@@ -237,7 +237,10 @@ namespace Domain.SARepositories
 					new SqlMetaData("GraniteProductDescription", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
-
+					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDetail1", SqlDbType.VarChar,256),
+					new SqlMetaData("GraniteProductDetail2", SqlDbType.VarChar,256),
+					new SqlMetaData("GraniteProductDetail3", SqlDbType.VarChar,256),
 				};
 
 				int Count = 0;
@@ -321,6 +324,11 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("GraniteProductDescription"),"DIA" );
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
+
+								record.SetValue(record.GetOrdinal("GraniteVendor"), "");
+								record.SetValue(record.GetOrdinal("GraniteProductDetail1"), ""); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteProductDetail2"), ""); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), ""); //e.g 100M
 
 								dataTable.Add(record);
 							}
