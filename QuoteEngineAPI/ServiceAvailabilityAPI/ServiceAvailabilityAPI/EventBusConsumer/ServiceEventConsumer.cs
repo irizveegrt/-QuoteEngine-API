@@ -45,7 +45,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //{
             int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
             QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
-
             //1. Create a Request and Save Request
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
@@ -74,7 +73,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
             };
-            var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+            //var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+            var request = new RestRequest("ms1", Method.Post);
             request.AddJsonBody(requestBodyJsonElement);
 
             var response = client.ExecuteAsync(request);
@@ -123,8 +123,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
-            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
             Thread.Sleep(20000);
@@ -137,6 +137,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             returnPartnerResponseId = -1;
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
             _logger.LogInformation("Response: " + strContent);
+            if(dobj == null)
+            {
+                _logger.LogInformation("Invalid Response - null return");
+                return;
+            }
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
             {
                 _logger.LogInformation("Starting call to GET MS - DIA - ReTry");
@@ -144,12 +149,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             else if (strContent.Contains("error"))
             {
-                JObject obj = JObject.Parse(dobj);
                 _logger.LogInformation("starting call to GET MS - DIA - Error");
-                var _error = (string)obj["error"];
+                var _error = (string)dobj["error"];
 
                 //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, null, _error).Result;
             }
             else if ((string)dobj["rfqStatus"] == "Completed")
             {
@@ -158,7 +162,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var _error = "No quotes returned.";
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, null, _error).Result;
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, null, _error).Result;
                 }
                 else
                 {
@@ -167,7 +171,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, rootobject).Result;
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, rootobject).Result;
                     
                     //publish the response.
                     //TODO: normalize data into event structure.
