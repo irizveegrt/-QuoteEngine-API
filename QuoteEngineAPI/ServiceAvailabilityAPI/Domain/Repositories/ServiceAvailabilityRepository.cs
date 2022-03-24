@@ -322,17 +322,18 @@ namespace Domain.SARepositories
 									: strTransform[1];
 								var strSpeed = strTransform[0].Replace("M", "");
 
+								/* Pim Category - Doing at GetPIMSearchRecord_DIA()
 								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
 								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
 								record.SetValue(record.GetOrdinal("GraniteProductDescription"), "DIA");
 								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER 3" );
 
-								record.SetValue(record.GetOrdinal("GraniteProductDetail1"), "MONTHLY SERVICE");
+								record.SetValue(record.GetOrdinal("GraniteProductDetail1"),(sku.amount_type=="MRC"? "MONTHLY SERVICE" : "STATIC"));
 								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
 								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
+								*/
 
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
-								
 								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name));
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
@@ -420,7 +421,7 @@ namespace Domain.SARepositories
 		/// </summary>
 		/// <param name="partnerResponseID"></param>
 		/// <returns></returns>
-		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse(int partnerResponseID)
+		public async Task<(int, IEnumerable<dynamic> resultSet )> GetServiceabilityResponse(int partnerResponseID)
 		{
 
 			List<PimSearch> listPimSearch = new List<PimSearch>();
@@ -434,47 +435,50 @@ namespace Domain.SARepositories
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
+			
 			if (results != null)
 			{
-				foreach (var item in results)
-				{
-					string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-					_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
+				//foreach (var item in results)
+				//{
+				//	string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
+				//	_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
 
 
-                    PimSearch _pimSearch = new PimSearch()
-                    {
-                        CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-						ProductFamily = item.GraniteProductFamily,
-						ProductType = item.GraniteProductType,
-						ProductGroup = item.GraniteProductGroup,
-						AccessType = item.GraniteAccessType,
-						ProductDetail1 = item.GraniteProductDetail1, 
-						ProductDetail2 = string.IsNullOrEmpty(item.GraniteProductDetail2)?null: item.GraniteProductDetail2,
-						VendorName = item.GraniteVendor,
-						StateCode= _statecode, //DEFAULT NULL
-						CostLevelTier= null,
-						ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-						DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-						UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
+    //                PimSearch _pimSearch = new PimSearch()
+    //                {
+    //                    CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
+				//		ProductFamily = item.GraniteProductFamily,
+				//		ProductType = item.GraniteProductType,
+				//		ProductGroup = item.GraniteProductGroup,
+				//		AccessType = item.GraniteAccessType,
+				//		ProductDetail1 = item.GraniteProductDetail1, 
+				//		ProductDetail2 = string.IsNullOrEmpty(item.GraniteProductDetail2)?null: item.GraniteProductDetail2,
+				//		VendorName = item.GraniteVendor,
+				//		StateCode= _statecode, //DEFAULT NULL
+				//		CostLevelTier= null,
+				//		ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+				//		DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
+				//		UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
 
 
-                    };
+    //                };
 
 
-                listPimSearch.Add(_pimSearch);
-            }
+    //            listPimSearch.Add(_pimSearch);
+				//}
 
 
 			}
 
-			return
-				(listPimSearch == null ? 0 : listPimSearch.Count(),
-				 listPimSearch == null ? null : listPimSearch.ToList()
-				);
+			//return
+			//	(listPimSearch == null ? 0 : listPimSearch.Count(),
+			//	 listPimSearch == null ? null : listPimSearch.ToList()
+			//	);
 
-		}
+			return
+				results.Count() == 0 ? (0, null) : (results.Count(), results);
+               
+        }
 
 		#region PIM request-Response
 		public DataTable GetIDsDataTable(ref List<int> Ids)

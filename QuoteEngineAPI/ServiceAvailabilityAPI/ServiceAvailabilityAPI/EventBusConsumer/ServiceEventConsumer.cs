@@ -165,9 +165,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     #region PIM Call
                     _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
-                    (int count, List<PimSearch>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+                    (int count, IEnumerable<dynamic>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+                    List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
 
-                    List<int> _quoteRequestLocationProductIDs = _searchList.Select(i =>  int.Parse( i.CallerQueryId)).ToList();
+                    List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId)).ToList();
 
                     int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
                     try
@@ -233,6 +234,97 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         }
 
- 
+        List<PimSearch> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+            int count = 0;
+            foreach (var item in _searchList)
+            {
+                string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
+                _statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
+
+                //Product descp= "DIA" : 
+                if(item.AmountType="NRC")  //NRC Installation
+                {
+                    listPimSearch.Add( 
+                        new PimSearch()
+                        {
+                            CallerQueryId = (++count).ToString(), //item.PartnerResponseLocationProductID.ToString(),
+                            ProductFamily = "ACCESS",
+                            ProductType = "SERVICE",
+                            ProductGroup = "LAYER 3",
+                            AccessType = item.GraniteAccessType,
+                            ProductDetail1 = "SERVICE ACTIVATION",
+                            ProductDetail2 = "ACTIVATION",
+
+                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                        });
+
+                }
+                else if(item.AmountType = "MRC")
+                {
+                    //1.Circuit
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                            ProductFamily = "ACCESS",
+                            ProductType = "SERVICE",
+                            ProductGroup = "LAYER 3",
+                            AccessType = item.GraniteAccessType,
+                            ProductDetail1 = "MONTHLY SERVICE",
+                            VendorName = item.GraniteVendor,
+                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                            DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
+                            UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
+
+                        });
+
+                    //2. DIA IP Block
+                    if (item.A3IpQuantity > 1)
+                    {
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                                ProductFamily = "ACCESS",
+                                ProductType = "FEATURE",
+                                ProductGroup = "LAYER 3",
+                                //AccessType = null 
+                                ProductDetail1 = "STATIC",
+                                ProductDetail2 = "IP BLOCK",
+                                ProductAlias = "WAN",
+                                VendorName = item.GraniteVendor,
+                                ContractTerm= string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                IpQuantity = item.A3IpQuantity,
+
+                            });
+                    }
+
+                    //3. Router
+                    listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "LAYER 3",
+                                AccessType = item.GraniteAccessType
+                                ProductDetail1 = "STATIC",
+                                ProductDetail2 = "IP BLOCK",
+                                ProductAlias = "WAN",
+                                VendorName = item.GraniteVendor,
+                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                IpQuantity = item.A3IpQuantity,
+
+                            });
+                }
+
+
+                
+            }
+
+            return listPimSearch;
+        }
     }
 }
