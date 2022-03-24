@@ -450,7 +450,7 @@ namespace Domain.SARepositories
 						ProductType = item.GraniteProductType,
 						ProductGroup = item.GraniteProductGroup,
 						AccessType = item.GraniteAccessType,
-						ProductDetail1 = item.GraniteProductDetail1, //"MONTHLY SERVICE",
+						ProductDetail1 = item.GraniteProductDetail1, 
 						ProductDetail2 = string.IsNullOrEmpty(item.GraniteProductDetail2)?null: item.GraniteProductDetail2,
 						VendorName = item.GraniteVendor,
 						StateCode= _statecode, //DEFAULT NULL

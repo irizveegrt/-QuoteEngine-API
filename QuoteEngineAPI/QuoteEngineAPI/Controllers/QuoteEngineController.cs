@@ -12,6 +12,11 @@ using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Http;
 using System.Text;
 using DomainQE.Repositories;
+using DomainQE.Configuration;
+using Microsoft.Extensions.Options;
+using RestSharp;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -22,14 +27,16 @@ namespace QuoteEngineAPI.Controllers
         private readonly ILogger<QuoteEngineController> _logger;
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ServerConfiguration _config;
         private readonly IMapper _mapper;
         private static int MaxCount=100;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
-            , IPublishEndpoint publishEndpoint, IMapper mapper)
+            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper)
         {
             _logger = logger;
             _quoteRepository = quoteRepository;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
@@ -112,9 +119,38 @@ namespace QuoteEngineAPI.Controllers
         [HttpPost("/QuoteTest")]
         public QuoteResponse QuoteTest(QuoteRequest request)
         {
-            _logger.LogInformation("test request received", request);
+            _logger.LogInformation("QE- A3 Data Submission Requested", request);
+
+            var access_token = GetToken();
+
             return buildTestResponse();
            
+        }
+
+        string GetToken()
+        {
+            var client = new RestClient(_config.InstanceUrl);
+            //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+            var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                .AddParameter("grant_type", _config.GrantType)
+                .AddParameter("client_id", _config.ClientID)
+                .AddParameter("client_secret", _config.ClientSecret)
+                .AddParameter("username", _config.Username)
+                .AddParameter("password", _config.Password);
+
+            var restResponse = client.ExecuteAsync(restRequest);
+            var restResult = restResponse.Result;
+
+            if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                var tokenResponse =  JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                var token = tokenResponse["access_token"].ToString();
+                return token;// tokenResponse["access_token"].toString();
+                
+            }
+
+            _logger.LogInformation("Bad Request A3 endpoint");
+            return string.Empty;
         }
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
