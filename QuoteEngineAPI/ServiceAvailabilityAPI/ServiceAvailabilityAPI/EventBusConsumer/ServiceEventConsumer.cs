@@ -73,8 +73,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
             };
-            //var request = new RestRequest("v2/rfqeasyquote", Method.Post);
-            var request = new RestRequest("ms1", Method.Post);
+            var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+            //var request = new RestRequest("ms1", Method.Post);
             request.AddJsonBody(requestBodyJsonElement);
 
             var response = client.ExecuteAsync(request);
@@ -123,8 +123,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
+            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
             Thread.Sleep(20000);
