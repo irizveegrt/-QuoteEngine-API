@@ -37,50 +37,53 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<Rootobject> context)
         {
-            _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
-            // var command = _mapper.Map<command>(context.Message);
-            //  var result = await _mediator.Send(command);
-            var _list = context.Message.quotes;
-
-            foreach (var e in _list)
+            await Task.Run(( ) =>
             {
-                _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
-            }
-            // TODO: check to see if batches are completed
-            //#region Get RequestID
-            //int requestID;
-            //try
-            //{
-            //    requestID = await _repository.SaveRequest(_address);
-            //    requestAddress.requestRefernce = requestID.ToString();
-            //}
-            //catch(Exception)
-            //{
-            //    _logger.LogInformation("Failed to get RequestID", context);
-            //    throw ;
-            //}
+                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                // var command = _mapper.Map<command>(context.Message);
+                //  var result = await _mediator.Send(command);
+                var _list = context.Message.quotes;
 
-            //#endregion
+                foreach (var e in _list)
+                {
+                    _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
+                }
+                // TODO: check to see if batches are completed
+                //#region Get RequestID
+                //int requestID;
+                //try
+                //{
+                //    requestID = await _repository.SaveRequest(_address);
+                //    requestAddress.requestRefernce = requestID.ToString();
+                //}
+                //catch(Exception)
+                //{
+                //    _logger.LogInformation("Failed to get RequestID", context);
+                //    throw ;
+                //}
 
-            //#region Process to get StandardAddress
-            ////RequestAddress requestAddress= new RequestAddress();
-            //var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            //var request = new RestRequest()
-            //    .AddJsonBody(requestAddress);
+                //#endregion
 
-            //var response = client.PostAsync<object>(request);
-            //var result = response.Result;
+                //#region Process to get StandardAddress
+                ////RequestAddress requestAddress= new RequestAddress();
+                //var client = new RestClient(_config.MelissaDataClientBaseUrl);
+                //var request = new RestRequest()
+                //    .AddJsonBody(requestAddress);
 
-            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+                //var response = client.PostAsync<object>(request);
+                //var result = response.Result;
 
-            //var items = (resultObj["Records"]);
-            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+                //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
-            ////update database
-            //var returned = await _repository.SaveResponse(lstResponse, requestID);
-            //#endregion
+                //var items = (resultObj["Records"]);
+                //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
 
-            _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message.rfqNotes, context.Message.rfqStatus);
+                ////update database
+                //var returned = await _repository.SaveResponse(lstResponse, requestID);
+                //#endregion
+
+                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message.rfqNotes, context.Message.rfqStatus);
+            });
         }
 
 
