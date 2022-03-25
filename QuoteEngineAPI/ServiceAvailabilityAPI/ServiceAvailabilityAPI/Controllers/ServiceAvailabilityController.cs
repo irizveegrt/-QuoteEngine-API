@@ -114,8 +114,9 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
 
-             (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
+             (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse_inline(partnerResponseId).Result;
 
+            
             List<int> _quoteRequestLocationProductIDs = _searchList.Select(i => int.Parse(i.CallerQueryId)).ToList();
 
             int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;

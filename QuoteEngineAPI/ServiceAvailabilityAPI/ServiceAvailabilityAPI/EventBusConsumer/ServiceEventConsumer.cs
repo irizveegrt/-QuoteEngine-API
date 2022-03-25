@@ -168,7 +168,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     (int count, IEnumerable<dynamic>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
                     List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
 
-                    List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId)).ToList();
+                    List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId.Split('-')[0])).ToList();
 
                     int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
                     try
@@ -237,7 +237,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         List<PimSearch> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
-            int count = 0;
+            int countMrc = 0;
             foreach (var item in _searchList)
             {
                 string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
@@ -249,14 +249,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     listPimSearch.Add( 
                         new PimSearch()
                         {
-                            CallerQueryId = (++count).ToString(), //item.PartnerResponseLocationProductID.ToString(),
+                            CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
                             ProductGroup = "LAYER 3",
                             AccessType = item.GraniteAccessType,
                             ProductDetail1 = "SERVICE ACTIVATION",
-                            ProductDetail2 = "ACTIVATION",
-
+                            ProductCodeDesc = "ACTIVATION",
                             ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                         });
 
@@ -267,7 +266,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     listPimSearch.Add(
                         new PimSearch()
                         {
-                            CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                            CallerQueryId = string.Format("{0}-{1}",item.PartnerResponseLocationProductID.ToString(),(++countMrc)),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
                             ProductGroup = "LAYER 3",
@@ -286,7 +285,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         listPimSearch.Add(
                             new PimSearch()
                             {
-                                CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
                                 ProductGroup = "LAYER 3",
@@ -297,25 +296,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 VendorName = item.GraniteVendor,
                                 ContractTerm= string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                 IpQuantity = item.A3IpQuantity,
-
+                                //productcodedesctiption= /24 - 256 IP Addresses
                             });
                     }
 
-                    //3. Router
+                    //3. Router/Equipment
                     listPimSearch.Add(
                             new PimSearch()
                             {
-                                CallerQueryId = (++count).ToString(),// item.PartnerResponseLocationProductID.ToString(),
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
-                                ProductGroup = "LAYER 3",
-                                AccessType = item.GraniteAccessType
-                                ProductDetail1 = "STATIC",
-                                ProductDetail2 = "IP BLOCK",
-                                ProductAlias = "WAN",
-                                VendorName = item.GraniteVendor,
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                IpQuantity = item.A3IpQuantity,
+                                ProductGroup = "RENTAL",
+                                //AccessType = item.GraniteAccessType,
+                                ProductDesc="UCPE",
+                                ProductDetail1 = "DEVICE", //ACCESSORY
+
+
+
 
                             });
                 }

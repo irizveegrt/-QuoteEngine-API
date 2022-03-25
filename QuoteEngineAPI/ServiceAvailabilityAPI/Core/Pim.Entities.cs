@@ -18,6 +18,7 @@ namespace Core
         public string AccessType { get; set; }
         public string ProductGroup { get; set; }
         public string ProductDesc { get; set; }
+        public string ProductCodeDesc { get; set; }
         public string ProductDetail1 { get; set; }
         public string ProductDetail2 { get; set; }
         public string ProductDetail3 { get; set; }

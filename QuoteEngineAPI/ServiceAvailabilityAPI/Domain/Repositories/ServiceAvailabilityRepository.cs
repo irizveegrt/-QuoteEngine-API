@@ -138,7 +138,7 @@ namespace Domain.SARepositories
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@RFQTrackingNumber", value: rfqNumber, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQNumber", value: rfqNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
 			
 			if (string.IsNullOrEmpty(errorMsg))
