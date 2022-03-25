@@ -127,6 +127,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var strContent = resultGetCall.Content;//.Replace("\\\"class", "\\\"_class");
 
             returnPartnerResponseId = -1;
+            if (strContent.Contains("error"))
+            {
+                //dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
+                // JObject obj = JObject.Parse(dobj);
+                _logger.LogInformation("starting call to GET MS - DIA - Error");
+                var _error = "Unauthorized Access";// (string)obj["error"];
+
+                //3 Save Response- Error
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), null, _error).Result;
+            }
+
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
 
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
@@ -134,15 +145,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogInformation("Retry call to GET MS - DIA : rfqNum: "+ _rfqTrackNum);
                 goto reTryIT;
             }
-            else if (strContent.Contains("error"))
-            {
-                JObject obj = JObject.Parse(dobj);
-                _logger.LogInformation("starting call to GET MS - DIA - Error");
-                var _error = (string)obj["error"];
+            //else if (strContent.Contains("error"))
+            //{
+            //    JObject obj = JObject.Parse(dobj);
+            //    _logger.LogInformation("starting call to GET MS - DIA - Error");
+            //    var _error = (string)obj["error"];
 
-                //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId,_quoteRequestLocationID,_rfqTrackNum.ToString(), null, _error).Result;
-            }
+            //    //3 Save Response- Error
+            //    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId,_quoteRequestLocationID,_rfqTrackNum.ToString(), null, _error).Result;
+            //}
             else if ((string)dobj["rfqStatus"] == "Completed")
             {
                 if (strContent.Contains("No quotes returned."))
@@ -234,17 +245,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         }
 
-        List<PimSearch> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList)
+        public List<PimSearch> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             int countMrc = 0;
             foreach (var item in _searchList)
             {
-                string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-                _statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
+                //string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
+                //_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
 
                 //Product descp= "DIA" : 
-                if(item.AmountType="NRC")  //NRC Installation
+                if(item.AmountType=="NRC")  //NRC Installation
                 {
                     listPimSearch.Add( 
                         new PimSearch()
@@ -260,7 +271,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         });
 
                 }
-                else if(item.AmountType = "MRC")
+                else if(item.AmountType == "MRC")
                 {
                     //1.Circuit
                     listPimSearch.Add(
@@ -301,21 +312,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
 
                     //3. Router/Equipment
-                    listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = "ACCESS",
-                                ProductType = "EQUIPMENT",
-                                ProductGroup = "RENTAL",
+                    if (Convert.ToBoolean(item.RouterRequested))
+                    {
+                        listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
                                 //AccessType = item.GraniteAccessType,
-                                ProductDesc="UCPE",
-                                ProductDetail1 = "DEVICE", //ACCESSORY
+                                ProductDesc = "UCPE",
+                                    ProductDetail1 = "DEVICE", //ACCESSORY
 
 
 
 
                             });
+                    }
                 }
 
 
