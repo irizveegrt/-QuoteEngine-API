@@ -30,13 +30,13 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("query")]
-        public async Task<int> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
+        public async Task<ContentResult> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
-            await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest);
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest);
     
-            return 0;
+            return Content(result, "application/json");
         }
 
         #region Fields

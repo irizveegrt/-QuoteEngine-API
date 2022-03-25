@@ -24,9 +24,9 @@ namespace ServiceAvailabilityAPI.Services
             _logger = logger; _config = config.CurrentValue; _networkIntelligenceRepository = networkIntelligenceRepository;
         }
 
-        public async Task<int> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<string> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent); string response = string.Empty;
 
             foreach (StreetAddress streetAddress in connectedToFiberBroadbandEvent.Addresses)
             {
@@ -39,16 +39,19 @@ namespace ServiceAvailabilityAPI.Services
                     var client = new RestClient();
                     client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.NetworkIntelligenceApiV6Config.PrimaryKey);
 
-                    var response = await client.ExecuteGetAsync(new RestRequest(requestUrl));
+                    RestRequest request = new RestRequest(requestUrl, Method.Get);
+                    request.AddHeader("Accept", "application/json;odata=verbose");
+                    request.AddHeader("Body", "");
+                    response = (await client.ExecuteAsync(request)).Content;
                 } 
-                catch (Exception ex) { _logger.LogError("QueryNetworkIntelligenceApi", ex);  }
+                catch (Exception ex) { _logger.LogError("QueryNetworkIntelligenceApi", ex); response = "{ 'status':'failed', 'error':'"+ ex.Message +"'}"; }
             }
 
-            return 0; // TBD.
+            return response; // TBD.
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, StreetAddress streetAddress) => baseUrl + "&" + streetAddress.Address + "," + streetAddress.City + "," + streetAddress.State + ","+ streetAddress.PostalCode;
+        protected string StreetAddressToUrl(string baseUrl, StreetAddress streetAddress) => baseUrl + "&address=" + streetAddress.Address + "," + streetAddress.City + "," + streetAddress.State +","+ streetAddress.Country;
         #endregion
 
 
