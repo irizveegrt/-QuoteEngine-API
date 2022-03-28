@@ -7,7 +7,8 @@ namespace DomainQE.Configuration
 {
     public class ServerConfiguration
     {  
-        public string InstanceUrl { get; set; }
+        public string BaseUrl { get; set; }
+        public string ServiceRoute { get; set; }
         public string AuthRoute { get; set; }
         public string GrantType { get; set; }
         public string Username { get; set; }

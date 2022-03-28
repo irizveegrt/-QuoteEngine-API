@@ -121,13 +121,13 @@ namespace QuoteEngineAPI.Controllers
         {
             _logger.LogInformation("QE- A3 Data Submission Requested", request);
 
-            var access_token = GetToken();
+            var access_token = GetA3Token();
 
             return buildTestResponse();
            
         }
 
-        string GetToken()
+        string GetA3Token()
         {
             var client = new RestClient(_config.InstanceUrl);
             //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
