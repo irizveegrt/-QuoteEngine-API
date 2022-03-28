@@ -17,7 +17,7 @@ using Domain.Configuration;
 using Domain.SARepositories;
 using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
-using ServiceAvailabilityAPI.Services;
+using NetworkIntelligence.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI

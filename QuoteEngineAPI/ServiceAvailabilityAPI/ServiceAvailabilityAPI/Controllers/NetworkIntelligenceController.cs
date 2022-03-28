@@ -6,16 +6,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using RestSharp;
 using EventBus.Messages.Events;
 using Domain.SARepositories;
-using Core;
 using Domain.Configuration;
-using QE.Business.Entities;
-using Domain.SAModel;
-using ServiceAvailabilityAPI.Services;
+using NetworkIntelligence.Models;
+using NetworkIntelligence.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -30,13 +25,15 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("query")]
-        public async Task<ContentResult> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
+        public async Task<IEnumerable<NetworkIntelligenceResponseDto>> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
             var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest);
-    
-            return Content(result, "application/json");
+
+            _logger.LogInformation("NetworkIntelligenceController:Result", result);
+
+            return result;
         }
 
         #region Fields

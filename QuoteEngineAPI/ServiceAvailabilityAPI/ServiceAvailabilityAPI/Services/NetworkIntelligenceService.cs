@@ -1,21 +1,19 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using RestSharp;
 using Domain.Configuration;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
-using StreetAddress = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Address;
+using NetworkIntelligence.Models;
+using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 #endregion
 
-namespace ServiceAvailabilityAPI.Services
+namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
@@ -24,16 +22,19 @@ namespace ServiceAvailabilityAPI.Services
             _logger = logger; _config = config.CurrentValue; _networkIntelligenceRepository = networkIntelligenceRepository;
         }
 
-        public async Task<string> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent); string response = string.Empty;
 
-            foreach (StreetAddress streetAddress in connectedToFiberBroadbandEvent.Addresses)
+            List<NetworkIntelligenceResponseDto> dtos = new List<NetworkIntelligenceResponseDto>();
+
+            foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             {
+                var dto = new NetworkIntelligenceResponseDto(connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
                 try
                 {
-                    var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, streetAddress);
-
+                    var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
+                            
                     _logger.LogDebug("QueryNetworkIntelligenceApi URL ["+ requestUrl +"]");
 
                     var client = new RestClient();
@@ -41,17 +42,22 @@ namespace ServiceAvailabilityAPI.Services
 
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
-                    request.AddHeader("Body", "");
-                    response = (await client.ExecuteAsync(request)).Content;
+                    request.AddHeader("Body", string.Empty);
+
+                    response = (await client.ExecuteAsync(request)).Content; 
+
+                    dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(response, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                    
+                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
                 } 
-                catch (Exception ex) { _logger.LogError("QueryNetworkIntelligenceApi", ex); response = "{ 'status':'failed', 'error':'"+ ex.Message +"'}"; }
+                catch (Exception ex) { dto.Message = ex.Message; dtos.Add(dto); _logger.LogError("QueryNetworkIntelligenceApi", ex); }
             }
 
-            return response; // TBD.
+            return dtos; 
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, StreetAddress streetAddress) => baseUrl + "&address=" + streetAddress.Address + "," + streetAddress.City + "," + streetAddress.State +","+ streetAddress.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State +","+ Location.Country;
         #endregion
 
 
@@ -61,13 +67,4 @@ namespace ServiceAvailabilityAPI.Services
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
         #endregion
     }
-
-    #region Procy Models
-    public class NetworkIntelligenceRequest : ConnectedToFiberBroadbandEvent
-    {
-        // Hide IntegrationBaseEvent memebers
-        protected new Guid Id;
-        protected new DateTime CreationDate;
-    }
-    #endregion
 }

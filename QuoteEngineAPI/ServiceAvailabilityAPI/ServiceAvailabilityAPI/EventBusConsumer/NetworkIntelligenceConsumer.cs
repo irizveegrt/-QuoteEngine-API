@@ -18,7 +18,7 @@ using Domain.SAModel;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
 using QE.Business.Entities;
-using ServiceAvailabilityAPI.Services;
+using NetworkIntelligence.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -32,8 +32,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            int _quoteRequestLocationID = context.Message.QuoteRequestLocationId;
-            var addresses = context.Message.Addresses;
+            string _quoteRequestLocationID = context.Message.QuoteRequestLocationId;
+            var addresses = context.Message.Locations;
 
             await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
 
