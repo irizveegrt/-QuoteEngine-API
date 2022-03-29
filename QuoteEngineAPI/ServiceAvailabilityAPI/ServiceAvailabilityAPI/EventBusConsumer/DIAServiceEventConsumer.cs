@@ -26,7 +26,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
-
+        private readonly bool _useHardcodedAddress = true;
+        private readonly string _localAddress = "https://mam1.salestreamsoft.com/api/rest";
         public DIAServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
@@ -67,8 +68,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-
-            var client = new RestClient(_config.MasterStreamAPIUrl)
+      
+            var client = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
             };
@@ -118,7 +119,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //TODO: implement retry logic - polling if needed.
             //wait 5 seconds then retry
             //WAIT FOR A 1.5 second.
-            var clientGetCall = new RestClient(_config.MasterStreamAPIUrl)
+            var clientGetCall = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
@@ -126,7 +127,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
-            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl+ "/v2/allquotedetailsplus/" + _rfqTrackNum);
+            _logger.LogInformation("calling: {0}", _useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(20000);
 
 
