@@ -6,15 +6,12 @@ using System.Threading.Tasks;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using MassTransit;
 using Domain.Configuration;
 using Domain.SARepositories;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
 using NetworkIntelligence.Services;
@@ -84,6 +81,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<NetworkIntelligenceRepository>();
+            services.AddScoped<QuoteRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

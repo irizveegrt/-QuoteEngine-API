@@ -1,13 +1,12 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using EventBus.Messages.Events;
-using Domain.SARepositories;
+using ServiceAvailabilityAPI.Repositories;
 using Domain.Configuration;
 using NetworkIntelligence.Models;
 using NetworkIntelligence.Services;

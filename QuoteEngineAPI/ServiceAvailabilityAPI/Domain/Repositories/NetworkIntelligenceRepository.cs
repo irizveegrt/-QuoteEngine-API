@@ -10,9 +10,10 @@ using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using Domain.Configuration;
 using Domain.SAModel;
+using Domain.SARepositories.Extensions;
 #endregion
 
-namespace Domain.SARepositories
+namespace ServiceAvailabilityAPI.Repositories
 {
     public class NetworkIntelligenceRepository
 	{
@@ -21,8 +22,8 @@ namespace Domain.SARepositories
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
 
-		#region Fields
-		private ILogger _logger;
+        #region Fields
+        private ILogger _logger;
 		private DatabaseOptions _databaseOptions;
 		#endregion
 	}

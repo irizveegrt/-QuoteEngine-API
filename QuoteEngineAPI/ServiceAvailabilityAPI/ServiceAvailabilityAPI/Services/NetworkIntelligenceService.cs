@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using RestSharp;
 using Domain.Configuration;
-using Domain.SARepositories;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
 using NetworkIntelligence.Models;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
@@ -59,7 +59,6 @@ namespace NetworkIntelligence.Services
         #region Helpers
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State +","+ Location.Country;
         #endregion
-
 
         #region Fields
         private readonly ILogger<NetworkIntelligenceService> _logger;

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MassTransit;
 using Domain.Configuration;
-using Domain.SARepositories;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
 using NetworkIntelligence.Services;
 #endregion
@@ -27,7 +27,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
         }
-
 
         #region Fields
         private readonly ILogger _logger;
