@@ -1,14 +1,15 @@
 ﻿using AutoMapper;
 using DomainQE.Repositories;
+using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using QE.Business.Entities;
 using System;
 using System.Threading.Tasks;
-using Domain.SAModels;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
-    public class ServiceAvailabilityResponseEventConsumer : IConsumer<Rootobject>
+    public class ServiceAvailabilityResponseEventConsumer : IConsumer<ServiceAvailabilityDIAResponseEvent>
     {
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
@@ -30,14 +31,20 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         }
 
-        public async Task Consume(ConsumeContext<Rootobject> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
             await Task.Run(( ) =>
             {
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+
+                if(context.Message != null && context.Message._msResponse == null)
+                {
+                    _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
+                    return;
+                }
                 // var command = _mapper.Map<command>(context.Message);
                 //  var result = await _mediator.Send(command);
-                var _list = context.Message.quotes;
+                var _list = context.Message._msResponse.quotes;
 
                 foreach (var e in _list)
                 {
@@ -77,7 +84,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 //var returned = await _repository.SaveResponse(lstResponse, requestID);
                 //#endregion
 
-                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message.rfqNotes, context.Message.rfqStatus);
+                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });
         }
 

@@ -182,8 +182,17 @@ private readonly
         {
             var client = new RestClient(_config.MelissaDataClientBaseUrl);
 
+            MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
+            melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
+            melissaDataRequest.Records = requestAddress.Addresses.ToArray();
+            var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
+
+            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
+
             var request = new RestRequest()
-                .AddJsonBody(requestAddress);
+                .AddJsonBody(requestBodyJsonElement);
 
             var response = client.PostAsync<object>(request);
             var result = response.Result;
