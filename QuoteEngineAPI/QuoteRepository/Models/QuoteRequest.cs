@@ -66,6 +66,12 @@ namespace DomainQE.Models
 
     }
 
+    public class QuoteRequestResult
+    {
+        public int QuoteRequestId { get; set; }
+        public string Status { get; set; }
+        public string ErrorMessage { get; set; }
+    }
 
     public class QuoteRequest
     {
