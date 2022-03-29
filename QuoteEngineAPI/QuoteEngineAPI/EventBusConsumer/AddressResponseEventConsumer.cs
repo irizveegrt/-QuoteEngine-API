@@ -64,7 +64,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
                 foreach (var item_DIA in quoteServicableDbContext_DIA)
                 {
-                    QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
+                    ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
                     {
                         QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
                         _msDiaRquest = new MSRequest()
@@ -94,7 +94,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     };
                    
                     //3. Publish
-                    await _publishEndpoint.Publish<QuoteLocationProductEvent>(_objPublish);
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
                 }
             }
 

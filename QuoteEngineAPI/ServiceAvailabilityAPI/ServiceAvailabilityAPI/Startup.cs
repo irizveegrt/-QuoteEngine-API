@@ -38,7 +38,7 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.ServiceAvailabilitySqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
@@ -66,20 +66,20 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<ServiceEventConsumer>();
+                config.AddConsumer<DIAServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
-                        c.ConfigureConsumer<ServiceEventConsumer>(ctx);
+                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
                 });
             });
             services.AddMassTransitHostedService();
 
             // General Configuration
-            services.AddScoped<ServiceEventConsumer>();
+            services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<NetworkIntelligenceConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddScoped<NetworkIntelligenceService>();

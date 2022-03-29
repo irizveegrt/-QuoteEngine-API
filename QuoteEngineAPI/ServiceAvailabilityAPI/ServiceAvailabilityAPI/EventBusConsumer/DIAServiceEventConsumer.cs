@@ -19,18 +19,18 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class ServiceEventConsumer : IConsumer<QuoteLocationProductEvent>
+    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>
     {
 
-        private readonly ILogger<ServiceEventConsumer> _logger;
+        private readonly ILogger<DIAServiceEventConsumer> _logger;
         private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public ServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
+        public DIAServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
-            ILogger<ServiceEventConsumer> logger)
+            ILogger<DIAServiceEventConsumer> logger)
         {
             _config = config.CurrentValue;
             _logger = logger;
@@ -38,7 +38,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
-        public async Task Consume(ConsumeContext<QuoteLocationProductEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             //try
             //{
@@ -75,7 +75,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var request = new RestRequest("v2/rfqeasyquote", Method.Post);
             //var request = new RestRequest("ms1", Method.Post);
             request.AddJsonBody(requestBodyJsonElement);
-
+            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
             var response = client.ExecuteAsync(request);
             var result = response.Result;
 
@@ -126,6 +126,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
+            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl+ "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(20000);
 
 
@@ -162,6 +163,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
                     returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, null, _error).Result;
+                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+
+                    returnData._msResponse = null;
+                    returnData.QuoteRequestLocationID = _quoteRequestLocationID;
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
                 }
                 else
                 {
