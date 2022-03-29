@@ -111,5 +111,8 @@ namespace Core
 
         public bool IsRouterRequested { get; set; }
 
+        public string RouterPartNumber { get; set; }
+        public string RouterModelNumber { get; set; }
+        
     }
 }

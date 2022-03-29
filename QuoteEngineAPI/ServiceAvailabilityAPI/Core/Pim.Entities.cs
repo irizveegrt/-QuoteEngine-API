@@ -55,8 +55,8 @@ namespace Core
         public int? index { get; set; }
         public string currency { get; set; }
         public string frequency { get; set; }
-        public int pricingId { get; set; }
-        public float price { get; set; }
+        public int? pricingId { get; set; }
+        public float? price { get; set; }
         public object[] errors { get; set; }
         public bool hasErrors { get; set; }
         public string callerQueryId { get; set; }
@@ -73,9 +73,9 @@ namespace Core
         public string productCode { get; set; }
         public string productAlias { get; set; }
         public string country { get; set; }
-        public int? ipQuantity { get; set; }
-        public int downloadSpeedInKbps { get; set; }
-        public int uploadSpeedInKbps { get; set; }
+        public float? ipQuantity { get; set; }
+        public decimal? downloadSpeedInKbps { get; set; }
+        public decimal? uploadSpeedInKbps { get; set; }
         public string contractTerm { get; set; }
         public string serviceLevelTier { get; set; }
         public string costLevelTier { get; set; }

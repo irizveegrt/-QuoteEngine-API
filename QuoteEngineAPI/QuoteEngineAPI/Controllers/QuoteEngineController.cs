@@ -17,6 +17,7 @@ using Microsoft.Extensions.Options;
 using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using QE.Business.Entities;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -117,9 +118,9 @@ namespace QuoteEngineAPI.Controllers
         }
 
         [HttpPost("/QuoteTest")]
-        public QuoteResponse QuoteTest(QuoteRequest request)
+        public QuoteResponse QuoteTest(Int32 quoteID)
         {
-            _logger.LogInformation("QE- A3 Data Submission Requested", request);
+            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteID);
 
             var access_token = GetA3Token();
 
@@ -152,6 +153,67 @@ namespace QuoteEngineAPI.Controllers
             _logger.LogInformation("Bad Request A3 endpoint");
             return string.Empty;
         }
+
+        void ProcessQuote(dynamic o)
+        {
+            //A3Request _records = new A3Request();
+            List<A3Record> _request = new List<A3Record>()
+            {
+                new A3Record()
+                {
+                 attributes= new A3Attributes(){
+                    type="Quote_Request_Rates__c",
+                    url="",
+                    referenceId=""
+                 },   
+                Name="",
+                CurrencyIsoCode=o.Currency,
+                Quote_Location_Option__c="",
+                Access_Type__c=o.AccessType,
+               
+                //Equpiment
+                Activation_Cost__c=o.Cost,
+                Activation_MRC_NRC_Rate__c="",
+                Activation_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
+                
+                Building_Status__c="",
+                Cheapest_Product__c=o.ReadFlag,
+                
+
+                Circuit_MRC_Rate__c="",
+                Circuit_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
+                Circuit_Product_Cost__c=o.Cost,
+
+                Download_Speed__c=o.DownloadSpeedInKbps,
+
+                //IPBlock
+                IP_Cost__c=o.Cost,
+                IP_MRC_Rate__c="",
+                IP_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
+                IP_Type__c="",
+                Number_of_IPs__c="",
+
+                Product_Cost__c=o.Cost,
+                Product_Rate__c="",
+
+                Product_Description__c=o.ProductDesc,
+                Product_Frequency_MRC_NRC__c=o.FREQUENCY,
+                Product_Type__c=o.ProductType,
+                Product_Term__c=o.ContractTerm,
+
+                QE_Request_Id__c="",
+                Record_Error_Info__c="",
+                Record_Status__c="",
+
+                Upload_Speed__c=o.UploadSpeedInKbps,
+                Vendor__c=o.VendorName
+                
+                }
+            };
+
+
+        }
+
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {

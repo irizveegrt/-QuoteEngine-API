@@ -65,7 +65,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     QuoteLocationProductEvent _objPublish = new QuoteLocationProductEvent()
                     {
-                        QuoteRequestLocationID = item_DIA.product.QuoteRequestLocationProductId,
+                        QuoteRequestProductLocationID = item_DIA.product.QuoteRequestLocationProductId,
                         _msDiaRquest = new MSRequest()
                         {
                             customerInfo = new customerInfo()

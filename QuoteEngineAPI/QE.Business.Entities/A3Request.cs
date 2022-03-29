@@ -6,18 +6,14 @@ using System.Threading.Tasks;
 
 namespace QE.Business.Entities
 {
-    class A3Request
+    public class A3Request
     {
-        public Record[] records { get; set; }
+        public A3Record[] records { get; set; }
     }
-    //public class Rootobject
-    //{
-    //    public Record[] records { get; set; }
-    //}
 
-    public class Record
+    public class A3Record
     {
-        public Attributes attributes { get; set; }
+        public A3Attributes attributes { get; set; }
         public string Name { get; set; }
         public string CurrencyIsoCode { get; set; }
         public string Quote_Location_Option__c { get; set; }
@@ -49,7 +45,7 @@ namespace QE.Business.Entities
         public string Vendor__c { get; set; }
     }
 
-    public class Attributes
+    public class A3Attributes
     {
         public string type { get; set; }
         public string url { get; set; }

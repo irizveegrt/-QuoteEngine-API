@@ -119,7 +119,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             //List<int> _quoteRequestLocationProductIDs = _searchList.Select(i => int.Parse(i.CallerQueryId)).ToList();
             (int count, IEnumerable<dynamic> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
-            List<PimSearch> _pimSearchList = GetPIMSearchRecord_DIA1(_searchList);
+            List<PimSearch> _pimSearchList = _serviceAvailabilityRepository.GetPIMSearchRecord_DIA1(_searchList);
 
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
@@ -127,21 +127,21 @@ namespace ServiceAvailabilityAPI.Controllers
             int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
 
 
-            var access_token = PIMHandler.GetToken(_config.PimAuthUrl,_config.PimClientID,_config.PimClientSecret);
+            var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl,_config.PIMAPIConfig.PimClientID,_config.PIMAPIConfig.PimClientSecret);
            
-            var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
+            var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
             using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
             JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
 
-            var pimClient = new RestClient(_config.PimBaseUrl);// "https://pimapisit.granitenet.com/api/productprice/broadbandquery");
+            var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);// "https://pimapisit.granitenet.com/api/productprice/broadbandquery");
             var pimRequest = new RestRequest()
                 .AddHeader("Authorization", "Bearer " + access_token)
                 .AddHeader("Content-Type", "application/json")
                 .AddJsonBody(_pimRequestBodyJsonElement);
-            var pimResponse =  pimClient.PostAsync<PimResponse>(pimRequest).Result;
-            //var pimResponse1 = pimClient.PostAsync(pimRequest);
-            //PimResponse pimResponse = JsonConvert.DeserializeObject<PimResponse>(pimResponse1.Result.Content);
+            //var pimResponse =  pimClient.PostAsync<PimResponse>(pimRequest).Result;
+            var pimResponse1 = pimClient.PostAsync(pimRequest);
+            PimResponse pimResponse = JsonConvert.DeserializeObject<PimResponse>(pimResponse1.Result.Content);
 
             if (pimResponse.status == "success")// && pimResponse.data.Length>0)
             {
@@ -156,99 +156,7 @@ namespace ServiceAvailabilityAPI.Controllers
             
         }
 
-        public List<PimSearch> GetPIMSearchRecord_DIA1(IEnumerable<dynamic> _searchList)
-        {
-            List<PimSearch> listPimSearch = new List<PimSearch>();
-            int countMrc = 0;
-            foreach (var item in _searchList)
-            {
-                //string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-                //_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
-
-                //Product descp= "DIA" : 
-                if (item.AmountType == "NRC")  //NRC Installation
-                {
-                    listPimSearch.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-                            ProductFamily = "ACCESS",
-                            ProductType = "SERVICE",
-                            ProductGroup = "LAYER 3",
-                            AccessType = item.GraniteAccessType,
-                            ProductDetail1 = "SERVICE ACTIVATION",
-                            ProductCodeDesc = "ACTIVATION",
-                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                        });
-
-                }
-                else if (item.AmountType == "MRC")
-                {
-                    //1.Circuit
-                    listPimSearch.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                            ProductFamily = "ACCESS",
-                            ProductType = "SERVICE",
-                            ProductGroup = "LAYER 3",
-                            AccessType = item.GraniteAccessType,
-                            ProductDetail1 = "MONTHLY SERVICE",
-                            VendorName = item.GraniteVendor,
-                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                            DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                            UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
-
-                        });
-
-                    //2. DIA IP Block
-                    if (item.A3IpQuantity > 1)
-                    {
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = "ACCESS",
-                                ProductType = "FEATURE",
-                                ProductGroup = "LAYER 3",
-                                //AccessType = null 
-                                ProductDetail1 = "STATIC",
-                                ProductDetail2 = "IP BLOCK",
-                                ProductAlias = "WAN",
-                                VendorName = item.GraniteVendor,
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                IpQuantity = item.A3IpQuantity,
-                                //productcodedesctiption= /24 - 256 IP Addresses
-                            });
-                    }
-
-                    //3. Router/Equipment
-                    if (Convert.ToBoolean(item.RouterRequested))
-                    {
-                        listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "EQUIPMENT",
-                                    ProductGroup = "RENTAL",
-                                    //AccessType = item.GraniteAccessType,
-                                    ProductDesc = "UCPE",
-                                    ProductDetail1 = "DEVICE", //ACCESSORY
-
-
-
-
-                                });
-                    }
-                }
-
-
-
-            }
-
-            return listPimSearch;
-        }
+        
 
     }
 }

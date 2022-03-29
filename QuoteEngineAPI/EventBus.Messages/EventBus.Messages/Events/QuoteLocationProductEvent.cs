@@ -10,7 +10,7 @@ namespace EventBus.Messages.Events
 { 
     public class QuoteLocationProductEvent : IntegrationBaseEvent
     {
-        public int QuoteRequestLocationID { get; set; }
+        public int QuoteRequestProductLocationID { get; set; }
         public MSRequest _msDiaRquest { get; set; }
         
     }

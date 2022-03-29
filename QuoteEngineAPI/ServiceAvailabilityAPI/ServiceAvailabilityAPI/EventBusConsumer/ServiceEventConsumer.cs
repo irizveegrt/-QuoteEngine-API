@@ -43,7 +43,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             //try
             //{
-            int _quoteRequestLocationID = context.Message.QuoteRequestLocationID;
+            int _quoteRequestProductLocationID = context.Message.QuoteRequestProductLocationID;
             QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
 
             #region Call MasterStream [POST Call] & Request and Response
@@ -51,7 +51,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //1. Create a Request and Save Request
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
-                QuoteRequestLocationProductID = _quoteRequestLocationID,
+                QuoteRequestLocationProductID = _quoteRequestProductLocationID,
                 RequestTypeID = Convert.ToInt32(MSRequestType.RFQEasyQuote)
             };
 
@@ -97,7 +97,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //1. Save Request
             _serviceRequest = new ServiceAvailabilityRequest()
             {
-                QuoteRequestLocationProductID = _quoteRequestLocationID,
+                QuoteRequestLocationProductID = _quoteRequestProductLocationID,
                 RequestTypeID = Convert.ToInt32(MSRequestType.AllQuoteDetailsPlus)
             };
 
@@ -135,7 +135,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var _error = "Unauthorized Access";// (string)obj["error"];
 
                 //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), null, _error).Result;
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), null, _error).Result;
             }
 
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
@@ -161,7 +161,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var _error = "No quotes returned.";
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), null, _error).Result;
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), null, _error).Result;
                 }
                 else
                 {
@@ -170,11 +170,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, _rfqTrackNum.ToString(), rootobject).Result;
+                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), rootobject).Result;
 
 
 
                     #region PIM Call
+                    
                     _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
                     (int count, IEnumerable<dynamic>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
                     List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
@@ -185,15 +186,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     try
                     {
                         _logger.LogInformation("Get PIm Token ");
-                        var access_token = PIMHandler.GetToken(_config.PimAuthUrl, _config.PimClientID, _config.PimClientSecret);
+                        var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
                         _logger.LogInformation("Received PIM Token And Do Batch productlocations");
 
-                        var _pimRequestBodyJson = JsonConvert.SerializeObject(_searchList.ToArray());
+                        var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
                         using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
                         JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
 
-                        var pimClient = new RestClient(_config.PimBaseUrl);
+                        var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
                         var pimRequest = new RestRequest()
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
@@ -300,14 +301,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
                                 ProductGroup = "LAYER 3",
-                                //AccessType = null 
-                                ProductDetail1 = "STATIC",
+                                //AccessType = N/A 
+                                ProductDetail1 = "STATIC",  // IP type = "STATIC" / dynamic
                                 ProductDetail2 = "IP BLOCK",
                                 ProductAlias = "WAN",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm= string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                 IpQuantity = item.A3IpQuantity,
-                                //productcodedesctiption= /24 - 256 IP Addresses
+                                //or productcodedesctiption= /24 - 256 IP Addresses
                             });
                     }
 
@@ -321,14 +322,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                     ProductFamily = "ACCESS",
                                     ProductType = "EQUIPMENT",
                                     ProductGroup = "RENTAL",
-                                //AccessType = item.GraniteAccessType,
-                                ProductDesc = "UCPE",
+                                    //AccessType = N/A 
+                                    ProductDesc = "UCPE",
                                     ProductDetail1 = "DEVICE", //ACCESSORY
-
-
-
-
-                            });
+                                    ProductCode=item.RouterPartNumber
+                                });
                     }
                 }
 
