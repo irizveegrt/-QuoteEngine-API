@@ -1,23 +1,11 @@
 ﻿#region Using
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using MassTransit;
-using RestSharp;
-using RestSharp.Authenticators;
-using Core;
 using Domain.Configuration;
-using Domain.SAModel;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
-using QE.Business.Entities;
 using NetworkIntelligence.Services;
 #endregion
 

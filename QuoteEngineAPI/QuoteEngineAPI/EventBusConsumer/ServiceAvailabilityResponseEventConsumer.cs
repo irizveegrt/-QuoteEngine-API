@@ -1,15 +1,10 @@
 ﻿using AutoMapper;
 using DomainQE.Repositories;
-using Domain.SAModel;
-using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
+using Domain.SAModels;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {

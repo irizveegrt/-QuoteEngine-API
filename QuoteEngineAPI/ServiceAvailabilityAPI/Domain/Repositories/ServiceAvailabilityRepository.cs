@@ -1,5 +1,4 @@
-﻿using Core;
-using Dapper;
+﻿using Dapper;
 using Domain.Configuration;
 using Domain.SAModel;
 using Microsoft.Extensions.Logging;
@@ -127,7 +126,7 @@ namespace Domain.SARepositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,Rootobject quoteDetail, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID, SAModels.Rootobject quoteDetail, string errorMsg ="" )
 		{
 			if (partnerRequestID == 0 )
 			{
@@ -144,7 +143,7 @@ namespace Domain.SARepositories
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+				p.Add("@LocationProductData", GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 			}
 			else
             {
@@ -173,7 +172,7 @@ namespace Domain.SARepositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(Rootobject quoteDetail)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, SAModels.Rootobject quoteDetail)
 		{
             var dataTable = new List<SqlDataRecord>();
 
@@ -184,6 +183,7 @@ namespace Domain.SARepositories
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
+					new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
 					new SqlMetaData("TermMonths", SqlDbType.Int),
 					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
@@ -238,7 +238,10 @@ namespace Domain.SARepositories
 					new SqlMetaData("GraniteProductDescription", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
-
+					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteProductDetail1", SqlDbType.VarChar,256),
+					new SqlMetaData("GraniteProductDetail2", SqlDbType.VarChar,256),
+					new SqlMetaData("GraniteProductDetail3", SqlDbType.VarChar,256),
 				};
 
 				int Count = 0;
@@ -248,16 +251,17 @@ namespace Domain.SARepositories
 					{	
 						foreach (var loc in pd.locations)
 						{	
-							foreach (Sku sku in loc.skus)
+							foreach (SAModels.Sku sku in loc.skus)
 							{
 								SqlDataRecord record = new SqlDataRecord(metaData);
 								record.SetValue(record.GetOrdinal("RowID"), ++Count);
+								record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteLocationProductID);
 								record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
 
 								record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);
 								record.SetValue(record.GetOrdinal("ProviderName"), pd.provider_name);
 
-								Location_Info _location_Info = loc.location_info;
+								SAModels.Location_Info _location_Info = loc.location_info;
 
 								record.SetValue(record.GetOrdinal("LocationName"), _location_Info.location_name);
 								record.SetValue(record.GetOrdinal("Npanxx"), _location_Info.npanxx);
@@ -269,7 +273,7 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
 								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), Convert.ToDateTime(_location_Info.became_ready_on));
 
-								Quote_Location_Info _quote_location_info = loc.quote_location_info;
+								SAModels.Quote_Location_Info _quote_location_info = loc.quote_location_info;
 								record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);
 								record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
 
@@ -322,6 +326,11 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("GraniteProductDescription"),"DIA" );
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
+
+								record.SetValue(record.GetOrdinal("GraniteVendor"), "");
+								record.SetValue(record.GetOrdinal("GraniteProductDetail1"), ""); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteProductDetail2"), ""); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), ""); //e.g 100M
 
 								dataTable.Add(record);
 							}
