@@ -223,7 +223,7 @@ namespace DomainQE.Repositories
 					}
                     else
                     {
-						throw new Exception("Invalid speed format -");
+						throw new ValidationException("Invalid speed format -");
                     }
 
 					recordP.SetValue(1, counter); //QuoteLocationID

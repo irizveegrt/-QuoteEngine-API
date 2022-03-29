@@ -99,29 +99,68 @@ namespace QuoteEngineAPI.Controllers
                             await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
                         }
 
-
+                        resultMessage.Status = "success";
                         return Ok(resultMessage);
+                    }
+                    catch (ValidationException ex)
+                    {
+                        resultMessage.Status = "errorValidation";
+                        resultMessage.ErrorMessage = ex.Message;
+                        return Ok(resultMessage);
+                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
                     }
                     catch (Exception ex)
                     {
-                        return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+                        resultMessage.Status = "error";
+                        resultMessage.ErrorMessage = ex.Message;
+                        return Ok(resultMessage);
+                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
                     }
 
                 }
 
                 resultMessage.ErrorMessage = "Bad Request- Invalid Data";
-                resultMessage.Status = "Error";
+                resultMessage.Status = "error";
 
                 return Ok(resultMessage);
                 //TODO Set error state
                 // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
                 // return BadRequest();
             }
-            catch ( Exception ex)
+            catch (AggregateException aex)
+            {
+                foreach(var inner in aex.InnerExceptions)
+                {
+                    if( inner is ValidationException)
+                    {
+                        resultMessage.Status = "errorValidation";
+                        resultMessage.ErrorMessage = inner.Message;
+                        return Ok(resultMessage);
+                    }
+                    resultMessage.Status = "error";
+                    resultMessage.ErrorMessage = inner.Message;
+                    return Ok(resultMessage);
+                }
+                resultMessage.Status = "error";
+                resultMessage.ErrorMessage = aex.Message;
+                return Ok(resultMessage);
+                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
+            }
+            catch (ValidationException vex)
+            {
+                resultMessage.Status = "errorValidation";
+                resultMessage.ErrorMessage = vex.Message;
+                return Ok(resultMessage);
+                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
+            }
+            catch (Exception ex)
             {
                 resultMessage.ErrorMessage = ex.Message;
-                resultMessage.Status = "Error";
+                resultMessage.Status = "error";
                 return Ok(resultMessage);
                 //return BadRequest(ex);
             }
