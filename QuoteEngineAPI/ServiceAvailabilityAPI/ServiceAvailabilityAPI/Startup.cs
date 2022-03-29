@@ -1,7 +1,9 @@
-using Domain.Configuration;
-using Domain.SARepositories;
-using EventBus.Messages.Core;
-using MassTransit;
+#region Using
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -10,12 +12,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi.Models;
+using MassTransit;
+using Domain.Configuration;
+using Domain.SARepositories;
+using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using NetworkIntelligence.Services;
+#endregion
 
 namespace ServiceAvailabilityAPI
 {
@@ -37,6 +40,7 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationCode = "QE";
                 options.ServiceAvailabilitySqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
+
             services.Configure<ServerConfiguration>(options =>
             {
                 options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
@@ -45,6 +49,13 @@ namespace ServiceAvailabilityAPI
 
                 options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
                 options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
+
+                options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
+                {
+                    BaseUrl      = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
+                    PrimaryKey   = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["PrimaryKey"],
+                    SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["SecondaryKey"]
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
@@ -69,7 +80,10 @@ namespace ServiceAvailabilityAPI
 
             // General Configuration
             services.AddScoped<ServiceEventConsumer>();
+            services.AddScoped<NetworkIntelligenceConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
+            services.AddScoped<NetworkIntelligenceService>();
+            services.AddScoped<NetworkIntelligenceRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
