@@ -1,6 +1,5 @@
 ﻿using Domain.Configuration;
 using Domain.SAModel;
-using Domain.SAModels;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -172,10 +171,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
                     returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationID, rootobject).Result;
-                    
+
                     //publish the response.
                     //TODO: normalize data into event structure.
-                    //await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
+                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+
+                    returnData._msResponse = rootobject;
+                    returnData.QuoteRequestLocationID = _quoteRequestLocationID;
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
                 }
                
 
