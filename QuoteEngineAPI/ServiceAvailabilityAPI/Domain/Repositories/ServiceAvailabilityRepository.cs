@@ -774,7 +774,7 @@ namespace Domain.SARepositories
 									//AccessType = item.GraniteAccessType,
 									ProductDesc = "UCPE",
 									ProductDetail1 = "DEVICE", //ACCESSORY
-									ProductCode= item.RouterPartNumber,//"GFLEX-1500-8C16R",
+									ProductCode= "GFLEX-1500-8C16R"//,item.RouterPartNumber,//
 
 
 

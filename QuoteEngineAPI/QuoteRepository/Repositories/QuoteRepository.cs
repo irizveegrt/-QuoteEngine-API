@@ -130,28 +130,28 @@ namespace DomainQE.Repositories
 				);
 		}
 
-		public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
-        {
-			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-            {
-				var parameters = new { RecordId = recordID };
-				var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
-				where QuoteRequestLocationId IN(
-				select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
-				QuoteRequestID in (
-				select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
-				join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-				where qlp.QuoteRequestLocationID = @RecordId
-				))");
+		//public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
+  //      {
+		//	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+  //          {
+		//		var parameters = new { RecordId = recordID };
+		//		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
+		//		where QuoteRequestLocationId IN(
+		//		select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
+		//		QuoteRequestID in (
+		//		select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
+		//		join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
+		//		where qlp.QuoteRequestLocationID = @RecordId
+		//		))");
 
-				var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
+		//		var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
 
-				return (
-				(productList == null ? 0 : productList.Count(),
-				productList == null ? null : productList.ToList()
-				));
-			}
-		}
+		//		return (
+		//		(productList == null ? 0 : productList.Count(),
+		//		productList == null ? null : productList.ToList()
+		//		));
+		//	}
+		//}
 
 		private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
 		{
@@ -181,7 +181,7 @@ namespace DomainQE.Repositories
 			{
 				new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
 				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-				new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.Int),
+				new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar,86),
 				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
@@ -230,7 +230,7 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 
-					recordP.SetValue(2, product.graniteQuoteLocationProductID == "" ? null : Convert.ToInt32(product.graniteQuoteLocationProductID));
+					recordP.SetValue(2, product.graniteQuoteLocationProductID);
 					recordP.SetValue(3, product.ProductFamily);
 					recordP.SetValue(4, product.ProductType);
 					recordP.SetValue(5, product.AccessType);
@@ -283,7 +283,7 @@ namespace DomainQE.Repositories
 							phone = item.QuoteContactNumber
 						},
 						
-						////config = GetConfigString(item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString()),//item.CircuitSpeed.ToString()
+						
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
@@ -311,9 +311,6 @@ namespace DomainQE.Repositories
 
 
 					//var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
-
-     //               _msRequest.config = GetConfigString
-     //                   (item.ProductFamily, item.ProductType, item.AccessType, ((int)item.CircuitSpeed.ToString()).ToString());//item.CircuitSpeed.ToString()
 
                     _listQuoteProducts.Add(_msRequest);
 				}
