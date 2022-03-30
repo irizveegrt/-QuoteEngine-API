@@ -1,10 +1,10 @@
-﻿using Core;
-using Dapper;
+﻿using Dapper;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
+using QE.Business.Entities;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -24,6 +24,56 @@ namespace DomainQE.Repositories
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
+		public async Task UpdateQuoteStatus(int quoteid, QuoteLevelStatus statusid)
+		{
+			if (quoteid <= 0 || statusid <=0)
+			{
+				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
+				return;
+			}
+
+			
+			var p = new DynamicParameters();
+			p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+			
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteRequestStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			return;
+		}
+
+		public async Task UpdateQuoteDetailStatus(int quoteid, QuoteDetailStatus statusid)
+		{
+			if (quoteid <= 0 || statusid <= 0)
+			{
+				_logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
+				return;
+			}
+
+
+			var p = new DynamicParameters();
+			p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteLocationProductStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			return;
+		}
+
 
 		public async Task<(int, List<LocationDB>)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
@@ -173,10 +223,10 @@ namespace DomainQE.Repositories
 						else // default as MBPS
 							speedInMBPS = Convert.ToDecimal(speed[0]);
 					}
-					else
-					{
-						throw new Exception("Invalid speed format -");
-					}
+                    else
+                    {
+						throw new ValidationException("Invalid speed format -");
+                    }
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 

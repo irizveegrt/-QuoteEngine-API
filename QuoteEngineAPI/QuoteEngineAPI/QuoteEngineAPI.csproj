@@ -19,7 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
     <ProjectReference Include="..\QuoteRepository\DomainQE.csproj" />
     <ProjectReference Include="..\ServiceAvailabilityAPI\Domain\Domain.csproj" />

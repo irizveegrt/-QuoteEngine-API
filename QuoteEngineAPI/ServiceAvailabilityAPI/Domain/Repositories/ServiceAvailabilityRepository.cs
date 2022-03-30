@@ -1,10 +1,11 @@
-﻿using Core;
-using Dapper;
+﻿using Dapper;
 using Domain.Configuration;
+using Domain.Model;
 using Domain.SAModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
+using QE.Business.Entities;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -50,7 +51,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			await cnn.QueryAsync("Serviceability.SavePartnerRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			
@@ -113,7 +114,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			await cnn.QueryAsync("Serviceability.SavePostRFQResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
@@ -158,7 +159,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			await cnn.QueryAsync("Serviceability.SaveAllQuoteDetailsResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
@@ -243,7 +244,6 @@ namespace Domain.SARepositories
 					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
-					
 
 				};
 
@@ -393,7 +393,7 @@ namespace Domain.SARepositories
         }
 		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse_inline(int partnerResponseID)
 		{
-			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
 			{
 				var parameters = new { RecordId = partnerResponseID };
 				var query = string.Format(@"select 
@@ -433,7 +433,7 @@ namespace Domain.SARepositories
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 			
 			if (results != null)
@@ -507,7 +507,7 @@ namespace Domain.SARepositories
 				DataTable dtTableType = GetIDsDataTable(ref _Ids);
 
 
-				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+				using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 
 				p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
 				p.Add("@PartnerResponseLocationProductID", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
@@ -574,7 +574,7 @@ namespace Domain.SARepositories
 				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+				using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 				await cnn.QueryAsync("InternalService.SavePIMResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 

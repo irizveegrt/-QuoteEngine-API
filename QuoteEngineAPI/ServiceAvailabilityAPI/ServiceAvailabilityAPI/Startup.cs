@@ -1,7 +1,9 @@
-using Domain.Configuration;
-using Domain.SARepositories;
-using EventBus.Messages.Core;
-using MassTransit;
+#region Using
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -10,12 +12,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi.Models;
+using MassTransit;
+using Domain.Configuration;
+using Domain.SARepositories;
+using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using NetworkIntelligence.Services;
+#endregion
 
 namespace ServiceAvailabilityAPI
 {
@@ -35,8 +38,9 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
             });
+
             services.Configure<ServerConfiguration>(options =>
             {
                 options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
@@ -53,13 +57,6 @@ namespace ServiceAvailabilityAPI
                     SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["SecondaryKey"]
                 };
 
-
-                options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
-                {
-                    BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
-                    PrimaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["PrimaryKey"],
-                    SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["SecondaryKey"]
-                };
 
                 options.ConnectedWorldBuildingSilverConfig = new ServerConfiguration.NetworkIntelligenceApiV6
                 {
@@ -89,21 +86,24 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<ServiceEventConsumer>();
+                config.AddConsumer<DIAServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
-                        c.ConfigureConsumer<ServiceEventConsumer>(ctx);
+                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
                 });
             });
             services.AddMassTransitHostedService();
 
             // General Configuration
-            services.AddScoped<ServiceEventConsumer>();
+            services.AddScoped<DIAServiceEventConsumer>();
+            services.AddScoped<NetworkIntelligenceConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
+            services.AddScoped<NetworkIntelligenceService>();
+            services.AddScoped<NetworkIntelligenceRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

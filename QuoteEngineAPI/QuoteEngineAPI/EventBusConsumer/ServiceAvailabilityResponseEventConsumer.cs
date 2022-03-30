@@ -1,19 +1,15 @@
 ﻿using AutoMapper;
 using DomainQE.Repositories;
-using Domain.SAModel;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using QE.Business.Entities;
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
-    public class ServiceAvailabilityResponseEventConsumer : IConsumer<Rootobject>
+    public class ServiceAvailabilityResponseEventConsumer : IConsumer<ServiceAvailabilityDIAResponseEvent>
     {
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
@@ -35,52 +31,61 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         }
 
-        public async Task Consume(ConsumeContext<Rootobject> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
-            _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
-            // var command = _mapper.Map<command>(context.Message);
-            //  var result = await _mediator.Send(command);
-            var _list = context.Message.quotes;
-
-            foreach (var e in _list)
+            await Task.Run(( ) =>
             {
-                _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
-            }
-            // TODO: check to see if batches are completed
-            //#region Get RequestID
-            //int requestID;
-            //try
-            //{
-            //    requestID = await _repository.SaveRequest(_address);
-            //    requestAddress.requestRefernce = requestID.ToString();
-            //}
-            //catch(Exception)
-            //{
-            //    _logger.LogInformation("Failed to get RequestID", context);
-            //    throw ;
-            //}
+                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
 
-            //#endregion
+                if(context.Message != null && context.Message._msResponse == null)
+                {
+                    _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
+                    return;
+                }
+                // var command = _mapper.Map<command>(context.Message);
+                //  var result = await _mediator.Send(command);
+                var _list = context.Message._msResponse.quotes;
 
-            //#region Process to get StandardAddress
-            ////RequestAddress requestAddress= new RequestAddress();
-            //var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            //var request = new RestRequest()
-            //    .AddJsonBody(requestAddress);
+                foreach (var e in _list)
+                {
+                    _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
+                }
+                // TODO: check to see if batches are completed
+                //#region Get RequestID
+                //int requestID;
+                //try
+                //{
+                //    requestID = await _repository.SaveRequest(_address);
+                //    requestAddress.requestRefernce = requestID.ToString();
+                //}
+                //catch(Exception)
+                //{
+                //    _logger.LogInformation("Failed to get RequestID", context);
+                //    throw ;
+                //}
 
-            //var response = client.PostAsync<object>(request);
-            //var result = response.Result;
+                //#endregion
 
-            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+                //#region Process to get StandardAddress
+                ////RequestAddress requestAddress= new RequestAddress();
+                //var client = new RestClient(_config.MelissaDataClientBaseUrl);
+                //var request = new RestRequest()
+                //    .AddJsonBody(requestAddress);
 
-            //var items = (resultObj["Records"]);
-            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+                //var response = client.PostAsync<object>(request);
+                //var result = response.Result;
 
-            ////update database
-            //var returned = await _repository.SaveResponse(lstResponse, requestID);
-            //#endregion
+                //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
-            _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message.rfqNotes, context.Message.rfqStatus);
+                //var items = (resultObj["Records"]);
+                //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+
+                ////update database
+                //var returned = await _repository.SaveResponse(lstResponse, requestID);
+                //#endregion
+
+                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
+            });
         }
 
 

@@ -4,8 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
-using Core;
 using MassTransit;
 using AutoMapper;
 using EventBus.Messages.Events;
@@ -18,11 +16,12 @@ using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
+using DomainQE.Models;
 
 namespace QuoteEngineAPI.Controllers
 {
     [ApiController]
-    [Route("Quote")]
+    [Route("qeapi/Quote")]
     public class QuoteEngineController : ControllerBase
     {
         private readonly ILogger<QuoteEngineController> _logger;
@@ -44,39 +43,59 @@ namespace QuoteEngineAPI.Controllers
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
-            _logger.LogInformation("request received", request);
-            int qId = -1;
+            var resultMessage = new QuoteRequestResult();
 
-            //SaveQuote in DB
-            var result = _quoteRepository.SaveQuoteRequest(request).Result;
-
-            if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
+            try
             {
+                _logger.LogInformation("request received", request);
+                int qId = -1;
+                // QE.Business.Entities.QuoteLevelStatus.Initiated;
+                //SaveQuote in DB
+                var result = _quoteRepository.SaveQuoteRequest(request).Result;
 
-                qId = result.Item1;
-                var locations = result.Item2;
-
-                //Queuing
-                try
+                if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
                 {
 
-
-                    var batch = new List<AddressStandardizeEvent>();
-
-                    foreach (var location in locations)
+                    qId = result.Item1;
+                    var locations = result.Item2;
+                    resultMessage.QuoteRequestId = qId;
+                    //Queuing
+                    try
                     {
-                        batch.Add(new AddressStandardizeEvent()
-                        {
-                            RecordID = location.QuoteRequestLocationID.ToString(),
-                            //QuoteID = qId,
-                            AddressLine1 = location.LocationAddress,
-                            AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
-                            City = location.City,
-                            State = location.State,
-                            PostalCode = location.ZipCode
-                        });
 
-                        if (batch.Count == MaxCount)
+
+                        var batch = new List<AddressStandardizeEvent>();
+
+                        foreach (var location in locations)
+                        {
+                            batch.Add(new AddressStandardizeEvent()
+                            {
+                                RecordID = location.QuoteRequestLocationID.ToString(),
+                                //QuoteID = qId,
+                                AddressLine1 = location.LocationAddress,
+                                AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                                City = location.City,
+                                State = location.State,
+                                PostalCode = location.ZipCode
+                            });
+                            await _quoteRepository.UpdateQuoteDetailStatus(location.QuoteRequestLocationID, QE.Business.Entities.QuoteDetailStatus.AddressStdPending);
+                            if (batch.Count == MaxCount)
+                            {
+
+                                // SEND a request to process address to rabbit mq
+                                AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
+                                {
+                                    eventlist = new List<AddressStandardizeEvent>()
+                                };
+                                _objPublish.eventlist = batch;
+                                await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                                await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
+                                batch.Clear();
+                            }
+                        }
+
+                        //Remaining batch
+                        if (batch.Any())
                         {
                             // SEND a request to process address to rabbit mq
                             AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
@@ -85,39 +104,78 @@ namespace QuoteEngineAPI.Controllers
                             };
                             _objPublish.eventlist = batch;
                             await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-
-                            batch.Clear();
+                            await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
                         }
-                    }
 
-                    //Remaining batch
-                    if (batch.Any())
+                        resultMessage.Status = "success";
+                        return Ok(resultMessage);
+                    }
+                    catch (ValidationException ex)
                     {
-                        // SEND a request to process address to rabbit mq
-                        AddressStandardizeEventList _objPublish = new AddressStandardizeEventList()
-                        {
-                            eventlist = new List<AddressStandardizeEvent>()
-                        };
-                        _objPublish.eventlist = batch;
-                        await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                        resultMessage.Status = "errorValidation";
+                        resultMessage.ErrorMessage = ex.Message;
+                        return Ok(resultMessage);
+                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
+                    }
+                    catch (Exception ex)
+                    {
+                        resultMessage.Status = "error";
+                        resultMessage.ErrorMessage = ex.Message;
+                        return Ok(resultMessage);
+                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+
                     }
 
-
-                    return Ok(qId);
                 }
-                catch (Exception ex)
+
+                resultMessage.ErrorMessage = "Bad Request- Invalid Data";
+                resultMessage.Status = "error";
+
+                return Ok(resultMessage);
+                //TODO Set error state
+                // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
+                // return BadRequest();
+            }
+            catch (AggregateException aex)
+            {
+                foreach(var inner in aex.InnerExceptions)
                 {
-                    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-
+                    if( inner is ValidationException)
+                    {
+                        resultMessage.Status = "errorValidation";
+                        resultMessage.ErrorMessage = inner.Message;
+                        return Ok(resultMessage);
+                    }
+                    resultMessage.Status = "error";
+                    resultMessage.ErrorMessage = inner.Message;
+                    return Ok(resultMessage);
                 }
+                resultMessage.Status = "error";
+                resultMessage.ErrorMessage = aex.Message;
+                return Ok(resultMessage);
+                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
             }
+            catch (ValidationException vex)
+            {
+                resultMessage.Status = "errorValidation";
+                resultMessage.ErrorMessage = vex.Message;
+                return Ok(resultMessage);
+                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
+            }
+            catch (Exception ex)
+            {
+                resultMessage.ErrorMessage = ex.Message;
+                resultMessage.Status = "error";
+                return Ok(resultMessage);
+                //return BadRequest(ex);
+            }
 
-            return BadRequest();
         }
 
-        [HttpPost("/QuoteTest")]
+        [HttpPost("qeapi/QuoteTest")]
         public QuoteResponse QuoteTest(Int32 quoteID)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested ", quoteID);

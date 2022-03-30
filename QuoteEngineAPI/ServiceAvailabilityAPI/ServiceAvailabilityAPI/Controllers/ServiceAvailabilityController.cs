@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Domain.SARepositories;
-using Core;
 using RestSharp;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
@@ -14,6 +13,7 @@ using Domain.Configuration;
 using QE.Business.Entities;
 using Domain.SAModel;
 using System.Text.Json;
+using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -124,7 +124,7 @@ namespace ServiceAvailabilityAPI.Controllers
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
 
-            int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
+            int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM)).Result;
 
 
             var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl,_config.PIMAPIConfig.PimClientID,_config.PIMAPIConfig.PimClientSecret);

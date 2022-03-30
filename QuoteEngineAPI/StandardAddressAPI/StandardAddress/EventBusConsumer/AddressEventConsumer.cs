@@ -24,7 +24,8 @@ namespace StandardAddressAPI.EventBusConsumer
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly StandardAddressRepository _repository;
         private readonly ServerConfiguration _config;
-
+        private readonly bool _useHardcodedAddress = true;
+        private readonly string _localAddress = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
             IPublishEndpoint publishEndpoint,
@@ -94,7 +95,7 @@ namespace StandardAddressAPI.EventBusConsumer
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
 
-            var client = new RestClient(_config.MelissaDataClientBaseUrl);
+            var client = new RestClient(_useHardcodedAddress ? _localAddress : _config.MelissaDataClientBaseUrl);
             var request = new RestRequest();
             request.AddJsonBody(requestBodyJsonElement);
 

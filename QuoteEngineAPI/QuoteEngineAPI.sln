@@ -5,8 +5,6 @@ VisualStudioVersion = 16.0.32002.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineAPI", "QuoteEngineAPI\QuoteEngineAPI.csproj", "{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Core", "Core\Core.csproj", "{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventBus.Messages", "EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj", "{54E374DC-E601-4929-9933-28DED5574176}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QE.Business.Entities", "QE.Business.Entities\QE.Business.Entities.csproj", "{3984B4D7-3DC1-43B8-8A8F-526EC996743D}"
@@ -25,10 +23,6 @@ Global
 		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{89D3F60F-3688-45DF-AA75-DDEA2FEDEFEE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8D969E02-5C7A-4FB0-922E-F4CDBE81C014}.Release|Any CPU.Build.0 = Release|Any CPU
 		{54E374DC-E601-4929-9933-28DED5574176}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{54E374DC-E601-4929-9933-28DED5574176}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{54E374DC-E601-4929-9933-28DED5574176}.Release|Any CPU.ActiveCfg = Release|Any CPU

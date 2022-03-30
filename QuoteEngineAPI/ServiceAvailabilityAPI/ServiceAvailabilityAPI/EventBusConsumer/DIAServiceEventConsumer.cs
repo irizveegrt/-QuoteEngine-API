@@ -1,5 +1,5 @@
-﻿using Core;
-using Domain.Configuration;
+﻿using Domain.Configuration;
+using Domain.Model;
 using Domain.SAModel;
 using Domain.SARepositories;
 using EventBus.Messages.Events;
@@ -20,18 +20,19 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class ServiceEventConsumer : IConsumer<QuoteLocationProductEvent>
+    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>
     {
 
-        private readonly ILogger<ServiceEventConsumer> _logger;
+        private readonly ILogger<DIAServiceEventConsumer> _logger;
         private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
-
-        public ServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
+        private readonly bool _useHardcodedAddress = true;
+        private readonly string _localAddress = "https://mam1.salestreamsoft.com/api/rest";
+        public DIAServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
-            ILogger<ServiceEventConsumer> logger)
+            ILogger<DIAServiceEventConsumer> logger)
         {
             _config = config.CurrentValue;
             _logger = logger;
@@ -39,11 +40,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
-        public async Task Consume(ConsumeContext<QuoteLocationProductEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             //try
             //{
-            int _quoteRequestProductLocationID = context.Message.QuoteRequestProductLocationID;
+            int _quoteRequestLocationProductID = context.Message.QuoteRequestProductLocationID;
             QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
 
             #region Call MasterStream [POST Call] & Request and Response
@@ -51,8 +52,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //1. Create a Request and Save Request
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
-                QuoteRequestLocationProductID = _quoteRequestProductLocationID,
-                RequestTypeID = Convert.ToInt32(MSRequestType.RFQEasyQuote)
+                QuoteRequestLocationProductID = _quoteRequestLocationProductID,
+                RequestTypeID = Convert.ToInt32(ServiceRequestType.RFQEasyQuote)
             };
 
             var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
@@ -61,14 +62,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-
-            var client = new RestClient(_config.MasterStreamAPIUrl)
+      
+            var client = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
             };
             var request = new RestRequest("v2/rfqeasyquote", Method.Post);
+            //var request = new RestRequest("ms1", Method.Post);
             request.AddJsonBody(requestBodyJsonElement);
-
+            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
             var response = client.ExecuteAsync(request);
             var result = response.Result;
 
@@ -97,8 +99,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //1. Save Request
             _serviceRequest = new ServiceAvailabilityRequest()
             {
-                QuoteRequestLocationProductID = _quoteRequestProductLocationID,
-                RequestTypeID = Convert.ToInt32(MSRequestType.AllQuoteDetailsPlus)
+                QuoteRequestLocationProductID = _quoteRequestLocationProductID,
+                RequestTypeID = Convert.ToInt32(ServiceRequestType.AllQuoteDetailsPlus)
             };
 
             var getRequestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, "", _rfqTrackNum.ToString()).Result;
@@ -111,15 +113,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //TODO: implement retry logic - polling if needed.
             //wait 5 seconds then retry
             //WAIT FOR A 1.5 second.
-            var clientGetCall = new RestClient(_config.MasterStreamAPIUrl)
+            var clientGetCall = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
             var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-
+            //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
-            _logger.LogInformation("starting call to GET MS - DIA - before 10000 ms delay,  rfqNum: "+ _rfqTrackNum);
-            Thread.Sleep(10000);
+            _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
+            _logger.LogInformation("calling: {0}", _useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
+            Thread.Sleep(20000);
 
 
             var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
@@ -135,11 +138,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var _error = "Unauthorized Access";// (string)obj["error"];
 
                 //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), null, _error).Result;
+                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
             }
 
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-
+            _logger.LogInformation("Response: " + strContent);
+            if(dobj == null)
+            {
+                _logger.LogInformation("Invalid Response - null return");
+                return;
+            }
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
             {
                 _logger.LogInformation("Retry call to GET MS - DIA : rfqNum: "+ _rfqTrackNum);
@@ -161,7 +169,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var _error = "No quotes returned.";
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), null, _error).Result;
+                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
+                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+
+                    returnData._msResponse = null;
+                    returnData.QuoteRequestLocationID = _quoteRequestLocationProductID;
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
                 }
                 else
                 {
@@ -170,7 +183,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestProductLocationID, _rfqTrackNum.ToString(), rootobject).Result;
+                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject).Result;
 
 
 
@@ -182,7 +195,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId.Split('-')[0])).ToList();
 
-                    int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(SourceType.PIM)).Result;
+                    int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM)).Result;
                     try
                     {
                         _logger.LogInformation("Get PIm Token ");
@@ -223,7 +236,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     //publish the response.
                     //TODO: normalize data into event structure.
-                    //await _publishEndpoint.Publish<QuoteLocationProductEvent>(rootobject);
+                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+
+                    returnData._msResponse = rootobject;
+                    returnData.QuoteRequestLocationID =_quoteRequestLocationProductID;
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
                 }
 
 
