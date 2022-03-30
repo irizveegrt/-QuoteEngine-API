@@ -30,6 +30,20 @@ namespace QuoteEngineAPI
                 options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("QuoteSqlServerConnectionString");
             });
 
+            services.Configure<ServerConfiguration>(options =>
+            {
+                options.BaseUrl = Configuration.GetSection("Server:SFConfig")["baseUrl"];
+                options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
+                options.AuthRoute = Configuration.GetSection("Server:SFConfig")["authRoute"];
+                options.GrantType = Configuration.GetSection("Server:SFConfig")["grantType"];
+                options.Username = Configuration.GetSection("Server:SFConfig")["userName"];
+                options.Password = Configuration.GetSection("Server:SFConfig")["password"];
+                options.ClientID = Configuration.GetSection("Server:SFConfig")["clientId"];
+                options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
+                options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
+            });
+
+
             services.AddAutoMapper(typeof(Startup));
 
             // MassTransit-RabbitMQ Configuration

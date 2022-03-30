@@ -52,10 +52,30 @@ namespace ServiceAvailabilityAPI
 
                 options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
                 {
-                    BaseUrl      = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
-                    PrimaryKey   = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["PrimaryKey"],
+                    BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
+                    PrimaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["PrimaryKey"],
                     SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["SecondaryKey"]
                 };
+
+
+                options.ConnectedWorldBuildingSilverConfig = new ServerConfiguration.NetworkIntelligenceApiV6
+                {
+                    BaseUrl = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["BaseUrl"],
+                    PrimaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["PrimaryKey"],
+                    SecondaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["SecondaryKey"]
+                };
+
+
+                options.PIMAPIConfig = new ServerConfiguration.PIMAPI
+                {
+                    PimAuthUrl = Configuration.GetSection("Server:PIMAPIConfig")["AuthUrl"],
+                    PimBaseUrl = Configuration.GetSection("Server:PIMAPIConfig")["BaseUrl"],
+                    PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"],
+                    PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"],
+                };
+               
+
+
             });
 
             //services.Configure<ServerConfiguration>(options =>

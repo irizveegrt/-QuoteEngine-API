@@ -56,16 +56,6 @@ namespace Domain.SAModel
 
     }
 
-    public class ServiceAvailabilityRequest
-    {
-        public int RequestTypeID { get; set; }
-        public int QuoteRequestLocationProductID { get; set; }
-    }
-
-    public enum MSRequestType
-    {
-        RFQEasyQuote=1,
-        AllQuoteDetailsPlus=2
-    }
+   
 
 }

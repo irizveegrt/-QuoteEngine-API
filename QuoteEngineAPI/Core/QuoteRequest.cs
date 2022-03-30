@@ -109,5 +109,10 @@ namespace Core
         public string IpBlock { get; set; } //IPQuantity
         public string Term { get; set; }
 
+        public bool IsRouterRequested { get; set; }
+
+        public string RouterPartNumber { get; set; }
+        public string RouterModelNumber { get; set; }
+        
     }
 }

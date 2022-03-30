@@ -68,4 +68,10 @@ namespace CoreSA
         AllQuoteDetailsPlus=2
     }
 
+    public enum SourceType
+    {
+        PIM = 1,
+        CMS = 2
+    }
+
 }

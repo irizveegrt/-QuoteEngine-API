@@ -134,7 +134,7 @@ namespace StandardAddressDataAccess
 				DataRow drow = dtTable.NewRow();
 
 				drow["QuoteRequestLocationId"] = item.RecordID;
-				drow["ExternalAddressKey"] = "";
+				drow["ExternalAddressKey"] = item.MelissaAddressKey;
 				drow["Address1"] = item.AddressLine1;
 				drow["Address2"] = item.AddressLine2;
 				drow["City"] = item.City;
@@ -142,6 +142,7 @@ namespace StandardAddressDataAccess
 				drow["ZipCode"] = item.PostalCode;
 				drow["Notes"] = item.Results;
 				
+
 				if (item.Results.Split(',').Any(c=>c.StartsWith("AS")))
 					drow["IsValidAddress"] = 1; //valid
 				else
@@ -156,8 +157,8 @@ namespace StandardAddressDataAccess
 		{
 
 			DataTable dt = new DataTable(tableTypeName);
-			dt.Columns.Add("QuoteRequestLocationId", typeof(int));  //int	
-			dt.Columns.Add("ExternalAddressKey", typeof(string));  //string
+			dt.Columns.Add("QuoteRequestLocationId", typeof(int));  //int
+			dt.Columns.Add("ExternalAddressKey", typeof(string));
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));
 			dt.Columns.Add("City", typeof(string));
@@ -165,7 +166,7 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("ZipCode", typeof(string));
 			dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
-
+			
 			return dt;
 		}
 
