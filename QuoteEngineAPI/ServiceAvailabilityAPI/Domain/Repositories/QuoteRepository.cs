@@ -7,9 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.SqlServer.Server;
 using Domain.Configuration;
-using Domain.SAModel;
 using Domain.SARepositories.Extensions;
 #endregion
 
@@ -22,27 +20,19 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
 
-
         public async Task<int> GetQuoteProductIdFromLocationId(int quoteRequestLocationId)
         {
             int quoteRequestLocationProductId = 0;
 
             try
             {
-
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString))
-                using (SqlCommand cmd = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                using (SqlCommand sqlCommand = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                 {
-                    cmd.Parameters.Add(new SqlParameter("SessionID", 0));
-                    cmd.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
-                    cmd.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-                    cmd.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-                    cmd.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-                    var errInfoOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-                    var returnCodeOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+                    SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
 
                     await sqlConnection.OpenAsync();
-                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
                     {
                         if (await reader.ReadAsync()) quoteRequestLocationProductId = reader.GetInt32("QuoteRequestLocationProductId");
                     }
@@ -55,6 +45,21 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return quoteRequestLocationProductId;
         }
+
+        #region Helpers
+        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId)
+        {
+            sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+            sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
+            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+            return errInfoOut;
+        }                
+        #endregion
 
         #region Fields
         private ILogger _logger;

@@ -6,7 +6,7 @@ namespace EventBus.Messages.Events
 { 
     public class ConnectedToFiberBroadbandEvent : IntegrationBaseEvent
     {
-        public string QuoteRequestLocationId { get; set; }
+        public int QuoteRequestLocationId { get; set; }
 
         public List<NetworkIntelligenceApiV6Location> Locations { get; set; } = new List<NetworkIntelligenceApiV6Location>();
 

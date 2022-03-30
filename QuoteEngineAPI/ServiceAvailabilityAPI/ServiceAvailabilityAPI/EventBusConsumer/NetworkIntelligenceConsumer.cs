@@ -1,4 +1,5 @@
 ﻿#region Using
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -6,6 +7,7 @@ using MassTransit;
 using Domain.Configuration;
 using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
+using NetworkIntelligence.Models;
 using NetworkIntelligence.Services;
 #endregion
 
@@ -13,17 +15,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
-        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, NetworkIntelligenceService networkIntelligenceService, NetworkIntelligenceRepository networkIntelligenceRepository)
+        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, NetworkIntelligenceService networkIntelligenceService)
         {
-            _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;  _serviceAvailabilityRepository = networkIntelligenceRepository;
+            _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
         }
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            string _quoteRequestLocationID = context.Message.QuoteRequestLocationId;
-            var addresses = context.Message.Locations;
+            _logger.LogInformation("NetworkIntelligenceConsumer.Consume ENTER", context);
 
-            await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+
+            int quoteRequestLocationId = context.Message.QuoteRequestLocationId;
+
+            var results = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+
+            _logger.LogInformation("NetworkIntelligenceConsumer.Consume EXIT", results);
 
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
         }
@@ -33,7 +39,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly NetworkIntelligenceRepository _serviceAvailabilityRepository;
         #endregion
     }
 }

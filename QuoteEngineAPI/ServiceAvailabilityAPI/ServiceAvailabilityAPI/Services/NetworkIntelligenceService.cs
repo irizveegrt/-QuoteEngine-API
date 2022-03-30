@@ -17,20 +17,22 @@ namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceRepository networkIntelligenceRepository)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository)
         {
-            _logger = logger; _config = config.CurrentValue; _networkIntelligenceRepository = networkIntelligenceRepository;
+            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
         }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent); string response = string.Empty;
+            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
 
-            List<NetworkIntelligenceResponseDto> dtos = new List<NetworkIntelligenceResponseDto>();
+            List<NetworkIntelligenceResponseDto> dtos = new List<NetworkIntelligenceResponseDto>(); string responseJson = string.Empty;
+
+            int quoteRequestLocationProductId = await _quoteRepository.GetQuoteProductIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             {
-                var dto = new NetworkIntelligenceResponseDto(connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                var dto = new NetworkIntelligenceResponseDto(quoteRequestLocationProductId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
                 try
                 {
                     var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
@@ -44,9 +46,9 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    response = (await client.ExecuteAsync(request)).Content; 
+                    responseJson = (await client.ExecuteAsync(request)).Content; 
 
-                    dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(response, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                    dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
                     
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
                 } 
@@ -57,12 +59,13 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State +","+ Location.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
         #endregion
 
         #region Fields
         private readonly ILogger<NetworkIntelligenceService> _logger;
         private readonly ServerConfiguration _config;
+        private readonly QuoteRepository _quoteRepository;
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
         #endregion
     }

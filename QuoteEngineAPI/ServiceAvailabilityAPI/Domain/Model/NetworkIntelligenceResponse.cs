@@ -9,9 +9,10 @@ namespace NetworkIntelligence.Models
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(string quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int quoteRequestLocationProductId, int quoteRequestLocationId, Location location) 
         {
-            QuoteRequestLocationId = quoteRequestLocationId;
+            QuoteRequestLocationProductId = quoteRequestLocationProductId;
+            QuoteRequestLocationId        = quoteRequestLocationId;
 
             Body.Location.Street  = location.Street;
             Body.Location.City    = location.City;
@@ -21,7 +22,8 @@ namespace NetworkIntelligence.Models
             Status = "PendingQuery";
         }
 
-        public string QuoteRequestLocationId { get; set; }
+        public int    QuoteRequestLocationProductId { get; set; }
+        public int    QuoteRequestLocationId        { get; set; }
         public string Message { get; set; }
         public string Status  { get; set; }
         public NetworkIntelligenceResponseBody Body { get; set; } = new NetworkIntelligenceResponseBody();
@@ -55,8 +57,7 @@ namespace NetworkIntelligence.Models
 
                 public class NetworkIntelligenceResponseTelco
                 {
-                    public string Type { get; set; }
-
+                    public string Type         { get; set; }
                     [JsonProperty(PropertyName = "building_clli")]
                     public string BuildingClli { get; set; }
                     [JsonProperty(PropertyName = "swc_clli")]
