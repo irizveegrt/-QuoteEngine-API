@@ -9,19 +9,21 @@ namespace NetworkIntelligence.Models
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(string quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int quoteRequestId, int quoteRequestLocationId, Location location) 
         {
+            QuoteRequestId         = quoteRequestId;
             QuoteRequestLocationId = quoteRequestLocationId;
 
-            Body.Location.Street  = location.Street;
-            Body.Location.City    = location.City;
-            Body.Location.State   = location.State;
-            Body.Location.Country = location.Country;
+            Body.Location.Street   = location.Street;
+            Body.Location.City     = location.City;
+            Body.Location.State    = location.State;
+            Body.Location.Country  = location.Country;
 
             Status = "PendingQuery";
         }
 
-        public string QuoteRequestLocationId { get; set; }
+        public int    QuoteRequestId         { get; set; }
+        public int    QuoteRequestLocationId { get; set; }
         public string Message { get; set; }
         public string Status  { get; set; }
         public NetworkIntelligenceResponseBody Body { get; set; } = new NetworkIntelligenceResponseBody();
@@ -31,7 +33,7 @@ namespace NetworkIntelligence.Models
         public class NetworkIntelligenceResponseBody
         {
             public NetworkIntelligenceResponseLocation Location { get; set; } = new NetworkIntelligenceResponseLocation();
-            public NetworkIntelligenceResponseData     Data     { get; set; }
+            public NetworkIntelligenceResponseData     Data     { get; set; } = new NetworkIntelligenceResponseData();
 
             public class NetworkIntelligenceResponseLocation
             {
@@ -46,17 +48,16 @@ namespace NetworkIntelligence.Models
 
             public class NetworkIntelligenceResponseData
             {
-                public NetworkIntelligenceResponseTelco     Telco     { get; set; }
-                public NetworkIntelligenceResponseCableCo   CableCo   { get; set; }
-                public NetworkIntelligenceResponseWisp      Wisp      { get; set; }
-                public NetworkIntelligenceResponseBroadband Broadband { get; set; }
-                public NetworkIntelligenceResponseOnnet     Onnet     { get; set; }
-                public NetworkIntelligenceResponseNearnet   Nearnet   { get; set; }
+                public NetworkIntelligenceResponseTelco     Telco     { get; set; } = new NetworkIntelligenceResponseTelco();
+                public NetworkIntelligenceResponseCableCo   CableCo   { get; set; } = new NetworkIntelligenceResponseCableCo();
+                public NetworkIntelligenceResponseWisp      Wisp      { get; set; } = new NetworkIntelligenceResponseWisp();
+                public NetworkIntelligenceResponseBroadband Broadband { get; set; } = new NetworkIntelligenceResponseBroadband();
+                public NetworkIntelligenceResponseOnnet     Onnet     { get; set; } = new NetworkIntelligenceResponseOnnet();
+                public NetworkIntelligenceResponseNearnet   Nearnet   { get; set; } = new NetworkIntelligenceResponseNearnet(); 
 
                 public class NetworkIntelligenceResponseTelco
                 {
-                    public string Type { get; set; }
-
+                    public string Type         { get; set; }
                     [JsonProperty(PropertyName = "building_clli")]
                     public string BuildingClli { get; set; }
                     [JsonProperty(PropertyName = "swc_clli")]
@@ -74,7 +75,7 @@ namespace NetworkIntelligence.Models
                     public string RateCenter   { get; set; }
                     public string Lec          { get; set; }
                     [JsonProperty(PropertyName = "central_office_address")]
-                    public NetworkIntelligenceResponseCentralOffice CentralOffice { get; set; }
+                    public NetworkIntelligenceResponseCentralOffice CentralOffice { get; set; } = new NetworkIntelligenceResponseCentralOffice();
 
                     public class NetworkIntelligenceResponseCentralOffice
                     {
@@ -109,23 +110,23 @@ namespace NetworkIntelligence.Models
                 {
                     public string Type    { get; set; }
                     public int    Count   { get; set; }
-                    public NetworkIntelligenceResponseBroadbandResult[] Result { get; set; }
+                    public NetworkIntelligenceResponseBroadbandResult[] Result { get; set; } = { new NetworkIntelligenceResponseBroadbandResult() };
 
                     public class NetworkIntelligenceResponseBroadbandResult
                     {
                         [JsonProperty(PropertyName = "access_media")]
-                        public string AccessMedia  { get; set; }
-                        public string Tech         { get; set; }
+                        public string  AccessMedia  { get; set; }
+                        public string  Tech         { get; set; }
                         [JsonProperty(PropertyName = "max_ad_down")]
-                        public int    MaxAdDown    { get; set; } = 0;
+                        public int     MaxAdDown    { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_ad_up")]
-                        public int    MaxAdUp      { get; set; } = 0;
+                        public decimal MaxAdUp      { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_cir_down")]
-                        public int    MaxCirDown   { get; set; } = 0;
+                        public decimal MaxCirDown   { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_cir_up")]
-                        public int    MaxCirUp     { get; set; } = 0;
+                        public decimal MaxCirUp     { get; set; } = 0;
                         [JsonProperty(PropertyName = "provider_name")]
-                        public string ProviderName { get; set; }
+                        public string  ProviderName { get; set; }
                     }
                 }
 
