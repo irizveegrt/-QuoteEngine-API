@@ -313,7 +313,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         });
 
                     //2. DIA IP Block
-                    if (item.A3IpQuantity > 1)
+                    if (item.A3IpQuantity > 4)
                     {
                         listPimSearch.Add(
                             new PimSearch()

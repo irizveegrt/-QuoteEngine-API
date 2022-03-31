@@ -145,7 +145,7 @@ namespace Domain.SARepositories
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				p.Add("@LocationProductData", GetDIADetailResponseParameter( quoteLocationProductID, quoteDetail).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+				p.Add("@LocationProductData", GetDIADetailResponseParameter( quoteLocationProductID, quoteDetail, rfqNumber).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 			}
 			else
             {
@@ -174,7 +174,7 @@ namespace Domain.SARepositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, Rootobject quoteDetail)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, Rootobject quoteDetail, string rfqNumber)
 		{
             var dataTable = new List<SqlDataRecord>();
 
@@ -186,6 +186,7 @@ namespace Domain.SARepositories
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
 					new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
+					new SqlMetaData("RFQNumber", SqlDbType.VarChar,100),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
 					new SqlMetaData("TermMonths", SqlDbType.Int),
 					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
@@ -258,7 +259,9 @@ namespace Domain.SARepositories
 							{
 								SqlDataRecord record = new SqlDataRecord(metaData);
 								record.SetValue(record.GetOrdinal("RowID"), ++Count);
-								record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteLocationProductID); 
+								record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteLocationProductID);
+								record.SetValue(record.GetOrdinal("RFQNumber"), rfqNumber);
+
 								record.SetValue(record.GetOrdinal("TermMonths"), qd.term_months);
 
 								record.SetValue(record.GetOrdinal("ProviderId"), pd.provider_id);

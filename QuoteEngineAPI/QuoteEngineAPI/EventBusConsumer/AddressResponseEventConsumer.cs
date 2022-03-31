@@ -60,7 +60,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                 //DIA Mapped : quoteServicableDbContext to MSRequest 
                 // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
 
-                //2. Add Filter to get DIA
+                //2.1 Add Filter to get DIA
+                #region DIA Process
                 var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
                 foreach (var item_DIA in quoteServicableDbContext_DIA)
                 {
@@ -88,7 +89,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             productType = "Internet",//item_DIA.product.ProductType ==DIA
                             terms = item_DIA.product.Term,
-                            config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.CircuitSpeed)
+                            config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
 
                         }
                     };
@@ -96,6 +97,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //3. Publish
                     await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
                 }
+                #endregion
+
+                //2.2 Add Filter to get Broadband
+                #region Broadband Process
+                var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
+                
+                #endregion
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
