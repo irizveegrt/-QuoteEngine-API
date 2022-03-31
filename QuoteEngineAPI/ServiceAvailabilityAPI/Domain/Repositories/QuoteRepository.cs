@@ -46,6 +46,12 @@ namespace ServiceAvailabilityAPI.Repositories
             return quoteRequestLocationProductId;
         }
 
+        /*
+         * Experimental, for testing purposes only. TODO: replace with SP.
+         */
+
+
+
         #region Helpers
         protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId)
         {

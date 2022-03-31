@@ -49,8 +49,18 @@ namespace NetworkIntelligence.Services
                     responseJson = (await client.ExecuteAsync(request)).Content; 
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+
+                    var bl = dto.Body.Location;
+                    if (!dto.IsSuccessful && string.IsNullOrEmpty(bl.Street) && string.IsNullOrEmpty(bl.City))
+                    {
+                        bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
+                    }
                     
-                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
+                    dto.QuoteRequestLocationId        = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+
+                    if (!await _networkIntelligenceRepository.SaveApiQueryResponse(dto))
+                        _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
                 } 
                 catch (Exception ex) { dto.Message = ex.Message; dtos.Add(dto); _logger.LogError("QueryNetworkIntelligenceApi", ex); }
             }

@@ -50,7 +50,13 @@ namespace ServiceAvailabilityAPI.Repositories
 		#region Helpers
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto dto)
 		{
-			DataTable dataTable = new DataTable(); DataTable dts = new DataTable();
+			NILocation location  = dto.Body.Location;
+			NITelco	   telco	 = dto.Body.Data.Telco;
+			var		   broadband = dto.Body.Data.Broadband.Result.Where(b => b.ProviderName == telco.Lec).FirstOrDefault();
+
+			DataTable dataTable  = new DataTable(); DataTable dts = new DataTable();
+			var	      row	     = dataTable.NewRow(); dataTable.Rows.Add(row);
+
 			dataTable.Columns.Add("RequestID", typeof(int));
 			dataTable.Columns.Add("QuoteLocationID", typeof(int));
 			dataTable.Columns.Add("ResponseStatus", typeof(string));
@@ -85,13 +91,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-			var row = dataTable.NewRow(); dataTable.Rows.Add(row);
-
-			NILocation  location  = dto.Body.Location;
-			NITelco	    telco	  = dto.Body.Data.Telco;
-			var broadband = dto.Body.Data.Broadband.Result.Where(b => b.ProviderName == telco.Lec).FirstOrDefault();
-
-			row["ProductId"]	   = dto.QuoteRequestLocationProductId;
+			row["RequestID"]	   = dto.QuoteRequestLocationProductId;
 			row["QuoteLocationID"] = dto.QuoteRequestLocationId;
 			row["ResponseStatus"]  = dto.Status;
 			row["Address"]		   = location.Street;
@@ -100,21 +100,21 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["ZipCode"]		   = location.Postal;
 			row["Latitude"]		   = location.Latitude;
 			row["Longitude"]	   = location.Longitude;
-			row["NiProductType"]   = telco.Type;
-			row["Provider"]		   = telco.Lec;
-			row["BuildingClli"]	   = telco.BuildingClli;
-			row["SWCClli"]		   = telco.SwcClli;
-			row["LataName"]		   = telco.Lata;
-			row["Ocn"]			   = telco.Ocn;
-			row["OcnName"]		   = telco.OcnName;
-			row["NPA"]			   = telco.Npa;
-			row["NXX"]			   = telco.Nxx;
-			row["AccessMedia"]	   = broadband.AccessMedia;
-			row["Tech"]			   = broadband.Tech;
-			row["MaxDownload"]	   = broadband.MaxAdDown;
-			row["MaxUpload"]	   = broadband;
+			row["NiProductType"]   = dto.IsSuccessful? telco.Type: null;
+			row["Provider"]		   = dto.IsSuccessful? telco.Lec: null;
+			row["BuildingClli"]	   = dto.IsSuccessful? telco.BuildingClli: null;
+			row["SWCClli"]		   = dto.IsSuccessful? telco.SwcClli: null;
+			row["LataName"]		   = dto.IsSuccessful? telco.Lata: null;
+			row["Ocn"]			   = dto.IsSuccessful? telco.Ocn: null;
+			row["OcnName"]		   = dto.IsSuccessful? telco.OcnName: null;
+			row["NPA"]			   = dto.IsSuccessful? telco.Npa: null;
+			row["NXX"]			   = dto.IsSuccessful? telco.Nxx: null;
+			row["AccessMedia"]	   = dto.IsSuccessful? broadband.AccessMedia: null;
+			row["Tech"]			   = dto.IsSuccessful? broadband.Tech: null;
+			row["MaxDownload"]	   = dto.IsSuccessful? broadband.MaxAdDown: null;
+			row["MaxUpload"]	   = dto.IsSuccessful? broadband.MaxAdDown: null;
 
-			// Granite, sigh...
+			// Granite, @#$%^& sigh...
 			row["GraniteProductFamily"]		 =  
 			row["GraniteProductType"]		 = 
 			row["GraniteProductDescription"] = 
