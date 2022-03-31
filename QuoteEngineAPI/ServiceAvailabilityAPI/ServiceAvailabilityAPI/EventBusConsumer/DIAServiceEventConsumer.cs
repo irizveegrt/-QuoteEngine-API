@@ -194,8 +194,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     #region PIM Call
                     
                     _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
-                    (int count, IEnumerable<dynamic>  _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
-                    List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
+                    //(int count, IEnumerable<dynamic>  _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+                    //List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
+
+                    (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
+
+                    //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                    (List<PimSearch> _pimSearchList, GraniteDefaultRateAndCost _graniteDefaultRateAndCost) = GetPIMSearchRecord_DIA(_searchList, ref graniteDefaultRateAndCostList);
+
 
                     List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId.Split('-')[0])).ToList();
 
@@ -222,11 +228,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                         if (pimResponse.status=="success")// && pimResponse.data.Length>0)
                         {
-                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList()).Result;
+                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), _graniteDefaultRateAndCost).Result;
                         }
                         else
                         {
-                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error").Result;
+                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, null,"Bad Request Error").Result;
                         }
 
 
@@ -267,7 +273,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         }
 
-        public List<PimSearch> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList)
+        /// <summary>
+        /// Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
+        /// //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+        /// </summary>
+        /// <param name="_searchList"></param>
+        /// <param name="graniteDefaultRateAndCost"></param>
+        /// <returns></returns>
+        public (List<PimSearch>, GraniteDefaultRateAndCost) GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, ref List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             int countMrc = 0;
@@ -355,7 +368,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 
             }
 
-            return listPimSearch;
+            var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
+            GraniteDefaultRateAndCost selGraniteCost = graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
+
+            return (listPimSearch, selGraniteCost);
+
         }
     }
 }

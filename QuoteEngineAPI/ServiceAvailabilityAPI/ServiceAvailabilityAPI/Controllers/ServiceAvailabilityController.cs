@@ -116,10 +116,11 @@ namespace ServiceAvailabilityAPI.Controllers
 
             // (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse_inline(partnerResponseId).Result;
 
+            (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
 
-            //List<int> _quoteRequestLocationProductIDs = _searchList.Select(i => int.Parse(i.CallerQueryId)).ToList();
-            (int count, IEnumerable<dynamic> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
-            List<PimSearch> _pimSearchList = _serviceAvailabilityRepository.GetPIMSearchRecord_DIA1(_searchList);
+            (List<PimSearch> _pimSearchList, GraniteDefaultRateAndCost _graniteDefaultRateAndCost )= _serviceAvailabilityRepository.GetPIMSearchRecord_DIA1(_searchList, ref graniteDefaultRateAndCostList);
+            
+
 
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
@@ -145,11 +146,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             if (pimResponse.status == "success")// && pimResponse.data.Length>0)
             {
-                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList()).Result;
+
+                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), _graniteDefaultRateAndCost).Result;
             }
             else
             {
-                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error").Result;
+                int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null,null, "Bad Request Error").Result;
             }
 
             return pimResponse;
