@@ -128,6 +128,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["GraniteSpeedUnit"]			 = null;
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
