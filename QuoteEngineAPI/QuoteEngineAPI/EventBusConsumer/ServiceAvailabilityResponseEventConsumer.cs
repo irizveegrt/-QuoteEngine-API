@@ -50,39 +50,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
                 }
-                // TODO: check to see if batches are completed
-                //#region Get RequestID
-                //int requestID;
-                //try
-                //{
-                //    requestID = await _repository.SaveRequest(_address);
-                //    requestAddress.requestRefernce = requestID.ToString();
-                //}
-                //catch(Exception)
-                //{
-                //    _logger.LogInformation("Failed to get RequestID", context);
-                //    throw ;
-                //}
 
-                //#endregion
+                // TODO: update status
 
-                //#region Process to get StandardAddress
-                ////RequestAddress requestAddress= new RequestAddress();
-                //var client = new RestClient(_config.MelissaDataClientBaseUrl);
-                //var request = new RestRequest()
-                //    .AddJsonBody(requestAddress);
+                // TODO: check if batch is complete
 
-                //var response = client.PostAsync<object>(request);
-                //var result = response.Result;
-
-                //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-
-                //var items = (resultObj["Records"]);
-                //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
-
-                ////update database
-                //var returned = await _repository.SaveResponse(lstResponse, requestID);
-                //#endregion
+                // TODO: prepare package to publish to A3
 
                 _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });

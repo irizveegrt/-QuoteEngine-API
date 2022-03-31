@@ -25,6 +25,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QE.Business.Entities", "QE.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Domain", "ServiceAvailabilityAPI\Domain\Domain.csproj", "{94E4D576-64A2-479A-9B6F-FB8C85C1BDCE}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ManagementUI", "ManagementUI", "{041E0742-287B-42C5-B2D2-CD2219D412E0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QEManagementUI", "QEManagementUI\QEManagementUI.csproj", "{F2FA164D-155D-481D-A228-7E70DFE8B3C3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +71,10 @@ Global
 		{94E4D576-64A2-479A-9B6F-FB8C85C1BDCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{94E4D576-64A2-479A-9B6F-FB8C85C1BDCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{94E4D576-64A2-479A-9B6F-FB8C85C1BDCE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2FA164D-155D-481D-A228-7E70DFE8B3C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2FA164D-155D-481D-A228-7E70DFE8B3C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2FA164D-155D-481D-A228-7E70DFE8B3C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2FA164D-155D-481D-A228-7E70DFE8B3C3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -77,6 +85,7 @@ Global
 		{24E3E37E-DD8C-4FFA-A0C0-C360DB8EF1B5} = {3339E406-B6A9-403A-A59E-151B78A56C6B}
 		{181641CB-FC0E-406A-AD67-C9385321CF61} = {3339E406-B6A9-403A-A59E-151B78A56C6B}
 		{94E4D576-64A2-479A-9B6F-FB8C85C1BDCE} = {3ADA70F0-63CB-4DFE-83AA-EA51272F249C}
+		{F2FA164D-155D-481D-A228-7E70DFE8B3C3} = {041E0742-287B-42C5-B2D2-CD2219D412E0}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0D355C66-4CCF-49C2-82B8-318674C28493}

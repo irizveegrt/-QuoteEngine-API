@@ -117,7 +117,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
-            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            
+            var requestGetCall = new RestRequest("v2/allquotedetailsplus/7940648901" , Method.Get);
+
             //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");

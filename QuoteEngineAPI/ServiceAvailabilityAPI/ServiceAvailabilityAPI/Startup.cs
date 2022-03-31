@@ -18,6 +18,8 @@ using Domain.SARepositories;
 using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
 using NetworkIntelligence.Services;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -90,6 +92,7 @@ namespace ServiceAvailabilityAPI
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+                    cfg.UseHealthCheck(ctx);
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
@@ -109,6 +112,9 @@ namespace ServiceAvailabilityAPI
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "ServiceAvailabilityAPI", Version = "v1" });
             });
+
+            services.AddHealthChecks()
+                    .AddSqlServer(Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString"));
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -130,6 +136,11 @@ namespace ServiceAvailabilityAPI
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
             });
         }
     }
