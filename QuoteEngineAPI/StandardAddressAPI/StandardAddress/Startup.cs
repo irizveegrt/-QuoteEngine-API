@@ -17,6 +17,7 @@ using StandardAddressAPI.Models;
 using MassTransit;
 using EventBus.Messages.Core;
 using StandardAddressAPI.EventBusConsumer;
+using HealthChecks.UI.Client;
 
 namespace StandardAddressAPI
 {
@@ -71,6 +72,9 @@ namespace StandardAddressAPI
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "StandardAddress", Version = "v1" });
             });
+
+            services.AddHealthChecks()
+                 .AddSqlServer(Configuration.GetConnectionString("QuotingSqlServer"));
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -94,6 +98,11 @@ namespace StandardAddressAPI
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapHealthChecks("/hc", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
             });
         }
     }
