@@ -20,9 +20,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
 
-        public async Task<int> GetQuoteProductIdFromLocationId(int quoteRequestLocationId)
+        public async Task<int> GetQuoteRequeatIdFromLocationId(int quoteRequestLocationId)
         {
-            int quoteRequestLocationProductId = 0;
+            int quoteRequestId = 0;
 
             try
             {
@@ -34,16 +34,16 @@ namespace ServiceAvailabilityAPI.Repositories
                     await sqlConnection.OpenAsync();
                     using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
                     {
-                        if (await reader.ReadAsync()) quoteRequestLocationProductId = reader.GetInt32("QuoteRequestLocationProductId");
+                        if (await reader.ReadAsync()) quoteRequestId = reader.GetInt32("QuoteRequestID");
                     }
 
-                    if (quoteRequestLocationProductId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                    if (quoteRequestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
                         throw new Exception(errInfoOut.Value.ToString());
                 }
             } 
-            catch (Exception ex) { _logger.LogError("GetQuoteProductIdFromLocationId ["+ quoteRequestLocationProductId +"]", ex); }
+            catch (Exception ex) { _logger.LogError("GetQuoteProductIdFromLocationId ["+ quoteRequestLocationId +"]", ex); }
 
-            return quoteRequestLocationProductId;
+            return quoteRequestId;
         }
 
         /*

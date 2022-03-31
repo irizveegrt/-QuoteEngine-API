@@ -91,7 +91,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-			row["RequestID"]	   = dto.QuoteRequestLocationProductId;
+			row["RequestID"]	   = dto.QuoteRequestId;
 			row["QuoteLocationID"] = dto.QuoteRequestLocationId;
 			row["ResponseStatus"]  = dto.Status;
 			row["Address"]		   = location.Street;

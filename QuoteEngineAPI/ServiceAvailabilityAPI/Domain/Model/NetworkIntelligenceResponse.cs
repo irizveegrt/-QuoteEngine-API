@@ -9,21 +9,21 @@ namespace NetworkIntelligence.Models
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(int quoteRequestLocationProductId, int quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int quoteRequestId, int quoteRequestLocationId, Location location) 
         {
-            QuoteRequestLocationProductId = quoteRequestLocationProductId;
-            QuoteRequestLocationId        = quoteRequestLocationId;
+            QuoteRequestId         = quoteRequestId;
+            QuoteRequestLocationId = quoteRequestLocationId;
 
-            Body.Location.Street  = location.Street;
-            Body.Location.City    = location.City;
-            Body.Location.State   = location.State;
-            Body.Location.Country = location.Country;
+            Body.Location.Street   = location.Street;
+            Body.Location.City     = location.City;
+            Body.Location.State    = location.State;
+            Body.Location.Country  = location.Country;
 
             Status = "PendingQuery";
         }
 
-        public int    QuoteRequestLocationProductId { get; set; }
-        public int    QuoteRequestLocationId        { get; set; }
+        public int    QuoteRequestId         { get; set; }
+        public int    QuoteRequestLocationId { get; set; }
         public string Message { get; set; }
         public string Status  { get; set; }
         public NetworkIntelligenceResponseBody Body { get; set; } = new NetworkIntelligenceResponseBody();

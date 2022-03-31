@@ -28,11 +28,11 @@ namespace NetworkIntelligence.Services
 
             List<NetworkIntelligenceResponseDto> dtos = new List<NetworkIntelligenceResponseDto>(); string responseJson = string.Empty;
 
-            int quoteRequestLocationProductId = await _quoteRepository.GetQuoteProductIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            int quoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             {
-                var dto = new NetworkIntelligenceResponseDto(quoteRequestLocationProductId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                var dto = new NetworkIntelligenceResponseDto(quoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
                 try
                 {
                     var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
@@ -55,9 +55,9 @@ namespace NetworkIntelligence.Services
                     {
                         bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
                     }
-                    
-                    dto.QuoteRequestLocationId        = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+
+                    dto.QuoteRequestId         = quoteRequestId;
+                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
 
                     if (!await _networkIntelligenceRepository.SaveApiQueryResponse(dto))
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
