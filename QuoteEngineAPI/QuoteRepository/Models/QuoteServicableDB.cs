@@ -42,8 +42,8 @@ namespace DomainQE.Models
         public string ProductFamily { get; set; }
         public string ProductType { get; set; }
         public string AccessType { get; set; }
-        public string CircuitSpeed { get; set; }
-        public string CircuitSpeedUnit { get; set; }
+        public string DownloadCircuitSpeedinMbps { get; set; }
+        public string UploadCircuitSpeedinMbps { get; set; }
         public string IpType { get; set; }
         public string IpQuantity { get; set; }
         public string Term { get; set; }

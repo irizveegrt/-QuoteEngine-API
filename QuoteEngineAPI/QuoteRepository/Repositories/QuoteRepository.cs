@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace DomainQE.Repositories
@@ -158,7 +159,10 @@ namespace DomainQE.Repositories
 
 			dataTableLocation = new List<SqlDataRecord>();
 			dataTableProduct = new List<SqlDataRecord>();
-			
+
+			decimal downloadSpeedInMBPS;
+			decimal uploadSpeedInMBPS;
+
 			int counter = 0;
 			SqlMetaData[] metaDataLocation =
 			{
@@ -185,9 +189,11 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-				new SqlMetaData("CircuitSpeed", SqlDbType.Decimal,8,2),
+				
+				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,8,2),
+				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,8,2),
+				new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
 
-				new SqlMetaData("CircuitSpeedUnit", SqlDbType.VarChar, 25), //Must be in MBPS
 				new SqlMetaData("IpQuantity", SqlDbType.Int),
 				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
 				new SqlMetaData("Term",SqlDbType.VarChar, 10),
@@ -214,40 +220,99 @@ namespace DomainQE.Repositories
 				foreach (var product in location.Products)
 				{
 					var recordP = new SqlDataRecord(metaDataProduct);
-					var speed = product.minSpeed.Split();
-					decimal speedInMBPS = 0;
-					if (speed.Length > 1)
+					var productSpeed = product.minSpeed;
+
+					downloadSpeedInMBPS = 0;
+					uploadSpeedInMBPS = 0;
+
+					try
 					{
-						if (speed[1].Equals("GBPS"))
-							speedInMBPS = Convert.ToDecimal(speed[0]) * 1000;
-						else // default as MBPS
-							speedInMBPS = Convert.ToDecimal(speed[0]);
+
+
+						var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
+						if (productSpeed.Contains('/')) //e.g 3M/512K
+						{
+							var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
+
+							var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
+							downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+
+							speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
+							uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+
+						}
+						else //Single speed e.g 1000MBPS 0r 1000M
+						{
+							var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
+							if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
+								downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+							else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
+								downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+						}
 					}
-                    else
-                    {
-						throw new ValidationException("Invalid speed format -");
-                    }
+					catch (Exception e)
+					{
+						throw new ValidationException("Invalid Speed format ");
+					}
 
 					recordP.SetValue(1, counter); //QuoteLocationID
-
 					recordP.SetValue(2, product.graniteQuoteLocationProductID);
 					recordP.SetValue(3, product.ProductFamily);
 					recordP.SetValue(4, product.ProductType);
 					recordP.SetValue(5, product.AccessType);
-					recordP.SetValue(6, speedInMBPS);
-					recordP.SetValue(7, "MBPS");
-					recordP.SetValue(8, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
-					recordP.SetValue(9, product.IpType);
-					recordP.SetValue(10, product.Term);
-					recordP.SetValue(11, product.IsRouterRequested == true ? 1 : 0);
-					recordP.SetValue(12, product.RouterPartNumber);
-					recordP.SetValue(13, product.RouterModelNumber);
+
+					recordP.SetValue(6, downloadSpeedInMBPS);
+					recordP.SetValue(7, uploadSpeedInMBPS );
+					recordP.SetValue(8, product.minSpeed);
+
+					recordP.SetValue(9, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
+					recordP.SetValue(10, product.IpType);
+					recordP.SetValue(11, product.Term);
+					recordP.SetValue(12, product.IsRouterRequested == true ? 1 : 0);
+					recordP.SetValue(13, product.RouterPartNumber);
+					recordP.SetValue(14, product.RouterModelNumber);
 					dataTableProduct.Add(recordP);
 
 				}
 			}
 
 			
+		}
+
+		Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
+		{
+			decimal num = 0;
+			string unit = "";
+			Regex reg = new Regex(@"([\d|\.]*)(\w*)");
+			MatchCollection matches = reg.Matches(valueNoSpace);
+			foreach (Match match in matches)
+			{
+				if (match.Success)
+				{
+					GroupCollection groups = match.Groups;
+					num = decimal.Parse(groups[1].Value);
+					unit = groups[2].Value.ToString();
+					break;
+				}
+			}
+			return Tuple.Create(num, unit);
+			
+		}
+
+		decimal ConvertToMBPS(decimal speedValue, string unit)
+        {
+			if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
+			{
+				return (speedValue * 1000);
+			}
+			else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
+			{
+				return (speedValue / 1000);
+			}
+			else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
+			{
+				return speedValue;
+			}
 		}
 
 		#region GetQuote
@@ -300,7 +365,7 @@ namespace DomainQE.Repositories
 							ProductFamily = item.ProductFamily,
 							ProductType= item.ProductType,
 							AccessType= item.AccessType,
-							CircuitSpeed = item.CircuitSpeed.ToString(),
+							//CircuitSpeed = item.CircuitSpeed.ToString(),
 							Term= item.Term,
 							IpQuantity = item.IpQuantity!=null?item.ToString(): "",
 							IpType=item.IpType!=null? item.IpType.ToString():""
@@ -371,7 +436,8 @@ namespace DomainQE.Repositories
 							ProductFamily = item.ProductFamily,
 							ProductType = item.ProductType,
 							AccessType = item.AccessType,
-							CircuitSpeed = item.CircuitSpeed.ToString(),
+							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps.ToString(),
+							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps.ToString(),
 							Term = item.Term,
 							IpQuantity = item.IpQuantity != null ? item.ToString() : "",
 							IpType = item.IpType != null ? item.IpType.ToString() : ""
