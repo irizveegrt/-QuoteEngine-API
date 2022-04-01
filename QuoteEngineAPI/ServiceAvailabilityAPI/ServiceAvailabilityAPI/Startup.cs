@@ -86,6 +86,7 @@ namespace ServiceAvailabilityAPI
             services.AddMassTransit(config => {
 
                 config.AddConsumer<DIAServiceEventConsumer>();
+                config.AddConsumer<NetworkIntelligenceConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
@@ -93,6 +94,9 @@ namespace ServiceAvailabilityAPI
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
+                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
                 });
             });
