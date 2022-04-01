@@ -11,16 +11,18 @@ using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
 using NetworkIntelligence.Models;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using MassTransit;
 #endregion
 
 namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository, IPublishEndpoint publishEndpoint)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
-        }
+            _publishEndpoint = publishEndpoint;
+    }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
@@ -77,6 +79,7 @@ namespace NetworkIntelligence.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
+        private readonly IPublishEndpoint _publishEndpoint;
         #endregion
     }
 }

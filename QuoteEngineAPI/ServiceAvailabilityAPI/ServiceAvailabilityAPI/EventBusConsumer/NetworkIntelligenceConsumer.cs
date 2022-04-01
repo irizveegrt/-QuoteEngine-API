@@ -31,6 +31,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             _logger.LogInformation("NetworkIntelligenceConsumer.Consume EXIT", results);
 
+            // TODO: this is just to test connectivity - it should be removed in future or refactored.
+            await _publishEndpoint.Publish(new ConnectedToFiberBroadbandResponseEvent()
+            {
+                QuoteRequestLocationID = context.Message.QuoteRequestLocationId,
+                _networkIntelligenceResponse = results
+            });
+
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
         }
 

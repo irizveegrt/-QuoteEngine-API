@@ -14,6 +14,7 @@ using QE.Business.Entities;
 using Domain.SAModel;
 using System.Text.Json;
 using Domain.Model;
+using RestSharp.Authenticators;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -108,6 +109,30 @@ namespace ServiceAvailabilityAPI.Controllers
 
         //    return returnPartnerResponseId.ToString();
         //}
+
+        [HttpPost]
+        [Route("CallMSGETViaProxyRaw")]
+        public async Task<object> CallMSGETViaProxyRaw([FromBody] RequestTestMSGET requestTestMSGET)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestMSGET.proxyUrl + requestTestMSGET.pathForRawForwarding)
+            {
+                FollowRedirects = requestTestMSGET.FollowRedirects,
+                ThrowOnAnyError = requestTestMSGET.ThrowOnAnyError,
+                Timeout = Int32.Parse(requestTestMSGET.Timeout)
+            };
+            var client = new RestClient(options)
+            {
+                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
+            };
+
+            var request = new RestRequest(requestTestMSGET.RFQNum, Method.Get);
+
+            var response = await client.GetAsync<object>(request);
+
+            return response;
+
+        }
 
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
         public  PimResponse ServiceAvailabilityPimLookup(Int32 partnerResponseId)
