@@ -17,6 +17,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using DomainQE.Models;
+using System.Text.Json;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -175,100 +176,140 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
-        [HttpPost("qeapi/QuoteTest")]
-        public QuoteResponse QuoteTest(Int32 quoteID)
+      
+        [HttpPost("{quoteId}")]
+        public Object Quote(Int32 quoteId)
         {
-            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteID);
+            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
+            
+            try
+            {
+                var result = _quoteRepository.GetQuoteOutput(quoteId).Result;
+                if (result != null)
+                {
+                    A3Request a3Request = BuildQuoteResponse(result);
 
-            var access_token = GetA3Token();
+                    var access_token = GetA3Token();
+                    if (!string.IsNullOrEmpty(access_token))
+                    {
+                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
-            return buildTestResponse();
+                        var client = new RestClient(_config.BaseUrl);
+                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                            .AddHeader("Authorization", "Bearer " + access_token)
+                            .AddHeader("Content-Type", "application/json")
+                            .AddJsonBody(_a3RequestBodyJsonElement);
+
+                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
+                        return a3Response;
+                    }
+
+                    //A3Response a3Response = new A3Response();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Submitting Request back :" + quoteId);
+            }
+           
+
+            return new { Error ="Requested Quote Response Failed", hasError=true };
            
         }
 
         string GetA3Token()
         {
-            var client = new RestClient(_config.BaseUrl);
-            //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
-            var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                .AddParameter("grant_type", _config.GrantType)
-                .AddParameter("client_id", _config.ClientID)
-                .AddParameter("client_secret", _config.ClientSecret)
-                .AddParameter("username", _config.Username)
-                .AddParameter("password", _config.Password);
-
-            var restResponse = client.ExecuteAsync(restRequest);
-            var restResult = restResponse.Result;
-
-            if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+            try
             {
-                var tokenResponse =  JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
-                var token = tokenResponse["access_token"].ToString();
-                return token;// tokenResponse["access_token"].toString();
+
+                var client = new RestClient(_config.BaseUrl);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ",e.Message.ToString());
                 
             }
-
-            _logger.LogInformation("Bad Request A3 endpoint");
             return string.Empty;
         }
 
-        void ProcessQuote(dynamic o)
+        A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
-            //A3Request _records = new A3Request();
-            List<A3Record> _request = new List<A3Record>()
+            A3Request a3Request = new A3Request();
+            List<A3Record> _request = new List<A3Record>();
+           
+            foreach (dynamic o in _quoteList)
             {
-                new A3Record()
-                {
-                 attributes= new A3Attributes(){
-                    type="Quote_Request_Rates__c",
-                    url="",
-                    referenceId=""
-                 },   
-                Name="",
-                CurrencyIsoCode=o.Currency,
-                Quote_Location_Option__c="",
-                Access_Type__c=o.AccessType,
-               
-                //Equpiment
-                Activation_Cost__c=o.Cost,
-                Activation_MRC_NRC_Rate__c="",
-                Activation_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
-                
-                Building_Status__c="",
-                Cheapest_Product__c=o.ReadFlag,
-                
+                _request.Add(
+                    new A3Record()
+                    {
+                        QuoteRequestID__c = o.QuoteRequestID.ToString(),
+                        QuoteRequestStatus__c = o.QuoteRequestStatus,
+                        A3QuoteID__c = o.A3QuoteID,
+                        QuoteRequestLocationID__c = o.QuoteRequestLocationID.ToString(),
+                        StandardizedAddress__c = o.StandardizedAddress,
+                        StandardizedAddress2__c = o.StandardizedAddress2,
+                        StandardizedCity__c = o.StandardizedCity,
+                        StandardizedState__c = o.StandardizedState,
+                        MelissaDataAddressKey__c = o.MelissaDataAddressKey,
+                        graniteQuoteLocationProductID__c = o.graniteQuoteLocationProductID.ToString(),
+                        QuoteRequestLocationProductId__c = o.QuoteRequestLocationProductId.ToString(),
+                        QuoteRecordStatus__c = o.QuoteRecordStatus,
+                        RecordErrorInfo__c = o.RecordErrorInfo,
+                        ReadFlag__c = o.ReadFlag,
+                        RFQNumber__c = o.RFQNumber,
+                        PimProductPricingID__c = o.PimProductPricingID.ToString(),
+                        ProductFamily__c = o.ProductFamily,
+                        ProductType__c = o.ProductType,
+                        AccessType__c = o.AccessType,
+                        ProductDesc__c = o.ProductDesc,
+                        ProductGroup__c = o.ProductGroup,
+                        VendorName__c = o.VendorName,
+                        Frequency__c = o.Frequency,
+                        Cost__c = o.Cost,
+                        Rate__c = o.Rate,
+                        ProductDetail1__c = o.ProductDetail1,
+                        ProductDetail2__c = o.ProductDetail2,
+                        ProductDetail3__c = o.ProductDetail3,
+                        DownloadSpeedInKbps__c = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
+                        UploadSpeedInKbps__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        IpQuantity__c = o.IpQuantity.ToString(),
+                        ContractTerm__c = o.ContractTerm,
+                        CarrierAddress__c = o.CarrierAddress,
+                        CarrierCity__c = o.CarrierCity,
+                        CarrierState__c = o.CarrierState,
+                        CarrierZip__c = o.CarrierZip,
+                        BuildingStatus__c = o.BuildingStatus,
+                        PrequalResults__c = o.PrequalResults,
+                        PrequalStatus__c = o.PrequalStatus,
 
-                Circuit_MRC_Rate__c="",
-                Circuit_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
-                Circuit_Product_Cost__c=o.Cost,
+                    }
+                );
+            }
 
-                Download_Speed__c=o.DownloadSpeedInKbps,
+            a3Request.records = _request.ToArray();
 
-                //IPBlock
-                IP_Cost__c=o.Cost,
-                IP_MRC_Rate__c="",
-                IP_PIM_Product_Pricing_ID__c=o.PimProductPricingID,
-                IP_Type__c="",
-                Number_of_IPs__c="",
-
-                Product_Cost__c=o.Cost,
-                Product_Rate__c="",
-
-                Product_Description__c=o.ProductDesc,
-                Product_Frequency_MRC_NRC__c=o.FREQUENCY,
-                Product_Type__c=o.ProductType,
-                Product_Term__c=o.ContractTerm,
-
-                QE_Request_Id__c="",
-                Record_Error_Info__c="",
-                Record_Status__c="",
-
-                Upload_Speed__c=o.UploadSpeedInKbps,
-                Vendor__c=o.VendorName
-                
-                }
-            };
-
+            return a3Request;
 
         }
 
@@ -279,60 +320,5 @@ namespace QuoteEngineAPI.Controllers
             return "In progress";
         }
 
-        [HttpGet("{quoteId}")]
-        public QuoteResponse QuoteResponse(Int32 quoteId)
-        {
-            _logger.LogInformation("get quote request - received", quoteId);
-            return buildTestResponse();
-        }
-
-        private QuoteResponse buildTestResponse()
-        {
-            var location = new ProductLocationResponse() {
-                AccessType = RandomString(5),
-                BuildingStatus = "OnNet", //"Nearnet, OffNet"
-                DownloadSpeed = "100",
-                UploadSpeed = "10",
-                CheapestProductFlag = "T",
-                ActivationCost = "1223",
-                ActivationNRCRate ="1",
-                RecordStatus = "COMPLETED",
-                ProdutDescription = "FIBER",
-                ActivationPIMProductPricingID = "123",
-                CircuitMRCRate = "32",
-                CircuitPIMProductPricing = "3",
-                CircuitProductCost = "4",
-                IPCost = "3",
-                IPMRCRate = "5",
-                RecordErrorInfo = "",
-                IPPIMProductPricing = "3",
-                IPType = "1",
-                Vendor = "COMCAST",
-                NumberOfIPs= "10",
-                ProductTerm = "3",
-                ProductType = "DIA"
-            };
-            var resp =  new QuoteResponse()
-            {
-                QuoteID = random.Next(100, 1000).ToString(),
-                QuoteStatus = "Completed"
-            };
-            resp.ProductLocation.Add(location);
-            return resp;
-        }
-        private static Random random = new Random((int)DateTime.Now.Ticks);
-        private string RandomString(int size)
-        {
-            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            var builder = new StringBuilder();
-
-            for (var i = 0; i < size; i++)
-            {
-                var c = pool[random.Next(0, pool.Length)];
-                builder.Append(c);
-            }
-
-            return builder.ToString();
-        }
     }
 }

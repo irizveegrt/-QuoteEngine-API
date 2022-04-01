@@ -459,6 +459,28 @@ namespace DomainQE.Repositories
 
 		}
 
+		public async Task<IEnumerable<dynamic>> GetQuoteOutput(Int32 quoteId)
+		{
+			try {
+				var p = new DynamicParameters();
+
+				p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+				return results;
+			}
+			catch (Exception ex) {
+				_logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex); 
+			}
+
+			return null;
+		}
+
 		#endregion
 	}
 }

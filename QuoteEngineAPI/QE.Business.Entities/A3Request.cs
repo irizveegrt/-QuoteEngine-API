@@ -11,7 +11,7 @@ namespace QE.Business.Entities
         public A3Record[] records { get; set; }
     }
 
-    public class A3Record
+    public class A3RecordTemp
     {
         public A3Attributes attributes { get; set; }
         public string Name { get; set; }
@@ -45,6 +45,49 @@ namespace QE.Business.Entities
         public string Vendor__c { get; set; }
     }
 
+    public class A3Record
+    {
+        public string QuoteRequestID__c { get; set; }
+        public string QuoteRequestStatus__c { get; set; }
+        public string A3QuoteID__c { get; set; }
+        public string QuoteRequestLocationID__c { get; set; }
+        public string StandardizedAddress__c { get; set; }
+        public string StandardizedAddress2__c { get; set; }
+        public string StandardizedCity__c { get; set; }
+        public string StandardizedState__c { get; set; }
+        public string MelissaDataAddressKey__c { get; set; }
+        public string graniteQuoteLocationProductID__c { get; set; }
+        public string QuoteRequestLocationProductId__c { get; set; }
+        public string QuoteRecordStatus__c { get; set; }
+        public string RecordErrorInfo__c { get; set; }
+        public string ReadFlag__c { get; set; }
+        public string RFQNumber__c { get; set; }
+        public string PimProductPricingID__c { get; set; }
+        public string ProductFamily__c { get; set; }
+        public string ProductType__c { get; set; }
+        public string AccessType__c { get; set; }
+        public string ProductDesc__c { get; set; }
+        public string ProductGroup__c { get; set; }
+        public string VendorName__c { get; set; }
+        public string Frequency__c { get; set; }
+        public decimal? Cost__c { get; set; }
+        public decimal? Rate__c { get; set; }
+        public string ProductDetail1__c { get; set; }
+        public string ProductDetail2__c { get; set; }
+        public string ProductDetail3__c { get; set; }
+        public string DownloadSpeedInKbps__c { get; set; }
+        public string UploadSpeedInKbps__c { get; set; }
+        public string IpQuantity__c { get; set; }
+        public string ContractTerm__c { get; set; }
+        public string CarrierAddress__c { get; set; }
+        public string CarrierCity__c { get; set; }
+        public string CarrierState__c { get; set; }
+        public string CarrierZip__c { get; set; }
+        public string BuildingStatus__c { get; set; }
+        public string PrequalResults__c { get; set; }
+        public string PrequalStatus__c { get; set; }
+
+    }
     public class A3Attributes
     {
         public string type { get; set; }

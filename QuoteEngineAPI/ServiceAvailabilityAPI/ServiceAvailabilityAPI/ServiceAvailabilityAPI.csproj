@@ -6,6 +6,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>.</DockerfileContext>
     <StartupObject></StartupObject>
+    <UserSecretsId>43fda490-5673-4cb7-ac16-e9cd18732ef0</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

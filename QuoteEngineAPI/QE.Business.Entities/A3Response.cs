@@ -6,9 +6,10 @@ using System.Threading.Tasks;
 
 namespace QE.Business.Entities
 {
-    class A3Response
+    public class A3Response
     {
         public bool hasErrors { get; set; }
+        public A3Result[] results { get; set; }
     }
 
     //public class Rootobject
@@ -17,7 +18,7 @@ namespace QE.Business.Entities
     //    public Result[] results { get; set; }
     //}
 
-    public class Result
+    public class A3Result
     {
         public string referenceId { get; set; }
         public string id { get; set; }
