@@ -102,7 +102,28 @@ namespace QuoteEngineAPI.EventBusConsumer
                 //2.2 Add Filter to get Broadband
                 #region Broadband Process
                 var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
-                
+
+                foreach (var item_BB in quoteServicableDbContext_BB)
+                {
+                    var  _objPublish = new ConnectedToFiberBroadbandEvent()
+                    {
+                        QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
+                        Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
+                        {
+                            new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
+                            {
+                                City = item_BB.location.city,
+                                State = item_BB.location.state,
+                                Street = item_BB.location.street,
+                                Country = "USA"
+                            },
+                        },
+                    };
+
+                    //3. Publish
+                    await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
+                }
+
                 #endregion
             }
 
