@@ -111,8 +111,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["NXX"]			   = dto.IsSuccessful? telco.Nxx: null;
 			row["AccessMedia"]	   = dto.IsSuccessful? broadband.AccessMedia: null;
 			row["Tech"]			   = dto.IsSuccessful? broadband.Tech: null;
-			row["MaxDownload"]	   = dto.IsSuccessful? broadband.MaxAdDown: null;
-			row["MaxUpload"]	   = dto.IsSuccessful? broadband.MaxAdDown: null;
+			row["MaxDownload"]	   = dto.IsSuccessful? broadband.MaxAdDown: 0;
+			row["MaxUpload"]	   = dto.IsSuccessful? broadband.MaxAdDown: 0;
 
 			// Granite, @#$%^& sigh...
 			row["GraniteProductFamily"]		 =  
