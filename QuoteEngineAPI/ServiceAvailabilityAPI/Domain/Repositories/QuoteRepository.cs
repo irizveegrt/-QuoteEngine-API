@@ -26,7 +26,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             try
             {
-                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.ServiceAvailabilitySqlServerConnectionString))
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
                 using (SqlCommand sqlCommand = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                 {
                     SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
