@@ -424,10 +424,9 @@ namespace Domain.SARepositories
 		/// </summary>
 		/// <param name="partnerResponseID"></param>
 		/// <returns></returns>
-		public async Task<(int, IEnumerable<dynamic> resultSet )> GetServiceabilityResponse(int partnerResponseID)
+		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet )> GetServiceabilityResponse(int partnerResponseID)
 		{
 
-			List<PimSearch> listPimSearch = new List<PimSearch>();
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerResponseID", value: partnerResponseID, dbType: DbType.Int32, direction: ParameterDirection.Input);
@@ -437,49 +436,13 @@ namespace Domain.SARepositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-			var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-			
-			if (results != null)
-			{
-				//foreach (var item in results)
-				//{
-				//	string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-				//	_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
+			//var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			var results = await cnn.QueryMultipleAsync("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-
-    //                PimSearch _pimSearch = new PimSearch()
-    //                {
-    //                    CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-				//		ProductFamily = item.GraniteProductFamily,
-				//		ProductType = item.GraniteProductType,
-				//		ProductGroup = item.GraniteProductGroup,
-				//		AccessType = item.GraniteAccessType,
-				//		ProductDetail1 = item.GraniteProductDetail1, 
-				//		ProductDetail2 = string.IsNullOrEmpty(item.GraniteProductDetail2)?null: item.GraniteProductDetail2,
-				//		VendorName = item.GraniteVendor,
-				//		StateCode= _statecode, //DEFAULT NULL
-				//		CostLevelTier= null,
-				//		ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-				//		DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-				//		UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
-
-
-    //                };
-
-
-    //            listPimSearch.Add(_pimSearch);
-				//}
-
-
-			}
-
-			//return
-			//	(listPimSearch == null ? 0 : listPimSearch.Count(),
-			//	 listPimSearch == null ? null : listPimSearch.ToList()
-			//	);
-
+			var result1 = results.Read<dynamic>();
+			var result2 = results.Read<GraniteDefaultRateAndCost>();
 			return
-				results.Count() == 0 ? (0, null) : (results.Count(), results);
+				results==null ? (0, null,null) : (2, result1, result2.ToList());
                
         }
 
@@ -550,7 +513,7 @@ namespace Domain.SARepositories
 
 		}
 
-		public async Task<int> SaveInternalServiceResponseDB(int requestID, List<PimProduct> pimProducts, string errorMsg = "")
+		public async Task<int> SaveInternalServiceResponseDB(int requestID, List<PimProduct> pimProducts,GraniteDefaultRateAndCost graniteDefaultRateAndCost, string errorMsg = "")
 		{
 			var p = new DynamicParameters();
 			try
@@ -563,7 +526,7 @@ namespace Domain.SARepositories
 				if (string.IsNullOrEmpty(errorMsg))
 				{
 					p.Add("@ResponseStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-					p.Add("@PIMDetails", GetPIMDetailResponseParameter(pimProducts).AsTableValuedParameter("[InternalService].[PIMDetails]"));
+					p.Add("@PIMDetails", GetPIMDetailResponseParameter(pimProducts, graniteDefaultRateAndCost).AsTableValuedParameter("[InternalService].[PIMDetails]"));
 				}
 				else
 				{
@@ -603,7 +566,7 @@ namespace Domain.SARepositories
 
 		}
 
-		private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts)
+		private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
 		{
 			var dataTable = new List<SqlDataRecord>();
 
@@ -643,6 +606,9 @@ namespace Domain.SARepositories
 						new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
 						new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
 						new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
+
+						new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
+						new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
 				};
 
 				foreach (PimProduct pp in pimProducts)
@@ -684,6 +650,13 @@ namespace Domain.SARepositories
 					record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
 					record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
 
+					if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A") 
+						&& pp.productDetail2.ToString().Equals("IP BLOCK")
+						&& graniteDefaultRateAndCost != null)
+					{
+						record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
+						record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
+					}
 
 					dataTable.Add(record);
 				}
@@ -698,7 +671,7 @@ namespace Domain.SARepositories
 			return dataTable;
 		}
 
-		public List<PimSearch> GetPIMSearchRecord_DIA1(IEnumerable<dynamic> _searchList)
+		public (List<PimSearch>, GraniteDefaultRateAndCost) GetPIMSearchRecord_DIA1(IEnumerable<dynamic> _searchList,ref List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
 		{
 			List<PimSearch> listPimSearch = new List<PimSearch>();
 			int countMrc = 0;
@@ -777,7 +750,7 @@ namespace Domain.SARepositories
 									//AccessType = item.GraniteAccessType,
 									ProductDesc = "UCPE",
 									ProductDetail1 = "DEVICE", //ACCESSORY
-									ProductCode= "GFLEX-1500-8C16R"//,item.RouterPartNumber,//
+									ProductCode= item.RouterPartNumber,//e.g "GFLEX-1500-8C16R"//,
 
 
 
@@ -789,7 +762,10 @@ namespace Domain.SARepositories
 
 			}
 
-			return listPimSearch;
+			var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
+			GraniteDefaultRateAndCost selGraniteCost= graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
+
+			return (listPimSearch, selGraniteCost);
 		}
 
 		#endregion

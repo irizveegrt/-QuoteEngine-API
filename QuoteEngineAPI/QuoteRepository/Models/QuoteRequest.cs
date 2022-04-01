@@ -75,7 +75,7 @@ namespace DomainQE.Models
 
     public class QuoteRequest
     {
-        public int quoteRequestID { get; set; }
+        public string quoteRequestID { get; set; }
         public string quoteRequestStatus { get; set; }
         public QuoteRequest()
         {

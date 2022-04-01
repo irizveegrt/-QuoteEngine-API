@@ -189,9 +189,10 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-				
-				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,8,2),
-				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,8,2),
+				new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
+
+				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
+				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
 				new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
 
 				new SqlMetaData("IpQuantity", SqlDbType.Int),
@@ -260,17 +261,18 @@ namespace DomainQE.Repositories
 					recordP.SetValue(3, product.ProductFamily);
 					recordP.SetValue(4, product.ProductType);
 					recordP.SetValue(5, product.AccessType);
+					recordP.SetValue(6, product.AccessType);
 
-					recordP.SetValue(6, downloadSpeedInMBPS);
-					recordP.SetValue(7, uploadSpeedInMBPS );
-					recordP.SetValue(8, product.minSpeed);
+					recordP.SetValue(7, downloadSpeedInMBPS);
+					recordP.SetValue(8, uploadSpeedInMBPS );
+					recordP.SetValue(9, product.minSpeed);
 
-					recordP.SetValue(9, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
-					recordP.SetValue(10, product.IpType);
-					recordP.SetValue(11, product.Term);
-					recordP.SetValue(12, product.IsRouterRequested == true ? 1 : 0);
-					recordP.SetValue(13, product.RouterPartNumber);
-					recordP.SetValue(14, product.RouterModelNumber);
+					recordP.SetValue(10, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
+					recordP.SetValue(11, product.IpType);
+					recordP.SetValue(12, product.Term);
+					recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
+					recordP.SetValue(14, product.RouterPartNumber);
+					recordP.SetValue(15, product.RouterModelNumber);
 					dataTableProduct.Add(recordP);
 
 				}

@@ -40,4 +40,11 @@ namespace Domain.Model
         public string UsageGroup { get; set; }
         public string Fixed { get; set; }
     }
+
+    public class GraniteDefaultRateAndCost
+    {
+        public string IPBlock { get; set; }
+        public decimal? Rate { get; set; }
+        public decimal? Cost { get; set; }
+    }
 }
