@@ -29,7 +29,7 @@ namespace QE.Business.Entities
         public string Record_Status__c { get; set; }
         public string Record_Error_Info__c { get; set; }
         public Boolean Read_Flag__c { get; set; }
-        public long RFQ_Number__c { get; set; }
+        public long? RFQ_Number__c { get; set; }
         public string Pim_Product_Pricing_ID__c { get; set; }
         public string Product_Family__c { get; set; }
         public string Product_Type__c { get; set; }
