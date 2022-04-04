@@ -275,13 +275,14 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("City"), _location_Info.city);
 								record.SetValue(record.GetOrdinal("State"), _location_Info.state);
 								record.SetValue(record.GetOrdinal("Zip"), _location_Info.zip);
-								record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
+								//record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
 								record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
 								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), Convert.ToDateTime(_location_Info.became_ready_on));
 
 								Quote_Location_Info _quote_location_info = loc.quote_location_info;
 								record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);
 								record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
+								record.SetValue(record.GetOrdinal("ReadFlag"), _quote_location_info.show);
 
 								record.SetValue(record.GetOrdinal("ProductSku"), sku.sku);
 								record.SetValue(record.GetOrdinal("ProductName"), sku.name);
@@ -315,15 +316,24 @@ namespace Domain.SARepositories
 
 								//To Granite Transformation
 								var strTransform = sku.subgroup.Split(" "); //e.g: "subgroup": "100M FastE",
-								var strAccess = strTransform[1].Equals("DS1", StringComparison.OrdinalIgnoreCase) ? "T1"
-									: strTransform[1].Equals("ANY", StringComparison.OrdinalIgnoreCase) ? "ANY"
-									: strTransform[1].Equals("EOC", StringComparison.OrdinalIgnoreCase) ? "EOC"
-									: strTransform[1].Equals("EoFW", StringComparison.OrdinalIgnoreCase) ? "FW"
-									: strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? "FE"
-									: strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? "GE"
-									: strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD 
-									: strTransform[1];
-								var strSpeed = strTransform[0].Replace("M", "");
+								var strAccess = strTransform[0];  //e.g  exceptional:  "subgroup": "Standard"
+								var strSpeed = string.Empty;
+
+								if (strTransform.Length == 2)
+								{
+									strAccess = strTransform[1].Equals("DS1", StringComparison.OrdinalIgnoreCase) ? "T1"
+									   : strTransform[1].Equals("ANY", StringComparison.OrdinalIgnoreCase) ? "ANY"
+									   : strTransform[1].Equals("EOC", StringComparison.OrdinalIgnoreCase) ? "EOC"
+									   : strTransform[1].Equals("EoFW", StringComparison.OrdinalIgnoreCase) ? "FW"
+									   : strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? "FE"
+									   : strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? "GE"
+									   : strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD 
+									   : strTransform[1];
+
+									strSpeed = strTransform[0].Replace("M", "");
+								}
+								else
+									continue;  //skip todo : confirm with Boyan
 
 								/* Pim Category - Doing at GetPIMSearchRecord_DIA()
 								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
