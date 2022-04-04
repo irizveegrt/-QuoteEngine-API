@@ -263,55 +263,64 @@ namespace QuoteEngineAPI.Controllers
                 _request.Add(
                     new A3Record()
                     {
-                        QuoteRequestID__c = o.QuoteRequestID.ToString(),
-                        QuoteRequestStatus__c = o.QuoteRequestStatus,
-                        A3QuoteID__c = o.A3QuoteID,
-                        QuoteRequestLocationID__c = o.QuoteRequestLocationID.ToString(),
-                        StandardizedAddress__c = o.StandardizedAddress,
-                        StandardizedAddress2__c = o.StandardizedAddress2,
-                        StandardizedCity__c = o.StandardizedCity,
-                        StandardizedState__c = o.StandardizedState,
-                        MelissaDataAddressKey__c = o.MelissaDataAddressKey,
-                        graniteQuoteLocationProductID__c = o.graniteQuoteLocationProductID.ToString(),
-                        QuoteRequestLocationProductId__c = o.QuoteRequestLocationProductId.ToString(),
-                        QuoteRecordStatus__c = o.QuoteRecordStatus,
-                        RecordErrorInfo__c = o.RecordErrorInfo,
-                        ReadFlag__c = o.ReadFlag,
-                        RFQNumber__c = o.RFQNumber,
-                        PimProductPricingID__c = o.PimProductPricingID.ToString(),
-                        ProductFamily__c = o.ProductFamily,
-                        ProductType__c = o.ProductType,
-                        AccessType__c = o.AccessType,
-                        ProductDesc__c = o.ProductDesc,
-                        ProductGroup__c = o.ProductGroup,
-                        VendorName__c = o.VendorName,
+                        attributes = new A3Attributes()
+                        {
+                            type= "Quote_Request_Rates__c",
+                            url= "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                            referenceId= RandomString(5)
+                        },
+                        Quote_Request_ID__c = o.QuoteRequestID.ToString(),
+                        Quote_Request_Status__c = o.QuoteRequestStatus,
+                        Quote_ID__c = o.A3QuoteID.ToString(),
+                        Quote_Request_Location_ID__c = o.QuoteRequestLocationID.ToString(),
+                        Standardized_Address__c = o.StandardizedAddress,
+                        Standardized_Address2__c = o.StandardizedAddress2,
+                        Standardized_City__c = o.StandardizedCity,
+                        Standardized_State__c = o.StandardizedState,
+                        Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
+                        Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
+                        Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
+                        Record_Status__c = o.QuoteRecordStatus,
+                        Record_Error_Info__c = o.RecordErrorInfo,
+                        Read_Flag__c = (o.ReadFlag=="t"?true:false),
+                        RFQ_Number__c =Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
+                        Product_Family__c = o.ProductFamily,
+                        Product_Type__c = o.ProductType,
+                        Access_Type__c = o.AccessType,
+                        Product_Description__c = o.ProductDesc,
+                        Product_Group__c = o.ProductGroup,
+                        Vendor__c = o.VendorName,
                         Frequency__c = o.Frequency,
-                        Cost__c = o.Cost,
-                        Rate__c = o.Rate,
-                        ProductDetail1__c = o.ProductDetail1,
-                        ProductDetail2__c = o.ProductDetail2,
-                        ProductDetail3__c = o.ProductDetail3,
-                        DownloadSpeedInKbps__c = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
-                        UploadSpeedInKbps__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        IpQuantity__c = o.IpQuantity.ToString(),
-                        ContractTerm__c = o.ContractTerm,
-                        CarrierAddress__c = o.CarrierAddress,
-                        CarrierCity__c = o.CarrierCity,
-                        CarrierState__c = o.CarrierState,
-                        CarrierZip__c = o.CarrierZip,
-                        BuildingStatus__c = o.BuildingStatus,
-                        PrequalResults__c = o.PrequalResults,
-                        PrequalStatus__c = o.PrequalStatus,
-
+                        QE_Cost__c = o.Cost.ToString(),
+                        Product_Rate__c = o.Rate.ToString(),
+                        Product_Detail1__c = o.ProductDetail1,
+                        Product_Detail2__c = o.ProductDetail2,
+                        Product_Detail3__c = o.ProductDetail3,
+                        Download_Speed__c  = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
+                        Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        Ip_Quantity__c = o.IpQuantity,
+                        Contract_Term__c = o.ContractTerm,
+                        Carrier_Address__c = o.CarrierAddress,
+                        Carrier_City__c = o.CarrierCity,
+                        Carrier_State__c = o.CarrierState,
+                        Carrier_Zip__c = o.CarrierZip,
+                        Building_Status__c = o.BuildingStatus,
+                        Prequal_Results__c = o.PrequalResults,
+                        Prequal_Status__c = o.PrequalStatus,
+                       // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
                     }
                 );
             }
 
             a3Request.records = _request.ToArray();
 
+            
+
             return a3Request;
 
         }
+
 
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
@@ -320,5 +329,21 @@ namespace QuoteEngineAPI.Controllers
             return "In progress";
         }
 
+        #region Random Generate
+        private static Random random = new Random((int)DateTime.Now.Ticks);
+        private string RandomString(int size)
+        {
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var builder = new StringBuilder();
+
+            for (var i = 0; i < size; i++)
+            {
+                var c = pool[random.Next(0, pool.Length)];
+                builder.Append(c);
+            }
+
+            return builder.ToString();
+        }
+        #endregion
     }
 }

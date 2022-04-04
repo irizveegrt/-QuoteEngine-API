@@ -116,7 +116,14 @@ namespace DomainQE.Models
         public string IpType { get; set; }
         public string IpBlock { get; set; } //IPQuantity
         public string Term { get; set; }
-        public bool IsRouterRequested { get; set; }
+        
+        public Router RouterInfo { get; set; }
+
+    }
+
+    public class Router
+    {
+       // public bool IsRouterRequested { get; set; }
         public string RouterPartNumber { get; set; }
         public string RouterModelNumber { get; set; }
     }

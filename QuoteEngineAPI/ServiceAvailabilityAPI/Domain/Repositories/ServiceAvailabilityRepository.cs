@@ -128,7 +128,7 @@ namespace Domain.SARepositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, Rootobject quoteDetail, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string errorMsg ="" )
 		{
 			if (partnerRequestID == 0 )
 			{
@@ -174,7 +174,7 @@ namespace Domain.SARepositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, Rootobject quoteDetail, string rfqNumber)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber)
 		{
             var dataTable = new List<SqlDataRecord>();
 
