@@ -284,7 +284,7 @@ namespace QuoteEngineAPI.Controllers
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag=="t"?true:false),
-                        RFQ_Number__c = o.RFQNumber.ToString(), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
+                        RFQ_Number__c = Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
