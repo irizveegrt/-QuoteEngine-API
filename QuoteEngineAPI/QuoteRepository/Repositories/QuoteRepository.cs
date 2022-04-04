@@ -270,9 +270,17 @@ namespace DomainQE.Repositories
 					recordP.SetValue(10, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
 					recordP.SetValue(11, product.IpType);
 					recordP.SetValue(12, product.Term);
-					recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
-					recordP.SetValue(14, product.RouterPartNumber);
-					recordP.SetValue(15, product.RouterModelNumber);
+
+					if(product.RouterInfo!=null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)) )
+                    {
+						//recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
+						recordP.SetValue(13, 1);
+						recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
+						recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
+					}
+					recordP.SetValue(13, 0);
+					//recordP.SetValue(14, product.RouterPartNumber);
+					//recordP.SetValue(15, product.RouterModelNumber);
 					dataTableProduct.Add(recordP);
 
 				}

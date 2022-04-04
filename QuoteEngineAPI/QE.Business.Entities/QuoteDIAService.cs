@@ -39,7 +39,7 @@ namespace QE.Business.Entities
 
 
 
-        public class Rootobject
+        public class MSResponse
         {
             public string rfqStatus { get; set; }
             public object rfqNotes { get; set; }

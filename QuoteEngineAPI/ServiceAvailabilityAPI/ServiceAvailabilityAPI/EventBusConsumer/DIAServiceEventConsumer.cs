@@ -118,9 +118,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
             
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
             
-            var requestGetCall = new RestRequest("v2/allquotedetailsplus/7940648901" , Method.Get);
 
             //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
         reTryIT:
@@ -183,7 +182,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 else
                 {
                     strContent = strContent.Replace("\"class", "\"_class");
-                    var rootobject = JsonConvert.DeserializeObject<Rootobject>(strContent);
+                    var rootobject = JsonConvert.DeserializeObject<MSResponse>(strContent);
 
                     _logger.LogInformation("Completed call to GET MS DIA - Success");
 

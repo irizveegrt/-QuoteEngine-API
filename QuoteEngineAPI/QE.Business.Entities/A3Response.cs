@@ -12,12 +12,6 @@ namespace QE.Business.Entities
         public A3Result[] results { get; set; }
     }
 
-    //public class Rootobject
-    //{
-    //    public bool hasErrors { get; set; }
-    //    public Result[] results { get; set; }
-    //}
-
     public class A3Result
     {
         public string referenceId { get; set; }
