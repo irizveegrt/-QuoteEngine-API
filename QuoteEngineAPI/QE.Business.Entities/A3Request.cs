@@ -11,41 +11,62 @@ namespace QE.Business.Entities
         public A3Record[] records { get; set; }
     }
 
-    public class A3RecordTemp
-    {
-        public A3Attributes attributes { get; set; }
-        public string Name { get; set; }
-        public string CurrencyIsoCode { get; set; }
-        public string Quote_Location_Option__c { get; set; }
-        public string Access_Type__c { get; set; }
-        public string Activation_Cost__c { get; set; }
-        public string Activation_MRC_NRC_Rate__c { get; set; }
-        public string Activation_PIM_Product_Pricing_ID__c { get; set; }
-        public string Building_Status__c { get; set; }
-        public object Cheapest_Product__c { get; set; }
-        public string Circuit_MRC_Rate__c { get; set; }
-        public string Circuit_PIM_Product_Pricing_ID__c { get; set; }
-        public string Circuit_Product_Cost__c { get; set; }
-        public string Download_Speed__c { get; set; }
-        public string IP_Cost__c { get; set; }
-        public string IP_MRC_Rate__c { get; set; }
-        public string IP_PIM_Product_Pricing_ID__c { get; set; }
-        public string IP_Type__c { get; set; }
-        public string Number_of_IPs__c { get; set; }
-        public string Product_Cost__c { get; set; }
-        public string Product_Description__c { get; set; }
-        public string Product_Frequency_MRC_NRC__c { get; set; }
-        public string Product_Rate__c { get; set; }
-        public string Product_Term__c { get; set; }
-        public string Product_Type__c { get; set; }
-        public string QE_Request_Id__c { get; set; }
-        public string Record_Error_Info__c { get; set; }
-        public string Record_Status__c { get; set; }
-        public string Upload_Speed__c { get; set; }
-        public string Vendor__c { get; set; }
-    }
 
     public class A3Record
+    {
+        public A3Attributes attributes { get; set; }
+        public string Quote_Request_ID__c { get; set; }
+        public string Quote_Request_Status__c { get; set; }
+        public string Quote_ID__c { get; set; }
+        public string Quote_Request_Location_ID__c { get; set; }
+        public string Standardized_Address__c { get; set; }
+        public string Standardized_Address2__c { get; set; }
+        public string Standardized_City__c { get; set; }
+        public string Standardized_State__c { get; set; }
+        public string Melissa_Data_Address_Key__c { get; set; }
+        public string Granite_Quote_Location_Product_ID__c { get; set; }
+        public string Quote_Request_Location_Product_Id__c { get; set; }
+        public string Record_Status__c { get; set; }
+        public string Record_Error_Info__c { get; set; }
+        public string Read_Flag__c { get; set; }
+        public string RFQ_Number__c { get; set; }
+        public string Pim_Product_Pricing_ID__c { get; set; }
+        public string Product_Family__c { get; set; }
+        public string Product_Type__c { get; set; }
+        public string Access_Type__c { get; set; }
+        public string Product_Description__c { get; set; }
+        public string Product_Group__c { get; set; }
+        public string Vendor__c { get; set; }
+        public string Frequency__c { get; set; }
+        public string QE_Cost__c { get; set; }
+        public string Product_Rate__c { get; set; }
+        public string Product_Detail1__c { get; set; }
+        public string Product_Detail2__c { get; set; }
+        public string Product_Detail3__c { get; set; }
+        public string Download_Speed__c { get; set; }
+        public string Upload_Speed__c { get; set; }
+        public string Ip_Quantity__c { get; set; }
+        public string Contract_Term__c { get; set; }
+        public string Carrier_Address__c { get; set; }
+        public string Carrier_City__c { get; set; }
+        public string Carrier_State__c { get; set; }
+        public string Carrier_Zip__c { get; set; }
+        public string Building_Status__c { get; set; }
+        public string Prequal_Results__c { get; set; }
+        public string Prequal_Status__c { get; set; }
+        public string Prequal_Service_Ability_ID__c { get; set; }
+    }
+
+    public class A3Attributes
+    {
+        public string type { get; set; }
+        public string url { get; set; }
+        public string referenceId { get; set; }
+    }
+
+    
+
+    public class A3Record_1
     {
         public string QuoteRequestID__c { get; set; }
         public string QuoteRequestStatus__c { get; set; }
@@ -88,11 +109,6 @@ namespace QE.Business.Entities
         public string PrequalStatus__c { get; set; }
 
     }
-    public class A3Attributes
-    {
-        public string type { get; set; }
-        public string url { get; set; }
-        public string referenceId { get; set; }
-    }
+   
 
 }
