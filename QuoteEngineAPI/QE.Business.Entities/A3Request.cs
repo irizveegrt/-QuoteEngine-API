@@ -28,8 +28,8 @@ namespace QE.Business.Entities
         public string Quote_Request_Location_Product_Id__c { get; set; }
         public string Record_Status__c { get; set; }
         public string Record_Error_Info__c { get; set; }
-        public string Read_Flag__c { get; set; }
-        public string RFQ_Number__c { get; set; }
+        public Boolean Read_Flag__c { get; set; }
+        public long RFQ_Number__c { get; set; }
         public string Pim_Product_Pricing_ID__c { get; set; }
         public string Product_Family__c { get; set; }
         public string Product_Type__c { get; set; }
@@ -45,7 +45,7 @@ namespace QE.Business.Entities
         public string Product_Detail3__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
-        public string Ip_Quantity__c { get; set; }
+        public Int32 Ip_Quantity__c { get; set; }
         public string Contract_Term__c { get; set; }
         public string Carrier_Address__c { get; set; }
         public string Carrier_City__c { get; set; }

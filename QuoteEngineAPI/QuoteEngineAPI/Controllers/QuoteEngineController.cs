@@ -267,7 +267,7 @@ namespace QuoteEngineAPI.Controllers
                         {
                             type= "Quote_Request_Rates__c",
                             url= "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
-                            referenceId="ref1"
+                            referenceId= RandomString(5)
                         },
                         Quote_Request_ID__c = o.QuoteRequestID.ToString(),
                         Quote_Request_Status__c = o.QuoteRequestStatus,
@@ -282,8 +282,8 @@ namespace QuoteEngineAPI.Controllers
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
-                        Read_Flag__c = o.ReadFlag,
-                        RFQ_Number__c = o.RFQNumber,
+                        Read_Flag__c = (o.ReadFlag=="t"?true:false),
+                        RFQ_Number__c =Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
@@ -299,7 +299,7 @@ namespace QuoteEngineAPI.Controllers
                         Product_Detail3__c = o.ProductDetail3,
                         Download_Speed__c  = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        Ip_Quantity__c = o.IpQuantity.ToString(),
+                        Ip_Quantity__c = o.IpQuantity,
                         Contract_Term__c = o.ContractTerm,
                         Carrier_Address__c = o.CarrierAddress,
                         Carrier_City__c = o.CarrierCity,
@@ -321,6 +321,7 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
+
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
@@ -328,5 +329,21 @@ namespace QuoteEngineAPI.Controllers
             return "In progress";
         }
 
+        #region Random Generate
+        private static Random random = new Random((int)DateTime.Now.Ticks);
+        private string RandomString(int size)
+        {
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var builder = new StringBuilder();
+
+            for (var i = 0; i < size; i++)
+            {
+                var c = pool[random.Next(0, pool.Length)];
+                builder.Append(c);
+            }
+
+            return builder.ToString();
+        }
+        #endregion
     }
 }
