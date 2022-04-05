@@ -17,9 +17,9 @@ namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, QuoteDataStoreRepository quoteDataStoreRepository, NetworkIntelligenceRepository networkIntelligenceRepository)
         {
-            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
+            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _quoteDataStoreRepository = quoteDataStoreRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
         }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
@@ -46,7 +46,9 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    responseJson = (await client.ExecuteAsync(request)).Content; 
+                    responseJson = (await client.ExecuteAsync(request)).Content;
+
+                    await _quoteDataStoreRepository.InsertMessage(quoteRequestId, responseJson);
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -76,6 +78,7 @@ namespace NetworkIntelligence.Services
         private readonly ILogger<NetworkIntelligenceService> _logger;
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
+        private readonly QuoteDataStoreRepository _quoteDataStoreRepository;
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
         #endregion
     }

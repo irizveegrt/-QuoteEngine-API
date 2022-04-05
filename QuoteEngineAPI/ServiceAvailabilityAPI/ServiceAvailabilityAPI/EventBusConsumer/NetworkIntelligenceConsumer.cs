@@ -24,7 +24,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _logger.LogInformation("NetworkIntelligenceConsumer.Consume ENTER", context);
 
-
             int quoteRequestLocationId = context.Message.QuoteRequestLocationId;
 
             var results = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
