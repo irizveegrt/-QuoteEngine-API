@@ -21,7 +21,7 @@ namespace QEManagementUI.Controllers
         public IActionResult Index()
         {
             return Redirect("/healthchecks-ui");
-           
+           // return View();
         }
 
         public IActionResult Privacy()
