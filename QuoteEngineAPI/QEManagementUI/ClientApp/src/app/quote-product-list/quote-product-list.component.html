@@ -1,0 +1,89 @@
+<!-- <div class="">
+  <input
+    type="search"
+    placeholder="Search"
+    (keyup)="doFilter($event.target.value)"
+  />
+</div> -->
+<div class="mat-elevation-z8">
+  <mat-table
+    #table
+    [dataSource]="dataSource"
+    matSort
+    style="background-color: lightskyblue"
+  >
+    <!-- Name Column -->
+    <ng-container matColumnDef="graniteQuoteLocationProductID">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Quote Product Location ID
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        {{ element.graniteQuoteLocationProductID }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Weight Column -->
+    <ng-container matColumnDef="productFamily">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        ProductFamily
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        {{ element.productFamily }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- contactName Column -->
+    <ng-container matColumnDef="productType">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Product Type
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.productType }} </mat-cell>
+    </ng-container>
+    <!-- Symbol Column -->
+    <ng-container matColumnDef="accessType">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Access Type
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.accessType }} </mat-cell>
+    </ng-container>
+    <!-- Symbol Column -->
+    <ng-container matColumnDef="ipType">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        IP Type
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.ipType }} </mat-cell>
+    </ng-container>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row
+      *matRowDef="let row; columns: displayedColumns; let index = index"
+      #tableRow
+    >
+    </mat-row>
+  </mat-table>
+</div>
+<!--
+<div class="container">
+  <table class="table table-responsive granite-table fs">
+    <thead>
+      <tr>
+        <th>QuoteID</th>
+        <th>Customer</th>
+        <th>Contact</th>
+        <th>Quote Creation Date</th>
+        <th>Quote Status</th>
+        <th>Quote External ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of allQuotes">
+        <td>
+          {{ item.quoteRequestID }}
+        </td>
+        <td>{{ item.customerName }}</td>
+        <td>{{ item.contactName }}</td>
+        <td>{{ item.createdDate | date: "MM/dd/yyyy" }}</td>
+        <td>{{ item.quoteRequestStatus }}</td>
+        <td>{{ item.externalQuoteId }}</td>
+      </tr>
+    </tbody>
+  </table> </div>-->

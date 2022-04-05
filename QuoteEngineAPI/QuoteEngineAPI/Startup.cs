@@ -45,6 +45,16 @@ namespace QuoteEngineAPI
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
             });
 
+            services.AddCors(option =>
+            {
+                option.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200","https://qemgrsit.granitenet.com", "https://qemgruat.granitenet.com", "https://qemgr.granitenet.com")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+            });
 
             services.AddAutoMapper(typeof(Startup));
 

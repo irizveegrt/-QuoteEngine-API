@@ -6,3 +6,6 @@
 obj
 bin
 **/obj
+node_modules
+dist
+publish
