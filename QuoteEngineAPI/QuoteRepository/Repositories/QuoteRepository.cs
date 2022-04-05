@@ -203,22 +203,24 @@ namespace DomainQE.Repositories
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
 			};
 
-			foreach (var location in req.Locations)
+			foreach (var location in req.quoteLocationProducts)
 			{
 				var record = new SqlDataRecord(metaDataLocation);
 				
 				record.SetValue(0, ++counter); //QuoteLocationID
 
-				record.SetValue(2, location.Name);
-				record.SetValue(3, location.Address);
-				record.SetValue(4, location.City);
-				record.SetValue(5, location.State);
-				record.SetValue(6, location.Zip);
-				record.SetValue(9, location.Phone);
-				record.SetValue(13, location.Notes);
+				record.SetValue(2, location.quoteLocationName);
+				record.SetValue(3, location.quoteAddress1);
+				record.SetValue(4, location.quoteCity);
+				record.SetValue(5, location.quoteState);
+				record.SetValue(6, location.quoteZipCode);
+				record.SetValue(9, location.quoteTelephone);
+				record.SetValue(10, location.quoteGLCode);
+				record.SetValue(11, location.quoteLocationStoreNumber);
+				//record.SetValue(13, location.Notes);
 				dataTableLocation.Add(record);
 
-				foreach (var product in location.Products)
+				foreach (var product in location.graniteQuoteLocationProducts)
 				{
 					var recordP = new SqlDataRecord(metaDataProduct);
 					var productSpeed = product.minSpeed;
@@ -258,18 +260,23 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 					recordP.SetValue(2, product.graniteQuoteLocationProductID);
-					recordP.SetValue(3, product.ProductFamily);
-					recordP.SetValue(4, product.ProductType);
-					recordP.SetValue(5, product.AccessType);
-					recordP.SetValue(6, product.AccessType);
+					recordP.SetValue(3, product.productFamily);
+                    recordP.SetValue(4, product.productType);
+                    recordP.SetValue(5, product.accessType);
+                    recordP.SetValue(6, product.accessType2);
 
-					recordP.SetValue(7, downloadSpeedInMBPS);
+
+                    recordP.SetValue(7, downloadSpeedInMBPS);
 					recordP.SetValue(8, uploadSpeedInMBPS );
 					recordP.SetValue(9, product.minSpeed);
 
-					recordP.SetValue(10, product.IpBlock == "" ? null : Convert.ToInt32(product.IpBlock));
-					recordP.SetValue(11, product.IpType);
-					recordP.SetValue(12, product.Term);
+					//else.g / 24 - 256 IP Addresses
+					var _ipBlock = product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
+
+					//recordP.SetValue(10, product.ipBlock == "" ? null : Convert.ToInt32(product.ipBlock));
+					recordP.SetValue(10, Convert.ToInt32( _ipBlock));
+					recordP.SetValue(11, product.ipType); //e.g static or dynamic
+					recordP.SetValue(12, product.term);
 
 					if(product.RouterInfo!=null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)) )
                     {
@@ -278,9 +285,9 @@ namespace DomainQE.Repositories
 						recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
 						recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
 					}
-					recordP.SetValue(13, 0);
-					//recordP.SetValue(14, product.RouterPartNumber);
-					//recordP.SetValue(15, product.RouterModelNumber);
+					else
+						recordP.SetValue(13, 0);
+
 					dataTableProduct.Add(recordP);
 
 				}

@@ -79,44 +79,48 @@ namespace DomainQE.Models
         public string quoteRequestStatus { get; set; }
         public QuoteRequest()
         {
-            Locations = new List<Location>();
+            quoteLocationProducts = new List<Location>();
         }
         public string CustomerName { get; set; }
         //public string OpportunityName { get; set; }
         public string ContactName { get; set; }
         public string Email { get; set; }
         public string phone { get; set; }
-        public List<Location> Locations { get;set;}
+        public List<Location> quoteLocationProducts { get;set;}
     }
 
     public class Location
     {
         public Location()
         {
-            Products = new List<Product>();
+            graniteQuoteLocationProducts = new List<Product>();
         }
-        public string Name { get;set;}
-        public string Phone { get;set;}
-        public string Address { get;set;}
-        public string City { get;set;}
-        public string State { get;set;}
-        public string Zip { get;set;}
-        public string Notes { get;set;}
-        public List<Product> Products { get;set;}
+        public string quoteLocationID { get; set; }
+        public string quoteLocationName { get;set;}
+        public string quoteTelephone { get;set;}
+        public string quoteAddress1 { get;set;}
+        public string quoteAddress2 { get; set; }
+        public string quoteCity { get;set;}
+        public string quoteState { get;set;}
+        public string quoteZipCode { get;set;}
+
+        public string quoteGLCode { get; set; }
+        public string quoteLocationStoreNumber { get; set; }
+        //public string Notes { get;set;}
+        public List<Product> graniteQuoteLocationProducts { get;set;}
     }
 
     public class Product
     {
         public string graniteQuoteLocationProductID { get; set; }
-        public string ProductFamily { get; set; }
-        public string ProductType { get;set;}
-        public string AccessType { get;set;}
-        public string AccessType2 { get; set; }
+        public string productFamily { get; set; }
+        public string productType { get;set;}
+        public string accessType { get;set;}
+        public string accessType2 { get; set; }
         public string minSpeed { get;set;}
-        public string IpType { get; set; }
-        public string IpBlock { get; set; } //IPQuantity
-        public string Term { get; set; }
-        
+        public string ipType { get; set; }
+        public string ipBlock { get; set; } //IPQuantity / 24 - 256 IP Addresses
+        public string term { get; set; }
         public Router RouterInfo { get; set; }
 
     }
