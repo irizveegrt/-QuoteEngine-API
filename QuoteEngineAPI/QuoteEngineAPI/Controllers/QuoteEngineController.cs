@@ -179,14 +179,6 @@ namespace QuoteEngineAPI.Controllers
         }
 
 
-        [HttpGet]
-        public async Task<ActionResult> GetList()
-        {
-
-            var details = await _quoteRepository.GetQuoteDetails();
-            return Ok(details);
-        }
-
         [HttpPost("{quoteId}")]
         public Object Quote(Int32 quoteId)
         {
