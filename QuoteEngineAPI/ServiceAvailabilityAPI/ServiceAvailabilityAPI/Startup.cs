@@ -37,7 +37,8 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.QuotingConnectionString = Configuration.GetConnectionString("QuotingConnectionString");
+                options.QuotingDataStoreConnectionString = Configuration.GetConnectionString("QuotingDataStoreConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
@@ -109,6 +110,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<NetworkIntelligenceRepository>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<QuoteDataStoreRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

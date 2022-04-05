@@ -11,5 +11,6 @@ namespace Domain.Configuration
 		public string ApplicationName { get; set; }
 		public string ApplicationCode { get; set; }
 		public string QuotingConnectionString { get; set; }
+		public string QuotingDataStoreConnectionString { get; set; }
 	}
 }

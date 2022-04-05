@@ -236,7 +236,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                     }
-                    catch(Exception e)
+                    catch(Exception /*e*/)
                     {
                         _logger.LogInformation("Exception thrown - PIM API call ");
                     }

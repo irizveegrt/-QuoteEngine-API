@@ -15,7 +15,7 @@ namespace ServiceAvailabilityAPI.Repositories
 {
     public class QuoteRepository
     {
-		public QuoteRepository(ILogger<NetworkIntelligenceRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
 		{
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
@@ -45,12 +45,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return quoteRequestId;
         }
-
-        /*
-         * Experimental, for testing purposes only. TODO: replace with SP.
-         */
-
-
 
         #region Helpers
         protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId)
