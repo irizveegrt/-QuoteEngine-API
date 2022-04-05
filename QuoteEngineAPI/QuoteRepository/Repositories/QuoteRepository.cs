@@ -36,7 +36,7 @@ namespace DomainQE.Repositories
 			
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
 
 			
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
