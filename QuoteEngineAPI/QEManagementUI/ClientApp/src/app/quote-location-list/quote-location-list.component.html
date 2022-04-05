@@ -1,0 +1,84 @@
+<!-- <div class="">
+  <input
+    type="search"
+    placeholder="Search"
+    (keyup)="doFilter($event.target.value)"
+  />
+</div> -->
+<div class="mat-elevation-z8">
+  <mat-table
+    #table
+    [dataSource]="dataSource"
+    matSort
+    style="background-color: lightgray"
+  >
+    <!-- Name Column -->
+    <ng-container matColumnDef="quoteLocationID">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Quote Location ID
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        {{ element.quoteLocationID }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Weight Column -->
+    <ng-container matColumnDef="name">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Name
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        {{ element.name }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- contactName Column -->
+    <ng-container matColumnDef="address">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Address
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.address }} </mat-cell>
+    </ng-container>
+    <!-- Symbol Column -->
+    <ng-container matColumnDef="notes">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        notes
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.notes }} </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row
+      *matRowDef="let row; columns: displayedColumns; let index = index"
+      (click)="insertComponent(index)"
+      #tableRow
+    >
+    </mat-row>
+  </mat-table>
+</div>
+<!--
+<div class="container">
+  <table class="table table-responsive granite-table fs">
+    <thead>
+      <tr>
+        <th>QuoteID</th>
+        <th>Customer</th>
+        <th>Contact</th>
+        <th>Quote Creation Date</th>
+        <th>Quote Status</th>
+        <th>Quote External ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of allQuotes">
+        <td>
+          {{ item.quoteRequestID }}
+        </td>
+        <td>{{ item.customerName }}</td>
+        <td>{{ item.contactName }}</td>
+        <td>{{ item.createdDate | date: "MM/dd/yyyy" }}</td>
+        <td>{{ item.quoteRequestStatus }}</td>
+        <td>{{ item.externalQuoteId }}</td>
+      </tr>
+    </tbody>
+  </table> </div>-->
