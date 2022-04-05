@@ -46,15 +46,20 @@ namespace QuoteEngineAPI.EventBusConsumer
             foreach (var e in _list)
             {
                 _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
-                // get products for quote - 
-                // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
-                await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.AddressStdComplete);
-                await _repository.UpdateQuoteDetailStatus(Int32.Parse(e.RecordID),
-                    isSuccess ? (int)QuoteDetailStatus.AddressStdSuccess: (int)QuoteDetailStatus.AddressStdError);
 
                 //1. Get LocationQuotes
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
+
+                // get products for quote - 
+                // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
+                var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
+
+                // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
+                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.AddressStdComplete);
+                await _repository.UpdateQuoteDetailStatus(quoteServicableDbContext[0].product.QuoteRequestLocationProductId,
+                    isSuccess ? (int)QuoteDetailStatus.AddressStdSuccess: (int)QuoteDetailStatus.AddressStdError);
+
+                
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
 
@@ -97,7 +102,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                    
                     //3. Publish
                     await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
-                    await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.PendingPrequalification);
+                    await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
                 }
                 #endregion
 
@@ -125,7 +130,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //3. Publish
 
                     await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
-                    await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.PendingPrequalification);
+                    await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
                 }
 
                 #endregion

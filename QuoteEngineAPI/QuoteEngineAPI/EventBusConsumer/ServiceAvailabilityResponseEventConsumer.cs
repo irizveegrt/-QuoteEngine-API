@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using QE.Business.Entities;
 using System;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -33,7 +34,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
-            await Task.Run(( ) =>
+            await Task.Run(async ( ) =>
             {
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
                 
@@ -43,12 +44,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                     _logger.LogInformation("Service Availability Event RESPONSE context message empty");
                     return;
                 }
-                _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.PrequalificationComplete);
+                //1. Get LocationQuotes
+                var quoteServicableDbContext = _repository.GetQuoteServiceByProductLocation(Convert.ToInt32(context.Message.QuoteRequestLocationID)).Result.ToList();
+
+                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.PrequalificationComplete);
 
                 if (context.Message != null && context.Message._msResponse == null)
                 {
                     _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
-                    _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.ReadyForPrequalification);
+                    await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.ReadyForPrequalification);
                     return;
                 }
                 // var command = _mapper.Map<command>(context.Message);
@@ -61,7 +65,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
 
                 // TODO: update status
-                _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.ReadyForPrequalification);
+                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.CompletedPricing);
                 // TODO: check if batch is complete
 
                 // TODO: prepare package to publish to A3

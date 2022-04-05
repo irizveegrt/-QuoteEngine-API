@@ -79,7 +79,7 @@ namespace QuoteEngineAPI.Controllers
                                 State = location.State,
                                 PostalCode = location.ZipCode
                             });
-                            await _quoteRepository.UpdateQuoteStatus(location.QuoteRequestLocationID, (int) QuoteLevelStatus.AddressStdPending);
+                            await _quoteRepository.UpdateQuoteStatus(qId, (int) QuoteLevelStatus.AddressStdPending);
                             if (batch.Count == MaxCount)
                             {
 
@@ -90,7 +90,7 @@ namespace QuoteEngineAPI.Controllers
                                 };
                                 _objPublish.eventlist = batch;
                                 await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-                                await _quoteRepository.UpdateQuoteStatus(location.QuoteRequestLocationID, (int)QuoteLevelStatus.AddressStdPending);
+                                await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.AddressStdPending);
                                 batch.Clear();
                             }
                         }

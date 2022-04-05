@@ -48,13 +48,15 @@ namespace DomainQE.Repositories
 			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteRequestStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
-			int errorCode = p.Get<int>("@ReturnCode");
-			string errorInfo = p.Get<string>("@ErrInfo");
-			if (errorCode != 0)
+			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
-				_logger.LogError($"Error in Update Quote Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+				int errorCode = p.Get<int>("@ReturnCode");
+				string errorInfo = p.Get<string>("@ErrInfo");
+				if (errorCode != 0)
+				{
+					_logger.LogError($"Error in Update Quote Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+				}
 			}
-
 			return;
 		}
 
@@ -598,7 +600,7 @@ namespace DomainQE.Repositories
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
-							npanxx = item.PhoneNumber.ToString(),
+							npanxx = item.PhoneNumber?.ToString(),
 							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
 							city = item.City,
 							state = item.State,
@@ -610,17 +612,88 @@ namespace DomainQE.Repositories
 							ProductFamily = item.ProductFamily,
 							ProductType = item.ProductType,
 							AccessType = item.AccessType,
-							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps.ToString(),
-							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps.ToString(),
+							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
+							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
 							Term = item.Term,
-							IpQuantity = item.IpQuantity != null ? item.ToString() : "",
-							IpType = item.IpType != null ? item.IpType.ToString() : ""
+							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
+							IpType = item.IpType != null ? item.IpType?.ToString() : ""
 						}
 
 
 					};
 
 			
+					_listQuoteProducts.Add(_msRequest);
+				}
+
+				return _listQuoteProducts;
+			}
+
+			return null;
+
+		}
+
+
+		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
+		{
+
+			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+			var p = new DynamicParameters();
+
+			p.Add("@QuoteRequestLocationProductID", value: quoteLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+			var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetQuoteByLocationProductId", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			if (results != null)
+			{
+				foreach (var item in results)
+				{
+					var i = item.QuoteRequestID;
+
+					QuoteServicableDB _msRequest = new QuoteServicableDB()
+					{
+						QuoteRequestID = item.QuoteRequestID,
+
+						customerInfo = new customerInfo_DB()
+						{
+							company = item.QuoteCustomerName,
+							contact = item.QuoteContactName,
+							email = item.QuoteContactEmail,
+							phone = item.QuoteContactNumber
+						},
+
+						location = new Models.Location_DB()
+						{
+							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+							location_name = item.LocationName,
+							npanxx = item.PhoneNumber?.ToString(),
+							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.City,
+							state = item.State,
+							zip = item.ZipCode
+						},
+						product = new Models.Product_DB()
+						{
+							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+							ProductFamily = item.ProductFamily,
+							ProductType = item.ProductType,
+							AccessType = item.AccessType,
+							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
+							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+							Term = item.Term,
+							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
+							IpType = item.IpType != null ? item.IpType?.ToString() : ""
+						}
+
+
+					};
+
+
 					_listQuoteProducts.Add(_msRequest);
 				}
 
