@@ -49,7 +49,7 @@ namespace QuoteEngineAPI
             {
                 option.AddDefaultPolicy(builder =>
                 {
-                    builder.WithOrigins("http://localhost:4200")
+                    builder.WithOrigins("http://localhost:4200","https://qemgrsit.granitenet.com", "https://qemgruat.granitenet.com", "https://qemgr.granitenet.com")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
