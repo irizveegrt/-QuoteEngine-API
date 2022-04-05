@@ -79,7 +79,7 @@ namespace QuoteEngineAPI.Controllers
                                 State = location.State,
                                 PostalCode = location.ZipCode
                             });
-                            await _quoteRepository.UpdateQuoteDetailStatus(location.QuoteRequestLocationID, QE.Business.Entities.QuoteDetailStatus.AddressStdPending);
+                            await _quoteRepository.UpdateQuoteStatus(qId, (int) QuoteLevelStatus.AddressStdPending);
                             if (batch.Count == MaxCount)
                             {
 
@@ -90,7 +90,7 @@ namespace QuoteEngineAPI.Controllers
                                 };
                                 _objPublish.eventlist = batch;
                                 await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-                                await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
+                                await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.AddressStdPending);
                                 batch.Clear();
                             }
                         }
@@ -105,7 +105,7 @@ namespace QuoteEngineAPI.Controllers
                             };
                             _objPublish.eventlist = batch;
                             await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-                            await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
+                            await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.AddressStdPending);
                         }
 
                         resultMessage.Status = "success";
@@ -115,6 +115,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "errorValidation";
                         resultMessage.ErrorMessage = ex.Message;
+                        await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.PrequalificationComplete);
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
@@ -123,6 +124,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "error";
                         resultMessage.ErrorMessage = ex.Message;
+                        await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.PrequalificationComplete);
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
@@ -132,7 +134,7 @@ namespace QuoteEngineAPI.Controllers
 
                 resultMessage.ErrorMessage = "Bad Request- Invalid Data";
                 resultMessage.Status = "error";
-
+                await _quoteRepository.UpdateQuoteStatus(qId, (int)QuoteLevelStatus.PrequalificationComplete);
                 return Ok(resultMessage);
                 //TODO Set error state
                 // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
