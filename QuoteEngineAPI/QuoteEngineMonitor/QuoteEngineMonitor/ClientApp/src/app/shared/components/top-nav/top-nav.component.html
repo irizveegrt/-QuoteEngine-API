@@ -1,0 +1,14 @@
+<nav class="navbar navbar-expand fixed-top granite-nav-regular">
+  <div class="nav nav-pills nav-justified nav-items">
+    <div class="nav-item nav-link mx-3" [ngClass]="selectedTab === 1? 'active': ''" (click)="selectTab(1)">TBD ONE</div>
+    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 2? 'active': ''" (click)="selectTab(2)">TBD ONE</div>
+    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 3? 'active': ''" (click)="selectTab(3)">TBD THREE</div>
+    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 5? 'active': ''" (click)="selectTab(5)" [style.visibility]="">SETTINGS</div>
+    <div class="nav-item nav-right">
+      <span>Welcome </span><span class="navbar-user">{{userName}}</span>
+    </div>
+  </div>
+</nav>
+
+
+

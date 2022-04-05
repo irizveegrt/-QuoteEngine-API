@@ -1,0 +1,10 @@
+<div style="width:100%;text-align:center" mat-dialog-title>{{title}}</div>
+
+<div mat-dialog-content>
+  <p [innerHTML]="message"></p>
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button class="btn btn-granite btn-granite-outline" (click)="onDismiss()">No</button>
+  <button mat-raised-button class="btn btn-granite btn-granite-primary" (click)="onConfirm()">Yes</button>
+</div>

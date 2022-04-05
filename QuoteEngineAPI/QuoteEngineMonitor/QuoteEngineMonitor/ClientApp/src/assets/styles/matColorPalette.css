@@ -1,0 +1,2248 @@
+/*
+@Author: Praerit Jain
+CASCADING STYLESHEET FOR COLORS (BASED ON MATERIAL THEME PALLETTE - https://www.materialpalette.com/colors)
+ */
+
+
+/* BACKGROUND */
+
+/*************** RED ***************/
+.bg-matRed {
+  background: rgb(244, 67, 54);
+}
+
+.bg-matRed50 {
+  background: rgb(255,235,238);
+}
+
+.bg-matRed100 {
+  background: rgb(255,205,210);
+}
+
+.bg-matRed200 {
+  background: rgb(239, 154, 154);
+}
+
+.bg-matRed300 {
+  background: rgb(229, 115, 115);
+}
+
+.bg-matRed400 {
+  background: rgb(239, 83, 80);
+}
+
+.bg-matRed500 {
+  background: rgb(244, 67, 54);
+}
+
+.bg-matRed600 {
+  background: rgb(229, 57, 53);
+}
+
+.bg-matRed700 {
+  background: rgb(211, 47, 47);
+}
+
+.bg-matRed800 {
+  background: rgb(198, 40, 40);
+}
+
+.bg-matRed900 {
+  background: rgb(183, 28, 28);
+}
+
+.bg-matRedA100 {
+  background: rgb(255, 138, 128);
+}
+
+.bg-matRedA200 {
+  background: rgb(255, 82, 82);
+}
+
+.bg-matRedA400 {
+  background: rgb(255, 23, 68);
+}
+
+.bg-matRedA700 {
+  background: rgb(213, 0, 0);
+}
+
+
+/*************** PINK ***************/
+.bg-matPink {
+  background: rgb(233, 30, 99);
+}
+
+.bg-matPink50 {
+  background: rgb(252, 228, 236);
+}
+
+.bg-matPink100 {
+  background: rgb(248, 187, 208);
+}
+
+.bg-matPink200 {
+  background: rgb(244, 143, 177);
+}
+
+.bg-matPink300 {
+  background: rgb(240, 98, 146);
+}
+
+.bg-matPink400 {
+  background: rgb(236, 64, 122);
+}
+
+.bg-matPink500 {
+  background: rgb(233, 30, 99);
+}
+
+.bg-matPink600 {
+  background: rgb(216, 27, 96);
+}
+
+.bg-matPink700 {
+  background: rgb(194, 24, 91);
+}
+
+.bg-matPink800 {
+  background: rgb(173, 20, 87);
+}
+
+.bg-matPink900 {
+  background: rgb(136, 14, 79);
+}
+
+.bg-matPinkA100 {
+  background: rgb(255, 128, 171);
+}
+
+.bg-matPinkA200 {
+  background: rgb(255, 64, 129);
+}
+
+.bg-matPinkA400 {
+  background: rgb(245, 0, 87);
+}
+
+.bg-matPinkA700 {
+  background: rgb(197, 17, 98);
+}
+
+/*************** PURPLE ***************/
+.bg-matPurple {
+  background: rgb(156, 39, 176);
+}
+
+.bg-matPurple50 {
+  background: rgb(243, 229, 245);
+}
+
+.bg-matPurple100 {
+  background: rgb(225, 190, 231);
+}
+
+.bg-matPurple200 {
+  background: rgb(206, 147, 216);
+}
+
+.bg-matPurple300 {
+  background: rgb(186, 104, 200);
+}
+
+.bg-matPurple400 {
+  background: rgb(171, 71, 188);
+}
+
+.bg-matPurple500 {
+  background: rgb(156, 39, 176);
+}
+
+.bg-matPurple600 {
+  background: rgb(142, 36, 170);
+}
+
+.bg-matPurple700 {
+  background: rgb(123, 31, 162);
+}
+
+.bg-matPurple800 {
+  background: rgb(106, 27, 154);
+}
+
+.bg-matPurple900 {
+  background: rgb(74, 20, 140);
+}
+
+.bg-matPurpleA100 {
+  background: rgb(234, 128, 252);
+}
+
+.bg-matPurpleA200 {
+  background: rgb(224, 64, 251);
+}
+
+.bg-matPurpleA400 {
+  background: rgb(213, 0, 249);
+}
+
+.bg-matPurpleA700 {
+  background: rgb(170, 0, 255);
+}
+
+/*************** DEEP PURPLE ***************/
+.bg-matDeepPurple {
+  background: rgb(103, 58, 183);
+}
+
+.bg-matDeepPurple50 {
+  background: rgb(237, 231, 246);
+}
+
+.bg-matDeepPurple100 {
+  background: rgb(209, 196, 233);
+}
+
+.bg-matDeepPurple200 {
+  background: rgb(179, 157, 219);
+}
+
+.bg-matDeepPurple300 {
+  background: rgb(149, 117, 205);
+}
+
+.bg-matDeepPurple400 {
+  background: rgb(126, 87, 194);
+}
+
+.bg-matDeepPurple500 {
+  background: rgb(103, 58, 183);
+}
+
+.bg-matDeepPurple600 {
+  background: rgb(94, 53, 177);
+}
+
+.bg-matDeepPurple700 {
+  background: rgb(81, 45, 168);
+}
+
+.bg-matDeepPurple800 {
+  background: rgb(69, 39, 160);
+}
+
+.bg-matDeepPurple900 {
+  background: rgb(49, 27, 146);
+}
+
+.bg-matDeepPurpleA100 {
+  background: rgb(179, 136, 255);
+}
+
+.bg-matDeepPurpleA200 {
+  background: rgb(124, 77, 255);
+}
+
+.bg-matDeepPurpleA400 {
+  background: rgb(101, 31, 255);
+}
+
+.bg-matDeepPurpleA700 {
+  background: rgb(98, 0, 234);
+}
+
+/*************** INDIGO ***************/
+.bg-matIndigo {
+  background: rgb(63, 81, 181);
+}
+
+.bg-matIndigo50 {
+  background: rgb(232, 234, 246);
+}
+
+.bg-matIndigo100 {
+  background: rgb(197, 202, 233);
+}
+
+.bg-matIndigo200 {
+  background: rgb(159, 168, 218);
+}
+
+.bg-matIndigo300 {
+  background: rgb(121, 134, 203);
+}
+
+.bg-matIndigo400 {
+  background: rgb(92, 107, 192);
+}
+
+.bg-matIndigo500 {
+  background: rgb(63, 81, 181);
+}
+
+.bg-matIndigo600 {
+  background: rgb(57, 73, 171);
+}
+
+.bg-matIndigo700 {
+  background: rgb(48, 63, 159);
+}
+
+.bg-matIndigo800 {
+  background: rgb(40, 53, 147);
+}
+
+.bg-matIndigo900 {
+  background: rgb(26, 35, 126);
+}
+
+.bg-matIndigoA100 {
+  background: rgb(140, 158, 255);
+}
+
+.bg-matIndigoA200 {
+  background: rgb(83, 109, 254);
+}
+
+.bg-matIndigoA400 {
+  background: rgb(61, 90, 254);
+}
+
+.bg-matIndigoA700 {
+  background: rgb(48, 79, 254);
+}
+
+/*************** BLUE ***************/
+.bg-matBlue {
+  background: rgb(33, 150, 243);
+}
+
+.bg-matBlue50 {
+  background: rgb(227, 242, 253);
+}
+
+.bg-matBlue100 {
+  background: rgb(187, 222, 251);
+}
+
+.bg-matBlue200 {
+  background: rgb(144, 202, 249);
+}
+
+.bg-matBlue300 {
+  background: rgb(100, 181, 246);
+}
+
+.bg-matBlue400 {
+  background: rgb(66, 165, 245);
+}
+
+.bg-matBlue500 {
+  background: rgb(33, 150, 243);
+}
+
+.bg-matBlue600 {
+  background: rgb(30, 136, 229);
+}
+
+.bg-matBlue700 {
+  background: rgb(25, 118, 210);
+}
+
+.bg-matBlue800 {
+  background: rgb(21, 101, 192);
+}
+
+.bg-matBlue900 {
+  background: rgb(13, 71, 161);
+}
+
+.bg-matBlueA100 {
+  background: rgb(130, 177, 255);
+}
+
+.bg-matBlueA200 {
+  background: rgb(68, 138, 255);
+}
+
+.bg-matBlueA400 {
+  background: rgb(41, 121, 255);
+}
+
+.bg-matBlueA700 {
+  background: rgb(41, 98, 255);
+}
+
+/*************** LIGHT BLUE ***************/
+.bg-matLytBlue {
+  background: rgb(3, 169, 244);
+}
+
+.bg-matLytBlue50 {
+  background: rgb(225, 245, 254);
+}
+
+.bg-matLytBlue100 {
+  background: rgb(179, 229, 252);
+}
+
+.bg-matLytBlue200 {
+  background: rgb(129, 212, 250);
+}
+
+.bg-matLytBlue300 {
+  background: rgb(79, 195, 247);
+}
+
+.bg-matLytBlue400 {
+  background: rgb(41, 182, 246);
+}
+
+.bg-matLytBlue500 {
+  background: rgb(3, 169, 244);
+}
+
+.bg-matLytBlue600 {
+  background: rgb(3, 155, 229);
+}
+
+.bg-matLytBlue700 {
+  background: rgb(2, 136, 209);
+}
+
+.bg-matLytBlue800 {
+  background: rgb(2, 119, 189);
+}
+
+.bg-matLytBlue900 {
+  background: rgb(1, 87, 155);
+}
+
+.bg-matLytBlueA100 {
+  background: rgb(128, 216, 255);
+}
+
+.bg-matLytBlueA200 {
+  background: rgb(64, 196, 255);
+}
+
+.bg-matLytBlueA400 {
+  background: rgb(0, 176, 255);
+}
+
+.bg-matLytBlueA700 {
+  background: rgb(0, 145, 234);
+}
+
+/*************** CYAN ***************/
+.bg-matCyan {
+  background: rgb(0, 188, 212);
+}
+
+.bg-matCyan50 {
+  background: rgb(224, 247, 250);
+}
+
+.bg-matCyan100 {
+  background: rgb(178, 235, 242);
+}
+
+.bg-matCyan200 {
+  background: rgb(128, 222, 234);
+}
+
+.bg-matCyan300 {
+  background: rgb(77, 208, 225);
+}
+
+.bg-matCyan400 {
+  background: rgb(38, 198, 218);
+}
+
+.bg-matCyan500 {
+  background: rgb(0, 188, 212);
+}
+
+.bg-matCyan600 {
+  background: rgb(0, 172, 193);
+}
+
+.bg-matCyan700 {
+  background: rgb(0, 151, 167);
+}
+
+.bg-matCyan800 {
+  background: rgb(0, 131, 143);
+}
+
+.bg-matCyan900 {
+  background: rgb(0, 96, 100);
+}
+
+.bg-matCyanA100 {
+  background: rgb(132, 255, 255);
+}
+
+.bg-matCyanA200 {
+  background: rgb(24, 255, 255);
+}
+
+.bg-matCyanA400 {
+  background: rgb(0, 229, 255);
+}
+
+.bg-matCyanA700 {
+  background: rgb(0, 184, 212);
+}
+
+/*************** TEAL ***************/
+.bg-matTeal {
+  background: rgb(0, 150, 136);
+}
+
+.bg-matTeal50 {
+  background: rgb(224, 242, 241);
+}
+
+.bg-matTeal100 {
+  background: rgb(178, 223, 219);
+}
+
+.bg-matTeal200 {
+  background: rgb(128, 203, 196);
+}
+
+.bg-matTeal300 {
+  background: rgb(77, 182, 172);
+}
+
+.bg-matTeal400 {
+  background: rgb(38, 166, 154);
+}
+
+.bg-matTeal500 {
+  background: rgb(0, 150, 136);
+}
+
+.bg-matTeal600 {
+  background: rgb(0, 137, 123);
+}
+
+.bg-matTeal700 {
+  background: rgb(0, 121, 107);
+}
+
+.bg-matTeal800 {
+  background: rgb(0, 105, 92);
+}
+
+.bg-matTeal900 {
+  background: rgb(0, 77, 64);
+}
+
+.bg-matTealA100 {
+  background: rgb(167, 255, 235);
+}
+
+.bg-matTealA200 {
+  background: rgb(100, 255, 218);
+}
+
+.bg-matTealA400 {
+  background: rgb(29, 233, 182);
+}
+
+.bg-matTealA700 {
+  background: rgb(0, 191, 165);
+}
+
+/*************** GREEN ***************/
+.bg-matGreen {
+  background: rgb(76, 175, 80);
+}
+
+.bg-matGreen50 {
+  background: rgb(232, 245, 233);
+}
+
+.bg-matGreen100 {
+  background: rgb(200, 230, 201);
+}
+
+.bg-matGreen200 {
+  background: rgb(165, 214, 167);
+}
+
+.bg-matGreen300 {
+  background: rgb(129, 199, 132);
+}
+
+.bg-matGreen400 {
+  background: rgb(102, 187, 106);
+}
+
+.bg-matGreen500 {
+  background: rgb(76, 175, 80);
+}
+
+.bg-matGreen600 {
+  background: rgb(67, 160, 71);
+}
+
+.bg-matGreen700 {
+  background: rgb(56, 142, 60);
+}
+
+.bg-matGreen800 {
+  background: rgb(46, 125, 50);
+}
+
+.bg-matGreen900 {
+  background: rgb(27, 94, 32);
+}
+
+.bg-matGreenA100 {
+  background: rgb(185, 246, 202);
+}
+
+.bg-matGreenA200 {
+  background: rgb(105, 240, 174);
+}
+
+.bg-matGreenA400 {
+  background: rgb(0, 230, 118);
+}
+
+.bg-matGreenA700 {
+  background: rgb(0, 200, 83);
+}
+
+
+/*************** LIGHT GREEN ***************/
+.bg-matLytGreen {
+  background: rgb(139, 195, 74);
+}
+
+.bg-matLytGreen50 {
+  background: rgb(241, 248, 233);
+}
+
+.bg-matLytGreen100 {
+  background: rgb(220, 237, 200);
+}
+
+.bg-matLytGreen200 {
+  background: rgb(197, 225, 165);
+}
+
+.bg-matLytGreen300 {
+  background: rgb(174, 213, 129);
+}
+
+.bg-matLytGreen400 {
+  background: rgb(156, 204, 101);
+}
+
+.bg-matLytGreen500 {
+  background: rgb(139, 195, 74);
+}
+
+.bg-matLytGreen600 {
+  background: rgb(124, 179, 66);
+}
+
+.bg-matLytGreen700 {
+  background: rgb(104, 159, 56);
+}
+
+.bg-matLytGreen800 {
+  background: rgb(85, 139, 47);
+}
+
+.bg-matLytGreen900 {
+  background: rgb(51, 105, 30);
+}
+
+.bg-matLytGreenA100 {
+  background: rgb(204, 255, 144);
+}
+
+.bg-matLytGreenA200 {
+  background: rgb(178, 255, 89);
+}
+
+.bg-matLytGreenA400 {
+  background: rgb(118, 255, 3);
+}
+
+.bg-matLytGreenA700 {
+  background: rgb(100, 221, 23);
+}
+
+/*************** LIME ***************/
+.bg-matLime {
+  background: rgb(205, 220, 57);
+}
+
+.bg-matLime50 {
+  background: rgb(249, 251, 231);
+}
+
+.bg-matLime100 {
+  background: rgb(240, 244, 195);
+}
+
+.bg-matLime200 {
+  background: rgb(230, 238, 156);
+}
+
+.bg-matLime300 {
+  background: rgb(220, 231, 117);
+}
+
+.bg-matLime400 {
+  background: rgb(212, 225, 87);
+}
+
+.bg-matLime500 {
+  background: rgb(205, 220, 57);
+}
+
+.bg-matLime600 {
+  background: rgb(192, 202, 51);
+}
+
+.bg-matLime700 {
+  background: rgb(175, 180, 43);
+}
+
+.bg-matLime800 {
+  background: rgb(158, 157, 36);
+}
+
+.bg-matLime900 {
+  background: rgb(130, 119, 23);
+}
+
+.bg-matLimeA100 {
+  background: rgb(244, 255, 129);
+}
+
+.bg-matLimeA200 {
+  background: rgb(238, 255, 65);
+}
+
+.bg-matLimeA400 {
+  background: rgb(198, 255, 0);
+}
+
+.bg-matLimeA700 {
+  background: rgb(174, 234, 0);
+}
+
+
+/*************** YELLOW ***************/
+.bg-matYellow {
+  background: rgb(255, 235, 59);
+}
+
+.bg-matYellow50 {
+  background: rgb(255, 253, 231);
+}
+
+.bg-matYellow100 {
+  background: rgb(255, 249, 196);
+}
+
+.bg-matYellow200 {
+  background: rgb(255, 245, 157);
+}
+
+.bg-matYellow300 {
+  background: rgb(255, 241, 118);
+}
+
+.bg-matYellow400 {
+  background: rgb(255, 238, 88);
+}
+
+.bg-matYellow500 {
+  background: rgb(255, 235, 59);
+}
+
+.bg-matYellow600 {
+  background: rgb(253, 216, 53);
+}
+
+.bg-matYellow700 {
+  background: rgb(251, 192, 45);
+}
+
+.bg-matYellow800 {
+  background: rgb(249, 168, 37);
+}
+
+.bg-matYellow900 {
+  background: rgb(245, 127, 23);
+}
+
+.bg-matYellowA100 {
+  background: rgb(255, 255, 141);
+}
+
+.bg-matYellowA200 {
+  background: rgb(255, 255, 0);
+}
+
+.bg-matYellowA400 {
+  background: rgb(255, 234, 0);
+}
+
+.bg-matYellowA700 {
+  background: rgb(255, 214, 0);
+}
+
+/*************** AMBER ***************/
+.bg-matAmber {
+  background: rgb(255, 193, 7);
+}
+
+.bg-matAmber50 {
+  background: rgb(255, 248, 225);
+}
+
+.bg-matAmber100 {
+  background: rgb(255, 236, 179);
+}
+
+.bg-matAmber200 {
+  background: rgb(255, 224, 130);
+}
+
+.bg-matAmber300 {
+  background: rgb(255, 213, 79);
+}
+
+.bg-matAmber400 {
+  background: rgb(255, 202, 40);
+}
+
+.bg-matAmber500 {
+  background: rgb(255, 193, 7);
+}
+
+.bg-matAmber600 {
+  background: rgb(255, 179, 0);
+}
+
+.bg-matAmber700 {
+  background: rgb(255, 160, 0);
+}
+
+.bg-matAmber800 {
+  background: rgb(255, 143, 0);
+}
+
+.bg-matAmber900 {
+  background: rgb(255, 111, 0);
+}
+
+.bg-matAmberA100 {
+  background: rgb(255, 229, 127);
+}
+
+.bg-matAmberA200 {
+  background: rgb(255, 215, 64);
+}
+
+.bg-matAmberA400 {
+  background: rgb(255, 196, 0);
+}
+
+.bg-matAmberA700 {
+  background: rgb(255, 171, 0);
+}
+
+
+/*************** ORANGE ***************/
+.bg-matOrange {
+  background: rgb(255, 152, 0);
+}
+
+.bg-matOrange50 {
+  background: rgb(255, 243, 224);
+}
+
+.bg-matOrange100 {
+  background: rgb(255, 224, 178);
+}
+
+.bg-matOrange200 {
+  background: rgb(255, 204, 128);
+}
+
+.bg-matOrange300 {
+  background: rgb(255, 183, 77);
+}
+
+.bg-matOrange400 {
+  background: rgb(255, 167, 38);
+}
+
+.bg-matOrange500 {
+  background: rgb(255, 152, 0);
+}
+
+.bg-matOrange600 {
+  background: rgb(251, 140, 0);
+}
+
+.bg-matOrange700 {
+  background: rgb(245, 124, 0);
+}
+
+.bg-matOrange800 {
+  background: rgb(239, 108, 0);
+}
+
+.bg-matOrange900 {
+  background: rgb(230, 81, 0);
+}
+
+.bg-matOrangeA100 {
+  background: rgb(255, 209, 128);
+}
+
+.bg-matOrangeA200 {
+  background: rgb(255, 171, 64);
+}
+
+.bg-matOrangeA400 {
+  background: rgb(255, 145, 0);
+}
+
+.bg-matOrangeA700 {
+  background: rgb(255, 109, 0);
+}
+
+/*************** DEEP ORANGE ***************/
+.bg-matDeepOrange {
+  background: rgb(255, 152, 0);
+}
+
+.bg-matDeepOrange50 {
+  background: rgb(251, 233, 231);
+}
+
+.bg-matDeepOrange100 {
+  background: rgb(255, 204, 188);
+}
+
+.bg-matDeepOrange200 {
+  background: rgb(255, 171, 145);
+}
+
+.bg-matDeepOrange300 {
+  background: rgb(255, 138, 101);
+}
+
+.bg-matDeepOrange400 {
+  background: rgb(255, 112, 67);
+}
+
+.bg-matDeepOrange500 {
+  background: rgb(255, 87, 34);
+}
+
+.bg-matDeepOrange600 {
+  background: rgb(244, 81, 30);
+}
+
+.bg-matDeepOrange700 {
+  background: rgb(230, 74, 25);
+}
+
+.bg-matDeepOrange800 {
+  background: rgb(216, 67, 21);
+}
+
+.bg-matDeepOrange900 {
+  background: rgb(191, 54, 12);
+}
+
+.bg-matDeepOrangeA100 {
+  background: rgb(255, 158, 128);
+}
+
+.bg-matDeepOrangeA200 {
+  background: rgb(255, 110, 64);
+}
+
+.bg-matDeepOrangeA400 {
+  background: rgb(255, 61, 0);
+}
+
+.bg-matDeepOrangeA700 {
+  background: rgb(221, 44, 0);
+}
+
+
+/*************** BROWN ***************/
+.bg-matBrown {
+  background: rgb(121, 85, 72);
+}
+
+.bg-matBrown50 {
+  background: rgb(239, 235, 233);
+}
+
+.bg-matBrown100 {
+  background: rgb(215, 204, 200);
+}
+
+.bg-matBrown200 {
+  background: rgb(188, 170, 164);
+}
+
+.bg-matBrown300 {
+  background: rgb(161, 136, 127);
+}
+
+.bg-matBrown400 {
+  background: rgb(141, 110, 99);
+}
+
+.bg-matBrown500 {
+  background: rgb(121, 85, 72);
+}
+
+.bg-matBrown600 {
+  background: rgb(109, 76, 65);
+}
+
+.bg-matBrown700 {
+  background: rgb(93, 64, 55);
+}
+
+.bg-matBrown800 {
+  background: rgb(78, 52, 46);
+}
+
+.bg-matBrown900 {
+  background: rgb(62, 39, 35);
+}
+
+/*************** GREY ***************/
+.bg-matGrey {
+  background: rgb(158, 158, 158);
+}
+
+.bg-matGrey50 {
+  background: rgb(250, 250, 250);
+}
+
+.bg-matGrey100 {
+  background: rgb(245, 245, 245);
+}
+
+.bg-matGrey200 {
+  background: rgb(238, 238, 238);
+}
+
+.bg-matGrey300 {
+  background: rgb(224, 224, 224);
+}
+
+.bg-matGrey400 {
+  background: rgb(189, 189, 189);
+}
+
+.bg-matGrey500 {
+  background: rgb(158, 158, 158);
+}
+
+.bg-matGrey600 {
+  background: rgb(117, 117, 117);
+}
+
+.bg-matGrey700 {
+  background: rgb(97, 97, 97);
+}
+
+.bg-matGrey800 {
+  background: rgb(66, 66, 66);
+}
+
+.bg-matGrey900 {
+  background: rgb(33, 33, 33);
+}
+
+/*************** BLUE GREY ***************/
+.bg-matBlueGrey {
+  background: rgb(96, 125, 139);
+}
+
+.bg-matBlueGrey50 {
+  background: rgb(236, 239, 241);
+}
+
+.bg-matBlueGrey100 {
+  background: rgb(207, 216, 220);
+}
+
+.bg-matBlueGrey200 {
+  background: rgb(176, 190, 197);
+}
+
+.bg-matBlueGrey300 {
+  background: rgb(144, 164, 174);
+}
+
+.bg-matBlueGrey400 {
+  background: rgb(120, 144, 156);
+}
+
+.bg-matBlueGrey500 {
+  background: rgb(96, 125, 139);
+}
+
+.bg-matBlueGrey600 {
+  background: rgb(84, 110, 122);
+}
+
+.bg-matBlueGrey700 {
+  background: rgb(69, 90, 100);
+}
+
+.bg-matBlueGrey800 {
+  background: rgb(55, 71, 79);
+}
+
+.bg-matBlueGrey900 {
+  background: rgb(38, 50, 56);
+}
+
+
+
+/* 
+****************************************************************************************************************************************************
+****************************************************************************************************************************************************
+*/
+
+/* DEFINING TEXT COLOR */
+
+/*************** RED ***************/
+.txt-matRed {
+  color: rgb(244, 67, 54);
+}
+
+.txt-matRed50 {
+  color: rgb(255,235,238);
+}
+
+.txt-matRed100 {
+  color: rgb(255,205,210);
+}
+
+.txt-matRed200 {
+  color: rgb(239, 154, 154);
+}
+
+.txt-matRed300 {
+  color: rgb(229, 115, 115);
+}
+
+.txt-matRed400 {
+  color: rgb(239, 83, 80);
+}
+
+.txt-matRed500 {
+  color: rgb(244, 67, 54);
+}
+
+.txt-matRed600 {
+  color: rgb(229, 57, 53);
+}
+
+.txt-matRed700 {
+  color: rgb(211, 47, 47);
+}
+
+.txt-matRed800 {
+  color: rgb(198, 40, 40);
+}
+
+.txt-matRed900 {
+  color: rgb(183, 28, 28);
+}
+
+.txt-matRedA100 {
+  color: rgb(255, 138, 128);
+}
+
+.txt-matRedA200 {
+  color: rgb(255, 82, 82);
+}
+
+.txt-matRedA400 {
+  color: rgb(255, 23, 68);
+}
+
+.txt-matRedA700 {
+  color: rgb(213, 0, 0);
+}
+
+
+/*************** PINK ***************/
+.txt-matPink {
+  color: rgb(233, 30, 99);
+}
+
+.txt-matPink50 {
+  color: rgb(252, 228, 236);
+}
+
+.txt-matPink100 {
+  color: rgb(248, 187, 208);
+}
+
+.txt-matPink200 {
+  color: rgb(244, 143, 177);
+}
+
+.txt-matPink300 {
+  color: rgb(240, 98, 146);
+}
+
+.txt-matPink400 {
+  color: rgb(236, 64, 122);
+}
+
+.txt-matPink500 {
+  color: rgb(233, 30, 99);
+}
+
+.txt-matPink600 {
+  color: rgb(216, 27, 96);
+}
+
+.txt-matPink700 {
+  color: rgb(194, 24, 91);
+}
+
+.txt-matPink800 {
+  color: rgb(173, 20, 87);
+}
+
+.txt-matPink900 {
+  color: rgb(136, 14, 79);
+}
+
+.txt-matPinkA100 {
+  color: rgb(255, 128, 171);
+}
+
+.txt-matPinkA200 {
+  color: rgb(255, 64, 129);
+}
+
+.txt-matPinkA400 {
+  color: rgb(245, 0, 87);
+}
+
+.txt-matPinkA700 {
+  color: rgb(197, 17, 98);
+}
+
+/*************** PURPLE ***************/
+.txt-matPurple {
+  color: rgb(156, 39, 176);
+}
+
+.txt-matPurple50 {
+  color: rgb(243, 229, 245);
+}
+
+.txt-matPurple100 {
+  color: rgb(225, 190, 231);
+}
+
+.txt-matPurple200 {
+  color: rgb(206, 147, 216);
+}
+
+.txt-matPurple300 {
+  color: rgb(186, 104, 200);
+}
+
+.txt-matPurple400 {
+  color: rgb(171, 71, 188);
+}
+
+.txt-matPurple500 {
+  color: rgb(156, 39, 176);
+}
+
+.txt-matPurple600 {
+  color: rgb(142, 36, 170);
+}
+
+.txt-matPurple700 {
+  color: rgb(123, 31, 162);
+}
+
+.txt-matPurple800 {
+  color: rgb(106, 27, 154);
+}
+
+.txt-matPurple900 {
+  color: rgb(74, 20, 140);
+}
+
+.txt-matPurpleA100 {
+  color: rgb(234, 128, 252);
+}
+
+.txt-matPurpleA200 {
+  color: rgb(224, 64, 251);
+}
+
+.txt-matPurpleA400 {
+  color: rgb(213, 0, 249);
+}
+
+.txt-matPurpleA700 {
+  color: rgb(170, 0, 255);
+}
+
+/*************** DEEP PURPLE ***************/
+.txt-matDeepPurple {
+  color: rgb(103, 58, 183);
+}
+
+.txt-matDeepPurple50 {
+  color: rgb(237, 231, 246);
+}
+
+.txt-matDeepPurple100 {
+  color: rgb(209, 196, 233);
+}
+
+.txt-matDeepPurple200 {
+  color: rgb(179, 157, 219);
+}
+
+.txt-matDeepPurple300 {
+  color: rgb(149, 117, 205);
+}
+
+.txt-matDeepPurple400 {
+  color: rgb(126, 87, 194);
+}
+
+.txt-matDeepPurple500 {
+  color: rgb(103, 58, 183);
+}
+
+.txt-matDeepPurple600 {
+  color: rgb(94, 53, 177);
+}
+
+.txt-matDeepPurple700 {
+  color: rgb(81, 45, 168);
+}
+
+.txt-matDeepPurple800 {
+  color: rgb(69, 39, 160);
+}
+
+.txt-matDeepPurple900 {
+  color: rgb(49, 27, 146);
+}
+
+.txt-matDeepPurpleA100 {
+  color: rgb(179, 136, 255);
+}
+
+.txt-matDeepPurpleA200 {
+  color: rgb(124, 77, 255);
+}
+
+.txt-matDeepPurpleA400 {
+  color: rgb(101, 31, 255);
+}
+
+.txt-matDeepPurpleA700 {
+  color: rgb(98, 0, 234);
+}
+
+/*************** INDIGO ***************/
+.txt-matIndigo {
+  color: rgb(63, 81, 181);
+}
+
+.txt-matIndigo50 {
+  color: rgb(232, 234, 246);
+}
+
+.txt-matIndigo100 {
+  color: rgb(197, 202, 233);
+}
+
+.txt-matIndigo200 {
+  color: rgb(159, 168, 218);
+}
+
+.txt-matIndigo300 {
+  color: rgb(121, 134, 203);
+}
+
+.txt-matIndigo400 {
+  color: rgb(92, 107, 192);
+}
+
+.txt-matIndigo500 {
+  color: rgb(63, 81, 181);
+}
+
+.txt-matIndigo600 {
+  color: rgb(57, 73, 171);
+}
+
+.txt-matIndigo700 {
+  color: rgb(48, 63, 159);
+}
+
+.txt-matIndigo800 {
+  color: rgb(40, 53, 147);
+}
+
+.txt-matIndigo900 {
+  color: rgb(26, 35, 126);
+}
+
+.txt-matIndigoA100 {
+  color: rgb(140, 158, 255);
+}
+
+.txt-matIndigoA200 {
+  color: rgb(83, 109, 254);
+}
+
+.txt-matIndigoA400 {
+  color: rgb(61, 90, 254);
+}
+
+.txt-matIndigoA700 {
+  color: rgb(48, 79, 254);
+}
+
+/*************** BLUE ***************/
+.txt-matBlue {
+  color: rgb(33, 150, 243);
+}
+
+.txt-matBlue50 {
+  color: rgb(227, 242, 253);
+}
+
+.txt-matBlue100 {
+  color: rgb(187, 222, 251);
+}
+
+.txt-matBlue200 {
+  color: rgb(144, 202, 249);
+}
+
+.txt-matBlue300 {
+  color: rgb(100, 181, 246);
+}
+
+.txt-matBlue400 {
+  color: rgb(66, 165, 245);
+}
+
+.txt-matBlue500 {
+  color: rgb(33, 150, 243);
+}
+
+.txt-matBlue600 {
+  color: rgb(30, 136, 229);
+}
+
+.txt-matBlue700 {
+  color: rgb(25, 118, 210);
+}
+
+.txt-matBlue800 {
+  color: rgb(21, 101, 192);
+}
+
+.txt-matBlue900 {
+  color: rgb(13, 71, 161);
+}
+
+.txt-matBlueA100 {
+  color: rgb(130, 177, 255);
+}
+
+.txt-matBlueA200 {
+  color: rgb(68, 138, 255);
+}
+
+.txt-matBlueA400 {
+  color: rgb(41, 121, 255);
+}
+
+.txt-matBlueA700 {
+  color: rgb(41, 98, 255);
+}
+
+/*************** LIGHT BLUE ***************/
+.txt-matLytBlue {
+  color: rgb(3, 169, 244);
+}
+
+.txt-matLytBlue50 {
+  color: rgb(225, 245, 254);
+}
+
+.txt-matLytBlue100 {
+  color: rgb(179, 229, 252);
+}
+
+.txt-matLytBlue200 {
+  color: rgb(129, 212, 250);
+}
+
+.txt-matLytBlue300 {
+  color: rgb(79, 195, 247);
+}
+
+.txt-matLytBlue400 {
+  color: rgb(41, 182, 246);
+}
+
+.txt-matLytBlue500 {
+  color: rgb(3, 169, 244);
+}
+
+.txt-matLytBlue600 {
+  color: rgb(3, 155, 229);
+}
+
+.txt-matLytBlue700 {
+  color: rgb(2, 136, 209);
+}
+
+.txt-matLytBlue800 {
+  color: rgb(2, 119, 189);
+}
+
+.txt-matLytBlue900 {
+  color: rgb(1, 87, 155);
+}
+
+.txt-matLytBlueA100 {
+  color: rgb(128, 216, 255);
+}
+
+.txt-matLytBlueA200 {
+  color: rgb(64, 196, 255);
+}
+
+.txt-matLytBlueA400 {
+  color: rgb(0, 176, 255);
+}
+
+.txt-matLytBlueA700 {
+  color: rgb(0, 145, 234);
+}
+
+/*************** CYAN ***************/
+.txt-matCyan {
+  color: rgb(0, 188, 212);
+}
+
+.txt-matCyan50 {
+  color: rgb(224, 247, 250);
+}
+
+.txt-matCyan100 {
+  color: rgb(178, 235, 242);
+}
+
+.txt-matCyan200 {
+  color: rgb(128, 222, 234);
+}
+
+.txt-matCyan300 {
+  color: rgb(77, 208, 225);
+}
+
+.txt-matCyan400 {
+  color: rgb(38, 198, 218);
+}
+
+.txt-matCyan500 {
+  color: rgb(0, 188, 212);
+}
+
+.txt-matCyan600 {
+  color: rgb(0, 172, 193);
+}
+
+.txt-matCyan700 {
+  color: rgb(0, 151, 167);
+}
+
+.txt-matCyan800 {
+  color: rgb(0, 131, 143);
+}
+
+.txt-matCyan900 {
+  color: rgb(0, 96, 100);
+}
+
+.txt-matCyanA100 {
+  color: rgb(132, 255, 255);
+}
+
+.txt-matCyanA200 {
+  color: rgb(24, 255, 255);
+}
+
+.txt-matCyanA400 {
+  color: rgb(0, 229, 255);
+}
+
+.txt-matCyanA700 {
+  color: rgb(0, 184, 212);
+}
+
+/*************** TEAL ***************/
+.txt-matTeal {
+  color: rgb(0, 150, 136);
+}
+
+.txt-matTeal50 {
+  color: rgb(224, 242, 241);
+}
+
+.txt-matTeal100 {
+  color: rgb(178, 223, 219);
+}
+
+.txt-matTeal200 {
+  color: rgb(128, 203, 196);
+}
+
+.txt-matTeal300 {
+  color: rgb(77, 182, 172);
+}
+
+.txt-matTeal400 {
+  color: rgb(38, 166, 154);
+}
+
+.txt-matTeal500 {
+  color: rgb(0, 150, 136);
+}
+
+.txt-matTeal600 {
+  color: rgb(0, 137, 123);
+}
+
+.txt-matTeal700 {
+  color: rgb(0, 121, 107);
+}
+
+.txt-matTeal800 {
+  color: rgb(0, 105, 92);
+}
+
+.txt-matTeal900 {
+  color: rgb(0, 77, 64);
+}
+
+.txt-matTealA100 {
+  color: rgb(167, 255, 235);
+}
+
+.txt-matTealA200 {
+  color: rgb(100, 255, 218);
+}
+
+.txt-matTealA400 {
+  color: rgb(29, 233, 182);
+}
+
+.txt-matTealA700 {
+  color: rgb(0, 191, 165);
+}
+
+/*************** GREEN ***************/
+.txt-matGreen {
+  color: rgb(76, 175, 80);
+}
+
+.txt-matGreen50 {
+  color: rgb(232, 245, 233);
+}
+
+.txt-matGreen100 {
+  color: rgb(200, 230, 201);
+}
+
+.txt-matGreen200 {
+  color: rgb(165, 214, 167);
+}
+
+.txt-matGreen300 {
+  color: rgb(129, 199, 132);
+}
+
+.txt-matGreen400 {
+  color: rgb(102, 187, 106);
+}
+
+.txt-matGreen500 {
+  color: rgb(76, 175, 80);
+}
+
+.txt-matGreen600 {
+  color: rgb(67, 160, 71);
+}
+
+.txt-matGreen700 {
+  color: rgb(56, 142, 60);
+}
+
+.txt-matGreen800 {
+  color: rgb(46, 125, 50);
+}
+
+.txt-matGreen900 {
+  color: rgb(27, 94, 32);
+}
+
+.txt-matGreenA100 {
+  color: rgb(185, 246, 202);
+}
+
+.txt-matGreenA200 {
+  color: rgb(105, 240, 174);
+}
+
+.txt-matGreenA400 {
+  color: rgb(0, 230, 118);
+}
+
+.txt-matGreenA700 {
+  color: rgb(0, 200, 83);
+}
+
+
+/*************** LIGHT GREEN ***************/
+.txt-matLytGreen {
+  color: rgb(139, 195, 74);
+}
+
+.txt-matLytGreen50 {
+  color: rgb(241, 248, 233);
+}
+
+.txt-matLytGreen100 {
+  color: rgb(220, 237, 200);
+}
+
+.txt-matLytGreen200 {
+  color: rgb(197, 225, 165);
+}
+
+.txt-matLytGreen300 {
+  color: rgb(174, 213, 129);
+}
+
+.txt-matLytGreen400 {
+  color: rgb(156, 204, 101);
+}
+
+.txt-matLytGreen500 {
+  color: rgb(139, 195, 74);
+}
+
+.txt-matLytGreen600 {
+  color: rgb(124, 179, 66);
+}
+
+.txt-matLytGreen700 {
+  color: rgb(104, 159, 56);
+}
+
+.txt-matLytGreen800 {
+  color: rgb(85, 139, 47);
+}
+
+.txt-matLytGreen900 {
+  color: rgb(51, 105, 30);
+}
+
+.txt-matLytGreenA100 {
+  color: rgb(204, 255, 144);
+}
+
+.txt-matLytGreenA200 {
+  color: rgb(178, 255, 89);
+}
+
+.txt-matLytGreenA400 {
+  color: rgb(118, 255, 3);
+}
+
+.txt-matLytGreenA700 {
+  color: rgb(100, 221, 23);
+}
+
+/*************** LIME ***************/
+.txt-matLime {
+  color: rgb(205, 220, 57);
+}
+
+.txt-matLime50 {
+  color: rgb(249, 251, 231);
+}
+
+.txt-matLime100 {
+  color: rgb(240, 244, 195);
+}
+
+.txt-matLime200 {
+  color: rgb(230, 238, 156);
+}
+
+.txt-matLime300 {
+  color: rgb(220, 231, 117);
+}
+
+.txt-matLime400 {
+  color: rgb(212, 225, 87);
+}
+
+.txt-matLime500 {
+  color: rgb(205, 220, 57);
+}
+
+.txt-matLime600 {
+  color: rgb(192, 202, 51);
+}
+
+.txt-matLime700 {
+  color: rgb(175, 180, 43);
+}
+
+.txt-matLime800 {
+  color: rgb(158, 157, 36);
+}
+
+.txt-matLime900 {
+  color: rgb(130, 119, 23);
+}
+
+.txt-matLimeA100 {
+  color: rgb(244, 255, 129);
+}
+
+.txt-matLimeA200 {
+  color: rgb(238, 255, 65);
+}
+
+.txt-matLimeA400 {
+  color: rgb(198, 255, 0);
+}
+
+.txt-matLimeA700 {
+  color: rgb(174, 234, 0);
+}
+
+
+/*************** YELLOW ***************/
+.txt-matYellow {
+  color: rgb(255, 235, 59);
+}
+
+.txt-matYellow50 {
+  color: rgb(255, 253, 231);
+}
+
+.txt-matYellow100 {
+  color: rgb(255, 249, 196);
+}
+
+.txt-matYellow200 {
+  color: rgb(255, 245, 157);
+}
+
+.txt-matYellow300 {
+  color: rgb(255, 241, 118);
+}
+
+.txt-matYellow400 {
+  color: rgb(255, 238, 88);
+}
+
+.txt-matYellow500 {
+  color: rgb(255, 235, 59);
+}
+
+.txt-matYellow600 {
+  color: rgb(253, 216, 53);
+}
+
+.txt-matYellow700 {
+  color: rgb(251, 192, 45);
+}
+
+.txt-matYellow800 {
+  color: rgb(249, 168, 37);
+}
+
+.txt-matYellow900 {
+  color: rgb(245, 127, 23);
+}
+
+.txt-matYellowA100 {
+  color: rgb(255, 255, 141);
+}
+
+.txt-matYellowA200 {
+  color: rgb(255, 255, 0);
+}
+
+.txt-matYellowA400 {
+  color: rgb(255, 234, 0);
+}
+
+.txt-matYellowA700 {
+  color: rgb(255, 214, 0);
+}
+
+/*************** AMBER ***************/
+.txt-matAmber {
+  color: rgb(255, 193, 7);
+}
+
+.txt-matAmber50 {
+  color: rgb(255, 248, 225);
+}
+
+.txt-matAmber100 {
+  color: rgb(255, 236, 179);
+}
+
+.txt-matAmber200 {
+  color: rgb(255, 224, 130);
+}
+
+.txt-matAmber300 {
+  color: rgb(255, 213, 79);
+}
+
+.txt-matAmber400 {
+  color: rgb(255, 202, 40);
+}
+
+.txt-matAmber500 {
+  color: rgb(255, 193, 7);
+}
+
+.txt-matAmber600 {
+  color: rgb(255, 179, 0);
+}
+
+.txt-matAmber700 {
+  color: rgb(255, 160, 0);
+}
+
+.txt-matAmber800 {
+  color: rgb(255, 143, 0);
+}
+
+.txt-matAmber900 {
+  color: rgb(255, 111, 0);
+}
+
+.txt-matAmberA100 {
+  color: rgb(255, 229, 127);
+}
+
+.txt-matAmberA200 {
+  color: rgb(255, 215, 64);
+}
+
+.txt-matAmberA400 {
+  color: rgb(255, 196, 0);
+}
+
+.txt-matAmberA700 {
+  color: rgb(255, 171, 0);
+}
+
+
+/*************** ORANGE ***************/
+.txt-matOrange {
+  color: rgb(255, 152, 0);
+}
+
+.txt-matOrange50 {
+  color: rgb(255, 243, 224);
+}
+
+.txt-matOrange100 {
+  color: rgb(255, 224, 178);
+}
+
+.txt-matOrange200 {
+  color: rgb(255, 204, 128);
+}
+
+.txt-matOrange300 {
+  color: rgb(255, 183, 77);
+}
+
+.txt-matOrange400 {
+  color: rgb(255, 167, 38);
+}
+
+.txt-matOrange500 {
+  color: rgb(255, 152, 0);
+}
+
+.txt-matOrange600 {
+  color: rgb(251, 140, 0);
+}
+
+.txt-matOrange700 {
+  color: rgb(245, 124, 0);
+}
+
+.txt-matOrange800 {
+  color: rgb(239, 108, 0);
+}
+
+.txt-matOrange900 {
+  color: rgb(230, 81, 0);
+}
+
+.txt-matOrangeA100 {
+  color: rgb(255, 209, 128);
+}
+
+.txt-matOrangeA200 {
+  color: rgb(255, 171, 64);
+}
+
+.txt-matOrangeA400 {
+  color: rgb(255, 145, 0);
+}
+
+.txt-matOrangeA700 {
+  color: rgb(255, 109, 0);
+}
+
+/*************** DEEP ORANGE ***************/
+.txt-matDeepOrange {
+  color: rgb(255, 152, 0);
+}
+
+.txt-matDeepOrange50 {
+  color: rgb(251, 233, 231);
+}
+
+.txt-matDeepOrange100 {
+  color: rgb(255, 204, 188);
+}
+
+.txt-matDeepOrange200 {
+  color: rgb(255, 171, 145);
+}
+
+.txt-matDeepOrange300 {
+  color: rgb(255, 138, 101);
+}
+
+.txt-matDeepOrange400 {
+  color: rgb(255, 112, 67);
+}
+
+.txt-matDeepOrange500 {
+  color: rgb(255, 87, 34);
+}
+
+.txt-matDeepOrange600 {
+  color: rgb(244, 81, 30);
+}
+
+.txt-matDeepOrange700 {
+  color: rgb(230, 74, 25);
+}
+
+.txt-matDeepOrange800 {
+  color: rgb(216, 67, 21);
+}
+
+.txt-matDeepOrange900 {
+  color: rgb(191, 54, 12);
+}
+
+.txt-matDeepOrangeA100 {
+  color: rgb(255, 158, 128);
+}
+
+.txt-matDeepOrangeA200 {
+  color: rgb(255, 110, 64);
+}
+
+.txt-matDeepOrangeA400 {
+  color: rgb(255, 61, 0);
+}
+
+.txt-matDeepOrangeA700 {
+  color: rgb(221, 44, 0);
+}
+
+
+/*************** BROWN ***************/
+.txt-matBrown {
+  color: rgb(121, 85, 72);
+}
+
+.txt-matBrown50 {
+  color: rgb(239, 235, 233);
+}
+
+.txt-matBrown100 {
+  color: rgb(215, 204, 200);
+}
+
+.txt-matBrown200 {
+  color: rgb(188, 170, 164);
+}
+
+.txt-matBrown300 {
+  color: rgb(161, 136, 127);
+}
+
+.txt-matBrown400 {
+  color: rgb(141, 110, 99);
+}
+
+.txt-matBrown500 {
+  color: rgb(121, 85, 72);
+}
+
+.txt-matBrown600 {
+  color: rgb(109, 76, 65);
+}
+
+.txt-matBrown700 {
+  color: rgb(93, 64, 55);
+}
+
+.txt-matBrown800 {
+  color: rgb(78, 52, 46);
+}
+
+.txt-matBrown900 {
+  color: rgb(62, 39, 35);
+}
+
+/*************** GREY ***************/
+.txt-matGrey {
+  color: rgb(158, 158, 158);
+}
+
+.txt-matGrey50 {
+  color: rgb(250, 250, 250);
+}
+
+.txt-matGrey100 {
+  color: rgb(245, 245, 245);
+}
+
+.txt-matGrey200 {
+  color: rgb(238, 238, 238);
+}
+
+.txt-matGrey300 {
+  color: rgb(224, 224, 224);
+}
+
+.txt-matGrey400 {
+  color: rgb(189, 189, 189);
+}
+
+.txt-matGrey500 {
+  color: rgb(158, 158, 158);
+}
+
+.txt-matGrey600 {
+  color: rgb(117, 117, 117);
+}
+
+.txt-matGrey700 {
+  color: rgb(97, 97, 97);
+}
+
+.txt-matGrey800 {
+  color: rgb(66, 66, 66);
+}
+
+.txt-matGrey900 {
+  color: rgb(33, 33, 33);
+}
+
+/*************** BLUE GREY ***************/
+.txt-matBlueGrey {
+  color: rgb(96, 125, 139);
+}
+
+.txt-matBlueGrey50 {
+  color: rgb(236, 239, 241);
+}
+
+.txt-matBlueGrey100 {
+  color: rgb(207, 216, 220);
+}
+
+.txt-matBlueGrey200 {
+  color: rgb(176, 190, 197);
+}
+
+.txt-matBlueGrey300 {
+  color: rgb(144, 164, 174);
+}
+
+.txt-matBlueGrey400 {
+  color: rgb(120, 144, 156);
+}
+
+.txt-matBlueGrey500 {
+  color: rgb(96, 125, 139);
+}
+
+.txt-matBlueGrey600 {
+  color: rgb(84, 110, 122);
+}
+
+.txt-matBlueGrey700 {
+  color: rgb(69, 90, 100);
+}
+
+.txt-matBlueGrey800 {
+  color: rgb(55, 71, 79);
+}
+
+.txt-matBlueGrey900 {
+  color: rgb(38, 50, 56);
+}

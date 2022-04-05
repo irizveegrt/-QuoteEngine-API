@@ -1,0 +1,185 @@
+#region Using
+using System;
+using System.Linq;
+using System.Text;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Server.IISIntegration;
+using QuoteEngineMonitor.Model;
+using QuoteEngineMonitor.Repository;
+#endregion
+
+namespace QuoteEngineMonitor
+{
+    public class Startup
+    {
+        public Startup(IConfiguration configuration)
+        {
+             Configuration = configuration;
+        }
+
+        public void ConfigureServices(IServiceCollection services)
+        {
+           
+            services.Configure<DatabaseOptions>(options =>
+            {
+                options.ApplicationName = "CostManagement";
+                options.ApplicationCode = "CMS";
+                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneSqlServer");
+                options.QuotingConnectionString = Configuration.GetConnectionString("QuotingConnectionString");
+            });
+            //services.Configure<SecurityConfiguration>(options =>
+            //{
+            //    options.PermissionMappings = Configuration.GetSection("Security:PermissionMappings").GetChildren().ToDictionary(x => Guid.Parse(x.Key), x => x.Value);
+            //});
+
+            services.AddDistributedMemoryCache();
+
+            services.AddCors(option =>
+            {
+                option.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+                //TODO: Added for Api development, will be commented before going to Prod
+                option.AddPolicy("AllowAll",
+                  builder => builder.AllowAnyOrigin()
+                                    .AllowAnyHeader()
+                                    .AllowAnyMethod());
+            });
+            services.AddSession(options =>
+            {
+                options.Cookie.HttpOnly = true;
+                options.IdleTimeout = TimeSpan.FromDays(1); //TimeSpan.FromMilliseconds(3600000);
+            });
+
+            services.AddAuthentication(IISDefaults.AuthenticationScheme);
+
+            services.AddControllers(o =>
+            {
+                var policy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+                o.Filters.Add(new AuthorizeFilter(policy));
+            }).AddNewtonsoftJson(options =>
+            {
+                options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+            });
+
+            // In production, the Angular files will be served from this directory
+            services.AddSpaStaticFiles(configuration =>
+            {
+                configuration.RootPath = "ClientApp/dist";
+            });
+
+            services.AddScoped<EmployeeRepository>();
+            services.AddScoped<QuoteRepository>();    
+
+            services.AddSwaggerGen();
+        }
+
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
+        {
+          
+            if (env.IsDevelopment())
+            {
+               // app.UseDeveloperExceptionPage();
+                app.UseSwagger();
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineMonitor v1");
+                    c.RoutePrefix = "OpenAPI";
+                });
+            }
+
+            app.UseExceptionHandler(exceptionHandlerApp =>
+            {
+                exceptionHandlerApp.Run(async context =>
+                {
+                    var sb = new StringBuilder();
+                    var exceptionHandlerPathFeature =
+                    context.Features.Get<IExceptionHandlerPathFeature>();
+                    context.Response.StatusCode = 500; // or another Status accordingly to Exception Type
+                    context.Response.ContentType = "application/json";
+
+                    if (exceptionHandlerPathFeature?.Error is not null)
+                    {
+                        var ex = exceptionHandlerPathFeature?.Error;
+                        if (ex != null)
+                        {
+                            if (ex is NotImplementedException)
+                            {
+                                context.Response.StatusCode = StatusCodes.Status501NotImplemented;
+                            }
+                            else
+                            {
+                                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                            }
+                            while (ex != null)
+                            {
+                                if (!string.IsNullOrEmpty(ex.Message))
+                                {
+                                    if (sb.Length > 0)
+                                    {
+                                        sb.AppendLine(" ");
+                                    }
+
+                                    sb.AppendLine(ex.Message);
+                                }
+                                ex = ex.InnerException;
+                            }
+                        }
+                        var cmsException = new AppException()
+                        {
+                            ErrorCode = context.Response.StatusCode,
+                            ErrorMessage = sb.ToString().Trim() 
+                        };
+                        logger.LogError(ex,"CmsException ID: " + cmsException.Id 
+                            + " ErrorCode: " + cmsException.ErrorCode 
+                            + " OccurenceDateTime: " + cmsException.OccurenceDateTime
+                            + " ErrorMessage: " + cmsException.ErrorMessage );
+                        await context.Response.WriteAsync(cmsException.ToString(), Encoding.UTF8);
+                    }
+
+                });
+            });
+            app.UseHttpsRedirection();
+            app.UseStaticFiles();
+            app.UseSpaStaticFiles();
+
+            app.UseRouting();
+            app.UseCors();
+            app.UseAuthorization();
+            app.UseSession();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHealthChecksUI();
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+                endpoints.MapControllers();
+            });
+
+            app.UseSpa(spa =>
+            {
+                spa.Options.SourcePath = "ClientApp";
+                spa.Options.StartupTimeout = new TimeSpan(0, 5, 0);
+            });
+        }
+
+        public IConfiguration Configuration { get; }
+    }
+}

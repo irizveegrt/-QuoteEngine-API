@@ -1,0 +1,114 @@
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  src: url(https://fonts.gstatic.com/s/materialicons/v36/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');
+  /* For IE6-8 */
+  src: url('https://cdn.rawgit.com/google/material-design-icons/a6145e16/iconfont/MaterialIcons-Regular.woff2') format('woff2'), url('https://cdn.rawgit.com/google/material-design-icons/a6145e16/iconfont/MaterialIcons-Regular.woff') format('woff'), url('https://cdn.rawgit.com/google/material-design-icons/a6145e16/iconfont/MaterialIcons-Regular.ttf') format('truetype');
+}
+
+.font-size-9em {
+  font-size: .9em;
+}
+
+.font-size-8em {
+  font-size: .8em;
+}
+
+body {
+  background-color: #f3f3f3;
+  font-size: 0.9em;
+  overflow-x: hidden;
+  font-family: 'Lato', sans-serif !important;
+  font-weight: 400;
+  color: rgba(0,0,0,.87);
+}
+
+* a {
+  font-size: 14px;
+}
+
+  * a:focus, * a:hover {
+    text-decoration: none;
+  }
+
+
+@media (max-width: 575px) {
+  .form-label {
+    text-align: left;
+    font-weight: bold;
+  }
+}
+
+@media (min-width: 576px) {
+  .form-label {
+    text-align: right;
+    font-weight: bold;
+  }
+}
+
+.btn-link:hover {
+  cursor: pointer;
+}
+
+/*.card-title {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  padding: 0;
+  text-decoration: none;
+  font-weight: bold;
+}*/
+
+.spacer-xs {
+  margin-top: 5px;
+}
+
+.spacer-sm {
+  margin-top: 10px;
+}
+
+.spacer-md {
+  margin-top: 15px;
+}
+
+.spacer-lg {
+  margin-top: 20px;
+}
+
+.spacer-xl {
+  margin-top: 25px;
+}
+
+
+.spacer-left-xs {
+  margin-left: 5px;
+}
+
+.spacer-left-sm {
+  margin-left: 10px;
+}
+
+.spacer-left-md {
+  margin-left: 15px;
+}
+
+.spacer-left-lg {
+  margin-left: 20px;
+}
+
+
+.spacer-bottom-xs {
+  margin-bottom: 5px;
+}
+
+.spacer-bottom-sm {
+  margin-bottom: 10px;
+}
+
+.spacer-bottom-md {
+  margin-bottom: 15px;
+}
+
+.spacer-bottom-lg {
+  margin-bottom: 20px;
+}
