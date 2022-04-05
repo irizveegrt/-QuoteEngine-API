@@ -8,7 +8,7 @@ namespace QE.Business.Entities
 {
     public enum QuoteLevelStatus
     {
-        Initiated,
+        Initiated = 0,
         AddressStdPending,
         AddressStdComplete,
         ReadyForPrequalification,
@@ -39,7 +39,7 @@ namespace QE.Business.Entities
     }
     public enum ProcessStatus
     {
-        Initiated,
+        Initiated = 1,
         Submitted,
         Completed,
         Error

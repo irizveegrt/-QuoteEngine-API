@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using QE.Business.Entities;
 using System;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -33,13 +34,25 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
-            await Task.Run(( ) =>
+            await Task.Run(async ( ) =>
             {
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                
+                // TODO: implement batching to update QuoteStatus only once all products are done - for now we assume only 1 product/1 location.
+                if(context.Message == null)
+                {
+                    _logger.LogInformation("Service Availability Event RESPONSE context message empty");
+                    return;
+                }
+                //1. Get LocationQuotes
+                var quoteServicableDbContext = _repository.GetQuoteServiceByProductLocation(Convert.ToInt32(context.Message.QuoteRequestLocationID)).Result.ToList();
 
-                if(context.Message != null && context.Message._msResponse == null)
+                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.PrequalificationComplete);
+
+                if (context.Message != null && context.Message._msResponse == null)
                 {
                     _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
+                    await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.ReadyForPrequalification);
                     return;
                 }
                 // var command = _mapper.Map<command>(context.Message);
@@ -52,10 +65,11 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
 
                 // TODO: update status
-
+                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.CompletedPricing);
                 // TODO: check if batch is complete
 
                 // TODO: prepare package to publish to A3
+
 
                 _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });
