@@ -277,7 +277,7 @@ namespace QuoteEngineAPI.Controllers
                             url= "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
                             referenceId= RandomString(5)
                         },
-                        Quote_Location_Option__c=o.A3QuoteID.ToString(),//ExternalQuoteLocationProductID,
+                        Quote_Location_Option__c=o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
                         Quote_Request_ID__c = o.QuoteRequestID.ToString(),
                         Quote_Request_Status__c = o.QuoteRequestStatus,
                         Quote_ID__c = o.A3QuoteID.ToString(),
@@ -292,7 +292,7 @@ namespace QuoteEngineAPI.Controllers
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag=="t"?true:false),
-                        RFQ_Number__c = Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
+                        RFQ_Number__c = o.RFQNumber==null?null:Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
