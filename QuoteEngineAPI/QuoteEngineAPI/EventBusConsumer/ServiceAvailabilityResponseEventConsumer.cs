@@ -36,10 +36,19 @@ namespace QuoteEngineAPI.EventBusConsumer
             await Task.Run(( ) =>
             {
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                
+                // TODO: implement batching to update QuoteStatus only once all products are done - for now we assume only 1 product/1 location.
+                if(context.Message == null)
+                {
+                    _logger.LogInformation("Service Availability Event RESPONSE context message empty");
+                    return;
+                }
+                _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.PrequalificationComplete);
 
-                if(context.Message != null && context.Message._msResponse == null)
+                if (context.Message != null && context.Message._msResponse == null)
                 {
                     _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
+                    _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.ReadyForPrequalification);
                     return;
                 }
                 // var command = _mapper.Map<command>(context.Message);
@@ -52,10 +61,11 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
 
                 // TODO: update status
-
+                _repository.UpdateQuoteStatus(context.Message.QuoteRequestLocationID, (int)QuoteLevelStatus.ReadyForPrequalification);
                 // TODO: check if batch is complete
 
                 // TODO: prepare package to publish to A3
+
 
                 _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });

@@ -49,8 +49,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
                 var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
+                await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.AddressStdComplete);
                 await _repository.UpdateQuoteDetailStatus(Int32.Parse(e.RecordID),
-                    isSuccess ? QuoteDetailStatus.AddressStdSuccess: QuoteDetailStatus.AddressStdError);
+                    isSuccess ? (int)QuoteDetailStatus.AddressStdSuccess: (int)QuoteDetailStatus.AddressStdError);
 
                 //1. Get LocationQuotes
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
@@ -96,6 +97,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                    
                     //3. Publish
                     await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
+                    await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.PendingPrequalification);
                 }
                 #endregion
 
@@ -121,7 +123,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                     };
 
                     //3. Publish
+
                     await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
+                    await _repository.UpdateQuoteStatus(Int32.Parse(e.RecordID), (int)QuoteLevelStatus.PendingPrequalification);
                 }
 
                 #endregion

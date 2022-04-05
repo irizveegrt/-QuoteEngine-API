@@ -25,7 +25,7 @@ namespace DomainQE.Repositories
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
-		public async Task UpdateQuoteStatus(int quoteid, QuoteLevelStatus statusid)
+		public async Task UpdateQuoteStatus(int quoteid, int statusid)
 		{
 			if (quoteid <= 0 || statusid <=0)
 			{
@@ -36,7 +36,7 @@ namespace DomainQE.Repositories
 			
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
 
 			
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -46,6 +46,14 @@ namespace DomainQE.Repositories
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteRequestStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			int errorCode = p.Get<int>("@ReturnCode");
+			string errorInfo = p.Get<string>("@ErrInfo");
+			if (errorCode != 0)
+			{
+				_logger.LogError($"Error in Update Quote Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+			}
 
 			return;
 		}
@@ -192,7 +200,7 @@ namespace DomainQE.Repositories
 			}
 		}
 
-		public async Task UpdateQuoteDetailStatus(int quoteid, QuoteDetailStatus statusid)
+		public async Task UpdateQuoteDetailStatus(int quoteid, int statusid)
 		{
 			if (quoteid <= 0 || statusid <= 0)
 			{
@@ -203,7 +211,7 @@ namespace DomainQE.Repositories
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatusID", value: statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
 
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -213,6 +221,16 @@ namespace DomainQE.Repositories
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteLocationProductStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+			if (p.Get<dynamic>("@ReturnCode") != null)
+			{
+				int errorCode = p.Get<int>("@ReturnCode");
+				string errorInfo = p.Get<string>("@ErrInfo");
+				if (errorCode != 0)
+				{
+					_logger.LogError($"Error in Update Quote Detail Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+				}
+			}
 
 			return;
 		}
@@ -260,11 +278,15 @@ namespace DomainQE.Repositories
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-			
-			if (p.Get<dynamic>("@QuoteRequestId") == null)
+
+			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
-				var errInfo = p.Get<dynamic>("@ErrInfo");
-				var errCode = p.Get<dynamic>("@ReturnCode");
+				int errorCode = p.Get<int>("@ReturnCode");
+				string errorInfo = p.Get<string>("@ErrInfo");
+				if (errorCode != 0)
+				{
+					_logger.LogError($"Error in SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+				}
 			}
 
 			return (
