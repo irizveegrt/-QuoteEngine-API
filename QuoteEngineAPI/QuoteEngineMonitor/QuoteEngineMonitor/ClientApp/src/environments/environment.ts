@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  apiUrl: "http://localhost:23560",
+  apiUrl: "http://localhost:54456",
   //reportServer: "http://uatreportserver"
 };
 
