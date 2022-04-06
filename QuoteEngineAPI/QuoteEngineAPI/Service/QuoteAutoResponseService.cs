@@ -31,13 +31,13 @@ namespace QuoteEngineAPI.Service
         }
 
 
-        public  Task<object> QuoteFinalResponse(int quoteId)
+        public async Task<object> QuoteFinalResponse(int quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
 
             try
             {
-                var result =  _quoteRepository.GetQuoteOutput(quoteId).Result;
+                var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
                 if (result != null)
                 {
                     A3Request a3Request = BuildQuoteResponse(result);
@@ -55,7 +55,7 @@ namespace QuoteEngineAPI.Service
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_a3RequestBodyJsonElement);
 
-                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
+                        var a3Response = await client.PostAsync<dynamic>(a3RestRequest).Result;
                         return a3Response;
                     }
 
@@ -138,7 +138,7 @@ namespace QuoteEngineAPI.Service
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber == null ? null : Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
-                        Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
                         Access_Type__c = o.AccessType,
@@ -155,7 +155,7 @@ namespace QuoteEngineAPI.Service
                         Product_Detail3__c = o.ProductDetail3,
                         Download_Speed__c = Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        Ip_Quantity__c = o.IpQuantity,
+                        Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         Contract_Term__c = o.ContractTerm,
                         Carrier_Address__c = o.CarrierAddress,
                         Carrier_City__c = o.CarrierCity,

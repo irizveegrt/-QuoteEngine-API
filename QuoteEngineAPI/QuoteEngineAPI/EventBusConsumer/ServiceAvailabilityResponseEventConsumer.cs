@@ -18,11 +18,11 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<ServiceAvailabilityResponseEventConsumer> _logger;
 
         private readonly QuoteRepository _repository;
-        private readonly QuoteAutoResponseService quoteAutoResponseService;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         // private readonly ServerConfiguration _config;
 
         public ServiceAvailabilityResponseEventConsumer(IMapper mapper, ILogger<ServiceAvailabilityResponseEventConsumer> logger,
-            QuoteRepository repository
+            QuoteRepository repository, QuoteAutoResponseService quoteAutoResponseService
             // IOptionsMonitor<ServerConfiguration> config
             )
         {
@@ -30,6 +30,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
+            _quoteAutoResponseService = quoteAutoResponseService;
             // _config = config.CurrentValue;
 
         }
@@ -59,17 +60,17 @@ namespace QuoteEngineAPI.EventBusConsumer
                             context.Message.comment.Contains("MS RFQ") ? (int)QuoteDetailStatus.RFQFail 
                             : (int)QuoteDetailStatus.GetQuoteDetailsFail
                         ));
-                    await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.ManualReviewNeeded);
+                    await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.PendingPrequalification);
                     return;
                 }
                 else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse == null)
                 {
-                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID), (int)QuoteDetailStatus.ErrorPIM);
-                    await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.ManualReviewNeeded);
+                    await _repository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductID, (int)QuoteDetailStatus.ErrorPIM);
+                    await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ProductAndPricingPending);
                 }
                 else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse!=null )
                 {
-                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID), (int)QuoteDetailStatus.CompletedPIM);
+                    await _repository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductID, (int)QuoteDetailStatus.CompletedPIM);
                     IsQuoteCompleted = true;
                 }
               
@@ -78,13 +79,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // TODO: prepare package to publish to A3
                 if (IsQuoteCompleted)
                 {
-                    var quoteDbContext = _repository.GetQuoteService(Convert.ToInt32(context.Message.QuoteRequesttId)).Result.ToList();
+                    var quoteDbContext = _repository.GetQuoteService(context.Message.QuoteRequesttId).Result.ToList();
                     bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
                     if (IsAllPimCallDone)
                     {
                         await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.CompletedPricing);
                         #region Auto Push to A3
-                        var result = await quoteAutoResponseService.QuoteFinalResponse(Convert.ToInt32(context.Message.QuoteRequesttId));
+                        var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
                         #endregion
 
                     }
