@@ -18,11 +18,11 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<ServiceAvailabilityResponseEventConsumer> _logger;
 
         private readonly QuoteRepository _repository;
-        private readonly QuoteAutoResponseService quoteAutoResponseService;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         // private readonly ServerConfiguration _config;
 
         public ServiceAvailabilityResponseEventConsumer(IMapper mapper, ILogger<ServiceAvailabilityResponseEventConsumer> logger,
-            QuoteRepository repository
+            QuoteRepository repository, QuoteAutoResponseService quoteAutoResponseService
             // IOptionsMonitor<ServerConfiguration> config
             )
         {
@@ -30,6 +30,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
+            _quoteAutoResponseService = quoteAutoResponseService;
             // _config = config.CurrentValue;
 
         }
@@ -84,7 +85,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.CompletedPricing);
                         #region Auto Push to A3
-                        var result = await quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
+                        var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
                         #endregion
 
                     }
