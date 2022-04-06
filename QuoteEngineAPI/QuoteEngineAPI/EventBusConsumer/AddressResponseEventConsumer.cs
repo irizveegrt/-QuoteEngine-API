@@ -73,7 +73,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
                     {
-                        QuoteRequestProductLocationID = item_DIA.product.QuoteRequestLocationProductId,
+                        QuoteRequesttId = item_DIA.QuoteRequestID, 
+                        QuoteRequestLocationId=item_DIA.location.QuoteRequestLocationID,
+                        QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                         _msDiaRquest = new MSRequest()
                         {
                             customerInfo = new customerInfo()

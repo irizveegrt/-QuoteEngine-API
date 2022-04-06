@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
 using QuoteEngineAPI.EventBusConsumer;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI
 {
@@ -89,6 +90,7 @@ namespace QuoteEngineAPI
             services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityBBResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<QuoteAutoResponseService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

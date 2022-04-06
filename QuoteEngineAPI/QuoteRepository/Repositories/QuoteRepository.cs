@@ -419,7 +419,7 @@ namespace DomainQE.Repositories
 								downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
 						}
 					}
-					catch (Exception e)
+					catch (Exception )
 					{
 						throw new ValidationException("Invalid Speed format ");
 					}
@@ -526,7 +526,7 @@ namespace DomainQE.Repositories
 					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
 						QuoteRequestID = item.QuoteRequestID,
-
+						QuoteRequestStatus= item.QuoteRequestStatus,
 						customerInfo = new customerInfo_DB() {
 							company = item.QuoteCustomerName,
 							contact = item.QuoteContactName,
@@ -548,6 +548,7 @@ namespace DomainQE.Repositories
 						product = new Models.Product_DB()
 						{
 							QuoteRequestLocationProductId=item.QuoteRequestLocationProductId,
+							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
 							ProductFamily = item.ProductFamily,
 							ProductType= item.ProductType,
 							AccessType= item.AccessType,
@@ -597,7 +598,7 @@ namespace DomainQE.Repositories
 					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
 						QuoteRequestID = item.QuoteRequestID,
-
+						QuoteRequestStatus = item.QuoteRequestStatus,
 						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
@@ -619,6 +620,7 @@ namespace DomainQE.Repositories
 						product = new Models.Product_DB()
 						{
 							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
 							ProductFamily = item.ProductFamily,
 							ProductType = item.ProductType,
 							AccessType = item.AccessType,
@@ -668,7 +670,7 @@ namespace DomainQE.Repositories
 					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
 						QuoteRequestID = item.QuoteRequestID,
-
+						QuoteRequestStatus = item.QuoteRequestStatus,
 						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
@@ -690,6 +692,7 @@ namespace DomainQE.Repositories
 						product = new Models.Product_DB()
 						{
 							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
 							ProductFamily = item.ProductFamily,
 							ProductType = item.ProductType,
 							AccessType = item.AccessType,

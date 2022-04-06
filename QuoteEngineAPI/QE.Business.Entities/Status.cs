@@ -15,7 +15,8 @@ namespace QE.Business.Entities
         PendingPrequalification,
         PrequalificationComplete,
         ProductAndPricingPending,
-        CompletedPricing
+        CompletedPricing,
+        ManualReviewNeeded=28
     }
     public enum QuoteDetailStatus { 
         Initiated = 9,

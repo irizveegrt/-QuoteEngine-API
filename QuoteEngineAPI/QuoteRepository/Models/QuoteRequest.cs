@@ -33,6 +33,7 @@ namespace DomainQE.Models
         {
             graniteQuoteLocationProducts = new List<Product>();
         }
+        public string quoteLocationID { get; set; }
         public string quoteLocationName { get; set; }
         public string quoteTelephone { get; set; }
         public string quoteAddress1 { get; set; }

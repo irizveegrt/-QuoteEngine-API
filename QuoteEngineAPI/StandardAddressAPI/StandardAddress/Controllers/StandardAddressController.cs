@@ -28,12 +28,12 @@ namespace StandardAddressAPI.Controllers
 
         private readonly ServerConfiguration _config;
 
-        private readonly
+      /* private readonly
         static string _address = "http://localhost:60945/api/MelissaAddress";
 private readonly
         static string _addressm = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
-        static string _proxyUrl = "https://qefwdproxysit.granitenet.com:6443";
-
+        //static string _proxyUrl = "https://qefwdproxysit.granitenet.com:6443";
+      */
 
         public StandardAddressController(StandardAddressRepository repository,
             IOptionsMonitor<ServerConfiguration> config,
