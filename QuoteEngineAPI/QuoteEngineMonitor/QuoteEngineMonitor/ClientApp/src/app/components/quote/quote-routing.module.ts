@@ -22,7 +22,7 @@ const QuoteRoutes:  Routes = [
     canActivate: [AppRoutingGuard],
     data: {
       breadcrumb: 'Quote Edit',
-      requiredPermissions: [AppPermissions.VendorScreen, AppPermissions.ContractScreen, AppPermissions.ProductScreen]
+      requiredPermissions: []
     }
   }
 ];

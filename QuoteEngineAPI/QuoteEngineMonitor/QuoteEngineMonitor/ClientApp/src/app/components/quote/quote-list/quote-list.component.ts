@@ -30,7 +30,7 @@ export class QuoteListComponent implements OnInit, OnDestroy {
     // this.urlSafe = this.sanitizer.bypassSecurityTrustUrl(this.url); 
   }
 
-  @ViewChild('iframe') iframe: ElementRef | null = null;
+ // @ViewChild('iframe') iframe: ElementRef | null = null;
 
   public url = '/healthchecks-ui';
   public urlSafe: SafeResourceUrl | null = null;

@@ -1,4 +1,4 @@
-.navbar { height: 66px; background:#3B5AA9; color:#ffff; position:relative; left:340px; top:-40px;  width:calc(100vw - 340px)!important; text-align:left!important; z-index:32000; background:red;}
+.navbar { height: 76px; background:#3B5AA9; color:#ffff; width:100%!important; text-align:left!important;}
 .granite-nav-regular { padding:0!important; }
 .navbar-brand { margin:0!important; cursor:pointer; }
 .navbar-brand > .logo { display:inline-block; margin-left:30px; }
@@ -10,7 +10,7 @@
 
 .navbar-user { font-weight: 500; text-align: right; margin-right:10px;}
 
-.nav-link { color:#ffff; max-width:140px; cursor:pointer;  }
+.nav-link { color:#ffff; max-width:180px; cursor:pointer;  }
 @media only screen and (max-width:1024px) {
   .nav-items { margin-left: 2px; }
   .navbar-brand > .logo { margin-left:2px; }

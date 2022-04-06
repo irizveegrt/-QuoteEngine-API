@@ -20,11 +20,9 @@ export class TopNavComponent implements OnInit {
 
         this.prevSelectedTab = this.selectedTab;
 
-        this.selectedTab = this.url.startsWith('/vendors')      ? 1:
-                           this.url.startsWith('/contracts')    ? 2:
-                           this.url.startsWith('/products')     ? 3:
-                           this.url.startsWith('/costcatalog') ? 4:
-                           this.url.startsWith('/setting')      ? 5: 1;
+        this.selectedTab = this.url.startsWith('/healthcheck') ? 1:
+                           this.url.startsWith('/quotes')      ? 2:
+                           this.url.startsWith('/setting')     ? 3: 1;
 
       }
     });
@@ -40,9 +38,7 @@ export class TopNavComponent implements OnInit {
   ngOnInit() { /* NOP */ } 
 
   hasPermission(permission: AppPermissions) {
-    return this.authorizationService.hasPermission(permission) ||
-           ((permission === AppPermissions.ContractScreen || permission === AppPermissions.ProductScreen) &&
-           this.authorizationService.hasPermission(AppPermissions.ContractProductScreen) );
+    return true;
   }
 
   showSnackbar(msg: string) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', duration:(1000*4) }); }
@@ -55,13 +51,11 @@ export class TopNavComponent implements OnInit {
     this.prevSelectedTab = this.selectedTab;
 
     switch((this.selectedTab = tabIndex)) {
-       case 1: url = "vendors"; break;
-       case 2: url = "contracts"; break;
-       case 3: url = "products"; break;
-       case 4: url = "costcatalog"; break;
-       case 5: url = "setting"; break;
+       case 1: url = "healthcheck"; break;
+       case 2: url = "quotes"; break;
+       case 3: url = "setting"; break;
         default:
-          url = "vendors";
+          url = "healthcheck";
     }
     //if (url === "costcatalog") {
     //  this.showSnackbar("This menu option is not implemented, yet.");
