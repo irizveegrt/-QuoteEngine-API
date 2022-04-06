@@ -55,7 +55,7 @@ namespace QuoteEngineAPI.Service
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_a3RequestBodyJsonElement);
 
-                        var a3Response = await client.PostAsync<dynamic>(a3RestRequest).Result;
+                        var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                         return a3Response;
                     }
 
@@ -147,14 +147,14 @@ namespace QuoteEngineAPI.Service
                         Vendor__c = o.VendorName,
                         Frequency__c = o.Frequency,
 
-                        QE_Cost__c = o.Cost.ToString(),
-                        Product_Rate__c = o.Rate.ToString(),
+                        QE_Cost__c = o.Cost == null ? null : o.Cost.ToString(),
+                        Product_Rate__c = o.Rate == null ? null : o.Rate.ToString(),
 
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
-                        Download_Speed__c = Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
-                        Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
+                        Upload_Speed__c = o.UploadSpeedInKbps == null ? null :  Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         Contract_Term__c = o.ContractTerm,
                         Carrier_Address__c = o.CarrierAddress,
