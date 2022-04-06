@@ -31,13 +31,13 @@ namespace QuoteEngineAPI.Service
         }
 
 
-        public  Task<object> QuoteFinalResponse(int quoteId)
+        public async Task<object> QuoteFinalResponse(int quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
 
             try
             {
-                var result =  _quoteRepository.GetQuoteOutput(quoteId).Result;
+                var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
                 if (result != null)
                 {
                     A3Request a3Request = BuildQuoteResponse(result);
@@ -55,7 +55,7 @@ namespace QuoteEngineAPI.Service
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_a3RequestBodyJsonElement);
 
-                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
+                        var a3Response = await client.PostAsync<dynamic>(a3RestRequest).Result;
                         return a3Response;
                     }
 
