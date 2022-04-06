@@ -7,6 +7,7 @@ using QE.Business.Entities;
 using System;
 using System.Threading.Tasks;
 using System.Linq;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -17,6 +18,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<ServiceAvailabilityResponseEventConsumer> _logger;
 
         private readonly QuoteRepository _repository;
+        private readonly QuoteAutoResponseService quoteAutoResponseService;
         // private readonly ServerConfiguration _config;
 
         public ServiceAvailabilityResponseEventConsumer(IMapper mapper, ILogger<ServiceAvailabilityResponseEventConsumer> logger,
@@ -44,31 +46,49 @@ namespace QuoteEngineAPI.EventBusConsumer
                     _logger.LogInformation("Service Availability Event RESPONSE context message empty");
                     return;
                 }
-                //1. Get LocationQuotes
-                var quoteServicableDbContext = _repository.GetQuoteServiceByProductLocation(Convert.ToInt32(context.Message.QuoteRequestLocationID)).Result.ToList();
+                
+                bool IsQuoteCompleted = false;
 
-                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.PrequalificationComplete);
-
-                if (context.Message != null && context.Message._msResponse == null)
+                if (context.Message != null && context.Message._msResponse == null )
                 {
                     _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
-                    await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.ReadyForPrequalification);
+
+
+                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID),
+                        (
+                            context.Message.comment.Contains("MS RFQ") ? (int)QuoteDetailStatus.RFQFail 
+                            : (int)QuoteDetailStatus.GetQuoteDetailsFail
+                        ));
+                    await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.ManualReviewNeeded);
                     return;
                 }
-                // var command = _mapper.Map<command>(context.Message);
-                //  var result = await _mediator.Send(command);
-                var _list = context.Message._msResponse.quotes;
-
-                foreach (var e in _list)
+                else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse == null)
                 {
-                    _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
+                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID), (int)QuoteDetailStatus.ErrorPIM);
+                    await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.ManualReviewNeeded);
                 }
-
+                else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse!=null )
+                {
+                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID), (int)QuoteDetailStatus.CompletedPIM);
+                    IsQuoteCompleted = true;
+                }
+              
                 // TODO: update status
-                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.CompletedPricing);
                 // TODO: check if batch is complete
-
                 // TODO: prepare package to publish to A3
+                if (IsQuoteCompleted)
+                {
+                    var quoteDbContext = _repository.GetQuoteServiceByProductLocation(Convert.ToInt32(context.Message.QuoteRequesttId)).Result.ToList();
+                    bool IsAllPimCallDone = quoteDbContext.All(lp => lp.QuoteRequestStatus == QuoteDetailStatus.CompletedPIM.ToString());
+                    if (IsAllPimCallDone)
+                    {
+                        await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.CompletedPricing);
+                        #region Auto Push to A3
+                        await quoteAutoResponseService.QuoteFinalResponse(Convert.ToInt32(context.Message.QuoteRequesttId));
+                        #endregion
+
+                    }
+                }
 
 
                 _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);

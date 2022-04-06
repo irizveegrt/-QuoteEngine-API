@@ -1,0 +1,199 @@
+﻿using AutoMapper;
+using DomainQE.Repositories;
+using EventBus.Messages.Events;
+using MassTransit;
+using Microsoft.Extensions.Logging;
+using QE.Business.Entities;
+using DomainQE.Configuration;
+using System;
+using System.Threading.Tasks;
+using System.Linq;
+using Microsoft.Extensions.Options;
+using System.Text;
+using System.Collections.Generic;
+using RestSharp;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System.Text.Json;
+
+namespace QuoteEngineAPI.Service
+{
+    public class QuoteAutoResponseService
+    {
+        private readonly ILogger<QuoteAutoResponseService> _logger;
+        private readonly QuoteRepository _quoteRepository;
+        private readonly ServerConfiguration _config;
+        public QuoteAutoResponseService(ILogger<QuoteAutoResponseService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository)
+        {
+            _logger = logger; 
+            _config = config.CurrentValue; 
+            _quoteRepository = quoteRepository; 
+        }
+
+
+        public  Task<object> QuoteFinalResponse(Int32 quoteId)
+        {
+            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
+
+            try
+            {
+                var result =  _quoteRepository.GetQuoteOutput(quoteId).Result;
+                if (result != null)
+                {
+                    A3Request a3Request = BuildQuoteResponse(result);
+
+                    var access_token = GetA3Token();
+                    if (!string.IsNullOrEmpty(access_token))
+                    {
+                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+
+                        var client = new RestClient(_config.BaseUrl);
+                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                            .AddHeader("Authorization", "Bearer " + access_token)
+                            .AddHeader("Content-Type", "application/json")
+                            .AddJsonBody(_a3RequestBodyJsonElement);
+
+                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
+                        return a3Response;
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error Submitting Request back :" + quoteId);
+            }
+
+
+            return null; // new { Error = "Requested Quote Response Failed", hasError = true };
+
+        }
+
+        #region Additional
+        string GetA3Token()
+        {
+            try
+            {
+
+                var client = new RestClient(_config.BaseUrl);
+                
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+
+            }
+            return string.Empty;
+        }
+
+        A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
+        {
+            A3Request a3Request = new A3Request();
+            List<A3Record> _request = new List<A3Record>();
+
+            foreach (dynamic o in _quoteList)
+            {
+                _request.Add(
+                    new A3Record()
+                    {
+                        attributes = new A3Attributes()
+                        {
+                            type = "Quote_Request_Rates__c",
+                            url = "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                            referenceId = RandomString(5)
+                        },
+                        Quote_Location_Option__c = o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
+                        Quote_Request_ID__c = o.QuoteRequestID.ToString(),
+                        Quote_Request_Status__c = o.QuoteRequestStatus,
+                        Quote_ID__c = o.A3QuoteID.ToString(),
+                        Quote_Request_Location_ID__c = o.QuoteRequestLocationID.ToString(),
+                        Standardized_Address__c = o.StandardizedAddress,
+                        Standardized_Address2__c = o.StandardizedAddress2,
+                        Standardized_City__c = o.StandardizedCity,
+                        Standardized_State__c = o.StandardizedState,
+                        Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
+                        Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
+                        Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
+                        Record_Status__c = o.QuoteRecordStatus,
+                        Record_Error_Info__c = o.RecordErrorInfo,
+                        Read_Flag__c = (o.ReadFlag == "t" ? true : false),
+                        RFQ_Number__c = o.RFQNumber == null ? null : Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
+                        Product_Family__c = o.ProductFamily,
+                        Product_Type__c = o.ProductType,
+                        Access_Type__c = o.AccessType,
+                        Product_Description__c = o.ProductDesc,
+                        Product_Group__c = o.ProductGroup,
+                        Vendor__c = o.VendorName,
+                        Frequency__c = o.Frequency,
+
+                        QE_Cost__c = o.Cost.ToString(),
+                        Product_Rate__c = o.Rate.ToString(),
+
+                        Product_Detail1__c = o.ProductDetail1,
+                        Product_Detail2__c = o.ProductDetail2,
+                        Product_Detail3__c = o.ProductDetail3,
+                        Download_Speed__c = Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
+                        Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        Ip_Quantity__c = o.IpQuantity,
+                        Contract_Term__c = o.ContractTerm,
+                        Carrier_Address__c = o.CarrierAddress,
+                        Carrier_City__c = o.CarrierCity,
+                        Carrier_State__c = o.CarrierState,
+                        Carrier_Zip__c = o.CarrierZip,
+                        Building_Status__c = o.BuildingStatus,
+                        Prequal_Results__c = o.PrequalResults,
+                        Prequal_Status__c = o.PrequalStatus,
+                        // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                    }
+                );
+            }
+
+            a3Request.records = _request.ToArray();
+
+
+
+            return a3Request;
+
+        }
+
+        #region Random Generate
+        private static Random random = new Random((int)DateTime.Now.Ticks);
+        private string RandomString(int size)
+        {
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var builder = new StringBuilder();
+
+            for (var i = 0; i < size; i++)
+            {
+                var c = pool[random.Next(0, pool.Length)];
+                builder.Append(c);
+            }
+
+            return builder.ToString();
+        }
+        #endregion
+        #endregion
+
+    }
+}

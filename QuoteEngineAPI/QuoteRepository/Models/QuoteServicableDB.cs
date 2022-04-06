@@ -10,6 +10,7 @@ namespace DomainQE.Models
     public class QuoteServicableDB
     {
         public int QuoteRequestID { get; set; }
+        public string QuoteRequestStatus { get; set; }
         public customerInfo_DB customerInfo { get; set; }
         public Location_DB location { get; set; }
         public Product_DB product { get; set; }
@@ -26,6 +27,7 @@ namespace DomainQE.Models
     public class Location_DB
     {
         public int QuoteRequestLocationID { get; set; }
+        
         public string location_name { get; set; }
         public string npanxx { get; set; }
         public string street { get; set; }
@@ -38,7 +40,7 @@ namespace DomainQE.Models
     public class Product_DB
     {
         public int QuoteRequestLocationProductId { get; set; }
-
+        public string QuoteLocationProductStatus { get; set; }
         public string ProductFamily { get; set; }
         public string ProductType { get; set; }
         public string AccessType { get; set; }

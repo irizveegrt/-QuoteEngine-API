@@ -347,7 +347,7 @@ namespace QuoteEngineAPI.Controllers
         private static Random random = new Random((int)DateTime.Now.Ticks);
         private string RandomString(int size)
         {
-            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
             var builder = new StringBuilder();
 
             for (var i = 0; i < size; i++)

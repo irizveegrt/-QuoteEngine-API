@@ -42,9 +42,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+            {
+                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                QuoteRequesttId = context.Message.QuoteRequesttId,
+                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+            };
+
             //try
             //{
-            int _quoteRequestLocationProductID = context.Message.QuoteRequestProductLocationID;
+            int _quoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
             QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
 
             #region Call MasterStream [POST Call] & Request and Response
@@ -82,6 +89,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
                 //3 Save Response Error
                 var responseErrorPartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, null, null, null, null, _error).Result;
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + _error;
+                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
                 return;
             }
@@ -142,6 +153,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 //3 Save Response- Error
                 returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + _error;
+                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+                return;
             }
 
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
@@ -149,6 +166,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             if(dobj == null)
             {
                 _logger.LogInformation("Invalid Response - null return");
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Invalid Response -null return ";
+                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
                 return;
             }
             if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
@@ -173,11 +195,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
                     //3 Save Response- Error
                     returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
-                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+                   
 
-                    returnData._msResponse = null;
-                    returnData.QuoteRequestLocationID = _quoteRequestLocationProductID;
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
+                    returnEventData._msResponse = null;
+                    returnEventData.comment = "MS Get" + _error;
+
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                    return;
                 }
                 else
                 {
@@ -188,10 +212,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject).Result;
 
-
+                    returnEventData._msResponse = rootobject;
 
                     #region PIM Call
-                    
+                    PimResponse pimResponse = null;
                     _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
                     //(int count, IEnumerable<dynamic>  _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
                     //List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
@@ -207,7 +231,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM)).Result;
                     try
                     {
-                        _logger.LogInformation("Get PIm Token ");
+                        _logger.LogInformation("Get PIM Token ");
                         var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
                         _logger.LogInformation("Received PIM Token And Do Batch productlocations");
 
@@ -221,35 +245,40 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_pimRequestBodyJsonElement);
-                        var pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
+                        pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
 
-                        _logger.LogInformation("Received PIm Response ");
+                        _logger.LogInformation("Received PIM Response ");
 
                         if (pimResponse.status=="success")// && pimResponse.data.Length>0)
                         {
                             int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), _graniteDefaultRateAndCost).Result;
+                            returnEventData._pimResponse = pimResponse;
                         }
                         else
                         {
+                            returnEventData._pimResponse = null;
+                            returnEventData.comment = "PIM " + "Failed";
                             int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, null,"Bad Request Error").Result;
+                        
                         }
 
 
                     }
                     catch(Exception e)
                     {
-                        _logger.LogInformation("Exception thrown - PIM API call ");
+                        _logger.LogInformation("Exception thrown - PIM API call "+ e.Message.ToString());
+                        returnEventData.comment = "PIM " + "Failed";
                     }
                     #endregion
 
 
                     //publish the response.
                     //TODO: normalize data into event structure.
-                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+                    //var returnData = new ServiceAvailabilityDIAResponseEvent();
 
-                    returnData._msResponse = rootobject;
-                    returnData.QuoteRequestLocationID =_quoteRequestLocationProductID;
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
+                   // returnEventData._msResponse = rootobject;
+                    returnEventData._pimResponse = pimResponse;
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
                 }
 
 
