@@ -41,6 +41,15 @@ namespace QuoteEngineAPI.Controllers
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
         }
 
+
+        [HttpGet]
+        public async Task<ActionResult> GetList()
+        {
+
+            var details = await _quoteRepository.GetQuoteDetails();
+            return Ok(details);
+        }
+
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
