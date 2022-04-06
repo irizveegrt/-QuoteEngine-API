@@ -8,7 +8,7 @@ const routes: Routes = [
       children: [
         {
           path: '', 
-          redirectTo: '/quotes', 
+          redirectTo: '/healthcheck', 
           pathMatch: 'full',
  //          canActivate: [AppRoutingGuard]
         }

@@ -14,6 +14,7 @@ import { MaterialModule } from './material.module';
 
 import { LandingModule } from './landing/landing.module';
 import { SharedModule } from './shared/shared.module';
+import { HealthcheckModule } from './components/healthcheck/healthcheck.module';
 import { QuoteModule } from './components/quote/quote.module';
 
 import { RouteEventsService } from './shared/services/route-events.service';
@@ -35,6 +36,7 @@ import { RouteEventsService } from './shared/services/route-events.service';
     BrowserAnimationsModule,
     SharedModule,
     LandingModule,
+    HealthcheckModule,
     QuoteModule,
     MaterialModule
   ],

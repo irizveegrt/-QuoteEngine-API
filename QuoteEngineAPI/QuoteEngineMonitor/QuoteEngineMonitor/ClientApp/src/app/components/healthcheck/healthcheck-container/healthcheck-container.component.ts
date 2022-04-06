@@ -25,7 +25,7 @@ export class HealthcheckContainerComponent implements OnInit, OnDestroy {
 
   @ViewChild('iframe') iframe: ElementRef | null = null;
 
-  public url = '/healthchecks-ui';
+  public url = 'https://localhost:44361/healthchecks-ui';
   public urlSafe: SafeResourceUrl | null = null;
 
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);

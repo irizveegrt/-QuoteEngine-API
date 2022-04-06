@@ -13,7 +13,7 @@ const QuoteRoutes:  Routes = [
     canActivate: [AppRoutingGuard],
     data: {
       breadcrumb: 'Quote List',
-      requiredPermissions: [AppPermissions.VendorScreen]
+      requiredPermissions: []
     },
   },
   {

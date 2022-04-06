@@ -14,8 +14,7 @@ import { MaterialModule } from '../../material.module';
 
 import { SharedModule } from '../../shared/shared.module';
 
-import { QuoteService } from './quote.service';
-import { QuoteRoutingModule } from './quote-routing.module';
+import { HealthcheckRoutingModule } from './healthcheck-routing.module';
 
 import { HealthcheckContainerComponent } from './healthcheck-container/healthcheck-container.component';
 
@@ -24,7 +23,7 @@ import { HealthcheckContainerComponent } from './healthcheck-container/healthche
     HealthcheckContainerComponent,
   ],
   imports: [
-    QuoteRoutingModule,
+    HealthcheckRoutingModule,
     HttpClientModule,
     BrowserModule,
     BrowserAnimationsModule,
@@ -40,7 +39,6 @@ import { HealthcheckContainerComponent } from './healthcheck-container/healthche
     SharedModule,
   ],
   providers: [
-    QuoteService,
   ],
   entryComponents: [/*HealthcheckContainerComponent*/],
 

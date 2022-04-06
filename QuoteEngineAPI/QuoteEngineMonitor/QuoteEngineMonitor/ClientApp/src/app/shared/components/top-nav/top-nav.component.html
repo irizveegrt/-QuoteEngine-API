@@ -1,8 +1,14 @@
 <nav class="navbar navbar-expand fixed-top granite-nav-regular">
+  <a class="navbar-brand">
+    <div class="logo"><!--<img class="d-none d-lg-inline-block" src="/assets/images/appLogo/Logo.PNG" alt="Cost Management System" />--></div>
+    <div class="text">
+      <span>QUOTE API MONITOR</span>
+    </div>
+  </a>
   <div class="nav nav-pills nav-justified nav-items">
-    <div class="nav-item nav-link mx-" [ngClass]="selectedTab === 1? 'active': ''" (click)="selectTab(1)">Health Check</div>
-    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 2? 'active': ''" (click)="selectTab(2)">Quotes</div>
-    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 5? 'active': ''" (click)="selectTab(5)" [style.visibility]="">SETTINGS</div>
+    <div class="nav-item nav-link mx-3" [ngClass]="selectedTab === 1? 'active': ''"  (click)="selectTab(1)" style="white-space:nowrap">HEALTH CHECK</div>
+    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 2? 'active': ''" (click)="selectTab(2)">QUOTE</div>
+    <div class="nav-link nav-link mx-3" [ngClass]="selectedTab === 5? 'active': ''" (click)="selectTab(3)" [style.visibility]="">SETTINGS</div>
     <div class="nav-item nav-right">
       <span>Welcome </span><span class="navbar-user">{{userName}}</span>
     </div>

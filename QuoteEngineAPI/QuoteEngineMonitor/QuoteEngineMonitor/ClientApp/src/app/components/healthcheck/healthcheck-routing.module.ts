@@ -7,8 +7,8 @@ import { AppPermissions } from '../../shared/models/constants';
 import { HealthcheckContainerComponent } from './healthcheck-container/healthcheck-container.component';
 
 const HealthcheckRoutes:  Routes = [
-{
-    path: 'quotes',
+  {
+    path: 'healthcheck',
     component: HealthcheckContainerComponent,
     canActivate: [AppRoutingGuard],
     data: {
@@ -22,4 +22,4 @@ const HealthcheckRoutes:  Routes = [
     imports: [RouterModule.forChild(HealthcheckRoutes)],
     exports: [RouterModule]
 })
-export class QuoteRoutingModule { }
+export class HealthcheckRoutingModule { }
