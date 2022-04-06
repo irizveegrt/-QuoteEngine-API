@@ -31,7 +31,7 @@ namespace QuoteEngineAPI.Service
         }
 
 
-        public  Task<object> QuoteFinalResponse(Int32 quoteId)
+        public  Task<object> QuoteFinalResponse(int quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
 

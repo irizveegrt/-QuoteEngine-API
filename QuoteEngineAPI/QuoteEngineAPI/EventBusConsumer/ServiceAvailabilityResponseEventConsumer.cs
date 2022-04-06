@@ -78,13 +78,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // TODO: prepare package to publish to A3
                 if (IsQuoteCompleted)
                 {
-                    var quoteDbContext = _repository.GetQuoteServiceByProductLocation(Convert.ToInt32(context.Message.QuoteRequesttId)).Result.ToList();
-                    bool IsAllPimCallDone = quoteDbContext.All(lp => lp.QuoteRequestStatus == QuoteDetailStatus.CompletedPIM.ToString());
+                    var quoteDbContext = _repository.GetQuoteService(Convert.ToInt32(context.Message.QuoteRequesttId)).Result.ToList();
+                    bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
                     if (IsAllPimCallDone)
                     {
                         await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.CompletedPricing);
                         #region Auto Push to A3
-                        await quoteAutoResponseService.QuoteFinalResponse(Convert.ToInt32(context.Message.QuoteRequesttId));
+                        var result = await quoteAutoResponseService.QuoteFinalResponse(Convert.ToInt32(context.Message.QuoteRequesttId));
                         #endregion
 
                     }
