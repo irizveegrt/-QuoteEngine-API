@@ -277,7 +277,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     //var returnData = new ServiceAvailabilityDIAResponseEvent();
 
                    // returnEventData._msResponse = rootobject;
-                    returnEventData._pimResponse = pimResponse;
+                    //returnEventData._pimResponse = pimResponse;
                     await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
                 }
 
