@@ -86,7 +86,7 @@ namespace QuoteEngineMonitor
 
             services.AddScoped<EmployeeRepository>();
             services.AddScoped<QuoteRepository>(); 
-            services.AddHealthChecksUI(); // .AddSqlServerStorage(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+            services.AddHealthChecksUI().AddInMemoryStorage(); // .AddSqlServerStorage(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
 
             services.AddSwaggerGen();
         }

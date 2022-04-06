@@ -32,7 +32,7 @@ export class QuoteListComponent implements OnInit, OnDestroy {
 
   @ViewChild('iframe') iframe: ElementRef | null = null;
 
-  public url = 'http://localhost:54456/healthchecks-ui';
+  public url = '/healthchecks-ui';
   public urlSafe: SafeResourceUrl | null = null;
 
   quotes: QuoteDto[] = [];
