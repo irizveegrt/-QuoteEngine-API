@@ -8,6 +8,7 @@ import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import {Observable, ReplaySubject} from 'rxjs';
+import { environment } from '.././../../../environments/environment';
 
 import { ProgressBarService } from '../../../shared/components/progress-bar/progress-bar.service';
 import { AuthorizationService } from '../../../shared/services/authorization.service';
@@ -25,7 +26,7 @@ export class HealthcheckContainerComponent implements OnInit, OnDestroy {
 
   @ViewChild('iframe') iframe: ElementRef | null = null;
 
-  public url = 'https://localhost:44361/healthchecks-ui';
+  public url = environment.apiUrl +'/healthchecks-ui';
   public urlSafe: SafeResourceUrl | null = null;
 
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);

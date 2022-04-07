@@ -1,4 +1,5 @@
 ﻿#region Using
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,17 +14,15 @@ namespace QuoteEngineMonitor.Controllers
     [Authorize, Route("api/User")]
 	public class UserController : BaseController
 	{
-		public UserController(ILogger<UserController> logger, EmployeeRepository employeeRepository): base(logger)
+		public UserController(ILogger<UserController> logger, IServiceProvider serviceProvider, EmployeeRepository employeeRepository): base(logger, serviceProvider)
 		{
 			_employeeRepository = employeeRepository; 
 		}
 
 		[HttpGet]	
 		public async Task<EmployeeDto> GetUser()
-		{ 
-			await Task.Run(() => { });
-
-			return new EmployeeDto();
+		{
+			return await Task.Run(( ) => ApplicationUser);
 		}
 
 		#region Fields

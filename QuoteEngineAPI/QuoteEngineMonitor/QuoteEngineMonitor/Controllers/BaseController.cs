@@ -15,13 +15,27 @@ namespace QuoteEngineMonitor.Controllers
 	[ApiController]
     public class BaseController : ControllerBase
     {
-		public BaseController(ILogger logger)
+		public BaseController(ILogger logger, IServiceProvider serviceProvider)
 		{
-			_logger = logger; 
+			_logger = logger; _serviceProvider = serviceProvider;
 		}
+
+		private async Task<UserDto> GetUser( )
+		{
+			var employeeRepository = _serviceProvider.GetService(typeof(EmployeeRepository)) as EmployeeRepository;
+
+			var employee = await employeeRepository.GetEmployeeByDomainId((User.Identity as WindowsIdentity)?.Name);
+
+			return (_user =  UserDto.FromEmployee(employee));
+		}
+
+
+		protected UserDto ApplicationUser { get { return _user == null? _user = GetUser().Result : _user; } }
 
 		#region Fields
 		protected readonly ILogger _logger;
+		protected readonly IServiceProvider _serviceProvider;
+		static private UserDto _user;
 		#endregion
 	}
 }

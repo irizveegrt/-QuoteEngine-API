@@ -1,4 +1,5 @@
 ﻿#region Using
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -14,9 +15,9 @@ namespace QuoteEngineMonitor.Controllers
     [Authorize, Route("api/quote")]
 	public class QuoteController : BaseController
 	{
-		public QuoteController(ILogger<UserController> logger, EmployeeRepository employeeRepository): base(logger)
+		public QuoteController(ILogger<UserController> logger, IServiceProvider serviceProvider, QuoteRepository quoteRepository) : base(logger, serviceProvider)
 		{
-			_employeeRepository = employeeRepository; 
+			_quoteRepository = quoteRepository; 
 		}
 
 		[HttpPost("getquotes")]	
@@ -32,7 +33,7 @@ namespace QuoteEngineMonitor.Controllers
 		}
 
 		#region Fields
-		private readonly EmployeeRepository _employeeRepository;
+		private readonly QuoteRepository _quoteRepository;
 		#endregion
 	}
 }

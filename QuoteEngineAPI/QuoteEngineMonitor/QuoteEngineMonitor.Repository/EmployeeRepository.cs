@@ -19,7 +19,7 @@ namespace QuoteEngineMonitor.Repository
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
 
-		public async Task<EmployeeDto> GetEmployeeByDomainId(string grt0DomainLogin, int employeeID)
+		public async Task<EmployeeDto> GetEmployeeByDomainId(string grt0DomainLogin, int employeeID = 0)
 		{
 			using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.CornerstoneConnectionString))
 			using (SqlCommand cmd = new SqlCommand("[Employee].[GetEmployeebyDomainLogin]", sqlConnection) { CommandType = CommandType.StoredProcedure })
@@ -37,21 +37,21 @@ namespace QuoteEngineMonitor.Repository
 					var returnCodeOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = System.Data.SqlDbType.Int, Direction = System.Data.ParameterDirection.Output });
 					
 					await sqlConnection.OpenAsync();
-					using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+					using (SqlDataReader sqlDataReader = await cmd.ExecuteReaderAsync())
 					{
-						while (await reader.ReadAsync())
+						if (await sqlDataReader.ReadAsync())
 						{
 							employee = new EmployeeDto
 							{
-								Id				= reader.GetInt32("EMPLOYEE_ID"),
-								Name			= reader.GetString("NAME"),
-								ReportsTo		= reader.GetInt32("REPORTS_TO"),
-								Title			= reader.GetString("TITLE"),
-								InactiveDate	= reader.GetDateTime("INACTIVE_DT"),
-								Phone			= reader.GetString("PHONE"),
-								Email			= reader.GetString("EMAIL"),
-								LastLogin		= reader.GetDateTime("LAST_LOGIN"),
-								SystemId		= reader.GetString("SYSTEM_ID"),
+								Id				= sqlDataReader.GetInt32("EMPLOYEE_ID"),
+								Name			= sqlDataReader.GetString("NAME"),
+								ReportsTo		= sqlDataReader.GetInt32("REPORTS_TO"),
+								Title			= sqlDataReader.GetString("TITLE"),
+						  //	InactiveDate	= sqlDataReader.GetDateTime("INACTIVE_DT"),
+								Phone			= sqlDataReader.GetString("PHONE"),
+								Email			= sqlDataReader.GetString("EMAIL"),
+								LastLogin		= sqlDataReader.GetDateTime("LAST_LOGIN"),
+								SystemId		= sqlDataReader.GetString("SYSTEM_ID"),
 								GRT0DomainLogin = grt0DomainLogin
 							};
 						}
@@ -59,7 +59,7 @@ namespace QuoteEngineMonitor.Repository
 				} 
 				catch (Exception ex)
 				{
-					if (ex != null) _logger.LogError(ex, "GetEmployeeByDomainLoginAsync(" + grt0DomainLogin + "," + employeeID + ")");
+					if (ex != null) _logger.LogError(ex, "GetEmployeeByDomainId("+ grt0DomainLogin +","+ employeeID +")");
 				}
 
 				return employee;

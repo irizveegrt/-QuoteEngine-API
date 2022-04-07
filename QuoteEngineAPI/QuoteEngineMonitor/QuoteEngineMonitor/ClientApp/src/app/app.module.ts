@@ -25,7 +25,7 @@ import { RouteEventsService } from './shared/services/route-events.service';
   ],
   exports: [
     MaterialModule,
-    SharedModule
+    SharedModule,
   ],
   imports: [
     FormsModule,    

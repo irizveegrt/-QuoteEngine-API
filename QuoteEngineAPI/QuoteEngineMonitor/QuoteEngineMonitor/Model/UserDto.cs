@@ -18,14 +18,13 @@ namespace QuoteEngineMonitor.Model
                                  Phone           = dto.Phone,
                                  Email           = dto.Email,
                                  LastLogin       = dto.LastLogin,
-                                GRT0DomainLogin = dto.GRT0DomainLogin,
-                                SystemId        = dto.SystemId      };
+                                 GRT0DomainLogin = dto.GRT0DomainLogin,
+                                 SystemId        = dto.SystemId      };
         }
 
         public string FirstName => (!string.IsNullOrEmpty(Name)? Name.Split(' ')[0]: "");
         public string LastName => (!string.IsNullOrEmpty(Name) ? Name.Split(' ')[1] : "");
 
-        // Don't deserialize this property. In fact, always set it to null after deserialization.
         [JsonProperty(Required = Required.Default)]
         public UserDto ImpersonatedUser { get; set; }
 
