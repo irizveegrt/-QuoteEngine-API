@@ -26,9 +26,8 @@ namespace QuoteEngineMonitor.Controllers
 
 			var employee = await employeeRepository.GetEmployeeByDomainId((User.Identity as WindowsIdentity)?.Name);
 
-			return (_user =  UserDto.FromEmployee(employee));
+			return (_user = UserDto.FromEmployee(employee));
 		}
-
 
 		protected UserDto ApplicationUser { get { return _user == null? _user = GetUser().Result : _user; } }
 

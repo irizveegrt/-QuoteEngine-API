@@ -1,55 +1,97 @@
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, NgZone } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-
-import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
-
-import {Observable, ReplaySubject} from 'rxjs';
-import {startWith, map, take, takeUntil} from 'rxjs/operators';
-
-import { SortDirections, SortVendorColumns, AppPermissions } from '../../../shared/models/constants';
-import { ConfirmDialogModel, ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { ProgressBarService } from '../../../shared/components/progress-bar/progress-bar.service';
-import { AuthorizationService } from '../../../shared/services/authorization.service';
-import { PersistanceService } from '../../../shared/services/persistance.service';
-import { QuoteDto } from '../models/quoteDto';
+import {
+  AfterViewInit,
+  Component,
+  ComponentFactory,
+  ComponentFactoryResolver,
+  OnInit,
+  ViewChild,
+  ViewChildren,
+  ViewContainerRef,
+} from '@angular/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatRow, MatTableDataSource } from '@angular/material/table';
+import { QuoteLocationListComponent } from '../quote-location-list/quote-location-list.component';
+import { QuoteRequestUI } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
-
 @Component({
-  selector: 'quote-list',
+  selector: 'app-quote-list',
   templateUrl: './quote-list.component.html',
-  styleUrls: [ '../../../app-granite.component.css', './quote-list.component.css']
+  styleUrls: ['./quote-list.component.scss'],
 })
-export class QuoteListComponent implements OnInit, OnDestroy {
-  constructor(public sanitizer: DomSanitizer, public authorizationService: AuthorizationService, public persistanceService: PersistanceService, private quoteService: QuoteService, protected progressBarService: ProgressBarService, private dialog: MatDialog, private datePipe: DatePipe, private ngZone: NgZone, private router: Router, private snackBar: MatSnackBar) {
-    // this.urlSafe = this.sanitizer.bypassSecurityTrustUrl(this.url); 
+export class QuoteListComponent implements OnInit, AfterViewInit {
+  allQuotes: QuoteRequestUI[] = [];
+  error: any;
+  dataSource!: MatTableDataSource<any>;
+  expandedRow: any;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+  @ViewChildren('tableRow', { read: ViewContainerRef }) rowContainers: MatRow[] | null = null;
+
+  constructor(
+    private resolver: ComponentFactoryResolver,
+    private _quoteService: QuoteService
+  ) {}
+  displayedColumns: any[] = [];
+
+  getDisplayedColumns(): string[] {
+    return this.displayedColumns;
   }
 
- // @ViewChild('iframe') iframe: ElementRef | null = null;
+  ngAfterViewInit() {
+    this._quoteService.getQuotes().subscribe(
+      (data) => {
+        this.allQuotes = data;
+        this.dataSource = new MatTableDataSource(this.allQuotes);
+        console.log(data);
+      },
 
-  public url = '/healthchecks-ui';
-  public urlSafe: SafeResourceUrl | null = null;
-
-  quotes: QuoteDto[] = [];
-  private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);
-
-    ngOnInit(): void { this.urlSafe = this.sanitizer.bypassSecurityTrustResourceUrl(this.url); this.loadQuotes(); }
-  ngOnDestroy() { this.destroyed$.next(true); this.destroyed$.complete(); }
-
-  // #region Utlity functions
-  loadQuotes() {
-    this.quoteService.getQuotes().pipe(take(1)).pipe(takeUntil(this.destroyed$)).subscribe(
-      data => { this.quotes = data; /* this.updateQuotes(); */ },
-      error => { console.log("loadQuotes failed", error); }
+      (error) => (this.error = error)
     );
+    // this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
-   // #endregion
 
-  // #region
-  // #endregion
+  public doFilter = (value: string) => {
+    this.dataSource.filter = value?.trim().toLocaleLowerCase();
+  };
+
+  ngOnInit(): void {
+    this.displayedColumns = [
+      'quoteRequestID',
+      'customerName',
+      'contactName',
+      'createdDate',
+      'quoteRequestStatus',
+      'externalQuoteId',
+    ];
+  }
+
+  insertComponent(index: number) {
+    console.log('this.rowContainers', this.rowContainers);
+    if (this.expandedRow != null) {
+      // clear old content
+//      this.rowContainers[this.expandedRow].clear();
+    }
+
+    if (this.expandedRow === index) {
+      this.expandedRow = null;
+    } else {
+      const container = this.rowContainers? this.rowContainers[index]: null;
+      console.log('container', container);
+      const factory: ComponentFactory<any> =
+        this.resolver.resolveComponentFactory(QuoteLocationListComponent);
+//     const inlineComponent = container.createComponent(factory);
+      console.log('container', container);
+
+      console.log('factory', factory);
+
+      // inlineComponent.instance.user = this.dataSource.data[index].name;
+      // inlineComponent.instance.weight = this.dataSource.data[index].weight;
+ //     inlineComponent.instance.data = this.dataSource.data[index].locations;
+  //    console.log('inlineComponent', inlineComponent);
+ //     this.expandedRow = index;
+    }
+  }
 }

@@ -22,22 +22,22 @@ namespace QuoteEngineMonitor.Repository
 		public async Task<EmployeeDto> GetEmployeeByDomainId(string grt0DomainLogin, int employeeID = 0)
 		{
 			using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.CornerstoneConnectionString))
-			using (SqlCommand cmd = new SqlCommand("[Employee].[GetEmployeebyDomainLogin]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+			using (SqlCommand sqlCommand = new SqlCommand("[Employee].[GetEmployeebyDomainLogin]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 			{
 				EmployeeDto employee = null;
 				try
 				{
-					cmd.Parameters.Add(new SqlParameter("SessionID", 0) { SqlDbType = System.Data.SqlDbType.BigInt });
-					cmd.Parameters.Add(new SqlParameter("GRT0DomainLogin", grt0DomainLogin));
-					cmd.Parameters.Add(new SqlParameter("EmployeeID", employeeID));
-					cmd.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
-					cmd.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
-					cmd.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
-					var errInfoOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = System.Data.SqlDbType.VarChar, Direction = System.Data.ParameterDirection.Output, Size = -1 });
-					var returnCodeOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = System.Data.SqlDbType.Int, Direction = System.Data.ParameterDirection.Output });
+					sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0) { SqlDbType = System.Data.SqlDbType.BigInt });
+					sqlCommand.Parameters.Add(new SqlParameter("GRT0DomainLogin", grt0DomainLogin));
+					sqlCommand.Parameters.Add(new SqlParameter("EmployeeID", employeeID));
+					sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
+					sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
+					sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = System.Data.SqlDbType.VarChar, Size = 100 });
+					var errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = System.Data.SqlDbType.VarChar, Direction = System.Data.ParameterDirection.Output, Size = -1 });
+					var returnCodeOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = System.Data.SqlDbType.Int, Direction = System.Data.ParameterDirection.Output });
 					
 					await sqlConnection.OpenAsync();
-					using (SqlDataReader sqlDataReader = await cmd.ExecuteReaderAsync())
+					using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
 					{
 						if (await sqlDataReader.ReadAsync())
 						{

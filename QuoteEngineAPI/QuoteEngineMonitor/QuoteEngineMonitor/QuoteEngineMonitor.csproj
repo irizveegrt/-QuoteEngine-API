@@ -390,8 +390,11 @@
   <ItemGroup>
     <TypeScriptCompile Remove="ClientApp\src\app\components\healthcheck\healthcheck-routing.module.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\healthcheck\healthcheck.module.ts" />
+    <TypeScriptCompile Remove="ClientApp\src\app\components\quote\models\quote-model.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote-list\quote-list.component.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\models\quoteDto.ts" />
+    <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote-location-list\quote-location-list.component.ts" />
+    <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote-product-list\quote-product-list.component.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote-routing.module.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote.module.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\quote.service.ts" />
