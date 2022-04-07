@@ -20,12 +20,7 @@ export class QuoteService extends ComponentBaseService {
   constructor(private _http: HttpClient) { super(); }
 
   getQuotes(): Observable<QuoteRequestUI[]> {
-    return this._http
-      .get<QuoteRequestUI[]>(environment.apiUrl + '/qeapi/quote')
-      .pipe(
-        map((data) => data),
-        catchError(this.handleError)
-      );
+    return this._http.post<QuoteRequestUI[]>("/api/quote/getquotes", {}).pipe(map(data => data), catchError(this.handleError) );
   }
   //getQuotes(): Observable<QuoteDto[]> {
   //  return this._http.post<QuoteDto[]>("/api/quote/getquotes", {}).pipe(map(data => data), catchError(this.handleError) );

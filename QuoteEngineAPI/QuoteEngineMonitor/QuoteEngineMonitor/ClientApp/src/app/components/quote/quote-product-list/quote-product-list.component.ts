@@ -18,7 +18,7 @@ import { QuoteService } from '../quote.service';
 @Component({
   selector: 'app-quote-product-location-list',
   templateUrl: './quote-product-list.component.html',
-  styleUrls: ['./quote-product-list.component.scss'],
+  styleUrls: ['./quote-product-list.component.css'],
 })
 export class QuoteProductListComponent implements OnInit, AfterViewInit {
   allQuotes: QuoteRequestUI[] = [];

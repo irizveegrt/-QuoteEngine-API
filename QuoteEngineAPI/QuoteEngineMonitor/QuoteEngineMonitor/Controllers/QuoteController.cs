@@ -21,15 +21,9 @@ namespace QuoteEngineMonitor.Controllers
 		}
 
 		[HttpPost("getquotes")]	
-		public async Task<IEnumerable<QuoteDto>> GetQuotes( )
+		public async Task<IEnumerable<QuoteRequestUI>> GetQuotes( )
 		{
-			List<QuoteDto> dtos = new List<QuoteDto>();
-			await Task.Run(() => 
-			{
-				for (int i = 1; i <= 10; i++) dtos.Add(new QuoteDto { Id = i, Name = "Quote (" + i + ")" });
-			});
-
-			return dtos;
+			return await _quoteRepository.GetQuoteDetails();
 		}
 
 		#region Fields
