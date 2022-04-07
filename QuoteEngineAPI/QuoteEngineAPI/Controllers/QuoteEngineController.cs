@@ -213,8 +213,14 @@ namespace QuoteEngineAPI.Controllers
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_a3RequestBodyJsonElement);
 
-                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
-                        return a3Response;
+                        // var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
+                        var a3Response = client.PostAsync(a3RestRequest).Result;
+
+                        var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+                        
+                        _logger.LogInformation("A3 Response ", a3Response.Content.ToString());
+
+                        return a3Response.Content;
                     }
 
                     //A3Response a3Response = new A3Response();
