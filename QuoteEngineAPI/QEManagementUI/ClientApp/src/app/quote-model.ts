@@ -14,6 +14,7 @@ export interface QuoteRequestUI {
 }
 
 export interface LocationUI {
+  quoteRequestDetailStatus: string;
   quoteLocationID: number;
   name: string;
   phone: string;

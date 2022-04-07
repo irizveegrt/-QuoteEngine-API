@@ -68,6 +68,7 @@ namespace DomainQE.Repositories
 				var query = string.Format(@"SELECT qr.[QuoteRequestID]
       ,qr.[QuoteRequestStatusID]
 	  ,rqs.QuoteRequestStatus
+	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
       ,qr.[QuoteRequestSourceId]
       ,qr.[QuoteCustomerName]
       ,qr.[Notes]
@@ -116,6 +117,7 @@ namespace DomainQE.Repositories
   join [Quoting].[Quote].[QuoteRequestLocationProduct] qrlp
   on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
   join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
+   join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
   where qr.CreatedDate >= DATEADD(day,-7, GETDATE())
   order by qr.QuoteRequestID desc");
 
@@ -157,6 +159,7 @@ namespace DomainQE.Repositories
 					{
 						qrlui = new LocationUI()
 						{
+							QuoteRequestDetailStatus = quote.QuoteDetailStatus,
 							Address = quote.LocationAddress,
 							City = quote.City,
 							QuoteLocationID = quote.QuoteRequestLocationID,

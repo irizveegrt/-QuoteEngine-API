@@ -22,6 +22,15 @@
       </mat-cell>
     </ng-container>
 
+    <ng-container matColumnDef="quoteRequestDetailStatus">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        Detail Status
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        {{ element.quoteRequestDetailStatus }}
+      </mat-cell>
+    </ng-container>
+
     <!-- Weight Column -->
     <ng-container matColumnDef="name">
       <mat-header-cell *matHeaderCellDef mat-sort-header>
