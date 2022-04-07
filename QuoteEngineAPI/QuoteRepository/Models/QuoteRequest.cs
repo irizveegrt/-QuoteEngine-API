@@ -75,6 +75,7 @@ namespace DomainQE.Models
 
         public string quoteRequestID { get; set; }
         public string QuoteRequestStatus { get; set; }
+        
         public QuoteRequestUI()
         {
             Locations = new List<LocationUI>();
@@ -99,6 +100,7 @@ namespace DomainQE.Models
         {
             Products = new List<ProductUI>();
         }
+        public string QuoteRequestDetailStatus { get; set; }
         public int QuoteLocationID { get; set; }
         public string Name { get; set; }
         public string Phone { get; set; }
@@ -138,6 +140,7 @@ namespace DomainQE.Models
     public class QuoteRequestUIMap
     {
         public string QuoteRequestStatus { get; set; }
+        public string QuoteDetailStatus { get; set; }
         public int quoteRequestID { get; set; }
         public int quoteRequestStatusId { get; set; }
         public string QuoteCustomerName { get; set; }
