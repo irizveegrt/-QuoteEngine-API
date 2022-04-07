@@ -504,10 +504,12 @@ namespace Domain.SARepositories
 
 				if (p.Get<dynamic>("@ReturnCode") != null)
 				{
-					int errorCode = p.Get<int>("@ReturnCode");
-					if (errorCode != 0)
+					var errInfo = p.Get<dynamic>("@ErrInfo");
+					var errCode = p.Get<dynamic>("@ReturnCode");
+
+					if (errInfo != null)
 					{
-						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Code: {errorCode}");
+						_logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
 						return -1;
 					}
 				}
@@ -559,9 +561,9 @@ namespace Domain.SARepositories
 					var errInfo = p.Get<dynamic>("@ErrInfo");
 					var errCode = p.Get<dynamic>("@ReturnCode");
 
-					if (errInfo != 0)
+					if (errInfo != null)
 					{
-						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Info: {errInfo}");
+						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
 						return -1;
 					}
 				}

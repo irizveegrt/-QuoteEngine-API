@@ -35,9 +35,9 @@ namespace QuoteEngineAPI.EventBusConsumer
         {
             await Task.Run(( ) =>
             {
-                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context?.Message);
 
-                if(context.Message != null && context.Message._networkIntelligenceResponse == null)
+                if(context!= null && context.Message != null && context.Message._networkIntelligenceResponse == null)
                 {
                     _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
                     return;

@@ -227,7 +227,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                     List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId.Split('-')[0])).ToList();
-
+                    
                     int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM)).Result;
                     try
                     {

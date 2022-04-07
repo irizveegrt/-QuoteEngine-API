@@ -122,12 +122,13 @@ namespace DomainQE.Repositories
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 
 				var quotesList = new List<QuoteRequestUI>();
-
+				var exists = false;
 				//map it back to heirarchy
 				foreach (var quote in quotes)
 				{
 					//check if exists
 					var qrui = quotesList.Find(f => f.quoteRequestID == quote.quoteRequestID.ToString());
+					
 					if (qrui == null)
 					{
 						qrui = new QuoteRequestUI()
@@ -144,7 +145,11 @@ namespace DomainQE.Repositories
 							UpdatedDate = quote.UpdatedDate,
 							CreatedDate = quote.CreatedDate
 						};
-					}
+						exists = false;
+					}else
+                    {
+						exists = true;
+                    }
 					//add locations
 					//check if exists
 					var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
@@ -194,7 +199,7 @@ namespace DomainQE.Repositories
 						};
 						qrlui.Products.Add(qrlpui);
 					}
-					quotesList.Add(qrui);
+					if(!exists) quotesList.Add(qrui);
 					// end of loop on each record.
 				}
 			return quotesList.ToList();

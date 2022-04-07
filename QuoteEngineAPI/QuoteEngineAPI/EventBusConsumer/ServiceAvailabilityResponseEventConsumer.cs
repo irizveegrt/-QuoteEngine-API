@@ -37,8 +37,15 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
+            
             await Task.Run(async ( ) =>
             {
+                if(context == null)
+                {
+                    _logger.LogInformation("Service Availability Event RESPONSE context null" );
+                    return;
+                }
+
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
                 
                 // TODO: implement batching to update QuoteStatus only once all products are done - for now we assume only 1 product/1 location.
