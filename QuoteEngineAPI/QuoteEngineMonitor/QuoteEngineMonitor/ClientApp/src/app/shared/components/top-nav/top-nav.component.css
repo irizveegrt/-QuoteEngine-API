@@ -1,8 +1,8 @@
 .navbar { height: 76px; background:#3B5AA9; color:#ffff; width:100%!important; text-align:left!important;}
 .granite-nav-regular { padding:0!important; }
 .navbar-brand { margin:0!important; cursor:pointer; }
-.navbar-brand > .logo { display:inline-block; margin-left:30px; }
-.navbar-brand > .text { color:#ffff; display:inline-block; top:15px; left: 10px; right:40px; width:180px!important; letter-spacing: -0.24px; text-align: left; position:relative; font: normal normal 600 14px/14px Poppins; white-space:normal; }
+.navbar-brand > .logo { display:inline-block; margin-left:10px; }
+.navbar-brand > .text { color:#ffff; display:inline-block; top:15px; left: 10px; right:40px; width:60px!important; letter-spacing: -0.24px; text-align: left; position:relative; font: normal normal 600 14px/14px Poppins; white-space:normal; }
 
 .nav-items { margin-left:56px;}
 .nav-right { position:absolute;top:30px;right:28px; font-size:14.4px; }
