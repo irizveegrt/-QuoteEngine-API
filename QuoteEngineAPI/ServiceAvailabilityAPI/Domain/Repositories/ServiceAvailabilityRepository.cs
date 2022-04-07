@@ -201,7 +201,7 @@ namespace Domain.SARepositories
                     new SqlMetaData("Zip", SqlDbType.VarChar,15),
                     new SqlMetaData("ReadFlag", SqlDbType.VarChar,1),
                     new SqlMetaData("LocationServiceStatus", SqlDbType.VarChar,10),
-                    new SqlMetaData("LocationBecameReadyOn", SqlDbType.DateTime),
+                    new SqlMetaData("LocationBecameReadyOn", SqlDbType.VarChar,200),
 
                     new SqlMetaData("ProductSku", SqlDbType.VarChar,255),
                     new SqlMetaData("ProductName", SqlDbType.VarChar,255),
@@ -277,7 +277,7 @@ namespace Domain.SARepositories
 								record.SetValue(record.GetOrdinal("Zip"), _location_Info.zip);
 								//record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
 								record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
-								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), Convert.ToDateTime(_location_Info.became_ready_on));
+								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), _location_Info.became_ready_on);// Convert.ToDateTime(_location_Info.became_ready_on));
 
 								Quote_Location_Info _quote_location_info = loc.quote_location_info;
 								record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);

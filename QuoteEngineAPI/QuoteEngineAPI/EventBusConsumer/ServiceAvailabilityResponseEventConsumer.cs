@@ -67,13 +67,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                             context.Message.comment.Contains("MS RFQ") ? (int)QuoteDetailStatus.RFQFail 
                             : (int)QuoteDetailStatus.GetQuoteDetailsFail
                         ));
-                    await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.PendingPrequalification);
+                    //await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.PendingPrequalification);
+                    
                     return;
                 }
                 else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse == null)
                 {
                     await _repository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductID, (int)QuoteDetailStatus.ErrorPIM);
-                    await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ProductAndPricingPending);
+                    //await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ProductAndPricingPending);
                 }
                 else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse!=null )
                 {
@@ -84,13 +85,30 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // TODO: update status
                 // TODO: check if batch is complete
                 // TODO: prepare package to publish to A3
-                if (IsQuoteCompleted)
+                //if (IsQuoteCompleted)
                 {
                     var quoteDbContext = _repository.GetQuoteService(context.Message.QuoteRequesttId).Result.ToList();
                     bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
-                    if (IsAllPimCallDone)
+
+                    bool IsAllPending =
+                        quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
+                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
+                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.PendingRFQ.ToString())
+                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.RFQFail.ToString())
+                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.GetQuoteDetailsFail.ToString())
+                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ErrorPIM.ToString())
+
+                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
+
+                    if (IsAllPimCallDone || IsAllPending==false)
                     {
-                        await _repository.UpdateQuoteStatus(Convert.ToInt32(context.Message.QuoteRequesttId), (int)QuoteLevelStatus.CompletedPricing);
+                        if(IsAllPimCallDone)
+                            await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.CompletedPricing);
+                        else
+                            await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ManualReviewNeeded);
+
                         #region Auto Push to A3
                         var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
                         #endregion
