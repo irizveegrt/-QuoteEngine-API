@@ -8,4 +8,4 @@
 .mat-table { height:calc(100vh - 170px); overflow-y:auto; }
 .mat-header-cell { font-size:14px; font-weight:800; color:#000; }
 
-.mat-column-quoteRequestID { width:100px; }
+.mat-column-quoteRequestID, .mat-column-quoteRequestID  > div { max-width:150px; text-align:center; text-size-adjust: none!important; }

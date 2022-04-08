@@ -48,9 +48,9 @@ export class EditableComponent implements OnDestroy, OnChanges  {
 
   private editModeHandler() { this.mode = 'view'; }
 
-  public onBlur() { this.blur.next(); }
+  public onBlur() { this.blur.next(null); }
 
-  toViewMode(shoudlUpdate:boolean) { if (shoudlUpdate) this.blur.next(); else this.editCancel.next(); this.mode = 'view'; }
+  toViewMode(shoudlUpdate:boolean) { if (shoudlUpdate) this.blur.next(null); else this.editCancel.next(null); this.mode = 'view'; }
 
   private get element() { return this.host.nativeElement;} 
 }

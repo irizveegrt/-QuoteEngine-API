@@ -14,5 +14,5 @@ export class ProgressBarService {
 
     showProgressBar(interval:number) { if (interval >= 0) this.progressBarShow.next(interval); }
 
-    hideProgressBar() { this.progressBarHide.next(); }
+    hideProgressBar() { this.progressBarHide.next(null); }
 }
