@@ -1,9 +1,11 @@
 .page-header { margin-top:100px; text-align:left; }
-.page-header .title { padding:0 0 16px 20px; font-size:20px; font-weight:800; }
+.page-header .title { padding:0 0 16px 20px; font-size:20px; font-weight:600; }
 
 .table-warpper { padding:0 20px 30px 20px; }
 
 .example-container { height: 600px; max-width: 100%; overflow: auto; }
 
 .mat-table { height:calc(100vh - 170px); overflow-y:auto; }
-.mat-header-cell { font-size:14px; font-weight:800; }
+.mat-header-cell { font-size:14px; font-weight:800; color:#000; }
+
+.mat-column-quoteRequestID { width:100px; }

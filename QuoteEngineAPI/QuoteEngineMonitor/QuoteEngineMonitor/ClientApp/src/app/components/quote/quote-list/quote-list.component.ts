@@ -60,9 +60,9 @@ export class QuoteListComponent implements OnInit, AfterViewInit {
       'quoteRequestID',
       'customerName',
       'contactName',
-      'createdDate',
       'quoteRequestStatus',
       'externalQuoteId',
+      'createdDate',
     ];
   }
 

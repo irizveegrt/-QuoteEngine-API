@@ -20,9 +20,11 @@ import { PersistanceService } from '../shared/services/persistance.service';
 
 import { LooseCurrencyPipe } from './pipes/looseCurrency.pipe';
 import { NullDatePipe } from './pipes/nullDate.pipe';
+import { SafeUrlPipe } from './pipes/safeUrl.pipe';
+import { SplitCamelCase } from './pipes/splitCamelCase.pipe';
 import { YesNoPipe } from './pipes/yesNo.pipe';
 import { ZeroToNaPipe } from './pipes/zeroToNa.pipe';
-import { SafeUrlPipe } from './pipes/safeUrl.pipe';
+
 
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { FileUploadDialogComponent } from './components/file-upload-dialog/file-upload-dialog.component';
@@ -60,8 +62,9 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     TopNavComponent,
     LooseCurrencyPipe,
     NullDatePipe,
-    YesNoPipe,
     SafeUrlPipe,
+    SplitCamelCase,
+    YesNoPipe,
     ZeroToNaPipe,
     CancelableOnEscapeDirective,
     FileDndDirective,
@@ -86,8 +89,9 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     TopNavComponent,
     LooseCurrencyPipe,
     NullDatePipe,
-    YesNoPipe,
+    SplitCamelCase,
     SafeUrlPipe,
+    YesNoPipe,
     ZeroToNaPipe
   ],
   providers: [    
