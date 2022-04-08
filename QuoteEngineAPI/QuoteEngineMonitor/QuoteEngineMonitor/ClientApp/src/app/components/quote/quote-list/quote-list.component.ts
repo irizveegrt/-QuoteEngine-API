@@ -18,12 +18,12 @@ import { QuoteService } from '../quote.service';
 @Component({
   selector: 'app-quote-list',
   templateUrl: './quote-list.component.html',
-  styleUrls: ['../../../app-granite.component.css', './quote-list.component.css'],
+  styleUrls: ['./quote-list.component.css', '../../../app-granite.component.css'],
 })
 export class QuoteListComponent implements OnInit, AfterViewInit {
   allQuotes: QuoteRequestUI[] = [];
   error: any;
-  dataSource!: MatTableDataSource<any>;
+  dataSource!: MatTableDataSource<QuoteRequestUI>;
   expandedRow: any;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
