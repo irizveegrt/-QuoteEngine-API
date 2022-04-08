@@ -5,7 +5,27 @@
 
 .example-container { height: 600px; max-width: 100%; overflow: auto; }
 
-.mat-table { height:calc(100vh - 170px); overflow-y:auto; }
+.mat-table { width: 100%; height:calc(100vh - 170px)!important; overflow-y:auto; }
+
 .mat-header-cell { font-size:14px; font-weight:800; color:#000; }
 
+.mat-row:hover .mat-cell { background:#c3c3c3; }
+
 .mat-column-quoteRequestID, .mat-column-quoteRequestID  > div { max-width:150px; text-align:center; text-size-adjust: none!important; }
+
+
+
+.example-element-detail {overflow: hidden; display: flex; }
+
+.example-element-diagram {
+  min-width: 80px;
+  border: 2px solid black;
+  padding: 8px;
+  font-weight: lighter;
+  margin: 8px 0;
+  height: 104px;
+}
+.detail-row {
+  height: 0!important;
+}
+

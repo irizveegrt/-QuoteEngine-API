@@ -120,5 +120,5 @@ export class SharedModule { }
 
 export function initializeApp(_authorizationService: AuthorizationService) {
 
-  return () => { return _authorizationService.loadUser();  return; }
+  return () => { return _authorizationService.loadUser(); }
 }
