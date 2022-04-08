@@ -1,6 +1,6 @@
-table {
-  width: 100%;
-}
+
+
+
 .example-container {
   height: 600px;
   max-width: 100%;
@@ -15,11 +15,7 @@ table {
   white-space: pre-line;
 }
 
-.mat-table {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-}
+.mat-table { display: block; width: 100%; overflow-x: auto; overflow-y:auto; }
 
 .mat-cell, .mat-header-cell, .mat-footer-cell {
   border: 0px dashed red;
