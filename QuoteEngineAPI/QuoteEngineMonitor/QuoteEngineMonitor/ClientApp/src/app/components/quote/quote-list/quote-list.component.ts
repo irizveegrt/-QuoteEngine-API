@@ -42,15 +42,13 @@ export class QuoteListComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     this._quoteService.getQuotes().subscribe(
       (data) => {
-        this.allQuotes = data;
-        this.dataSource = new MatTableDataSource(this.allQuotes);
-        console.log(data);
+        this.allQuotes = data;   //        console.log("this.allQuotes", this.allQuotes);
+        this.dataSource = new MatTableDataSource<QuoteRequestUI>(this.allQuotes);
+        this.dataSource.sort = this.sort;
       },
-
       (error) => (this.error = error)
     );
-    // this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    
   }
 
   public doFilter = (value: string) => {
