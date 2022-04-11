@@ -148,17 +148,18 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 //dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
                 // JObject obj = JObject.Parse(dobj);
-                _logger.LogInformation("starting call to GET MS - DIA - Error");
-                var _error = "Unauthorized Access";// (string)obj["error"];
+                _logger.LogInformation("starting call to GET MS - DIA - Error. Response --> " + strContent);
+                goto reTryIT;
+                ////var _error = "Unauthorized Access";// (string)obj["error"];
 
-                //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
+                //////3 Save Response- Error
+                ////returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
 
-                returnEventData._msResponse = null;
-                returnEventData.comment = "MS Get" + _error;
-                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                ////returnEventData._msResponse = null;
+                ////returnEventData.comment = "MS Get" + _error;
+                ////await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
-                return;
+                ////return;
             }
 
             dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);

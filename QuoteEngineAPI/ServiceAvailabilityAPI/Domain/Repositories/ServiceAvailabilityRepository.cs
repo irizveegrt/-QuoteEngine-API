@@ -372,7 +372,7 @@ namespace Domain.SARepositories
 			switch (providerName)
 			{
 				case string s when s.StartsWith("AT&T"):
-					return "AT&T";
+					return "ATT";
 
 				case string s when s.StartsWith("Comcast"):
 					return "Comcast";
