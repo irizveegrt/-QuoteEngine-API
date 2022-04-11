@@ -201,4 +201,20 @@ namespace QuoteEngineAPI.Service
         #endregion
 
     }
+
+    public static class tempQuote
+    {
+        private static List<int> ListQuoteID = new List<int>();
+
+        public static bool AddQuote(int quoteid)
+        {
+            if (ListQuoteID.Contains(quoteid))
+                return false;
+            else
+            {
+                ListQuoteID.Add(quoteid);
+                return true;
+            }
+        }
+    }
 }

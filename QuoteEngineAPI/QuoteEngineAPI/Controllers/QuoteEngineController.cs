@@ -346,7 +346,10 @@ namespace QuoteEngineAPI.Controllers
         public String QuoteStatus(Int32 quoteId)
         {
             _logger.LogInformation("status request - received", quoteId);
-            return "In progress";
+            bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
+            return "In progress -" + quoteId + " isexists: " + isAdded;
+
+            // return "In progress -";
         }
 
         #region Random Generate
