@@ -92,6 +92,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     bool IsAllPending =
                         quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
+                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdSuccess.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.PendingRFQ.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.ProductandPricingPending.ToString());
