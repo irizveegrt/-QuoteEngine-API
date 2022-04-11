@@ -96,22 +96,26 @@ namespace QuoteEngineAPI.EventBusConsumer
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.PendingRFQ.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.ProductandPricingPending.ToString());
 
-                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.RFQFail.ToString())
-                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.GetQuoteDetailsFail.ToString())
-                        //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ErrorPIM.ToString())
+                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.RFQFail.ToString())
+                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.GetQuoteDetailsFail.ToString())
+                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ErrorPIM.ToString())
 
                     //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
 
-                    if (IsAllPimCallDone || IsAllPending==false)
+                    if (IsAllPimCallDone || IsAllPending == false)
                     {
-                        if(IsAllPimCallDone)
-                            await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.CompletedPricing);
-                        else
-                            await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ManualReviewNeeded);
+                        bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(context.Message.QuoteRequesttId);
+                        if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
+                        {
+                            if (IsAllPimCallDone)
+                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.CompletedPricing);
+                            else
+                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ManualReviewNeeded);
 
-                        #region Auto Push to A3
-                        var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
-                        #endregion
+                            #region Auto Push to A3
+                            var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);
+                            #endregion
+                        }
 
                     }
                 }
