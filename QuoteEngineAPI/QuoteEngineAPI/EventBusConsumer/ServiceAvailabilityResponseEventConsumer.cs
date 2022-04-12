@@ -121,7 +121,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                 }
 
-
+                
                 _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });
         }

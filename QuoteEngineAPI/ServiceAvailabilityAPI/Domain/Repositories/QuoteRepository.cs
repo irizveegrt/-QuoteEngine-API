@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
 using Domain.SARepositories.Extensions;
+using Dapper;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -46,6 +47,40 @@ namespace ServiceAvailabilityAPI.Repositories
             return quoteRequestId;
         }
 
+        public async Task UpdateQuoteDetailStatus(int quoteid, int statusid)
+        {
+            if (quoteid <= 0 || statusid <= 0)
+            {
+                _logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
+                return;
+            }
+
+
+            var p = new DynamicParameters();
+            p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteLocationProductStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError($"Error in Update Quote Detail Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+                }
+            }
+
+            return;
+        }
         /*
          * Experimental, for testing purposes only. TODO: replace with SP.
          */

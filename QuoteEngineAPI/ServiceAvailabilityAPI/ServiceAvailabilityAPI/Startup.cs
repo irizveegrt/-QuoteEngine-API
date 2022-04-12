@@ -17,6 +17,7 @@ using ServiceAvailabilityAPI.EventBusConsumer;
 using NetworkIntelligence.Services;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -104,6 +105,7 @@ namespace ServiceAvailabilityAPI
 
             // General Configuration
             services.AddScoped<DIAServiceEventConsumer>();
+            services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
             services.AddScoped<ServiceAvailabilityRepository>();
             services.AddScoped<NetworkIntelligenceService>();
