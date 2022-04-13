@@ -57,35 +57,34 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                 await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, (int)QuoteLevelStatus.AddressStdComplete);
                 await _repository.UpdateQuoteDetailStatus(quoteServicableDbContext[0].product.QuoteRequestLocationProductId,
-                    isSuccess ? (int)QuoteDetailStatus.AddressStdSuccess: (int)QuoteDetailStatus.AddressStdError);
+                    isSuccess ? (int)QuoteDetailStatus.AddressStdSuccess : (int)QuoteDetailStatus.AddressStdError);
 
-                
+
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
 
-                //DIA Mapped : quoteServicableDbContext to MSRequest 
-                // var _msRequests = _mapper.Map<List<QuoteServicableDB>, List<MSDIARequest>>(quoteServicableDbContext.ToList());
-
-                //2.1 Add Filter to get DIA
-                #region DIA Process
-                var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
-                foreach (var item_DIA in quoteServicableDbContext_DIA)
+                if (isSuccess)
                 {
-                    ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
+                    //2.1 Add Filter to get DIA
+                    #region DIA Process
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
+                    foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
-                        QuoteRequesttId = item_DIA.QuoteRequestID, 
-                        QuoteRequestLocationId=item_DIA.location.QuoteRequestLocationID,
-                        QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-                        _msDiaRquest = new MSRequest()
+                        ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
                         {
-                            customerInfo = new customerInfo()
+                            QuoteRequesttId = item_DIA.QuoteRequestID,
+                            QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                            QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+                            _msDiaRquest = new MSRequest()
                             {
-                                company = item_DIA.customerInfo.company,
-                                contact = item_DIA.customerInfo.contact,
-                                email = item_DIA.customerInfo.email,
-                                phone = item_DIA.customerInfo.phone
-                            },
-                            locations = new List<LocationService> { new LocationService()
+                                customerInfo = new customerInfo()
+                                {
+                                    company = item_DIA.customerInfo.company,
+                                    contact = item_DIA.customerInfo.contact,
+                                    email = item_DIA.customerInfo.email,
+                                    phone = item_DIA.customerInfo.phone
+                                },
+                                locations = new List<LocationService> { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
                                npanxx=item_DIA.location.npanxx.Substring(0, 6),
@@ -95,29 +94,29 @@ namespace QuoteEngineAPI.EventBusConsumer
                                zip=item_DIA.location.zip
                            } },
 
-                            productType = "Internet",//item_DIA.product.ProductType ==DIA
-                            terms = item_DIA.product.Term,
-                            config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
+                                productType = "Internet",//item_DIA.product.ProductType ==DIA
+                                terms = item_DIA.product.Term,
+                                config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
 
-                        }
-                    };
-                   
-                    //3. Publish
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
-                    await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
-                }
-                #endregion
+                            }
+                        };
 
-                //2.2 Add Filter to get Broadband
-                #region Broadband Process
-                var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
+                        //3. Publish
+                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
+                        await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
+                    }
+                    #endregion
 
-                foreach (var item_BB in quoteServicableDbContext_BB)
-                {
-                    var  _objPublish = new ConnectedToFiberBroadbandEvent()
+                    //2.2 Add Filter to get Broadband
+                    #region Broadband Process
+                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
+
+                    foreach (var item_BB in quoteServicableDbContext_BB)
                     {
-                        QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
-                        Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
+                        var _objPublish = new ConnectedToFiberBroadbandEvent()
+                        {
+                            QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
+                            Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
                         {
                             new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
                             {
@@ -127,15 +126,17 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 Country = "USA"
                             },
                         },
-                    };
+                        };
 
-                    //3. Publish
+                        //3. Publish
 
-                    await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
-                    await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
+                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
+                        await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, (int)QuoteLevelStatus.PendingPrequalification);
+                    }
+
+                    #endregion
+
                 }
-
-                #endregion
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
@@ -157,7 +158,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
                     : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
                     : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
-                    : (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
+                    //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
                     : string.Empty;
 
 

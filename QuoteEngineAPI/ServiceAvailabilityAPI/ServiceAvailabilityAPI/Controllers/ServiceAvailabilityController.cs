@@ -15,6 +15,7 @@ using Domain.SAModel;
 using System.Text.Json;
 using Domain.Model;
 using RestSharp.Authenticators;
+using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -25,15 +26,16 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly ILogger<ServiceAvailabilityController> _logger;
         private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
-
+        private readonly DIAService _diaService;
 
         public ServiceAvailabilityController(ServiceAvailabilityRepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
-            ILogger<ServiceAvailabilityController> logger)
+            ILogger<ServiceAvailabilityController> logger, DIAService diaService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _serviceAvailabilityRepository = serviceAvailabilityRepository;
+            _diaService=diaService;
         }
 
         //[HttpPost]
@@ -135,15 +137,13 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
-        public  PimResponse ServiceAvailabilityPimLookup(Int32 partnerResponseId)
+        public async Task<PimResponse> ServiceAvailabilityPimLookup(Int32 partnerResponseId)
         {
             _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
 
-            // (int count, List<PimSearch> _searchList) = _serviceAvailabilityRepository.GetServiceabilityResponse_inline(partnerResponseId).Result;
-
             (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) = _serviceAvailabilityRepository.GetServiceabilityResponse(partnerResponseId).Result;
 
-            (List<PimSearch> _pimSearchList, GraniteDefaultRateAndCost _graniteDefaultRateAndCost )= _serviceAvailabilityRepository.GetPIMSearchRecord_DIA1(_searchList, ref graniteDefaultRateAndCostList);
+            (List<PimSearch> _pimSearchList, GraniteDefaultRateAndCost _graniteDefaultRateAndCost )= await _diaService.GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
             
 
 

@@ -36,7 +36,12 @@ namespace QE.Business.Entities
         NoPIMProductFound,
         NoCMSPriceFound,
         ErrorPIM,
-        ErrorCMS,
+        ErrorCMS=26,
+        PendingNetworkIntelligence=29,
+        PendingBuildingSilver=30,
+        FootprintFailed=31,
+        PendingDirectCarrier=32,
+        NoQuoteFound = 33
     }
     public enum ProcessStatus
     {

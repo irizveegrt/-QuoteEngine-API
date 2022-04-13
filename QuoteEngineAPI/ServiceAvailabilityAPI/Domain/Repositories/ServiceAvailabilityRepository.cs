@@ -81,7 +81,7 @@ namespace Domain.SARepositories
 
 			return dataTable;
 		}
-		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, long? rfqTrackNum, int? rfqId, string rfqNote,long? callRemaining, string errorMsg="")
+		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, MSPostResponse mSPostResponse, string errorMsg = "")
 		{
 			if ( partnerRequestID==0 )
 			{
@@ -102,10 +102,11 @@ namespace Domain.SARepositories
             {
 				p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 			}
-			p.Add("@RFQTrackingNumber", value: rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
+
+			p.Add("@RFQTrackingNumber", value: mSPostResponse == null ?null:  mSPostResponse.rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQID", value: mSPostResponse == null ? null : mSPostResponse.rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQNotes", value: mSPostResponse == null ? null : mSPostResponse.rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@CallRemaining", value: mSPostResponse == null ? null : mSPostResponse.callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 
@@ -399,7 +400,10 @@ namespace Domain.SARepositories
 
 				case string s when s.StartsWith("WOW"):
 					return "WOW";
-				
+
+				case string s when s.StartsWith("Granite Grid"):
+					return "Granite";
+
 				default:
 					return providerName;
 			} 
@@ -683,102 +687,6 @@ namespace Domain.SARepositories
 			return dataTable;
 		}
 
-		public (List<PimSearch>, GraniteDefaultRateAndCost) GetPIMSearchRecord_DIA1(IEnumerable<dynamic> _searchList,ref List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
-		{
-			List<PimSearch> listPimSearch = new List<PimSearch>();
-			int countMrc = 0;
-			foreach (var item in _searchList)
-			{
-				//string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-				//_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
-
-				//Product descp= "DIA" : 
-				if (item.AmountType == "NRC")  //NRC Installation
-				{
-					listPimSearch.Add(
-						new PimSearch()
-						{
-							CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-							ProductFamily = "ACCESS",
-							ProductType = "SERVICE",
-							ProductGroup = "LAYER 3",
-							AccessType = item.GraniteAccessType,
-							ProductDetail1 = "SERVICE ACTIVATION",
-							ProductCodeDesc = "ACTIVATION",
-							ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-						});
-
-				}
-				else if (item.AmountType == "MRC")
-				{
-					//1.Circuit
-					listPimSearch.Add(
-						new PimSearch()
-						{
-							CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-							ProductFamily = "ACCESS",
-							ProductType = "SERVICE",
-							ProductGroup = "LAYER 3",
-							AccessType = item.GraniteAccessType,
-							ProductDetail1 = "MONTHLY SERVICE",
-							VendorName = item.GraniteVendor,
-							ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-							DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-							UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
-
-						});
-
-					//2. DIA IP Block
-					if (item.A3IpQuantity > 1)
-					{
-						listPimSearch.Add(
-							new PimSearch()
-							{
-								CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-								ProductFamily = "ACCESS",
-								ProductType = "FEATURE",
-								ProductGroup = "LAYER 3",
-								//AccessType = null 
-								ProductDetail1 = "STATIC",
-								ProductDetail2 = "IP BLOCK",
-								ProductAlias = "WAN",
-								VendorName = item.GraniteVendor,
-								ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-								IpQuantity = item.A3IpQuantity,
-								//productcodedesctiption= /24 - 256 IP Addresses
-							});
-					}
-
-					//3. Router/Equipment
-					if (Convert.ToBoolean(item.RouterRequested))
-					{
-						listPimSearch.Add(
-								new PimSearch()
-								{
-									CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-									ProductFamily = "ACCESS",
-									ProductType = "EQUIPMENT",
-									ProductGroup = "RENTAL",
-									//AccessType = item.GraniteAccessType,
-									ProductDesc = "UCPE",
-									ProductDetail1 = "DEVICE", //ACCESSORY
-									ProductCode= item.RouterPartNumber,//e.g "GFLEX-1500-8C16R"//,
-
-
-
-								});
-					}
-				}
-
-
-
-			}
-
-			var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
-			GraniteDefaultRateAndCost selGraniteCost= graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
-
-			return (listPimSearch, selGraniteCost);
-		}
 
 		#endregion
 

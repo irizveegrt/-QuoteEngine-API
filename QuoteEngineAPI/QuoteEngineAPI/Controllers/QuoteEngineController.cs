@@ -57,9 +57,22 @@ namespace QuoteEngineAPI.Controllers
 
             try
             {
-                _logger.LogInformation("request received", request);
+                _logger.LogInformation("Quote Request Received", request);
                 int qId = -1;
-                // QE.Business.Entities.QuoteLevelStatus.Initiated;
+                if (request == null)
+                {
+                    _logger.LogError($"Error in SaveQuoteRequest");
+                    throw new Exception("Empty Quote");
+                }
+                else if (string.IsNullOrEmpty(request.CustomerName))
+                {
+                    throw new Exception("CustomerName is required");
+                }
+                else if (string.IsNullOrEmpty(request.ContactName))
+                {
+                    throw new Exception("ContactName is required");
+                }
+
                 //SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
 
@@ -227,7 +240,7 @@ namespace QuoteEngineAPI.Controllers
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception )
             {
                 _logger.LogError("Error Submitting Request back :" + quoteId);
             }
