@@ -6,32 +6,32 @@
     <mat-table #table [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="quoteRequestID">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote ID</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.quoteRequestID}} </mat-cell>
+        <mat-cell *matCellDef="let row">{{row.quoteRequestID}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="quoteRequestStatus">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote Status</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.quoteRequestStatus | splitCamelCase}}</mat-cell>
+        <mat-cell *matCellDef="let row">{{row.quoteRequestStatus | splitCamelCase}}</mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="customerName">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Customer</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.customerName}}</mat-cell>
+        <mat-cell *matCellDef="let row">{{row.customerName}}</mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="contactName">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Contact</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.contactName}} </mat-cell>
+        <mat-cell *matCellDef="let row">{{row.contactName}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="externalQuoteId">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote External ID</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.externalQuoteId}}</mat-cell>
+        <mat-cell *matCellDef="let row">{{row.externalQuoteId}}</mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="createdDate">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote Creation Date</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.createdDate}} </mat-cell>
+        <mat-cell *matCellDef="let row">{{row.createdDate}} </mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>

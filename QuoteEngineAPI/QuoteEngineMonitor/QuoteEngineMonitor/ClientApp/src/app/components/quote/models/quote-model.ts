@@ -1,4 +1,6 @@
-export interface QuoteRequestUI {
+import { MatTableDataSource } from '@angular/material/table';
+
+export interface IQuoteRequest {
   quoteRequestID: string;
   quoteRequestStatus: string;
   customerName: string;
@@ -7,13 +9,13 @@ export interface QuoteRequestUI {
   phone: string;
   externalQuoteId: string;
   quoteRequestSourceId: string;
-  locations: LocationUI[];
+  locations: IQuoteLocation[];
   createdBy: string;
   createdDate: string;
   updatedDate: string;
 }
 
-export interface LocationUI {
+export interface IQuoteLocation {
   quoteLocationID: number;
   name: string;
   phone: string;
@@ -24,13 +26,13 @@ export interface LocationUI {
   notes: string;
   status: string;
   response: string;
-  products: ProductUI[];
+  products: IQuoteLocationProduct[]  | MatTableDataSource<IQuoteLocationProduct>;
   createdBy: string;
   createdDate: string;
   updatedDate: string;
 }
 
-export interface ProductUI {
+export interface IQuoteLocationProduct {
   graniteQuoteLocationProductID: string;
   productFamily: string;
   productType: string;
@@ -42,13 +44,13 @@ export interface ProductUI {
   term: string;
   status: string;
   response: string;
-  routerInfo: RouterUI;
+  routerInfo: IQuoteLocationProductRouter;
   createdBy: string;
   createdDate: string;
   updatedDate: string;
 }
 
-export interface RouterUI {
+export interface IQuoteLocationProductRouter {
   routerPartNumber: string;
   routerModelNumber: string;
 }

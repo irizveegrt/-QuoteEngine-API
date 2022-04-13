@@ -12,7 +12,7 @@ import {
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTable, MatRow, MatTableDataSource } from '@angular/material/table';
-import { QuoteRequestUI } from '../models/quote-model';
+import { IQuoteRequest } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
 @Component({
@@ -21,7 +21,7 @@ import { QuoteService } from '../quote.service';
   styleUrls: ['./quote-product-list.component.css'],
 })
 export class QuoteProductListComponent implements OnInit, AfterViewInit {
-  allQuotes: QuoteRequestUI[] = [];
+  allQuotes: IQuoteRequest[] = [];
   error: any;
   dataSource!: MatTableDataSource<any>;
   expandedRow: any;

@@ -3,29 +3,16 @@
 
 .table-warpper { padding:0 20px 30px 20px; }
 
-.example-container { height: 600px; max-width: 100%; overflow: auto; }
-
 .mat-table { width: 100%; height:calc(100vh - 170px)!important; overflow-y:auto; }
 
-.mat-header-cell { font-size:14px; font-weight:800; color:#000; }
-
+.mat-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
+.mat-row .mat-cell { text-align:left; font-size:12px;  }
 .mat-row:hover .mat-cell { background:#c3c3c3; }
 
-.mat-column-quoteRequestID, .mat-column-quoteRequestID  > div { max-width:150px; text-align:center; text-size-adjust: none!important; }
+.mat-column-quoteRequestID { max-width:150px; text-align:center; }
+.mat-column-contactName { max-width:220px; }
+.mat-column-quoteRequestStatus { max-width:220px; }
+.mat-column-externalQuoteId { max-width:200px; }
+.mat-column-createdDate { max-width:200px; }
 
-
-
-.example-element-detail {overflow: hidden; display: flex; }
-
-.example-element-diagram {
-  min-width: 80px;
-  border: 2px solid black;
-  padding: 8px;
-  font-weight: lighter;
-  margin: 8px 0;
-  height: 104px;
-}
-.detail-row {
-  height: 0!important;
-}
 

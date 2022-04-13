@@ -15,7 +15,7 @@ import { ContractTypes } from '../../../shared/models/constants';
 
 import { UtilityService } from '../../../shared/services/utility.service';
 
-import { QuoteRequestUI } from '../models/quote-model';
+import { IQuoteRequest } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
 @Component({
@@ -25,7 +25,7 @@ import { QuoteService } from '../quote.service';
 })
 
 export class QuoteDetaislDialogComponent implements OnInit, OnDestroy  { 
-  constructor(private quoteService: QuoteService, private utilityService: UtilityService, private fb: FormBuilder, private router: Router, private ngZone: NgZone, private snackBar: MatSnackBar, private dialogRef: MatDialogRef<QuoteDetaislDialogComponent>, @Inject(MAT_DIALOG_DATA) public quote: QuoteRequestUI) {
+  constructor(private quoteService: QuoteService, private utilityService: UtilityService, private fb: FormBuilder, private router: Router, private ngZone: NgZone, private snackBar: MatSnackBar, private dialogRef: MatDialogRef<QuoteDetaislDialogComponent>, @Inject(MAT_DIALOG_DATA) public quote: IQuoteRequest) {
     this.dialogTitle = "Quote ("+ quote.quoteRequestID +") "+ quote.customerName +" - "+ quote.contactName +" as of "+ quote.createdDate;
   }
 
@@ -37,8 +37,7 @@ export class QuoteDetaislDialogComponent implements OnInit, OnDestroy  {
 
   ngOnDestroy() { this.destroyed$.next(true); this.destroyed$.complete(); }
     
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {  }
 
   //#region Helpers
   showSnackbar(msg: string) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', duration:(1000*4) }); }

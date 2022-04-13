@@ -1,90 +1,47 @@
-import {
-  AfterViewInit,
-  Component,
-  ComponentFactory,
-  ComponentFactoryResolver,
-  Input,
-  OnInit,
-  ViewChild,
-  ViewChildren,
-  ViewContainerRef,
-} from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+
 import { MatSort } from '@angular/material/sort';
 import { MatTable, MatRow, MatTableDataSource } from '@angular/material/table';
-import { QuoteRequestUI } from '../models/quote-model';
-import { QuoteProductListComponent } from '../quote-product-list/quote-product-list.component';
+import { IQuoteRequest, IQuoteLocation, IQuoteLocationProduct, IQuoteLocationProductRouter } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
 @Component({
-  selector: 'app-quote-location-list',
+  selector: 'quote-location-list',
   templateUrl: './quote-location-list.component.html',
   styleUrls: ['./quote-location-list.component.css'],
 })
-export class QuoteLocationListComponent implements OnInit, AfterViewInit {
-  allQuotes: QuoteRequestUI[] = [];
-  error: any;
-  dataSource!: MatTableDataSource<any>;
-  expandedRow: any;
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
+export class QuoteLocationListComponent implements OnInit {
+
+  constructor(private quoteService: QuoteService) {  }
+
+  locations: IQuoteLocation[] = [];
+  dataSource!: MatTableDataSource<IQuoteLocation>;
+  expandedElement!: IQuoteLocation | null;
+
   @ViewChild(MatSort) sort!: MatSort;
-  @ViewChildren('tableRow', { read: ViewContainerRef })  rowContainers: MatRow[] | null = null;
-  @Input() data: any;
-  constructor(
-    private resolver: ComponentFactoryResolver,
-    private _quoteService: QuoteService
-  ) {}
-  displayedColumns: any[] = [];
 
-  getDisplayedColumns(): string[] {
-    return this.displayedColumns;
-  }
+  @Input() quoteRequest!: IQuoteRequest;
 
-  ngAfterViewInit() {
-    // this._quoteService.getQuotes().subscribe(
-    //   (data) => {
-    //     this.allQuotes = data;
-    //     this.dataSource = new MatTableDataSource(this.allQuotes);
-    //     console.log(data);
-    //   },
+  displayedColumns: string[] = ['name', 'address', 'phone', 'notes']
+  innerDisplayedColumns = ['street', 'zipCode', 'city'];
 
-    //   (error) => (this.error = error)
-    // );
-    // this.dataSource.paginator = this.paginator;
-    this.dataSource = new MatTableDataSource(this.data);
+  ngOnInit() {
+    this.locations = [];      console.log("this.quoteRequest", this.quoteRequest);
+    this.quoteRequest.locations.forEach((locationX) => {
+      const location = Object.assign({}, locationX);
+
+      location.address += " "+ locationX.city +" "+ locationX.state +" "+ locationX.zip;
+      location.products = new MatTableDataSource<IQuoteLocationProduct>(locationX.products as IQuoteLocationProduct[]);
+
+      this.locations.push(location);
+    });
+
+    console.log("this.locations", this.locations);
+    this.dataSource = new MatTableDataSource(this.locations);
     this.dataSource.sort = this.sort;
   }
 
   public doFilter = (value: string) => {
     this.dataSource.filter = value?.trim().toLocaleLowerCase();
   };
-
-  ngOnInit(): void {
-    this.displayedColumns = ['quoteLocationID', 'name', 'address', 'notes'];
-  }
-
-  insertComponent(index: number) {
-    console.log('this.rowContainers', this.rowContainers);
-    if (this.expandedRow != null) {
-      // clear old content
- //     this.rowContainers.toArray()[this.expandedRow].clear();
-    }
-
-    if (this.expandedRow === index) {
-      this.expandedRow = null;
-    } else {
- //     const container = this.rowContainers.toArray()[index];
-      // console.log('container', container);
-      const factory: ComponentFactory<any> =
-        this.resolver.resolveComponentFactory(QuoteProductListComponent);
-   //   const inlineComponent = container.createComponent(factory);
-      // console.log('container', container);
-
-      //  console.log('factory', factory);
-
-//      inlineComponent.instance.data = this.dataSource.data[index].products;
-      // console.log('inlineComponent', inlineComponent);
-      this.expandedRow = index;
-    }
-  }
 }
