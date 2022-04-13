@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
+using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -132,5 +133,6 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
+        
     }
 }

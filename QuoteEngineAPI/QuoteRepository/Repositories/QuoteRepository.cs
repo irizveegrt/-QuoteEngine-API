@@ -245,12 +245,7 @@ namespace DomainQE.Repositories
 
 		public async Task<(int, List<LocationDB>)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
-			if (newQuote == null || string.IsNullOrEmpty(newQuote.CustomerName))
-			{
-				_logger.LogError($"Error in SaveQuoteRequest, no customer name present on quote submitted.");
-				return (0,null);
-			}
-
+			
 			var dataTableLocation = new List<SqlDataRecord>();
 			var dataTableProduct = new List<SqlDataRecord>();
 			GetLocationAndProductTableParameter(newQuote,out dataTableLocation,out dataTableProduct);
@@ -385,6 +380,7 @@ namespace DomainQE.Repositories
 				record.SetValue(4, location.quoteCity);
 				record.SetValue(5, location.quoteState);
 				record.SetValue(6, location.quoteZipCode);
+				record.SetValue(7, location.quoteAddress2); //apt/bldg,floor(fl),suite(ste),unit,rm, dept
 				record.SetValue(9, location.quoteTelephone);
 				record.SetValue(10, location.quoteGLCode);
 				record.SetValue(11, location.quoteLocationStoreNumber);
@@ -617,10 +613,10 @@ namespace DomainQE.Repositories
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
 							npanxx = item.PhoneNumber?.ToString(),
-							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-							city = item.City,
-							state = item.State,
-							zip = item.ZipCode
+							street = item.StandardizedAddress, //string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							city = item.StandardizedCity, //City,
+							state = item.StandardizedState, //State,
+							zip = item.StandardizedZipCode //item.ZipCode
 						},
 						product = new Models.Product_DB()
 						{

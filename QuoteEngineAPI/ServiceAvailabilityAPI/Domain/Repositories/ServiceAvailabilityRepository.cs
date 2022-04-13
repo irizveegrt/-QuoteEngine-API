@@ -81,7 +81,7 @@ namespace Domain.SARepositories
 
 			return dataTable;
 		}
-		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, long? rfqTrackNum, int? rfqId, string rfqNote,long? callRemaining, string errorMsg="")
+		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, MSPostResponse mSPostResponse, string errorMsg = "")
 		{
 			if ( partnerRequestID==0 )
 			{
@@ -102,10 +102,11 @@ namespace Domain.SARepositories
             {
 				p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 			}
-			p.Add("@RFQTrackingNumber", value: rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@RFQID", value: rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@RFQNotes", value: rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@CallRemaining", value: callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
+
+			p.Add("@RFQTrackingNumber", value: mSPostResponse == null ?null:  mSPostResponse.rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQID", value: mSPostResponse == null ? null : mSPostResponse.rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@RFQNotes", value: mSPostResponse == null ? null : mSPostResponse.rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@CallRemaining", value: mSPostResponse == null ? null : mSPostResponse.callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
 

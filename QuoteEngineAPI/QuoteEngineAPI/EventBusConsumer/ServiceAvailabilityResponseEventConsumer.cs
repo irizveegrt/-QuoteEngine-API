@@ -55,32 +55,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     return;
                 }
                 
-                bool IsQuoteCompleted = false;
-
-                if (context.Message != null && context.Message._msResponse == null )
-                {
-                    _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
-
-
-                    await _repository.UpdateQuoteDetailStatus(Convert.ToInt32(context.Message.QuoteRequestLocationProductID),
-                        (
-                            context.Message.comment.Contains("MS RFQ") ? (int)QuoteDetailStatus.RFQFail 
-                            : (int)QuoteDetailStatus.GetQuoteDetailsFail
-                        ));
-                    //await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.PendingPrequalification);
-                    
-                    return;
-                }
-                else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse == null)
-                {
-                    await _repository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductID, (int)QuoteDetailStatus.ErrorPIM);
-                    //await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ProductAndPricingPending);
-                }
-                else if (context.Message != null && context.Message._msResponse != null && context.Message._pimResponse!=null )
-                {
-                    await _repository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductID, (int)QuoteDetailStatus.CompletedPIM);
-                    IsQuoteCompleted = true;
-                }
+               
               
                 // TODO: update status
                 // TODO: check if batch is complete
@@ -90,20 +65,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteDbContext = _repository.GetQuoteService(context.Message.QuoteRequesttId).Result.ToList();
                     bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
 
-                    bool IsAllPending =
+                    bool IsAnyPending =
                         quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdSuccess.ToString())
+                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingRFQ.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
-                        || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.PendingRFQ.ToString())
                         || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus ==QuoteDetailStatus.ProductandPricingPending.ToString());
 
-                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.RFQFail.ToString())
-                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.GetQuoteDetailsFail.ToString())
-                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ErrorPIM.ToString())
 
-                    //|| quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
-
-                    if (IsAllPimCallDone || IsAllPending == false)
+                    if (IsAllPimCallDone || IsAnyPending == false)
                     {
                         bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(context.Message.QuoteRequesttId);
                         if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time

@@ -56,7 +56,7 @@ namespace QuoteEngineAPI.Service
                             .AddJsonBody(_a3RequestBodyJsonElement);
 
                         //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
-                        var a3Response = client.PostAsync(a3RestRequest).Result;
+                        var a3Response =await client.PostAsync(a3RestRequest);
 
                         var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
                         _logger.LogInformation("A3 Response ", a3Response.Content.ToString());
@@ -67,7 +67,7 @@ namespace QuoteEngineAPI.Service
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception )
             {
                 _logger.LogError("Error Submitting Quote to A3 :" + quoteId);
             }
