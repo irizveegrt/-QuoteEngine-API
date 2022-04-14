@@ -33,7 +33,7 @@ namespace QuoteEngineAPI.Service
 
         public async Task<object> QuoteFinalResponse(int quoteId)
         {
-            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
+            _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
 
             try
             {
@@ -46,6 +46,7 @@ namespace QuoteEngineAPI.Service
                     if (!string.IsNullOrEmpty(access_token))
                     {
                         var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                        _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                         using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
                         JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
@@ -54,12 +55,12 @@ namespace QuoteEngineAPI.Service
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
                             .AddJsonBody(_a3RequestBodyJsonElement);
-
+                        _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
                         //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                         var a3Response =await client.PostAsync(a3RestRequest);
 
                         var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                        _logger.LogInformation("A3 Response ", a3Response.Content.ToString());
+                        _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
 
                         return a3Response.Content;
                     }
