@@ -25,9 +25,9 @@ namespace DomainQE.Repositories
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
-		public async Task UpdateQuoteStatus(int quoteid, int statusid)
+		public async Task UpdateQuoteStatus(int quoteid, string status)
 		{
-			if (quoteid <= 0 || statusid <=0)
+			if (quoteid <= 0 || string.IsNullOrEmpty(status) )
 			{
 				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
 				return;
@@ -36,9 +36,8 @@ namespace DomainQE.Repositories
 			
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
 
-			
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -207,18 +206,18 @@ namespace DomainQE.Repositories
 			}
 		}
 
-		public async Task UpdateQuoteDetailStatus(int quoteid, int statusid)
+		public async Task UpdateQuoteDetailStatus(int quoteid, string status)
 		{
-			if (quoteid <= 0 || statusid <= 0)
+			if (quoteid <= 0 || string.IsNullOrEmpty(status))
 			{
-				_logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
+				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
 				return;
 			}
 
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
 
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -613,7 +612,7 @@ namespace DomainQE.Repositories
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
 							npanxx = item.PhoneNumber?.ToString(),
-							street = item.StandardizedAddress, //string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
+							street = item.StandardizedAddress1, //string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
 							city = item.StandardizedCity, //City,
 							state = item.StandardizedState, //State,
 							zip = item.StandardizedZipCode //item.ZipCode
