@@ -33,20 +33,26 @@ export class QuoteLocationListComponent implements OnInit {
   @Input() quoteRequest!: IQuoteRequest;
 
   displayedColumns: string[] = ['name', 'address', 'phone', 'notes']
-  innerDisplayedColumns = ['ProductFamily', 'ProductType', 'AccessType', 'AccessType2', 'MinSpeed', 'IpType', 'IpBlock', 'Term'];
+  innerDisplayedColumns = ['ProductFamily', 'ProductType', 'AccessType', 'AccessType2', 'MinSpeed', 'IpType', 'IpBlock', 'Term', 'Router'];
 
   ngOnInit() {
-    this.locations = [];      console.log("this.quoteRequest", this.quoteRequest);
+    this.locations = []; //  console.log("this.quoteRequest", this.quoteRequest);
     this.quoteRequest.locations.forEach((locationX) => {
       const location = Object.assign({}, locationX);
 
       location.address += " "+ locationX.city +" "+ locationX.state +" "+ locationX.zip;
+
+      if (locationX.products) 
+         (locationX.products as IQuoteLocationProduct[]).forEach((productX) => {
+              productX.router = productX.routerInfo? productX.routerInfo.routerModelNumber + (productX.routerInfo.routerPartNumber? " / "+ productX.routerInfo.routerPartNumber: ""): "n/a";
+         });
+
       location.products = new MatTableDataSource<IQuoteLocationProduct>(locationX.products as IQuoteLocationProduct[]);
+
 
       this.locations.push(location);
     });
 
-    console.log("this.locations", this.locations);
     this.dataSource = new MatTableDataSource(this.locations);
     this.dataSource.sort = this.sort;
   }

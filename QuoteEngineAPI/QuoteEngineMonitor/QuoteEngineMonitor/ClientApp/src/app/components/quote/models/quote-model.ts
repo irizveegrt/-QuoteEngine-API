@@ -45,6 +45,7 @@ export interface IQuoteLocationProduct {
   status: string;
   response: string;
   routerInfo: IQuoteLocationProductRouter;
+  router: string,
   createdBy: string;
   createdDate: string;
   updatedDate: string;
