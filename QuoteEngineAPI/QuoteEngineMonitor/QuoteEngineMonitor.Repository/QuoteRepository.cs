@@ -15,7 +15,7 @@ using QuoteEngineMonitor.Model;
 namespace QuoteEngineMonitor.Repository
 {
 	public class QuoteRepository
-	{ 
+	{
 		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
 		{
 			_logger = logger; _databaseOptions = databaseOptions.Value;
@@ -56,9 +56,9 @@ namespace QuoteEngineMonitor.Repository
 									  JOIN [Quoting].[Quote].[QuoteRequestLocationProduct] QRLP ON QRL.QuoteRequestLocationID = QRLP.QuoteRequestLocationID
 									  JOIN [Quoting].[Quote].[QuoteRequestStatus] RQS on QR.QuoteRequestStatusID = RQS.QuoteRequestStatusID
 									  WHERE QR.CreatedDate >= {0} {1}
-									  ORDER BY QR.QuoteRequestID DESC", 
-									  (startDate.HasValue? "'"+ startDate.Value.ToShortDateString() +"'": "DATEADD(day, -7, GETDATE()))"),
-									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.ToShortDateString() +"'" : string.Empty) );
+									  ORDER BY QR.QuoteRequestID DESC",
+									  (startDate.HasValue ? "'" + startDate.Value.ToShortDateString() + "'" : "DATEADD(day, -7, GETDATE()))"),
+									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.ToShortDateString() + "'" : string.Empty));
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 
@@ -92,8 +92,7 @@ namespace QuoteEngineMonitor.Repository
 					{
 						exists = true;
 					}
-					//add locations
-					//check if exists
+
 					var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
 					if (qrlui == null)
 					{
@@ -114,8 +113,7 @@ namespace QuoteEngineMonitor.Repository
 						};
 						qrui.Locations.Add(qrlui);
 					}
-					//add products
-					//check if exists
+
 					var qrlpui = qrlui.Products.Find(f => f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID);
 					if (qrlpui == null)
 					{
@@ -144,9 +142,41 @@ namespace QuoteEngineMonitor.Repository
 					if (!exists) quotesList.Add(qrui);
 					// end of loop on each record.
 				}
-				return quotesList.ToList();
 
+				return quotesList.ToList();
 			}
+		}
+
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetAllQuoteStatusList(string statusTypeFilter = "Quote Request")
+		{
+			var dtos = new List<KeyValuePair<int, string>>();
+
+			using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+			using (SqlCommand cmd = new SqlCommand("[Quote].[GetAllQuoteStatusList]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+			{
+				cmd.Parameters.Add(new SqlParameter("SessionID", 0));
+				cmd.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar, Size = 250 });
+				cmd.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar, Size = 250 });
+				cmd.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 250 });
+				var errInfoOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+				var returnCodeOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+				await sqlConnection.OpenAsync();
+				using (SqlDataReader sqlDataReader = await cmd.ExecuteReaderAsync())
+				{
+					while (await sqlDataReader.ReadAsync())
+					{
+						var id		   = sqlDataReader.GetInt32("QuoteRequestStatusID");
+						var statusType = sqlDataReader.GetString("QuoteRequestStatusType");
+						var status     = sqlDataReader.GetString("QuoteRequestStatus");
+
+						if (string.IsNullOrWhiteSpace(statusTypeFilter) || statusTypeFilter == statusType)
+							dtos.Add(new KeyValuePair<int, string>(id, status));
+					}
+				}
+			}
+
+			return dtos;
 		}
 
 		#region Fields

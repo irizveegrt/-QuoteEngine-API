@@ -6,6 +6,7 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+import { KeyValuePair } from '../../../shared/models/keyValuePair';
 import { QuoteDetaislDialogComponent} from '../quote-details/quote-details-dialog.component';
 import { IQuoteRequest } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
@@ -21,8 +22,8 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
       // NOP. 
   }
 
+  quoteStatusList: KeyValuePair<number, string>[] = [];
   allQuotes: IQuoteRequest[] = [];
-  error: any;
   dataSource!: MatTableDataSource<IQuoteRequest>;
   expandedRow: number | null = null;
   displayedColumns:string[] =  ['quoteRequestID', 'quoteRequestStatus', 'customerName', 'contactName', 'email', 'phone', 'externalQuoteId', 'createdDate'];
@@ -34,7 +35,7 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   endDate = new Date();
   savedEndDate = new Date();
   startDate = new Date();
-  savedStartDate = new Date();;
+  savedStartDate = new Date();
 
   ngOnInit() { this.startDate.setDate(this.today.getDate() - 7); this.savedStartDate = new Date(this.startDate); }
   ngAfterViewInit() { this.loadQuotes(this.startDate, this.endDate); }
@@ -42,6 +43,14 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   showSnackbar(msg: string, panelClass?:string, duration?:number) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', panelClass:panelClass? panelClass: "", duration:(1000*(duration? duration: 4)) }); }
 
   loadQuotes(startDate?: Date, endDate?: Date) {
+    this.quoteService.getAllQuoteStatusList("Quote Request").subscribe(
+      data => {
+        this.quoteStatusList = data;  console.log("this.quoteStatusList", this.quoteStatusList);
+      },
+      error => { console.log("_quoteService.getAllQuoteStatusList failed", error); }
+    );  
+
+
     this.quoteService.getQuotes(startDate, endDate).subscribe(
       data => {
         this.allQuotes = data;  // console.log("this.allQuotes", this.allQuotes);

@@ -26,6 +26,12 @@ namespace QuoteEngineMonitor.Controllers
 			return await _quoteRepository.GetQuoteDetails(startDate, endDate);
 		}
 
+		[HttpPost("getallquotestatuslist")]
+		public async Task<IEnumerable<KeyValuePair<int, string>>> GetAllQuoteStatusList([FromQuery] string statusTypeFilter)
+		{
+			return await _quoteRepository.GetAllQuoteStatusList(string.IsNullOrWhiteSpace(statusTypeFilter)? statusTypeFilter: "Quote Request");
+		}
+
 		#region Fields
 		private readonly QuoteRepository _quoteRepository;
 		#endregion
