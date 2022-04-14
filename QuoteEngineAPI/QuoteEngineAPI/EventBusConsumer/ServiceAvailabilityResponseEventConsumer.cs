@@ -79,9 +79,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                         if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
                         {
                             if (IsAllPimCallDone)
-                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.CompletedPricing);
+                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, QuoteLevelStatus.CompletedPricing.ToString());
                             else
-                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, (int)QuoteLevelStatus.ManualReviewNeeded);
+                                await _repository.UpdateQuoteStatus(context.Message.QuoteRequesttId, QuoteLevelStatus.ManualReviewNeeded.ToString());
 
                             #region Auto Push to A3
                             var result = await _quoteAutoResponseService.QuoteFinalResponse(context.Message.QuoteRequesttId);

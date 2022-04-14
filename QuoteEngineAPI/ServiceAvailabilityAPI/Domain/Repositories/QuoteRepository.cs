@@ -47,9 +47,9 @@ namespace ServiceAvailabilityAPI.Repositories
             return quoteRequestId;
         }
 
-        public async Task UpdateQuoteDetailStatus(int quoteid, int statusid)
+        public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
-            if (quoteid <= 0 || statusid <= 0)
+            if (quoteid <= 0 || string.IsNullOrEmpty(status))
             {
                 _logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
                 return;
@@ -58,7 +58,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             var p = new DynamicParameters();
             p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@QuoteRequestStatusID", value: (int)statusid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
 
 
             p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);

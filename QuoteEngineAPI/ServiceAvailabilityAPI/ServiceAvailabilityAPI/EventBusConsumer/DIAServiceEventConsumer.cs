@@ -64,7 +64,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.PendingRFQ);
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingRFQ.ToString());
 
 
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = await CallMSPostRfq(returnEventData, context.Message._msDiaRquest);
@@ -73,7 +73,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (responseMSPost != null)
                 {
                     //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.PendingGetQuoteDetails);
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingGetQuoteDetails.ToString());
                     //Get MS Calll
 
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId )= await CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum);
@@ -82,7 +82,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         #region PIM Call
                         //Update status
-                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.ProductandPricingPending);
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                         returnEventData =await GetPIMAPICall(returnEventData, returnPartnerResponseId);
                         
@@ -155,7 +155,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var responseErrorPartnerId = await _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
 
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, (int)QuoteDetailStatus.RFQFail);
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID,QuoteDetailStatus.RFQFail.ToString());
 
 
                 returnEventData._msResponse = null;
@@ -228,7 +228,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 _logger.LogInformation("Invalid Response - null return");
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.GetQuoteDetailsFail);
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Invalid Response -null return ";
@@ -248,7 +248,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
 
                         //Update status todo
-                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.NoQuoteFound);
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.NoQuoteFound.ToString());
 
                         //Save Response- Error
                         returnPartnerResponseId =await _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, _error);
@@ -311,14 +311,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     int ResponseDbId = await _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), _graniteDefaultRateAndCost);
 
                     //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.CompletedPIM);
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
 
                     returnEventData._pimResponse = pimResponse;
                 }
                 else
                 {
                     //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, (int)QuoteDetailStatus.ErrorPIM);
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
 
                     returnEventData._pimResponse = null;
                     returnEventData.comment = "PIM " + "Failed";
