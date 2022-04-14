@@ -90,9 +90,20 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     }
                 }
+                if (context.Message != null && context.Message._msResponse != null)
+                {
+                    _logger.LogInformation("Service Availability Response Event consumed successfully. ms response:{0}", context.Message._msResponse);
 
-                
-                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
+                    if (context.Message != null && context.Message._msResponse != null && context.Message._msResponse.rfqNotes != null && context.Message._msResponse.rfqStatus != null)
+                    {
+                        _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("Service Availability Response Event consumed successfully. MS response is null ");
+                }
+
             });
         }
 

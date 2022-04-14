@@ -57,7 +57,7 @@ namespace QuoteEngineAPI.Controllers
 
             try
             {
-                _logger.LogInformation("Quote Request Received", request);
+                _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
                 int qId = -1;
                 if (request == null)
                 {
