@@ -156,8 +156,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                     : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
                     : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
-                    : (productAccess == "FE") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE") ? string.Format(config, "GIGE", ispeed)
+                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
                     //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
                     : string.Empty;
 
