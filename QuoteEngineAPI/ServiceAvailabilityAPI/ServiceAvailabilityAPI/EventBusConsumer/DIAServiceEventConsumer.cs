@@ -103,11 +103,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume Exception",ex.Message );
+                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message);
             }
             finally
             {
-                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT", context);
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
             }
 
         }
