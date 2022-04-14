@@ -51,7 +51,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
-            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER", context);
+            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
             var returnEventData = new ServiceAvailabilityDIAResponseEvent()
             {
@@ -136,13 +136,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             };
             var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(requestBodyJsonElement);
 
-            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
+            _logger.LogInformation("calling: {0} ", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
 
         MSPostCall: var responseMSPost = await client.ExecuteAsync(request);
 
             if (responseMSPost.Content.ToString().Contains("Unauthorized use."))
             {
-                _logger.LogInformation("Re-Trying MasterStream Post Call :" + responseMSPost.Content.ToString());
+                _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(1000);
                 goto MSPostCall;
             }
@@ -185,7 +185,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, long _rfqTrackNum)
         {   
             int returnPartnerResponseId = -1;
-
+            _logger.LogInformation("starting call to GET MS - DIA - RFQID: {0}", _rfqTrackNum);
+            if(_rfqTrackNum <= 0)
+            {
+                //error
+                _logger.LogInformation("error RFQID not valid: {0}", _rfqTrackNum);
+                throw new Exception("invalid RFQ ID sent into GET MS");
+            }
             //1. Save Request
             var _serviceRequest = new ServiceAvailabilityRequest()
             {
@@ -206,7 +212,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         reTryMSGetCall:
             _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
-            _logger.LogInformation("calling: {0}", _useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
+            _logger.LogInformation("calling: {0}", _useHardcodedAddress ? _localAddress + "/v2/allquotedetailsplus/" + _rfqTrackNum : _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(20000);
 
 
