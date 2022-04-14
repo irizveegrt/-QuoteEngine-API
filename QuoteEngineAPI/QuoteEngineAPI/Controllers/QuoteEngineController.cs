@@ -204,7 +204,7 @@ namespace QuoteEngineAPI.Controllers
         [HttpPost("{quoteId}")]
         public Object Quote(Int32 quoteId)
         {
-            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
+            _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} ", quoteId);
             
             try
             {
@@ -217,6 +217,7 @@ namespace QuoteEngineAPI.Controllers
                     if (!string.IsNullOrEmpty(access_token))
                     {
                         var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                        _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} payload: ", _a3RequestJson);
                         using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
                         JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
@@ -231,7 +232,7 @@ namespace QuoteEngineAPI.Controllers
 
                         var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
                         
-                        _logger.LogInformation("A3 Response ", a3Response.Content.ToString());
+                        _logger.LogInformation("A3 Response {0} ", a3Response.Content.ToString());
 
                         return a3Response.Content;
                     }
@@ -242,7 +243,7 @@ namespace QuoteEngineAPI.Controllers
             }
             catch (Exception )
             {
-                _logger.LogError("Error Submitting Request back :" + quoteId);
+                _logger.LogError("Error Submitting Request back quoteid: {0}" + quoteId);
             }
            
 
