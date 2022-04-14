@@ -18,3 +18,9 @@ tr.detail-row { height: 0; }
 
 .inner-table { width: 100%; }
 .inner-table mat-form-field { margin-top: 15px; width: 100%; }
+
+tr.element-row.expanded-row { background:#e3e3e3; }
+tr.element-row:not(.expanded-row):hover { background: #777; }
+tr.element-row:not(.expanded-row):active { background: #efefef; }
+.element-row td { border-bottom-width: 0; }
+
