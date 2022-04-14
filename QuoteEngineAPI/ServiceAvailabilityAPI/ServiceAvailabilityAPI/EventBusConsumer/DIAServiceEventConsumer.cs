@@ -51,7 +51,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
-            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context); );
+            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
             var returnEventData = new ServiceAvailabilityDIAResponseEvent()
             {
