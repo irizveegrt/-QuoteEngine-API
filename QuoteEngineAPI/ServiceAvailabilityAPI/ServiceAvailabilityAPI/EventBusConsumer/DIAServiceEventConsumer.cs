@@ -103,11 +103,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume Exception",ex.Message );
+                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message);
             }
             finally
             {
-                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT", context);
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
             }
 
         }
@@ -139,6 +139,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger.LogInformation("calling: {0} ", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
 
         MSPostCall: var responseMSPost = await client.ExecuteAsync(request);
+            _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
 
             if (responseMSPost.Content.ToString().Contains("Unauthorized use."))
             {
@@ -167,7 +168,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 msPostResponse = new MSPostResponse()
                 {
-                    rfqTrackNum = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString()),
+                    rfqTrackNum = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString(),
                     rfqId = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString()),
                     rfqNote = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqNotes"]).Value.ToString(),
                     callRemaining = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString())
@@ -182,11 +183,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         }
 
-        private async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, long _rfqTrackNum)
+        private async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum)
         {   
             int returnPartnerResponseId = -1;
             _logger.LogInformation("starting call to GET MS - DIA - RFQID: {0}", _rfqTrackNum);
-            if(_rfqTrackNum <= 0)
+            if(string.IsNullOrEmpty(_rfqTrackNum))
             {
                 //error
                 _logger.LogInformation("error RFQID not valid: {0}", _rfqTrackNum);

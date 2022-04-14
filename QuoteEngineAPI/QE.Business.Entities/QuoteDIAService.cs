@@ -40,7 +40,7 @@ namespace QE.Business.Entities
     #region MSResponse - Post Response
     public class MSPostResponse
     {
-        public long rfqTrackNum { get; set; }
+        public string rfqTrackNum { get; set; }
         public int? rfqId { get; set; }
         public string rfqNote { get; set; }
         public long? callRemaining { get; set; }
