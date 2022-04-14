@@ -65,7 +65,7 @@
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
-      <mat-row *matRowDef="let row; columns: displayedColumns; let index = index" (click)="openQuoteDetailsDialog(index)" #tableRow></mat-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;" (click)="openQuoteDetailsDialog(index)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'" #tableRow></mat-row>
     </mat-table>
   </div>
 </div>
