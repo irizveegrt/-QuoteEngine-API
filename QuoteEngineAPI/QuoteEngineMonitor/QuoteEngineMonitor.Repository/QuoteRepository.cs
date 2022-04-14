@@ -21,36 +21,16 @@ namespace QuoteEngineMonitor.Repository
 			_logger = logger; _databaseOptions = databaseOptions.Value;
 		}
 
-		public async Task<IEnumerable<QuoteRequestUI>> GetQuoteDetails( )
+		public async Task<IEnumerable<QuoteRequestUI>> GetQuoteDetails(DateTime? startDate, DateTime? endDate)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
 			{
 				//var parameters = new { RecordId = recordID };
-				var query = string.Format(@"SELECT qr.[QuoteRequestID]
-										  ,qr.[QuoteRequestStatusID]
-										  ,rqs.QuoteRequestStatus
-										  ,qr.[QuoteRequestSourceId]
-										  ,qr.[QuoteCustomerName]
-										  ,qr.[Notes]
-										  ,qr.[CreatedBy]
-										  ,qr.[CreatedDate]
-										  ,qr.[UpdatedDate]
-										  ,qr.[QuoteContactName]
-										  ,qr.[QuoteContactNumber]
-										  ,qr.[QuoteContactEmail]
-										  ,qr.[ExternalQuoteID]
-										  ,qr.[ExternalQuoteStatus]
-										  ,qrl.[QuoteRequestLocationID]
-										  ,qrl.[LocationName]
-										  ,qrl.[LocationAddress]
-										  ,qrl.[City]
-										  ,qrl.[State]
-										  ,qrl.[ZipCode]
-										  ,qrl.[PhoneNumber]
-										  ,qrl.[Notes]
-										  ,qrl.[CreatedBy]
-										  ,qrl.[CreatedDate]
-										  ,qrl.[UpdatedDate]
+				var query = string.Format(@"SELECT qr.[QuoteRequestID], qr.[QuoteRequestStatusID], rqs.QuoteRequestStatus
+										  ,qr.[QuoteRequestSourceId], qr.[QuoteCustomerName], qr.[Notes], qr.[CreatedBy], qr.[CreatedDate], qr.[UpdatedDate]
+										  ,qr.[QuoteContactName], qr.[QuoteContactNumber], qr.[QuoteContactEmail], qr.[ExternalQuoteID], qr.[ExternalQuoteStatus]
+										  ,qrl.[QuoteRequestLocationID], qrl.[LocationName], qrl.[LocationAddress], qrl.[City], qrl.[State], qrl.[ZipCode]
+									      ,qrl.[PhoneNumber], qrl.[Notes], qrl.[CreatedBy], qrl.[CreatedDate], qrl.[UpdatedDate]
 										  [QuoteRequestLocationProductId]
 										  ,[QuoteLocationProductStatusId]
 										  ,[ProductFamily]
@@ -71,14 +51,14 @@ namespace QuoteEngineMonitor.Repository
 										  ,[UploadCircuitSpeedinMbps]
 										  ,[DisplaySpeed]
 										  ,[AccessType2]
-									  FROM [Quoting].[Quote].[QuoteRequest] qr
-									  join [Quoting].[Quote].[QuoteRequestLocation] qrl
-									  on qr.QuoteRequestID = qrl.QuoteRequestID
-									  join [Quoting].[Quote].[QuoteRequestLocationProduct] qrlp
-									  on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
-									  join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
-									  where qr.CreatedDate >= DATEADD(day,-7, GETDATE())
-									  order by qr.QuoteRequestID desc");
+									  FROM [Quoting].[Quote].[QuoteRequest] QR
+									  JOIN [Quoting].[Quote].[QuoteRequestLocation] QRL ON QR.QuoteRequestID = QRL.QuoteRequestID
+									  JOIN [Quoting].[Quote].[QuoteRequestLocationProduct] QRLP ON QRL.QuoteRequestLocationID = QRLP.QuoteRequestLocationID
+									  JOIN [Quoting].[Quote].[QuoteRequestStatus] RQS on QR.QuoteRequestStatusID = RQS.QuoteRequestStatusID
+									  WHERE QR.CreatedDate >= {0} {1}
+									  ORDER BY QR.QuoteRequestID DESC", 
+									  (startDate.HasValue? "'"+ startDate.Value.ToShortDateString() +"'": "DATEADD(day, -7, GETDATE()))"),
+									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.ToShortDateString() +"'" : string.Empty) );
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 

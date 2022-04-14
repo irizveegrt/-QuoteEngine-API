@@ -6,8 +6,6 @@ import { Observable, throwError as observableThrowError } from 'rxjs';
 import { ComponentBaseService } from '../../shared/services/component-base.service';
 import { BaseDto } from '../../shared/models/baseDto';
 
-import { LookupItem } from '../../shared/models/lookupItem';
-import { EntityHistoryDto } from '../../shared/models/entityHistoryDto';
 import { environment } from '.././../../environments/environment';
 import { IQuoteRequest } from './models/quote-model';
 
@@ -18,8 +16,11 @@ export class QuoteService extends ComponentBaseService {
 
   constructor(private _http: HttpClient) { super(); }
 
-  getQuotes(): Observable<IQuoteRequest[]> {
-    return this._http.post<IQuoteRequest[]>("/api/quote/getquotes", {}).pipe(map(data => data), catchError(this.handleError) );
+  getQuotes(startDate?: Date, endDate?: Date): Observable<IQuoteRequest[]> {
+    const url = "/api/quote/getquotes?startDate="+ (startDate? startDate?.toDateString(): "") +
+                                     "&endDate="+  (endDate?   endDate?.toDateString(): "");
+
+    return this._http.post<IQuoteRequest[]>(url, {}).pipe(map(data => data), catchError(this.handleError) );
   }
 
   private handleError(res: HttpErrorResponse | any) {

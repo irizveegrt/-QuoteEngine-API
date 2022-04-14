@@ -1,6 +1,26 @@
 <div class="page-header">
   <div class="title">Quotes ({{dataSource?.filteredData.length}})</div>
 </div>
+
+<div class="filter-wrapper">
+  <mat-form-field class="startDatePicker">
+    <mat-label>Start Date</mat-label>
+    <input matInput [matDatepicker]="startDatePicker" (dateChange)="dateChange($event, true)" [max]="maxDate" [min]="minDate" [(ngModel)]="startDate"  >
+    <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+    <mat-datepicker #startDatePicker></mat-datepicker>
+  </mat-form-field>
+  <mat-form-field class="endDatePicker">
+    <mat-label>End Date</mat-label>
+    <input matInput [matDatepicker]="endDatePicker" (dateChange)="dateChange($event, false)" [max]="maxDate" [min]="minDate" [(ngModel)]="endDate">
+    <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
+    <mat-datepicker #endDatePicker></mat-datepicker>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Filter</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. ium" autocomplete="off" #filterInput>
+  </mat-form-field>
+</div>
+
 <div class="table-warpper">
   <div class="mat-elevation-z10">
     <mat-table #table [dataSource]="dataSource" matSort>
@@ -24,13 +44,23 @@
         <mat-cell *matCellDef="let row">{{row.contactName}} </mat-cell>
       </ng-container>
 
+      <ng-container matColumnDef="email">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Email</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.email}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="phone">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Phone</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.phone}} </mat-cell>
+      </ng-container>
+
       <ng-container matColumnDef="externalQuoteId">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote External ID</mat-header-cell>
         <mat-cell *matCellDef="let row">{{row.externalQuoteId}}</mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="createdDate">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Quote Creation Date</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Creation Date</mat-header-cell>
         <mat-cell *matCellDef="let row">{{row.createdDate}} </mat-cell>
       </ng-container>
 

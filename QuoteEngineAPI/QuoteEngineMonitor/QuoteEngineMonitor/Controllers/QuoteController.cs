@@ -21,9 +21,9 @@ namespace QuoteEngineMonitor.Controllers
 		}
 
 		[HttpPost("getquotes")]	
-		public async Task<IEnumerable<QuoteRequestUI>> GetQuotes( )
+		public async Task<IEnumerable<QuoteRequestUI>> GetQuotes([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate)
 		{
-			return await _quoteRepository.GetQuoteDetails();
+			return await _quoteRepository.GetQuoteDetails(startDate, endDate);
 		}
 
 		#region Fields

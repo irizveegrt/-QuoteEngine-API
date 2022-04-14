@@ -20,14 +20,13 @@ import { QuoteRoutingModule } from './quote-routing.module';
 import { QuoteDetaislDialogComponent} from './quote-details/quote-details-dialog.component';
 import { QuoteListComponent } from './quote-list/quote-list.component';
 import { QuoteLocationListComponent } from './quote-location-list/quote-location-list.component';
-import { QuoteProductListComponent } from './quote-product-list/quote-product-list.component';
+
 
 @NgModule({
   declarations: [
    QuoteDetaislDialogComponent,
     QuoteListComponent,
-    QuoteLocationListComponent,
-    QuoteProductListComponent
+    QuoteLocationListComponent
   ],
   imports: [
     QuoteRoutingModule,

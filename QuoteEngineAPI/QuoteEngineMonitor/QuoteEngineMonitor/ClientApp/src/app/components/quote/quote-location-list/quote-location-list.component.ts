@@ -20,7 +20,7 @@ import { QuoteService } from '../quote.service';
 })
 export class QuoteLocationListComponent implements OnInit {
 
-  constructor(private changeDetector: ChangeDetectorRef, private quoteService: QuoteService) {  }
+  constructor(private quoteService: QuoteService, private changeDetector: ChangeDetectorRef) {  }
 
   locations: IQuoteLocation[] = [];
   dataSource!: MatTableDataSource<IQuoteLocation>;
@@ -44,7 +44,7 @@ export class QuoteLocationListComponent implements OnInit {
 
       if (locationX.products) 
          (locationX.products as IQuoteLocationProduct[]).forEach((productX) => {
-              productX.router = productX.routerInfo? productX.routerInfo.routerModelNumber + (productX.routerInfo.routerPartNumber? " / "+ productX.routerInfo.routerPartNumber: ""): "n/a";
+              productX.router = productX.routerInfo &&  productX.routerInfo.routerModelNumber? productX.routerInfo.routerModelNumber + (productX.routerInfo.routerPartNumber? " / "+ productX.routerInfo.routerPartNumber: ""): "n/a";
          });
 
       location.products = new MatTableDataSource<IQuoteLocationProduct>(locationX.products as IQuoteLocationProduct[]);

@@ -1,10 +1,10 @@
-import { AfterViewInit, Component, ComponentFactory, ComponentFactoryResolver, OnInit, ViewChild, ViewChildren, ViewContainerRef } from '@angular/core';
-import { animate, state, style, transition, trigger} from '@angular/animations';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
-import { MatPaginator } from '@angular/material/paginator';
+import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { QuoteDetaislDialogComponent} from '../quote-details/quote-details-dialog.component';
 import { IQuoteRequest } from '../models/quote-model';
@@ -15,26 +15,34 @@ import { QuoteService } from '../quote.service';
   templateUrl: './quote-list.component.html',
   styleUrls: ['./quote-list.component.css', '../../../app-granite.component.css'],
 })
-export class QuoteListComponent implements OnInit, AfterViewInit {
+export class QuoteListComponent implements AfterViewInit,OnInit {
 
-  constructor(private dialog: MatDialog, private resolver: ComponentFactoryResolver,  private _quoteService: QuoteService ) {
-      // NOP.
+  constructor(private quoteService: QuoteService, private dialog: MatDialog, private snackBar: MatSnackBar) {
+      // NOP. 
   }
 
   allQuotes: IQuoteRequest[] = [];
   error: any;
   dataSource!: MatTableDataSource<IQuoteRequest>;
   expandedRow: number | null = null;
-  displayedColumns: any[] = [];
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  displayedColumns:string[] =  ['quoteRequestID', 'quoteRequestStatus', 'customerName', 'contactName', 'email', 'phone', 'externalQuoteId', 'createdDate'];
   @ViewChild(MatSort) sort!: MatSort;
-  
-  getDisplayedColumns(): string[] {
-    return this.displayedColumns;
-  }
 
-  ngAfterViewInit() {
-    this._quoteService.getQuotes().subscribe(
+  today = new Date();
+  minDate = new Date(2022, 0, 1);
+  maxDate = new Date();
+  endDate = new Date();
+  savedEndDate = new Date();
+  startDate = new Date();
+  savedStartDate = new Date();;
+
+  ngOnInit() { this.startDate.setDate(this.today.getDate() - 7); this.savedStartDate = new Date(this.startDate); }
+  ngAfterViewInit() { this.loadQuotes(this.startDate, this.endDate); }
+
+  showSnackbar(msg: string, panelClass?:string, duration?:number) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', panelClass:panelClass? panelClass: "", duration:(1000*(duration? duration: 4)) }); }
+
+  loadQuotes(startDate?: Date, endDate?: Date) {
+    this.quoteService.getQuotes(startDate, endDate).subscribe(
       data => {
         this.allQuotes = data;  // console.log("this.allQuotes", this.allQuotes);
         this.dataSource = new MatTableDataSource<IQuoteRequest>(this.allQuotes);
@@ -44,24 +52,30 @@ export class QuoteListComponent implements OnInit, AfterViewInit {
     );  
   }
 
-  public doFilter = (value: string) => {
-    this.dataSource.filter = value?.trim().toLocaleLowerCase();
-  };
-
-  ngOnInit(): void {
-    this.displayedColumns = [
-      'quoteRequestID',
-      'customerName',
-      'contactName',
-      'quoteRequestStatus',
-      'externalQuoteId',
-      'createdDate',
-    ];
-  }
-
   /*
    * Actions.
    */
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  dateChange(event:MatDatepickerInputEvent<Date>, isStartDate: Boolean) {
+    const m = "The Start Date must preceed End Date."; // console.log("Start Date ["+ this.startDate +"], End Date ["+ this.endDate +"]");
+
+    if (this.startDate > this.endDate) {
+      if (isStartDate) this.startDate = new Date(this.savedStartDate); else this.endDate = new Date(this.savedEndDate);
+
+      this.showSnackbar(m); 
+    }
+    else {
+      if (isStartDate) this.savedStartDate = new Date(this.startDate); else this.savedEndDate = new Date(this.endDate);
+
+      this.loadQuotes(this.startDate, this.endDate);
+    }
+  }
+
+
   openQuoteDetailsDialog(dataIndex: number) {
     const dialogConfig = new MatDialogConfig();
 
