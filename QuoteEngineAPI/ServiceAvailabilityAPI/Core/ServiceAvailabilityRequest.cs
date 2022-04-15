@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Core
+namespace CoreSA
 {
 
     public class ServiceAvailabilityResponse
@@ -60,6 +60,18 @@ namespace Core
     {
         public int RequestTypeID { get; set; }
         public int QuoteRequestLocationProductID { get; set; }
+    }
+
+    public enum MSRequestType
+    {
+        RFQEasyQuote=1,
+        AllQuoteDetailsPlus=2
+    }
+
+    public enum SourceType
+    {
+        PIM = 1,
+        CMS = 2
     }
 
 }

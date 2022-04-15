@@ -49,6 +49,9 @@ namespace QEReverseProxy
             var questUrl = fileContext?.Request?.Path.Value?.ToLower();
             var method = fileContext?.Request?.Method;
 
+            var logger = NLog.LogManager.GetCurrentClassLogger();
+            logger.Info("Route Url " + questUrl);
+
           //Assign user permission
             UserPermissions = _userPermissions;
            //Check verified user
@@ -57,7 +60,7 @@ namespace QEReverseProxy
             if (isAuthenticated.HasValue && isAuthenticated.Value)
             {
                 #region Working with configuration files
-                if (questUrl.Contains("add"))
+                /*if (questUrl.Contains("add"))
                 {
                     var name = questUrl.Split('/', StringSplitOptions.RemoveEmptyEntries)[2];
                     var port = questUrl.Split('/', StringSplitOptions.RemoveEmptyEntries)[3];
@@ -106,16 +109,18 @@ namespace QEReverseProxy
                         }
                     }
                     memoryProvider.Update(routes, clusters);
-                }
+                }*/
                 #endregion
 
-                if (UserPermissions.Where(w => w.Url.ToLower() == questUrl).Count() > 0)
+                if (UserPermissions.Where(w => w.Url.ToLower() == '/' + questUrl.Split('/')[1]).Count() > 0)
                 {
                     context.Succeed(requirement);
+                    logger.Info("Route Url Permission Passed"  );
                 }
                 else
                 {
                     context.Fail();
+                    logger.Info("Route Url Failed");
                 }
             }
             return Task.CompletedTask;

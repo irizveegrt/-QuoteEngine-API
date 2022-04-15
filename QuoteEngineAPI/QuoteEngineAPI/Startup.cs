@@ -1,19 +1,16 @@
-using Domain.Configuration;
-using Domain.Repositories;
+using DomainQE.Configuration;
+using DomainQE.Repositories;
+using EventBus.Messages.Core;
+using HealthChecks.UI.Client;
 using MassTransit;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using QuoteEngineAPI.EventBusConsumer;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI
 {
@@ -36,23 +33,72 @@ namespace QuoteEngineAPI
                 options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("QuoteSqlServerConnectionString");
             });
 
+            services.Configure<ServerConfiguration>(options =>
+            {
+                options.BaseUrl = Configuration.GetSection("Server:SFConfig")["baseUrl"];
+                options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
+                options.AuthRoute = Configuration.GetSection("Server:SFConfig")["authRoute"];
+                options.GrantType = Configuration.GetSection("Server:SFConfig")["grantType"];
+                options.Username = Configuration.GetSection("Server:SFConfig")["userName"];
+                options.Password = Configuration.GetSection("Server:SFConfig")["password"];
+                options.ClientID = Configuration.GetSection("Server:SFConfig")["clientId"];
+                options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
+                options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
+            });
+
+            services.AddCors(option =>
+            {
+                option.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200","https://qemgrsit.granitenet.com", "https://qemgruat.granitenet.com", "https://qemgr.granitenet.com")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+            });
+
             services.AddAutoMapper(typeof(Startup));
 
             // MassTransit-RabbitMQ Configuration
-            services.AddMassTransit(config => {
-               
-                config.UsingRabbitMq((ctx, cfg) => {
+            services.AddMassTransit(config =>
+            {
+                config.AddConsumer<AddressResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityBBResponseEventConsumer>();
+
+                config.UsingRabbitMq((ctx, cfg) =>
+                {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+
+                    cfg.ReceiveEndpoint(EventBusConstants.AddressResponseQueue, c =>
+                    {
+                        c.ConfigureConsumer<AddressResponseEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseDIAQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseBBQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityBBResponseEventConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();
-
+            // General Configuration
+            services.AddScoped<AddressResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityBBResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<QuoteAutoResponseService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "QuoteEngineAPI", Version = "v1" });
             });
+
+            services.AddHealthChecks()
+                .AddSqlServer(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -74,6 +120,11 @@ namespace QuoteEngineAPI
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
             });
         }
     }

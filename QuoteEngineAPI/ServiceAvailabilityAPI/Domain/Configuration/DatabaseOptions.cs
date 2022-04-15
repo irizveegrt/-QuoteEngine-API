@@ -10,6 +10,6 @@ namespace Domain.Configuration
 	{
 		public string ApplicationName { get; set; }
 		public string ApplicationCode { get; set; }
-		public string ServiceAvailabilitySqlServerConnectionString { get; set; }
+		public string QuotingConnectionString { get; set; }
 	}
 }
