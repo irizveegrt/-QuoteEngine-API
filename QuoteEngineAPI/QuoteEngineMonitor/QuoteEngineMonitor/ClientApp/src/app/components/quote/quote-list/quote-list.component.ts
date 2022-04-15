@@ -64,11 +64,6 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   /*
    * Actions.
    */
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
   dateChange(event:MatDatepickerInputEvent<Date>, isStartDate: Boolean) {
     const m = "The Start Date must preceed End Date."; // console.log("Start Date ["+ this.startDate +"], End Date ["+ this.endDate +"]");
 
@@ -84,6 +79,16 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
     }
   }
 
+  statusChange(statusd: number) {
+    if (statusd) {
+
+    }
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
 
   openQuoteDetailsDialog(dataIndex: number) {
     const dialogConfig = new MatDialogConfig();

@@ -5,7 +5,7 @@
 <div class="filter-wrapper">
   <mat-form-field class="startDatePicker">
     <mat-label>Start Date</mat-label>
-    <input matInput [matDatepicker]="startDatePicker" (dateChange)="dateChange($event, true)" [max]="maxDate" [min]="minDate" [(ngModel)]="startDate"  >
+    <input matInput [matDatepicker]="startDatePicker" (dateChange)="dateChange($event, true)" [max]="maxDate" [min]="minDate" [(ngModel)]="startDate">
     <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
     <mat-datepicker #startDatePicker></mat-datepicker>
   </mat-form-field>
@@ -15,9 +15,14 @@
     <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
     <mat-datepicker #endDatePicker></mat-datepicker>
   </mat-form-field>
-  <mat-form-field>
+  <mat-form-field class="statusSelect">
+    <mat-select placeholder="Status" (selectionChange)="statusChange($event.value)">
+      <mat-option *ngFor="let s of quoteStatusList" [value]="s.key">{{s.value | splitCamelCase}}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="filter">
     <mat-label>Filter</mat-label>
-    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. ium" autocomplete="off" #filterInput>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Search Quotes" autocomplete="off" #filterInput>
   </mat-form-field>
 </div>
 
