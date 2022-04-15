@@ -17,6 +17,7 @@
   </mat-form-field>
   <mat-form-field class="statusSelect">
     <mat-select placeholder="Status" (selectionChange)="statusChange($event.value)">
+      <mat-option  [value]=null></mat-option>
       <mat-option *ngFor="let s of quoteStatusList" [value]="s.key">{{s.value | splitCamelCase}}</mat-option>
     </mat-select>
   </mat-form-field>

@@ -25,6 +25,7 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   quoteStatusList: KeyValuePair<number, string>[] = [];
   allQuotes: IQuoteRequest[] = [];
   dataSource!: MatTableDataSource<IQuoteRequest>;
+  filterValue = "";
   expandedRow: number | null = null;
   displayedColumns:string[] =  ['quoteRequestID', 'quoteRequestStatus', 'customerName', 'contactName', 'email', 'phone', 'externalQuoteId', 'createdDate'];
   @ViewChild(MatSort) sort!: MatSort;
@@ -37,7 +38,11 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   startDate = new Date();
   savedStartDate = new Date();
 
-  ngOnInit() { this.startDate.setDate(this.today.getDate() - 7); this.savedStartDate = new Date(this.startDate); }
+  ngOnInit() {
+    this.startDate.setDate(this.today.getDate() - 7);
+    this.savedStartDate = new Date(this.startDate);
+
+  }
   ngAfterViewInit() { this.loadQuotes(this.startDate, this.endDate); }
 
   showSnackbar(msg: string, panelClass?:string, duration?:number) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', panelClass:panelClass? panelClass: "", duration:(1000*(duration? duration: 4)) }); }
@@ -45,7 +50,7 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   loadQuotes(startDate?: Date, endDate?: Date) {
     this.quoteService.getAllQuoteStatusList("Quote Request").subscribe(
       data => {
-        this.quoteStatusList = data;  console.log("this.quoteStatusList", this.quoteStatusList);
+        this.quoteStatusList = data;
       },
       error => { console.log("_quoteService.getAllQuoteStatusList failed", error); }
     );  
@@ -79,15 +84,26 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
     }
   }
 
-  statusChange(statusd: number) {
-    if (statusd) {
+  statusChange(statusId: number) {
+    if (statusId) {
+      const statuses = this.quoteStatusList.filter((x) => x.key === statusId);
+      if (statuses && statuses.length) {
+        const status = statuses[0].value;
+        const quotes = this.allQuotes.filter((x) => x.quoteRequestStatus === status);
+        this.dataSource = new MatTableDataSource<IQuoteRequest>(quotes);
+      }
+    }
+    else {
+       this.dataSource = new MatTableDataSource<IQuoteRequest>(this.allQuotes);
 
     }
+
+    this.dataSource.filter = this.filterValue.trim().toLowerCase();
   }
 
   applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = this.filterValue.trim().toLowerCase();
   }
 
   openQuoteDetailsDialog(dataIndex: number) {
