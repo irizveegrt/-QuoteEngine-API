@@ -7,16 +7,17 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Dapper;
 using Domain.Configuration;
 using Domain.SARepositories.Extensions;
-using Dapper;
+using ServiceAvailabilityAPI.Models;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
 {
     public class QuoteRepository
     {
-		public QuoteRepository(ILogger<NetworkIntelligenceRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
 		{
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
@@ -47,6 +48,72 @@ namespace ServiceAvailabilityAPI.Repositories
             return quoteRequestId;
         }
 
+        public async Task<IEnumerable<QuoteRequestLocationProduct>> GetLocationProductsByLocationId(int quoteRequestLocationId)
+        {
+            var dtos = new List<QuoteRequestLocationProduct>();
+
+            try
+            {
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+
+
+                        using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+
+                            }
+                        }
+
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            } 
+            catch (Exception ex) { _logger.LogError("GetLocationProductsByLocationId ["+ quoteRequestLocationId +"]", ex); }
+
+            return dtos;
+        }
+
+        public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
+        {
+            var dtos = new List<ProviderMappingDto>();
+
+            try
+            {
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetConnectBaseMapping]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand);
+
+                        using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+
+                            }
+                        }
+
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            } 
+            catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
+
+            return dtos;
+        }
+
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
             if (quoteid <= 0 || string.IsNullOrEmpty(status))
@@ -57,12 +124,10 @@ namespace ServiceAvailabilityAPI.Repositories
 
 
             var p = new DynamicParameters();
-            p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
-
-
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@QuoteRequestLocationProductID", value: quoteid);
+            p.Add("@QuoteRequestStatus", value: status);
+            p.Add("@AppCorrelationID", value: "");
+            p.Add("@MachineName", value: "");
             p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
@@ -81,19 +146,18 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return;
         }
-        /*
-         * Experimental, for testing purposes only. TODO: replace with SP.
-         */
 
 
 
         #region Helpers
-        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId)
+        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MaxValue)
         {
             sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
-            sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
+            if (quoteRequestLocationId > 0)
+                sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
             sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            if (quoteRequestLocationId > 0)
+                sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
             sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
             SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
             sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });

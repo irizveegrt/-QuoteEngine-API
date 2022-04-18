@@ -5,10 +5,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MassTransit;
 using Domain.Configuration;
-using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
-using NetworkIntelligence.Models;
 using NetworkIntelligence.Services;
+using ServiceAvailabilityAPI.Repositories;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer

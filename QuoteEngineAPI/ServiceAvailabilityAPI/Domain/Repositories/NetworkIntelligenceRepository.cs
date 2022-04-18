@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
-using NetworkIntelligence.Models;
-using NILocation  = NetworkIntelligence.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
-using NITelco	  = NetworkIntelligence.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
-using NIBroadband = NetworkIntelligence.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
+using ServiceAvailabilityAPI.Models;
+using NILocation  = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
+using NITelco	  = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
+using NIBroadband = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -29,17 +29,21 @@ namespace ServiceAvailabilityAPI.Repositories
 			try
             {
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
-				using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 				{
-					SqlParameter errInfoOut = AppendParameters(sqlCommand, dto);
 
-					await sqlConnection.OpenAsync();
-					await sqlCommand.ExecuteNonQueryAsync();
 
-					if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-						throw new Exception(errInfoOut.Value.ToString());
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						SqlParameter errInfoOut = AppendParameters(sqlCommand, dto);
 
-					isSuccessful = true;
+						await sqlConnection.OpenAsync();
+						await sqlCommand.ExecuteNonQueryAsync();
+
+						if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+
+						isSuccessful = true;
+					}
 				}
 			} 
 			catch (Exception ex) { isSuccessful = false;  _logger.LogError("SaveApiQueryResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
@@ -115,11 +119,11 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxUpload"]	   = dto.IsSuccessful? broadband.MaxAdDown: 0;
 
 			// Granite, @#$%^& sigh...
-			row["GraniteProductFamily"]		 =  
-			row["GraniteProductType"]		 = 
-			row["GraniteProductDescription"] = 
-			row["GraniteProductGroup"]		 = 
-			row["GraniteProductDetail1"]	 = 
+			row["GraniteProductFamily"]		 = "Broadband";
+			row["GraniteProductType"]		 = "SERVICE";
+			row["GraniteProductDescription"] = "INTERNET ACCESS";
+			row["GraniteProductGroup"]		 = "COAX";
+			row["GraniteProductDetail1"]	 = "Monthly Service";
 			row["GraniteProductDetail2"]	 = 
 			row["GraniteProductDetail3"]	 = 
 			row["GraniteAccessType"]		 = 

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Repositories;
 using Domain.Configuration;
-using NetworkIntelligence.Models;
+using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
 #endregion
 
@@ -43,7 +43,7 @@ namespace ServiceAvailabilityAPI.Controllers
         #endregion
     }
 
-    #region Procy Models
+    #region Override Model
     public class NetworkIntelligenceRequest : ConnectedToFiberBroadbandEvent
     {
         // Hide IntegrationBaseEvent memebers
