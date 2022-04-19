@@ -51,7 +51,6 @@ namespace ServiceAvailabilityAPI.Repositories
         public async Task<IEnumerable<QuoteRequestLocationProduct>> GetLocationProductsByLocationId(int quoteRequestLocationId)
         {
             var dtos = new List<QuoteRequestLocationProduct>();
-
             try
             {
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -62,13 +61,48 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
 
-
-
-                        using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
                         {
-                            while (await reader.ReadAsync())
+                            while (await sqlDataReader.ReadAsync())
                             {
-
+                                dtos.Add(new QuoteRequestLocationProduct
+                                {
+                                    QuoteRequestId                = sqlDataReader.GetInt32("QuoteRequestId"),
+                                    QuoteRequestLocationId        = sqlDataReader.GetInt32("QuoteRequestLocationId"),
+                                    ExternalQuoteId               = sqlDataReader.GetStringEx("ExternalQuoteId"),
+                                    ParentMacnum                  = sqlDataReader.GetStringEx("ParentMacnum"),
+                                    QuoteRequestStatusId          = sqlDataReader.GetInt32("QuoteRequestStatusId"),
+                                    QuoteRequestStatus            = sqlDataReader.GetStringEx("QuoteRequestStatus"),
+                                    QuoteCustomerName             = sqlDataReader.GetStringEx("QuoteCustomerName"),
+                                    QuoteContactName              = sqlDataReader.GetStringEx("QuoteContactName"),
+                                    QuoteContactNumber            = sqlDataReader.GetStringEx("QuoteContactNumber"),
+                                    QuoteContactEmail             = sqlDataReader.GetStringEx("QuoteContactEmail"),
+                                    LocationName                  = sqlDataReader.GetStringEx("LocationName"),
+                                    LocationAddress               = sqlDataReader.GetStringEx("LocationAddress"),
+                                    City                          = sqlDataReader.GetStringEx("City"),
+                                    State                         = sqlDataReader.GetStringEx("State"),
+                                    ZipCode                       = sqlDataReader.GetStringEx("ZipCode"),
+                                    BuildingApt                   = sqlDataReader.GetStringEx("BuildingApt"),
+                                    FloorSuite                    = sqlDataReader.GetStringEx("FloorSuite"),
+                                    PhoneNumber                   = sqlDataReader.GetStringEx("PhoneNumber"),
+                                    StandardizedAddress1          = sqlDataReader.GetStringEx("StandardizedAddress1"),
+                                    StandardizedAddress2          = sqlDataReader.GetStringEx("StandardizedAddress2"),
+                                    StandardizedCity              = sqlDataReader.GetStringEx("StandardizedCity"),
+                                    StandardizedState             = sqlDataReader.GetStringEx("StandardizedState"),
+                                    StandardizedZipCode           = sqlDataReader.GetStringEx("StandardizedZipCode"),
+                                    QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+                                    QuoteLocationProductStatusId  = sqlDataReader.GetInt32("QuoteLocationProductStatusId"),
+                                    QuoteLocationProductStatus    = sqlDataReader.GetStringEx("QuoteLocationProductStatus"),
+                                    ProductFamily                 = sqlDataReader.GetStringEx("ProductFamily"),
+                                    ProductType                   = sqlDataReader.GetStringEx("ProductType"),
+                                    AccessType2                   = sqlDataReader.GetStringEx("AccessType2"),
+                                    DownloadCircuitSpeedinMbps    = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
+                                    UploadCircuitSpeedinMbps      = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
+                                    DisplaySpeed                  = sqlDataReader.GetStringEx("DisplaySpeed"),
+                                    IpType                        = sqlDataReader.GetStringEx("IpType"),
+                                    IpQuantity                    = sqlDataReader.GetInt32("IpQuantity"),
+                                    Term                          = sqlDataReader.GetStringEx("Term")
+                                });
                             }
                         }
 
@@ -85,7 +119,6 @@ namespace ServiceAvailabilityAPI.Repositories
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
         {
             var dtos = new List<ProviderMappingDto>();
-
             try
             {
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -96,11 +129,19 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand);
 
-                        using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
                         {
-                            while (await reader.ReadAsync())
+                            while (await sqlDataReader.ReadAsync())
                             {
-
+                                dtos.Add(new ProviderMappingDto 
+                                {
+                                    ProviderName        = sqlDataReader.GetStringEx("ProviderName"),
+                                    ProductName         = sqlDataReader.GetStringEx("ProductName"),
+                                    ProductTech         = sqlDataReader.GetStringEx("ProductTech"),
+                                    GraniteProvider     = sqlDataReader.GetStringEx("GraniteProvider"),
+                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
+                                    GraniteAccessType   = sqlDataReader.GetStringEx("GraniteAccessType")
+                                });
                             }
                         }
 
@@ -108,8 +149,7 @@ namespace ServiceAvailabilityAPI.Repositories
                             throw new Exception(errInfoOut.Value.ToString());
                     }
                 }
-            } 
-            catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
+            }  catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
 
             return dtos;
         }
@@ -150,14 +190,13 @@ namespace ServiceAvailabilityAPI.Repositories
 
 
         #region Helpers
-        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MaxValue)
+        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
         {
             sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
             if (quoteRequestLocationId > 0)
                 sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
             sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            if (quoteRequestLocationId > 0)
-                sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
             sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
             SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
             sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });

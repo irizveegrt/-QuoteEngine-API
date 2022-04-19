@@ -4,7 +4,7 @@
     {
         public int     QuoteRequestId                { get; set; }
         public int     QuoteRequestLocationId        { get; set; }
-        public int     ExternalQuoteId               { get; set; }
+        public string  ExternalQuoteId               { get; set; }
         public string  ParentMacnum                  { get; set; }
         public int     QuoteRequestStatusId          { get; set; }
         public string  QuoteRequestStatus            { get; set; }

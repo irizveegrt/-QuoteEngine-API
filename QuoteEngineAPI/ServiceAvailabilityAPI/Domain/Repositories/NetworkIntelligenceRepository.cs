@@ -18,9 +18,9 @@ namespace ServiceAvailabilityAPI.Repositories
 {
     public class NetworkIntelligenceRepository
 	{
-		public NetworkIntelligenceRepository(ILogger<NetworkIntelligenceRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+		public NetworkIntelligenceRepository(ILogger<NetworkIntelligenceRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository)
 		{
-			_logger = logger;  _databaseOptions = databaseOptions.Value;
+			_logger = logger;  _databaseOptions = databaseOptions.Value; _quoteRepository = quoteRepository;
 		}
 
 		public async Task<bool> SaveApiQueryResponse(NetworkIntelligenceResponseDto dto)
@@ -28,6 +28,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			bool isSuccessful = false;
 			try
             {
+				var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
+				var providerMapping  = await _quoteRepository.GetProviderMapping();
+
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 
@@ -146,6 +149,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		#region Fields
 		private ILogger _logger;
 		private DatabaseOptions _databaseOptions;
+		private QuoteRepository _quoteRepository;
 		#endregion
 	}
 }
