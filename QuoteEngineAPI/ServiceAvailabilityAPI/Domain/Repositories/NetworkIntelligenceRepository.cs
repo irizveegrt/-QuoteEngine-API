@@ -9,9 +9,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Domain.Configuration;
 using ServiceAvailabilityAPI.Models;
-using NILocation  = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
-using NITelco	  = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
-using NIBroadband = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
+using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
+using NITelco	 = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
+using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -26,27 +26,51 @@ namespace ServiceAvailabilityAPI.Repositories
 		public async Task<bool> SaveApiQueryResponse(NetworkIntelligenceResponseDto dto)
 		{
 			bool isSuccessful = false;
+
+			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Network Intelligence Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
+			
 			try
             {
 				var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
+				var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
+
+				if (locationProduct == null) throw new Exception("No Broadband product found, Quote Reques tLocation ID ["+ dto.QuoteRequestLocationId +"]");
+
 				var providerMapping  = await _quoteRepository.GetProviderMapping();
 
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
+					await sqlConnection.OpenAsync();
 
-
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					foreach (var broadbandResult in dto.Body.Data.Broadband.Result)
 					{
-						SqlParameter errInfoOut = AppendParameters(sqlCommand, dto);
+						if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
-						await sqlConnection.OpenAsync();
-						await sqlCommand.ExecuteNonQueryAsync();
+						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower()).FirstOrDefault();
 
-						if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-							throw new Exception(errInfoOut.Value.ToString());
+						if (providerMap == null)
+						{
+							_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName +"], Access Media ["+ broadbandResult.AccessMedia +"]");
+							continue;
+						}
+
+
+
 
 						isSuccessful = true;
-					}
+
+                        using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                        {
+                            SqlParameter errInfoOut = AppendParameters(sqlCommand, locationProduct, dto, broadbandResult, providerMap);
+
+                            await sqlCommand.ExecuteNonQueryAsync();
+
+                            if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                                throw new Exception(errInfoOut.Value.ToString());
+
+                            isSuccessful = true;
+                        }
+                    }
 				}
 			} 
 			catch (Exception ex) { isSuccessful = false;  _logger.LogError("SaveApiQueryResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
@@ -55,11 +79,10 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		#region Helpers
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto dto)
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, QuoteRequestLocationProduct locationProduct, NetworkIntelligenceResponseDto niResponse, NIBroadbandResult niBroadbandResult, ProviderMappingDto providerMap)
 		{
-			NILocation location  = dto.Body.Location;
-			NITelco	   telco	 = dto.Body.Data.Telco;
-			var		   broadband = dto.Body.Data.Broadband.Result.Where(b => b.ProviderName == telco.Lec).FirstOrDefault();
+			NILocation location  = niResponse.Body.Location;
+			NITelco	   telco	 = niResponse.Body.Data.Telco;
 
 			DataTable dataTable  = new DataTable(); DataTable dts = new DataTable();
 			var	      row	     = dataTable.NewRow(); dataTable.Rows.Add(row);
@@ -98,28 +121,28 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-			row["RequestID"]	   = dto.QuoteRequestId;
-			row["QuoteLocationID"] = dto.QuoteRequestLocationId;
-			row["ResponseStatus"]  = dto.Status;
+			row["RequestID"]	   = niResponse.QuoteRequestId;
+			row["QuoteLocationID"] = niResponse.QuoteRequestLocationId;
+			row["ResponseStatus"]  = niResponse.Status;
 			row["Address"]		   = location.Street;
 			row["City"]			   = location.City;
 			row["State"]		   = location.State;
 			row["ZipCode"]		   = location.Postal;
 			row["Latitude"]		   = location.Latitude;
 			row["Longitude"]	   = location.Longitude;
-			row["NiProductType"]   = dto.IsSuccessful? telco.Type: null;
-			row["Provider"]		   = dto.IsSuccessful? telco.Lec: null;
-			row["BuildingClli"]	   = dto.IsSuccessful? telco.BuildingClli: null;
-			row["SWCClli"]		   = dto.IsSuccessful? telco.SwcClli: null;
-			row["LataName"]		   = dto.IsSuccessful? telco.Lata: null;
-			row["Ocn"]			   = dto.IsSuccessful? telco.Ocn: null;
-			row["OcnName"]		   = dto.IsSuccessful? telco.OcnName: null;
-			row["NPA"]			   = dto.IsSuccessful? telco.Npa: null;
-			row["NXX"]			   = dto.IsSuccessful? telco.Nxx: null;
-			row["AccessMedia"]	   = dto.IsSuccessful? broadband.AccessMedia: null;
-			row["Tech"]			   = dto.IsSuccessful? broadband.Tech: null;
-			row["MaxDownload"]	   = dto.IsSuccessful? broadband.MaxAdDown: 0;
-			row["MaxUpload"]	   = dto.IsSuccessful? broadband.MaxAdDown: 0;
+			row["NiProductType"]   = niResponse.IsSuccessful? telco.Type: null;
+			row["Provider"]		   = niResponse.IsSuccessful? telco.Lec: null;
+			row["BuildingClli"]	   = niResponse.IsSuccessful? telco.BuildingClli: null;
+			row["SWCClli"]		   = niResponse.IsSuccessful? telco.SwcClli: null;
+			row["LataName"]		   = niResponse.IsSuccessful? telco.Lata: null;
+			row["Ocn"]			   = niResponse.IsSuccessful? telco.Ocn: null;
+			row["OcnName"]		   = niResponse.IsSuccessful? telco.OcnName: null;
+			row["NPA"]			   = niResponse.IsSuccessful? telco.Npa: null;
+			row["NXX"]			   = niResponse.IsSuccessful? telco.Nxx: null;
+			row["AccessMedia"]	   = niResponse.IsSuccessful? niBroadbandResult.AccessMedia: null;
+			row["Tech"]			   = niResponse.IsSuccessful? niBroadbandResult.Tech: null;
+			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
+			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
 			// Granite, @#$%^& sigh...
 			row["GraniteProductFamily"]		 = "Broadband";
@@ -127,8 +150,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["GraniteProductDescription"] = "INTERNET ACCESS";
 			row["GraniteProductGroup"]		 = "COAX";
 			row["GraniteProductDetail1"]	 = "Monthly Service";
-			row["GraniteProductDetail2"]	 = 
-			row["GraniteProductDetail3"]	 = 
+			row["GraniteProductDetail2"]	 = "Monthly Service";
+			row["GraniteProductDetail3"]	 =  null;
 			row["GraniteAccessType"]		 = 
 			row["GraniteVendor"]			 = 
 			row["GraniteSpeed"]				 = 
