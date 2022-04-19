@@ -97,6 +97,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     ProductType                   = sqlDataReader.GetStringEx("ProductType"),
                                     AccessType2                   = sqlDataReader.GetStringEx("AccessType2"),
                                     DownloadCircuitSpeedinMbps    = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
+                                    CircuitSpeedUnit              = sqlDataReader.GetStringEx("CircuitSpeedUnit"),
                                     UploadCircuitSpeedinMbps      = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
                                     DisplaySpeed                  = sqlDataReader.GetStringEx("DisplaySpeed"),
                                     IpType                        = sqlDataReader.GetStringEx("IpType"),

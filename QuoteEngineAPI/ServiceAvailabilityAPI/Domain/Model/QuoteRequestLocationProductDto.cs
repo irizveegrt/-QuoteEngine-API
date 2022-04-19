@@ -32,6 +32,7 @@
         public string  ProductType                   { get; set; }
         public string  AccessType2                   { get; set; }
         public decimal DownloadCircuitSpeedinMbps    { get; set; }
+        public string  CircuitSpeedUnit              { get; set; }
         public decimal UploadCircuitSpeedinMbps      { get; set; }
         public string  DisplaySpeed                  { get; set; }
         public string  IpType                        { get; set; }

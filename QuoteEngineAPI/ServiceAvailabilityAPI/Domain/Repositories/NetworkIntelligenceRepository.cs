@@ -54,9 +54,6 @@ namespace ServiceAvailabilityAPI.Repositories
 							continue;
 						}
 
-
-
-
 						isSuccessful = true;
 
                         using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
@@ -73,7 +70,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false;  _logger.LogError("SaveApiQueryResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveApiQueryResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
 
 			return isSuccessful;
 		}
@@ -149,13 +146,13 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["GraniteProductType"]		 = "SERVICE";
 			row["GraniteProductDescription"] = "INTERNET ACCESS";
 			row["GraniteProductGroup"]		 = "COAX";
-			row["GraniteProductDetail1"]	 = "Monthly Service";
+			row["GraniteProductDetail1"]	 = locationProduct.IpType;
 			row["GraniteProductDetail2"]	 = "Monthly Service";
 			row["GraniteProductDetail3"]	 =  null;
-			row["GraniteAccessType"]		 = 
-			row["GraniteVendor"]			 = 
-			row["GraniteSpeed"]				 = 
-			row["GraniteSpeedUnit"]			 = null;
+			row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
+			row["GraniteVendor"]			 = providerMap.GraniteProvider;
+			row["GraniteSpeed"]				 = locationProduct.UploadCircuitSpeedinMbps;
+			row["GraniteSpeedUnit"]			 = string.IsNullOrWhiteSpace(locationProduct.CircuitSpeedUnit)? "MBPS": locationProduct.CircuitSpeedUnit;
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
