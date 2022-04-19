@@ -54,9 +54,7 @@ namespace ServiceAvailabilityAPI.Repositories
 							continue;
 						}
 
-						isSuccessful = true;
-
-                        using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                         {
                             SqlParameter errInfoOut = AppendParameters(sqlCommand, locationProduct, dto, broadbandResult, providerMap);
 
