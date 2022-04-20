@@ -46,7 +46,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					{
 						if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
-						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower()).FirstOrDefault();
+						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()).FirstOrDefault();
 
 						if (providerMap == null)
 						{
@@ -125,15 +125,15 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["ZipCode"]		   = location.Postal;
 			row["Latitude"]		   = location.Latitude;
 			row["Longitude"]	   = location.Longitude;
-			row["NiProductType"]   = niResponse.IsSuccessful? telco.Type: null;
-			row["Provider"]		   = niResponse.IsSuccessful? telco.Lec: null;
-			row["BuildingClli"]	   = niResponse.IsSuccessful? telco.BuildingClli: null;
-			row["SWCClli"]		   = niResponse.IsSuccessful? telco.SwcClli: null;
-			row["LataName"]		   = niResponse.IsSuccessful? telco.Lata: null;
-			row["Ocn"]			   = niResponse.IsSuccessful? telco.Ocn: null;
-			row["OcnName"]		   = niResponse.IsSuccessful? telco.OcnName: null;
-			row["NPA"]			   = niResponse.IsSuccessful? telco.Npa: null;
-			row["NXX"]			   = niResponse.IsSuccessful? telco.Nxx: null;
+			row["NiProductType"]   = // niResponse.IsSuccessful? telco.Type: null;
+			row["Provider"]		   = providerMap.GraniteProvider;
+			row["BuildingClli"]	   = // niResponse.IsSuccessful? telco.BuildingClli: null;
+			row["SWCClli"]		   = // niResponse.IsSuccessful? telco.SwcClli: null;
+			row["LataName"]		   = // niResponse.IsSuccessful? telco.Lata: null;
+			row["Ocn"]			   = // niResponse.IsSuccessful? telco.Ocn: null;
+			row["OcnName"]		   = // niResponse.IsSuccessful? telco.OcnName: null;
+			row["NPA"]			   = // niResponse.IsSuccessful? telco.Npa: null;
+			row["NXX"]			   = null; // niResponse.IsSuccessful? telco.Nxx: null;
 			row["AccessMedia"]	   = niResponse.IsSuccessful? niBroadbandResult.AccessMedia: null;
 			row["Tech"]			   = niResponse.IsSuccessful? niBroadbandResult.Tech: null;
 			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
