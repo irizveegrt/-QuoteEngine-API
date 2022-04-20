@@ -34,7 +34,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
 				var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
 
-				if (locationProduct == null) throw new Exception("No Broadband product found, Quote Reques tLocation ID ["+ dto.QuoteRequestLocationId +"]");
+				if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID ["+ dto.QuoteRequestLocationId +"]");
 
 				var providerMapping  = await _quoteRepository.GetProviderMapping();
 
@@ -140,7 +140,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
 			// Granite, @#$%^& sigh...
-			row["GraniteProductFamily"]		 = "Broadband";
+			row["GraniteProductFamily"]		 = locationProduct.ProductFamily;
 			row["GraniteProductType"]		 = "SERVICE";
 			row["GraniteProductDescription"] = "INTERNET ACCESS";
 			row["GraniteProductGroup"]		 = "COAX";
