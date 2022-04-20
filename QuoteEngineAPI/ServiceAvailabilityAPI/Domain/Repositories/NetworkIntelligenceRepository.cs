@@ -73,6 +73,56 @@ namespace ServiceAvailabilityAPI.Repositories
 			return isSuccessful;
 		}
 
+		public async Task<bool> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		{
+			bool isSuccessful = false;
+
+			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Network Intelligence Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
+
+			try
+			{
+				var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
+				var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
+
+				if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID [" + dto.QuoteRequestLocationId + "]");
+
+				var providerMapping = await _quoteRepository.GetProviderMapping();
+
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					foreach (var broadbandResult in dto.Body.Data.Broadband.Result)
+					{
+						if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
+
+						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()).FirstOrDefault();
+
+						if (providerMap == null)
+						{
+							_logger.LogWarning("No mapping found for Provider [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "]");
+							continue;
+						}
+
+						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+						{
+							SqlParameter errInfoOut = AppendParameters(sqlCommand, locationProduct, dto, broadbandResult, providerMap);
+
+							await sqlCommand.ExecuteNonQueryAsync();
+
+							if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+								throw new Exception(errInfoOut.Value.ToString());
+
+							isSuccessful = true;
+						}
+					}
+				}
+			}
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+
+			return isSuccessful;
+		}
+
 		#region Helpers
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, QuoteRequestLocationProduct locationProduct, NetworkIntelligenceResponseDto niResponse, NIBroadbandResult niBroadbandResult, ProviderMappingDto providerMap)
 		{
