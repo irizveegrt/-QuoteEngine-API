@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 #endregion
 
-namespace NetworkIntelligence.Models
+namespace ServiceAvailabilityAPI.Models
 {
     public class NetworkIntelligenceResponseDto 
     {

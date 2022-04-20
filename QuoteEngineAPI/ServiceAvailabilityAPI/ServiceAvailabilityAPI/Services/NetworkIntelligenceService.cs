@@ -9,7 +9,7 @@ using RestSharp;
 using Domain.Configuration;
 using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
-using NetworkIntelligence.Models;
+using ServiceAvailabilityAPI.Models;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 using MassTransit;
 #endregion
@@ -59,7 +59,8 @@ namespace NetworkIntelligence.Services
                     }
 
                     dto.QuoteRequestId         = quoteRequestId;
-                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId; dtos.Add(dto);
+                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
+                    dtos.Add(dto);
 
                     if (!await _networkIntelligenceRepository.SaveApiQueryResponse(dto))
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
