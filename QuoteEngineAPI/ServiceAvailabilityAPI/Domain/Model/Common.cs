@@ -16,7 +16,10 @@ namespace Domain.Model
     public enum ServiceRequestType
     {
         RFQEasyQuote = 1,
-        AllQuoteDetailsPlus = 2
+        AllQuoteDetailsPlus = 2,
+        NetworkIntelligence =3,
+        BuildingSilver =4,
+        NationalAccountPrequal=5
     }
 
     public enum InternalSourceType

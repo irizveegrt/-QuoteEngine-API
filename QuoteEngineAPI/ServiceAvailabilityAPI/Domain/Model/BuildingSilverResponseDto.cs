@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+//using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 
 namespace ServiceAvailabilityAPI.Models
 {
     public class BuildingSilverResponseDto
     {
         public BuildingSilverResponseDto() { /* NOP */ }
-        public BuildingSilverResponseDto(int quoteRequestId, int quoteRequestLocationId, Location location)
+        public BuildingSilverResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId)//, Location location)
         {
+            RequestId = requestId;
             QuoteRequestId = quoteRequestId;
             QuoteRequestLocationId = quoteRequestLocationId;
 
@@ -23,6 +24,7 @@ namespace ServiceAvailabilityAPI.Models
             //Status = "PendingQuery";
         }
 
+        public int RequestId { get; set; }
         public int QuoteRequestId { get; set; }
         public int QuoteRequestLocationId { get; set; }
         public string Message { get; set; }

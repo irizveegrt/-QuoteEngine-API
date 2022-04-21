@@ -8,7 +8,7 @@ namespace EventBus.Messages.Events
     {
         public int QuoteRequestId { get; set; }
         public int QuoteRequestLocationId { get; set; }
-        //public int QuoteRequestLocationProductId { get; set; }
+        public int QuoteRequestLocationProductId { get; set; }
 
         public List<NetworkIntelligenceApiV6Location> Locations { get; set; } = new List<NetworkIntelligenceApiV6Location>();
 
