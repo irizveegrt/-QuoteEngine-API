@@ -111,24 +111,51 @@ namespace ServiceAvailabilityAPI.Controllers
 
         //    return returnPartnerResponseId.ToString();
         //}
-
         [HttpPost]
-        [Route("CallMSGETViaProxyRaw")]
-        public async Task<object> CallMSGETViaProxyRaw([FromBody] RequestTestMSGET requestTestMSGET)
+        [Route("CallMSPOSTViaProxy")]
+        public async Task<object> CallMSPOSTViaProxy([FromBody] RequestTestMSPOST requestTestMSPOST)
         {
             //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestMSGET.proxyUrl + requestTestMSGET.pathForRawForwarding)
+            var options = new RestClientOptions(requestTestMSPOST.proxyUrl + "/api/rest")
             {
-                FollowRedirects = requestTestMSGET.FollowRedirects,
-                ThrowOnAnyError = requestTestMSGET.ThrowOnAnyError,
-                Timeout = Int32.Parse(requestTestMSGET.Timeout)
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 1500
             };
+
+            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestTestMSPOST.jsonPayload);
+            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+            var client = new RestClient(options)
+            {
+                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+            };
+         
+            var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(requestBodyJsonElement);
+
+            var responseMSPost = await client.ExecuteAsync(request);
+
+            return responseMSPost;
+
+        }
+
+        [HttpPost]
+        [Route("CallMSGETViaProxy")]
+        public async Task<object> CallMSGETViaProxy([FromBody] RequestTestMSGET requestTestMSGET)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestMSGET.proxyUrl + "/api/rest")
+            {
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 1500
+            };
+
             var client = new RestClient(options)
             {
                 Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
             };
-
-            var request = new RestRequest(requestTestMSGET.RFQNum, Method.Get);
+            
+            var request = new RestRequest("v2/allquotedetailsplus/" + requestTestMSGET.RFQNum, Method.Get);
 
             var response = await client.GetAsync<object>(request);
 

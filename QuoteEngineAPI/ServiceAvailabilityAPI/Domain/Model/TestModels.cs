@@ -8,14 +8,17 @@ namespace Domain.Model
 {
     public partial class RequestTestMSGET
     {
-        public string pathForRawForwarding { get; set; }
-        public bool FollowRedirects { get; set; }
-        public bool ThrowOnAnyError { get; set; }
-        public string Timeout { get; set; }
         public string proxyUrl { get; set; }
         public string masterStreamURL { get; set; }
         public string requestReference { get; set; }
         public string RFQNum{ get; set; }
         
+    }
+    public partial class RequestTestMSPOST
+    {
+        public string proxyUrl { get; set; }
+        public string masterStreamURL { get; set; }
+        public string jsonPayload { get; set; }
+
     }
 }

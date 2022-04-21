@@ -283,7 +283,38 @@ namespace QuoteEngineAPI.Controllers
             }
             return string.Empty;
         }
+        string GetA3TokenviaProxy(string proxyAddress)
+        {
+            try
+            {
 
+                var client = new RestClient(proxyAddress);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+
+            }
+            return string.Empty;
+        }
         A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
             A3Request a3Request = new A3Request();
@@ -366,6 +397,47 @@ namespace QuoteEngineAPI.Controllers
             // return "In progress -";
         }
 
+
+        [HttpPost]
+        [Route("CallA3ViaProxy")]
+        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
+            {
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 1500
+            };
+
+            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
+
+            var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
+
+            A3Request a3Request = BuildQuoteResponse(result);
+
+            if (!string.IsNullOrEmpty(access_token))
+            {
+                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+
+                var client = new RestClient(requestTestA3.proxyUrl);
+                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + access_token)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(_a3RequestBodyJsonElement);
+
+                var a3Response = await client.PostAsync(a3RestRequest);
+
+                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+ 
+                return a3Response;
+            }
+
+            return null;
+
+        }
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
         private string RandomString(int size)
