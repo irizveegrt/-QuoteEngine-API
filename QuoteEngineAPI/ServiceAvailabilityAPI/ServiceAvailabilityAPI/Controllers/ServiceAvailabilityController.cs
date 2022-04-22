@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 1500
+                Timeout = 15000
             };
 
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestTestMSPOST.jsonPayload);
@@ -134,7 +134,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var responseMSPost = await client.ExecuteAsync(request);
 
-            return responseMSPost;
+            return responseMSPost.Content;
 
         }
 
@@ -147,7 +147,7 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 1500
+                Timeout = 15000
             };
 
             var client = new RestClient(options)

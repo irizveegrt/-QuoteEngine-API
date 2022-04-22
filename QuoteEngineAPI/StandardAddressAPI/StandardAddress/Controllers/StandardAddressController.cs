@@ -60,7 +60,7 @@ private readonly
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout =1500
+                Timeout =15000
             };
             var client = new RestClient(options);
 

@@ -36,7 +36,7 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 1500
+                Timeout = 15000
             };
             var requestUrl = StreetAddressToUrl(baseURL, requestTestC2FTest.Locations[0]);
 
