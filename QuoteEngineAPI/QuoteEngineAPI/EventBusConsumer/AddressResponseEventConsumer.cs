@@ -67,7 +67,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     //2.1 Add Filter to get DIA
                     #region DIA Process
-                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "DIA").ToList<QuoteServicableDB>();
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
                         ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
@@ -109,13 +109,23 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
-                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
+                        //.Select(l => new QuoteServicableDB
+                        //{
+                        //    QuoteRequestID = l.QuoteRequestID,
+                        //    customerInfo = l.customerInfo,
+                        //    location = l.location
+                        //})
+                        .ToList<QuoteServicableDB>();
 
                     foreach (var item_BB in quoteServicableDbContext_BB)
                     {
                         var _objPublish = new ConnectedToFiberBroadbandEvent()
                         {
                             QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
+                            //item_BB.location.QuoteRequestLocationID,
+                            QuoteRequestId = item_BB.QuoteRequestID,
+                            QuoteRequestLocationProductId = item_BB.product.QuoteRequestLocationProductId, //todo
                             Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
                         {
                             new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()

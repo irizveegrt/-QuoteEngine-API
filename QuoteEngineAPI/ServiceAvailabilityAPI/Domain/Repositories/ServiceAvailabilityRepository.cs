@@ -379,11 +379,14 @@ namespace Domain.SARepositories
 					return "Comcast";
 
 				case string s when s.StartsWith("Cox"):
-					return "Cox";
+					return "COX";
 
 				case "Consolidated Legacy":
 				case "FairPoint":
-					return "Consolidated Communications";
+					return "CONSOLIDATED";
+				
+				case string s when s.StartsWith("Beyond Reach"):
+					return "BEYONDREACH";
 
 				case string s when s.StartsWith("Frontier"):
 					return "Frontier";

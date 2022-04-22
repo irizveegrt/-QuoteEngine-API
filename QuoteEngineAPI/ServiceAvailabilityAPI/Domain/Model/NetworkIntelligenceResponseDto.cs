@@ -9,8 +9,9 @@ namespace ServiceAvailabilityAPI.Models
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(int quoteRequestId, int quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId, Location location) 
         {
+            RequestId = requestId;
             QuoteRequestId         = quoteRequestId;
             QuoteRequestLocationId = quoteRequestLocationId;
 
@@ -22,6 +23,7 @@ namespace ServiceAvailabilityAPI.Models
             Status = "PendingQuery";
         }
 
+        public int RequestId { get; set; }
         public int    QuoteRequestId         { get; set; }
         public int    QuoteRequestLocationId { get; set; }
         public string Message { get; set; }

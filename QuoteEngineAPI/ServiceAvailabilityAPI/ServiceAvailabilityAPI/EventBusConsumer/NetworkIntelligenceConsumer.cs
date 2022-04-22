@@ -8,6 +8,7 @@ using Domain.Configuration;
 using EventBus.Messages.Events;
 using NetworkIntelligence.Services;
 using ServiceAvailabilityAPI.Repositories;
+using QE.Business.Entities;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -21,20 +22,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("NetworkIntelligenceConsumer.Consume ENTER", context);
+            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER", context);
+
+            int quoteRequestLocationId = context.Message.QuoteRequestLocationId; //: contains quoteLocationProductID from AddressResponseEvent
+
+            var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+
+            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
 
 
-            int quoteRequestLocationId = context.Message.QuoteRequestLocationId;
-
-            var results = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-
-            _logger.LogInformation("NetworkIntelligenceConsumer.Consume EXIT", results);
+            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT", resultsNI);
 
             // TODO: this is just to test connectivity - it should be removed in future or refactored.
             await _publishEndpoint.Publish(new ConnectedToFiberBroadbandResponseEvent()
             {
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId,
-                _networkIntelligenceResponse = results
+                _networkIntelligenceResponse = resultsNI
             });
 
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
