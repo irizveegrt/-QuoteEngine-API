@@ -283,12 +283,44 @@ namespace QuoteEngineAPI.Controllers
             }
             return string.Empty;
         }
+        string GetA3TokenviaProxy(string proxyAddress)
+        {
+            try
+            {
+
+                var client = new RestClient(proxyAddress);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+
+            }
+            return string.Empty;
+        }
 
         A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
             A3Request a3Request = new A3Request();
             List<A3Record> _request = new List<A3Record>();
-           
+
             foreach (dynamic o in _quoteList)
             {
                 _request.Add(
@@ -296,11 +328,11 @@ namespace QuoteEngineAPI.Controllers
                     {
                         attributes = new A3Attributes()
                         {
-                            type= "Quote_Request_Rates__c",
-                            url= "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
-                            referenceId= RandomString(5)
+                            type = "Quote_Request_Rates__c",
+                            url = "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                            referenceId = RandomString(5)
                         },
-                        Quote_Location_Option__c=o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
+                        Quote_Location_Option__c = o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
                         Quote_Request_ID__c = o.QuoteRequestID.ToString(),
                         Quote_Request_Status__c = o.QuoteRequestStatus,
                         Quote_ID__c = o.A3QuoteID.ToString(),
@@ -314,9 +346,9 @@ namespace QuoteEngineAPI.Controllers
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
-                        Read_Flag__c = (o.ReadFlag=="t"?true:false),
+                        Read_Flag__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber.ToString(),
-                        Pim_Product_Pricing_ID__c = o.PimProductPricingID==null?null : o.PimProductPricingID.ToString(),
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
                         Access_Type__c = o.AccessType,
@@ -324,16 +356,16 @@ namespace QuoteEngineAPI.Controllers
                         Product_Group__c = o.ProductGroup,
                         Vendor__c = o.VendorName,
                         Frequency__c = o.Frequency,
-                       
-                        QE_Cost__c = o.Cost.ToString(),
-                        Product_Rate__c = o.Rate.ToString(),
-                        
+
+                        QE_Cost__c = o.Cost == null ? null : o.Cost.ToString(),
+                        Product_Rate__c = o.Rate == null ? null : o.Rate.ToString(),
+
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
-                        Download_Speed__c  = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
-                        Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        Ip_Quantity__c = o.IpQuantity==null?null:Convert.ToInt32(o.IpQuantity),
+                        Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
+                        Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         Contract_Term__c = o.ContractTerm,
                         Carrier_Address__c = o.CarrierAddress,
                         Carrier_City__c = o.CarrierCity,
@@ -342,20 +374,18 @@ namespace QuoteEngineAPI.Controllers
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                       // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
                     }
                 );
             }
 
             a3Request.records = _request.ToArray();
 
-            
+
 
             return a3Request;
 
         }
-
-
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
@@ -366,6 +396,49 @@ namespace QuoteEngineAPI.Controllers
             // return "In progress -";
         }
 
+
+        [HttpPost]
+        [Route("CallA3ViaProxy")]
+        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
+            {
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 15000
+            };
+
+            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
+            _logger.LogInformation("PROXY TEST token=" + access_token);
+
+           var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
+
+            A3Request a3Request = BuildQuoteResponse(result);
+
+            if (!string.IsNullOrEmpty(access_token))
+            {
+                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                _logger.LogInformation("PROXY TEST json =" + _a3RequestJson);
+                var client = new RestClient(requestTestA3.proxyUrl);
+                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + access_token)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(_a3RequestBodyJsonElement);
+
+               
+                _logger.LogInformation("PROXY TEST QE- A3 Data Submission calling:{0} ", requestTestA3.proxyUrl+ "/" + _config.ServiceRoute);
+                var a3Response = await client.PostAsync(a3RestRequest);
+                _logger.LogInformation("PROXY TEST response =" + a3Response.Content.ToString());
+
+                return a3Response.Content;
+            }
+
+            return null;
+
+        }
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
         private string RandomString(int size)
