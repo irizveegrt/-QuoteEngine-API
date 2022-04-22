@@ -39,8 +39,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
             _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
-            // var command = _mapper.Map<command>(context.Message);
-            //  var result = await _mediator.Send(command);
+            int quoteRequestID;
             var _list = context.Message.eventlist;
 
             foreach (var e in _list)
@@ -49,21 +48,32 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                 //1. Get LocationQuotes
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
-
+                quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
+                var isSuccess = e.Results.Contains("AS") ? true : false;
 
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
-                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
-                await _repository.UpdateQuoteDetailStatus(quoteServicableDbContext[0].product.QuoteRequestLocationProductId,
-                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
+                await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
 
+                //Update all product with same location
+                foreach(var item in quoteServicableDbContext)
+                {
+                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                   isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
+                }
 
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
-
-                if (isSuccess)
+                if (!isSuccess)
+                {
+                    var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                    {
+                        QuoteRequesttId = quoteRequestID
+                    };
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
+                }
+                else if (isSuccess)
                 {
                     //2.1 Add Filter to get DIA
                     #region DIA Process
