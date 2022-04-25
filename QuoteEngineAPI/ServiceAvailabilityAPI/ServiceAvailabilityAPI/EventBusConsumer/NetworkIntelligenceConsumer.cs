@@ -24,13 +24,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER", context);
 
-            int quoteRequestLocationId = context.Message.QuoteRequestLocationId; //: contains quoteLocationProductID from AddressResponseEvent
+            int quoteRequestLocationId = context.Message.QuoteRequestLocationId; 
 
             var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-
-            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
-
-
+            if (resultsNI!=null) //.sta == "sucess")
+            {
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+                if (resultsBS.Status == "sucess")
+                {
+                    await _networkIntelligenceService.QueryPIMApi(context.Message);
+                }
+            }
             _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT", resultsNI);
 
             // TODO: this is just to test connectivity - it should be removed in future or refactored.

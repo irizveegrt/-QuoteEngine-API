@@ -446,9 +446,14 @@ namespace DomainQE.Repositories
 					recordP.SetValue(10, Convert.ToInt32( _ipBlock));
 					recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
-					var _term = product.term.ToLower().Replace("years", "").Replace("year","").Replace("yr", "");
-					var _term1= GetSpeedAndUnit(product.term.Trim());
-					recordP.SetValue(12, _term);
+					if (product.term.ToLower().Contains("mtm"))
+						recordP.SetValue(12, product.term.ToUpper());
+					else
+					{
+						var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
+						var _term1 = GetSpeedAndUnit(product.term.Trim());
+						recordP.SetValue(12, _term);
+					}
 
 					if(product.RouterInfo!=null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)) )
                     {

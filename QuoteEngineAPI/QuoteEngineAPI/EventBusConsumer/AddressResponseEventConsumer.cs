@@ -120,22 +120,22 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
                     var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
-                        //.Select(l => new QuoteServicableDB
-                        //{
-                        //    QuoteRequestID = l.QuoteRequestID,
-                        //    customerInfo = l.customerInfo,
-                        //    location = l.location
-                        //})
+                        .Select(l => new QuoteServicableDB
+                        {
+                            QuoteRequestID = l.QuoteRequestID,
+                            customerInfo = l.customerInfo,
+                            location = l.location
+                        }).Distinct()
                         .ToList<QuoteServicableDB>();
 
                     foreach (var item_BB in quoteServicableDbContext_BB)
                     {
                         var _objPublish = new ConnectedToFiberBroadbandEvent()
                         {
-                            QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
+                            QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
                             //item_BB.location.QuoteRequestLocationID,
                             QuoteRequestId = item_BB.QuoteRequestID,
-                            QuoteRequestLocationProductId = item_BB.product.QuoteRequestLocationProductId, //todo
+                            //QuoteRequestLocationProductId = item_BB.product.QuoteRequestLocationProductId, //todo
                             Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
                         {
                             new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
@@ -152,6 +152,8 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        
+                        break; //allow only one ProductLocation as BB flow is by Location
                     }
 
                     #endregion
