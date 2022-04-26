@@ -61,7 +61,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("query")]
-        public async Task<IEnumerable<NetworkIntelligenceResponseDto>> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
+        public async Task<NetworkIntelligenceResponseDto> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
