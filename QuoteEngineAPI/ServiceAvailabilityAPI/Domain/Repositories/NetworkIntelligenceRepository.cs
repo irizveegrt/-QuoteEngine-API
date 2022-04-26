@@ -276,15 +276,15 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
-			// Granite, @#$%^& sigh...
-			//row["GraniteProductFamily"]		 = locationProduct.ProductFamily;
-			//row["GraniteProductType"]		 = "SERVICE";
-			//row["GraniteProductDescription"] = "INTERNET ACCESS";
-			//row["GraniteProductGroup"]		 = "COAX";
-			//row["GraniteProductDetail1"]	 = locationProduct.IpType;
-			//row["GraniteProductDetail2"]	 = "Monthly Service";
-			//row["GraniteProductDetail3"]	 =  null;
-			row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
+            // Granite, @#$%^& sigh...
+            row["GraniteProductFamily"] = locationProduct.ProductFamily;
+            //row["GraniteProductType"] = "SERVICE";
+            row["GraniteProductDescription"] = "INTERNET ACCESS";
+			row["GraniteProductGroup"] = providerMap.GraniteProductGroup; //"COAX";
+            row["GraniteProductDetail1"] = locationProduct.IpType;
+            row["GraniteProductDetail2"] = "Monthly Service";
+            row["GraniteProductDetail3"] = null;
+            row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
 			row["GraniteVendor"]			 = providerMap.GraniteProvider;
 			//row["GraniteSpeed"]				 = locationProduct.UploadCircuitSpeedinMbps;
 			//row["GraniteSpeedUnit"]			 = string.IsNullOrWhiteSpace(locationProduct.CircuitSpeedUnit)? "MBPS": locationProduct.CircuitSpeedUnit;

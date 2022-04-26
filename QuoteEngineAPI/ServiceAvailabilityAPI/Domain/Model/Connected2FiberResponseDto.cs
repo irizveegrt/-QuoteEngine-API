@@ -21,6 +21,7 @@ namespace Domain.Model
         public decimal UploadCircuitSpeedinMbps { get; set; }
 
         public string ProductFamily { get; set; }
+        public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
         public string GraniteVendor { get; set; }
        

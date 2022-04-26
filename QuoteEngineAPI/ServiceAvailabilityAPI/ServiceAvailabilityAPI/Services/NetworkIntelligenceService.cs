@@ -175,7 +175,7 @@ namespace NetworkIntelligence.Services
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                             ProductFamily = item.ProductFamily.ToUpper(),
                             ProductType = "SERVICE",
-                            ProductGroup = "COAX",
+                            ProductGroup = item.GraniteProductGroup,
                             AccessType = item.GraniteAccessType,//cable
                             ProductDesc = "INTERNET ACCESS",
                             ProductDetail1 = item.IpType, //static or dynamic
@@ -198,22 +198,19 @@ namespace NetworkIntelligence.Services
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                 ProductFamily = item.ProductFamily,
                                 ProductType = "FEATURE",
-                                ProductGroup = "COAX",
-                                AccessType = "CABLE",
-                                ProductDesc= "INTERNET ACCESS",
+                                ProductGroup = item.GraniteProductGroup,
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "INTERNET ACCESS",
                                 ProductDetail1 = item.IpType,  //e.g IP type = "STATIC" / dynamic
                                 ProductDetail2 = "IP BLOCK",
-                               
+
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
                                 IpQuantity = item.A3IpQuantity,
 
                                 //to confirm
-                                StateCode= item.State,
-                                ProductCode= "BB-CC-IP1-001,BB-CT-IP1-001 "
-
-
-
+                                StateCode = item.State,
+                                ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)
 
                             });
                     }
@@ -227,9 +224,8 @@ namespace NetworkIntelligence.Services
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                       ProductFamily = "ACCESS",
                                       ProductType = "EQUIPMENT",
-                                    ///ProductGroup = "RENTAL",
-                                    //AccessType = N/A 
-                                    ProductDesc = "MODEM",
+                                   
+                                      ProductDesc = "MODEM",
                                       ProductDetail1 = "DEVICE",
                                       VendorName = item.GraniteVendor,
                                       ContractTerm = _term,
