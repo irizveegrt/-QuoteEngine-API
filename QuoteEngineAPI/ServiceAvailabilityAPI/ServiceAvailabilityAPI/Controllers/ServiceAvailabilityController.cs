@@ -24,11 +24,11 @@ namespace ServiceAvailabilityAPI.Controllers
     public class ServiceAvailabilityController : ControllerBase
     {
         private readonly ILogger<ServiceAvailabilityController> _logger;
-        private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
+        private readonly DIARepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
         private readonly DIAService _diaService;
 
-        public ServiceAvailabilityController(ServiceAvailabilityRepository serviceAvailabilityRepository,
+        public ServiceAvailabilityController(DIARepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
             ILogger<ServiceAvailabilityController> logger, DIAService diaService)
         {

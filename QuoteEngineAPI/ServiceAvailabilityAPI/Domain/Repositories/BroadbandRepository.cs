@@ -18,9 +18,9 @@ using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
-    public class NetworkIntelligenceRepository
+    public class BroadbandRepository
 	{
-		public NetworkIntelligenceRepository(ILogger<NetworkIntelligenceRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository)
+		public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository)
 		{
 			_logger = logger;  _databaseOptions = databaseOptions.Value; _quoteRepository = quoteRepository;
 		}
@@ -364,7 +364,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			row["GraniteAccessType"] = providerMap.GraniteAccessType;
 			row["GraniteVendor"] = providerMap.GraniteProvider;
-
+			row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
 			//sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });

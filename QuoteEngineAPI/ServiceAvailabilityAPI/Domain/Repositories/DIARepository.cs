@@ -15,15 +15,15 @@ using System.Threading.Tasks;
 
 namespace Domain.SARepositories
 {
-    public class ServiceAvailabilityRepository
+    public class DIARepository
     {
 		private DatabaseOptions _databaseOptions;
 		private ILogger _logger;
 
-		public ServiceAvailabilityRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+		public DIARepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
 		{
 			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<ServiceAvailabilityRepository>();
+			_logger = loggerFactory.CreateLogger<DIARepository>();
 		}
 
 		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig="", string rfqNumber="")
