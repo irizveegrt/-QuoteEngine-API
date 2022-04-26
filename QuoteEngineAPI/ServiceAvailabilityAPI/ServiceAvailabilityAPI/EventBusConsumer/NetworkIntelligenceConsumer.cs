@@ -27,10 +27,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             int quoteRequestLocationId = context.Message.QuoteRequestLocationId; 
 
             var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-            if (resultsNI!=null) //.sta == "sucess")
+            if (resultsNI.Status=="success")
             {
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
-                if (resultsBS.Status == "sucess")
+                if (resultsBS.Status == "success")
                 {
                     await _networkIntelligenceService.QueryPIMApi(context.Message);
                 }

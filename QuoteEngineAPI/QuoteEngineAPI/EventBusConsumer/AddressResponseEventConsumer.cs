@@ -80,7 +80,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "DIA").ToList<QuoteServicableDB>();
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
-                        ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
+                        ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
                         {
                             QuoteRequesttId = item_DIA.QuoteRequestID,
                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
@@ -112,7 +112,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         };
 
                         //3. Publish
-                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
+                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
                         await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
@@ -120,42 +120,45 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
                     var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
-                        .Select(l => new QuoteServicableDB
-                        {
-                            QuoteRequestID = l.QuoteRequestID,
-                            customerInfo = l.customerInfo,
-                            location = l.location
-                        }).Distinct()
+                        //.Select(l => new QuoteServicableDB
+                        //{
+                        //    QuoteRequestID = l.QuoteRequestID,
+                        //    customerInfo = l.customerInfo,
+                        //    location = l.location
+                        //}).Distinct()
                         .ToList<QuoteServicableDB>();
 
-                    foreach (var item_BB in quoteServicableDbContext_BB)
+                    if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
                     {
-                        var _objPublish = new ConnectedToFiberBroadbandEvent()
+                        var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
+
+                        var _objPublishBB = new ConnectedToFiberBroadbandEvent()
                         {
                             QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
-                            //item_BB.location.QuoteRequestLocationID,
+
                             QuoteRequestId = item_BB.QuoteRequestID,
-                            //QuoteRequestLocationProductId = item_BB.product.QuoteRequestLocationProductId, //todo
+
+                            QuoteRequestLocationProductIds = new List<int>(),
                             Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
                         {
                             new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
                             {
                                 City = item_BB.location.city,
                                 State = item_BB.location.state,
-                                Street = item_BB.location.street,
-                                Country = "USA"
+                                Street = item_BB.location.street
                             },
                         },
                         };
 
-                        //3. Publish
+                        foreach (var item in quoteServicableDbContext_BB)
+                        {
+                            _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                        }
 
-                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
+                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
+                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
-                        
-                        break; //allow only one ProductLocation as BB flow is by Location
                     }
-
                     #endregion
 
                 }

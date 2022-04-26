@@ -107,9 +107,9 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
-            services.AddScoped<ServiceAvailabilityRepository>();
+            services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
-            services.AddScoped<NetworkIntelligenceRepository>();
+            services.AddScoped<BroadbandRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<PimService>();
             services.AddControllers();
