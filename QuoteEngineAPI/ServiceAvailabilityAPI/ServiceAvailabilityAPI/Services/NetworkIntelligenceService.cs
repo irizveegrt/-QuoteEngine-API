@@ -13,17 +13,22 @@ using ServiceAvailabilityAPI.Models;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 using MassTransit;
 using QE.Business.Entities;
+using System.Linq;
+using Domain.Model;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository, IPublishEndpoint publishEndpoint)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository,
+            PimService pimService, IPublishEndpoint publishEndpoint)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
+            _pimService = pimService;
             _publishEndpoint = publishEndpoint;
-    }
+        }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
@@ -69,6 +74,8 @@ namespace NetworkIntelligence.Services
 
                     if (!await _networkIntelligenceRepository.SaveApiQueryResponse(dto))
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
+                    else
+                        dto.Status = "sucess";
                 } 
                 catch (Exception ex) { dto.Message = ex.Message; dtos.Add(dto); _logger.LogError("QueryNetworkIntelligenceApi", ex); }
             }
@@ -122,12 +129,120 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
+        public async Task<bool> QueryPIMApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        {
+            _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
+
+            //Update status
+            await _quoteRepository.UpdateQuoteDetailStatus(connectedToFiberBroadbandEvent.QuoteRequestLocationId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            var locationProductsBBOnly = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband");
+
+            foreach(QuoteRequestLocationProduct lp in locationProductsBBOnly)
+            {
+                var _listC2FResponse = await _networkIntelligenceRepository.GetConnected2FiberResponse(lp.QuoteRequestLocationProductId);
+
+                List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_listC2FResponse);
+               
+                var _pimResponse = await _pimService.QueryPIMApi(_listPimSearchRecord,lp.QuoteRequestLocationProductId);
+
+            }
+
+            return true;
+        }
 
         #region Helpers
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
 
         protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
         
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(List<Connected2FiberResponseDto> _searchList)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            await Task.Run(() =>
+            {
+
+                int countMrc = 0;
+                foreach (var item in _searchList)
+                {
+                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(Convert.ToInt32(item.Term) / 12, " YR");
+                    //1.Circuit
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                            ProductFamily = item.ProductFamily.ToUpper(),
+                            ProductType = "SERVICE",
+                            ProductGroup = item.GraniteProductGroup,
+                            AccessType = item.GraniteAccessType,//cable
+                            ProductDesc = "INTERNET ACCESS",
+                            ProductDetail1 = item.IpType, //static or dynamic
+                            ProductDetail2= "MONTHLY SERVICE",
+                            StateCode=item.State,
+                            VendorName = item.GraniteVendor,
+                            ContractTerm = _term,
+                            DownloadSpeedInKbps = (Convert.ToInt32(item.DownloadCircuitSpeedinMbps) * 1024),
+                            UploadSpeedInKbps = (Convert.ToInt32(item.UploadCircuitSpeedinMbps) * 1024)
+
+                            
+                        });
+
+                    //2. BB IP Block
+                    if (item.A3IpQuantity >1)
+                    {
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = item.ProductFamily,
+                                ProductType = "FEATURE",
+                                ProductGroup = item.GraniteProductGroup,
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "INTERNET ACCESS",
+                                ProductDetail1 = item.IpType,  //e.g IP type = "STATIC" / dynamic
+                                ProductDetail2 = "IP BLOCK",
+
+                                VendorName = item.GraniteVendor,
+                                ContractTerm = _term,
+                                IpQuantity = item.A3IpQuantity,
+
+                                //to confirm
+                                StateCode = item.State,
+                                ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)
+
+                            });
+                    }
+
+                    //3. Router/Equipment : Default requested Always
+                    if (_term.ToUpper().Equals("MTM") || Convert.ToInt32(_term) < 3)
+                    {
+                        listPimSearch.Add(
+                                  new PimSearch()
+                                  {
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      ProductFamily = "ACCESS",
+                                      ProductType = "EQUIPMENT",
+                                   
+                                      ProductDesc = "MODEM",
+                                      ProductDetail1 = "DEVICE",
+                                      VendorName = item.GraniteVendor,
+                                      ContractTerm = _term,
+                                      ProductCode = "BB-MO-001"
+                                  });
+
+
+                    }
+
+
+                }
+
+                
+            });
+
+            return listPimSearch;
+        }
         #endregion
 
         #region Fields
@@ -135,6 +250,7 @@ namespace NetworkIntelligence.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
+        private readonly PimService _pimService;
         private readonly IPublishEndpoint _publishEndpoint;
         #endregion
     }
