@@ -111,6 +111,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<NetworkIntelligenceRepository>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<PimService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

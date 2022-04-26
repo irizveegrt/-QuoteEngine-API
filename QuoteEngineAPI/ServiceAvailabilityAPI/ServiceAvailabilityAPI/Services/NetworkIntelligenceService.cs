@@ -15,17 +15,20 @@ using MassTransit;
 using QE.Business.Entities;
 using System.Linq;
 using Domain.Model;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository, IPublishEndpoint publishEndpoint)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, NetworkIntelligenceRepository networkIntelligenceRepository,
+            PimService pimService, IPublishEndpoint publishEndpoint)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
+            _pimService = pimService;
             _publishEndpoint = publishEndpoint;
-    }
+        }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
@@ -141,6 +144,8 @@ namespace NetworkIntelligence.Services
                 var _listC2FResponse = await _networkIntelligenceRepository.GetConnected2FiberResponse(lp.QuoteRequestLocationProductId);
 
                 List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_listC2FResponse);
+               
+                var _pimResponse = await _pimService.QueryPIMApi(_listPimSearchRecord,lp.QuoteRequestLocationProductId);
 
             }
 
@@ -249,6 +254,7 @@ namespace NetworkIntelligence.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
+        private readonly PimService _pimService;
         private readonly IPublishEndpoint _publishEndpoint;
         #endregion
     }
