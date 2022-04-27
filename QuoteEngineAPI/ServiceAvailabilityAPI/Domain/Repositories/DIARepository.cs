@@ -146,7 +146,11 @@ namespace Domain.SARepositories
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				p.Add("@LocationProductData", GetDIADetailResponseParameter( quoteLocationProductID, quoteDetail, rfqNumber).AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber);
+				if (sqlDataRecords.Count > 0)
+					p.Add("@LocationProductData", sqlDataRecords.AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
+				else
+					return -99;
 			}
 			else
             {
@@ -333,8 +337,15 @@ namespace Domain.SARepositories
 
 									strSpeed = strTransform[0].Replace("M", "");
 								}
+								else if (sku.subgroup.Equals("DS-1")) //e.g "subgroup": "DS-1",
+								{
+									strAccess = "T1";
+									strSpeed = sku.type;
+								}
 								else
+								{ 
 									continue;  //skip todo : confirm with Boyan
+                                }
 
 								/* Pim Category - Doing at GetPIMSearchRecord_DIA()
 								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );

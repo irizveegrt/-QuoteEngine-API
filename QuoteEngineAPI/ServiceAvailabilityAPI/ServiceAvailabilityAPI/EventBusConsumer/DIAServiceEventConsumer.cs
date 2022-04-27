@@ -277,7 +277,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                         (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject);
 
-                        returnEventData._msResponse = rootobject;
+                        if(returnPartnerResponseId ==-99) //quote returned but no qualified to save
+                        {
+                            returnEventData._msResponse = null;
+                        }
+                        else
+                            returnEventData._msResponse = rootobject;
+
                     }
                 }
             }
