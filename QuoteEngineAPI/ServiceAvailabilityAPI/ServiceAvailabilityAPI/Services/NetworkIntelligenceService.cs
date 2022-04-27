@@ -156,7 +156,7 @@ namespace NetworkIntelligence.Services
                 List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_listC2FResponse);
 
                  _pimResponse = await _pimService.QueryPIMApi(_listPimSearchRecord,productId);
-
+               
             }
 
             return true;
@@ -226,7 +226,7 @@ namespace NetworkIntelligence.Services
                     }
 
                     //3. Router/Equipment : Default requested Always
-                    if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(_term) < 3)
+                    if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
                     {
                         listPimSearch.Add(
                                   new PimSearch()
