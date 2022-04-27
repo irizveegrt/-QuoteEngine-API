@@ -151,11 +151,11 @@ namespace NetworkIntelligence.Services
             //foreach(QuoteRequestLocationProduct lp in locationProductsBBOnly)
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
             {
-                var _listC2FResponse = await _broadbandRepository.GetConnected2FiberResponse(productId);
+                var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
 
-                List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_listC2FResponse);
+                List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_connectFiberResponseList);
 
-                 _pimResponse = await _pimService.QueryPIMApi(_listPimSearchRecord,productId);
+                 _pimResponse = await _pimService.QueryPIMApi(productId, _connectFiberResponseList, _listPimSearchRecord);
                
             }
 
@@ -167,7 +167,7 @@ namespace NetworkIntelligence.Services
 
         protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
         
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(List<Connected2FiberResponseDto> _searchList)
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(List<Connected2FiberResponseDto> _connectFiberResponseList)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -175,9 +175,9 @@ namespace NetworkIntelligence.Services
             {
 
                 int countMrc = 0;
-                foreach (var item in _searchList)
+                foreach (var item in _connectFiberResponseList)
                 {
-                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term, " YR");
+                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
                     //1.Circuit
                     listPimSearch.Add(
                         new PimSearch()
@@ -192,9 +192,9 @@ namespace NetworkIntelligence.Services
                             ProductDetail2= "MONTHLY SERVICE",
                             StateCode=item.State,
                             VendorName = item.GraniteVendor,
-                            ContractTerm = _term,
-                            DownloadSpeedInKbps = (Convert.ToInt32(item.DownloadCircuitSpeedinMbps) * 1024),
-                            UploadSpeedInKbps = (Convert.ToInt32(item.UploadCircuitSpeedinMbps) * 1024)
+                            ContractTerm = _term
+                            ////DownloadSpeedInKbps = (Convert.ToInt32(item.DownloadCircuitSpeedinMbps) * 1024),
+                            ////UploadSpeedInKbps = (Convert.ToInt32(item.UploadCircuitSpeedinMbps) * 1024)
 
                             
                         });
@@ -232,9 +232,8 @@ namespace NetworkIntelligence.Services
                                   new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                      ProductFamily = "ACCESS",
+                                      ProductFamily = item.ProductFamily,
                                       ProductType = "EQUIPMENT",
-                                   
                                       ProductDesc = "MODEM",
                                       ProductDetail1 = "DEVICE",
                                       VendorName = item.GraniteVendor,
