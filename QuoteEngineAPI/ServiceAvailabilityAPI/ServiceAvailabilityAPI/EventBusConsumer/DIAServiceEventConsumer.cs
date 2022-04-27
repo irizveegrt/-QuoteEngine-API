@@ -280,6 +280,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         if(returnPartnerResponseId ==-99) //quote returned but no qualified to save
                         {
                             returnEventData._msResponse = null;
+                            //Update status 
+                            await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.NoQuoteFound.ToString());
+
                         }
                         else
                             returnEventData._msResponse = rootobject;
