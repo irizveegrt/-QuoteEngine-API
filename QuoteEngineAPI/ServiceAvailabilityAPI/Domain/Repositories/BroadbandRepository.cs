@@ -193,7 +193,9 @@ namespace ServiceAvailabilityAPI.Repositories
 									DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
 									UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
 
+									State =sqlDataReader.GetStringEx("State"),
 									ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
+									GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor")
 								});

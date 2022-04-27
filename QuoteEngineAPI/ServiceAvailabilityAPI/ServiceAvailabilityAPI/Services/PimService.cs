@@ -31,15 +31,27 @@ namespace ServiceAvailabilityAPI.Services
            
         }
 
-        public async Task<PimResponse>  QueryPIMApi(List<PimSearch> _pimSearchList, int quoteRequestLocationProductID)
+        public async Task<PimResponse>  QueryPIMApi(int quoteRequestLocationProductID,
+                        List<Connected2FiberResponseDto> _connectFiberResponseList,
+                        List<PimSearch> _pimSearchList )
         {
             PimResponse pimResponse = null;
+            decimal? A3DownloadSpeedInKbps = null;  decimal? A3UploadSpeedInKbps = null;
 
-            List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
             try
             {
+                //1. Get Speeds
+                Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
+                A3DownloadSpeedInKbps = (Convert.ToInt32(connectedResponse.DownloadCircuitSpeedinMbps) * 1024);
+                A3UploadSpeedInKbps = (Convert.ToInt32(connectedResponse.UploadCircuitSpeedinMbps) * 1024);
+
+                //2.Request Saving
+                List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                //2.1Request is saving for only unique locationProductId
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
+
+                //3. PIM API call
                 _logger.LogInformation("Get PIM Token");
                 var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
 
@@ -47,6 +59,8 @@ namespace ServiceAvailabilityAPI.Services
                 var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
                 using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
                 JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
+
+                _logger.LogInformation("Pim Request JSON of {0} - {1}", quoteRequestLocationProductID.ToString(), _pimRequestBodyJsonElement.ToString());
 
                 var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
                 var pimRequest = new RestRequest()
@@ -57,13 +71,34 @@ namespace ServiceAvailabilityAPI.Services
 
                 _logger.LogInformation("Received PIM Response ");
 
+                //4 PIM API Response
                 if (pimResponse.status == "success")
                 {
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), null);
+
+                    List<PimProduct> pimResponseData = pimResponse.data.ToList();
+
+                    //4.1 Filter multiple Service records by Greater and Equal to speed
+                    #region Find Right min speed
+                    var _multipleRecords = pimResponseData.Where(r => r.productType=="Service" && r.hasErrors==false).ToList();
+                    if (_multipleRecords != null)
+                    {
+                        var _recordFilteredBySpeed = _multipleRecords
+                            .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                            .GroupBy(data => data.callerQueryId)
+                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.index != _recordFilteredBySpeed.index);
+                    }
+
+
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponseData, null);
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
-                    
+
                 }
                 else
                 {
@@ -79,7 +114,7 @@ namespace ServiceAvailabilityAPI.Services
             catch (Exception e)
             {
                 _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
-               
+
             }
             
 
