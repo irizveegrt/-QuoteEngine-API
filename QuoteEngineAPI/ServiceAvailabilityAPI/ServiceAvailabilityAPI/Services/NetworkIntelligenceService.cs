@@ -23,7 +23,7 @@ namespace NetworkIntelligence.Services
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _networkIntelligenceRepository = networkIntelligenceRepository;
             _publishEndpoint = publishEndpoint;
-    }
+        }
 
         public async Task<IEnumerable<NetworkIntelligenceResponseDto>> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
