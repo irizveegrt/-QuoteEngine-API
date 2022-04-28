@@ -102,7 +102,11 @@ namespace ServiceAvailabilityAPI
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
-                    });              
+                    });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
+                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();
@@ -120,7 +124,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();
-            services.AddScoped<ComcastConsumer>();
+            // services.AddScoped<ComcastConsumer>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
