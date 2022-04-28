@@ -9,6 +9,7 @@ using EventBus.Messages.Events;
 using NetworkIntelligence.Services;
 using ServiceAvailabilityAPI.Repositories;
 using QE.Business.Entities;
+using Newtonsoft.Json;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -22,16 +23,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER", context);
+            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
 
-            int quoteRequestLocationId = context.Message.QuoteRequestLocationId; //: contains quoteLocationProductID from AddressResponseEvent
+            int quoteRequestLocationId = context.Message.QuoteRequestLocationId; 
 
             var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-
-            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
-
-
-            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT", resultsNI);
+            if (resultsNI.Status=="success")
+            {
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+                if (resultsBS.Status == "success")
+                {
+                    await _networkIntelligenceService.QueryPIMApi(context.Message);
+                }
+            }
+            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
             // TODO: this is just to test connectivity - it should be removed in future or refactored.
             await _publishEndpoint.Publish(new ConnectedToFiberBroadbandResponseEvent()

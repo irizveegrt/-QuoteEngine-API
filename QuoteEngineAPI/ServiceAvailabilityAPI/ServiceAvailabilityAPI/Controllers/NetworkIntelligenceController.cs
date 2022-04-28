@@ -22,7 +22,7 @@ namespace ServiceAvailabilityAPI.Controllers
     [Route("api/networkintelligence")]
     public class NetworkIntelligenceController : ControllerBase
     {
-        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, NetworkIntelligenceRepository networkIntelligenceRepository)
+        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, BroadbandRepository networkIntelligenceRepository)
         {
             _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _networkIntelligenceRepository = networkIntelligenceRepository;
         }
@@ -61,7 +61,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("query")]
-        public async Task<IEnumerable<NetworkIntelligenceResponseDto>> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
+        public async Task<NetworkIntelligenceResponseDto> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
@@ -76,7 +76,7 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly ILogger<NetworkIntelligenceController> _logger;
         private readonly ServerConfiguration _config;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly NetworkIntelligenceRepository _networkIntelligenceRepository;
+        private readonly BroadbandRepository _networkIntelligenceRepository;
         #endregion
     }
 
