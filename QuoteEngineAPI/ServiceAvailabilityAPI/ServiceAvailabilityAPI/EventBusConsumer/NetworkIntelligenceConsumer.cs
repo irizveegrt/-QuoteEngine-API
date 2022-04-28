@@ -42,6 +42,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (resultsBS.Status == "success")
                 {
+                    //Process Ebonded Carriers
+
                     //TODO: refactor to use dynamic logic
                     // CALL comcast and if pass continue otherwise fail out
                     _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
