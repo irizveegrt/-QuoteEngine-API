@@ -42,6 +42,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             await _publishEndpoint.Publish(new ConnectedToFiberBroadbandResponseEvent()
             {
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId,
+                QuoteRequestId = context.Message.QuoteRequestId,
                 _networkIntelligenceResponse = resultsNI
             });
 

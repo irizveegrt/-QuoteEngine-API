@@ -56,7 +56,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var returnEventData = new ServiceAvailabilityDIAResponseEvent()
             {
                 QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                QuoteRequesttId = context.Message.QuoteRequesttId,
+                QuoteRequestId = context.Message.QuoteRequesttId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
             };
 
