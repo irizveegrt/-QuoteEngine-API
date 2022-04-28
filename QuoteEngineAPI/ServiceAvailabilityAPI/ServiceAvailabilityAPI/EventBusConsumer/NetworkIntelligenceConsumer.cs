@@ -62,6 +62,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
+
             // return data- but mostly for status changes.
             await _publishEndpoint.Publish(SAresponse);
 

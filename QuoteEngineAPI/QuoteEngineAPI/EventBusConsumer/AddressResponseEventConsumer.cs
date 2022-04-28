@@ -69,7 +69,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                     {
-                        QuoteRequesttId = quoteRequestID
+                        QuoteRequestId = quoteRequestID
                     };
                     await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
                 }
