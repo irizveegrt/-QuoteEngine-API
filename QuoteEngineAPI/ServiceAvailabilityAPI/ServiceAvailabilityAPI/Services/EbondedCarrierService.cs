@@ -68,7 +68,7 @@ namespace EbondedCarrier.Services
                                   
 
                     //Save Concast Response
-                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
+                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationProductIds[0]), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
                      
 
                 }
