@@ -43,6 +43,8 @@ namespace EbondedCarrier.Services
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal), ebondedCarrierEvent.QuoteRequestLocationId);
+
                 foreach (Location location in ebondedCarrierEvent.Locations)
                 {
 
@@ -66,11 +68,13 @@ namespace EbondedCarrier.Services
                     var serviceClient = channelFactory.CreateChannel();
                     PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                     channelFactory.Close();
-                                  
+
 
                     //Save Concast Response
-                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
-                     
+                    int productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0]; //todo
+                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
+
+                    break; //todo clean later
 
                 }
             }
