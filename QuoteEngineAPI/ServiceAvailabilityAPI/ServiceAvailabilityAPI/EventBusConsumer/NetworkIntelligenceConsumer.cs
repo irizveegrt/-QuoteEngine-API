@@ -29,6 +29,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
             {
+                QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
             };
         

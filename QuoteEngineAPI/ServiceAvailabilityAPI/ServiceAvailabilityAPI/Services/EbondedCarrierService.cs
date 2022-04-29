@@ -12,6 +12,7 @@ using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.Network
 using NAPService;
 using System.ServiceModel;
 using System.Data;
+using Newtonsoft.Json;
 
 namespace EbondedCarrier.Services
 {
@@ -38,7 +39,11 @@ namespace EbondedCarrier.Services
             try
             {
                 _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);
-
+                if(ebondedCarrierEvent == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - IS NULL");
+                    return dto;
+                }
                 //Update status: PendingDirectCarrier :todo by locationProductID for single product
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
@@ -69,25 +74,28 @@ namespace EbondedCarrier.Services
                 PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                 channelFactory.Close();
 
-
                 //Save Concast Response
                 var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
                 if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
                 {
                     dto = new();
+                    dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationId = _productId;
+                    dto.RequestId = requestId;
                     dto.PrequalResponse = result;
                     dto.Status = "success";
                 }
-
-
             }
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal", ex.Message);
 
-                //Update status: PendingDirectCarrier :todo by locationProductID for single product
-                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FootprintFailed.ToString());
+                if (ebondedCarrierEvent != null)
+                {
+                    //Update status: PendingDirectCarrier :todo by locationProductID for single product
+                    foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FootprintFailed.ToString());
+                }
 
             }
             return dto;
