@@ -68,11 +68,13 @@ namespace EbondedCarrier.Services
                     var serviceClient = channelFactory.CreateChannel();
                     PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                     channelFactory.Close();
-                                  
+
 
                     //Save Concast Response
-                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, ebondedCarrierEvent.QuoteRequestLocationId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
-                     
+                    int productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0]; //todo
+                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
+
+                    break; //todo clean later
 
                 }
             }
