@@ -23,13 +23,15 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("Comcast")]
-        public async Task<IEnumerable<EbondedCarrierResponse>> Query(ConnectedToFiberBroadbandEvent comcastRequest)
+        public async Task<EbondedCarrierResponse> Query(ConnectedToFiberBroadbandEvent comcastRequest)
         {
             _logger.LogInformation("EbondedCarrierController:Comcast", comcastRequest);
 
-            var result = await _ebondedCarrierService.QueryComcastPrequal(comcastRequest);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(comcastRequest);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
+
+            
 
             return result;
         }

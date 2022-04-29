@@ -49,12 +49,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     // CALL comcast and if pass continue otherwise fail out
                     _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
                     var cc_result = await _ebondedCarrierService.QueryComcastPrequal(context.Message);
-                    SAresponse._carrierComcastResponse = cc_result;
+                    SAresponse._carrierComcastResponse = cc_result.PrequalResponse;
 
-                    var comcastData = cc_result?.ToList();
-                    if(comcastData != null && comcastData.Count > 0)
+                   // var comcastData = cc_result?.ToList();
+                    if(cc_result != null)// && comcastData.Count > 0)
                     {
-                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",comcastData[0].IsSuccessful);
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",cc_result.Status);
                         await _networkIntelligenceService.QueryPIMApi(context.Message);
                     }
                     else

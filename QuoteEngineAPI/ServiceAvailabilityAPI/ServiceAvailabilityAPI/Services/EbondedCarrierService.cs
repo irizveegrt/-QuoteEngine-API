@@ -32,9 +32,9 @@ namespace EbondedCarrier.Services
 
         }
 
-        public async Task<IEnumerable<EbondedCarrierResponse>> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
-            List<EbondedCarrierResponse> dtos = new List<EbondedCarrierResponse>();
+            EbondedCarrierResponse dto = null;
 
             try
             {
@@ -42,53 +42,48 @@ namespace EbondedCarrier.Services
                 if(ebondedCarrierEvent == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - IS NULL");
-                    return dtos;
+                    return dto;
                 }
                 //Update status: PendingDirectCarrier :todo by locationProductID for single product
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal), ebondedCarrierEvent.QuoteRequestLocationId);
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    ebondedCarrierEvent.QuoteRequestLocationId);
 
-                foreach (Location location in ebondedCarrierEvent.Locations)
+
+                Location location = ebondedCarrierEvent.Locations[0];
+                PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
+
+                //Add AuthToken and URL
+                comcastRequest.authToken = _config.ComastAPIConfig.ComcastAuthToken;
+
+                //Add Location to Request
+                comcastRequest.siteDetails = new SiteDetails();
+
+                comcastRequest.siteDetails.address1 = location.Street;
+                comcastRequest.siteDetails.address2 = "";
+                comcastRequest.siteDetails.city = location.City;
+                comcastRequest.siteDetails.state = location.State;
+                comcastRequest.siteDetails.zipCode = location.Zip;
+
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.ComastURL));
+                dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
+                var serviceClient = channelFactory.CreateChannel();
+                PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
+                channelFactory.Close();
+
+                //Save Concast Response
+                var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+                if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
                 {
-
-                    PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
-
-                    //Add AuthToken and URL
-                    comcastRequest.authToken = _config.ComastAPIConfig.ComcastAuthToken;
-
-                    //Add Location to Request
-                    comcastRequest.siteDetails = new SiteDetails();
-
-                    comcastRequest.siteDetails.address1 = location.Street;
-                    comcastRequest.siteDetails.address2 = "";
-                    comcastRequest.siteDetails.city = location.City;
-                    comcastRequest.siteDetails.state = location.State;
-                    comcastRequest.siteDetails.zipCode = location.Zip;
-
-                    var binding = new BasicHttpsBinding();
-                    var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.ComastURL));
-                    dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
-                    var serviceClient = channelFactory.CreateChannel();
-                    PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
-                    channelFactory.Close();
-
-
-                    //Save Concast Response
-                    int productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0]; //we should only use 1 location.
-                    await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
-
-                    dtos.Add(new EbondedCarrierResponse
-                    {
-                        QuoteRequestId = requestId,
-                        QuoteRequestLocationId = productId,
-                        Message = JsonConvert.SerializeObject(result),
-                        RequestId = requestId,
-                      }) ;
-
-                    break; //todo clean later
-
+                    dto = new();
+                    dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationId = _productId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = result;
+                    dto.Status = "success";
                 }
             }
             catch (Exception ex)
@@ -103,7 +98,7 @@ namespace EbondedCarrier.Services
                 }
 
             }
-            return dtos;
+            return dto;
         }
         private DataTable ComcastMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
         {
