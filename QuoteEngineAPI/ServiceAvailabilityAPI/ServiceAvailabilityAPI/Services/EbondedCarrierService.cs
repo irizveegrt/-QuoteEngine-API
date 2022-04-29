@@ -37,10 +37,11 @@ namespace EbondedCarrier.Services
 
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);             
+                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);
 
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(ebondedCarrierEvent.QuoteRequestLocationId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+                //Update status: PendingDirectCarrier :todo by locationProductID for single product
+                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
                 foreach (Location location in ebondedCarrierEvent.Locations)
                 {
@@ -77,6 +78,10 @@ namespace EbondedCarrier.Services
             {
                 _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal", ex.Message);
 
+                //Update status: PendingDirectCarrier :todo by locationProductID for single product
+                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FootprintFailed.ToString());
+
             }
             return dtos;
         }
@@ -100,17 +105,17 @@ namespace EbondedCarrier.Services
                 dr["PrequalMappedStatus"] = comcastMappedStatus(comcastResponse.orderDetails.siteDetails.prequalResults);
 
 
-                dr["GraniteProductFamily"] = "Broadband";
-                dr["GraniteProductType"] = "";
-                dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                dr["GraniteProductGroup"] = "";
-                dr["GraniteProductDetail1"] = "";
-                dr["GraniteProductDetail2"] = "";
-                dr["GraniteProductDetail3"] = "";
-                dr["GraniteAccessType"] = "CABLE";
-                dr["GraniteVendor"] = "";
-                dr["GraniteSpeed"] = "";
-                dr["GraniteSpeedUnit"] = "";
+                //dr["GraniteProductFamily"] = "Broadband";
+                //dr["GraniteProductType"] = "";
+                //dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                //dr["GraniteProductGroup"] = "";
+                //dr["GraniteProductDetail1"] = "";
+                //dr["GraniteProductDetail2"] = "";
+                //dr["GraniteProductDetail3"] = "";
+                //dr["GraniteAccessType"] = "CABLE";
+                //dr["GraniteVendor"] = "";
+                //dr["GraniteSpeed"] = "";
+                //dr["GraniteSpeedUnit"] = "";
 
                 dt.Rows.Add(dr);
          

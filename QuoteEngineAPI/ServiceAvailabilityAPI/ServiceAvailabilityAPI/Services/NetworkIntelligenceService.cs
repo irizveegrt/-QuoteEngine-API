@@ -73,10 +73,17 @@ namespace NetworkIntelligence.Services
                     dto.RequestId = requestId;
                     dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
-                    
+
 
                     if (!await _broadbandRepository.SaveApiQueryResponse(dto))
+                    {
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
+
+                        //Update status: FailedNetworkIntelligence
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+
+                    }
                     else
                         dto.Status = "success";
                 } 
@@ -101,7 +108,7 @@ namespace NetworkIntelligence.Services
             {
                 Location location = connectedToFiberBroadbandEvent.Locations[0];
                  dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
-                
+
                 try
                 {
                     var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
@@ -114,7 +121,7 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
-                    
+
                     string responseJson = (await client.ExecuteAsync(request)).Content;
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
@@ -124,10 +131,27 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    if (!await _broadbandRepository.SaveBuildingApiQueryResponse(dto))
-                        _logger.LogError("QueryBuildingSilverApi Failed SaveApiQueryResponse", dto);
-                    else
+                    bool? blnRtn = !await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    if (blnRtn == null)
+                    {
+                        dto.Status = "NoProviderMappingFound";
+
+                        //Update status: NoRecordFound
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
+
+                    }
+                    else if ((bool)blnRtn)
                         dto.Status = "success";
+                    else
+                    {
+                        //Update status: FailedBuildingSilver
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+
+                        _logger.LogError("QueryBuildingSilverApi Failed SaveApiQueryResponse", dto);
+                    }
+                
                 }
                 catch (Exception ex) { dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryNetworkIntelligenceApi", ex); }
             }

@@ -40,8 +40,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
 
-                if (resultsBS.Status == "success")
+               // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
+                    //Process Ebonded Carriers
+
                     //TODO: refactor to use dynamic logic
                     // CALL comcast and if pass continue otherwise fail out
                     _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");

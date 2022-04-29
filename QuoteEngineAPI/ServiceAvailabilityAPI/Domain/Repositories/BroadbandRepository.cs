@@ -58,7 +58,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                         {
-                            SqlParameter errInfoOut = AppendParameters(sqlCommand, null, dto, broadbandResult, providerMap);
+                            SqlParameter errInfoOut = AppendParameters(sqlCommand, dto, broadbandResult, providerMap);
 
                             await sqlCommand.ExecuteNonQueryAsync();
 
@@ -108,9 +108,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
-		public async Task<bool> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		public async Task<bool?> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
-			bool isSuccessful = false;
+			bool? isSuccessful = null;
 
 			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
@@ -213,7 +213,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		#region Helpers
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, QuoteRequestLocationProduct locationProduct, NetworkIntelligenceResponseDto niResponse, NIBroadbandResult niBroadbandResult, ProviderMappingDto providerMap)
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, NIBroadbandResult niBroadbandResult, ProviderMappingDto providerMap)
 		{
 			NILocation location  = niResponse.Body.Location;
 			NITelco	   telco	 = niResponse.Body.Data.Telco;
@@ -278,12 +278,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
-            // Granite, @#$%^& sigh...
-            row["GraniteProductFamily"] = locationProduct.ProductFamily;
+			// Granite, @#$%^& sigh...
+			row["GraniteProductFamily"] = "BROADBAND";// locationProduct.ProductFamily;
             //row["GraniteProductType"] = "SERVICE";
             row["GraniteProductDescription"] = "INTERNET ACCESS";
 			row["GraniteProductGroup"] = providerMap.GraniteProductGroup; //"COAX";
-            row["GraniteProductDetail1"] = locationProduct.IpType;
+            //row["GraniteProductDetail1"] = locationProduct.IpType;
             row["GraniteProductDetail2"] = "Monthly Service";
             row["GraniteProductDetail3"] = null;
             row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
