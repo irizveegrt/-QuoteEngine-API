@@ -13,10 +13,10 @@ namespace ServiceAvailabilityAPI.Models
 
         public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
 
-
+        public object PrequalResponse { get; set; }
         public class ComcastResponse
         {
-
+            
 
 
 
