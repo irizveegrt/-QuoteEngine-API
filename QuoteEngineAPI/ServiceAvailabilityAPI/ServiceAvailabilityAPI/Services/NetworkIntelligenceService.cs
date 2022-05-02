@@ -137,6 +137,33 @@ namespace NetworkIntelligence.Services
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
 
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            //var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            //var locationProductsBBOnly = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband");
+
+            //foreach(QuoteRequestLocationProduct lp in locationProductsBBOnly)
+            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            {
+                var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
+
+                List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
+
+                _pimResponse = await _pimService.QueryPIMApi(productId, _connectFiberResponseList, _listPimSearchRecord);
+
+            }
+
+            return true;
+        }
+
+        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        {
+            _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
+
             // Update status: ProductandPricingPending
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
@@ -148,13 +175,13 @@ namespace NetworkIntelligence.Services
 
                 List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
 
-                Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
+                //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
                 Task<PimResponse> cmsApiClient = _cmsApiClient.Query(productId, connectFiberResponseList, listSearchRecord);
 
-                await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
+                //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
 
-                // PimResponse pimResponse = pimApiClient.Result;
-                // PimResponse cmsResponse = cmsApiClient.Result;
+                //// PimResponse pimResponse = pimApiClient.Result;
+                //// PimResponse cmsResponse = cmsApiClient.Result;
             }
 
             return true;

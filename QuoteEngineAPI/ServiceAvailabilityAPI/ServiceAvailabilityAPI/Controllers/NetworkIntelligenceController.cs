@@ -6,15 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using EventBus.Messages.Events;
+using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
 using Domain.Configuration;
 using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
-using System.Text.Json;
-using RestSharp;
-using RestSharp.Authenticators;
-#endregion
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using RestSharp;
+#endregion
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -22,9 +21,9 @@ namespace ServiceAvailabilityAPI.Controllers
     [Route("api/networkintelligence")]
     public class NetworkIntelligenceController : ControllerBase
     {
-        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, BroadbandRepository networkIntelligenceRepository)
+        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository)
         {
-            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _networkIntelligenceRepository = networkIntelligenceRepository;
+            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository;
         }
         [HttpPost]
         [Route("CallConnectedBaseViaProxy")]
@@ -53,30 +52,44 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
-
-        private object StreetAddressToUrl(string baseUrl, object location)
-        {
-            throw new NotImplementedException();
-        }
-
         [HttpPost("query")]
         public async Task<NetworkIntelligenceResponseDto> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
-            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest);
+            await PreLoadSpaghettiCodeData(networkIntelligenceRequest);
+
+
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest as ConnectedToFiberBroadbandEvent);
 
             _logger.LogInformation("NetworkIntelligenceController:Result", result);
 
             return result;
         }
 
+        #region Helper
+        [NonAction] 
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
+
+
+        [NonAction]
+        protected async Task<NetworkIntelligenceRequest> PreLoadSpaghettiCodeData(NetworkIntelligenceRequest networkIntelligenceRequest)
+        {
+            networkIntelligenceRequest.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(networkIntelligenceRequest.QuoteRequestLocationId);
+
+
+            var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(networkIntelligenceRequest.QuoteRequestLocationId);
+
+            return networkIntelligenceRequest;
+        }
+        #endregion
+
+
         #region Fields
         private readonly ILogger<NetworkIntelligenceController> _logger;
         private readonly ServerConfiguration _config;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly BroadbandRepository _networkIntelligenceRepository;
+        private readonly QuoteRepository _quoteRepository;
         #endregion
     }
 
@@ -86,6 +99,9 @@ namespace ServiceAvailabilityAPI.Controllers
         // Hide IntegrationBaseEvent memebers
         protected new Guid Id;
         protected new DateTime CreationDate;
+
+        protected new int QuoteRequestId { get; set; }
+        protected new List<int> QuoteRequestLocationProductIds { get; set; }
     }
     #endregion
 }
