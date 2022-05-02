@@ -249,10 +249,29 @@ namespace NetworkIntelligence.Services
                             });
                     }
 
-                    //3. Router/Equipment : Default requested Always
+                    //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
                     {
                         listPimSearch.Add(
+                                  new PimSearch()
+                                  {
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      ProductFamily = item.ProductFamily,
+                                      ProductType = "SERVICE",
+                                      ProductGroup=item.GraniteProductGroup,
+                                      AccessType= item.GraniteAccessType,
+                                      ProductDetail1 = item.IpType,
+                                      ProductDetail2= "INSTALLATION",
+                                      VendorName = item.GraniteVendor,
+                                      ContractTerm = _term,
+                                      ProductAlias=null
+                                  });
+
+
+                    }
+
+                    //4: Modem : Always Added
+                    listPimSearch.Add(
                                   new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
@@ -264,9 +283,6 @@ namespace NetworkIntelligence.Services
                                       ContractTerm = _term,
                                       ProductCode = "BB-MO-001"
                                   });
-
-
-                    }
 
 
                 }
