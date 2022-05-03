@@ -200,7 +200,7 @@ namespace NetworkIntelligence.Services
                 List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
 
                 //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
-                Task<PimResponse> cmsApiClient = _cmsApiClient.Query(productId, connectFiberResponseList, listSearchRecord);
+                Task<CmsApiResponseWrapper> cmsApiResponseWrapper = _cmsApiClient.Query(new List<CmsApiRequest>());
 
                 //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
 

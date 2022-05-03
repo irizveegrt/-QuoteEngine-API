@@ -67,6 +67,13 @@ namespace ServiceAvailabilityAPI
                     SecondaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["SecondaryKey"]
                 };
 
+                options.CmsApiConfig = new ServerConfiguration.CmsApi
+                {
+                    CmsAuthUrl = Configuration.GetSection("Server:CMSAPIConfig")["AuthUrl"],
+                    CmsBaseUrl = Configuration.GetSection("Server:CMSAPIConfig")["BaseUrl"],
+                    CmsClientId = Configuration.GetSection("Server:CMSAPIConfig")["ClientId"],
+                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")["ClientSecret"],
+                };
 
                 options.PIMAPIConfig = new ServerConfiguration.PIMAPI
                 {

@@ -21,7 +21,7 @@ namespace Domain.Model
         public decimal Cost        { get; set; }
         public string  Currency    { get; set; }
 
+        public bool    HasErrors   { get; set; }
         public List<string> Errors { get; set; }
-        public bool HasErrors      { get; set; }
     }
 }
