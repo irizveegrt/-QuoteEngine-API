@@ -274,9 +274,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
             // Granite, @#$%^& sigh...
-            row["GraniteProductFamily"]	     = null;
-            //row["GraniteProductType"]		 = "SERVICE";
-            row["GraniteProductDescription"] = "INTERNET ACCESS";
+            row["GraniteProductFamily"]	     = "Broadband";
+			//row["GraniteProductType"]		 = "SERVICE";
+			row["GraniteProductDescription"] = "INTERNET ACCESS";
 			row["GraniteProductGroup"]		 = providerMap.GraniteProductGroup; //"COAX";
             row["GraniteProductDetail1"]	 = null;
             row["GraniteProductDetail2"]     = "Monthly Service";
