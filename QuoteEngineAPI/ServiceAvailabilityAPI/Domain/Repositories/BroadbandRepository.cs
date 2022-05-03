@@ -33,11 +33,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			
 			try
             {
-				//var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
-				//var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
-
-				//if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID ["+ dto.QuoteRequestLocationId +"]");
-
 				var providerMapping  = await _quoteRepository.GetProviderMapping();
 
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -279,18 +274,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
-			// Granite, @#$%^& sigh...
-			row["GraniteProductFamily"] = "BROADBAND";// locationProduct.ProductFamily;
-            //row["GraniteProductType"] = "SERVICE";
-            row["GraniteProductDescription"] = "INTERNET ACCESS";
-			row["GraniteProductGroup"] = providerMap.GraniteProductGroup; //"COAX";
-            //row["GraniteProductDetail1"] = locationProduct.IpType;
-            row["GraniteProductDetail2"] = "Monthly Service";
-            row["GraniteProductDetail3"] = null;
+            // Granite, @#$%^& sigh...
+            row["GraniteProductFamily"]	     = "Broadband";
+			//row["GraniteProductType"]		 = "SERVICE";
+			row["GraniteProductDescription"] = "INTERNET ACCESS";
+			row["GraniteProductGroup"]		 = providerMap.GraniteProductGroup; //"COAX";
+            row["GraniteProductDetail1"]	 = null;
+            row["GraniteProductDetail2"]     = "Monthly Service";
+            row["GraniteProductDetail3"]	 = null;
             row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
 			row["GraniteVendor"]			 = providerMap.GraniteProvider;
-			//row["GraniteSpeed"]				 = locationProduct.UploadCircuitSpeedinMbps;
-			//row["GraniteSpeedUnit"]			 = string.IsNullOrWhiteSpace(locationProduct.CircuitSpeedUnit)? "MBPS": locationProduct.CircuitSpeedUnit;
+			row["GraniteSpeed"]				 = 
+			row["GraniteSpeedUnit"]			 = null;
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
