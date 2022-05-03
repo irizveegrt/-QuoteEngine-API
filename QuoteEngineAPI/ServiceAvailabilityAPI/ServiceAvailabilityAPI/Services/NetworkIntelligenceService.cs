@@ -1,21 +1,21 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
+using EventBus.Messages.Events;
+using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using RestSharp;
-using Domain.Configuration;
-using ServiceAvailabilityAPI.Repositories;
-using EventBus.Messages.Events;
-using ServiceAvailabilityAPI.Models;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
-using MassTransit;
 using QE.Business.Entities;
-using System.Linq;
-using Domain.Model;
+using RestSharp;
+using ServiceAvailabilityAPI.Models;
+using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 #endregion
 
 namespace NetworkIntelligence.Services
