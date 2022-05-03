@@ -33,11 +33,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			
 			try
             {
-				//var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
-				//var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
-
-				//if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID ["+ dto.QuoteRequestLocationId +"]");
-
 				var providerMapping  = await _quoteRepository.GetProviderMapping();
 
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -108,9 +103,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
-		public async Task<bool?> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
-			bool? isSuccessful = null;
+			int isSuccessful = 1;
 
 			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
@@ -146,12 +141,13 @@ namespace ServiceAvailabilityAPI.Repositories
 							if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 
-							isSuccessful = true;
+							isSuccessful = 2;
 						}
 					}
 				}
 			}
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+			catch (Exception ex) { 
+				isSuccessful = -1; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
 
 			return isSuccessful;
 		}
@@ -288,8 +284,8 @@ namespace ServiceAvailabilityAPI.Repositories
             row["GraniteProductDetail3"] = null;
             row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
 			row["GraniteVendor"]			 = providerMap.GraniteProvider;
-			//row["GraniteSpeed"]				 = locationProduct.UploadCircuitSpeedinMbps;
-			//row["GraniteSpeedUnit"]			 = string.IsNullOrWhiteSpace(locationProduct.CircuitSpeedUnit)? "MBPS": locationProduct.CircuitSpeedUnit;
+			row["GraniteSpeed"]				 = 
+			row["GraniteSpeedUnit"]			 = null;
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));

@@ -22,26 +22,24 @@ namespace NetworkIntelligence.Services
 {
     public class NetworkIntelligenceService
     {
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository,
-            PimService pimService, IPublishEndpoint publishEndpoint)
+        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, PimService pimService)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _broadbandRepository = broadbandRepository;
-            _pimService = pimService;
-            _publishEndpoint = publishEndpoint;
+             _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
 
-            NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto(); string responseJson = string.Empty;
+            NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
 
-            //Update status: PendingNetworkIntelligence
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
-            
+            // Update status: PendingNetworkIntelligence
+            if (updateSql)
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
 
-            int requestId = await _broadbandRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NetworkIntelligence), connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations.FirstOrDefault();
@@ -60,7 +58,7 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    responseJson = (await client.ExecuteAsync(request)).Content; 
+                    var responseJson = (await client.ExecuteAsync(request)).Content; 
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -70,10 +68,9 @@ namespace NetworkIntelligence.Services
                         bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
                     }
 
-                    dto.RequestId = requestId;
+                    dto.RequestId              = requestId;
                     dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
-
 
                     if (!await _broadbandRepository.SaveApiQueryResponse(dto))
                     {
@@ -131,8 +128,8 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    bool? blnRtn = !await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
-                    if (blnRtn == null)
+                    int iblnRtn = await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";
 
@@ -141,7 +138,7 @@ namespace NetworkIntelligence.Services
                             await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
 
                     }
-                    else if ((bool)blnRtn)
+                    else if (iblnRtn==2)
                         dto.Status = "success";
                     else
                     {
@@ -177,10 +174,37 @@ namespace NetworkIntelligence.Services
             {
                 var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
 
-                List<PimSearch> _listPimSearchRecord =  await GetPIMSearchRecord_BB(_connectFiberResponseList);
+                List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
 
-                 _pimResponse = await _pimService.QueryPIMApi(productId, _connectFiberResponseList, _listPimSearchRecord);
-               
+                _pimResponse = await _pimService.QueryPIMApi(productId, _connectFiberResponseList, _listPimSearchRecord);
+
+            }
+
+            return true;
+        }
+
+        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        {
+            _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
+
+            // Update status: ProductandPricingPending
+            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var oimResponses = new List<PimResponse>();
+            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            {
+                var connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
+
+                List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
+
+                //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
+                Task<PimResponse> cmsApiClient = _cmsApiClient.Query(productId, connectFiberResponseList, listSearchRecord);
+
+                //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
+
+                //// PimResponse pimResponse = pimApiClient.Result;
+                //// PimResponse cmsResponse = cmsApiClient.Result;
             }
 
             return true;
@@ -249,10 +273,29 @@ namespace NetworkIntelligence.Services
                             });
                     }
 
-                    //3. Router/Equipment : Default requested Always
+                    //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
                     {
                         listPimSearch.Add(
+                                  new PimSearch()
+                                  {
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      ProductFamily = item.ProductFamily,
+                                      ProductType = "SERVICE",
+                                      ProductGroup=item.GraniteProductGroup,
+                                      AccessType= item.GraniteAccessType,
+                                      ProductDetail1 = item.IpType,
+                                      ProductDetail2= "INSTALLATION",
+                                      VendorName = item.GraniteVendor,
+                                      ContractTerm = _term,
+                                      ProductAlias=null
+                                  });
+
+
+                    }
+
+                    //4: Modem : Always Added
+                    listPimSearch.Add(
                                   new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
@@ -265,10 +308,7 @@ namespace NetworkIntelligence.Services
                                       ProductCode = "BB-MO-001"
                                   });
 
-
-                    }
-
-
+                    break;
                 }
 
                 
@@ -283,8 +323,8 @@ namespace NetworkIntelligence.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly BroadbandRepository _broadbandRepository;
+        private readonly CmsApiClient _cmsApiClient;
         private readonly PimService _pimService;
-        private readonly IPublishEndpoint _publishEndpoint;
         #endregion
     }
 }
