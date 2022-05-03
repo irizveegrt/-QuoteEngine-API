@@ -1,6 +1,7 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -12,7 +13,7 @@ using Domain.Configuration;
 using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
-using RestSharp;
+using System.Runtime.Serialization;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -25,6 +26,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository;
         }
+
         [HttpPost]
         [Route("CallConnectedBaseViaProxy")]
         public async Task<object> CallConnectedBaseViaProxy([FromBody] RequestTestC2FTest requestTestC2FTest)
@@ -49,7 +51,6 @@ namespace ServiceAvailabilityAPI.Controllers
             var response = await client.ExecuteAsync(request);
 
             return response;
-
         }
 
         [HttpPost("query")]
@@ -57,10 +58,9 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
 
-            await PreLoadSpaghettiCodeData(networkIntelligenceRequest);
+            ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
 
-
-            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(networkIntelligenceRequest as ConnectedToFiberBroadbandEvent);
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadSpaghettiCodeData(connectedToFiberBroadbandEvent), false);
 
             _logger.LogInformation("NetworkIntelligenceController:Result", result);
 
@@ -71,19 +71,21 @@ namespace ServiceAvailabilityAPI.Controllers
         [NonAction] 
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
 
-
         [NonAction]
-        protected async Task<NetworkIntelligenceRequest> PreLoadSpaghettiCodeData(NetworkIntelligenceRequest networkIntelligenceRequest)
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadSpaghettiCodeData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
-            networkIntelligenceRequest.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(networkIntelligenceRequest.QuoteRequestLocationId);
+            connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
+            var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
-            var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(networkIntelligenceRequest.QuoteRequestLocationId);
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
 
-            return networkIntelligenceRequest;
+            foreach (var broadbandProduct in nroadbandProducts)
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+
+            return connectedToFiberBroadbandEvent;
         }
         #endregion
-
 
         #region Fields
         private readonly ILogger<NetworkIntelligenceController> _logger;

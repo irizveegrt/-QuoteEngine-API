@@ -28,18 +28,18 @@ namespace NetworkIntelligence.Services
              _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
 
-            NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto(); string responseJson = string.Empty;
+            NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
 
-            //Update status: PendingNetworkIntelligence
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
-            
+            // Update status: PendingNetworkIntelligence
+            if (updateSql)
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
 
-            int requestId = await _broadbandRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NetworkIntelligence), connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations.FirstOrDefault();
@@ -58,7 +58,7 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    responseJson = (await client.ExecuteAsync(request)).Content; 
+                    var responseJson = (await client.ExecuteAsync(request)).Content; 
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -68,10 +68,9 @@ namespace NetworkIntelligence.Services
                         bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
                     }
 
-                    dto.RequestId = requestId;
+                    dto.RequestId              = requestId;
                     dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
-                    
 
                     if (!await _broadbandRepository.SaveApiQueryResponse(dto))
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
