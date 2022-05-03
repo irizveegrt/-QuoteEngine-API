@@ -31,9 +31,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QEManagementUI", "QEManagem
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "QuoteEngineMonitor", "QuoteEngineMonitor", "{12B0C98A-3D7F-49C4-BEFB-FC6B61A0B2FA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuoteEngineMonitor.Repository", "QuoteEngineMonitor\QuoteEngineMonitor.Repository\QuoteEngineMonitor.Repository.csproj", "{9A811159-6127-4C89-82CB-A48777BAC714}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineMonitor.Repository", "QuoteEngineMonitor\QuoteEngineMonitor.Repository\QuoteEngineMonitor.Repository.csproj", "{9A811159-6127-4C89-82CB-A48777BAC714}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuoteEngineMonitor.Model", "QuoteEngineMonitor\QuoteEngineMonitor.Model\QuoteEngineMonitor.Model.csproj", "{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineMonitor.Model", "QuoteEngineMonitor\QuoteEngineMonitor.Model\QuoteEngineMonitor.Model.csproj", "{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuoteEngineMonitor", "QuoteEngineMonitor\QuoteEngineMonitor\QuoteEngineMonitor.csproj", "{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -89,6 +91,10 @@ Global
 		{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -102,6 +108,7 @@ Global
 		{F2FA164D-155D-481D-A228-7E70DFE8B3C3} = {041E0742-287B-42C5-B2D2-CD2219D412E0}
 		{9A811159-6127-4C89-82CB-A48777BAC714} = {12B0C98A-3D7F-49C4-BEFB-FC6B61A0B2FA}
 		{EB3A1F6B-CCE1-4CAC-B5AB-38098DA0D67A} = {12B0C98A-3D7F-49C4-BEFB-FC6B61A0B2FA}
+		{0212C7CD-BAD4-4C8E-9F1B-9D7220D14E9C} = {12B0C98A-3D7F-49C4-BEFB-FC6B61A0B2FA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0D355C66-4CCF-49C2-82B8-318674C28493}
