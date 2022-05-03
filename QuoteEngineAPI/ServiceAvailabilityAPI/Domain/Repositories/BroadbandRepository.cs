@@ -103,9 +103,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
-		public async Task<bool> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
-			bool isSuccessful = false;
+			int isSuccessful = 1;
 
 			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
@@ -141,12 +141,13 @@ namespace ServiceAvailabilityAPI.Repositories
 							if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 
-							isSuccessful = true;
+							isSuccessful = 2;
 						}
 					}
 				}
 			}
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+			catch (Exception ex) { 
+				isSuccessful = -1; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
 
 			return isSuccessful;
 		}
@@ -273,14 +274,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
 
-            // Granite, @#$%^& sigh...
-            row["GraniteProductFamily"]	     = "Broadband";
-			//row["GraniteProductType"]		 = "SERVICE";
-			row["GraniteProductDescription"] = "INTERNET ACCESS";
-			row["GraniteProductGroup"]		 = providerMap.GraniteProductGroup; //"COAX";
-            row["GraniteProductDetail1"]	 = null;
-            row["GraniteProductDetail2"]     = "Monthly Service";
-            row["GraniteProductDetail3"]	 = null;
+			// Granite, @#$%^& sigh...
+			row["GraniteProductFamily"] = "BROADBAND";// locationProduct.ProductFamily;
+            //row["GraniteProductType"] = "SERVICE";
+            row["GraniteProductDescription"] = "INTERNET ACCESS";
+			row["GraniteProductGroup"] = providerMap.GraniteProductGroup; //"COAX";
+            //row["GraniteProductDetail1"] = locationProduct.IpType;
+            row["GraniteProductDetail2"] = "Monthly Service";
+            row["GraniteProductDetail3"] = null;
             row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
 			row["GraniteVendor"]			 = providerMap.GraniteProvider;
 			row["GraniteSpeed"]				 = 

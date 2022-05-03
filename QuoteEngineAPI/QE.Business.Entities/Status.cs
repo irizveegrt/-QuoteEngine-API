@@ -41,7 +41,10 @@ namespace QE.Business.Entities
         PendingBuildingSilver=30,
         FootprintFailed=31,
         PendingDirectCarrier=32,
-        NoQuoteFound = 33
+        NoQuoteFound = 33,
+        FailedNetworkIntelligence,
+        FailedBuildingSilver,
+        NoRecordFound
     }
     public enum ProcessStatus
     {

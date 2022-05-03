@@ -29,6 +29,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
             {
+                QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
             };
         
@@ -40,18 +41,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
 
-                if (resultsBS.Status == "success")
+               // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
+                    //Process Ebonded Carriers
+
                     //TODO: refactor to use dynamic logic
                     // CALL comcast and if pass continue otherwise fail out
                     _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
                     var cc_result = await _ebondedCarrierService.QueryComcastPrequal(context.Message);
-                    SAresponse._carrierComcastResponse = cc_result;
 
-                    var comcastData = cc_result?.ToList();
-                    if(comcastData != null && comcastData.Count > 0)
+                    SAresponse._carrierComcastResponse = cc_result.PrequalResponse;
+
+                    if(cc_result != null)
                     {
-                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",comcastData[0].IsSuccessful);
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",cc_result.Status);
                         await _networkIntelligenceService.QueryPIMApi(context.Message);
                     }
                     else

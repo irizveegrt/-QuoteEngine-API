@@ -191,7 +191,7 @@ namespace QuoteEngineAPI.Service
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber,
-                        Pim_Product_Pricing_ID__c = o.PimProductPricingID,
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
                         Access_Type__c = o.AccessType,
@@ -200,8 +200,8 @@ namespace QuoteEngineAPI.Service
                         Vendor__c = o.VendorName,
                         Frequency__c = o.Frequency,
 
-                        QE_Cost__c = o.Cost ==o.Cost.ToString(),
-                        Product_Rate__c = o.Rate ==o.Rate.ToString(),
+                        QE_Cost__c = o.Cost == null ? null : o.Cost.ToString(),
+                        Product_Rate__c = o.Rate == null ? null : o.Rate.ToString(),
 
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
@@ -217,7 +217,7 @@ namespace QuoteEngineAPI.Service
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString()
                     }
                 );
             }
