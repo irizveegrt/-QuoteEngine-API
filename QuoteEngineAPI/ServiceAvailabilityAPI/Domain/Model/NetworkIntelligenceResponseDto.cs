@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Models
                         public string  AccessMedia  { get; set; }
                         public string  Tech         { get; set; }
                         [JsonProperty(PropertyName = "max_ad_down")]
-                        public int     MaxAdDown    { get; set; } = 0;
+                        public decimal MaxAdDown    { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_ad_up")]
                         public decimal MaxAdUp      { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_cir_down")]

@@ -30,6 +30,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly DIAService _diaService;
+        private readonly PimService _pimService;
         private readonly QuoteRepository _quoteRepository;
         #endregion
 
@@ -39,13 +40,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
             ILogger<DIAServiceEventConsumer> logger,
-            DIAService diaService, QuoteRepository quoteRepository)
+            DIAService diaService, QuoteRepository quoteRepository, PimService pimService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _diaRepository = diaRepository;
             _diaService = diaService;
             _quoteRepository = quoteRepository;
+            _pimService = pimService;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
@@ -297,7 +299,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task<ServiceAvailabilityDIAResponseEvent> GetPIMAPICall(ServiceAvailabilityDIAResponseEvent returnEventData,int partnerResponseId)
         {
 
-            PimResponse pimResponse = null;
+            PimResponse pimResponse = null; int RequestDbId;
+
             _logger.LogInformation("Start Pim call - PartnerResponseID " + partnerResponseId);
 
             (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
@@ -307,24 +310,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
-            int RequestDbId = await _diaRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+            RequestDbId = await _diaRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+            
+            _logger.LogInformation("Pim Request JSON of {0}", returnEventData.QuoteRequestLocationProductID.ToString());
+            
+            
             try
             {
-                _logger.LogInformation("Get PIM Token");
-                var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
-               
-                _logger.LogInformation("Received PIM Token And Do Batch productlocations");
-                var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
-                using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
-                JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
-
-                var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
-                var pimRequest = new RestRequest()
-                    .AddHeader("Authorization", "Bearer " + access_token)
-                    .AddHeader("Content-Type", "application/json")
-                    .AddJsonBody(_pimRequestBodyJsonElement);
-                pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
-
+                pimResponse = await _pimService.QueryPIMApi(returnEventData.QuoteRequestLocationProductID, _pimSearchList);
+              
                 _logger.LogInformation("Received PIM Response ");
 
                 if (pimResponse.status == "success")// && pimResponse.data.Length>0)

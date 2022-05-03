@@ -73,10 +73,17 @@ namespace NetworkIntelligence.Services
                     dto.RequestId = requestId;
                     dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
-                    
+
 
                     if (!await _broadbandRepository.SaveApiQueryResponse(dto))
+                    {
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
+
+                        //Update status: FailedNetworkIntelligence
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+
+                    }
                     else
                         dto.Status = "success";
                 } 
@@ -101,7 +108,7 @@ namespace NetworkIntelligence.Services
             {
                 Location location = connectedToFiberBroadbandEvent.Locations[0];
                  dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
-                
+
                 try
                 {
                     var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
@@ -114,7 +121,7 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
-                    
+
                     string responseJson = (await client.ExecuteAsync(request)).Content;
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
@@ -124,10 +131,27 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    if (!await _broadbandRepository.SaveBuildingApiQueryResponse(dto))
-                        _logger.LogError("QueryBuildingSilverApi Failed SaveApiQueryResponse", dto);
-                    else
+                    int iblnRtn = await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    if (iblnRtn == 1)
+                    {
+                        dto.Status = "NoProviderMappingFound";
+
+                        //Update status: NoRecordFound
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
+
+                    }
+                    else if (iblnRtn==2)
                         dto.Status = "success";
+                    else
+                    {
+                        //Update status: FailedBuildingSilver
+                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+
+                        _logger.LogError("QueryBuildingSilverApi Failed SaveApiQueryResponse", dto);
+                    }
+                
                 }
                 catch (Exception ex) { dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryNetworkIntelligenceApi", ex); }
             }
@@ -225,10 +249,29 @@ namespace NetworkIntelligence.Services
                             });
                     }
 
-                    //3. Router/Equipment : Default requested Always
+                    //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
                     {
                         listPimSearch.Add(
+                                  new PimSearch()
+                                  {
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      ProductFamily = item.ProductFamily,
+                                      ProductType = "SERVICE",
+                                      ProductGroup=item.GraniteProductGroup,
+                                      AccessType= item.GraniteAccessType,
+                                      ProductDetail1 = item.IpType,
+                                      ProductDetail2= "INSTALLATION",
+                                      VendorName = item.GraniteVendor,
+                                      ContractTerm = _term,
+                                      ProductAlias=null
+                                  });
+
+
+                    }
+
+                    //4: Modem : Always Added
+                    listPimSearch.Add(
                                   new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
@@ -241,10 +284,7 @@ namespace NetworkIntelligence.Services
                                       ProductCode = "BB-MO-001"
                                   });
 
-
-                    }
-
-
+                    break;
                 }
 
                 
