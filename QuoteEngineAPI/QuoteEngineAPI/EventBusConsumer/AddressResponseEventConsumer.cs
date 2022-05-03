@@ -39,8 +39,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
             _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
-            // var command = _mapper.Map<command>(context.Message);
-            //  var result = await _mediator.Send(command);
+            int quoteRequestID;
             var _list = context.Message.eventlist;
 
             foreach (var e in _list)
@@ -49,28 +48,39 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                 //1. Get LocationQuotes
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
-
+                quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = (e.Results.Contains("AE") && !e.Results.Contains("AE09")) ? false : true;
+                var isSuccess = e.Results.Contains("AS") ? true : false;
 
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
-                await _repository.UpdateQuoteStatus(quoteServicableDbContext[0].QuoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
-                await _repository.UpdateQuoteDetailStatus(quoteServicableDbContext[0].product.QuoteRequestLocationProductId,
-                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
+                await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
 
+                //Update all product with same location
+                foreach(var item in quoteServicableDbContext)
+                {
+                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                   isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
+                }
 
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
-
-                if (isSuccess)
+                if (!isSuccess)
+                {
+                    var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                    {
+                        QuoteRequestId = quoteRequestID
+                    };
+                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
+                }
+                else if (isSuccess)
                 {
                     //2.1 Add Filter to get DIA
                     #region DIA Process
-                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType == "DIA").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "DIA").ToList<QuoteServicableDB>();
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
-                        ServiceAvailabilityDIARequestEvent _objPublish = new ServiceAvailabilityDIARequestEvent()
+                        ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
                         {
                             QuoteRequesttId = item_DIA.QuoteRequestID,
                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
@@ -102,20 +112,33 @@ namespace QuoteEngineAPI.EventBusConsumer
                         };
 
                         //3. Publish
-                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublish);
+                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
                         await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
 
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
-                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily == "BROADBAND").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
+                        //.Select(l => new QuoteServicableDB
+                        //{
+                        //    QuoteRequestID = l.QuoteRequestID,
+                        //    customerInfo = l.customerInfo,
+                        //    location = l.location
+                        //}).Distinct()
+                        .ToList<QuoteServicableDB>();
 
-                    foreach (var item_BB in quoteServicableDbContext_BB)
+                    if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
                     {
-                        var _objPublish = new ConnectedToFiberBroadbandEvent()
+                        var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
+
+                        var _objPublishBB = new ConnectedToFiberBroadbandEvent()
                         {
-                            QuoteRequestLocationId = item_BB.product.QuoteRequestLocationProductId,
+                            QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                            QuoteRequestId = item_BB.QuoteRequestID,
+
+                            QuoteRequestLocationProductIds = new List<int>(),
                             Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
                         {
                             new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
@@ -123,17 +146,20 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 City = item_BB.location.city,
                                 State = item_BB.location.state,
                                 Street = item_BB.location.street,
-                                Country = "USA"
+                                Zip = item_BB.location.zip
                             },
                         },
                         };
 
-                        //3. Publish
+                        foreach (var item in quoteServicableDbContext_BB)
+                        {
+                            _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                        }
 
-                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublish);
+                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
+                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
-
                     #endregion
 
                 }

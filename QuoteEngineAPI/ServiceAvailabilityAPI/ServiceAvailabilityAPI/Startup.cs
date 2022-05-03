@@ -15,9 +15,11 @@ using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
 using NetworkIntelligence.Services;
+using EbondedCarrier.Services;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
+using NAPService;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -73,7 +75,12 @@ namespace ServiceAvailabilityAPI
                     PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"],
                     PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"],
                 };
-               
+
+                options.ComastAPIConfig = new ServerConfiguration.ComastAPI
+                {
+                    ComastURL = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
+                    ComcastAuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                };
 
 
             });
@@ -96,6 +103,7 @@ namespace ServiceAvailabilityAPI
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
+
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
@@ -107,10 +115,16 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
-            services.AddScoped<ServiceAvailabilityRepository>();
+            services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
-            services.AddScoped<NetworkIntelligenceRepository>();
+            services.AddScoped<BroadbandRepository>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<PimService>();
+
+            services.AddScoped<NAPServicePort, NAPServicePortClient>();
+            services.AddScoped<EbondedCarrierRepository>();
+            services.AddScoped<EbondedCarrierService>();
+            // services.AddScoped<ComcastConsumer>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

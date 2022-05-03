@@ -23,10 +23,6 @@ namespace StandardAddress.Model
     }
     public partial class RequestTestAddress
     {
-        public string pathForRawForwarding { get; set; }
-        public bool FollowRedirects { get; set; }
-        public bool ThrowOnAnyError  {get;set;}
-        public string Timeout { get; set; }
         public string proxyUrl { get; set; }
         public string melissaDataUrl { get; set; }
         public string requestRefernce { get; set; }

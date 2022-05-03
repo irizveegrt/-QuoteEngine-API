@@ -31,7 +31,54 @@ namespace QuoteEngineAPI.Service
         }
 
 
-        public async Task<object> QuoteFinalResponse(int quoteId)
+        public async Task<string> CheckAndSendQuoteResponse(int quoteId)
+        {
+            
+                var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
+                bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
+
+                bool IsAnyPending =
+                    (   
+                    quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.Initiated.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdSuccess.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingRFQ.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ProductandPricingPending.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNetworkIntelligence.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingBuildingSilver.ToString())
+                    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingDirectCarrier.ToString())
+                    );
+
+
+            if (IsAllPimCallDone || IsAnyPending == false)
+            {
+                 bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
+                //if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
+                try
+                {
+                    if (IsAllPimCallDone)
+                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                    else
+                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
+
+                    #region Auto Push to A3
+                    var result = await GetQuoteA3Response(quoteId);
+                    if (result != null)
+                        return "SentToA3";
+                    else
+                        return "SendingtoA3Error";
+                    #endregion
+                }
+                catch (Exception)
+                {
+                    return "ReadyButError";
+                }
+
+            }
+            return "NotReadyYet";
+        }
+        public async Task<object> GetQuoteA3Response(int quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
 
@@ -143,7 +190,7 @@ namespace QuoteEngineAPI.Service
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
-                        RFQ_Number__c = o.RFQNumber.ToString(), 
+                        RFQ_Number__c = o.RFQNumber,
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
@@ -170,7 +217,7 @@ namespace QuoteEngineAPI.Service
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString()
                     }
                 );
             }

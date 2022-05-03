@@ -28,5 +28,13 @@ namespace Domain.Configuration
             public string PimClientSecret { get; set; }
         }
         
+        public ComastAPI ComastAPIConfig { get; set; }
+
+        public class ComastAPI
+        {
+            public string ComastURL { get; set; }
+            public string ComcastAuthToken { get; set; }
+
+        }
     }
 }
