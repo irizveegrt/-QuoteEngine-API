@@ -134,7 +134,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
                     //4.1 Filter multiple Service records by Greater and Equal to speed
-                    #region Find Right min speed
+                    #region Find Right min speed - MRC
                     var _multipleRecords = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
                     {
@@ -148,6 +148,19 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.index != _recordFilteredBySpeed.index);
                     }
 
+                    //Find Installation ProductAlias=null
+                    var _multipleRecordsIPBlock = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "INSTALLATION" && r.hasErrors == false).ToList();
+                    if (_multipleRecords != null)
+                    {
+                        var _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            .Where(p => p.productAlias == "N/A")
+                            .FirstOrDefault();
+
+                       
+
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" && s.hasErrors == false
+                                && s.index != _recordFilteredByProductAlias.index);
+                    }
 
                     #endregion
 

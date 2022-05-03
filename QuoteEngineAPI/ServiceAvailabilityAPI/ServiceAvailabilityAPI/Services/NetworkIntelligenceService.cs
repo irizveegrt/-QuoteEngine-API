@@ -131,8 +131,8 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    bool? blnRtn = !await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
-                    if (blnRtn == null)
+                    int iblnRtn = await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";
 
@@ -141,7 +141,7 @@ namespace NetworkIntelligence.Services
                             await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
 
                     }
-                    else if ((bool)blnRtn)
+                    else if (iblnRtn==2)
                         dto.Status = "success";
                     else
                     {
@@ -284,7 +284,7 @@ namespace NetworkIntelligence.Services
                                       ProductCode = "BB-MO-001"
                                   });
 
-
+                    break;
                 }
 
                 
