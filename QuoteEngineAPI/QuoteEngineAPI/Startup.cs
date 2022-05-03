@@ -43,6 +43,7 @@ namespace QuoteEngineAPI
                 options.Password = Configuration.GetSection("Server:SFConfig")["password"];
                 options.ClientID = Configuration.GetSection("Server:SFConfig")["clientId"];
                 options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
+                options.SFOrigin = Configuration.GetSection("Server:SFConfig")["SFOrigin"];
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
             });
 
