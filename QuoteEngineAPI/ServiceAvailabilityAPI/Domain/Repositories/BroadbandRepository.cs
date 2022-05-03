@@ -108,9 +108,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
-		public async Task<bool?> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
-			bool? isSuccessful = null;
+			int isSuccessful = 1;
 
 			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
@@ -146,12 +146,13 @@ namespace ServiceAvailabilityAPI.Repositories
 							if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 
-							isSuccessful = true;
+							isSuccessful = 2;
 						}
 					}
 				}
 			}
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+			catch (Exception ex) { 
+				isSuccessful = -1; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
 
 			return isSuccessful;
 		}
