@@ -97,7 +97,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 locations = new List<LocationService> { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
+                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,

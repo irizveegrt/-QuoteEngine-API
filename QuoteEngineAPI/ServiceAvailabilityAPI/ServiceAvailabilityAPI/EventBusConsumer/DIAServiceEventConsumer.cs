@@ -146,7 +146,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger.LogInformation("calling: {0} ", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
 
         MSPostCall: var responseMSPost = await client.ExecuteAsync(request);
-            _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
+            _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
+
+            if(responseMSPost.Content == null)
+            {
+                _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0} " + responseMSPost.ErrorMessage);
+                Thread.Sleep(1000);
+                goto MSPostCall;
+            }
 
             if (responseMSPost.Content.ToString().Contains("Unauthorized use."))
             {
