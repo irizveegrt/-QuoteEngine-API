@@ -10,7 +10,7 @@ namespace EventBus.Messages.Events
         public int QuoteRequestLocationId { get; set; }
         public List<int> QuoteRequestLocationProductIds { get; set; } = new List<int>();
 
-        public List<NetworkIntelligenceApiV6Location> Locations { get; set; } = new List<NetworkIntelligenceApiV6Location>();
+        public NetworkIntelligenceApiV6Location Locations { get; set; } = new();
 
         public class NetworkIntelligenceApiV6Location
         {
