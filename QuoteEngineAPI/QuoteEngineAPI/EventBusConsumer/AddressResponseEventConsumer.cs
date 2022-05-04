@@ -145,7 +145,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                             {
                                 City = item_BB.location.city,
                                 State = item_BB.location.state,
-                                Street = item_BB.location.street
+                                Street = item_BB.location.street,
+                                Zip = item_BB.location.zip
                             },
                         },
                         };
