@@ -74,7 +74,7 @@ namespace EbondedCarrier.Services
                 PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                 channelFactory.Close();
 
-                //Save Concast Response
+                //Save Comcast Response
                 var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
                 if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
                 {
@@ -108,7 +108,7 @@ namespace EbondedCarrier.Services
 
                 dr["RequestID"] = RequestID;
                 dr["QuoteLocationProductID"] = QuoteLocationProductID;
-                dr["ErrorMessage"] = "No Message From Cash ";
+                dr["ErrorMessage"] = comcastResponse.orderDetails.message;
                 dr["ServiceabilityId"] = comcastResponse.orderDetails.serviceabilityId;
                 dr["Address1"] = comcastResponse.orderDetails.siteDetails.address1;
                 dr["Address2"] = comcastResponse.orderDetails.siteDetails.address2;
@@ -132,7 +132,7 @@ namespace EbondedCarrier.Services
                 //dr["GraniteSpeed"] = "";
                 //dr["GraniteSpeedUnit"] = "";
 
-                dt.Rows.Add(dr);
+            dt.Rows.Add(dr);
          
             return dt;
         }

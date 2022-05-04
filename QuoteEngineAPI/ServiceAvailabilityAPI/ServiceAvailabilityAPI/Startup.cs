@@ -123,8 +123,7 @@ namespace ServiceAvailabilityAPI
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
-            services.AddScoped<EbondedCarrierService>();
-            // services.AddScoped<ComcastConsumer>();
+            services.AddScoped<EbondedCarrierService>();    
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
