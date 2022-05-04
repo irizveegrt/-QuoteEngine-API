@@ -34,7 +34,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly QuoteRepository _quoteRepository;
         #endregion
 
-        private readonly bool _useHardcodedAddress = true;
+        private readonly bool _useHardcodedAddress = false;
         private readonly string _localAddress = "https://mam1.salestreamsoft.com/api/rest";
         public DIAServiceEventConsumer(DIARepository diaRepository,
             IOptionsMonitor<ServerConfiguration> config,
