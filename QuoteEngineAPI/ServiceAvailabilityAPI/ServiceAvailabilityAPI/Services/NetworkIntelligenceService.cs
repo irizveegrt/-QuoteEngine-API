@@ -265,11 +265,10 @@ namespace NetworkIntelligence.Services
 
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                IpQuantity = item.A3IpQuantity,
+                               //Get IpQuantity = item.A3IpQuantity or higher than this
 
-                                //to confirm
-                                StateCode = item.State,
-                                ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
+                                StateCode = item.State
+                                //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
 
                             });
                     }

@@ -110,13 +110,14 @@ namespace ServiceAvailabilityAPI.Services
         {
             PimResponse pimResponse = null; int RequestDbId;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
-
+            int? A3ipQuantity = null;
             try
             {
-                //1. Get Speeds
+                //1. Get A4 Speeds, IpQuantity
                 Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
                 A3DownloadSpeedInKbps = connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                 A3UploadSpeedInKbps = connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                A3ipQuantity = connectedResponse.A3IpQuantity;
 
                 //2.Request Saving
                 List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -134,7 +135,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
                     //4.1 Filter multiple Service records by Greater and Equal to speed
-                    #region Find Right min speed - MRC
+                    #region RuleNo_BB001 Find Right min speed - MRC
                     var _multipleRecords = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
                     {
@@ -148,6 +149,25 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.index != _recordFilteredBySpeed.index);
                     }
 
+                    //Find IP Block IPQuantity 
+                    var _multipleRecordsIPqty = pimResponseData.Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.hasErrors == false).ToList();
+                    if (_multipleRecordsIPqty != null)
+                    {
+                        var _recordFilteredByIpQty = _multipleRecordsIPqty
+                            .Where(i => i.ipQuantity >=A3ipQuantity)
+                            .OrderBy(or=>or.ipQuantity)
+                            .FirstOrDefault();
+                        if (_recordFilteredByIpQty==null)
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                           .OrderByDescending(or => or.ipQuantity)
+                           .FirstOrDefault();
+                        }
+
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.hasErrors == false
+                                && s.index != _recordFilteredByIpQty.index);
+                    }
+
                     //Find Installation ProductAlias=null
                     var _multipleRecordsIPBlock = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "INSTALLATION" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
@@ -155,8 +175,6 @@ namespace ServiceAvailabilityAPI.Services
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
                             .Where(p => p.productAlias == "N/A")
                             .FirstOrDefault();
-
-                       
 
                         pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
