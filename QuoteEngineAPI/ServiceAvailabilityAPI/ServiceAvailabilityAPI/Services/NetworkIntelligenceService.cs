@@ -1,21 +1,21 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
+using EventBus.Messages.Events;
+using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using RestSharp;
-using Domain.Configuration;
-using ServiceAvailabilityAPI.Repositories;
-using EventBus.Messages.Events;
-using ServiceAvailabilityAPI.Models;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
-using MassTransit;
 using QE.Business.Entities;
-using System.Linq;
-using Domain.Model;
+using RestSharp;
+using ServiceAvailabilityAPI.Models;
+using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -71,6 +71,7 @@ namespace NetworkIntelligence.Services
                     dto.RequestId              = requestId;
                     dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
+
 
                     if (!await _broadbandRepository.SaveApiQueryResponse(dto))
                     {
@@ -199,7 +200,7 @@ namespace NetworkIntelligence.Services
                 List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
 
                 //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
-                Task<PimResponse> cmsApiClient = _cmsApiClient.Query(productId, connectFiberResponseList, listSearchRecord);
+                Task<CmsApiResponseWrapper> cmsApiResponseWrapper = _cmsApiClient.Query(new List<CmsApiRequest>());
 
                 //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
 
