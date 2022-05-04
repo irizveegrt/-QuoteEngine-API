@@ -139,16 +139,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                             QuoteRequestId = item_BB.QuoteRequestID,
 
                             QuoteRequestLocationProductIds = new List<int>(),
-                            Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
-                        {
-                            new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
-                            {
-                                City = item_BB.location.city,
-                                State = item_BB.location.state,
-                                Street = item_BB.location.street,
-                                Zip = item_BB.location.zip
-                            },
-                        },
+                            Locations = 
+                                        new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_BB.location.city,
+                                            State = item_BB.location.state,
+                                            Street = item_BB.location.street,
+                                            Zip = item_BB.location.zip
+                                        }
                         };
 
                         foreach (var item in quoteServicableDbContext_BB)
