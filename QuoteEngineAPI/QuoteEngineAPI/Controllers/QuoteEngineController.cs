@@ -144,7 +144,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "errorValidation";
                         resultMessage.ErrorMessage = ex.Message;
-                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.PrequalificationComplete.ToString());
+                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.InitiatedFailed.ToString());
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
@@ -153,7 +153,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "error";
                         resultMessage.ErrorMessage = ex.Message;
-                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.PrequalificationComplete.ToString());
+                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.InitiatedFailed.ToString());
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
