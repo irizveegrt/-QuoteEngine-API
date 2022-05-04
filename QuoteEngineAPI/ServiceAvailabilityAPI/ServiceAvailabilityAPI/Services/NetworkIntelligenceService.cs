@@ -188,9 +188,10 @@ namespace NetworkIntelligence.Services
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
 
-            // Update status: ProductandPricingPending
+
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
 
             var oimResponses = new List<PimResponse>();
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
