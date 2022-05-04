@@ -2,6 +2,24 @@
 {
     public class CmsApiRequest
     {
+        public CmsApiRequest( ) { }
+        public CmsApiRequest(CmsApiRequest rhs) 
+        {
+            CallerQueryId      = rhs.CallerQueryId;
+            ProductLayer       = rhs.ProductLayer;
+            ProductType        = rhs.ProductType;
+            ProductAccessType  = rhs.ProductAccessType;
+            ProductElementType = rhs.ProductElementType;
+            VendorName         = rhs.VendorName;
+            Term               = rhs.Term;
+            IpType             = rhs.IpType;
+            DownloadSpeedInKb  = rhs.DownloadSpeedInKb;
+            UploadSpeedInKb    = rhs.UploadSpeedInKb;
+            ElementQuantity    = rhs.ElementQuantity;
+            State              = rhs.State;
+            CallerQueryId      = rhs.Country;
+        }
+
         public string CallerQueryId      { get; set; }
         public string ProductLayer       { get; set; }
         public string ProductType        { get; set; }

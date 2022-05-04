@@ -31,7 +31,7 @@ namespace NetworkIntelligence.Services
 
                 var accessToken = await GetAccessToken();
 
-                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Faile get CMS API Access Token!");
+                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
 
                 var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
 
@@ -46,9 +46,9 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex) 
             { 
-                _logger.LogError("CmsApiClient.Query", ex); 
+                _logger.LogError("CmsApiClient.Query", ex);
 
-                // TODD: Load CMS Wrapper.
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
 
             return cmsApiResponseWrapper;
