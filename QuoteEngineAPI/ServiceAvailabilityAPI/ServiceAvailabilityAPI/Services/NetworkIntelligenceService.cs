@@ -186,27 +186,19 @@ namespace NetworkIntelligence.Services
 
         public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
 
-
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-
-            var oimResponses = new List<PimResponse>();
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
             {
-                var connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
+                var cmsProductDetailsDtos  = await _broadbandRepository.GetCmsProductDetailsDto(quoteRequestLocationProductId);
 
-                List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
+                var cmsApiRequests = new List<CmsApiRequest>();
 
-                //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
-                Task<CmsApiResponseWrapper> cmsApiResponseWrapper = _cmsApiClient.Query(new List<CmsApiRequest>());
+                foreach (var cmsProductDetailsDto in cmsProductDetailsDtos) cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
 
-                //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
+                var cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                //// PimResponse pimResponse = pimApiClient.Result;
-                //// PimResponse cmsResponse = cmsApiClient.Result;
+                // TODO: Persist.
             }
 
             return true;
