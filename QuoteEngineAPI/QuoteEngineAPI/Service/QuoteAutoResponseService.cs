@@ -101,6 +101,7 @@ namespace QuoteEngineAPI.Service
                         var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
+                            .AddHeader("Origin", _config.SFOrigin == null ? " ": _config.SFOrigin)
                             .AddJsonBody(_a3RequestBodyJsonElement);
                         _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
                         //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
