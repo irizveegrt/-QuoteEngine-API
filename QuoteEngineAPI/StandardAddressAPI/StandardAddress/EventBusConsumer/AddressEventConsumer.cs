@@ -24,7 +24,7 @@ namespace StandardAddressAPI.EventBusConsumer
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly StandardAddressRepository _repository;
         private readonly ServerConfiguration _config;
-        private readonly bool _useHardcodedAddress = true;
+        private readonly bool _useHardcodedAddress = false;
         private readonly string _localAddress = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,

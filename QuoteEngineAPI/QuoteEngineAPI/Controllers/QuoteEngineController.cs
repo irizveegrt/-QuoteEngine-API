@@ -49,6 +49,13 @@ namespace QuoteEngineAPI.Controllers
             var details = await _quoteRepository.GetQuoteDetails();
             return Ok(details);
         }
+        [HttpGet("{quoteId}")]
+        public async Task<ActionResult> GetA3Output(int quoteId)
+        {
+
+            var details = await _quoteRepository.GetQuoteOutput(quoteId);
+            return Ok(details);
+        }
 
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
