@@ -66,8 +66,16 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         break;
+                    case "VERIZON":
+                    case "ATT":
+                    case "SPECTRUM":
+                    case "LUMEN":
+                    case "FRONTIER":
+                        var _pimResponse1 = await _pimService.QueryPIMApiForBB(productId);
+                        break;
                     default:
-                        await _ebondedCarrierService.QueryNoMatchVendor(productId);
+                        var _pimResponse2 = await _pimService.QueryPIMApiForBB(productId);
+                        //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
                  }
             }
