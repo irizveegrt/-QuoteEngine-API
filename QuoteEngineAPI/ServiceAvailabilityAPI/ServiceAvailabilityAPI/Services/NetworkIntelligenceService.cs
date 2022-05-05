@@ -184,9 +184,9 @@ namespace NetworkIntelligence.Services
             return true;
         }
 
-        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
             {
@@ -196,12 +196,12 @@ namespace NetworkIntelligence.Services
 
                 foreach (var cmsProductDetailsDto in cmsProductDetailsDtos) cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
 
-                var cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
+                cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                 // TODO: Persist.
             }
 
-            return true;
+            return cmsApiResponseWrapper;
         }
 
         #region Helpers
