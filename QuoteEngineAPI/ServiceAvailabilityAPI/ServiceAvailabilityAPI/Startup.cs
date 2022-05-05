@@ -126,6 +126,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<BroadbandRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<PimService>();
+            services.AddScoped<CmsApiClient>();
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();

@@ -27,7 +27,16 @@ namespace Domain.Configuration
             public string PimClientID { get; set; }
             public string PimClientSecret { get; set; }
         }
-        
+
+        public CmsApi CmsApiConfig { get; set; }
+        public class CmsApi
+        {
+            public string CmsAuthUrl      { get; set; }
+            public string CmsBaseUrl      { get; set; }
+            public string CmsClientId     { get; set; }
+            public string CmsClientSecret { get; set; }
+        }
+
         public ComastAPI ComastAPIConfig { get; set; }
 
         public class ComastAPI
