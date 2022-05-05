@@ -78,11 +78,17 @@ namespace ServiceAvailabilityAPI
 
                 options.ComastAPIConfig = new ServerConfiguration.ComastAPI
                 {
-                    ComastURL = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    ComcastAuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
                 };
 
-
+                options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["AuthUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>

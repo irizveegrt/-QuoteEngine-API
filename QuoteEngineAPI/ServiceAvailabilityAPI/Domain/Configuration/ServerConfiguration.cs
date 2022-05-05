@@ -32,8 +32,19 @@ namespace Domain.Configuration
 
         public class ComastAPI
         {
-            public string ComastURL { get; set; }
-            public string ComcastAuthToken { get; set; }
+            public string AuthUrl { get; set; }
+            public string AuthToken { get; set; }
+
+        }
+
+        public VerizonAPI VerizonAPIConfig { get; set; }
+
+        public class VerizonAPI
+        {
+            public string APIUrl { get; set; }
+            public string TokenUrl { get; set; }
+            public string ClientId { get; set; }
+            public string ClientSecret { get; set; }
 
         }
     }

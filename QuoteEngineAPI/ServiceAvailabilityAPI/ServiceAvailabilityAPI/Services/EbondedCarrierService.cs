@@ -13,6 +13,7 @@ using NAPService;
 using System.ServiceModel;
 using System.Data;
 using Newtonsoft.Json;
+using RestSharp;
 
 namespace EbondedCarrier.Services
 {
@@ -56,7 +57,7 @@ namespace EbondedCarrier.Services
                 PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
                 //Add AuthToken and URL
-                comcastRequest.authToken = _config.ComastAPIConfig.ComcastAuthToken;
+                comcastRequest.authToken = _config.ComastAPIConfig.AuthToken;
 
                 //Add Location to Request
                 comcastRequest.siteDetails = new SiteDetails();
@@ -68,7 +69,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.zipCode = location.Zip;
 
                 var binding = new BasicHttpsBinding();
-                var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.ComastURL));
+                var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
                 dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
                 PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
@@ -100,6 +101,71 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        public async Task<EbondedCarrierResponse> QueryVerziontPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryVerziontPrequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryVerziontPrequal - IS NULL");
+                    return dto;
+                }
+
+                //Update status: PendingDirectCarrier :todo by locationProductID for single product
+                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    ebondedCarrierEvent.QuoteRequestLocationId);
+
+
+                Location location = ebondedCarrierEvent.Locations[0];
+
+                //get Access Token
+                var access_token = ServiceAvailabilityAPI.PIMHandler.GetToken(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret);
+
+                //get Rest Clients
+                //var verizonTokenClient = new RestClient(_config.VerizonAPIConfig.TokenUrl);
+                var verizonClient = new RestClient(_config.VerizonAPIConfig.TokenUrl);
+
+         
+
+
+
+                var result = new DataTable();
+                //Save Verizon Response
+                var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+                if (await _ebondedCarrierRepository.SaveVerizonRepsonse(VerizonMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
+                {
+                    dto = new();
+                    dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationId = _productId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = result;
+                    dto.Status = "success";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryVerziontPrequal", ex.Message);
+
+                if (ebondedCarrierEvent != null)
+                {
+                    //Update status: PendingDirectCarrier :todo by locationProductID for single product
+                    foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FootprintFailed.ToString());
+                }
+
+            }
+            return dto;
+        }
+
+        #region mappers
+        #region Comcast
         private DataTable ComcastMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.ComcastTable();
@@ -151,5 +217,36 @@ namespace EbondedCarrier.Services
                 _ => "Failed",
             };
         }
+        #endregion
+        #region Verzion
+        private DataTable VerizonMapper(DataTable verizonReposne, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.ComcastTable();
+            DataRow dr = dt.NewRow();
+
+
+
+            return dt;
+        }
+
+
+        private string verisonMappedStatus(string requalResponse)
+        {
+            return requalResponse switch
+            {
+                "Existing Comcast Network at Address" => "Passed",
+                "Comcast Network in Close Proximity" => "Passed",
+                "Comcast Service Nearby" => "Passed",
+                "Comcast Services Identified at address" => "Passed",
+                "In Comcast Territory" => "Passed",
+                "Invalid Address - Zip Code in Comcast Territory" => "Passed",
+                "Invalid Address - Zip Code not in Comcast Territory" => "Failed",
+                "Not in Comcast Territory" => "Failed",
+                _ => "Failed",
+            };
+        }
+
+        #endregion
+        #endregion
     }
 }

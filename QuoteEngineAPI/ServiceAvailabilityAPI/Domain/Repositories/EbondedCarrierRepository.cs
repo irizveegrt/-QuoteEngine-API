@@ -22,7 +22,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 		}
 
-		public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int RequestID, int QuoteLocationProductID)
+        #region Comcast
+        public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int RequestID, int QuoteLocationProductID)
         {
 			if (comcastPrequalResponse == null)
 			{
@@ -85,6 +86,38 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
+		#endregion
+		#region Verizon
+		public async Task<bool> SaveVerizonRepsonse(DataTable verizonPrequalResponse, int RequestID, int QuoteLocationProductID)
+		{
+			if (verizonPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveComcastPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
 
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[SaveVerizonPrequalResponse]"));
+			//p.Add("@PartnerResponseID", value: DBNull.Value, dbType: DbType.Int32, direction: ParameterDirection.Output);
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveComcastPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+		#endregion
 	}
 }
