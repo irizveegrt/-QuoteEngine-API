@@ -209,7 +209,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
-		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetailsDto(int quoteRequestLocationProductId)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
 			try

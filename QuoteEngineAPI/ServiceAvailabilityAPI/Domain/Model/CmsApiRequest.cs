@@ -22,18 +22,20 @@
         public CmsApiRequest(CmsProductDetailsDto cmsProductDetailsDto) 
         {
             CallerQueryId      = cmsProductDetailsDto.PIMResponseId.ToString();
-            ProductLayer       = cmsProductDetailsDto.CMSProductLayer;
-            ProductType        = cmsProductDetailsDto.CMSProductType;
-            ProductAccessType  = cmsProductDetailsDto.AccessType;
-            ProductElementType = cmsProductDetailsDto.CMSProductElementType;
-            VendorName         = cmsProductDetailsDto.VendorName;
-            IpType             = cmsProductDetailsDto.ProductDetail1;
+            ProductLayer       = NaToNull(cmsProductDetailsDto.CMSProductLayer);
+            ProductType        = NaToNull(cmsProductDetailsDto.CMSProductType);
+            ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup);  //NaToNull(cmsProductDetailsDto.AccessType);
+            ProductElementType = NaToNull(cmsProductDetailsDto.CMSProductElementType);
+            VendorName         = NaToNull(cmsProductDetailsDto.VendorName);
+            IpType             = NaToNull(cmsProductDetailsDto.ProductDetail1);
             DownloadSpeedInKb  = cmsProductDetailsDto.DownloadSpeedInKbps;
             UploadSpeedInKb    = cmsProductDetailsDto.UploadSpeedInKbps;
             ElementQuantity    = cmsProductDetailsDto.IpQuantity;
-            State              = cmsProductDetailsDto.StateCode;
-            Country            = cmsProductDetailsDto.Country;
+            State              = NaToNull(cmsProductDetailsDto.StateCode);
+            Country            = NaToNull(cmsProductDetailsDto.Country);
         }
+
+        public string NaToNull(string s) => s == "N/A" ? null : s;
 
         public string  CallerQueryId      { get; set; }
         public string  ProductLayer       { get; set; }
@@ -48,5 +50,6 @@
         public int     ElementQuantity    { get; set; }
         public string  State              { get; set; }
         public string  Country            { get; set; }
+
     }
 }

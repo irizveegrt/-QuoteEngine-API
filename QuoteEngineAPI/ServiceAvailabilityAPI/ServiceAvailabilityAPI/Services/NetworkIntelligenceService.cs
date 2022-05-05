@@ -188,17 +188,32 @@ namespace NetworkIntelligence.Services
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
-            foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
             {
-                var cmsProductDetailsDtos  = await _broadbandRepository.GetCmsProductDetailsDto(quoteRequestLocationProductId);
+                foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                {
+                    var cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
-                var cmsApiRequests = new List<CmsApiRequest>();
+                    if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                    {
+                        foreach (var cmsProductDetailsDto in cmsProductDetailsDtos) cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
+                    }
+                    else
+                        _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                }
 
-                foreach (var cmsProductDetailsDto in cmsProductDetailsDtos) cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
+                if (cmsApiRequests.Count < 1)
+                    throw new Exception("No CMS Products found for Quote Request Location ID [" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "], " +
+                                        "Quote Request Location ProductIds ["+ String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
 
                 cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                 // TODO: Persist.
+            } 
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
             }
 
             return cmsApiResponseWrapper;
