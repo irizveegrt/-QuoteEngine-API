@@ -73,7 +73,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
 
 
-                    if (!await _broadbandRepository.SaveApiQueryResponse(dto))
+                    if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                     {
                         _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
 
@@ -157,8 +157,6 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-
-
         public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
@@ -184,7 +182,8 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                // TODO: Persist.
+                await _broadbandRepository.SaveCmsApiResponse(connectedToFiberBroadbandEvent.QuoteRequestId, cmsApiResponseWrapper);
+
             }
             catch (Exception ex)
             {

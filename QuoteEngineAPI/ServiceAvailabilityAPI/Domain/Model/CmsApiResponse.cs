@@ -21,6 +21,9 @@ namespace Domain.Model
         public string   Status    { get; set; }
         public string   Error     { get; set; }
         public DateTime Timestamp { get; set; }
+
+        public bool     HasError => !string.IsNullOrWhiteSpace(Status) && Status != "status";
+
         
         public List<CmsApiResponse> Data { get; set; } = new List<CmsApiResponse>();
     }
