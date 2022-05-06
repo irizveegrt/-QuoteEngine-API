@@ -287,12 +287,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		public async Task<bool> SaveCmsApiResponse(int quoteRequestId, CmsApiResponseWrapper dto)
 		{
-			bool isSuccessful = false;
-
+			bool isSuccessful = true;
 			try
 			{
-				var providerMapping = await _quoteRepository.GetProviderMapping();
-
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
@@ -304,8 +301,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 						if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 							throw new Exception(errInfoOut.Value.ToString());
-
-						isSuccessful = true;
 					}
 				}
 			} 
@@ -483,8 +478,6 @@ namespace ServiceAvailabilityAPI.Repositories
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper dto)
 		{
 			DataTable dataTable = new DataTable();
-			var row = dataTable.NewRow(); ;
-
 			dataTable.Columns.Add("HasError", typeof(bool));
 			dataTable.Columns.Add("RowError", typeof(string));
 			dataTable.Columns.Add("PIMResponseId", typeof(int));
@@ -505,7 +498,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			foreach (var cmsApiResponse in dto.Data)
 			{
-				dataTable.Rows.Add(row);
+				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 				row["HasError"]				= cmsApiResponse.HasErrors;
 				row["RowError"]				= cmsApiResponse.HasErrors? String.Join(",", cmsApiResponse.Errors.Select(x => x.ToString()).ToArray()): null;
 				row["PIMResponseId"]		= cmsApiResponse.CallerQueryId;
@@ -530,7 +523,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseStatus", dto.Status));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseError", dto.Error));
 			sqlCommand.Parameters.Add(new SqlParameter("CMSDetails", dataTable));
-			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ResponseID	", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ResponseID", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });

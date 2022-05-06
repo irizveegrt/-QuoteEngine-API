@@ -44,8 +44,9 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
-                if (cmsApiResponseWrapper == null) throw new Exception("CMP API Null Respone Error");
-                if (cmsApiResponseWrapper.HasError) throw new Exception("CMP API Error ["+ (string.IsNullOrWhiteSpace(cmsApiResponseWrapper.Error)? "N/A": cmsApiResponseWrapper.Error) +"]");
+                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
+
+                cmsApiResponseWrapper.CheckError();
             }
             catch (Exception ex) 
             { 
