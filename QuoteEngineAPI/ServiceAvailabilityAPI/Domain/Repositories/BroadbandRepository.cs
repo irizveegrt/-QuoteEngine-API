@@ -296,7 +296,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[SaveCMSResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 					{
 						SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestId, dto);
 
@@ -309,7 +309,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +"("+ dto.Status +")]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex); }
 
 			return isSuccessful;
 		}
