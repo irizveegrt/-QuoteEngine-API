@@ -157,33 +157,41 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        
 
-        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryPIMApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
-            // Update status: ProductandPricingPending
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            var oimResponses = new List<PimResponse>();
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
             {
-                //var connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(productId);
+                foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                {
+                    var cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
-               // List<PimSearch> listSearchRecord =  await GetPIMSearchRecord_BB(connectFiberResponseList);
+                    if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                    {
+                        foreach (var cmsProductDetailsDto in cmsProductDetailsDtos) cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
+                    }
+                    else
+                        _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                }
 
-                //Task<PimResponse> pimApiClient = _pimService.QueryPIMApi(productId, connectFiberResponseList, listSearchRecord);
-                Task<CmsApiResponseWrapper> cmsApiResponseWrapper = _cmsApiClient.Query(new List<CmsApiRequest>());
+                if (cmsApiRequests.Count < 1)
+                    throw new Exception("No CMS Products found for Quote Request Location ID [" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "], " +
+                                        "Quote Request Location ProductIds [" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
 
-                //await Task.WhenAll(pimApiClient, cmsApiClient); //.ConfigureAwait(true);
+                cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                //// PimResponse pimResponse = pimApiClient.Result;
-                //// PimResponse cmsResponse = cmsApiClient.Result;
+                // TODO: Persist.
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
             }
 
-            return true;
+            return cmsApiResponseWrapper;
         }
 
         #region Helpers

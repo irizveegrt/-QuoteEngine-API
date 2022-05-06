@@ -60,7 +60,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
 
-            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadSpaghettiCodeData(connectedToFiberBroadbandEvent), false);
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), false);
 
             _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery", result);
 
@@ -71,9 +71,24 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("cmsapiquery")]
         public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests)
         {
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", cmsApiRequests);
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery", cmsApiRequests);
 
             var result = await _cmsApiClient.Query(cmsApiRequests);
+
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+
+            return result;
+        }
+
+
+        [HttpPost("querycmsapi")]
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ["+ quoteRequestLocationId +"]");
+
+            var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
+
+            var result = await _networkIntelligenceService.QueryCmsApi(connectedToFiberBroadbandEvent);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 
@@ -85,9 +100,26 @@ namespace ServiceAvailabilityAPI.Controllers
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
 
         [NonAction]
-        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadSpaghettiCodeData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
             connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+            var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
+
+            foreach (var broadbandProduct in nroadbandProducts)
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+
+            return connectedToFiberBroadbandEvent;
+        }
+
+        [NonAction]
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(int quoteRequestLocationId)
+        {
+            var connectedToFiberBroadbandEvent = new ConnectedToFiberBroadbandEvent { QuoteRequestLocationId = quoteRequestLocationId };
+
+            connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(quoteRequestLocationId);
 
             var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 

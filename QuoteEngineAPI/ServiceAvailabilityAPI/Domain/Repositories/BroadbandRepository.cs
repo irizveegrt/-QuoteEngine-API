@@ -103,6 +103,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
+
 		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
 			int isSuccessful = 1;
@@ -164,7 +165,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetPIMDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
-						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", value: quoteRequestLocationProductId) { SqlDbType=SqlDbType.Int});
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
 						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
@@ -203,7 +204,83 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetServiceabilityResponse [" + quoteRequestLocationProductId + "]", ex); }
+			catch (Exception ex) { _logger.LogError("GetConnected2FiberResponse ["+ quoteRequestLocationProductId +"]", ex); }
+
+			return dtos;
+		}
+
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
+		{
+			var dtos = new List<CmsProductDetailsDto>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new CmsProductDetailsDto
+								{
+									QuoteRequestLocationProductId	 = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+									QuoteRequestLocationId			 = sqlDataReader.GetInt32("QuoteRequestLocationId"),
+									ResponseId						 = sqlDataReader.GetInt32("ResponseId"),
+									PartnerResponseLocationProductId = sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
+									PIMResponseId					 = sqlDataReader.GetInt32("PIMResponseId"),
+									PimProductPricingId				 = sqlDataReader.GetInt32("PimProductPricingId"),
+									PimHasError						 = sqlDataReader.GetBoolean("HasError"),
+									PimError                         = sqlDataReader.GetStringEx("RowError"),
+									Currency                         = sqlDataReader.GetStringEx("Currency"),
+									Price							 = sqlDataReader.GetDecimal("Price"),
+									ProductFamily					 = sqlDataReader.GetStringEx("ProductFamily"),
+									ProductType                      = sqlDataReader.GetStringEx("ProductType"),
+									AccessType                       = sqlDataReader.GetStringEx("AccessType"),
+									ProductGroup					 = sqlDataReader.GetStringEx("ProductGroup"),
+									ProductDesc                      = sqlDataReader.GetStringEx("ProductDesc"),
+									ProductDetail1                   = sqlDataReader.GetStringEx("ProductDetail1"),
+									ProductDetail2                   = sqlDataReader.GetStringEx("ProductDetail2"),
+									CMSProductElementType			 = sqlDataReader.GetStringEx("CMSProductElementType"),
+									CMSProductLayer				     = sqlDataReader.GetStringEx("CMSProductLayer"),
+									CMSProductType                   = sqlDataReader.GetStringEx("CMSProductType"),
+									VendorName                       = sqlDataReader.GetStringEx("VendorName"),
+									StateCode						 = sqlDataReader.GetStringEx("StateCode"),
+									ProductCode						 = sqlDataReader.GetStringEx("ProductCode"),
+									ProductAlias					 = sqlDataReader.GetStringEx("ProductAlias"),
+									Country							 = sqlDataReader.GetStringEx("Country"),
+									IpQuantity						 = sqlDataReader.GetInt32("IpQuantity"),
+									DownloadSpeedInKbps				 = sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
+									UploadSpeedInKbps				 = sqlDataReader.GetDecimal("UploadSpeedInKbps"),
+									ContractTerm					 = sqlDataReader.GetStringEx("ContractTerm"),
+									ServiceLevelTier		     	 = sqlDataReader.GetStringEx("ServiceLevelTier"),
+									CostLevelTier					 = sqlDataReader.GetStringEx("CostLevelTier"),
+									VolumeTier						 = sqlDataReader.GetStringEx("VolumeTier"),
+									Market							 = sqlDataReader.GetStringEx("Market"),
+									DataPlan						 = sqlDataReader.GetStringEx("DataPlan"),
+									RateGroup						 = sqlDataReader.GetStringEx("RateGroup"),
+									UsageGroup						 = sqlDataReader.GetStringEx("UsageGroup"),
+									Fixed							 = sqlDataReader.GetStringEx("Fixed"),
+							});
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+						}
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto ["+ quoteRequestLocationProductId +"]", ex); }
 
 			return dtos;
 		}
@@ -585,7 +662,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			throw new Exception("Not Available");
 		}
-
 		#endregion
 
 		#region Fields
