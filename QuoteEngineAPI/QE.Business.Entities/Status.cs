@@ -45,7 +45,8 @@ namespace QE.Business.Entities
         NoQuoteFound = 33,
         FailedNetworkIntelligence,
         FailedBuildingSilver,
-        NoRecordFound
+        NoRecordFound, // used :  BS
+        NoEbondedCarrierFound
     }
     public enum ProcessStatus
     {

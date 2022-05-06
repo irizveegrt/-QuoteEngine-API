@@ -547,7 +547,7 @@ namespace DomainQE.Repositories
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
-							npanxx = item.PhoneNumber.ToString(),
+							npanxx = item.PhoneNumber != null ? item.PhoneNumber.ToString() : "",
 							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
 							city = item.City,
 							state = item.State,

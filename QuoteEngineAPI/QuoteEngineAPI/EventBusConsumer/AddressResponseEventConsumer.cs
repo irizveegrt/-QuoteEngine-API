@@ -97,7 +97,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 locations = new List<LocationService> { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx.Substring(0, 6),
+                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,
@@ -139,16 +139,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                             QuoteRequestId = item_BB.QuoteRequestID,
 
                             QuoteRequestLocationProductIds = new List<int>(),
-                            Locations = new List<ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location>()
-                        {
-                            new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
-                            {
-                                City = item_BB.location.city,
-                                State = item_BB.location.state,
-                                Street = item_BB.location.street,
-                                Zip = item_BB.location.zip
-                            },
-                        },
+                            Locations = 
+                                        new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_BB.location.city,
+                                            State = item_BB.location.state,
+                                            Street = item_BB.location.street,
+                                            Zip = item_BB.location.zip
+                                        }
                         };
 
                         foreach (var item in quoteServicableDbContext_BB)
