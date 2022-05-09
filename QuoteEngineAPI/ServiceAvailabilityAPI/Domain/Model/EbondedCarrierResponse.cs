@@ -8,7 +8,7 @@ namespace ServiceAvailabilityAPI.Models
     {
         public int RequestId { get; set; }
         public int QuoteRequestId { get; set; }
-        public int QuoteRequestLocationId { get; set; }
+        public int QuoteRequestLocationProductId { get; set; }
         public string Message { get; set; }
         public string Status { get; set; }
 

@@ -39,27 +39,32 @@ namespace EbondedCarrier.Services
 
         }
 
-        public async Task<EbondedCarrierResponse> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
+        {
+           
+            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal -", quoteRequestLocationProductId);
+
+            //Update status: PendingDirectCarrier
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoEbondedCarrierFound.ToString());
+
+            return true;
+
+        }
+                
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(Location location,int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
 
+            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal -", quoteRequestLocationProductId);
+
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);
-                if(ebondedCarrierEvent == null)
-                {
-                    _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - IS NULL");
-                    return dto;
-                }
-                //Update status: PendingDirectCarrier :todo by locationProductID for single product
-                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
-                    ebondedCarrierEvent.QuoteRequestLocationId);
+                    quoteRequestLocationProductId);
 
-
-                Location location = ebondedCarrierEvent.Locations[0];
                 PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
                 //Add AuthToken and URL
@@ -81,13 +86,20 @@ namespace EbondedCarrier.Services
                 PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                 channelFactory.Close();
 
+<<<<<<< HEAD
                 //Save Comcast Response
                 var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
                 if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
+=======
+                //Save Concast Response
+                if (await _ebondedCarrierRepository.SaveComcastRepsonse(
+                        ComcastMapper(result, requestId, quoteRequestLocationProductId),
+                        quoteRequestLocationProductId))
+>>>>>>> origin/SIT
                 {
                     dto = new();
-                    dto.QuoteRequestId = requestId;
-                    dto.QuoteRequestLocationId = _productId;
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = result;
                     dto.Status = "success";
@@ -97,13 +109,44 @@ namespace EbondedCarrier.Services
             {
                 _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal", ex.Message);
 
-                if (ebondedCarrierEvent != null)
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            return dto;
+        }
+        
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);
+                if(ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds==null)
                 {
-                    //Update status: PendingDirectCarrier :todo by locationProductID for single product
-                    foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FootprintFailed.ToString());
+                    _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
                 }
 
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryComcastPrequal(ebondedCarrierEvent.Locations,quoteRequestLocationProductId);
+
+               
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal", ex.Message);
             }
             return dto;
         }

@@ -16,7 +16,8 @@ namespace QE.Business.Entities
         PrequalificationComplete,
         ProductAndPricingPending,
         CompletedPricing,
-        ManualReviewNeeded=28
+        ManualReviewNeeded=28,
+        InitiatedFailed
     }
     public enum QuoteDetailStatus { 
         Initiated = 9,
@@ -44,10 +45,15 @@ namespace QE.Business.Entities
         NoQuoteFound = 33,
         FailedNetworkIntelligence,
         FailedBuildingSilver,
+<<<<<<< HEAD
         NoRecordFound,
         FailedDirectCarrier,
         PassedDirectCarrier
 
+=======
+        NoRecordFound, // used :  BS
+        NoEbondedCarrierFound
+>>>>>>> origin/SIT
     }
     public enum ProcessStatus
     {

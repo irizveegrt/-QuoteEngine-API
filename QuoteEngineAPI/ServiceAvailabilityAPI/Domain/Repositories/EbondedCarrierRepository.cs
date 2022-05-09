@@ -24,8 +24,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 		}
 
+<<<<<<< HEAD
         #region Comcast
         public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int RequestID, int QuoteLocationProductID)
+=======
+		public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int QuoteLocationProductID)
+>>>>>>> origin/SIT
         {
 			if (comcastPrequalResponse == null)
 			{

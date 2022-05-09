@@ -191,7 +191,7 @@ namespace ServiceAvailabilityAPI.Repositories
             return;
         }
 
-		#region PIM request-Response
+		#region PIM Request-Response
 		public DataTable GetIDsDataTable(ref List<int> Ids)
 		{
 			DataTable dtTable = new DataTable("dbo.IDs");
@@ -479,6 +479,40 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
+		public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(int quoteRequestLocationId)
+		{
+			var dtos = new List<VendorMappingDto>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseVendors]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new VendorMappingDto
+								{
+									QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor")
+								});
+							}
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("GetBroadbandVendorsByLocation", ex); }
+
+			return dtos;
+		}
 
 		#endregion
 

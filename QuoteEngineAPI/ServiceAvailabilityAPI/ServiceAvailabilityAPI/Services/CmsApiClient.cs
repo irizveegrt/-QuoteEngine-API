@@ -1,7 +1,7 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -9,13 +9,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using RestSharp;
-using EventBus.Messages.Events;
 using Domain.Configuration;
 using Domain.Model;
-using ServiceAvailabilityAPI.Models;
-using ServiceAvailabilityAPI.Repositories;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
-using QE.Business.Entities;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -27,35 +22,41 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<PimResponse> Query(int quoteRequestLocationProductID, IEnumerable<Connected2FiberResponseDto> connectFiberResponses, IEnumerable<PimSearch> cmsQueries)
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests)
         {
-            PimResponse pimResponse = null;
-
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
             {
-                Connected2FiberResponseDto connectedResponse = connectFiberResponses.FirstOrDefault(); // Shoudl be a single record e.g. Comcast, Verizon etc
-                int? downloadSpeedInKbps = (int)(connectedResponse.DownloadCircuitSpeedinMbps * 1024),
-                     uploadSpeedInKbps   = (int)(connectedResponse.UploadCircuitSpeedinMbps * 1024);
+                _logger.LogDebug("CmsApiClient.Query", cmsApiRequests);
 
-                List<int> partnerResponseLocationProductIds = cmsQueries.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-
-                // int requestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
                 var accessToken = await GetAccessToken();
 
-                if (!string.IsNullOrEmpty(accessToken))
-                {
-                    var queryJson = JsonConvert.SerializeObject(cmsQueries).ToArray();
+                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
 
-                }
-                else throw new Exception("Invalid Access Token");
+                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
 
+                var restClient = new RestClient();
+                var restRequest = new RestRequest(_config.CmsApiConfig.CmsBaseUrl, Method.Post)
+                    .AddHeader("Authorization", "Bearer "+ accessToken)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(jsonElement);
+                var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 
-            } catch (Exception ex) { _logger.LogError("Query", ex); }
+                cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
+                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
 
-            return pimResponse;
+                cmsApiResponseWrapper.CheckError();
+            }
+            catch (Exception ex) 
+            { 
+                _logger.LogError("CmsApiClient.Query", ex);
+
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+            }
+
+            return cmsApiResponseWrapper;
         }
-
 
         protected async Task<string> GetAccessToken()
         {
@@ -96,95 +97,6 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
-
-        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
-        
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(List<Connected2FiberResponseDto> _connectFiberResponseList)
-        {
-            List<PimSearch> listPimSearch = new List<PimSearch>();
-
-            await Task.Run(() =>
-            {
-
-                int countMrc = 0;
-                foreach (var item in _connectFiberResponseList)
-                {
-                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
-                    //1.Circuit
-                    listPimSearch.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                            ProductFamily = item.ProductFamily.ToUpper(),
-                            ProductType = "SERVICE",
-                            ProductGroup = item.GraniteProductGroup,
-                            AccessType = item.GraniteAccessType,//cable
-                            ProductDesc = "INTERNET ACCESS",
-                            ProductDetail1 = item.IpType, //static or dynamic
-                            ProductDetail2= "MONTHLY SERVICE",
-                            StateCode=item.State,
-                            VendorName = item.GraniteVendor,
-                            ContractTerm = _term
-                            ////DownloadSpeedInKbps = (Convert.ToInt32(item.DownloadCircuitSpeedinMbps) * 1024),
-                            ////UploadSpeedInKbps = (Convert.ToInt32(item.UploadCircuitSpeedinMbps) * 1024)
-
-                            
-                        });
-
-                    //2. BB IP Block
-                    if (item.A3IpQuantity >=1 && item.IpType.ToUpper().Equals("STATIC"))
-                    {
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = item.ProductFamily,
-                                ProductType = "FEATURE",
-                                ProductGroup = item.GraniteProductGroup,
-                                AccessType = item.GraniteAccessType,
-                                ProductDesc = "INTERNET ACCESS",
-                                ProductDetail1 = item.IpType, 
-                                ProductDetail2 = "IP BLOCK",
-
-                                VendorName = item.GraniteVendor,
-                                ContractTerm = _term,
-                                IpQuantity = item.A3IpQuantity,
-
-                                //to confirm
-                                StateCode = item.State,
-                                ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
-
-                            });
-                    }
-
-                    //3. Router/Equipment : Default requested Always
-                    if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
-                    {
-                        listPimSearch.Add(
-                                  new PimSearch()
-                                  {
-                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                      ProductFamily = item.ProductFamily,
-                                      ProductType = "EQUIPMENT",
-                                      ProductDesc = "MODEM",
-                                      ProductDetail1 = "DEVICE",
-                                      VendorName = item.GraniteVendor,
-                                      ContractTerm = _term,
-                                      ProductCode = "BB-MO-001"
-                                  });
-
-
-                    }
-
-
-                }
-
-                
-            });
-
-            return listPimSearch;
-        }
         #endregion
 
         #region Fields

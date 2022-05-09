@@ -10,6 +10,7 @@ using EventBus.Messages.Events;
 using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
 using Domain.Configuration;
+using Domain.Model;
 using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
@@ -22,13 +23,12 @@ namespace ServiceAvailabilityAPI.Controllers
     [Route("api/networkintelligence")]
     public class NetworkIntelligenceController : ControllerBase
     {
-        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository)
+        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CmsApiClient cmsApiClient)
         {
-            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository;
+            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository; _cmsApiClient = cmsApiClient;
         }
 
-        [HttpPost]
-        [Route("CallConnectedBaseViaProxy")]
+        [HttpPost("callconnectedbaseviaproxy")]
         public async Task<object> CallConnectedBaseViaProxy([FromBody] RequestTestC2FTest requestTestC2FTest)
         {
             var baseURL = requestTestC2FTest.proxyUrl + "/network-intelligence/v6/all?validation=true";
@@ -53,16 +53,44 @@ namespace ServiceAvailabilityAPI.Controllers
             return response;
         }
 
-        [HttpPost("query")]
-        public async Task<NetworkIntelligenceResponseDto> Query(NetworkIntelligenceRequest networkIntelligenceRequest)
+        [HttpPost("networkintelligencequery")]
+        public async Task<NetworkIntelligenceResponseDto> NetworkIntelligenceQuery(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
-            _logger.LogInformation("NetworkIntelligenceController:Query", networkIntelligenceRequest);
+            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery", networkIntelligenceRequest);
 
             ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
 
-            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadSpaghettiCodeData(connectedToFiberBroadbandEvent), false);
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), false);
 
-            _logger.LogInformation("NetworkIntelligenceController:Result", result);
+            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery", result);
+
+            return result;
+        }
+
+
+        [HttpPost("cmsapiquery")]
+        public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests)
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery", cmsApiRequests);
+
+            var result = await _cmsApiClient.Query(cmsApiRequests);
+
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+
+            return result;
+        }
+
+
+        [HttpPost("querycmsapi")]
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ["+ quoteRequestLocationId +"]");
+
+            var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
+
+            var result = await _networkIntelligenceService.QueryCmsApi(connectedToFiberBroadbandEvent);
+
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 
             return result;
         }
@@ -72,9 +100,26 @@ namespace ServiceAvailabilityAPI.Controllers
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
 
         [NonAction]
-        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadSpaghettiCodeData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
         {
             connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+            var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
+
+            foreach (var broadbandProduct in nroadbandProducts)
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+
+            return connectedToFiberBroadbandEvent;
+        }
+
+        [NonAction]
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(int quoteRequestLocationId)
+        {
+            var connectedToFiberBroadbandEvent = new ConnectedToFiberBroadbandEvent { QuoteRequestLocationId = quoteRequestLocationId };
+
+            connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(quoteRequestLocationId);
 
             var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -92,7 +137,8 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly ServerConfiguration _config;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
         private readonly QuoteRepository _quoteRepository;
-        #endregion
+        private readonly CmsApiClient _cmsApiClient;
+        #endregion 
     }
 
     #region Override Model
