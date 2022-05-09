@@ -15,12 +15,20 @@ namespace Domain.Model
             Timestamp = DateTime.Now;
 
             foreach (var cmsApiRequest in cmsApiRequests)
-                Data.Add(new CmsApiResponse(cmsApiRequest, error, Data.Count+1));
+                Data.Add(new CmsApiResponse(cmsApiRequest, error));
+        }
+
+        public void CheckError( )
+        {
+            if (HasError) foreach (var cmsApiResponse in Data) cmsApiResponse.SetError(Error);
         }
 
         public string   Status    { get; set; }
         public string   Error     { get; set; }
         public DateTime Timestamp { get; set; }
+
+        public bool     HasError => !string.IsNullOrWhiteSpace(Status) && Status != "success";
+
         
         public List<CmsApiResponse> Data { get; set; } = new List<CmsApiResponse>();
     }
@@ -28,10 +36,15 @@ namespace Domain.Model
     public class CmsApiResponse : CmsApiRequest
     {
         public CmsApiResponse( ) { }
-        public CmsApiResponse(CmsApiRequest cmsApiRequest, string error, int index) : base(cmsApiRequest)
+        public CmsApiResponse(CmsApiRequest cmsApiRequest, string error) : base(cmsApiRequest)
+        {
+            SetError(error);
+        }
+
+        public void SetError(string error)
         {
             CostItemId = -1;
-            Index      = index;
+            Index      = 1;
             Cost       = 0;
             Currency   = string.Empty;
 

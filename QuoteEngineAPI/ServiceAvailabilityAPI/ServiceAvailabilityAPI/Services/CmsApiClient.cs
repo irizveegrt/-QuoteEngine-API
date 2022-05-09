@@ -43,6 +43,10 @@ namespace NetworkIntelligence.Services
                 var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 
                 cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+
+                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
+
+                cmsApiResponseWrapper.CheckError();
             }
             catch (Exception ex) 
             { 
