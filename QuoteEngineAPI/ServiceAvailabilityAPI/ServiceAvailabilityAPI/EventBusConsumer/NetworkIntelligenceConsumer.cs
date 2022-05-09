@@ -41,20 +41,36 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
 
-               // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
                     //Process Ebonded Carriers
-
+                    var carrier = _ebondedCarrierService.GetBroadbandResponseVendors();
+                    var status = "";
                     //TODO: refactor to use dynamic logic
                     // CALL comcast and if pass continue otherwise fail out
-                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
-                    var cc_result = await _ebondedCarrierService.QueryComcastPrequal(context.Message);
-
-                    SAresponse._carrierComcastResponse = cc_result.PrequalResponse;
-
-                    if(cc_result != null)
+                    if (carrier == "Comcast")
                     {
-                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",cc_result.Status);
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
+                        var cc_result = await _ebondedCarrierService.QueryComcastPrequal(context.Message);
+                        SAresponse._carrierResponse = cc_result.PrequalResponse;
+                        status = cc_result.Status;
+                    }
+                    else if (carrier == "Verizon")
+                    {
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon");
+                        var cc_result = await _ebondedCarrierService.QueryVerzionPrequal(context.Message);
+                        SAresponse._carrierResponse = cc_result.PrequalResponse;
+                        status = cc_result.Status;
+                    }
+                    else
+                    {
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume No Carrier Calling PIM");
+                        await _networkIntelligenceService.QueryPIMApi(context.Message);
+                    }                             
+
+                    if(SAresponse._carrierResponse != null)
+                    {
+                        _logger.LogInformation("BroadbandServiceConsumer.Consume Carrier call was  SUCCESS result: {0} ", status);
                         await _networkIntelligenceService.QueryPIMApi(context.Message);
                     }
                     else

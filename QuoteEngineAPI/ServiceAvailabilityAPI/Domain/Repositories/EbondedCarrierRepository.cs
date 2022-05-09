@@ -126,12 +126,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("ServiceabilityId", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));		
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("houseNumber", typeof(string));
 			dt.Columns.Add("houseNumberSuffix", typeof(string));
 			dt.Columns.Add("streetPrefix", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));		
 			dt.Columns.Add("streetSuffix", typeof(string));
 			dt.Columns.Add("Thoroughfare", typeof(string));
 			dt.Columns.Add("unitType", typeof(string));
@@ -155,8 +155,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("FttiCapableIndicator", typeof(bool));
 			dt.Columns.Add("DslCapableIndicator", typeof(bool));
 			dt.Columns.Add("AddressBuildIndicator", typeof(bool));
-			dt.Columns.Add("EstimatedBuildPlanInfo", typeof(bool));
-			dt.Columns.Add("broadbandQualifiedProduct", typeof(bool));
+			dt.Columns.Add("EstimatedBuildPlanInfo", typeof(string));
+			dt.Columns.Add("broadbandQualifiedProduct", typeof(string));
 			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
@@ -186,6 +186,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("houseNumber", typeof(string));
 			dt.Columns.Add("houseNumberSuffix", typeof(string));
 			dt.Columns.Add("streetPrefix", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("streetSuffix", typeof(string));
 			dt.Columns.Add("Thoroughfare", typeof(string));
 			dt.Columns.Add("unitType", typeof(string));
