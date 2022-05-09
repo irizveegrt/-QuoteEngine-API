@@ -30,6 +30,12 @@ namespace NetworkIntelligence.Services
 
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
+            async Task FailedNetworkIntelligence()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+            }
+
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
@@ -58,7 +64,9 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    var responseJson = (await client.ExecuteAsync(request)).Content; 
+                    var responseJson = (await client.ExecuteAsync(request)).Content;
+
+                    if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -68,24 +76,21 @@ namespace NetworkIntelligence.Services
                         bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
                     }
 
-                    dto.RequestId              = requestId;
-                    dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
+                    dto.RequestId = requestId;
+                    dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
 
-
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
-                    {
-                        _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
+                        throw new Exception("Failed SaveApiQueryResponse");
 
-                        //Update status: FailedNetworkIntelligence
-                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
-
-                    }
-                    else
-                        dto.Status = "success";
+                    dto.Status = "success";
                 } 
-                catch (Exception ex) { dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi", ex); }
+                catch (Exception ex) 
+                {
+                    await FailedNetworkIntelligence();
+
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi", ex);
+                }
             }
 
             return dto; 
