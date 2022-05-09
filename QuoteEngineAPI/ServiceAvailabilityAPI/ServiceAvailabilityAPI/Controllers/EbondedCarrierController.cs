@@ -40,7 +40,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController:Comcast", VerizonPrequal);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerziontPrequal(VerizonPrequal);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerzionPrequal(VerizonPrequal);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
@@ -48,7 +48,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
-        [HttpPost("Comcast")]
+        [HttpPost("ATT")]
         public async Task<EbondedCarrierResponse> ATTPrequalQuery(ConnectedToFiberBroadbandEvent AttPrequalRequest)
         {
             _logger.LogInformation("EbondedCarrierController:Comcast", AttPrequalRequest);

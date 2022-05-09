@@ -13,7 +13,12 @@ using NAPService;
 using System.ServiceModel;
 using System.Data;
 using Newtonsoft.Json;
-using RestSharp;
+using System.Text;
+using System.Collections.Specialized;
+using System.Net;
+using System.Net.Http;
+using ServiceAvailabilityAPI.Handlers;
+using ServiceAvailabilityAPI;
 
 namespace EbondedCarrier.Services
 {
@@ -23,13 +28,14 @@ namespace EbondedCarrier.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly EbondedCarrierRepository _ebondedCarrierRepository;
+        private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
         private readonly NAPServicePort _napServicePort;
 
         //private readonly NAPServicePortChannel _napPort;
 
-        public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort )
+        public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
         {
-            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort;
+            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers;
 
         }
 
@@ -102,7 +108,7 @@ namespace EbondedCarrier.Services
             return dto;
         }
 
-        public async Task<EbondedCarrierResponse> QueryVerziontPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<EbondedCarrierResponse> QueryVerzionPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
 
@@ -119,27 +125,52 @@ namespace EbondedCarrier.Services
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.VerizonPrequal),
                     ebondedCarrierEvent.QuoteRequestLocationId);
 
 
                 Location location = ebondedCarrierEvent.Locations[0];
 
+                EbondedCarrierRequest.VerizonPrequalRequest verizonPrequalRequest = new EbondedCarrierRequest.VerizonPrequalRequest();
+
+                //map verizon request
+                verizonPrequalRequest = VerizonRequestMapper(location, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId);
+
                 //get Access Token
-                var access_token = ServiceAvailabilityAPI.PIMHandler.GetToken(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret);
+                //  var access_token = _EbondedCarrierHandlers.GenerateVerizonOAuth2TokenAsync(_config.VerizonAPIConfig);
 
-                //get Rest Clients
-                //var verizonTokenClient = new RestClient(_config.VerizonAPIConfig.TokenUrl);
-                var verizonClient = new RestClient(_config.VerizonAPIConfig.TokenUrl);
+                var access_token = PIMHandler.GetToken(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret);
 
-         
+                var client = new HttpClient();
+                var verizonRequest = new HttpRequestMessage
+                {
+                    Method = HttpMethod.Post,
+                    RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                    Headers =
+                        {
+                            {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
+                            {  "authType", "OAUTH" },
+                            {   "CC", "GIM" }
+                        },
+                    Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
+                };
 
+                //var testContent = JsonConvert.SerializeObject(verizonPrequalRequest);
 
+                ServicePointManager.Expect100Continue = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var verizonResponse  = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+      
+                VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
 
-                var result = new DataTable();
+                //Map Results to tables
+                DataTable verzionResponse = _ebondedCarrierRepository.VerizonReposnse();
+                DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                verzionResponse = VerizonResponseMapper(result, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId, out alternateAddress);
+
                 //Save Verizon Response
                 var _productId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
-                if (await _ebondedCarrierRepository.SaveVerizonRepsonse(VerizonMapper(result, requestId, _productId), ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
+                if (await _ebondedCarrierRepository.SaveVerizonRepsonse(verzionResponse, alternateAddress, ebondedCarrierEvent.QuoteRequestId, ebondedCarrierEvent.QuoteRequestLocationId))
                 {
                     dto = new();
                     dto.QuoteRequestId = requestId;
@@ -219,16 +250,426 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Verzion
-        private DataTable VerizonMapper(DataTable verizonReposne, int RequestID, int QuoteLocationProductID)
+        private EbondedCarrierRequest.VerizonPrequalRequest VerizonRequestMapper(Location location, int quoteID, int quotelocationID)
         {
-            DataTable dt = _ebondedCarrierRepository.ComcastTable();
-            DataRow dr = dt.NewRow();
+            EbondedCarrierRequest.VerizonPrequalRequest VerizonRequestMapped = new EbondedCarrierRequest.VerizonPrequalRequest();
+
+            VerizonRequestMapped.messageId = "GRT" + quoteID;
+            VerizonRequestMapped.interactionDate = DateTime.Now.ToString();
+            VerizonRequestMapped.companyCode = "GRT";
+            VerizonRequestMapped.stateOrProvince = location.State;
+            VerizonRequestMapped.workingTelephoneNumber = "";
+
+            VerizonRequestMapped.address = VerizonAddressMapper(location);
 
 
-
-            return dt;
+            return VerizonRequestMapped;
         }
 
+        private EbondedCarrierRequest.AddressInput VerizonAddressMapper(Location prequalLocation)
+        {
+            EbondedCarrierRequest.AddressInput address = new EbondedCarrierRequest.AddressInput();       
+
+            string[] sAddrParts = null; //Used to split the address into its constituent parts
+            string[] sAddrLines = null; //Used to split addresses if provided with multiple lines
+            string[] sSubLocParts = null; //Used to split address sub locations
+            string sCurSubLocType = string.Empty;
+            string sCurSubLocVal = string.Empty;
+            List<string> StreetTypeList = null;
+            StringCollection StreetDirectionals = null;
+            Dictionary<string, string> sStreetIdentifiers = null;
+            string StreetAddress_Line2 = "";
+            string streetShort = "";
+
+
+            try
+            {
+                //Load Verizon Mapping References              
+                StreetTypeList = _ebondedCarrierRepository.GetCommonStreetTypeList();
+                StreetDirectionals = _ebondedCarrierRepository.LoadStreetDirectional();
+                sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
+
+
+                if ((!string.IsNullOrEmpty(prequalLocation.Street) && prequalLocation.Street.Contains(" "))) 
+                   // || (!string.IsNullOrEmpty(StreetAddress_Line2) && StreetAddress_Line2.Contains(" ")))
+                {
+                    //Make sure the address wasn't submitted as multiple lines in 1 string
+                    if (!string.IsNullOrEmpty(prequalLocation.Street) && prequalLocation.Street.Contains(Environment.NewLine))
+                    {
+                        sAddrLines = prequalLocation.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+                        //If no value was provided for line 2 of the address, use that to store the remaining line values
+                        if (string.IsNullOrEmpty(StreetAddress_Line2))
+                        {
+                            prequalLocation.Street = sAddrLines[0];
+
+                            for (int iAddLines = 1; iAddLines < sAddrLines.Length; iAddLines++)
+                            {
+                                if (!string.IsNullOrEmpty(StreetAddress_Line2))
+                                    StreetAddress_Line2 += " ";
+
+                                StreetAddress_Line2 += sAddrLines[iAddLines];
+                            }
+                        }
+                        else //Line 2 was used for something else, so just merge the lines into a 1 line string separated by commas
+                            prequalLocation.Street = string.Join(", ", sAddrLines);
+
+                        //Clean up
+                        if (sAddrLines != null)
+                        {
+                            Array.Clear(sAddrLines, 0, sAddrLines.Length);
+                            Array.Resize(ref sAddrLines, 0);
+                            sAddrLines = null;
+                        }
+                    }
+
+
+
+                    if (!string.IsNullOrEmpty(prequalLocation.Street) && prequalLocation.Street.Contains(" "))
+                    {
+                        sAddrParts = prequalLocation.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+                        //The first piece will always be the street number
+                        //if(sAddrParts[0].IsNumeric())
+                        address.houseNumber = sAddrParts[0];
+                        bool IsExists = false;
+                        bool stTypefound = false;
+                        bool firstnumCheck = false;
+                        //Evaluate the remaining parts and determine what they mean
+                        for (int iAddParts = sAddrParts.Length - 1; iAddParts >= 1; iAddParts--)
+                        {
+                            bool isNumber = false;
+                            int Number;
+
+                            isNumber = int.TryParse(sAddrParts[iAddParts].Trim(), out Number);
+                            if (isNumber && !firstnumCheck)
+                            {
+                                if (!string.IsNullOrEmpty(address.houseNumber))
+                                    address.houseNumber = prequalLocation.Street.Replace(sAddrParts[0], "");
+
+                                else
+                                    address.houseNumber = prequalLocation.Street;
+
+                                break; // stop further checking of street type
+                            }
+                            //if street type found please stop checking further for street type
+                            //already checked for first number
+                            firstnumCheck = true;
+                            if (!stTypefound)
+                                IsExists = StreetTypeList.Contains(sAddrParts[iAddParts].Trim().ToUpper());
+                            //Consider it a street number until a non-numeric value is found
+                            if (IsExists && !stTypefound)
+                            {
+                                address.thoroughfare += sAddrParts[iAddParts];
+                                stTypefound = true;
+                            }
+
+                            else if (string.IsNullOrEmpty(address.streetName) && string.IsNullOrEmpty(address.streetPrefix) && isNumber)
+                                address.houseNumber += (" " + sAddrParts[iAddParts]);
+                            //Check the list of known street types if the street's name has already been found
+                            else if ((iAddParts == (sAddrParts.Length - 1)) || (!string.IsNullOrEmpty(address.streetName) && sStreetIdentifiers.TryGetValue(sAddrParts[iAddParts], out streetShort)))
+                            {
+                                //Account for addresses like '123 Main Street SW' where 'Street' would be the StreetType and 'SW' the suffix
+                                if (!string.IsNullOrEmpty(address.thoroughfare) || StreetDirectionals.Contains(sAddrParts[iAddParts]))
+                                {
+                                    if (StreetDirectionals.Contains(sAddrParts[iAddParts]))
+                                    {
+                                        if (!string.IsNullOrEmpty(address.streetSuffix))
+                                            address.streetSuffix += ", ";
+
+                                        address.streetSuffix = sAddrParts[iAddParts];
+                                        //Check if after directinal numric entry then stop checking for street type further
+                                        if (int.TryParse(sAddrParts[iAddParts - 1], out Number))
+                                        {
+                                            address.streetName = prequalLocation.Street.Remove(prequalLocation.Street.LastIndexOf(address.streetSuffix));                                           
+                                            if (!string.IsNullOrEmpty(address.houseNumber))
+                                                address.streetName = address.streetName.Replace(address.houseNumber, "");
+                                            //stop checking further for street type
+                                            break;
+                                        }
+                                    }
+                                    else if (IsExists && !stTypefound)
+                                    {
+                                        address.thoroughfare += " ";
+                                        address.thoroughfare += sAddrParts[iAddParts];
+                                    }
+                                    else
+                                    {
+                                        address.streetName += sAddrParts[iAddParts];
+                                    }
+
+                                }
+                                else if (IsExists && !stTypefound)
+                                    address.thoroughfare += sAddrParts[iAddParts];
+                                else
+                                {
+                                    // add string in same order as it was before since iterating in reverse order
+                                    if (!string.IsNullOrEmpty(address.streetName))
+                                        address.streetName = string.Concat(" ", address.streetName);
+                                    string temp = sAddrParts[iAddParts];
+                                    address.streetName = temp + address.streetName;                                   
+                                }
+                            }
+                            else
+                            {
+                                //If the StreetName and StreetPrefix hasn't been identified yet, look in the list of known prefixes
+                                if (string.IsNullOrEmpty(address.streetName) && string.IsNullOrEmpty(address.streetPrefix) &&
+                                    StreetDirectionals.Contains(sAddrParts[iAddParts]))
+                                    address.streetPrefix = sAddrParts[iAddParts];
+                                //Check if street name identified and directinal prefix exists
+                                else if (!string.IsNullOrEmpty(address.streetName) && string.IsNullOrEmpty(address.streetPrefix) &&
+                                   StreetDirectionals.Contains(sAddrParts[iAddParts]))
+                                    address.streetPrefix = sAddrParts[iAddParts];
+                                else
+                                {
+                                    string name = string.Empty;
+                                    //The only other piece this value can be is the StreetName
+                                    if (!string.IsNullOrEmpty(address.streetName))                                       
+                                        address.streetName = string.Concat(" ", address.streetName);
+                                    name = sAddrParts[iAddParts];
+                                    //Add string in the left to keep street name same order as iterating in reverse order to check for number ending street name first.
+                                    address.streetName = name + address.streetName;
+
+                                }
+                            }
+
+
+                        }
+                    }
+                }
+                else
+                    address.streetName = prequalLocation.Street; //No way to determine the address components so use StreetName as the default value holder
+
+                if (!string.IsNullOrEmpty(StreetAddress_Line2))
+                {
+                    if (StreetAddress_Line2.Contains(","))
+                    {
+                        //The sub-location type contains multiple identifiers; for each identifier, use the 1st word as the type and the remaining as the value
+                        sAddrLines = StreetAddress_Line2.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+                        for (int iLocTypeParts = 0; iLocTypeParts < sAddrLines.Length; iLocTypeParts++)
+                        {
+                            sCurSubLocType = string.Empty;
+                            sCurSubLocVal = string.Empty;
+
+                            if (sAddrLines[iLocTypeParts].Contains(" "))
+                                sSubLocParts = sAddrLines[iLocTypeParts].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                            else
+                            {
+                                sSubLocParts = new string[] { };
+
+                                Array.Resize(ref sSubLocParts, 1);
+                                sSubLocParts[0] = sAddrLines[iLocTypeParts].Trim();
+                            }
+
+                            //Break the sublocation into it's constituent parts
+                            sCurSubLocType = sSubLocParts[0].Trim();
+
+                            if (sSubLocParts.Length > 1)
+                            {
+                                for (int iSubLocParts = 1; iSubLocParts < sSubLocParts.Length; iSubLocParts++)
+                                {
+                                    if (!string.IsNullOrEmpty(sCurSubLocVal))
+                                        sCurSubLocVal += " ";
+
+                                    sCurSubLocVal += sSubLocParts[iSubLocParts].Trim();
+                                }
+                            }
+
+                            //Store the sub location values into the appropriate fields
+                            switch (iLocTypeParts)
+                            {
+                                case 0:
+                                    address.unitType = sCurSubLocType;
+                                    address.unitValue = sCurSubLocVal;
+
+                                    break;
+
+                                case 1:
+                                    address.elevationType = sCurSubLocType;
+                                    address.elevationValue = sCurSubLocVal;
+
+                                    break;
+
+                                default:
+                                    if (string.IsNullOrEmpty(address.structureType))
+                                    {
+                                        address.structureType = sCurSubLocType;
+                                        address.structureValue = sCurSubLocVal;
+                                    }
+                                    else //If there's anything left after the 3rd sub location, put it all into the SubLocation3Value
+                                    {
+                                       address.structureType += ", " + sCurSubLocType;
+
+                                        if (!string.IsNullOrEmpty(sCurSubLocVal))
+                                            address.structureValue += " " + sCurSubLocVal;
+                                    }
+
+                                    break;
+                            }
+                        }
+
+                        //Clean up
+                        if (sAddrLines != null)
+                        {
+                            Array.Clear(sAddrLines, 0, sAddrLines.Length);
+                            Array.Resize(ref sAddrLines, 0);
+                            sAddrLines = null;
+                        }
+                    }
+                    else if (StreetAddress_Line2.Contains(" "))
+                    {
+                        //The first part of the 2nd line is the type, the remaining is the value (e.g. Apartment 700)
+                        address.unitType = StreetAddress_Line2.Substring(0, StreetAddress_Line2.IndexOf(" ", StringComparison.OrdinalIgnoreCase)).Trim();
+                        address.unitValue = StreetAddress_Line2.Substring(StreetAddress_Line2.IndexOf(" ", StringComparison.OrdinalIgnoreCase)).Trim();
+                    }
+                    else
+                        address.unitType = StreetAddress_Line2;
+                }
+
+                //Populate the remaining fields
+                address.city = (!string.IsNullOrEmpty(prequalLocation.City)) ? prequalLocation.City.Trim() : string.Empty;
+                address.zipCode = (!string.IsNullOrEmpty(prequalLocation.Zip)) ? prequalLocation.Zip.Trim() : string.Empty;
+                //ret_paAddress.StateOrProvince = (!string.IsNullOrEmpty(StateOrProv)) ? StateOrProv.Trim() : string.Empty;
+                //address = (!string.IsNullOrEmpty(CountryName)) ? CountryName.Trim() : string.Empty;
+
+                //Clean up the return values
+                // ret_paAddress = AddressParser_LeftOver(ret_paAddress, _sStreetDirectionals);
+
+                address.streetName = (!string.IsNullOrEmpty(address.streetName)) ? address.streetName.Trim() : string.Empty;
+                address.houseNumber = (!string.IsNullOrEmpty(address.houseNumber)) ? address.houseNumber.Trim() : string.Empty;
+                address.streetPrefix = (!string.IsNullOrEmpty(address.streetPrefix)) ? address.streetPrefix.Trim() : string.Empty;
+                address.thoroughfare = (!string.IsNullOrEmpty(address.thoroughfare)) ? address.thoroughfare.Trim() : string.Empty;
+                address.streetSuffix = (!string.IsNullOrEmpty(address.streetSuffix)) ? address.streetSuffix.Trim() : string.Empty;
+                //ret_paAddress.SubLocationType = (!string.IsNullOrEmpty(ret_paAddress.SubLocationType)) ? ret_paAddress.SubLocationType.Trim() : string.Empty;
+                //ret_paAddress.SubLocationValue = (!string.IsNullOrEmpty(ret_paAddress.SubLocationValue)) ? ret_paAddress.SubLocationValue.Trim() : string.Empty;
+            }
+            catch (Exception ex)
+            {              
+
+                throw;
+            }
+            finally
+            {
+                //Clean up
+                if (sSubLocParts != null)
+                {
+                    Array.Clear(sSubLocParts, 0, sSubLocParts.Length);
+                    Array.Resize(ref sSubLocParts, 0);
+                    sSubLocParts = null;
+                }
+
+                if (sAddrParts != null)
+                {
+                    Array.Clear(sAddrParts, 0, sAddrParts.Length);
+                    Array.Resize(ref sAddrParts, 0);
+                    sAddrParts = null;
+                }
+
+                if (sAddrLines != null)
+                {
+                    Array.Clear(sAddrLines, 0, sAddrLines.Length);
+                    Array.Resize(ref sAddrLines, 0);
+                    sAddrLines = null;
+                }
+            }
+
+            return address;
+        }           
+        
+
+
+        private DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonMappedResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        {
+            altAddress = _ebondedCarrierRepository.AlternateAddress();          
+            DataTable verizonResponse = _ebondedCarrierRepository.VerizonReposnse();
+          
+
+
+            //map response to datatable
+            foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+            {
+                DataRow responseRow = verizonResponse.NewRow();
+
+                responseRow["RequestID"] = RequestID;
+                responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                responseRow["ErrorMessage"] = verizonMappedResponse.errors;
+                responseRow["Address"] = verizonMappedResponse.address[0].addressId;
+                responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                responseRow["houseNumberSuffix"] = verizonMappedResponse.address[0].houseNumberSuffix;
+                responseRow["streetPrefix"] = verizonMappedResponse.address[0].streetPrefix;
+                responseRow["streetName"] = verizonMappedResponse.address[0].streetName;
+                responseRow["streetSuffix"] = verizonMappedResponse.address[0].streetSuffix;
+                responseRow["Thoroughfare"] = verizonMappedResponse.address[0].thoroughfare;
+                responseRow["unitType"] = verizonMappedResponse.address[0].unitType;
+                responseRow["unitValue"] = verizonMappedResponse.address[0].unitValue;
+                responseRow["elevationType"] = verizonMappedResponse.address[0].elevationType;
+                responseRow["elevationValue"] = verizonMappedResponse.address[0].elevationValue;
+                responseRow["structureType"] = verizonMappedResponse.address[0].structureType;
+                responseRow["structureValue"] = verizonMappedResponse.address[0].structureValue;
+                responseRow["rangeStartNumber"] = verizonMappedResponse.rangeAddress[0].rangeStartNumber;
+                responseRow["rangeEndNumber"] = verizonMappedResponse.rangeAddress[0].rangeEndNumber;
+                responseRow["rangeSideType"] = verizonMappedResponse.rangeAddress[0].rangeSideType;
+                responseRow["City"] = verizonMappedResponse.address[0].city;
+                responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                responseRow["InteractionDate"] = verizonMappedResponse.interactionDate;
+                responseRow["CompanyCode"] = verizonMappedResponse.companyCode;
+                responseRow["ExactMatchAddressIndicator"] = verizonMappedResponse.exactMatchAddressIndicator;
+                responseRow["RangeAddressIndicator"] = verizonMappedResponse.rangeAddressIndicator;
+                responseRow["ExistingFIOSCustomerIndicator"] = verizonMappedResponse.existingFIOSCustomerIndicator;
+                responseRow["FttiCapableIndicator"] = verizonMappedResponse.fttiCapableIndicator;
+                responseRow["DslCapableIndicator"] = verizonMappedResponse.dslCapableIndicator;
+                responseRow["AddressBuildIndicator"] = verizonMappedResponse.addressBuildIndicator;
+                responseRow["EstimatedBuildPlanInfo"] = false;
+                responseRow["broadbandQualifiedProduct"] = verizonMappedResponse.broadBandQualifiedProducts[0];
+                responseRow["maximumDownloadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed;
+                responseRow["maximumUploadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed;
+                responseRow["GraniteProductFamily"] = "";
+                responseRow["GraniteProductType"] = "";
+                responseRow["GraniteProductDescription"] = "";
+                responseRow["GraniteProductGroup"] = "";
+                responseRow["GraniteProductDetail1"] = "";
+                responseRow["GraniteProductDetail2"] = "";
+                responseRow["GraniteProductDetail3"] = "";
+                responseRow["GraniteAccessType"] = "";
+                responseRow["GraniteVendor"] = "";
+                responseRow["GraniteSpeed"] = "";
+                responseRow["GraniteSpeedUnit"] = "";
+
+
+
+                verizonResponse.Rows.Add(responseRow);
+            }
+
+
+            //map alt adress
+            foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+            {
+                DataRow addressRow = altAddress.NewRow();
+
+                addressRow["Address"] = address.addressId;
+                addressRow["houseNumber"] = address.houseNumber;
+                addressRow["houseNumberSuffix"] = address.houseNumberSuffix;
+                addressRow["streetPrefix"] = address.streetPrefix;
+                addressRow["streetName"] = address.streetName;
+                addressRow["streetSuffix"] = address.streetSuffix;
+                addressRow["Thoroughfare"] = address.thoroughfare;
+                addressRow["unitType"] = address.unitType;
+                addressRow["unitValue"] = address.unitValue;
+                addressRow["elevationType"] = address.elevationType;
+                addressRow["elevationValue"] = address.elevationValue;
+                addressRow["structureType"] = address.structureType;
+                addressRow["structureValue"] = address.structureValue;
+                addressRow["rangeStartNumber"] = verizonMappedResponse.rangeAddress[0].rangeStartNumber;
+                addressRow["rangeEndNumber"] = verizonMappedResponse.rangeAddress[0].rangeEndNumber;
+                addressRow["rangeSideType"] = verizonMappedResponse.rangeAddress[0].rangeSideType;
+                addressRow["City"] = address.city;
+                addressRow["ZipCode"] = address.zipCode;
+            }              
+
+
+            return verizonResponse;
+        }
 
         private string verisonMappedStatus(string requalResponse)
         {

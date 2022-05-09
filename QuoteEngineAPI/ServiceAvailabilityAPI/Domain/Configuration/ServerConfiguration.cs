@@ -38,7 +38,6 @@ namespace Domain.Configuration
         }
 
         public ComastAPI ComastAPIConfig { get; set; }
-
         public class ComastAPI
         {
             public string AuthUrl { get; set; }
@@ -47,14 +46,14 @@ namespace Domain.Configuration
         }
 
         public VerizonAPI VerizonAPIConfig { get; set; }
-
         public class VerizonAPI
         {
             public string APIUrl { get; set; }
             public string TokenUrl { get; set; }
             public string ClientId { get; set; }
             public string ClientSecret { get; set; }
-
+            public string Scope { get; set; }
+            public string GrantType { get; set; }
         }
     }
 }

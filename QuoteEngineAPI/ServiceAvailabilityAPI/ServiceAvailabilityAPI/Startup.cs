@@ -20,6 +20,7 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
 using NAPService;
+using ServiceAvailabilityAPI.Handlers;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -41,6 +42,7 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
                 options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
@@ -84,10 +86,12 @@ namespace ServiceAvailabilityAPI
 
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
                 {
-                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["AuthUrl"],
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
                     ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
                 };
             });
 
@@ -130,7 +134,8 @@ namespace ServiceAvailabilityAPI
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
-            services.AddScoped<EbondedCarrierService>();    
+            services.AddScoped<EbondedCarrierService>();
+            services.AddScoped<EbondedCarrierHandlers>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
