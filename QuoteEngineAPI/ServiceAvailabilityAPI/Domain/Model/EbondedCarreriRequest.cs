@@ -40,6 +40,6 @@ namespace ServiceAvailabilityAPI.Models
             public string city { get; set; }
             public string zipCode { get; set; }
         }
-
+   
     }
 }

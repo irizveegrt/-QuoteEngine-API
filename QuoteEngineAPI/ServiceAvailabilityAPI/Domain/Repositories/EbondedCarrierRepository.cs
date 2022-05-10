@@ -24,12 +24,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 		}
 
-<<<<<<< HEAD
         #region Comcast
-        public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int RequestID, int QuoteLocationProductID)
-=======
-		public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse, int QuoteLocationProductID)
->>>>>>> origin/SIT
+        public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse)
+
         {
 			if (comcastPrequalResponse == null)
 			{
@@ -94,7 +91,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Verizon
-		public async Task<bool> SaveVerizonRepsonse(DataTable verizonPrequalResponse, DataTable AltAddress, int RequestID, int QuoteLocationProductID)
+		public async Task<bool> SaveVerizonRepsonse(DataTable verizonPrequalResponse, DataTable AltAddress)
 		{
 			if (verizonPrequalResponse == null)
 			{
@@ -125,7 +122,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return true;
 		}
 
-		public DataTable VerizonReposnse()
+		public DataTable VerizonReponse()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));

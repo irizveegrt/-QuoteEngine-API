@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace ServiceAvailabilityAPI.Models
 {
-   public class EbondedCarrierResponse
+    public class EbondedCarrierResponse
     {
         public int RequestId { get; set; }
         public int QuoteRequestId { get; set; }
@@ -14,7 +14,7 @@ namespace ServiceAvailabilityAPI.Models
 
         public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
 
-        public object PrequalResponse { get; set; } 
+        public object PrequalResponse { get; set; }
     }
 
     public class VerizonResponse
@@ -169,5 +169,102 @@ namespace ServiceAvailabilityAPI.Models
 
     }
 
+    public class AttReponse
+    {
+        public class AttQualResponse
+        {
+            public QualResponse qualResponse { get; set; }
+            public OrderAsyncResponse orderAsyncResponse { get; set; }
+        }
 
+        public class Address
+        {
+            public string houseNumberLow { get; set; }
+            public string houseNumberHigh { get; set; }
+            public string streetName { get; set; }
+            public string streetThoroughfare { get; set; }
+            public string addressLine { get; set; }
+            public string city { get; set; }
+            public string state { get; set; }
+            public string zipCode { get; set; }
+            public string levelValue { get; set; }
+            public string unitValue { get; set; }
+            public string structureValue { get; set; }
+            public string postalCode { get; set; }
+            public string county { get; set; }
+            public string country { get; set; }
+            public string rangeType { get; set; }
+            public string oddEvenType { get; set; }
+
+        }
+
+        public class SimilarAddress
+        {
+            public Address address { get; set; }
+        }
+        public class RangedAddress
+        {
+            public Address address { get; set; }
+        }
+        public class AlternateAdresses
+        {
+            public string matchStatus { get; set; }
+            public List<SimilarAddress> similarAddresses { get; set; }
+            public List<RangedAddress> rangedAddresses { get; set; }
+        }
+        public class PrioritizedSpeed
+        {
+            public string serviceType { get; set; }
+            public string transportType { get; set; }
+            public string downStreamSpeed { get; set; }
+            public string upStreamSpeed { get; set; }
+        }
+
+        public class ABFIntervalDetails
+        {
+            public string abfQualificationStatus { get; set; }
+            public string abfIntervalType { get; set; }
+            public string abfIntervalTypeDescription { get; set; }
+            public string abfInterval { get; set; }
+        }
+
+        public class Details
+        {
+            public DateTime qualTimestamp { get; set; }
+            public bool addressValid { get; set; }
+            public bool siteQualified { get; set; }
+            public string siteInvalidityReason { get; set; }
+            public string globalLocationId { get; set; }
+            public string taxGeoCode { get; set; }
+            public List<PrioritizedSpeed> prioritizedSpeeds { get; set; }
+            public ABFIntervalDetails ABFIntervalDetails { get; set; }
+            public string insideWireRecommendedCode { get; set; }
+            public string siteName { get; set; }
+            public AlternateAdresses alternateAdresses { get; set; }
+        }
+
+        public class QualResponse
+        {
+            public string status { get; set; }
+            public string id { get; set; }
+            public DateTime startDate { get; set; }
+            public DateTime endDate { get; set; }
+            public Details details { get; set; }
+        }
+
+        public class ErrorDetails
+        {
+            public string faultCode { get; set; }
+            public string description { get; set; }
+        }
+        public class OrderAsyncResponse
+        {
+            public string status { get; set; }
+            public string id { get; set; }
+            public DateTime startDate { get; set; }
+            public DateTime endDate { get; set; }
+            public ErrorDetails errorDetails { get; set; }
+        }
+
+    }
 }

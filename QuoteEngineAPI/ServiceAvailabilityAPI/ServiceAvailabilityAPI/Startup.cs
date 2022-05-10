@@ -100,6 +100,24 @@ namespace ServiceAvailabilityAPI
                     Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
                 };
+                options.AttAPIConfig = new ServerConfiguration.AttAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
+                options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientPwd = Configuration.GetSection("Server:VerizonAPIConfig")["ClientPwd"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
