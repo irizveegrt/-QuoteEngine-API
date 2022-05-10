@@ -303,7 +303,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //4.1 MRC: Filter multiple Service records by Greater and Equal to speed
                     #region RuleNo_BB001 Find Right min speed - MRC
-                    var _multipleRecords = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
+                    var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
                     {
                         var _recordFilteredBySpeed = _multipleRecords
@@ -314,12 +314,12 @@ namespace ServiceAvailabilityAPI.Services
 
                         grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName;
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
                                 && s.hasErrors == false 
                                 && s.index != _recordFilteredBySpeed.index);
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" 
-                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
+                                 s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
                                 );
                     }
 
@@ -344,30 +344,30 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
-                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                );
+                        //pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
+                        //        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        //        );
                     }
 
                     //Find Installation ProductAlias=null
                     var _multipleRecordsIPBlock = pimResponseData
-                                                    .Where(r => r.productType == "Service" && r.productDetail2 == "INSTALLATION" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
+                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
                             .Where(p => p.productAlias == "N/A")
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" 
-                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                        );
+                        //pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" 
+                        //        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        //);
 
                     }
 
-                    //Find MODEM ProductAlias=null
+                    //Find MODEM 
                     var _multipleRecordsModem = pimResponseData
                                                     .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
                     if (_multipleRecordsModem != null)
@@ -379,9 +379,9 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductModem.index);
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
-                        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                        );
+                        //pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
+                        //&& s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        //);
                     }
 
                     
