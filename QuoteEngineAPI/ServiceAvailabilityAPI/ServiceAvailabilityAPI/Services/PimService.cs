@@ -431,8 +431,8 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<Connected2FiberResponseDto> dtos = new();
                     dtos.Add(dto);
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
-
+                    //List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
+                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dtos);
                     _pimResponse = await QueryPIMApi(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
                 }
             }
