@@ -185,6 +185,7 @@ namespace QuoteEngineAPI.Service
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
