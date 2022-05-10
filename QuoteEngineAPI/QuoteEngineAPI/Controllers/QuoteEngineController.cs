@@ -16,6 +16,7 @@ using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
+using QuoteEngineAPI.Service;
 using DomainQE.Models;
 using System.Text.Json;
 
@@ -29,13 +30,15 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly ServerConfiguration _config;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly IMapper _mapper;
         private static int MaxCount=100;
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
-            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper)
+            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
             _logger = logger;
             _quoteRepository = quoteRepository;
+            _quoteAutoResponseService = quoteAutoResponseService;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
@@ -215,38 +218,8 @@ namespace QuoteEngineAPI.Controllers
             
             try
             {
-                var result = _quoteRepository.GetQuoteOutput(quoteId).Result;
-                if (result != null)
-                {
-                    A3Request a3Request = BuildQuoteResponse(result);
-
-                    var access_token = GetA3Token();
-                    if (!string.IsNullOrEmpty(access_token))
-                    {
-                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                        _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} payload: ", _a3RequestJson);
-                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-
-                        var client = new RestClient(_config.BaseUrl);
-                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                            .AddHeader("Authorization", "Bearer " + access_token)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddJsonBody(_a3RequestBodyJsonElement);
-
-                        // var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
-                        var a3Response = client.PostAsync(a3RestRequest).Result;
-
-                        var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                        
-                        _logger.LogInformation("A3 Response {0} ", a3Response.Content.ToString());
-
-                        return a3Response.Content;
-                    }
-
-                    //A3Response a3Response = new A3Response();
-                }
-
+                var result =  _quoteAutoResponseService.GetQuoteA3Response(quoteId);
+                return result.Result;
             }
             catch (Exception )
             {
@@ -348,6 +321,7 @@ namespace QuoteEngineAPI.Controllers
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
@@ -370,6 +344,7 @@ namespace QuoteEngineAPI.Controllers
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
+                        ProductRateType__c = o.ProductRateType,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
