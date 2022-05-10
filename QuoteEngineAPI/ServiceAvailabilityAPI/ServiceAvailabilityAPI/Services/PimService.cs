@@ -277,6 +277,7 @@ namespace ServiceAvailabilityAPI.Services
             PimResponse pimResponse = null; int RequestDbId;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
+            string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
             try
             {
                 //1. Get A4 Speeds, IpQuantity
@@ -300,7 +301,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
-                    //4.1 Filter multiple Service records by Greater and Equal to speed
+                    //4.1 MRC: Filter multiple Service records by Greater and Equal to speed
                     #region RuleNo_BB001 Find Right min speed - MRC
                     var _multipleRecords = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
@@ -311,12 +312,21 @@ namespace ServiceAvailabilityAPI.Services
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" && s.hasErrors == false 
+                        grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName;
+
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                                && s.hasErrors == false 
                                 && s.index != _recordFilteredBySpeed.index);
+
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" 
+                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                );
                     }
 
                     //Find IP Block IPQuantity 
-                    var _multipleRecordsIPqty = pimResponseData.Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.hasErrors == false).ToList();
+                    var _multipleRecordsIPqty = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                                                        && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
@@ -330,22 +340,51 @@ namespace ServiceAvailabilityAPI.Services
                            .FirstOrDefault();
                         }
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.hasErrors == false
-                                && s.index != _recordFilteredByIpQty.index);
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredByIpQty.index);
+
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
+                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                );
                     }
 
                     //Find Installation ProductAlias=null
-                    var _multipleRecordsIPBlock = pimResponseData.Where(r => r.productType == "Service" && r.productDetail2 == "INSTALLATION" && r.hasErrors == false).ToList();
-                    if (_multipleRecords != null)
+                    var _multipleRecordsIPBlock = pimResponseData
+                                                    .Where(r => r.productType == "Service" && r.productDetail2 == "INSTALLATION" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
+                    if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
                             .Where(p => p.productAlias == "N/A")
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" && s.hasErrors == false
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
+
+                        pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" 
+                                && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        );
+
                     }
 
+                    //Find MODEM ProductAlias=null
+                    var _multipleRecordsModem = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
+                    if (_multipleRecordsModem != null)
+                    {
+                        var _recordFilteredByProductModem = _multipleRecordsModem
+                            .FirstOrDefault();
+
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM" 
+                                && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                && s.index != _recordFilteredByProductModem.index);
+
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
+                        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                        );
+                    }
+
+                    
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponseData, null);
@@ -388,9 +427,14 @@ namespace ServiceAvailabilityAPI.Services
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
-                List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                {
+                    List<Connected2FiberResponseDto> dtos = new();
+                    dtos.Add(dto);
+                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(_connectFiberResponseList);
 
-                _pimResponse = await QueryPIMApi(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
+                    _pimResponse = await QueryPIMApi(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
+                }
             }
             return _pimResponse;
         }
@@ -402,15 +446,22 @@ namespace ServiceAvailabilityAPI.Services
             await Task.Run(() =>
             {
 
-                int countMrc = 0;
-                foreach (var item in _connectFiberResponseList)
+                int countPimCall = 0;
+
+                Connected2FiberResponseDto item = _connectFiberResponseList.FirstOrDefault(); //Supposed to return 1 record for 1 carrier
+                var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+                
+                string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
+
+                //iterate by Vendor
+                foreach (var itemGrtVendor in grtVendors)
                 {
-                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+
                     //1.Circuit
                     listPimSearch.Add(
                         new PimSearch()
                         {
-                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                             ProductFamily = item.ProductFamily.ToUpper(),
                             ProductType = "SERVICE",
                             ProductGroup = item.GraniteProductGroup,
@@ -419,12 +470,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = item.IpType, //static or dynamic
                             ProductDetail2 = "MONTHLY SERVICE",
                             StateCode = item.State,
-                            VendorName = item.GraniteVendor,
+                            VendorName = itemGrtVendor,// item.GraniteVendor,
                             ContractTerm = _term
-                            ////DownloadSpeedInKbps = (Convert.ToInt32(item.DownloadCircuitSpeedinMbps) * 1024),
-                            ////UploadSpeedInKbps = (Convert.ToInt32(item.UploadCircuitSpeedinMbps) * 1024)
-
-
                         });
 
                     //2. BB IP Block
@@ -433,7 +480,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             new PimSearch()
                             {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                 ProductFamily = item.ProductFamily,
                                 ProductType = "FEATURE",
                                 ProductGroup = item.GraniteProductGroup,
@@ -442,7 +489,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = item.IpType,
                                 ProductDetail2 = "IP BLOCK",
 
-                                VendorName = item.GraniteVendor,
+                                VendorName = itemGrtVendor, //item.GraniteVendor,
                                 ContractTerm = _term,
                                 //Get IpQuantity = item.A3IpQuantity or higher than this
 
@@ -458,14 +505,14 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                                   new PimSearch()
                                   {
-                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                       ProductFamily = item.ProductFamily,
                                       ProductType = "SERVICE",
                                       ProductGroup = item.GraniteProductGroup,
                                       AccessType = item.GraniteAccessType,
                                       ProductDetail1 = item.IpType,
                                       ProductDetail2 = "INSTALLATION",
-                                      VendorName = item.GraniteVendor,
+                                      VendorName = itemGrtVendor, //item.GraniteVendor,
                                       ContractTerm = _term,
                                       ProductAlias = null
                                   });
@@ -477,18 +524,18 @@ namespace ServiceAvailabilityAPI.Services
                     listPimSearch.Add(
                                   new PimSearch()
                                   {
-                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                       ProductFamily = item.ProductFamily,
                                       ProductType = "EQUIPMENT",
                                       ProductDesc = "MODEM",
                                       ProductDetail1 = "DEVICE",
-                                      VendorName = item.GraniteVendor,
+                                      VendorName = itemGrtVendor, //item.GraniteVendor,
                                       ContractTerm = _term,
                                       ProductCode = "BB-MO-001"
                                   });
-
-                    break;
                 }
+
+
 
 
             });

@@ -207,6 +207,7 @@ namespace QuoteEngineAPI.Service
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
+                        ProductRateType__c=o.ProductRateType,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null :  Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
