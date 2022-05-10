@@ -394,6 +394,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case "Consolidated Legacy":
 				case "FairPoint":
+				case "Consolidated Communications":
 					return "CONSOLIDATED";
 				
 				case string s when s.StartsWith("Beyond Reach"):
@@ -405,6 +406,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("CenturyLink"):
 				case string x when x.StartsWith("Level 3"):
 					return "Lumen";
+
+				case "Lumen":
+					return "CENTURYLINK";
 
 				case string s when s.StartsWith("Verizon"):
 					return "Verizon";
