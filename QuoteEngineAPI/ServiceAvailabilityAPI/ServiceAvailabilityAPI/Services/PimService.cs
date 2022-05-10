@@ -61,53 +61,53 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         #region DIA Access
-        public async Task<PimResponse>  QueryPIMApi(int quoteRequestLocationProductID,
-                        List<PimSearch> _pimSearchList )
-        {
-            PimResponse pimResponse = null; int RequestDbId ;
+        //public async Task<PimResponse>  QueryPIMApi(int quoteRequestLocationProductID,
+        //                List<PimSearch> _pimSearchList )
+        //{
+        //    PimResponse pimResponse = null; int RequestDbId = -1;
 
-            try
-            {
-                // Request Saving
-                List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+        //    try
+        //    {
+        //        // Request Saving
+        //        List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
-                RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
+        //        RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
 
-                _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
-                 pimResponse = await ConnectPIMApi(_pimSearchList);
+        //        _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
+        //         pimResponse = await ConnectPIMApi(_pimSearchList);
 
-                //PIM API Response
-                if (pimResponse.status == "success")
-                {
+        //        //PIM API Response
+        //        if (pimResponse.status == "success")
+        //        {
 
-                    List<PimProduct> pimResponseData = pimResponse.data.ToList();
+        //            List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponseData, null);
+        //            int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponseData, null);
 
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+        //            //Update status
+        //            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
 
-                }
-                else
-                {
-                    pimResponse = null;
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, null, "Bad Request Error");
+        //        }
+        //        else
+        //        {
+        //            pimResponse = null;
+        //            int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, null, "Bad Request Error");
 
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
-                }
+        //            //Update status
+        //            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+        //        }
 
 
-            }
-            catch (Exception e)
-            {
-                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
 
-            }
+        //    }
             
 
-            return pimResponse;
-        }
+        //    return pimResponse;
+        //}
 
         public async Task<PimResponse> QueryPIMApiForDIA(int quoteRequestLocationProductId, int partnerResponseId, bool IsCallFromController=false)
         {
@@ -132,7 +132,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Pim Request JSON of QuoteRequestLocationProductID {0}",quoteRequestLocationProductId.ToString());
 
 
-            _pimResponse = await QueryPIMApi(quoteRequestLocationProductId, _pimSearchList);
+            _pimResponse = await ConnectPIMApi(_pimSearchList); 
 
 
             _logger.LogInformation("Received PIM Response ");
