@@ -43,8 +43,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
 
-               // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
+
                     await _carrierService.QueryEbondedVendors(context.Message);
 
                 }
