@@ -67,7 +67,40 @@ namespace ServiceAvailabilityAPI.Services
 
                         break;
                     case "VERIZON":
+                        cc_result = await _ebondedCarrierService.QueryVerzionPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
+                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                            if (_pimResponse != null && _pimResponse.data != null)
+                            {
+                                //Call CMS for COST update
+                            }
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                        }
+
+                        break;
                     case "ATT":
+                        cc_result = await _ebondedCarrierService.QueryATTPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
+                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                            if (_pimResponse != null && _pimResponse.data != null)
+                            {
+                                //Call CMS for COST update
+                            }
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                        }
+                        break;
                     case "SPECTRUM":
                     case "LUMEN":
                     case "FRONTIER":

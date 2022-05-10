@@ -23,7 +23,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("Comcast")]
-        public async Task<EbondedCarrierResponse> Query(ConnectedToFiberBroadbandEvent comcastRequest)
+        public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent comcastRequest)
         {
             _logger.LogInformation("EbondedCarrierController:Comcast", comcastRequest);
 
@@ -35,7 +35,44 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+        [HttpPost("Verizon")]
+        public async Task<EbondedCarrierResponse> VerizonprequalQuery(ConnectedToFiberBroadbandEvent VerizonPrequal)
+        {
+            _logger.LogInformation("EbondedCarrierController:Verizon", VerizonPrequal);
 
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerzionPrequal(VerizonPrequal);
+
+            _logger.LogInformation("EbondedCarrierController:Result", result);
+
+
+
+            return result;
+        }
+        [HttpPost("ATT")]
+        public async Task<EbondedCarrierResponse> ATTPrequalQuery(ConnectedToFiberBroadbandEvent AttPrequalRequest)
+        {
+            _logger.LogInformation("EbondedCarrierController:Att", AttPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(AttPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Result", result);
+
+
+            return result;
+        }
+
+        [HttpPost("Spectrum")]
+        public async Task<EbondedCarrierResponse> SpectrumPrequalQuery(ConnectedToFiberBroadbandEvent SpectrumPrequalRequest)
+        {
+            _logger.LogInformation("EbondedCarrierController:Soectrum", SpectrumPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QuerySpectrumPrequal(SpectrumPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Result", result);
+
+
+            return result;
+        }
         private readonly ILogger<EbondedCarrierController> _logger;
         private readonly ServerConfiguration _config;
         private readonly EbondedCarrierService _ebondedCarrierService;
