@@ -366,11 +366,11 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["GraniteProductFamily"]	     = "Broadband";
 				//row["GraniteProductType"]		 = "SERVICE";
 				row["GraniteProductDescription"] = "INTERNET ACCESS";
-				row["GraniteProductGroup"]		 = providerMap.GraniteProductGroup; //"COAX";
+				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
 				row["GraniteProductDetail1"]	 = null;
 				row["GraniteProductDetail2"]     = "Monthly Service";
 				row["GraniteProductDetail3"]	 = null;
-				row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
+				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
 				row["GraniteVendor"]			 = providerMap.GraniteProvider;
 				row["GraniteSpeed"]				 = 
 				row["GraniteSpeedUnit"]			 = null;
