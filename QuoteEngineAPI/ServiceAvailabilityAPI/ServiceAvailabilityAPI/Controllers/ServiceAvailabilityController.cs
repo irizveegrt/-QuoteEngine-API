@@ -92,16 +92,16 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
-        [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
-        public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
-        {
-            _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
+        //[HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
+        //public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
+        //{
+        //    _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
 
-            PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, true);
+        //    PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, true);
 
-            return pimResponse;
+        //    return pimResponse;
             
-        }
+        //}
 
         
 

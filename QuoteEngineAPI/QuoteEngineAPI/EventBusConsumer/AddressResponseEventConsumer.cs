@@ -77,7 +77,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     //2.1 Add Filter to get DIA
                     #region DIA Process
-                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "DIA").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext
+                        .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE")
+                        .ToList<QuoteServicableDB>();
+
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
                         ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
@@ -104,10 +107,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                                zip=item_DIA.location.zip
                            } },
 
-                                productType = "Internet",//item_DIA.product.ProductType ==DIA
+                                productType = item_DIA.product.ProductType == "DIA" ? "Internet": item_DIA.product.ProductType,
                                 terms = item_DIA.product.Term,
                                 config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
-
                             }
                         };
 
@@ -172,7 +174,8 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <returns></returns>
         private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
         {
-            if (productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
+            if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/INT/{0}/{1}/N/N";
                 var ispeed = Convert.ToDouble(speed);
@@ -185,6 +188,31 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
                     : string.Empty;
 
+                return config;
+
+            }
+            else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase))
+            {
+                string config = "FPA/GSE/{0}/{1}";
+                var ispeed = Convert.ToDouble(speed);
+                config = 
+                     (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
+                    : string.Empty;
+
+                return config;
+
+            }
+            else if (productType.Equals("PIP", StringComparison.OrdinalIgnoreCase)) //todo pip
+            {
+                string config = "FPA/PIP/{0}/{1}";
+                var ispeed = Convert.ToDouble(speed);
+                config =
+                     (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
+                    : string.Empty;
 
                 return config;
 

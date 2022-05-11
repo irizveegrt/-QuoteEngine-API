@@ -66,7 +66,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         #region PIM Call
 
-                        returnEventData = await _diaService.GetPIMAPICall(returnEventData, returnPartnerResponseId);
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message._msDiaRquest.productType);
 
                         #endregion
                     }

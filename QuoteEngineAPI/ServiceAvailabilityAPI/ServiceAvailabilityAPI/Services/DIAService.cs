@@ -152,9 +152,9 @@ namespace ServiceAvailabilityAPI.Services
             var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
 
         reTryMSGetCall:
-            _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
+            _logger.LogInformation("starting call to GET MS - DIA - before 10000 ms delay");
             _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
-            Thread.Sleep(20000);
+            Thread.Sleep(10000);
 
 
             var responseGetCall = await clientGetCall.ExecuteAsync(requestGetCall);
@@ -231,7 +231,7 @@ namespace ServiceAvailabilityAPI.Services
         }
 
 
-        public async Task<ServiceAvailabilityDIAResponseEvent> GetPIMAPICall(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId)
+        public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
             PimResponse pimResponse = null;
 
@@ -239,7 +239,7 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId);
+                pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
 
             }
             catch (Exception e)
