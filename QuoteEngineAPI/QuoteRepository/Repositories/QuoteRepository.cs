@@ -117,7 +117,7 @@ namespace DomainQE.Repositories
   on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
   join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
    join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
-  where qr.CreatedDate >= DATEADD(day,-7, GETDATE())
+  where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
   order by qr.QuoteRequestID desc");
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
@@ -547,7 +547,7 @@ namespace DomainQE.Repositories
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
-							npanxx = item.PhoneNumber.ToString(),
+							npanxx = item.PhoneNumber != null ? item.PhoneNumber.ToString() : "",
 							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
 							city = item.City,
 							state = item.State,

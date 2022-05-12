@@ -12,16 +12,18 @@ using QE.Business.Entities;
 using Newtonsoft.Json;
 using EbondedCarrier.Services;
 using System.Linq;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
-        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, NetworkIntelligenceService networkIntelligenceService, EbondedCarrierService ebondedCarrierService)
+        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, 
+            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService)
         {
             _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
-            _ebondedCarrierService = ebondedCarrierService;
+            _carrierService = carrierService;
         }
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
@@ -41,26 +43,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
 
-               // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
-                    //Process Ebonded Carriers
 
-                    //TODO: refactor to use dynamic logic
-                    // CALL comcast and if pass continue otherwise fail out
-                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast");
-                    var cc_result = await _ebondedCarrierService.QueryComcastPrequal(context.Message);
+                    await _carrierService.QueryEbondedVendors(context.Message);
 
-                    SAresponse._carrierComcastResponse = cc_result.PrequalResponse;
-
-                    if(cc_result != null)
-                    {
-                        _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ",cc_result.Status);
-                        await _networkIntelligenceService.QueryPIMApi(context.Message);
-                    }
-                    else
-                    {
-                        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Comcast Failed");
-                    }
                 }
             }
             _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
@@ -77,7 +64,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly EbondedCarrierService _ebondedCarrierService;
+        private readonly CarriersService _carrierService;
         #endregion
     }
 }

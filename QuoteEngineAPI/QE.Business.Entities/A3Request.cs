@@ -23,6 +23,7 @@ namespace QE.Business.Entities
         public string Standardized_Address2__c { get; set; }
         public string Standardized_City__c { get; set; }
         public string Standardized_State__c { get; set; }
+        public string Standardized_Zip__c { get; set; }
         public string Melissa_Data_Address_Key__c { get; set; }
         public string Granite_Quote_Location_Product_ID__c { get; set; }
         public string Quote_Request_Location_Product_Id__c { get; set; }
@@ -43,6 +44,7 @@ namespace QE.Business.Entities
         public string Product_Detail1__c { get; set; }
         public string Product_Detail2__c { get; set; }
         public string Product_Detail3__c { get; set; }
+        public string ProductRateType__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
         public Int32? Ip_Quantity__c { get; set; }

@@ -10,7 +10,7 @@ namespace EventBus.Messages.Events
         public object _networkIntelligenceResponse { get; set; }
         public object _buildingSilverResponse { get; set; }
         public object _gridResponse { get; set; }
-        public object _carrierComcastResponse { get; set; }
+        public object _carrierResponse { get; set; }
         public PimResponse _pimResponse { get; set; }
 
     }

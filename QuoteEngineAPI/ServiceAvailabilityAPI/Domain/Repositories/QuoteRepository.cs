@@ -191,7 +191,7 @@ namespace ServiceAvailabilityAPI.Repositories
             return;
         }
 
-		#region PIM request-Response
+		#region PIM Request-Response
 		public DataTable GetIDsDataTable(ref List<int> Ids)
 		{
 			DataTable dtTable = new DataTable("dbo.IDs");
@@ -260,7 +260,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		}
 
-		public async Task<int> SaveInternalServiceResponseDB(int requestID, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost, string errorMsg = "")
+		public async Task<int> SaveInternalServiceResponseDB(int requestID, List<SqlDataRecord> pimProducts, string errorMsg = "")
 		{
 			var p = new DynamicParameters();
 			try
@@ -273,7 +273,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				if (string.IsNullOrEmpty(errorMsg))
 				{
 					p.Add("@ResponseStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-					p.Add("@PIMDetails", GetPIMDetailResponseParameter(pimProducts, graniteDefaultRateAndCost).AsTableValuedParameter("[InternalService].[PIMDetails]"));
+					p.Add("@PIMDetails", pimProducts.AsTableValuedParameter("[InternalService].[PIMDetails]"));
 				}
 				else
 				{
@@ -312,113 +312,113 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
 
 		}
+        /*
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        {
+            var dataTable = new List<SqlDataRecord>();
 
-		private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
-		{
-			var dataTable = new List<SqlDataRecord>();
+            try
+            {
+                SqlMetaData[] metaData =
+                {
+                    new SqlMetaData("HasError", SqlDbType.Bit),
+                        new SqlMetaData("RowError",  SqlDbType.VarChar,50),
+                        new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
+                        new SqlMetaData("Currency",  SqlDbType.VarChar,25),
+                        new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
+                        new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
+                        new SqlMetaData("ProductFamily",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductType",  SqlDbType.VarChar,256),
+                        new SqlMetaData("AccessType",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductGroup",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDesc",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail1",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail2",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail3",  SqlDbType.VarChar,256),
+                        new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
+                        new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
+                        new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
+                        new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
+                        new SqlMetaData("Country",  SqlDbType.VarChar,10),
+                        new SqlMetaData("IpQuantity",  SqlDbType.Int),
+                        new SqlMetaData("DownloadSpeedInKbps",  SqlDbType.Decimal,20,2),
+                        new SqlMetaData("UploadSpeedInKbps",  SqlDbType.Decimal,20,2),
+                        new SqlMetaData("ContractTerm",  SqlDbType.VarChar,50),
+                        new SqlMetaData("ServiceLevelTier",  SqlDbType.VarChar,50),
+                        new SqlMetaData("CostLevelTier",  SqlDbType.VarChar,100),
+                        new SqlMetaData("VolumeTier",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Market",  SqlDbType.VarChar,50),
+                        new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
+                        new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
+                        new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
 
-			try
-			{
-				SqlMetaData[] metaData =
-				{
-					new SqlMetaData("HasError", SqlDbType.Bit),
-						new SqlMetaData("RowError",  SqlDbType.VarChar,50),
-						new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
-						new SqlMetaData("Currency",  SqlDbType.VarChar,25),
-						new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
-						new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
-						new SqlMetaData("ProductFamily",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductType",  SqlDbType.VarChar,256),
-						new SqlMetaData("AccessType",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductGroup",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductDesc",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductDetail1",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductDetail2",  SqlDbType.VarChar,256),
-						new SqlMetaData("ProductDetail3",  SqlDbType.VarChar,256),
-						new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
-						new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
-						new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
-						new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
-						new SqlMetaData("Country",  SqlDbType.VarChar,10),
-						new SqlMetaData("IpQuantity",  SqlDbType.Int),
-						new SqlMetaData("DownloadSpeedInKbps",  SqlDbType.Decimal,20,2),
-						new SqlMetaData("UploadSpeedInKbps",  SqlDbType.Decimal,20,2),
-						new SqlMetaData("ContractTerm",  SqlDbType.VarChar,50),
-						new SqlMetaData("ServiceLevelTier",  SqlDbType.VarChar,50),
-						new SqlMetaData("CostLevelTier",  SqlDbType.VarChar,100),
-						new SqlMetaData("VolumeTier",  SqlDbType.VarChar,50),
-						new SqlMetaData("Market",  SqlDbType.VarChar,50),
-						new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
-						new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
-						new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
-						new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
-						new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
+                        new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
+                        new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
+                };
 
-						new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
-						new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
-				};
+                foreach (PimProduct pp in pimProducts)
+                {
+                    SqlDataRecord record = new SqlDataRecord(metaData);
 
-				foreach (PimProduct pp in pimProducts)
-				{
-					SqlDataRecord record = new SqlDataRecord(metaData);
+                    record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
+                    record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
 
-					record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
-					record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
+                    record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
+                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
 
-					record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
-					record.SetValue(record.GetOrdinal("Currency"), pp.currency);
+                    record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
+                    record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
+                    record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
+                    record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
+                    record.SetValue(record.GetOrdinal("AccessType"), string.IsNullOrEmpty(pp.accessType) ? null : pp.accessType);
+                    record.SetValue(record.GetOrdinal("ProductGroup"), string.IsNullOrEmpty(pp.productGroup) ? null : pp.productGroup);
+                    record.SetValue(record.GetOrdinal("ProductDesc"), string.IsNullOrEmpty(pp.productDesc) ? null : pp.productDesc);
+                    record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1) ? null : pp.productDetail1.Equals("N/A") ? null : pp.productDetail1);
+                    record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
+                    record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
+                    record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null : pp.vendorName);
+                    record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A") ? null : pp.stateCode);
+                    record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
+                    record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
+                    record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
+                    record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
+                    record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
+                    record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
+                    record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
+                    record.SetValue(record.GetOrdinal("VolumeTier"), string.IsNullOrEmpty(pp.volumeTier) ? null : pp.volumeTier);
+                    record.SetValue(record.GetOrdinal("Market"), string.IsNullOrEmpty(pp.market) ? null : pp.market);
+                    record.SetValue(record.GetOrdinal("DataPlan"), string.IsNullOrEmpty(pp.dataPlan) ? null : pp.dataPlan);
+                    record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
+                    record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
+                    record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
+                    record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
 
-					record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
-					record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
-					record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
-					record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
-					record.SetValue(record.GetOrdinal("AccessType"), string.IsNullOrEmpty(pp.accessType) ? null : pp.accessType);
-					record.SetValue(record.GetOrdinal("ProductGroup"), string.IsNullOrEmpty(pp.productGroup) ? null : pp.productGroup);
-					record.SetValue(record.GetOrdinal("ProductDesc"), string.IsNullOrEmpty(pp.productDesc) ? null : pp.productDesc);
-					record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1) ? null : pp.productDetail1.Equals("N/A") ? null : pp.productDetail1);
-					record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
-					record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
-					record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null : pp.vendorName);
-					record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A") ? null : pp.stateCode);
-					record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
-					record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
-					record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
-					record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
-					record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
-					record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
-					record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
-					record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
-					record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
-					record.SetValue(record.GetOrdinal("VolumeTier"), string.IsNullOrEmpty(pp.volumeTier) ? null : pp.volumeTier);
-					record.SetValue(record.GetOrdinal("Market"), string.IsNullOrEmpty(pp.market) ? null : pp.market);
-					record.SetValue(record.GetOrdinal("DataPlan"), string.IsNullOrEmpty(pp.dataPlan) ? null : pp.dataPlan);
-					record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
-					record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
-					record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
-					record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
+                    if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A")
+                        && pp.productDetail2.ToString().Equals("IP BLOCK")
+                        && graniteDefaultRateAndCost != null)
+                    {
+                        record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
+                        record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
+                    }
 
-					if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A")
-						&& pp.productDetail2.ToString().Equals("IP BLOCK")
-						&& graniteDefaultRateAndCost != null)
-					{
-						record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
-						record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
-					}
+                    dataTable.Add(record);
+                }
+            }
 
-					dataTable.Add(record);
-				}
-			}
-
-			catch (Exception e)
-			{
-				_logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
-			}
+            catch (Exception e)
+            {
+                _logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
+            }
 
 
-			return dataTable;
-		}
-
-		public async Task<int> SaveQueryRequest(int requestTypeId, int quoteRequestLocationId)
+            return dataTable;
+        }
+        */
+        public async Task<int> SaveQueryRequest(int requestTypeId, int quoteRequestLocationId)
 		{
 			int requestId = -1;
 
@@ -479,6 +479,40 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
+		public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(int quoteRequestLocationId)
+		{
+			var dtos = new List<VendorMappingDto>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseVendors]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new VendorMappingDto
+								{
+									QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor")
+								});
+							}
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("GetBroadbandVendorsByLocation", ex); }
+
+			return dtos;
+		}
 
 		#endregion
 

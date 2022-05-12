@@ -15,7 +15,7 @@ namespace DomainQE.Configuration
         public string Password { get; set; }
         public string ClientID { get; set; }
         public string ClientSecret { get; set; }
-
+        public string SFOrigin { get; set; }
         public string QuoteSubmissionRoute { get; set; }
     }
 }

@@ -25,7 +25,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = logger;  _databaseOptions = databaseOptions.Value; _quoteRepository = quoteRepository;
 		}
 
-		public async Task<bool> SaveApiQueryResponse(NetworkIntelligenceResponseDto dto)
+		public async Task<bool> SaveNetworkIntelligenceApiResponse(NetworkIntelligenceResponseDto dto)
 		{
 			bool isSuccessful = false;
 
@@ -33,44 +33,25 @@ namespace ServiceAvailabilityAPI.Repositories
 			
 			try
             {
-				//var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
-				//var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
-
-				//if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID ["+ dto.QuoteRequestLocationId +"]");
-
 				var providerMapping  = await _quoteRepository.GetProviderMapping();
 
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand, dto /*, broadbandResult*/, providerMapping);
 
-					foreach (var broadbandResult in dto.Body.Data.Broadband.Result)
-					{
-						if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
+                        await sqlCommand.ExecuteNonQueryAsync();
 
-						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()).FirstOrDefault();
+                        if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
 
-						if (providerMap == null)
-						{
-							_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName +"], Access Media ["+ broadbandResult.AccessMedia +"]");
-							continue;
-						}
-
-						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
-                        {
-                            SqlParameter errInfoOut = AppendParameters(sqlCommand, dto, broadbandResult, providerMap);
-
-                            await sqlCommand.ExecuteNonQueryAsync();
-
-                            if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-                                throw new Exception(errInfoOut.Value.ToString());
-
-                            isSuccessful = true;
-                        }
+                        isSuccessful = true;
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveApiQueryResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
 
 			return isSuccessful;
 		}
@@ -108,9 +89,10 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
-		public async Task<bool?> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+
+		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
 		{
-			bool? isSuccessful = null;
+			int isSuccessful = 1;
 
 			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
@@ -146,12 +128,13 @@ namespace ServiceAvailabilityAPI.Repositories
 							if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 
-							isSuccessful = true;
+							isSuccessful = 2;
 						}
 					}
 				}
 			}
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+			catch (Exception ex) { 
+				isSuccessful = -1; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
 
 			return isSuccessful;
 		}
@@ -168,7 +151,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetPIMDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
-						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", value: quoteRequestLocationProductId) { SqlDbType=SqlDbType.Int});
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
 						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
@@ -207,20 +190,118 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetServiceabilityResponse [" + quoteRequestLocationProductId + "]", ex); }
+			catch (Exception ex) { _logger.LogError("GetConnected2FiberResponse ["+ quoteRequestLocationProductId +"]", ex); }
 
 			return dtos;
 		}
 
-		#region Helpers
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, NIBroadbandResult niBroadbandResult, ProviderMappingDto providerMap)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
 		{
-			NILocation location  = niResponse.Body.Location;
-			NITelco	   telco	 = niResponse.Body.Data.Telco;
+			var dtos = new List<CmsProductDetailsDto>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
 
-			DataTable dataTable  = new DataTable(); DataTable dts = new DataTable();
-			var	      row	     = dataTable.NewRow(); dataTable.Rows.Add(row);
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new CmsProductDetailsDto
+								{
+									QuoteRequestLocationProductId	 = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+									QuoteRequestLocationId			 = sqlDataReader.GetInt32("QuoteRequestLocationId"),
+									ResponseId						 = sqlDataReader.GetInt32("ResponseId"),
+									PartnerResponseLocationProductId = sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
+									PIMResponseId					 = sqlDataReader.GetInt32("PIMResponseId"),
+									PimProductPricingId				 = sqlDataReader.GetInt32("PimProductPricingId"),
+									PimHasError						 = sqlDataReader.GetBoolean("HasError"),
+									PimError                         = sqlDataReader.GetStringEx("RowError"),
+									Currency                         = sqlDataReader.GetStringEx("Currency"),
+									Price							 = sqlDataReader.GetDecimal("Price"),
+									ProductFamily					 = sqlDataReader.GetStringEx("ProductFamily"),
+									ProductType                      = sqlDataReader.GetStringEx("ProductType"),
+									AccessType                       = sqlDataReader.GetStringEx("AccessType"),
+									ProductGroup					 = sqlDataReader.GetStringEx("ProductGroup"),
+									ProductDesc                      = sqlDataReader.GetStringEx("ProductDesc"),
+									ProductDetail1                   = sqlDataReader.GetStringEx("ProductDetail1"),
+									ProductDetail2                   = sqlDataReader.GetStringEx("ProductDetail2"),
+									CMSProductElementType			 = sqlDataReader.GetStringEx("CMSProductElementType"),
+									CMSProductLayer				     = sqlDataReader.GetStringEx("CMSProductLayer"),
+									CMSProductType                   = sqlDataReader.GetStringEx("CMSProductType"),
+									VendorName                       = sqlDataReader.GetStringEx("VendorName"),
+									StateCode						 = sqlDataReader.GetStringEx("StateCode"),
+									ProductCode						 = sqlDataReader.GetStringEx("ProductCode"),
+									ProductAlias					 = sqlDataReader.GetStringEx("ProductAlias"),
+									Country							 = sqlDataReader.GetStringEx("Country"),
+									IpQuantity						 = sqlDataReader.GetInt32("IpQuantity"),
+									DownloadSpeedInKbps				 = sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
+									UploadSpeedInKbps				 = sqlDataReader.GetDecimal("UploadSpeedInKbps"),
+									ContractTerm					 = sqlDataReader.GetStringEx("ContractTerm"),
+									ServiceLevelTier		     	 = sqlDataReader.GetStringEx("ServiceLevelTier"),
+									CostLevelTier					 = sqlDataReader.GetStringEx("CostLevelTier"),
+									VolumeTier						 = sqlDataReader.GetStringEx("VolumeTier"),
+									Market							 = sqlDataReader.GetStringEx("Market"),
+									DataPlan						 = sqlDataReader.GetStringEx("DataPlan"),
+									RateGroup						 = sqlDataReader.GetStringEx("RateGroup"),
+									UsageGroup						 = sqlDataReader.GetStringEx("UsageGroup"),
+									Fixed							 = sqlDataReader.GetStringEx("Fixed"),
+							});
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+						}
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto ["+ quoteRequestLocationProductId +"]", ex); }
+
+			return dtos;
+		}
+
+		public async Task<bool> SaveCmsApiResponse(int quoteRequestId, CmsApiResponseWrapper dto)
+		{
+			bool isSuccessful = true;
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[SaveCMSResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestId, dto);
+
+						await sqlCommand.ExecuteNonQueryAsync();
+
+						if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			} 
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex); }
+
+			return isSuccessful;
+		}
+
+		#region Helpers
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, /* NIBroadbandResult niBroadbandResult, */ IEnumerable<ProviderMappingDto> providerMapping)
+		{
+			NILocation location = niResponse.Body.Location;
+			NITelco		telco	= niResponse.Body.Data.Telco;
+
+			DataTable dataTable = new DataTable();
 			dataTable.Columns.Add("RequestID", typeof(int));
 			dataTable.Columns.Add("QuoteLocationID", typeof(int));
 			dataTable.Columns.Add("ResponseStatus", typeof(string));
@@ -255,41 +336,64 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-			row["RequestID"]	   = niResponse.RequestId;
-			row["QuoteLocationID"] = niResponse.QuoteRequestLocationId;
-			row["ResponseStatus"]  = niResponse.Status;
-			row["Address"]		   = location.Street;
-			row["City"]			   = location.City;
-			row["State"]		   = location.State;
-			row["ZipCode"]		   = location.Postal;
-			row["Latitude"]		   = location.Latitude;
-			row["Longitude"]	   = location.Longitude;
-			row["NiProductType"]   = // niResponse.IsSuccessful? telco.Type: null;
-			row["Provider"]		   = providerMap.GraniteProvider;
-			row["BuildingClli"]	   = // niResponse.IsSuccessful? telco.BuildingClli: null;
-			row["SWCClli"]		   = // niResponse.IsSuccessful? telco.SwcClli: null;
-			row["LataName"]		   = // niResponse.IsSuccessful? telco.Lata: null;
-			row["Ocn"]			   = // niResponse.IsSuccessful? telco.Ocn: null;
-			row["OcnName"]		   = // niResponse.IsSuccessful? telco.OcnName: null;
-			row["NPA"]			   = // niResponse.IsSuccessful? telco.Npa: null;
-			row["NXX"]			   = null; // niResponse.IsSuccessful? telco.Nxx: null;
-			row["AccessMedia"]	   = niResponse.IsSuccessful? niBroadbandResult.AccessMedia: null;
-			row["Tech"]			   = niResponse.IsSuccessful? niBroadbandResult.Tech: null;
-			row["MaxDownload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
-			row["MaxUpload"]	   = niResponse.IsSuccessful? niBroadbandResult.MaxAdDown: 0;
+			void AddDataRow(ProviderMappingDto providerMap, NIBroadbandResult broadbandResult = null) 
+			{
+				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
+				row["RequestID"]	   = niResponse.RequestId;
+				row["QuoteLocationID"] = niResponse.QuoteRequestLocationId;
+				row["ResponseStatus"]  = niResponse.Status;
+				row["Address"]		   = location.Street;
+				row["City"]			   = location.City;
+				row["State"]		   = location.State;
+				row["ZipCode"]		   = location.Postal;
+				row["Latitude"]		   = location.Latitude;
+				row["Longitude"]	   = location.Longitude;
+				row["NiProductType"]   = // niResponse.IsSuccessful? telco.Type: null;
+				row["Provider"]		   = providerMap.GraniteProvider;
+				row["BuildingClli"]	   = // niResponse.IsSuccessful? telco.BuildingClli: null;
+				row["SWCClli"]		   = // niResponse.IsSuccessful? telco.SwcClli: null;
+				row["LataName"]		   = // niResponse.IsSuccessful? telco.Lata: null;
+				row["Ocn"]			   = // niResponse.IsSuccessful? telco.Ocn: null;
+				row["OcnName"]		   = // niResponse.IsSuccessful? telco.OcnName: null;
+				row["NPA"]			   = // niResponse.IsSuccessful? telco.Npa: null;
+				row["NXX"]			   = null; // niResponse.IsSuccessful? telco.Nxx: null;
+				row["AccessMedia"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.AccessMedia: null;
+				row["Tech"]			   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.Tech: null;
+				row["MaxDownload"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.MaxAdDown: 0;
+				row["MaxUpload"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.MaxAdDown: 0;
 
-			// Granite, @#$%^& sigh...
-			row["GraniteProductFamily"] = "BROADBAND";// locationProduct.ProductFamily;
-            //row["GraniteProductType"] = "SERVICE";
-            row["GraniteProductDescription"] = "INTERNET ACCESS";
-			row["GraniteProductGroup"] = providerMap.GraniteProductGroup; //"COAX";
-            //row["GraniteProductDetail1"] = locationProduct.IpType;
-            row["GraniteProductDetail2"] = "Monthly Service";
-            row["GraniteProductDetail3"] = null;
-            row["GraniteAccessType"]		 = providerMap.GraniteAccessType;
-			row["GraniteVendor"]			 = providerMap.GraniteProvider;
-			//row["GraniteSpeed"]				 = locationProduct.UploadCircuitSpeedinMbps;
-			//row["GraniteSpeedUnit"]			 = string.IsNullOrWhiteSpace(locationProduct.CircuitSpeedUnit)? "MBPS": locationProduct.CircuitSpeedUnit;
+				// Granite, @#$%^& sigh...
+				row["GraniteProductFamily"]	     = "Broadband";
+				//row["GraniteProductType"]		 = "SERVICE";
+				row["GraniteProductDescription"] = "INTERNET ACCESS";
+				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
+				row["GraniteProductDetail1"]	 = null;
+				row["GraniteProductDetail2"]     = "Monthly Service";
+				row["GraniteProductDetail3"]	 = null;
+				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
+				row["GraniteVendor"]			 = providerMap.GraniteProvider;
+				row["GraniteSpeed"]				 = 
+				row["GraniteSpeedUnit"]			 = null;
+			}
+
+			// Save Teleco.lec provider, if mapped.
+			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec.ToLower()).FirstOrDefault();
+			if (providerMap != null) AddDataRow(providerMap);
+
+			foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
+			{
+				if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
+
+				providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()).FirstOrDefault();
+
+				if (providerMap == null)
+				{
+					_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName + "], Access Media ["+ broadbandResult.AccessMedia + "]");
+					continue;
+				}
+
+				AddDataRow(providerMap, broadbandResult);
+			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
@@ -304,7 +408,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, BuildingSilverResponseDto bsResponse, BuildingSilverApiResponseResult bsResult, ProviderMappingDto providerMap, string state)
 		{
-			DataTable dataTable = new DataTable(); DataTable dts = new DataTable();
+			DataTable dataTable = new DataTable();
 			var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 
 			dataTable.Columns.Add("RequestID", typeof(int));
@@ -378,9 +482,67 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper dto)
+		{
+			DataTable dataTable = new DataTable();
+			dataTable.Columns.Add("HasError", typeof(bool));
+			dataTable.Columns.Add("RowError", typeof(string));
+			dataTable.Columns.Add("PIMResponseId", typeof(int));
+			dataTable.Columns.Add("CostItemID", typeof(int));
+			dataTable.Columns.Add("Currency", typeof(string));
+			dataTable.Columns.Add("Cost", typeof(decimal));
+			dataTable.Columns.Add("ProductLayer", typeof(string));
+			dataTable.Columns.Add("ProductType", typeof(string));
+			dataTable.Columns.Add("ProductAccessType", typeof(string));
+			dataTable.Columns.Add("ProductElementType", typeof(string));
+			dataTable.Columns.Add("VendorName", typeof(string));
+			dataTable.Columns.Add("Term", typeof(string));
+			dataTable.Columns.Add("DownloadSpeedInKbps", typeof(decimal));
+			dataTable.Columns.Add("UploadSpeedInKbps", typeof(decimal));
+			dataTable.Columns.Add("ElementQuantity", typeof(int));
+			dataTable.Columns.Add("State", typeof(string));
+			dataTable.Columns.Add("Country", typeof(string));
+
+			foreach (var cmsApiResponse in dto.Data)
+			{
+				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
+				row["HasError"]				= cmsApiResponse.HasErrors;
+				row["RowError"]				= cmsApiResponse.HasErrors? String.Join(",", cmsApiResponse.Errors.Select(x => x.ToString()).ToArray()): null;
+				row["PIMResponseId"]		= cmsApiResponse.CallerQueryId;
+				row["CostItemID"]			= cmsApiResponse.CostItemId;
+				row["Currency"]				= cmsApiResponse.Currency;
+				row["Cost"]					= cmsApiResponse.Cost;
+				row["ProductLayer"]         = cmsApiResponse.ProductLayer;
+				row["ProductType"]		    = cmsApiResponse.ProductType;
+				row["ProductAccessType"]    = cmsApiResponse.ProductAccessType;
+				row["ProductElementType"]   = cmsApiResponse.ProductElementType;
+				row["VendorName"]           = cmsApiResponse.VendorName;
+				row["Term"]					= cmsApiResponse.Term;
+				row["DownloadSpeedInKbps"]  = cmsApiResponse.DownloadSpeedInKb;
+				row["UploadSpeedInKbps"]    = cmsApiResponse.UploadSpeedInKb;
+				row["ElementQuantity"]      = cmsApiResponse.ElementQuantity;
+				row["State"]				= cmsApiResponse.DownloadSpeedInKb;
+				row["Country"]				= cmsApiResponse.Country;
+			}
+
+			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+			sqlCommand.Parameters.Add(new SqlParameter("RequestID", quoteRequestId));
+			sqlCommand.Parameters.Add(new SqlParameter("ResponseStatus", dto.Status));
+			sqlCommand.Parameters.Add(new SqlParameter("ResponseError", dto.Error));
+			sqlCommand.Parameters.Add(new SqlParameter("CMSDetails", dataTable));
+			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ResponseID", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+			SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+			return errInfoOut;
+		}
+
 		protected SqlParameter AppendRequestParameters(SqlCommand sqlCommand, int requestTypeId,int quoteRequestLocationId)
 		{
-			DataTable dataTable = new DataTable(); DataTable dts = new DataTable();
+			DataTable dataTable = new DataTable();
 			var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 
 			dataTable.Columns.Add("ID", typeof(int));
@@ -589,7 +751,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			throw new Exception("Not Available");
 		}
-
 		#endregion
 
 		#region Fields

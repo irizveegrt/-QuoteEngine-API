@@ -20,6 +20,7 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
 using NAPService;
+using ServiceAvailabilityAPI.Handlers;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -41,6 +42,7 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
                 options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
@@ -67,6 +69,13 @@ namespace ServiceAvailabilityAPI
                     SecondaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["SecondaryKey"]
                 };
 
+                options.CmsApiConfig = new ServerConfiguration.CmsApi
+                {
+                    CmsAuthUrl = Configuration.GetSection("Server:CMSAPIConfig")["AuthUrl"],
+                    CmsBaseUrl = Configuration.GetSection("Server:CMSAPIConfig")["BaseUrl"],
+                    CmsClientId = Configuration.GetSection("Server:CMSAPIConfig")["ClientId"],
+                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")["ClientSecret"],
+                };
 
                 options.PIMAPIConfig = new ServerConfiguration.PIMAPI
                 {
@@ -78,11 +87,37 @@ namespace ServiceAvailabilityAPI
 
                 options.ComastAPIConfig = new ServerConfiguration.ComastAPI
                 {
-                    ComastURL = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    ComcastAuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
                 };
 
-
+                options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
+                options.AttAPIConfig = new ServerConfiguration.AttAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
+                options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientPwd = Configuration.GetSection("Server:VerizonAPIConfig")["ClientPwd"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
@@ -120,11 +155,13 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<BroadbandRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<PimService>();
+            services.AddScoped<CmsApiClient>();
+            services.AddScoped<CarriersService>();
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();
-            // services.AddScoped<ComcastConsumer>();
+            services.AddScoped<EbondedCarrierHandlers>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

@@ -101,6 +101,7 @@ namespace QuoteEngineAPI.Service
                         var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
+                            .AddHeader("Origin", _config.SFOrigin == null ? " ": _config.SFOrigin)
                             .AddJsonBody(_a3RequestBodyJsonElement);
                         _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
                         //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
@@ -184,6 +185,7 @@ namespace QuoteEngineAPI.Service
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
@@ -206,6 +208,7 @@ namespace QuoteEngineAPI.Service
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
+                        ProductRateType__c=o.ProductRateType,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null :  Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),

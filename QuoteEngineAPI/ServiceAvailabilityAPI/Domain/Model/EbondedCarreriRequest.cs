@@ -6,19 +6,40 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Models
 {
-    public class EbondedCarreriRequest
+    public class EbondedCarrierRequest
     {
-        
 
-        public class ComcastRequest
+        //Verion Rest Request
+        [Serializable]
+        public class VerizonPrequalRequest //: AddressValidationRequest
         {
-            string address1 { get; set; }
-            string address2 { get; set; }
-            string city { get; set; }
-            string state { get; set; }
-            string zip { get; set; }
-
+            public string messageId { get; set; }
+            public string interactionDate { get; set; }
+            public string companyCode { get; set; }
+            public string stateOrProvince { get; set; }
+            public string workingTelephoneNumber { get; set; }
+            public AddressInput address { get; set; }
         }
 
+        [Serializable]
+        public class AddressInput //: AddressDetails
+        {
+            public string addressId { get; set; }
+            public string houseNumber { get; set; }
+            public string houseNumberSuffix { get; set; }
+            public string streetPrefix { get; set; }
+            public string streetName { get; set; }
+            public string streetSuffix { get; set; }
+            public string thoroughfare { get; set; }
+            public string unitType { get; set; }
+            public string unitValue { get; set; }
+            public string elevationType { get; set; }
+            public string elevationValue { get; set; }
+            public string structureType { get; set; }
+            public string structureValue { get; set; }
+            public string city { get; set; }
+            public string zipCode { get; set; }
+        }
+   
     }
 }
