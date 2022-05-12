@@ -18,8 +18,7 @@ namespace ServiceAvailabilityAPI.Services
 {
     public class PimService
     {
-        int _quoteRequestLocationProductIDs;
-
+        
         #region Fields
         private readonly ILogger<PimService> _logger;
         private readonly ServerConfiguration _config;
@@ -132,19 +131,20 @@ namespace ServiceAvailabilityAPI.Services
                 (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
             else if (productType == "GSE")
                 _pimSearchList = await GetPIMSearchRecord_GSE(_searchList);
-               
+
+            #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
-
             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-
+            #endregion
+            
             _logger.LogInformation("Pim Request JSON of QuoteRequestLocationProductID {0}",quoteRequestLocationProductId.ToString());
 
             _pimResponse = await ConnectPIMApi(_pimSearchList); 
-
-
             _logger.LogInformation("Received PIM Response ");
 
+            #region Process For Response
+            
             if (_pimResponse.status == "success")// && pimResponse.data.Length>0)
             {
 
@@ -167,6 +167,7 @@ namespace ServiceAvailabilityAPI.Services
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId,null, "Bad Request Error");
 
             }
+            #endregion
 
             return _pimResponse;
         }
@@ -299,7 +300,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductCodeDesc = "",//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
+                                ProductCodeDesc = "POINT-TO-POINT",//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName="Granite",
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
@@ -317,7 +318,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductDesc= "", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDesc= "POINT-TO-POINT", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
@@ -335,13 +336,13 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductDesc = "", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDesc = "POINT-TO-POINT", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                 DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
                                 UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                                ServiceLevelTier= item.A3ServiceTier //Silver/Bronze/Gold/Platinum
+                                ServiceLevelTier= "Silver", // todo item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
 
@@ -482,23 +483,28 @@ namespace ServiceAvailabilityAPI.Services
                 A3UploadSpeedInKbps = connectedResponse.UploadCircuitSpeedinMbps * 1024;
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
+                #region Get RequestID
                 //2.Request Saving
                 List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
                 //2.1Request is saving for only unique locationProductId
                 RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
 
                 _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
                 pimResponse = await ConnectPIMApi(_pimSearchList);
 
                 //4 PIM API Response
+                #region Process for Response
                 if (pimResponse.status == "success")
                 {
 
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
-                    //4.1 MRC: Filter multiple Service records by Greater and Equal to speed
-                    #region RuleNo_BB001 Find Right min speed - MRC
+                    #region RuleNo_BB001 
+                    
+                    //1. Find Right min speed - MRC
+
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null)
                     {
@@ -519,7 +525,7 @@ namespace ServiceAvailabilityAPI.Services
                                 );
                     }
 
-                    //Find IP Block IPQuantity 
+                    //2. Find IP Block IPQuantity 
                     var _multipleRecordsIPqty = pimResponseData
                                                     .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist 
                                                         && r.hasErrors == false).ToList();
@@ -540,12 +546,9 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
 
-                        //pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
-                        //        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                        //        );
                     }
 
-                    //Find Installation ProductAlias=null
+                    //3. Find Installation ProductAlias=null
                     var _multipleRecordsIPBlock = pimResponseData
                                                     .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPBlock != null)
@@ -557,13 +560,10 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
 
-                        //pimResponseData.RemoveAll(s => s.productType == "Service" && s.productDetail2 == "INSTALLATION" 
-                        //        && s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                        //);
 
                     }
 
-                    //Find MODEM 
+                    //4. Find MODEM with selected graniteVendor
                     var _multipleRecordsModem = pimResponseData
                                                     .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
                     if (_multipleRecordsModem != null)
@@ -575,9 +575,6 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductModem.index);
 
-                        //pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
-                        //&& s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                        //);
                     }
 
                     
@@ -600,7 +597,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
                 }
-
+                #endregion
 
             }
             catch (Exception e)

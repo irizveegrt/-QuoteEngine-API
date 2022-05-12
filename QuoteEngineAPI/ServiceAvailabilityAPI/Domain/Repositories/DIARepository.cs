@@ -405,7 +405,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case string s when s.StartsWith("CenturyLink"):
 				case string x when x.StartsWith("Level 3"):
-					return "Lumen";
+					//return "Lumen";
 
 				case "Lumen":
 					return "CENTURYLINK";
