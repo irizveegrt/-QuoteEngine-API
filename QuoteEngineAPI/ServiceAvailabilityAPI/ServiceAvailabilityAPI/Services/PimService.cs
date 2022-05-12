@@ -300,7 +300,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductCodeDesc = "POINT-TO-POINT",//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
+                                ProductCodeDesc = item.ProductDesc,//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName="Granite",
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
@@ -318,7 +318,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductDesc= "POINT-TO-POINT", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDesc= item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
@@ -336,13 +336,13 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductDesc = "POINT-TO-POINT", //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                 DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
                                 UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                                ServiceLevelTier= "Silver", // todo item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+                                ServiceLevelTier= item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
 

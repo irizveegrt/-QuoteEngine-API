@@ -134,7 +134,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    int iblnRtn = await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1; 
                     if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";

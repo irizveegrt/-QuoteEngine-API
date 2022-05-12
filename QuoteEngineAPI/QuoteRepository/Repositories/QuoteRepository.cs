@@ -358,7 +358,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
-
+				
 				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
 				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
 				new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
@@ -369,6 +369,8 @@ namespace DomainQE.Repositories
 				new SqlMetaData("IsRouterRequested",SqlDbType.Int),
 				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
+				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
+				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -464,6 +466,9 @@ namespace DomainQE.Repositories
 					}
 					else
 						recordP.SetValue(13, 0);
+
+					recordP.SetValue(14, product.ServiceLevelTier); //ProductServiceLevelTier
+					recordP.SetValue(15, product.ProductDesc); //ServiceTier
 
 					dataTableProduct.Add(recordP);
 
