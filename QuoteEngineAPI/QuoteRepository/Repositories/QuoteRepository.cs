@@ -467,8 +467,8 @@ namespace DomainQE.Repositories
 					else
 						recordP.SetValue(13, 0);
 
-					recordP.SetValue(14, product.ServiceLevelTier); //ProductServiceLevelTier
-					recordP.SetValue(15, product.ProductDesc); //ServiceTier
+					recordP.SetValue(16, product.ServiceLevelTier); //ProductServiceLevelTier
+					recordP.SetValue(17, product.ProductDesc); //ServiceTier
 
 					dataTableProduct.Add(recordP);
 
