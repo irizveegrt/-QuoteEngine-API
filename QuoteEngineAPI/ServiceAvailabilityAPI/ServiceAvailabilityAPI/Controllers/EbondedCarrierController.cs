@@ -9,6 +9,7 @@ using ServiceAvailabilityAPI.Repositories;
 using Domain.Configuration;
 using ServiceAvailabilityAPI.Models;
 using EbondedCarrier.Services;
+using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -16,10 +17,15 @@ namespace ServiceAvailabilityAPI.Controllers
     [Route("api/ebondedcarriers")]
     public class EbondedCarrierController : ControllerBase
     {
+        private readonly ILogger<EbondedCarrierController> _logger;
+        private readonly ServerConfiguration _config;
+        private readonly EbondedCarrierService _ebondedCarrierService;
+        private readonly EbondedCarrierRepository _ebondedCarrierRepository;
+        private readonly PimService _pimService;
 
-        public EbondedCarrierController(ILogger<EbondedCarrierController> logger, IOptionsMonitor<ServerConfiguration> config, EbondedCarrierService ebondedCarrierService, EbondedCarrierRepository ebondedCarrierRepository)
+        public EbondedCarrierController(ILogger<EbondedCarrierController> logger, IOptionsMonitor<ServerConfiguration> config, EbondedCarrierService ebondedCarrierService, EbondedCarrierRepository ebondedCarrierRepository, PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue; _ebondedCarrierService = ebondedCarrierService; _ebondedCarrierRepository = ebondedCarrierRepository;
+            _logger = logger; _config = config.CurrentValue; _ebondedCarrierService = ebondedCarrierService; _ebondedCarrierRepository = ebondedCarrierRepository; _pimService = pimService;
         }
 
         [HttpPost("Comcast")]
@@ -31,7 +37,18 @@ namespace ServiceAvailabilityAPI.Controllers
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
-            
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
+
+            return result;
+
 
             return result;
         }
@@ -45,6 +62,15 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
 
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
 
             return result;
         }
@@ -53,10 +79,19 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController:Att", AttPrequalRequest);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(AttPrequalRequest);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(AttPrequalRequest);    
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Att call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
 
             return result;
         }
@@ -64,7 +99,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("Spectrum")]
         public async Task<EbondedCarrierResponse> SpectrumPrequalQuery(ConnectedToFiberBroadbandEvent SpectrumPrequalRequest)
         {
-            _logger.LogInformation("EbondedCarrierController:Soectrum", SpectrumPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Spectrum", SpectrumPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QuerySpectrumPrequal(SpectrumPrequalRequest);
 
@@ -73,10 +108,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
-        private readonly ILogger<EbondedCarrierController> _logger;
-        private readonly ServerConfiguration _config;
-        private readonly EbondedCarrierService _ebondedCarrierService;
-        private readonly EbondedCarrierRepository  _ebondedCarrierRepository;
+
 
     }
 }
