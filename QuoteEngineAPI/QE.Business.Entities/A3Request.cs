@@ -57,6 +57,24 @@ namespace QE.Business.Entities
         public string Prequal_Results__c { get; set; }
         public string Prequal_Status__c { get; set; }
         public string Prequal_Service_Ability_ID__c { get; set; }
+
+                                 
+        public string houseNumber__c { get; set; }
+        public string houseNumberSuffix__c { get; set; }
+        public string streetPrefix__c { get; set; }
+        public string streetName__c { get; set; }
+        public string streetSuffix__c { get; set; }
+        public string Thoroughfare__c { get; set; }
+        public string unitType__c { get; set; }
+        public string unitValue__c { get; set; }
+        public string elevationType__c { get; set; }
+        public string elevationValue__c { get; set; }
+        public string structureType__c { get; set; }
+        public string structureValue__c { get; set; }
+        public string rangeStartNumber__c { get; set; }
+        public string rangeEndNumber__c { get; set; }
+        public string rangeSideType__c { get; set; }
+        
     }
 
     public class A3Attributes

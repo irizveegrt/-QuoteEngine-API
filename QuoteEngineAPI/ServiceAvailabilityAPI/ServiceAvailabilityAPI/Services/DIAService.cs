@@ -37,14 +37,19 @@ namespace ServiceAvailabilityAPI.Services
             _pimService = pimService;
         }
 
-        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, MSRequest msRequest)
+        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, ServiceAvailabilityDIARequestEvent context)
         {
             MSPostResponse msPostResponse = null;
+            MSRequest msRequest = context._msDiaRquest;
+            
             int _quoteRequestLocationProductID = returnEventData.QuoteRequestLocationProductID;
 
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingRFQ.ToString());
 
+            msRequest.productType = MSProductType(context.ProductType);
+
+            msRequest.config = ConfigString(context.productFamily, context.ProductType, context.AccessType, context.SpeedInMbps);
 
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
@@ -117,6 +122,55 @@ namespace ServiceAvailabilityAPI.Services
 
 
 
+        }
+
+        /// <summary>
+        /// Return Internet for DIA
+        /// Return GSE for GSE and PIP
+        /// </summary>
+        /// <param name="productType"></param>
+        /// <returns></returns>
+        protected string MSProductType(string productType) => productType == "DIA" ? "Internet" : "GSE";
+
+        /// <summary>
+        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
+        /// </summary>
+        /// <returns></returns>
+        protected string ConfigString(string productFamily, string productType, string productAccess, string speed)
+        {
+            //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
+            if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            {
+                string config = "FPA/INT/{0}/{1}/N/N";
+                var ispeed = Convert.ToDouble(speed);
+                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
+                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
+                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
+                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
+                    //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
+                    : string.Empty;
+
+                return config;
+
+            }
+            else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
+                productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
+            {
+                string config = "FPA/GSE/{0}/{1}";
+                var ispeed = Convert.ToDouble(speed);
+                config =
+                     (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
+                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
+                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
+                    : string.Empty;
+
+                return config;
+
+            }
+            
+            return string.Empty;
         }
 
         public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum)

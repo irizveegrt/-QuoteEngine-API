@@ -220,7 +220,24 @@ namespace QuoteEngineAPI.Service
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        houseNumber__c = o.houseNumber,
+                        houseNumberSuffix__c = o.houseNumberSuffix,
+                        streetPrefix__c = o.streetPrefix,
+                        streetName__c = o.streetName__c,
+                        streetSuffix__c = o.streetSuffix,
+                        Thoroughfare__c = o.Thoroughfare,
+                        unitType__c = o.unitType,
+                        unitValue__c = o.unitValue,
+                        elevationType__c = o.elevationType,
+                        elevationValue__c = o.elevationValue,
+                        structureType__c = o.structureType,
+                        structureValue__c = o.structureValue,
+                        rangeStartNumber__c = o.rangeStartNumber,
+                        rangeEndNumber__c = o.rangeEndNumber,
+                        rangeSideType__c = o.rangeSideType
+
                     }
                 );
             }
