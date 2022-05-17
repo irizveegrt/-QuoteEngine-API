@@ -371,6 +371,8 @@ namespace DomainQE.Repositories
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
 				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
+				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
+				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -442,7 +444,7 @@ namespace DomainQE.Repositories
 					recordP.SetValue(9, product.minSpeed);
 
 					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
+					var _ipBlock = product.ipBlock != null ? product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim(): "0" ;
 
 					//recordP.SetValue(10, product.ipBlock == "" ? null : Convert.ToInt32(product.ipBlock));
 					recordP.SetValue(10, Convert.ToInt32( _ipBlock));
@@ -467,8 +469,11 @@ namespace DomainQE.Repositories
 					else
 						recordP.SetValue(13, 0);
 
-					recordP.SetValue(16, product.ServiceLevelTier); //ProductServiceLevelTier
-					recordP.SetValue(17, product.ProductDesc); //ServiceTier
+					recordP.SetValue(16, product.serviceLevelTier); //ProductServiceLevelTier
+					recordP.SetValue(17, product.productDesc); //ServiceTier or Equipment Part Type
+
+					recordP.SetValue(18, product.productVendor);
+					recordP.SetValue(19, product.productBillingType);
 
 					dataTableProduct.Add(recordP);
 

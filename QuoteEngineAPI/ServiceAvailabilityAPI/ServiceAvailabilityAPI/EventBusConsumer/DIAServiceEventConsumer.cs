@@ -67,8 +67,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
 
-                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                    await _diaService.CallMSPostRfq(returnEventData, context.Message._msDiaRquest, operationStopWatch);
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = 
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 
                 returnEventData = returnEventData1;
 
@@ -84,7 +84,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         #region PIM Call
 
-                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message._msDiaRquest.productType);
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
                         #endregion
                     }

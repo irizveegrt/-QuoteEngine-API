@@ -54,7 +54,12 @@ namespace DomainQE.Models
         public string productType { get; set; }
         public string accessType { get; set; }
         public string accessType2 { get; set; }
-        
+
+        public string productDesc { get; set; }
+        public string productVendor { get; set; }
+        public string productBillingType { get; set; }
+        public string serviceLevelTier { get; set; }
+
         public string minSpeed { get; set; }
         public string ipType { get; set; }
         public string ipBlock { get; set; } //IPQuantity
@@ -62,32 +67,9 @@ namespace DomainQE.Models
 
         public Router RouterInfo { get; set; }
 
-        public string _ProductDesc;
-
-        public string ProductDesc
-        {
-            get
-            {
-                return _ProductDesc;
-            }
-            set
-            {
-                _ProductDesc = null;
-            }
-        }
-
-        public string _ServiceLevelTier;
-        public string ServiceLevelTier
-        {
-            get
-            {
-                return _ServiceLevelTier;
-            }
-            set
-            {
-                _ServiceLevelTier = null;
-            }
-        }
+        
+        
+       
     }
 
     public class Router

@@ -8,7 +8,7 @@ namespace QE.Business.Entities
 {
     public enum QuoteLevelStatus
     {
-        Initiated = 1,
+        Initiated,
         AddressStdPending,
         AddressStdComplete,
         ReadyForPrequalification,
@@ -16,8 +16,9 @@ namespace QE.Business.Entities
         PrequalificationComplete,
         ProductAndPricingPending,
         CompletedPricing,
-        ManualReviewNeeded=28,
-        InitiatedFailed
+        ManualReviewNeeded,
+        InitiatedFailed,
+        SentToA3
     }
     public enum QuoteDetailStatus { 
         Initiated = 9,
@@ -38,11 +39,11 @@ namespace QE.Business.Entities
         NoCMSPriceFound,
         ErrorPIM,
         ErrorCMS=26,
-        PendingNetworkIntelligence=29,
-        PendingBuildingSilver=30,
-        FootprintFailed=31,
-        PendingDirectCarrier=32,
-        NoQuoteFound = 33,
+        PendingNetworkIntelligence,
+        PendingBuildingSilver,
+        FootprintFailed,
+        PendingDirectCarrier,
+        NoQuoteFound,
         FailedNetworkIntelligence,
         FailedBuildingSilver,
         NoRecordFound, // used :  BS

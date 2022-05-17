@@ -88,6 +88,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                             QuoteRequesttId = item_DIA.QuoteRequestID,
                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                             QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+                            
+                            productFamily = item_DIA.product.ProductFamily,
+                            ProductType = item_DIA.product.ProductType,
+                            AccessType = item_DIA.product.AccessType,
+                            SpeedInMbps= item_DIA.product.DownloadCircuitSpeedinMbps,
+
                             _msDiaRquest = new MSRequest()
                             {
                                 customerInfo = new customerInfo()
@@ -107,9 +113,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                zip=item_DIA.location.zip
                            } },
 
-                                productType = item_DIA.product.ProductType == "DIA" ? "Internet": item_DIA.product.ProductType,
-                                terms = item_DIA.product.Term,
-                                config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
+                                terms = item_DIA.product.Term
                             }
                         };
 
@@ -168,59 +172,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
-        /// <summary>
-        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
-        /// </summary>
-        /// <returns></returns>
-        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
-        {
-            //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
-            if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
-            {
-                string config = "FPA/INT/{0}/{1}/N/N";
-                var ispeed = Convert.ToDouble(speed);
-                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
-                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
-                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
-                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
-                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
-                    //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
-                    : string.Empty;
-
-                return config;
-
-            }
-            else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase))
-            {
-                string config = "FPA/GSE/{0}/{1}";
-                var ispeed = Convert.ToDouble(speed);
-                config = 
-                     (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
-                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
-                    : string.Empty;
-
-                return config;
-
-            }
-            else if (productType.Equals("PIP", StringComparison.OrdinalIgnoreCase)) //todo pip
-            {
-                string config = "FPA/PIP/{0}/{1}";
-                var ispeed = Convert.ToDouble(speed);
-                config =
-                     (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
-                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
-                    : string.Empty;
-
-                return config;
-
-            }
-            return string.Empty;
-        }
-
-
+        
 
     }
 
