@@ -444,7 +444,7 @@ namespace DomainQE.Repositories
 					recordP.SetValue(9, product.minSpeed);
 
 					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
+					var _ipBlock = product.ipBlock != null ? product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim(): "0" ;
 
 					//recordP.SetValue(10, product.ipBlock == "" ? null : Convert.ToInt32(product.ipBlock));
 					recordP.SetValue(10, Convert.ToInt32( _ipBlock));
