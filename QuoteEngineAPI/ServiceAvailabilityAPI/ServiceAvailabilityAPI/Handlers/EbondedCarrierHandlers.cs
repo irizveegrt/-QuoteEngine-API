@@ -23,7 +23,7 @@ namespace ServiceAvailabilityAPI.Handlers
                     var settings = new List<KeyValuePair<string, string>>();
                     settings.Add(new KeyValuePair<string, string>("client_id", clientID));
                     settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-                    settings.Add(new KeyValuePair<string, string>("scope", scope));
+                    if (scope != "" ) settings.Add(new KeyValuePair<string, string>("scope", scope));
                     settings.Add(new KeyValuePair<string, string>("grant_type", grant));
 
                     HttpContent httpContent = new FormUrlEncodedContent(settings);

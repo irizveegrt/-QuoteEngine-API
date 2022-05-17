@@ -50,6 +50,8 @@ namespace EbondedCarrier.Services
             return true;
 
         }
+
+        #region ComastPrequal
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -121,7 +123,7 @@ namespace EbondedCarrier.Services
                 channelFactory.Close();
 
                 //Save Concast Response
-                if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastMapper(result, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastResponseMapper(result, requestId, quoteRequestLocationProductId)))
 
                 {
                     dto = new();
@@ -141,7 +143,8 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
-
+#endregion
+        #region VerizonPrequal
 
         public async Task<EbondedCarrierResponse> QueryVerzionPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
@@ -189,7 +192,7 @@ namespace EbondedCarrier.Services
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.VerizonPrequal),
                     quoteRequestLocationProductId);
 
 
@@ -249,6 +252,8 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+#endregion
+        #region AttPrequal
 
         public async Task<EbondedCarrierResponse> QueryATTPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
@@ -296,7 +301,7 @@ namespace EbondedCarrier.Services
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
                     quoteRequestLocationProductId);
 
                 //get Access Token     
@@ -353,6 +358,8 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+        #endregion
+        #region SpectrumPrequal
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -399,7 +406,7 @@ namespace EbondedCarrier.Services
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
 
@@ -407,17 +414,35 @@ namespace EbondedCarrier.Services
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd,
                         _config.SpectrumAPIConfig.Scope, _config.SpectrumAPIConfig.GrantType);
 
+                string requestAddressquery = "trackingId={0}&amp;address={1}&amp;city={2}&amp;state={3}&amp;zip={4}&amp;clientAddressKey={5}";         
+                requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
+                string charterUrl = _config.SpectrumAPIConfig.APIUrl;
+                string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
+                SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
+
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+                    
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
+                    parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
+                }
 
 
-
-                //Save Att Response 
-
-                dto = new();
-                //dto.QuoteRequestId = requestId;
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.RequestId = requestId;
-                dto.PrequalResponse = true;
-                dto.Status = "success";
+                //Save Spectrum Response               
+                if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(parsedObject, requestId, quoteRequestLocationProductId)))                
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = true;
+                    dto.Status = "success";
+                }
 
             }
             catch (Exception ex)
@@ -429,7 +454,8 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
-
+        #endregion
+        #region LumenPrequal
         public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -481,7 +507,7 @@ namespace EbondedCarrier.Services
 
 
                 //get Access Token     
-               // var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientPwd"", _config.LumenAPIConfig.GrantType);
+               var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
 
 
 
@@ -505,9 +531,87 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+        #endregion
+        #region FrontierPrequal
+        public async Task<EbondedCarrierResponse> QueryFrontierPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
+                }
+
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal", ex.Message);
+            }
+            return dto;
+        }
+        public async Task<EbondedCarrierResponse> QueryFrontierPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal -", quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    quoteRequestLocationProductId);
+
+
+                //get Cert 
+             
+
+
+
+
+                //Save frontier Response 
+
+                dto = new();
+                //dto.QuoteRequestId = requestId;
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.RequestId = requestId;
+                dto.PrequalResponse = true;
+                dto.Status = "success";
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal", ex.Message);
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            return dto;
+        }
+        #endregion      
         #region mappers
         #region Comcast
-        private DataTable ComcastMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
+        private DataTable ComcastResponseMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.ComcastTable();
             DataRow dr = dt.NewRow();
@@ -1245,6 +1349,51 @@ namespace EbondedCarrier.Services
 
             return response;
         }
+        #endregion
+        #region Spectrum
+        private DataTable SpectrumResponseMapper(SpectrumResponse.SpectrumPrequalReponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.ComcastTable();
+            DataRow dr = dt.NewRow();
+
+
+            dr["RequestID"] = RequestID;
+            dr["QuoteLocationProductID"] = QuoteLocationProductID;
+            dr["ErrorMessage"] = spectrumPrequalReponse.ServiceReturnStatus;
+
+            dr["ResponseCode"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
+            dr["ResponseMessage"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusCode;
+            dr["AddressStatusMessage"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusMessage;
+            dr["Address1"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address1;
+            dr["Address2"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address2;
+            dr["City"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.City;
+            dr["State"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.State; 
+            dr["ZipCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.ZipCode;
+            dr["FiberStatus"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus;
+            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor;
+            dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult; 
+            dr["PrequalMappedStatus"] = spectrumPrequalReponse.ServiceReturnStatus;
+
+
+            dr["GraniteProductFamily"] = "Broadband";
+            dr["GraniteProductType"] = "";
+            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+            dr["GraniteProductGroup"] = "";
+            dr["GraniteProductDetail1"] = "";
+            dr["GraniteProductDetail2"] = "";
+            dr["GraniteProductDetail3"] = "";
+            dr["GraniteAccessType"] = "CABLE";
+            dr["GraniteVendor"] = "Spectrum";
+            dr["GraniteSpeed"] = "";
+            dr["GraniteSpeedUnit"] = "";
+
+            dt.Rows.Add(dr);
+
+            return dt;
+        }
+
+
         #endregion
         #endregion
     }

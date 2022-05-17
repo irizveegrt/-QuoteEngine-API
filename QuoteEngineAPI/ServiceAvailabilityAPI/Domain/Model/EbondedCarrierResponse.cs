@@ -275,6 +275,7 @@ namespace ServiceAvailabilityAPI.Models
             public string ClientId { get; set; }
             public string ClientTrackingId { get; set; }
             public ServiceReturnStatus ServiceReturnStatus { get; set; }
+            public CarrierServiceabilitySMBResult CarrierServiceabilitySMBResult { get; set; }
 
         }
         public class ServiceReturnStatus

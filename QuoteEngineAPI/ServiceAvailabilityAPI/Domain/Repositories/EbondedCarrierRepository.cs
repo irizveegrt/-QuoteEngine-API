@@ -120,19 +120,83 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 
 			return true;
-		}
+		}	
+		#endregion
+		#region Att
+		public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
+		{
+			if (attPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveAttPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
 
-		public DataTable VerizonReponse()
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", altAdress.AsTableValuedParameter("[Serviceability].[ATTPrequal] "));
+			p.Add("@AlternativeAddress", attPrequalResponse.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveVerizonPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+		#endregion
+		#region Spectrum
+		public async Task<bool> SaveSpetrumRepsonse(DataTable attPrequalResponse)
+		{
+			if (attPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveSpectrumPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
+
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);	
+			p.Add("@AlternativeAddress", attPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveVerizonPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+        #endregion
+        #region Tables
+        public DataTable VerizonReponse()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));		
+			dt.Columns.Add("ErrorMessage", typeof(string));
 			dt.Columns.Add("AddressMatchStatus", typeof(string));
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("houseNumberLow", typeof(string));
 			dt.Columns.Add("houseNumberHigh", typeof(string));
-			dt.Columns.Add("streetName", typeof(string));		
+			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("StreetThoroughfare", typeof(string));
 			dt.Columns.Add("unitValue", typeof(string));
 			dt.Columns.Add("levelValue", typeof(string));
@@ -176,70 +240,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
-		public DataTable AlternateAddress()
-		{
-			DataTable dt = new DataTable();
-			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("ServiceabilityId", typeof(int));
-			dt.Columns.Add("Address", typeof(string));
-			dt.Columns.Add("houseNumber", typeof(string));
-			dt.Columns.Add("houseNumberSuffix", typeof(string));
-			dt.Columns.Add("streetPrefix", typeof(string));
-			dt.Columns.Add("streetName", typeof(string));
-			dt.Columns.Add("streetSuffix", typeof(string));
-			dt.Columns.Add("Thoroughfare", typeof(string));
-			dt.Columns.Add("unitType", typeof(string));
-			dt.Columns.Add("unitValue", typeof(string));
-			dt.Columns.Add("elevationType", typeof(string));
-			dt.Columns.Add("elevationValue", typeof(string));
-			dt.Columns.Add("structureType", typeof(string));
-			dt.Columns.Add("structureValue", typeof(string));
-			dt.Columns.Add("rangeStartNumber", typeof(string));
-			dt.Columns.Add("rangeEndNumber", typeof(string));
-			dt.Columns.Add("rangeSideType", typeof(string));
-			dt.Columns.Add("City", typeof(string));
-			dt.Columns.Add("State", typeof(string));
-			dt.Columns.Add("ZipCode", typeof(string));
-
-
-			return dt;
-
-		}
-		#endregion
-		#region Att
-		public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
-		{
-			if (attPrequalResponse == null)
-			{
-				_logger.LogError($"Error in SaveAttPrequalResponse, no request type present on ServiceAvailability submitted.");
-				return false;
-			}
-			var p = new DynamicParameters();
-
-			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", altAdress.AsTableValuedParameter("[Serviceability].[ATTPrequal] "));
-			p.Add("@AlternativeAddress", attPrequalResponse.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
-			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-			await cnn.QueryAsync("Serviceability.SaveVerizonPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-
-			if (p.Get<dynamic>("@ErrInfo") != null)
-			{
-				var errInfo = p.Get<dynamic>("@ErrInfo");
-				var errCode = p.Get<dynamic>("@ReturnCode");
-			}
-
-			return true;
-		}
-
 		public DataTable AttReponse()
 		{
 			DataTable dt = new DataTable();
@@ -294,6 +294,73 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
+		public DataTable SpectrumResponse()
+        {
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ResponseCode", typeof(string));
+			dt.Columns.Add("ResponseMessage", typeof(string));			
+			dt.Columns.Add("AddressStatusCode", typeof(string));		
+			dt.Columns.Add("AddressStatusMessage", typeof(string));
+			dt.Columns.Add("Address1", typeof(string));
+			dt.Columns.Add("Address2", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
+			dt.Columns.Add("FiberStatus", typeof(string));
+			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
+			dt.Columns.Add("PrequalResults", typeof(string));
+			dt.Columns.Add("PrequalMappedStatus", typeof(bool));
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+			return dt;
+
+		}
+
+		#region Shared Tables
+		public DataTable AlternateAddress()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));
+			dt.Columns.Add("ServiceabilityId", typeof(int));
+			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("houseNumber", typeof(string));
+			dt.Columns.Add("houseNumberSuffix", typeof(string));
+			dt.Columns.Add("streetPrefix", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
+			dt.Columns.Add("streetSuffix", typeof(string));
+			dt.Columns.Add("Thoroughfare", typeof(string));
+			dt.Columns.Add("unitType", typeof(string));
+			dt.Columns.Add("unitValue", typeof(string));
+			dt.Columns.Add("elevationType", typeof(string));
+			dt.Columns.Add("elevationValue", typeof(string));
+			dt.Columns.Add("structureType", typeof(string));
+			dt.Columns.Add("structureValue", typeof(string));
+			dt.Columns.Add("rangeStartNumber", typeof(string));
+			dt.Columns.Add("rangeEndNumber", typeof(string));
+			dt.Columns.Add("rangeSideType", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
+
+
+			return dt;
+
+		}
+		#endregion
 		#endregion
 		#region Helpers
 		public List<string> GetCommonStreetTypeList()

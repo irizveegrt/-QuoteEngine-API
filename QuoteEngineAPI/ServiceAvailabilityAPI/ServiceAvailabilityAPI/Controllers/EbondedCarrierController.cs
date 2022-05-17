@@ -103,10 +103,61 @@ namespace ServiceAvailabilityAPI.Controllers
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Att call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
 
             return result;
         }
 
+        [HttpPost("Lumen")]
+        public async Task<EbondedCarrierResponse> lumenPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
+        {
+            _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Result", result);
+
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Att call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
+            return result;
+        }
+
+        [HttpPost("Frontier")]
+        public async Task<EbondedCarrierResponse> FrontierPrequalQuery(ConnectedToFiberBroadbandEvent FrontierPrequalRequest)
+        {
+            _logger.LogInformation("EbondedCarrierController:Frontier", FrontierPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryFrontierPrequal(FrontierPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Frontier", result);
+
+            if (result != null)
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume  Att call was  SUCCESS result: {0} ", result.Status);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+            }
+
+            return result;
+        }
 
     }
 }
