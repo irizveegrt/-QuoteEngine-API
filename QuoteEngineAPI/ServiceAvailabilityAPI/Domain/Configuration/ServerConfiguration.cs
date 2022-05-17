@@ -3,7 +3,7 @@ namespace Domain.Configuration
 {
     public class ServerConfiguration
     {
-        
+        public string QEUrl { get; set; }
         public string MasterStreamAPIUrl { get; set; }
         public string token1 { get; set; }
         public string tokenSecret1 { get; set; }
