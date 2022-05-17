@@ -53,7 +53,7 @@ namespace QuoteEngineAPI.Service
 
             if (IsAllPimCallDone || IsAnyPending == false)
             {
-                 bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
+                 //bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
                 //if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
                 try
                 {
@@ -65,7 +65,10 @@ namespace QuoteEngineAPI.Service
                     #region Auto Push to A3
                     var result = await GetQuoteA3Response(quoteId);
                     if (result != null)
+                    {
+                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
                         return "SentToA3";
+                    }
                     else
                         return "SendingtoA3Error";
                     #endregion
