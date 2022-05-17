@@ -126,7 +126,7 @@ namespace ServiceAvailabilityAPI.Services
             List<PimSearch> _pimSearchList = null;
             GraniteDefaultRateAndCost _graniteDefaultRateAndCost=null;
 
-            if (productType == "Internet")
+            if (productType == "DIA")
             {
                 (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
             }
@@ -150,6 +150,29 @@ namespace ServiceAvailabilityAPI.Services
             
             if (_pimResponse.status == "success")// && pimResponse.data.Length>0)
             {
+                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                #region Response Filter - DIA
+                if (productType == "DIA")
+                {
+                    
+                    //2. Find IP Block  
+                    var _multipleRecordsIPBlock = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
+                                                        && r.hasErrors == false).ToList();
+                    if (_multipleRecordsIPBlock != null)
+                    {
+                        var _recordFilteredByIpQty = _multipleRecordsIPBlock
+                            .Where(i => i.productAlias == "N/A")
+                            .FirstOrDefault();
+                       
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredByIpQty.index);
+
+                    }
+                }
+                #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId, 
@@ -246,11 +269,11 @@ namespace ServiceAvailabilityAPI.Services
                                     //AccessType = N/A 
                                     ProductDetail1 = "STATIC",  // IP type = "STATIC" / dynamic
                                     ProductDetail2 = "IP BLOCK",
-                                    ProductAlias = "WAN",
+                                    ProductAlias = null, //not WAN 
                                     VendorName = item.GraniteVendor,
                                     ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                     IpQuantity = item.A3IpQuantity,
-                                    //or productcodedesctiption= /24 - 256 IP Addresses
+                                    
                                 });
                         }
 
@@ -520,6 +543,14 @@ namespace ServiceAvailabilityAPI.Services
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        if (_recordFilteredBySpeed == null)
+                        {
+                            _recordFilteredBySpeed = _multipleRecords
+                           .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                           .GroupBy(data => data.callerQueryId)
+                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        }
 
                         grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName;
 
@@ -542,9 +573,11 @@ namespace ServiceAvailabilityAPI.Services
                             .Where(i => i.ipQuantity >=A3ipQuantity)
                             .OrderBy(or=>or.ipQuantity)
                             .FirstOrDefault();
-                        if (_recordFilteredByIpQty==null)
+
+                       if(_recordFilteredByIpQty==null)
                         {
                             _recordFilteredByIpQty = _multipleRecordsIPqty
+                          // .Where(i => i.ipQuantity >= A3ipQuantity)
                            .OrderByDescending(or => or.ipQuantity)
                            .FirstOrDefault();
                         }

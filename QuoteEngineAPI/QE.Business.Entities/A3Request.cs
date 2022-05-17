@@ -30,6 +30,7 @@ namespace QE.Business.Entities
         public string Record_Status__c { get; set; }
         public string Record_Error_Info__c { get; set; }
         public Boolean Read_Flag__c { get; set; }
+        public Boolean Cheapest_Product__c { get; set; }
         public string RFQ_Number__c { get; set; }
         public string Pim_Product_Pricing_ID__c { get; set; }
         public string Product_Family__c { get; set; }
@@ -57,6 +58,24 @@ namespace QE.Business.Entities
         public string Prequal_Results__c { get; set; }
         public string Prequal_Status__c { get; set; }
         public string Prequal_Service_Ability_ID__c { get; set; }
+
+                                 
+        public string houseNumber__c { get; set; }
+        public string houseNumberSuffix__c { get; set; }
+        public string streetPrefix__c { get; set; }
+        public string streetName__c { get; set; }
+        public string streetSuffix__c { get; set; }
+        public string Thoroughfare__c { get; set; }
+        public string unitType__c { get; set; }
+        public string unitValue__c { get; set; }
+        public string elevationType__c { get; set; }
+        public string elevationValue__c { get; set; }
+        public string structureType__c { get; set; }
+        public string structureValue__c { get; set; }
+        public string rangeStartNumber__c { get; set; }
+        public string rangeEndNumber__c { get; set; }
+        public string rangeSideType__c { get; set; }
+        
     }
 
     public class A3Attributes
