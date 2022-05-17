@@ -30,6 +30,7 @@ namespace ServiceAvailabilityAPI.Services
         private readonly PimService _pimService;
         private Stopwatch _operationStopWatch;
         private bool _stopCurrentProcess;
+        private System.Timers.Timer aTimer = new System.Timers.Timer(1000 * 60); //Every minute check 
         #endregion
 
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
@@ -142,7 +143,6 @@ namespace ServiceAvailabilityAPI.Services
 
         private void setupObservability()
         {
-            var aTimer = new System.Timers.Timer(1000 * 60); //Every minute check 
             _logger.LogInformation("Setting up timers");
             aTimer.Elapsed += new ElapsedEventHandler(OnTimedEvent);
             aTimer.Start();
@@ -152,11 +152,12 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds);
 
-            if (_operationStopWatch.ElapsedMilliseconds >= (2 * 60 * 60 * 100))
+            if (_operationStopWatch.ElapsedMilliseconds >= 15000)  //(2 * 60 * 60 * 100))
             {
                 // close out current request - 
                 _logger.LogInformation("Timer check - killing process time elapsed : " + _operationStopWatch.ElapsedMilliseconds + " and target: " + (2 * 60 * 60 * 100));
                 _stopCurrentProcess = true;
+                aTimer.Close();
             }
 
         }
