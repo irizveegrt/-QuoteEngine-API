@@ -380,19 +380,26 @@ namespace ServiceAvailabilityAPI.Repositories
 			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec.ToLower()).FirstOrDefault();
 			if (providerMap != null) AddDataRow(providerMap);
 
+			var foundProviders = new List<ProviderMappingDto>();
 			foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
 			{
 				if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
-				providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()).FirstOrDefault();
-
+				providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && 
+														 p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()   &&
+														(string.IsNullOrEmpty(p.ProductTech) || p.ProductTech.ToLower() == broadbandResult.Tech.ToLower())).FirstOrDefault();
 				if (providerMap == null)
 				{
-					_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName + "], Access Media ["+ broadbandResult.AccessMedia + "]");
-					continue;
+					_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName +"], Access Media ["+ broadbandResult.AccessMedia +"], Access Media ["+ broadbandResult.Tech +"]");
 				}
-
-				AddDataRow(providerMap, broadbandResult);
+				else if (foundProviders.Contains(providerMap))
+				{
+					_logger.LogWarning("Provider already accounted for ["+ broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "], skipping...");
+				}
+				else
+				{ 
+					foundProviders.Add(providerMap); AddDataRow(providerMap, broadbandResult);
+				}
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
