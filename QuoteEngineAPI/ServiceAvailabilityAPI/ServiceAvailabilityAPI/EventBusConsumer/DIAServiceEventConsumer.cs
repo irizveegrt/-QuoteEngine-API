@@ -23,6 +23,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly DIAService _diaService;
         private static Stopwatch stopWatch;
+        private Stopwatch operationStopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
@@ -50,6 +51,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
+            operationStopWatch = new Stopwatch();
+            operationStopWatch.Start();
+
             _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
             var returnEventData = new ServiceAvailabilityDIAResponseEvent()
@@ -64,7 +68,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
 
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                    await _diaService.CallMSPostRfq(returnEventData, context.Message._msDiaRquest);
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message._msDiaRquest, operationStopWatch);
 
                 returnEventData = returnEventData1;
 
@@ -72,7 +76,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     //Get MS Calll
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum);
+                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum, operationStopWatch);
 
                     returnEventData = returnEventData2;
 
@@ -108,6 +112,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
 
         }
+
+      
 
         public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
         {

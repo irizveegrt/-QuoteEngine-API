@@ -28,9 +28,10 @@ namespace StandardAddressAPI.EventBusConsumer
         private readonly bool _useHardcodedAddress = false;
         private readonly string _localAddress = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
         private static Stopwatch stopWatch;
+       
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
-
+        
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
             IPublishEndpoint publishEndpoint,
@@ -52,10 +53,13 @@ namespace StandardAddressAPI.EventBusConsumer
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
             }
+            
         }
 
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
+            
+            
             // var command = _mapper.Map<command>(context.Message);
             //  var result = await _mediator.Send(command);
             var _list = context.Message.eventlist;
@@ -139,6 +143,8 @@ namespace StandardAddressAPI.EventBusConsumer
 
             _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
         }
+
+       
 
         public static void AwakeDownstreamAPIs(ILogger<AddressEventConsumer> _logger)
         {

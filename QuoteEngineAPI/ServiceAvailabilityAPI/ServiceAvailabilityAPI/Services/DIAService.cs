@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Timers;
 using Domain.Configuration;
 using Domain.Model;
 using EventBus.Messages.Events;
@@ -26,7 +28,8 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
         private readonly DIARepository _diaRepository;
         private readonly PimService _pimService;
-
+        private Stopwatch _operationStopWatch;
+        private bool _stopCurrentProcess;
         #endregion
 
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
@@ -35,10 +38,14 @@ namespace ServiceAvailabilityAPI.Services
             _logger = logger; _config = config.CurrentValue; 
             _quoteRepository = quoteRepository;_diaRepository = diaRepository;
             _pimService = pimService;
+            _stopCurrentProcess = false;
         }
 
-        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, MSRequest msRequest)
+        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, MSRequest msRequest, Stopwatch operationStopWatch)
         {
+            _operationStopWatch = operationStopWatch;
+            setupObservability();
+
             MSPostResponse msPostResponse = null;
             int _quoteRequestLocationProductID = returnEventData.QuoteRequestLocationProductID;
 
@@ -68,6 +75,20 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("calling: {0} ", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
 
         MSPostCall: var responseMSPost = await client.ExecuteAsync(request);
+
+            if (_stopCurrentProcess)
+            {
+                _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
+                var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, "timeout after 2 hours waiting.");
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ timeout after 2 hours waiting.";
+
+                return (returnEventData, null);
+            }
+
             _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
 
             if (responseMSPost.Content == null)
@@ -119,8 +140,31 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum)
+        private void setupObservability()
         {
+            var aTimer = new System.Timers.Timer(1000 * 60); //Every minute check 
+            _logger.LogInformation("Setting up timers");
+            aTimer.Elapsed += new ElapsedEventHandler(OnTimedEvent);
+            aTimer.Start();
+        }
+
+        private void OnTimedEvent(object source, ElapsedEventArgs e)
+        {
+            _logger.LogInformation("Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds);
+
+            if (_operationStopWatch.ElapsedMilliseconds >= (2 * 60 * 60 * 100))
+            {
+                // close out current request - 
+                _logger.LogInformation("Timer check - killing process time elapsed : " + _operationStopWatch.ElapsedMilliseconds + " and target: " + (2 * 60 * 60 * 100));
+                _stopCurrentProcess = true;
+            }
+
+        }
+
+        public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum, Stopwatch operationStopWatch)
+        {
+            _operationStopWatch = operationStopWatch;
+            setupObservability();
             int returnPartnerResponseId = -1;
             _logger.LogInformation("starting call to GET MS - DIA - RFQID: {0}", _rfqTrackNum);
             if (string.IsNullOrEmpty(_rfqTrackNum))
@@ -152,6 +196,17 @@ namespace ServiceAvailabilityAPI.Services
             var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
 
         reTryMSGetCall:
+            if (_stopCurrentProcess)
+            {
+                _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+                returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, "TIMEOUT after 2 hours");
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Invalid Response - timeout after 2 hours ";
+
+                return (returnEventData, returnPartnerResponseId);
+            }
             _logger.LogInformation("starting call to GET MS - DIA - before 10000 ms delay");
             _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(10000);
@@ -230,8 +285,7 @@ namespace ServiceAvailabilityAPI.Services
             return (returnEventData, returnPartnerResponseId);
         }
 
-
-        public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
+          public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
             PimResponse pimResponse = null;
 
