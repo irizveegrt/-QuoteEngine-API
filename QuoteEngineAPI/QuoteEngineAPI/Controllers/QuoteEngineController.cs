@@ -19,6 +19,8 @@ using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using DomainQE.Models;
 using System.Text.Json;
+using System.Timers;
+using System.Diagnostics;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -32,7 +34,12 @@ namespace QuoteEngineAPI.Controllers
         private readonly ServerConfiguration _config;
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly IMapper _mapper;
-        private static int MaxCount=100;
+        private static int MaxCount = 100;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
@@ -42,6 +49,17 @@ namespace QuoteEngineAPI.Controllers
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+            Dependencies = new Dictionary<string, string>(){
+                { "Address_Service", _config.AddressUrl},
+            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
+            
+
         }
 
 
@@ -85,6 +103,9 @@ namespace QuoteEngineAPI.Controllers
 
                 //SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
 
                 if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
                 {
@@ -231,6 +252,57 @@ namespace QuoteEngineAPI.Controllers
            
         }
 
+        public static void AwakeDownstreamAPIs(ILogger<QuoteEngineController> _logger)
+        {
+            if(lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) *  (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<QuoteEngineController>  _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
         string GetA3Token()
         {
             try

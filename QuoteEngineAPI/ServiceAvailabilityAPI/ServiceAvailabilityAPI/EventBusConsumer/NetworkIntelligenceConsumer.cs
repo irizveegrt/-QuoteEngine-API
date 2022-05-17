@@ -13,6 +13,9 @@ using Newtonsoft.Json;
 using EbondedCarrier.Services;
 using System.Linq;
 using ServiceAvailabilityAPI.Services;
+using System.Diagnostics;
+using System;
+using RestSharp;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -24,6 +27,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
             _carrierService = carrierService;
+            Dependencies = new Dictionary<string, string>(){
+                { "QE_Service", _config.QEUrl},
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
@@ -65,6 +76,61 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
         private readonly CarriersService _carrierService;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
+
+        public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
+        {
+            if (lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
     }
 }
