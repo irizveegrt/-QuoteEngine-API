@@ -543,6 +543,14 @@ namespace ServiceAvailabilityAPI.Services
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        if (_recordFilteredBySpeed == null)
+                        {
+                            _recordFilteredBySpeed = _multipleRecords
+                           .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                           .GroupBy(data => data.callerQueryId)
+                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        }
 
                         grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName;
 
@@ -565,7 +573,15 @@ namespace ServiceAvailabilityAPI.Services
                             .Where(i => i.ipQuantity >=A3ipQuantity)
                             .OrderBy(or=>or.ipQuantity)
                             .FirstOrDefault();
-                       
+
+                       if(_recordFilteredByIpQty==null)
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                          // .Where(i => i.ipQuantity >= A3ipQuantity)
+                           .OrderByDescending(or => or.ipQuantity)
+                           .FirstOrDefault();
+                        }
+
                         pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
