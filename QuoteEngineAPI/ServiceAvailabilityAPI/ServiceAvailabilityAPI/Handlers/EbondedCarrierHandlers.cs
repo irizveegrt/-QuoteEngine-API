@@ -3,53 +3,41 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 using System.Net.Http;
-using Domain.Configuration;
+using System.Net.Http.Headers;
 
 
 namespace ServiceAvailabilityAPI.Handlers
 {
     public class EbondedCarrierHandlers
     {
-        public async Task<string> GenerateVerizonOAuth2TokenAsync(ServerConfiguration.VerizonAPI verizonConfig)
+        public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string verizonToken = string.Empty;
             try
             {
-                ServicePointManager.Expect100Continue = true;
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var client = new HttpClient()
+                using (var client = new HttpClient())
                 {
-                    BaseAddress = new Uri(verizonConfig.TokenUrl)
-                };
-                var verizonRequest = new HttpRequestMessage
-                {
-                    Method = HttpMethod.Post,
-                    Headers =
-                        {
-                            {  "ClientID", verizonConfig.ClientId},
-                            {  "ClientSecret", verizonConfig.ClientSecret }                       
-                        }                   
-                };
 
-                var verizonSettings = new Dictionary<string, string>();
-                verizonSettings.Add("scope", verizonConfig.Scope);
-                verizonSettings.Add("grant_type", verizonConfig.GrantType);
+                    var settings = new List<KeyValuePair<string, string>>();
+                    settings.Add(new KeyValuePair<string, string>("client_id", clientID));
+                    settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
+                    if (scope != "" ) settings.Add(new KeyValuePair<string, string>("scope", scope));
+                    settings.Add(new KeyValuePair<string, string>("grant_type", grant));
 
+                    HttpContent httpContent = new FormUrlEncodedContent(settings);
 
-                HttpResponseMessage response = await client.PostAsync(string.Empty, new FormUrlEncodedContent(verizonSettings), default).ConfigureAwait(false);
+                    httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
-                if (response.StatusCode == HttpStatusCode.OK || response.StatusCode == HttpStatusCode.BadRequest)
-                {
-                    var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);                   
+                    var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;           
+
+                    var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+
+                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
+                    verizonToken = token?.Access_token;
+
                 }
-                else
-                {
-                   
-                }
-                // var responseToken = client.RequestAsync(verizonSettings).Results;
-                //verizonToken = JObject.Parse(responseToken);
             }
             catch (Exception ex)
             {
@@ -57,7 +45,39 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return verizonToken;
         }
+        public string GenerateOAuth2TokenSpectrum(string tokenURL, string clientID, string clientPassword, string scope, string grant)
+        {
+            string verizonToken = string.Empty;
+            try
+            {
+                using (var client = new HttpClient())
+                {
 
+                    var settings = new List<KeyValuePair<string, string>>();
+                    settings.Add(new KeyValuePair<string, string>("client_id", clientID));
+                    settings.Add(new KeyValuePair<string, string>("client_password", clientPassword));
+                    settings.Add(new KeyValuePair<string, string>("scope", scope));
+                    settings.Add(new KeyValuePair<string, string>("grant_type", grant));
+
+                    HttpContent httpContent = new FormUrlEncodedContent(settings);
+
+                    httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+
+                    var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;
+
+                    var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+
+                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
+                    verizonToken = token?.Access_token;
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return verizonToken;
+        }
 
     }
 }

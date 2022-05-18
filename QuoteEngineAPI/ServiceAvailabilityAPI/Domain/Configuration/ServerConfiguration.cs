@@ -3,7 +3,7 @@ namespace Domain.Configuration
 {
     public class ServerConfiguration
     {
-        
+        public string QEUrl { get; set; }
         public string MasterStreamAPIUrl { get; set; }
         public string token1 { get; set; }
         public string tokenSecret1 { get; set; }
@@ -73,6 +73,25 @@ namespace Domain.Configuration
             public string ClientId { get; set; }
             public string ClientPwd { get; set; }
             public string Scope { get; set; }
+            public string GrantType { get; set; }
+        }
+        public FrontierAPI FrontierAPIConfig { get; set; }
+        public class FrontierAPI
+        {
+            public string APIUrl { get; set; }
+            public string TokenUrl { get; set; }
+            public string ClientId { get; set; }
+            public string ClientPwd { get; set; }
+            public string Scope { get; set; }
+            public string GrantType { get; set; }
+        }
+        public LumenAPI LumenAPIConfig { get; set; }
+        public class LumenAPI
+        {
+            public string APIUrl { get; set; }
+            public string TokenUrl { get; set; }
+            public string ClientId { get; set; }
+            public string ClientSecret { get; set; }        
             public string GrantType { get; set; }
         }
     }

@@ -267,4 +267,64 @@ namespace ServiceAvailabilityAPI.Models
         }
 
     }
+
+    public class SpectrumResponse
+    {
+        public class SpectrumPrequalReponse
+        {
+            public string ClientId { get; set; }
+            public string ClientTrackingId { get; set; }
+            public ServiceReturnStatus ServiceReturnStatus { get; set; }
+            public CarrierServiceabilitySMBResult CarrierServiceabilitySMBResult { get; set; }
+
+        }
+        public class ServiceReturnStatus
+        {
+            public int ResponseCode { get; set; }
+            public string ResponseMessage { get; set; }
+            public int CurrentPeriodRequestsUsed { get; set; }
+            public int CurrentPeriodRequestsAvailable { get; set; }
+        }
+        public class CarrierServiceabilitySMBResult
+        {
+            public AddressStatus AddressStatus { get; set; }
+            public string ClientAddressKey { get; set; }
+            public int RequestNumber { get; set; }
+            public ValidatedAddress ValidatedAddress { get; set; }
+            public object RequestAddress { get; set; }
+            public ServiceabilitySMB ServiceabilitySMB { get; set; }
+        }
+        public class ServiceabilitySMB
+        {
+            public string FiberStatus { get; set; }
+            public string CoaxServiceabilityColor { get; set; }
+            public string Lata { get; set; }
+            public string ClliCode { get; set; }
+            public string LegacyFootprint { get; set; }
+        }
+        public class AddressStatus
+        {
+            public int StatusCode { get; set; }
+            public string StatusMessage { get; set; }
+        }
+        public class ValidatedAddress
+        {
+            public string Address1 { get; set; }
+            public string Address2 { get; set; }
+            public string City { get; set; }
+            public string State { get; set; }
+            public string ZipCode { get; set; }
+        }
+    }
+
+    public class FrontierResponse
+    {
+
+
+    }
+    public class LumenResponse
+    {
+
+
+    }
 }

@@ -46,6 +46,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 int productId = vendor.QuoteRequestLocationProductId;
 
+                //Ebonded Carrier Call
                 switch (vendor.GraniteVendor)
                 {
                     case "COMCAST":
@@ -54,11 +55,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if(_pimResponse!=null && _pimResponse.data!=null)
-                            {
-                                //Call CMS for COST update
-                            }
+                            
                         }
                         else
                         {
@@ -72,11 +69,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+                            
                         }
                         else
                         {
@@ -90,11 +83,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+                           
                         }
                         else
                         {
@@ -102,15 +91,47 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     case "SPECTRUM":
+                        cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
+                           
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                        }
+                        break;
                     case "LUMEN":
+                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                        }
+                        break;
+
                     case "FRONTIER":
-                        var _pimResponse1 = await _pimService.QueryPIMApiForBB(productId);
+                        
                         break;
                     default:
-                        var _pimResponse2 = await _pimService.QueryPIMApiForBB(productId);
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
                  }
+
+                //PIM Call Starts
+                var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                if (_pimResponse != null && _pimResponse.data != null)
+                {
+                    //Call CMS for COST update
+                }
+
             }
 
 

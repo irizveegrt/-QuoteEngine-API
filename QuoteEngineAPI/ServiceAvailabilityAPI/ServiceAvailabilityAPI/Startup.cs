@@ -47,6 +47,7 @@ namespace ServiceAvailabilityAPI
 
             services.Configure<ServerConfiguration>(options =>
             {
+                options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
                 options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
                 options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
                 options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
@@ -102,21 +103,21 @@ namespace ServiceAvailabilityAPI
                 };
                 options.AttAPIConfig = new ServerConfiguration.AttAPI
                 {
-                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
-                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
-                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                    APIUrl = Configuration.GetSection("Server:AttAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:AttAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:AttAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:AttAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
                 };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
                 {
-                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
-                    ClientPwd = Configuration.GetSection("Server:VerizonAPIConfig")["ClientPwd"],
-                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
-                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                    APIUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientId"],
+                    ClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientPwd"],
+                    Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
                 };
             });
 
@@ -157,7 +158,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<PimService>();
             services.AddScoped<CmsApiClient>();
             services.AddScoped<CarriersService>();
-
+     
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();

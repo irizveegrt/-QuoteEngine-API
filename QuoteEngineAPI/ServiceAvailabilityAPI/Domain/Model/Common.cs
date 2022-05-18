@@ -21,7 +21,10 @@ namespace Domain.Model
         BuildingSilver =4,
         NationalAccountPrequal=5,
         VerizonPrequal = 6,
-        AttPrequal = 7
+        AttPrequal = 7,
+        SpectrumPrequal = 8,
+        LumenPrequal = 9,
+        Frontier = 10
     }
 
     public enum InternalSourceType
