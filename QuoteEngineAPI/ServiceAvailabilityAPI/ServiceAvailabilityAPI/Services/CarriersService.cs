@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using NetworkIntelligence.Services;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -22,10 +23,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly EbondedCarrierService _ebondedCarrierService;
         private readonly QuoteRepository _quoteRepository;
         private readonly PimService _pimService;
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
         #endregion
 
         public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
-            EbondedCarrierService ebondedCarrierService, PimService pimService,
+            EbondedCarrierService ebondedCarrierService, PimService pimService, NetworkIntelligenceService networkIntelligenceService,
             QuoteRepository quoteRepository,
             IPublishEndpoint publishEndpoint)
         {
@@ -33,6 +35,7 @@ namespace ServiceAvailabilityAPI.Services
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _pimService = pimService;
+            _networkIntelligenceService = networkIntelligenceService;
             _publishEndpoint = publishEndpoint; 
         }
 
@@ -129,11 +132,12 @@ namespace ServiceAvailabilityAPI.Services
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
                 if (_pimResponse != null && _pimResponse.data != null)
                 {
-                    //Call CMS for COST update
+                    // CMS API invocation
+                    var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent);
+
+                    _logger.LogInformation("QueryCmsApi("+ String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) +") resulted", cmsApiResponseWrapper);
                 }
-
             }
-
 
             return true;
         }
