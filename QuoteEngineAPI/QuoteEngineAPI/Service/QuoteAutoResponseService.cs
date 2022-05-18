@@ -226,21 +226,21 @@ namespace QuoteEngineAPI.Service
                         Prequal_Status__c = o.PrequalStatus,
                         Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
 
-                        houseNumber__c = o.houseNumber,
-                        houseNumberSuffix__c = o.houseNumberSuffix,
-                        streetPrefix__c = o.streetPrefix,
-                        streetName__c = o.streetName__c,
-                        streetSuffix__c = o.streetSuffix,
-                        Thoroughfare__c = o.Thoroughfare,
-                        unitType__c = o.unitType,
-                        unitValue__c = o.unitValue,
-                        elevationType__c = o.elevationType,
-                        elevationValue__c = o.elevationValue,
-                        structureType__c = o.structureType,
-                        structureValue__c = o.structureValue,
-                        rangeStartNumber__c = o.rangeStartNumber,
-                        rangeEndNumber__c = o.rangeEndNumber,
-                        rangeSideType__c = o.rangeSideType
+                        House_Number__c = o.houseNumber,
+                        House_Number_Suffix__c = o.houseNumberSuffix,
+                        Street_Prefix__c = o.streetPrefix,
+                        Street_Name__c = o.streetName__c,
+                        Street_Suffix__c = o.streetSuffix,
+                        Thorough_Fare__c = o.Thoroughfare,
+                        Unit_Type__c = o.unitType,
+                        Unit_Value__c = o.unitValue,
+                        Elevation_Type__c = o.elevationType,
+                        Elevation_Value__c = o.elevationValue,
+                        Structure_Type__c = o.structureType,
+                        Structure_Value__c = o.structureValue,
+                        Range_Start_Number__c = o.rangeStartNumber,
+                        Range_End_Number__c = o.rangeEndNumber,
+                        Range_Side_Type__c = o.rangeSideType
 
                     }
                 );

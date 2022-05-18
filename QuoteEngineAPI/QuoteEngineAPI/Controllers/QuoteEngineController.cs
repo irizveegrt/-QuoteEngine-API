@@ -400,6 +400,7 @@ namespace QuoteEngineAPI.Controllers
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
+                        Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber,
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
@@ -428,7 +429,23 @@ namespace QuoteEngineAPI.Controllers
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        House_Number__c = o.houseNumber,
+                        House_Number_Suffix__c = o.houseNumberSuffix,
+                        Street_Prefix__c = o.streetPrefix,
+                        Street_Name__c = o.streetName__c,
+                        Street_Suffix__c = o.streetSuffix,
+                        Thorough_Fare__c = o.Thoroughfare,
+                        Unit_Type__c = o.unitType,
+                        Unit_Value__c = o.unitValue,
+                        Elevation_Type__c = o.elevationType,
+                        Elevation_Value__c = o.elevationValue,
+                        Structure_Type__c = o.structureType,
+                        Structure_Value__c = o.structureValue,
+                        Range_Start_Number__c = o.rangeStartNumber,
+                        Range_End_Number__c = o.rangeEndNumber,
+                        Range_Side_Type__c = o.rangeSideType
                     }
                 );
             }
