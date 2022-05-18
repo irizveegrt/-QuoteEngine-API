@@ -78,7 +78,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     //2.1 Add Filter to get DIA
                     #region DIA Process
                     var quoteServicableDbContext_DIA = quoteServicableDbContext
-                        .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE")
+                        .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE" || p.product.ProductType.ToUpper() == "PIP")
                         .ToList<QuoteServicableDB>();
 
                     foreach (var item_DIA in quoteServicableDbContext_DIA)

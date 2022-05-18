@@ -130,7 +130,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
             }
-            else if (productType == "GSE")
+            else if (productType == "GSE" || productType == "PIP")
             {
                 _pimSearchList = await GetPIMSearchRecord_GSE(_searchList);
             }
