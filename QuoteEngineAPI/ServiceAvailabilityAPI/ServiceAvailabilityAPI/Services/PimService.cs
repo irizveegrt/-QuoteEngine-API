@@ -155,28 +155,21 @@ namespace ServiceAvailabilityAPI.Services
                 #region Response Filter - DIA
                 if (productType == "DIA")
                 {
-                    
+
                     //2. Find IP Block  
                     var _multipleRecordsIPBlock = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
-                                                        && r.hasErrors == false).ToList();
-                    if (_multipleRecordsIPBlock != null)
-                    {
-                        var _recordFilteredByIpQty = _multipleRecordsIPBlock
-                            .Where(i => i.productAlias == "N/A")
-                            .FirstOrDefault();
-                       
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" 
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredByIpQty.index);
-
-                    }
+                                                   .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
+                                                       && r.hasErrors == false).ToList();
+                    pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
+                                    && s.hasErrors == false && s.productAlias != "N/A"
+                        );
+                    
                 }
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId, 
-                                        GetPIMDetailResponseParameter(_pimResponse.data.ToList(), _graniteDefaultRateAndCost)
+                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), _graniteDefaultRateAndCost)
                                         );
 
                 //Update status
