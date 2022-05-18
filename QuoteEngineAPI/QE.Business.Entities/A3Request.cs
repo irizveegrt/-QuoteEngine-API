@@ -60,21 +60,21 @@ namespace QE.Business.Entities
         public string Prequal_Service_Ability_ID__c { get; set; }
 
                                  
-        public string houseNumber__c { get; set; }
-        public string houseNumberSuffix__c { get; set; }
-        public string streetPrefix__c { get; set; }
-        public string streetName__c { get; set; }
-        public string streetSuffix__c { get; set; }
-        public string Thoroughfare__c { get; set; }
-        public string unitType__c { get; set; }
-        public string unitValue__c { get; set; }
-        public string elevationType__c { get; set; }
-        public string elevationValue__c { get; set; }
-        public string structureType__c { get; set; }
-        public string structureValue__c { get; set; }
-        public string rangeStartNumber__c { get; set; }
-        public string rangeEndNumber__c { get; set; }
-        public string rangeSideType__c { get; set; }
+        public string House_Number__c { get; set; }
+        public string House_Number_Suffix__c { get; set; }
+        public string Street_Prefix__c { get; set; }
+        public string Street_Name__c { get; set; }
+        public string Street_Suffix__c { get; set; }
+        public string Thorough_Fare__c { get; set; }
+        public string Unit_Type__c { get; set; }
+        public string Unit_Value__c { get; set; }
+        public string Elevation_Type__c { get; set; }
+        public string Elevation_Value__c { get; set; }
+        public string Structure_Type__c { get; set; }
+        public string Structure_Value__c { get; set; }
+        public string Range_Start_Number__c { get; set; }
+        public string Range_End_Number__c { get; set; }
+        public string Range_Side_Type__c { get; set; }
         
     }
 
