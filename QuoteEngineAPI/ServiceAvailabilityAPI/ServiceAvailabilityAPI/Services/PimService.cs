@@ -54,6 +54,7 @@ namespace ServiceAvailabilityAPI.Services
                 .AddHeader("Authorization", "Bearer " + access_token)
                 .AddHeader("Content-Type", "application/json")
                 .AddJsonBody(_pimRequestBodyJsonElement);
+            pimRequest.Timeout = 120000;
             pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
             _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
