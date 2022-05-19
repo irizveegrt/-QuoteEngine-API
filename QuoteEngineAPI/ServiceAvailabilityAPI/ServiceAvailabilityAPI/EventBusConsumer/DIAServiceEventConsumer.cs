@@ -1,377 +1,172 @@
 ﻿using Domain.Configuration;
-using Domain.Model;
-using Domain.SAModel;
-using Domain.SARepositories;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
-using RestSharp.Authenticators;
+using ServiceAvailabilityAPI.Repositories;
+using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>
     {
-
+        #region Fields
         private readonly ILogger<DIAServiceEventConsumer> _logger;
-        private readonly ServiceAvailabilityRepository _serviceAvailabilityRepository;
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
-        private readonly bool _useHardcodedAddress = true;
-        private readonly string _localAddress = "https://mam1.salestreamsoft.com/api/rest";
-        public DIAServiceEventConsumer(ServiceAvailabilityRepository serviceAvailabilityRepository,
+        private readonly DIAService _diaService;
+        private static Stopwatch stopWatch;
+        private Stopwatch operationStopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        #endregion
+
+
+        public DIAServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
-            ILogger<DIAServiceEventConsumer> logger)
+            ILogger<DIAServiceEventConsumer> logger,
+            DIAService diaService)
         {
             _config = config.CurrentValue;
             _logger = logger;
-            _serviceAvailabilityRepository = serviceAvailabilityRepository;
+            _diaService = diaService;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            Dependencies = new Dictionary<string, string>(){
+                { "QE_Service", _config.QEUrl},
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
-            //try
-            //{
-            int _quoteRequestLocationProductID = context.Message.QuoteRequestProductLocationID;
-            QE.Business.Entities.MSRequest msRequest = context.Message._msDiaRquest;
+            operationStopWatch = new Stopwatch();
+            operationStopWatch.Start();
 
-            #region Call MasterStream [POST Call] & Request and Response
-            
-            //1. Create a Request and Save Request
-            ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
+            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
             {
-                QuoteRequestLocationProductID = _quoteRequestLocationProductID,
-                RequestTypeID = Convert.ToInt32(ServiceRequestType.RFQEasyQuote)
+                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                QuoteRequestId = context.Message.QuoteRequesttId,
+                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
             };
 
-            var requestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, msRequest.config).Result;
 
-
-            var requestBodyJson = JsonConvert.SerializeObject(msRequest);
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-      
-            var client = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
+            try
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
-            };
-            var request = new RestRequest("v2/rfqeasyquote", Method.Post);
-            //var request = new RestRequest("ms1", Method.Post);
-            request.AddJsonBody(requestBodyJsonElement);
-            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson);
-            var response = client.ExecuteAsync(request);
-            var result = response.Result;
 
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = 
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.Content.ToString());
+                returnEventData = returnEventData1;
 
-            if (resultObj.ContainsKey("error"))
-            {
-                var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
-                //3 Save Response Error
-                var responseErrorPartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, null, null, null, null, _error).Result;
-
-                return;
-            }
-
-            long _rfqTrackNum = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["rfqTrackingNumber"]).Value.ToString());
-            int _rfqId = Convert.ToInt32(((Newtonsoft.Json.Linq.JValue)resultObj["rfqId"]).Value.ToString());
-            string _rfqNote = ((Newtonsoft.Json.Linq.JValue)resultObj["rfqNotes"]).Value.ToString();
-            long _callRemaining = Convert.ToInt64(((Newtonsoft.Json.Linq.JValue)resultObj["callsRemaining"]).Value.ToString());
-
-            //3 Save Response
-            var responsePartnerId = _serviceAvailabilityRepository.SaveRFQEasyQuoteResponse(requestId, _rfqTrackNum, _rfqId, _rfqNote, _callRemaining).Result;
-            #endregion
-
-            #region // CALL Master stream with msRequest[GET CALL]
-            //1. Save Request
-            _serviceRequest = new ServiceAvailabilityRequest()
-            {
-                QuoteRequestLocationProductID = _quoteRequestLocationProductID,
-                RequestTypeID = Convert.ToInt32(ServiceRequestType.AllQuoteDetailsPlus)
-            };
-
-            var getRequestId = _serviceAvailabilityRepository.SaveServiceAvailabilityRequest(_serviceRequest, "", _rfqTrackNum.ToString()).Result;
-
-
-            //2. Get Response from MasterStream (via PartnerApi)
-            //WAIT FOR A 1.5 second.
-            int returnPartnerResponseId = -1;
-
-            //TODO: implement retry logic - polling if needed.
-            //wait 5 seconds then retry
-            //WAIT FOR A 1.5 second.
-            var clientGetCall = new RestClient(_useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
-            };
-            
-            var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            
-
-            //var requestGetCall = new RestRequest("ms2/" + _rfqTrackNum + "/", Method.Get);
-        reTryIT:
-            _logger.LogInformation("starting call to GET MS - DIA - before 20000 ms delay");
-            _logger.LogInformation("calling: {0}", _useHardcodedAddress ? _localAddress : _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
-            Thread.Sleep(20000);
-
-
-            var responseGetCall = clientGetCall.ExecuteAsync(requestGetCall);
-            var resultGetCall = responseGetCall.Result;
-            var strContent = resultGetCall.Content;//.Replace("\\\"class", "\\\"_class");
-
-            returnPartnerResponseId = -1;
-            if (strContent.Contains("error"))
-            {
-                //dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-                // JObject obj = JObject.Parse(dobj);
-                _logger.LogInformation("starting call to GET MS - DIA - Error");
-                var _error = "Unauthorized Access";// (string)obj["error"];
-
-                //3 Save Response- Error
-                returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
-            }
-
-            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-            _logger.LogInformation("Response: " + strContent);
-            if(dobj == null)
-            {
-                _logger.LogInformation("Invalid Response - null return");
-                return;
-            }
-            if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
-            {
-                _logger.LogInformation("Retry call to GET MS - DIA : rfqNum: "+ _rfqTrackNum);
-                goto reTryIT;
-            }
-            //else if (strContent.Contains("error"))
-            //{
-            //    JObject obj = JObject.Parse(dobj);
-            //    _logger.LogInformation("starting call to GET MS - DIA - Error");
-            //    var _error = (string)obj["error"];
-
-            //    //3 Save Response- Error
-            //    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId,_quoteRequestLocationID,_rfqTrackNum.ToString(), null, _error).Result;
-            //}
-            else if ((string)dobj["rfqStatus"] == "Completed")
-            {
-                if (strContent.Contains("No quotes returned."))
+                if (responseMSPost != null)
                 {
-                    var _error = "No quotes returned.";
-                    _logger.LogInformation("Completed call to GET MS DIA - No quotes Returned");
-                    //3 Save Response- Error
-                    returnPartnerResponseId = _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID , _rfqTrackNum.ToString(), null, _error).Result;
-                    var returnData = new ServiceAvailabilityDIAResponseEvent();
+                    //Get MS Calll
+                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum, operationStopWatch);
 
-                    returnData._msResponse = null;
-                    returnData.QuoteRequestLocationID = _quoteRequestLocationProductID;
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
-                }
-                else
-                {
-                    strContent = strContent.Replace("\"class", "\"_class");
-                    var rootobject = JsonConvert.DeserializeObject<MSResponse>(strContent);
+                    returnEventData = returnEventData2;
 
-                    _logger.LogInformation("Completed call to GET MS DIA - Success");
-
-                    (returnPartnerResponseId )= _serviceAvailabilityRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, _quoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject).Result;
-
-
-
-                    #region PIM Call
-                    
-                    _logger.LogInformation("Start Pim call - PartnerResponseID " + returnPartnerResponseId);
-                    //(int count, IEnumerable<dynamic>  _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
-                    //List<PimSearch> _pimSearchList= GetPIMSearchRecord_DIA(_searchList);
-
-                    (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) = _serviceAvailabilityRepository.GetServiceabilityResponse(returnPartnerResponseId).Result;
-
-                    //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-                    (List<PimSearch> _pimSearchList, GraniteDefaultRateAndCost _graniteDefaultRateAndCost) = GetPIMSearchRecord_DIA(_searchList, ref graniteDefaultRateAndCostList);
-
-
-                    List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i =>  int.Parse( i.CallerQueryId.Split('-')[0])).ToList();
-
-                    int RequestDbId = _serviceAvailabilityRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM)).Result;
-                    try
+                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
-                        _logger.LogInformation("Get PIm Token ");
-                        var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
-                        _logger.LogInformation("Received PIM Token And Do Batch productlocations");
+                        #region PIM Call
 
-                        var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
-                        using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
-                        JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
+                        
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-
-                        var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
-                        var pimRequest = new RestRequest()
-                            .AddHeader("Authorization", "Bearer " + access_token)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddJsonBody(_pimRequestBodyJsonElement);
-                        var pimResponse = pimClient.PostAsync<PimResponse>(pimRequest).Result;
-
-                        _logger.LogInformation("Received PIm Response ");
-
-                        if (pimResponse.status=="success")// && pimResponse.data.Length>0)
-                        {
-                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponse.data.ToList(), _graniteDefaultRateAndCost).Result;
-                        }
-                        else
-                        {
-                            int ResponseDbId = _serviceAvailabilityRepository.SaveInternalServiceResponseDB(RequestDbId, null, null,"Bad Request Error").Result;
-                        }
-
-
+                        #endregion
                     }
-                    catch(Exception /*e*/)
-                    {
-                        _logger.LogInformation("Exception thrown - PIM API call ");
-                    }
-                    #endregion
-
-
-                    //publish the response.
-                    //TODO: normalize data into event structure.
-                    var returnData = new ServiceAvailabilityDIAResponseEvent();
-
-                    returnData._msResponse = rootobject;
-                    returnData.QuoteRequestLocationID =_quoteRequestLocationProductID;
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnData);
                 }
 
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
 
             }
-
-            #endregion
-
-           
-
-            await context.RespondAsync<MessageAccepted>(new
+            catch (Exception ex)
             {
-                Value = $"Received: {context.Message.Id}"
-            });
-
-            //}
-            //catch (Exception ex)
-            //{
-            //    _logger.LogError("ProductChangedConsumerError", ex.Message.ToString());
-            //}
+                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message);
+            }
+            finally
+            {
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+            }
 
         }
 
-        /// <summary>
-        /// Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
-        /// //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-        /// </summary>
-        /// <param name="_searchList"></param>
-        /// <param name="graniteDefaultRateAndCost"></param>
-        /// <returns></returns>
-        public (List<PimSearch>, GraniteDefaultRateAndCost) GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, ref List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
+      
+
+        public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
         {
-            List<PimSearch> listPimSearch = new List<PimSearch>();
-            int countMrc = 0;
-            foreach (var item in _searchList)
+            if (lastCallTimeStamp == null)
             {
-                //string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-                //_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
-
-                //Product descp= "DIA" : 
-                if(item.AmountType=="NRC")  //NRC Installation
-                {
-                    listPimSearch.Add( 
-                        new PimSearch()
-                        {
-                            CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-                            ProductFamily = "ACCESS",
-                            ProductType = "SERVICE",
-                            ProductGroup = "LAYER 3",
-                            AccessType = item.GraniteAccessType,
-                            ProductDetail1 = "SERVICE ACTIVATION",
-                            ProductCodeDesc = "ACTIVATION",
-                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                        });
-
-                }
-                else if(item.AmountType == "MRC")
-                {
-                    //1.Circuit
-                    listPimSearch.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}",item.PartnerResponseLocationProductID.ToString(),(++countMrc)),
-                            ProductFamily = "ACCESS",
-                            ProductType = "SERVICE",
-                            ProductGroup = "LAYER 3",
-                            AccessType = item.GraniteAccessType,
-                            ProductDetail1 = "MONTHLY SERVICE",
-                            VendorName = item.GraniteVendor,
-                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                            DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                            UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
-
-                        });
-
-                    //2. DIA IP Block
-                    if (item.A3IpQuantity >= 4)
-                    {
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = "ACCESS",
-                                ProductType = "FEATURE",
-                                ProductGroup = "LAYER 3",
-                                //AccessType = N/A 
-                                ProductDetail1 = "STATIC",  // IP type = "STATIC" / dynamic
-                                ProductDetail2 = "IP BLOCK",
-                                ProductAlias = "WAN",
-                                VendorName = item.GraniteVendor,
-                                ContractTerm= string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                IpQuantity = item.A3IpQuantity,
-                                //or productcodedesctiption= /24 - 256 IP Addresses
-                            });
-                    }
-
-                    //3. Router/Equipment
-                    if (Convert.ToBoolean(item.RouterRequested))
-                    {
-                        listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "EQUIPMENT",
-                                    ProductGroup = "RENTAL",
-                                    //AccessType = N/A 
-                                    ProductDesc = "UCPE",
-                                    ProductDetail1 = "DEVICE", //ACCESSORY
-                                    ProductCode=item.RouterPartNumber
-                                });
-                    }
-                }
-
-
-                
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
             }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
 
-            var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
-            GraniteDefaultRateAndCost selGraniteCost = graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
+        static void callHealthCheckAPIS(ILogger<DIAServiceEventConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
 
-            return (listPimSearch, selGraniteCost);
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
 
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
         }
     }
+
 }

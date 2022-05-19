@@ -15,7 +15,10 @@ namespace QE.Business.Entities
         PendingPrequalification,
         PrequalificationComplete,
         ProductAndPricingPending,
-        CompletedPricing
+        CompletedPricing,
+        ManualReviewNeeded,
+        InitiatedFailed,
+        SentToA3
     }
     public enum QuoteDetailStatus { 
         Initiated = 9,
@@ -35,11 +38,21 @@ namespace QE.Business.Entities
         NoPIMProductFound,
         NoCMSPriceFound,
         ErrorPIM,
-        ErrorCMS,
+        ErrorCMS=26,
+        PendingNetworkIntelligence,
+        PendingBuildingSilver,
+        FootprintFailed,
+        PendingDirectCarrier,
+        NoQuoteFound,
+        FailedNetworkIntelligence,
+        FailedBuildingSilver,
+        NoRecordFound, // used :  BS
+        NoEbondedCarrierFound
+
     }
     public enum ProcessStatus
     {
-        Initiated,
+        Initiated = 1,
         Submitted,
         Completed,
         Error

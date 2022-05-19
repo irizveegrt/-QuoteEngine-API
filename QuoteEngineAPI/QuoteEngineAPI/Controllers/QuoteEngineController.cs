@@ -16,8 +16,11 @@ using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
+using QuoteEngineAPI.Service;
 using DomainQE.Models;
 using System.Text.Json;
+using System.Timers;
+using System.Diagnostics;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -29,16 +32,50 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly ServerConfiguration _config;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly IMapper _mapper;
-        private static int MaxCount=100;
+        private static int MaxCount = 100;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
-            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper)
+            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
             _logger = logger;
             _quoteRepository = quoteRepository;
+            _quoteAutoResponseService = quoteAutoResponseService;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+            Dependencies = new Dictionary<string, string>(){
+                { "Address_Service", _config.AddressUrl},
+            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
+            
+
+        }
+
+
+        [HttpGet]
+        public async Task<ActionResult> GetList()
+        {
+
+            var details = await _quoteRepository.GetQuoteDetails();
+            return Ok(details);
+        }
+        [HttpGet("{quoteId}")]
+        public async Task<ActionResult> GetA3Output(int quoteId)
+        {
+
+            var details = await _quoteRepository.GetQuoteOutput(quoteId);
+            return Ok(details);
         }
 
         [HttpPost]
@@ -48,11 +85,27 @@ namespace QuoteEngineAPI.Controllers
 
             try
             {
-                _logger.LogInformation("request received", request);
+                _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
                 int qId = -1;
-                // QE.Business.Entities.QuoteLevelStatus.Initiated;
+                if (request == null)
+                {
+                    _logger.LogError($"Error in SaveQuoteRequest");
+                    throw new Exception("Empty Quote");
+                }
+                else if (string.IsNullOrEmpty(request.CustomerName))
+                {
+                    throw new Exception("CustomerName is required");
+                }
+                else if (string.IsNullOrEmpty(request.ContactName))
+                {
+                    throw new Exception("ContactName is required");
+                }
+
                 //SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
 
                 if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
                 {
@@ -74,12 +127,14 @@ namespace QuoteEngineAPI.Controllers
                                 RecordID = location.QuoteRequestLocationID.ToString(),
                                 //QuoteID = qId,
                                 AddressLine1 = location.LocationAddress,
-                                AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                                AddressLine2 =string.Concat(
+                                                location.BuildingApt == null?string.Empty:location.BuildingApt,
+                                                location.FloorSuite == null ? string.Empty:location.FloorSuite),
                                 City = location.City,
                                 State = location.State,
                                 PostalCode = location.ZipCode
                             });
-                            await _quoteRepository.UpdateQuoteDetailStatus(location.QuoteRequestLocationID, QE.Business.Entities.QuoteDetailStatus.AddressStdPending);
+                            await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.AddressStdPending.ToString());
                             if (batch.Count == MaxCount)
                             {
 
@@ -90,7 +145,7 @@ namespace QuoteEngineAPI.Controllers
                                 };
                                 _objPublish.eventlist = batch;
                                 await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-                                await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
+                                await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.AddressStdPending.ToString());
                                 batch.Clear();
                             }
                         }
@@ -105,7 +160,7 @@ namespace QuoteEngineAPI.Controllers
                             };
                             _objPublish.eventlist = batch;
                             await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
-                            await _quoteRepository.UpdateQuoteStatus(qId, QE.Business.Entities.QuoteLevelStatus.AddressStdPending);
+                            await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.AddressStdPending.ToString());
                         }
 
                         resultMessage.Status = "success";
@@ -115,6 +170,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "errorValidation";
                         resultMessage.ErrorMessage = ex.Message;
+                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.InitiatedFailed.ToString());
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
@@ -123,6 +179,7 @@ namespace QuoteEngineAPI.Controllers
                     {
                         resultMessage.Status = "error";
                         resultMessage.ErrorMessage = ex.Message;
+                        await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.InitiatedFailed.ToString());
                         return Ok(resultMessage);
                         // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
 
@@ -132,7 +189,7 @@ namespace QuoteEngineAPI.Controllers
 
                 resultMessage.ErrorMessage = "Bad Request- Invalid Data";
                 resultMessage.Status = "error";
-
+                await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.PrequalificationComplete.ToString());
                 return Ok(resultMessage);
                 //TODO Set error state
                 // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
@@ -177,50 +234,19 @@ namespace QuoteEngineAPI.Controllers
         }
 
 
-        [HttpGet]
-        public async Task<ActionResult> GetList()
-        {
-
-            var details = await _quoteRepository.GetQuoteDetails();
-            return Ok(details);
-        }
-
         [HttpPost("{quoteId}")]
         public Object Quote(Int32 quoteId)
         {
-            _logger.LogInformation("QE- A3 Data Submission Requested ", quoteId);
+            _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} ", quoteId);
             
             try
             {
-                var result = _quoteRepository.GetQuoteOutput(quoteId).Result;
-                if (result != null)
-                {
-                    A3Request a3Request = BuildQuoteResponse(result);
-
-                    var access_token = GetA3Token();
-                    if (!string.IsNullOrEmpty(access_token))
-                    {
-                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-
-                        var client = new RestClient(_config.BaseUrl);
-                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                            .AddHeader("Authorization", "Bearer " + access_token)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddJsonBody(_a3RequestBodyJsonElement);
-
-                        var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
-                        return a3Response;
-                    }
-
-                    //A3Response a3Response = new A3Response();
-                }
-
+                var result =  _quoteAutoResponseService.GetQuoteA3Response(quoteId);
+                return result.Result;
             }
-            catch (Exception ex)
+            catch (Exception )
             {
-                _logger.LogError("Error Submitting Request back :" + quoteId);
+                _logger.LogError("Error Submitting Request back quoteid: {0}" + quoteId);
             }
            
 
@@ -228,6 +254,57 @@ namespace QuoteEngineAPI.Controllers
            
         }
 
+        public static void AwakeDownstreamAPIs(ILogger<QuoteEngineController> _logger)
+        {
+            if(lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) *  (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<QuoteEngineController>  _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
         string GetA3Token()
         {
             try
@@ -260,12 +337,44 @@ namespace QuoteEngineAPI.Controllers
             }
             return string.Empty;
         }
+        string GetA3TokenviaProxy(string proxyAddress)
+        {
+            try
+            {
+
+                var client = new RestClient(proxyAddress);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+
+            }
+            return string.Empty;
+        }
 
         A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
             A3Request a3Request = new A3Request();
             List<A3Record> _request = new List<A3Record>();
-           
+
             foreach (dynamic o in _quoteList)
             {
                 _request.Add(
@@ -273,11 +382,11 @@ namespace QuoteEngineAPI.Controllers
                     {
                         attributes = new A3Attributes()
                         {
-                            type= "Quote_Request_Rates__c",
-                            url= "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
-                            referenceId= RandomString(5)
+                            type = "Quote_Request_Rates__c",
+                            url = "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                            referenceId = RandomString(5)
                         },
-                        Quote_Location_Option__c=o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
+                        Quote_Location_Option__c = o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
                         Quote_Request_ID__c = o.QuoteRequestID.ToString(),
                         Quote_Request_Status__c = o.QuoteRequestStatus,
                         Quote_ID__c = o.A3QuoteID.ToString(),
@@ -286,14 +395,16 @@ namespace QuoteEngineAPI.Controllers
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
-                        Read_Flag__c = (o.ReadFlag=="t"?true:false),
-                        RFQ_Number__c = o.RFQNumber==null?null:Convert.ToInt64(o.RFQNumber.ToString()), //Convert.ToInt64( o.RFQNumber.ToString().Replace("RFQ# ","")),
-                        Pim_Product_Pricing_ID__c = o.PimProductPricingID.ToString(),
+                        Read_Flag__c = (o.ReadFlag == "t" ? true : false),
+                        Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
+                        RFQ_Number__c = o.RFQNumber,
+                        Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
                         Access_Type__c = o.AccessType,
@@ -301,16 +412,17 @@ namespace QuoteEngineAPI.Controllers
                         Product_Group__c = o.ProductGroup,
                         Vendor__c = o.VendorName,
                         Frequency__c = o.Frequency,
-                       
-                        QE_Cost__c = o.Cost.ToString(),
-                        Product_Rate__c = o.Rate.ToString(),
-                        
+
+                        QE_Cost__c = o.Cost == null ? null : o.Cost.ToString(),
+                        Product_Rate__c = o.Rate == null ? null : o.Rate.ToString(),
+
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
-                        Download_Speed__c  = Convert.ToDouble( o.DownloadSpeedInKbps.ToString()).ToString(),
-                        Upload_Speed__c = Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        Ip_Quantity__c = o.IpQuantity,
+                        ProductRateType__c = o.ProductRateType,
+                        Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
+                        Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
+                        Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         Contract_Term__c = o.ContractTerm,
                         Carrier_Address__c = o.CarrierAddress,
                         Carrier_City__c = o.CarrierCity,
@@ -319,32 +431,92 @@ namespace QuoteEngineAPI.Controllers
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                       // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        House_Number__c = o.houseNumber,
+                        House_Number_Suffix__c = o.houseNumberSuffix,
+                        Street_Prefix__c = o.streetPrefix,
+                        Street_Name__c = o.streetName__c,
+                        Street_Suffix__c = o.streetSuffix,
+                        Thorough_Fare__c = o.Thoroughfare,
+                        Unit_Type__c = o.unitType,
+                        Unit_Value__c = o.unitValue,
+                        Elevation_Type__c = o.elevationType,
+                        Elevation_Value__c = o.elevationValue,
+                        Structure_Type__c = o.structureType,
+                        Structure_Value__c = o.structureValue,
+                        Range_Start_Number__c = o.rangeStartNumber,
+                        Range_End_Number__c = o.rangeEndNumber,
+                        Range_Side_Type__c = o.rangeSideType
                     }
                 );
             }
 
             a3Request.records = _request.ToArray();
 
-            
+
 
             return a3Request;
 
         }
-
-
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
             _logger.LogInformation("status request - received", quoteId);
-            return "In progress";
+            bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
+            return "In progress -" + quoteId + " isexists: " + isAdded;
+
+            // return "In progress -";
         }
 
+
+        [HttpPost]
+        [Route("CallA3ViaProxy")]
+        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
+            {
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 15000
+            };
+
+            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
+            _logger.LogInformation("PROXY TEST token=" + access_token);
+
+           var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
+
+            A3Request a3Request = BuildQuoteResponse(result);
+
+            if (!string.IsNullOrEmpty(access_token))
+            {
+                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                _logger.LogInformation("PROXY TEST json =" + _a3RequestJson);
+                var client = new RestClient(requestTestA3.proxyUrl);
+                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + access_token)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(_a3RequestBodyJsonElement);
+
+               
+                _logger.LogInformation("PROXY TEST QE- A3 Data Submission calling:{0} ", requestTestA3.proxyUrl+ "/" + _config.ServiceRoute);
+                var a3Response = await client.PostAsync(a3RestRequest);
+                _logger.LogInformation("PROXY TEST response =" + a3Response.Content.ToString());
+
+                return a3Response.Content;
+            }
+
+            return null;
+
+        }
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
         private string RandomString(int size)
         {
-            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string pool = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
             var builder = new StringBuilder();
 
             for (var i = 0; i < size; i++)

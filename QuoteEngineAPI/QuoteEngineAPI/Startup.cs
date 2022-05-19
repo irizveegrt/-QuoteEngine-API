@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
 using QuoteEngineAPI.EventBusConsumer;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI
 {
@@ -34,6 +35,9 @@ namespace QuoteEngineAPI
 
             services.Configure<ServerConfiguration>(options =>
             {
+                options.AddressUrl = Configuration.GetSection("Server:Address_Service")["Url"];
+                options.ServiceAvailabilityUrl = Configuration.GetSection("Server:Service_Availability_Service")["Url"];
+
                 options.BaseUrl = Configuration.GetSection("Server:SFConfig")["baseUrl"];
                 options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
                 options.AuthRoute = Configuration.GetSection("Server:SFConfig")["authRoute"];
@@ -42,6 +46,7 @@ namespace QuoteEngineAPI
                 options.Password = Configuration.GetSection("Server:SFConfig")["password"];
                 options.ClientID = Configuration.GetSection("Server:SFConfig")["clientId"];
                 options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
+                options.SFOrigin = Configuration.GetSection("Server:SFConfig")["SFOrigin"];
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
             });
 
@@ -89,6 +94,7 @@ namespace QuoteEngineAPI
             services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityBBResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
+            services.AddScoped<QuoteAutoResponseService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

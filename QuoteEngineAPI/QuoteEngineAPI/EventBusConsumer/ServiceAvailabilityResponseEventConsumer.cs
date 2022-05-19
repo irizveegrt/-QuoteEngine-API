@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging;
 using QE.Business.Entities;
 using System;
 using System.Threading.Tasks;
+using System.Linq;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -15,49 +17,52 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly IMapper _mapper;
         private readonly ILogger<ServiceAvailabilityResponseEventConsumer> _logger;
 
-        private readonly QuoteRepository _repository;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         // private readonly ServerConfiguration _config;
 
         public ServiceAvailabilityResponseEventConsumer(IMapper mapper, ILogger<ServiceAvailabilityResponseEventConsumer> logger,
-            QuoteRepository repository
-            // IOptionsMonitor<ServerConfiguration> config
+             QuoteAutoResponseService quoteAutoResponseService
             )
         {
-            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _repository = repository;
-            // _config = config.CurrentValue;
-
+            _quoteAutoResponseService = quoteAutoResponseService;
         }
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
-            await Task.Run(( ) =>
+            
+            await Task.Run(async ( ) =>
             {
-                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
-
-                if(context.Message != null && context.Message._msResponse == null)
+                if(context == null)
                 {
-                    _logger.LogInformation("Service Availability Event RESPONSE: No Quotes for the adfress provided.");
+                    _logger.LogInformation("Service Availability Event RESPONSE context null" );
                     return;
                 }
-                // var command = _mapper.Map<command>(context.Message);
-                //  var result = await _mediator.Send(command);
-                var _list = context.Message._msResponse.quotes;
-
-                foreach (var e in _list)
+                if (context.Message == null)
                 {
-                    _logger.LogInformation("event data: {1}, {0}", e.providers, e.term_months);
+                    _logger.LogInformation("Service Availability Event RESPONSE context message empty");
+                    return;
                 }
 
-                // TODO: update status
+                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                
+                var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
 
-                // TODO: check if batch is complete
+                if (context.Message != null && context.Message._msResponse != null)
+                {
+                    _logger.LogInformation("Service Availability Response Event consumed successfully. ms response:{0}", context.Message._msResponse);
 
-                // TODO: prepare package to publish to A3
+                    if (context.Message != null && context.Message._msResponse != null && context.Message._msResponse.rfqNotes != null && context.Message._msResponse.rfqStatus != null)
+                    {
+                        _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("Service Availability Response Event consumed successfully. MS response is null ");
+                }
 
-                _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
             });
         }
 

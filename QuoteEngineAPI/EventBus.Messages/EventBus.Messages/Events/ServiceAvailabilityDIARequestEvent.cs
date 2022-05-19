@@ -5,7 +5,16 @@ namespace EventBus.Messages.Events
 { 
     public class ServiceAvailabilityDIARequestEvent : IntegrationBaseEvent
     {
-        public int QuoteRequestProductLocationID { get; set; }
+        public int QuoteRequesttId { get; set; }
+        public int QuoteRequestLocationId { get; set; }
+
+        public int QuoteRequestLocationProductId { get; set; }
+
+        public string productFamily { get; set; }
+        public string ProductType { get; set; }
+        public string AccessType { get; set; }
+        public string SpeedInMbps { get; set; }
+
         public MSRequest _msDiaRquest { get; set; }
         
     }

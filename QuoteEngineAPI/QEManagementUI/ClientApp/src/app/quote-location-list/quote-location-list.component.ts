@@ -60,7 +60,13 @@ export class QuoteLocationListComponent implements OnInit, AfterViewInit {
   };
 
   ngOnInit(): void {
-    this.displayedColumns = ['quoteLocationID', 'name', 'address', 'notes'];
+    this.displayedColumns = [
+      'quoteLocationID',
+      'quoteRequestDetailStatus',
+      'name',
+      'address',
+      'notes',
+    ];
   }
 
   insertComponent(index: number) {

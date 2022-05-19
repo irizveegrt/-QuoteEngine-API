@@ -5,37 +5,67 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MassTransit;
 using Domain.Configuration;
-using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
-using NetworkIntelligence.Models;
 using NetworkIntelligence.Services;
+using ServiceAvailabilityAPI.Repositories;
+using QE.Business.Entities;
+using Newtonsoft.Json;
+using EbondedCarrier.Services;
+using System.Linq;
+using ServiceAvailabilityAPI.Services;
+using System.Diagnostics;
+using System;
+using RestSharp;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
-        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, NetworkIntelligenceService networkIntelligenceService)
+        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, 
+            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService)
         {
             _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
+            _carrierService = carrierService;
+            Dependencies = new Dictionary<string, string>(){
+                { "QE_Service", _config.QEUrl},
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("NetworkIntelligenceConsumer.Consume ENTER", context);
-
-            int quoteRequestLocationId = context.Message.QuoteRequestLocationId;
-
-            var results = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-
-            _logger.LogInformation("NetworkIntelligenceConsumer.Consume EXIT", results);
-
-            // TODO: this is just to test connectivity - it should be removed in future or refactored.
-            await _publishEndpoint.Publish(new ConnectedToFiberBroadbandResponseEvent()
+            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
             {
-                QuoteRequestLocationID = context.Message.QuoteRequestLocationId,
-                _networkIntelligenceResponse = results
-            });
+                QuoteRequestId = context.Message.QuoteRequestId,
+                QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+            };
+        
+            var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+            SAresponse._networkIntelligenceResponse = resultsNI;
+
+            if (resultsNI.Status=="success")
+            {
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+                SAresponse._buildingSilverResponse = resultsBS;
+
+                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                {
+
+                    await _carrierService.QueryEbondedVendors(context.Message);
+
+                }
+            }
+            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+
+
+            // return data- but mostly for status changes.
+            await _publishEndpoint.Publish(SAresponse);
 
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
         }
@@ -45,6 +75,62 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
+        private readonly CarriersService _carrierService;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
+
+        public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
+        {
+            if (lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
     }
 }

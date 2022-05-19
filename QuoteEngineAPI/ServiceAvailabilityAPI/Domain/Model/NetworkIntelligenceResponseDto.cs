@@ -4,13 +4,14 @@ using Newtonsoft.Json;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 #endregion
 
-namespace NetworkIntelligence.Models
+namespace ServiceAvailabilityAPI.Models
 {
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(int quoteRequestId, int quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId, Location location) 
         {
+            RequestId = requestId;
             QuoteRequestId         = quoteRequestId;
             QuoteRequestLocationId = quoteRequestLocationId;
 
@@ -22,6 +23,7 @@ namespace NetworkIntelligence.Models
             Status = "PendingQuery";
         }
 
+        public int RequestId { get; set; }
         public int    QuoteRequestId         { get; set; }
         public int    QuoteRequestLocationId { get; set; }
         public string Message { get; set; }
@@ -118,7 +120,7 @@ namespace NetworkIntelligence.Models
                         public string  AccessMedia  { get; set; }
                         public string  Tech         { get; set; }
                         [JsonProperty(PropertyName = "max_ad_down")]
-                        public int     MaxAdDown    { get; set; } = 0;
+                        public decimal MaxAdDown    { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_ad_up")]
                         public decimal MaxAdUp      { get; set; } = 0;
                         [JsonProperty(PropertyName = "max_cir_down")]

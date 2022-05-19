@@ -15,8 +15,12 @@ using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using ServiceAvailabilityAPI.EventBusConsumer;
 using NetworkIntelligence.Services;
+using EbondedCarrier.Services;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using ServiceAvailabilityAPI.Services;
+using NAPService;
+using ServiceAvailabilityAPI.Handlers;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -37,12 +41,13 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.QuotingConnectionString = Configuration.GetConnectionString("QuotingConnectionString");
-                options.QuotingDataStoreConnectionString = Configuration.GetConnectionString("QuotingDataStoreConnectionString");
+                options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
+                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
             {
+                options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
                 options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
                 options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
                 options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
@@ -65,6 +70,13 @@ namespace ServiceAvailabilityAPI
                     SecondaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["SecondaryKey"]
                 };
 
+                options.CmsApiConfig = new ServerConfiguration.CmsApi
+                {
+                    CmsAuthUrl = Configuration.GetSection("Server:CMSAPIConfig")["AuthUrl"],
+                    CmsBaseUrl = Configuration.GetSection("Server:CMSAPIConfig")["BaseUrl"],
+                    CmsClientId = Configuration.GetSection("Server:CMSAPIConfig")["ClientId"],
+                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")["ClientSecret"],
+                };
 
                 options.PIMAPIConfig = new ServerConfiguration.PIMAPI
                 {
@@ -73,9 +85,40 @@ namespace ServiceAvailabilityAPI
                     PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"],
                     PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"],
                 };
-               
 
+                options.ComastAPIConfig = new ServerConfiguration.ComastAPI
+                {
+                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                };
 
+                options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                };
+                options.AttAPIConfig = new ServerConfiguration.AttAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:AttAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:AttAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:AttAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:AttAPIConfig")["ClientSecret"],
+                    Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
+                };
+                options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientId"],
+                    ClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientPwd"],
+                    Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
+                    GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
@@ -88,6 +131,7 @@ namespace ServiceAvailabilityAPI
 
                 config.AddConsumer<DIAServiceEventConsumer>();
                 config.AddConsumer<NetworkIntelligenceConsumer>();
+                //todo config.AddConsumer<EquipmentServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
@@ -96,21 +140,34 @@ namespace ServiceAvailabilityAPI
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
+
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
+
+                    //todo cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c => {
+                    //    c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
+                    //});
                 });
             });
             services.AddMassTransitHostedService();
 
             // General Configuration
             services.AddScoped<DIAServiceEventConsumer>();
+            services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
-            services.AddScoped<ServiceAvailabilityRepository>();
+            services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
-            services.AddScoped<NetworkIntelligenceRepository>();
+            services.AddScoped<BroadbandRepository>();
             services.AddScoped<QuoteRepository>();
-            services.AddScoped<QuoteDataStoreRepository>();
+            services.AddScoped<PimService>();
+            services.AddScoped<CmsApiClient>();
+            services.AddScoped<CarriersService>();
+     
+            services.AddScoped<NAPServicePort, NAPServicePortClient>();
+            services.AddScoped<EbondedCarrierRepository>();
+            services.AddScoped<EbondedCarrierService>();
+            services.AddScoped<EbondedCarrierHandlers>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

@@ -23,13 +23,15 @@ namespace QE.Business.Entities
         public string Standardized_Address2__c { get; set; }
         public string Standardized_City__c { get; set; }
         public string Standardized_State__c { get; set; }
+        public string Standardized_Zip__c { get; set; }
         public string Melissa_Data_Address_Key__c { get; set; }
         public string Granite_Quote_Location_Product_ID__c { get; set; }
         public string Quote_Request_Location_Product_Id__c { get; set; }
         public string Record_Status__c { get; set; }
         public string Record_Error_Info__c { get; set; }
         public Boolean Read_Flag__c { get; set; }
-        public long? RFQ_Number__c { get; set; }
+        public Boolean Cheapest_Product__c { get; set; }
+        public string RFQ_Number__c { get; set; }
         public string Pim_Product_Pricing_ID__c { get; set; }
         public string Product_Family__c { get; set; }
         public string Product_Type__c { get; set; }
@@ -43,9 +45,10 @@ namespace QE.Business.Entities
         public string Product_Detail1__c { get; set; }
         public string Product_Detail2__c { get; set; }
         public string Product_Detail3__c { get; set; }
+        public string ProductRateType__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
-        public Int32 Ip_Quantity__c { get; set; }
+        public Int32? Ip_Quantity__c { get; set; }
         public string Contract_Term__c { get; set; }
         public string Carrier_Address__c { get; set; }
         public string Carrier_City__c { get; set; }
@@ -55,6 +58,24 @@ namespace QE.Business.Entities
         public string Prequal_Results__c { get; set; }
         public string Prequal_Status__c { get; set; }
         public string Prequal_Service_Ability_ID__c { get; set; }
+
+                                 
+        public string House_Number__c { get; set; }
+        public string House_Number_Suffix__c { get; set; }
+        public string Street_Prefix__c { get; set; }
+        public string Street_Name__c { get; set; }
+        public string Street_Suffix__c { get; set; }
+        public string Thorough_Fare__c { get; set; }
+        public string Unit_Type__c { get; set; }
+        public string Unit_Value__c { get; set; }
+        public string Elevation_Type__c { get; set; }
+        public string Elevation_Value__c { get; set; }
+        public string Structure_Type__c { get; set; }
+        public string Structure_Value__c { get; set; }
+        public string Range_Start_Number__c { get; set; }
+        public string Range_End_Number__c { get; set; }
+        public string Range_Side_Type__c { get; set; }
+        
     }
 
     public class A3Attributes
