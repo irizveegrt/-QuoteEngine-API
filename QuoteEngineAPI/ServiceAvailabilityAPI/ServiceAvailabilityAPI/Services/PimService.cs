@@ -660,6 +660,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception e)
             {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
 
             }
