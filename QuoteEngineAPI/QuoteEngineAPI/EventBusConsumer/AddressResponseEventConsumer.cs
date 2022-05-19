@@ -168,6 +168,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     // Add Filter for Equipment and Grid
                     #region Access Equipment
+                    /*
                     var quoteServicableDbContext_Equp = quoteServicableDbContext
                         .Where(p => p.product.ProductFamily.ToUpper() == "ACCESS" && p.product.ProductType.ToUpper() == "EQUIPMENT")
                         .ToList<QuoteServicableDB>();
@@ -187,7 +188,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         await _publishEndpoint.Publish<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
                         await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
-
+                    */
                    #endregion
 
                 }

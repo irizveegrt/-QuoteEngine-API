@@ -652,9 +652,10 @@ namespace DomainQE.Repositories
 							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
 							IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
-							ProductDesc = item.ProductDesc,
-							ProductBillingType =item.ProductBillingType,
-							ProductVendor = item.ProductVendor
+							//todo
+							//ProductDesc = item.ProductDesc,
+							//ProductBillingType =item.ProductBillingType,
+							//ProductVendor = item.ProductVendor
 						}
 
 

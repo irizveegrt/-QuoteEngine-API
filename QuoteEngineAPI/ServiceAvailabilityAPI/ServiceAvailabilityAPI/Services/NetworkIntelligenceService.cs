@@ -164,14 +164,16 @@ namespace NetworkIntelligence.Services
 
         public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();  CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
-                    var cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                     if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                     {
@@ -188,6 +190,19 @@ namespace NetworkIntelligence.Services
                 cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                 await _broadbandRepository.SaveCmsApiResponse(connectedToFiberBroadbandEvent.QuoteRequestId, cmsApiResponseWrapper);
+
+
+                foreach (var cmsApiResponse in cmsApiResponseWrapper.Data)
+                {
+                    var pimResponseId = cmsApiResponse.CallerQueryId;
+                    var noCostFound   = cmsApiResponse.HasErrors && (cmsApiResponse.Errors[0].StartsWith("No Match Found") || cmsApiResponse.Errors[0].StartsWith("No Cost Data found"));
+                    var ststus        = cmsApiResponse.HasErrors? (noCostFound? QuoteDetailStatus.NoCMSPriceFound: QuoteDetailStatus.ErrorCMS): QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
+
+                    var cmsProductDetailsDto = cmsProductDetailsDtos.Where(x => x.PIMResponseId.ToString() == pimResponseId).FirstOrDefault();
+
+                    if (cmsProductDetailsDto != null)
+                      await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.QuoteRequestLocationProductId, ststus.ToString());
+                }
 
             }
             catch (Exception ex)
