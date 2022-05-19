@@ -127,7 +127,9 @@ namespace QuoteEngineAPI.Controllers
                                 RecordID = location.QuoteRequestLocationID.ToString(),
                                 //QuoteID = qId,
                                 AddressLine1 = location.LocationAddress,
-                                AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                                AddressLine2 =string.Concat(
+                                                location.BuildingApt == null?string.Empty:location.BuildingApt,
+                                                location.FloorSuite == null ? string.Empty:location.FloorSuite),
                                 City = location.City,
                                 State = location.State,
                                 PostalCode = location.ZipCode
