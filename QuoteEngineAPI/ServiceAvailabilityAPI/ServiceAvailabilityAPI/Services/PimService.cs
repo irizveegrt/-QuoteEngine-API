@@ -368,8 +368,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -386,8 +386,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
+                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                 ServiceLevelTier= item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
