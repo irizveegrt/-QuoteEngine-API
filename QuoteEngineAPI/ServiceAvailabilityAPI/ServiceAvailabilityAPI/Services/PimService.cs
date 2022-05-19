@@ -13,6 +13,7 @@ using System.Data;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -49,11 +50,13 @@ namespace ServiceAvailabilityAPI.Services
             using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
             JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
+
             var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
             var pimRequest = new RestRequest()
                 .AddHeader("Authorization", "Bearer " + access_token)
                 .AddHeader("Content-Type", "application/json")
                 .AddJsonBody(_pimRequestBodyJsonElement);
+            pimRequest.Timeout = 120000;
             pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
             _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
@@ -115,78 +118,100 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
+            string status = string.Empty;
 
-            //Update status: ProductandPricingPending
-            if(!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList) 
-                = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
-
-            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = null;
-            GraniteDefaultRateAndCost _graniteDefaultRateAndCost=null;
-
-            if (productType == "DIA")
+            try
             {
-                (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
-            }
-            else if (productType == "GSE" || productType == "PIP")
-            {
-                _pimSearchList = await GetPIMSearchRecord_GSE(_searchList);
-            }
+                //Update status: ProductandPricingPending
+                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            #region Get RequestID
-            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList)
+                    = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
 
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-            #endregion
-            
-            _logger.LogInformation("Pim Request JSON of QuoteRequestLocationProductID {0}",quoteRequestLocationProductId.ToString());
+                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                List<PimSearch> _pimSearchList = null;
+                GraniteDefaultRateAndCost _graniteDefaultRateAndCost = null;
 
-            _pimResponse = await ConnectPIMApi(_pimSearchList); 
-            _logger.LogInformation("Received PIM Response ");
-
-            #region Process For Response
-            
-            if (_pimResponse.status == "success")// && pimResponse.data.Length>0)
-            {
-                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                #region Response Filter - DIA
                 if (productType == "DIA")
                 {
+                    (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
+                }
+                else if (productType == "GSE" || productType == "PIP")
+                {
+                    _pimSearchList = await GetPIMSearchRecord_GSE(_searchList);
+                }
 
-                    //2. Find IP Block  
-                    var _multipleRecordsIPBlock = pimResponseData
-                                                   .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
-                                                       && r.hasErrors == false).ToList();
-                    pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
-                                    && s.hasErrors == false && s.productAlias != "N/A"
-                        );
-                    
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _logger.LogInformation("Pim Request JSON of QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")// && pimResponse.data.Length>0)
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter - DIA
+                    if (productType == "DIA")
+                    {
+
+                        //2. Find IP Block  
+                        var _multipleRecordsIPBlock = pimResponseData
+                                                       .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
+                                                           && r.hasErrors == false).ToList();
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
+                                        && s.hasErrors == false && s.productAlias != "N/A"
+                            );
+
+                    }
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(pimResponseData.ToList(), _graniteDefaultRateAndCost)
+                                            );
+
+                    //Update status
+                    status = "success";
+                    //if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+
+                    //if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                    //Update status
+                    status = "error";
                 }
                 #endregion
 
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                        RequestDbId, 
-                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), _graniteDefaultRateAndCost)
-                                        );
-
-                //Update status
-                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
             }
-            else
+            catch (Exception e)
+            {
+                _logger.LogError("Error in Pim Service", e.Message);
+
+                status = "error";
+            }
+            finally
             {
                 //Update status
-                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-
-                _pimResponse = null;
-                //comment = "PIM " + "Failed";
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId,null, "Bad Request Error");
-
+                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId,
+                    String.IsNullOrEmpty(status) || status == "error" ? QuoteDetailStatus.ErrorPIM.ToString()
+                    : QuoteDetailStatus.CompletedPIM.ToString()
+                    );
             }
-            #endregion
 
             return _pimResponse;
         }
@@ -244,8 +269,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToInt32(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -807,5 +832,80 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         #endregion
+
+        #region Equipment
+
+        public async Task<PimResponse> QueryPIMApiForEquipment(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+            List<PimSearch> _pimSearchList = null;
+            
+
+            _pimSearchList.Add(new PimSearch()
+            {
+                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
+                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
+                ProductGroup = product.ProductBillingType.ToUpper(),
+                ProductDesc = product.ProductDesc.ToUpper(),
+                ProductDetail1 = "DEVICE", 
+                ProductCode = product.AccessType, //: partnumber
+                VendorName = product.ProductVendor
+            });
+
+            #region Get RequestID
+            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+            #endregion
+
+            _logger.LogInformation("Pim Request JSON of Equp QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+
+            _pimResponse = await ConnectPIMApi(_pimSearchList);
+            _logger.LogInformation("Received PIM Response ");
+
+            #region Process For Response
+
+            if (_pimResponse.status == "success")
+            {
+                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                #region Response Filter 
+                 //N/A
+                #endregion
+
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                        RequestDbId,
+                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        );
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+            }
+            else
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                _pimResponse = null;
+                //comment = "PIM " + "Failed";
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+            }
+            #endregion
+
+            return _pimResponse;
+        }
+        
+        #endregion
+
     }
 }
