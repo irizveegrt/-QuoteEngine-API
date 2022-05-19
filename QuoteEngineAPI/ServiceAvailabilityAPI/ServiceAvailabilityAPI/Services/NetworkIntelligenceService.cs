@@ -162,16 +162,16 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", quoteRequestLocationProductId);
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();  CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                //No need foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
                     cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
@@ -184,13 +184,13 @@ namespace NetworkIntelligence.Services
                 }
 
                 if (cmsApiRequests.Count < 1)
-                    throw new Exception("No CMS Products found for Quote Request Location ID [" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "], " +
-                                        "Quote Request Location ProductIds [" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
+                    throw new Exception("No CMS Products found for Quote Request Location Product ID [" + quoteRequestLocationProductId + "], ");
+                                        //"Quote Request Location ProductIds [" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
 
                 cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                await _broadbandRepository.SaveCmsApiResponse(connectedToFiberBroadbandEvent.QuoteRequestId, cmsApiResponseWrapper);
-
+                await _broadbandRepository.SaveCmsApiResponse(quoteRequestLocationProductId, cmsApiResponseWrapper);
+                
 
                 foreach (var cmsApiResponse in cmsApiResponseWrapper.Data)
                 {
