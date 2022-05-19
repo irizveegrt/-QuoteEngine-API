@@ -201,7 +201,7 @@ namespace NetworkIntelligence.Services
                     var cmsProductDetailsDto = cmsProductDetailsDtos.Where(x => x.PIMResponseId.ToString() == pimResponseId).FirstOrDefault();
 
                     if (cmsProductDetailsDto != null)
-                      await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.PartnerResponseLocationProductId, ststus.ToString());
+                      await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.QuoteRequestLocationProductId, ststus.ToString());
                 }
 
             }
