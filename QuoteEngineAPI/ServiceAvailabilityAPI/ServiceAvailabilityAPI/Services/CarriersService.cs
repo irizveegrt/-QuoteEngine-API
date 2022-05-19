@@ -128,16 +128,21 @@ namespace ServiceAvailabilityAPI.Services
                         break;
                  }
 
-                //PIM Call Starts
+            }
+
+            //PIM Call Starts
+            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+            {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
                 if (_pimResponse != null && _pimResponse.data != null)
                 {
                     // CMS API invocation
-                    var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent);
+                    var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(productId, true);
 
-                    _logger.LogInformation("QueryCmsApi("+ String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) +") resulted", cmsApiResponseWrapper);
+                    _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
                 }
             }
+
 
             return true;
         }

@@ -643,8 +643,9 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMDetailResponseParameter(pimResponseData, null)
                                 );
 
-                    //Update status
+                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
                 else
