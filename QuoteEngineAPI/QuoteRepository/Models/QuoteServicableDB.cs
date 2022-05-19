@@ -50,9 +50,9 @@ namespace DomainQE.Models
         public string IpQuantity { get; set; }
         public string Term { get; set; }
 
-        //public string RouterRequested { get; set; }
-        //public string RouterPartNumber { get; set; }
-        //public string RouterModelNumber  { get; set; }
+        public string ProductDesc { get; set; }
+        public string ProductVendor { get; set; }
+        public string ProductBillingType { get; set; }
 
     }
 

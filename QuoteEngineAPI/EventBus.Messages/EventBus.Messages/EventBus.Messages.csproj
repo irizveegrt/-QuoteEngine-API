@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\QE.Business.Entities\QE.Business.Entities.csproj" />
+    <ProjectReference Include="..\..\QuoteRepository\DomainQE.csproj" />
   </ItemGroup>
 
 </Project>
