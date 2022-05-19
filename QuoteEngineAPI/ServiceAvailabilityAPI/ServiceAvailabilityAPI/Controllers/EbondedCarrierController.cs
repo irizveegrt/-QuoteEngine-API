@@ -47,10 +47,7 @@ namespace ServiceAvailabilityAPI.Controllers
                 }
             }
 
-            return result;
-
-
-            return result;
+            return result;     
         }
         [HttpPost("Verizon")]
         public async Task<EbondedCarrierResponse> VerizonprequalQuery(ConnectedToFiberBroadbandEvent VerizonPrequal)
