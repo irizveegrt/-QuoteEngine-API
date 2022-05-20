@@ -1,0 +1,29 @@
+
+<div mat-dialog-title class="title">{{dialogTitle}}</div>
+<div mat-dialog-content>
+  <div class="row-separator"></div>
+  <div class="row-separator">
+    <table class="table table-responsive granite-table">
+      <thead>
+        <tr>
+          <th class="sortable">Row ID</th>
+          <th class="sortable">Validation Failure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let failure of failures; let even=even;" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'">
+          <td>{{failure.key}}</td>
+          <td>{{failure.value}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="row-separator"></div>
+<div>
+  <div mat-dialog-actions>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>
+  </div>
+
+  <div class="file-download"><a role="button" (click)="downloadImportFailedRecords()" class="granite-link">Download Failed Records</a></div>
+</div>

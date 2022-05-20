@@ -1,0 +1,68 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, NavigationStart, Event as NavigationEvent  } from '@angular/router';
+
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { AppPermissions } from '../../models/constants';
+import { AuthorizationService } from '../../services/authorization.service';
+
+@Component({
+    selector: 'top-nav',
+    templateUrl: './top-nav.component.html',
+    styleUrls: ['./top-nav.component.css']
+})
+export class TopNavComponent implements OnInit {
+  constructor(protected authorizationService: AuthorizationService, private router: Router, private snackBar: MatSnackBar) { 
+
+    this.router.events.subscribe((event: NavigationEvent) => {
+      if (event instanceof NavigationStart) {
+        this.url = event.url;
+
+        this.prevSelectedTab = this.selectedTab;
+
+        this.selectedTab = this.url.startsWith('/healthcheck') ? 1:
+                           this.url.startsWith('/quotes')      ? 2:
+                           this.url.startsWith('/setting')     ? 3: 1;
+
+      }
+    });
+  }
+
+  public appPermissions = AppPermissions;
+
+  url = "";
+  selectedTab = 1;
+  prevSelectedTab = 1;
+  userName: string = this.authorizationService.userName || "Anonymous";
+
+  ngOnInit() { /* NOP */ } 
+
+  hasPermission(permission: AppPermissions) {
+    return true;
+  }
+
+  showSnackbar(msg: string) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', duration:(1000*4) }); }
+
+  // #region Event Handlers
+  brandClick() { this.selectTab(1); }
+  selectTab(tabIndex:number) {
+    let url: string;
+
+    this.prevSelectedTab = this.selectedTab;
+
+    switch((this.selectedTab = tabIndex)) {
+       case 1: url = "healthcheck"; break;
+       case 2: url = "quotes"; break;
+       case 3: url = "setting"; break;
+        default:
+          url = "healthcheck";
+    }
+    //if (url === "costcatalog") {
+    //  this.showSnackbar("This menu option is not implemented, yet.");
+    //  setTimeout(() => { this.selectTab(this.prevSelectedTab); }, 3000);
+    //}
+    //else
+    this.router.navigate(["/"+ url]); 
+  }
+  // #endregion
+}

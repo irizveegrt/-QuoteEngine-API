@@ -1,0 +1,339 @@
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'liga';
+  /* Support for Safari and Chrome. */
+  text-rendering: optimizeLegibility;
+  /* Support for Firefox. */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/********************
+mat-card
+*********************/
+
+.mat-card {
+  font-family: 'Lato', sans-serif !important;
+  margin: 0 0 30px 0 !important;
+}
+
+/********************
+mat-checkbox
+*********************/
+.mat-checkbox-placeholder {
+  font-size: .66rem;
+  font-weight: bold;
+  color: rgba(0,0,0,0.54);
+}
+
+.mat-checkbox-label {
+  font-family: 'Lato', sans-serif !important;
+  line-height: 16px !important;
+}
+
+.mat-checkbox-frame {
+  border-color: #D2D0DF;
+}
+
+.mat-checkbox-layout {
+  margin-bottom: 0;
+}
+
+.mat-checkbox-checkmark {
+  opacity: 0 !important; /*this hides the checkmark itself and makes box fully colored*/
+}
+
+/*.mat-checkbox-inner-container {
+  margin-bottom: 0;
+}*/
+/********************
+mat-drawer
+*********************/
+@media (max-width: 474px) {
+  .mat-drawer-responsive {
+    width: 100%;
+  }
+}
+
+@media (min-width: 475px) {
+  .mat-drawer-responsive {
+    min-width: 350px;
+  }
+
+  .granite-drawer-content-wrapper {
+    min-width: 450px;
+    max-width: 450px;
+    width: 450px;
+  }
+}
+
+.cursor-hand {
+  cursor: pointer !important;
+}
+
+
+.mat-nav-list .mat-list-item {
+  cursor: unset !important;
+}
+
+.mat-list-base .mat-list-item.mat-2-line {
+  height: 55px !important;
+}
+
+  .mat-list-base .mat-list-item.mat-2-line:hover {
+    background-color: #3B5AA9 !important;
+    color: #FFFFFF !important;
+  }
+
+.mat-list-item-content {
+  font-family: 'Lato', sans-serif !important;
+}
+
+.mat-list-item.active {
+  background-color: #3B5AA9 !important;
+  color: #FFFFFF !important;
+}
+
+.mat-drawer-nav-list a:hover {
+  background-color: #3B5AA9 !important;
+  color: #FFFFFF !important;
+}
+
+.mat-drawer-nav-list a.active {
+  background-color: #3B5AA9 !important;
+  color: #FFFFFF !important;
+}
+
+/********************
+mat-expansion
+*********************/
+
+.mat-expansion-panel-header {
+  height: 48px;
+}
+
+.mat-expansion-panel-header-title {
+  font-family: 'Lato', sans-serif !important;
+}
+
+.mat-expansion-panel-content {
+  font-family: 'Lato', sans-serif !important;
+}
+
+/********************
+mat-form-field
+*********************/
+
+.mat-form-field {
+  font-family: 'Lato', sans-serif !important;
+}
+
+.mat-form-field-label {
+  /*color: #000000 !important;*/
+  font-weight: bold !important;
+}
+
+.mat-form-field-underline {
+  transform: perspective(1px);
+}
+
+.mat-form-field.mat-focused .mat-form-field-label {
+  color: #3B5AA9 !important;
+}
+
+.mat-form-field.mat-focused .mat-form-field-ripple {
+  background-color: #3B5AA9 !important;
+}
+
+/********************
+mat-input
+*********************/
+
+.mat-input-element {
+  caret-color: #3B5AA9 !important;
+}
+
+/* i think angular material 8.2.3 fixed this. because regular expansion stopped working when this is in play*/
+/*
+  div.mat-expansion-panel-content:not(.mat-expanded) {
+  height: 0px !important;
+  visibility: hidden !important;
+}
+
+*/
+
+/********************
+mat-snackbar
+*********************/
+
+.center > .mat-simple-snackbar {
+  justify-content: center;
+}
+
+/********************
+mat-spinner
+*********************/
+
+.mat-spinner-export {
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+
+/********************
+mat-tab
+*********************/
+
+.mat-tab-body-content {
+  padding: 20px
+}
+
+.mat-tab-label-active {
+  background-color: #eaf5fe;
+  color: #000000;
+  opacity: 1 !important;
+}
+
+/********************
+mat-tooltip
+*********************/
+
+.mat-tooltip {
+  font-size: 1.1rem !important;
+}
+
+/********************
+mat-slide-toggle
+*********************/
+
+.mat-slide-toggle-content {
+  font-family: 'Lato', sans-serif !important;
+}
+
+/********************
+mat-stepper
+*********************/
+
+.mat-horizontal-stepper-header-container {
+  background-color: #FBFBFC !important;
+}
+
+.mat-stepper-label-position-bottom .mat-horizontal-stepper-header:not(:first-child)::before,
+.mat-stepper-label-position-bottom .mat-horizontal-stepper-header:not(:last-child)::after {
+  top: 42px !important;
+}
+
+.mat-stepper-horizontal-line {
+  top: 42px !important;
+}
+
+.mat-step-label {
+  font-weight: bold !important;
+  font-family: 'Lato', sans-serif !important;
+  font-size: 14px !important;
+}
+
+.mat-stepper-vertical, .mat-stepper-horizontal {
+  font-family: 'Lato', sans-serif !important;
+}
+
+.mat-step-icon-content {
+  font-weight: bold !important;
+  font-family: 'Lato', sans-serif !important;
+  font-size: 14px !important;
+  color: #28282D !important;
+  opacity: .35 !important;
+  top: 17px !important
+}
+
+.mat-step-icon {
+  background-color: #FBFBFC !important;
+  border: 1px solid #EBECEF !important;
+  color: #28282D !important;
+  height: 36px !important;
+  width: 36px !important;
+}
+
+.mat-step-icon-selected {
+  background-color: #FF9537 !important;
+  border: none !important;
+}
+
+  .mat-step-icon-selected .mat-step-icon-content {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+  }
+
+
+.mat-step-label-selected:after {
+  border-radius: 2px;
+  border-top: 5px solid #FF9537;
+  content: '';
+  display: block;
+  margin: 10px -10px 0 -10px;
+}
+
+.mat-horizontal-content-container {
+  background-color: #FBFBFC !important;
+}
+
+.mat-horizontal-stepper-content {
+  background-color: #FBFBFC !important;
+}
+
+/********************
+mat-dialog-title
+*********************/
+
+.mat-dialog-title {
+  font-family: 'Lato', sans-serif !important;
+  font-weight: bold;
+  text-align: center;
+}
+
+
+/********************
+mat-error
+*********************/
+.mat-error {
+  background-color: #D42A2A !important;
+  color: #FFFFFF !important;
+  font-size: 13px;
+  padding: 4px;
+  text-align: center;
+}
+
+.mat-form-field.mat-form-field-invalid {
+  color: #D42A2A !important;
+}
+
+
+/********************
+mat-radio
+*********************/
+
+.mat-radio-checked .mat-radio-inner-circle {
+  transform: scale(1) !important;
+}
+
+/****************************************
+mat-select - Show complete text in dropdown
+*****************************************/
+
+.mat-select-panel mat-option.mat-option {
+  overflow: visible;
+  white-space: pre-wrap;
+  line-height: initial;
+  word-wrap: break-word;
+  margin: 0.01rem 0;
+}

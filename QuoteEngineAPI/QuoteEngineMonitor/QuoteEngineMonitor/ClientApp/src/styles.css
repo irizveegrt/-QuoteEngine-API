@@ -1,0 +1,27 @@
+/* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; width:99.9%; overflow-x:hidden; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+tr > th.sortable { cursor:pointer; }
+
+.cdk-overlay-container { position: fixed; z-index: 10000!important; }
+.mat-snack-bar-container { margin-top:80px!important; max-width:1200px!important;  }
+
+.required:after { position:absolute; top:22px; left:-10px; content: " *"; color: red; }
+
+.nav-pills .nav-link.active { background: transparent; border-radius:8px; height:0px; box-shadow: 0 28px 0 -3px #fff; opacity: 1; }
+
+/* Remove Arrows/Spinners Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.granite-link { text-decoration:underline; cursor:pointer; }
