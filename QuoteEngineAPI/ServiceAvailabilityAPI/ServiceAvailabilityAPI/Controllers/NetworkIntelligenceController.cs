@@ -88,7 +88,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
 
-            var result = await _networkIntelligenceService.QueryCmsApi(connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds[0]);
+            var result = await _networkIntelligenceService.QueryCmsApi(connectedToFiberBroadbandEvent);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 
