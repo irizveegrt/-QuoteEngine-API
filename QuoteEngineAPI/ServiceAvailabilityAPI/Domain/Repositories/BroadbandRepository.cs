@@ -528,7 +528,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["DownloadSpeedInKbps"]  = cmsApiResponse.DownloadSpeedInKb;
 				row["UploadSpeedInKbps"]    = cmsApiResponse.UploadSpeedInKb;
 				row["ElementQuantity"]      = cmsApiResponse.ElementQuantity;
-				row["State"]				= cmsApiResponse.DownloadSpeedInKb;
+				row["State"]				= cmsApiResponse.State;
 				row["Country"]				= cmsApiResponse.Country;
 			}
 

@@ -1,0 +1,26 @@
+.dialog-wrapper { padding-bottom:10px; }
+.title { font-size:20px; font-weight:600; }
+.table-wrapper { min-height:300px }
+
+.mat-table.outer-table { overflow-y:auto; }
+
+.mat-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
+.mat-row .mat-cell { text-align:left; font-size:12px; }
+.mat-row:hover .mat-cell { background:#c3c3c3; }
+
+.mat-column-name { min-width:250px; }
+.mat-column-address { min-width:360px;}
+.mat-column-phone { min-width:120px; }
+.mat-column-notes{ min-width:420px; }
+
+tr.detail-row { height: 0; }
+.element-detail { overflow: hidden; display: flex; background:red; }
+
+.inner-table { width: 100%; }
+.inner-table mat-form-field { margin-top: 15px; width: 100%; }
+
+tr.element-row.expanded-row { background:#e3e3e3; }
+tr.element-row:not(.expanded-row):hover { background: #777; }
+tr.element-row:not(.expanded-row):active { background: #efefef; }
+.element-row td { border-bottom-width: 0; }
+

@@ -162,16 +162,16 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationProductId, bool updateSql = true)
+        public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", quoteRequestLocationProductId);
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
 
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();  CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                //No need foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
                     cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
@@ -184,24 +184,24 @@ namespace NetworkIntelligence.Services
                 }
 
                 if (cmsApiRequests.Count < 1)
-                    throw new Exception("No CMS Products found for Quote Request Location Product ID [" + quoteRequestLocationProductId + "], ");
-                                        //"Quote Request Location ProductIds [" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
+                    throw new Exception("No CMS Products found for Quote Request Location ID [" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "], " +
+                                        "Quote Request Location ProductIds [" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + "]");
 
                 cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                await _broadbandRepository.SaveCmsApiResponse(quoteRequestLocationProductId, cmsApiResponseWrapper);
-                
+                await _broadbandRepository.SaveCmsApiResponse(connectedToFiberBroadbandEvent.QuoteRequestId, cmsApiResponseWrapper);
+
 
                 foreach (var cmsApiResponse in cmsApiResponseWrapper.Data)
                 {
                     var pimResponseId = cmsApiResponse.CallerQueryId;
-                    var noCostFound   = cmsApiResponse.HasErrors && (cmsApiResponse.Errors[0].StartsWith("No Match Found") || cmsApiResponse.Errors[0].StartsWith("No Cost Data found"));
-                    var ststus        = cmsApiResponse.HasErrors? (noCostFound? QuoteDetailStatus.NoCMSPriceFound: QuoteDetailStatus.ErrorCMS): QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
+                    var noCostFound = cmsApiResponse.HasErrors && (cmsApiResponse.Errors[0].StartsWith("No Match Found") || cmsApiResponse.Errors[0].StartsWith("No Cost Data found"));
+                    var ststus = cmsApiResponse.HasErrors ? (noCostFound ? QuoteDetailStatus.NoCMSPriceFound : QuoteDetailStatus.ErrorCMS) : QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
 
                     var cmsProductDetailsDto = cmsProductDetailsDtos.Where(x => x.PIMResponseId.ToString() == pimResponseId).FirstOrDefault();
 
                     if (cmsProductDetailsDto != null)
-                      await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.QuoteRequestLocationProductId, ststus.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.QuoteRequestLocationProductId, ststus.ToString());
                 }
 
             }
