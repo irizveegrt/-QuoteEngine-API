@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc.Authorization;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using QuoteEngineMonitor.Model;
 using QuoteEngineMonitor.Repository;
@@ -85,8 +84,8 @@ namespace QuoteEngineMonitor
             });
 
             services.AddScoped<EmployeeRepository>();
-            services.AddScoped<QuoteRepository>(); 
-            services.AddHealthChecksUI().AddInMemoryStorage(); // .AddSqlServerStorage(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+            services.AddScoped<QuoteRepository>();
+            services.AddHealthChecksUI().AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString")); // .AddInMemoryStorage();
 
             services.AddSwaggerGen();
         }
