@@ -546,7 +546,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
 
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
-                    grtVendorDecidedWhenMultipleVendorExist = pimResponseData.FirstOrDefault().vendorName; //By Default: When single vendor exists
+                    grtVendorDecidedWhenMultipleVendorExist = pimResponseData.FirstOrDefault().vendorName.ToUpper(); //By Default: When single vendor exists
                     
                     
                     #region RuleNo_BB001 
@@ -570,20 +570,20 @@ namespace ServiceAvailabilityAPI.Services
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
                         }
 
-                        grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName;
+                        grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
                                 && s.hasErrors == false 
                                 && s.index != _recordFilteredBySpeed.index);
 
                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
-                                 s.vendorName != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                 s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
                                 );
                     }
 
                     //2. Find IP Block IPQuantity 
                     var _multipleRecordsIPqty = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
                                                         && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
@@ -600,7 +600,7 @@ namespace ServiceAvailabilityAPI.Services
                            .FirstOrDefault();
                         }
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist 
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
 
@@ -608,14 +608,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     //3. Find Installation ProductAlias=null
                     var _multipleRecordsIPBlock = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
+                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
                             .Where(p => p.productAlias == "N/A")
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
 
 
@@ -623,14 +623,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     //4. Find MODEM with selected graniteVendor
                     var _multipleRecordsModem = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
+                                                    .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
                     if (_multipleRecordsModem != null)
                     {
                         var _recordFilteredByProductModem = _multipleRecordsModem
                             .FirstOrDefault();
 
                         pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM" 
-                                && s.vendorName == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductModem.index);
 
                     }
@@ -684,8 +684,10 @@ namespace ServiceAvailabilityAPI.Services
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
+                int i = 0;
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
+                    ++i;
                     List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto);
                     _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
                 }
