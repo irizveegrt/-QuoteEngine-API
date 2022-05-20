@@ -42,7 +42,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryEbondedVendors(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-            
+
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
             foreach (var vendor in VendorMapping)
@@ -58,7 +58,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            
+
                         }
                         else
                         {
@@ -72,7 +72,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            
+
                         }
                         else
                         {
@@ -86,7 +86,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                           
+
                         }
                         else
                         {
@@ -99,7 +99,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
-                           
+
                         }
                         else
                         {
@@ -112,7 +112,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            
+
                         }
                         else
                         {
@@ -121,12 +121,12 @@ namespace ServiceAvailabilityAPI.Services
                         break;
 
                     case "FRONTIER":
-                        
+
                         break;
                     default:
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
-                 }
+                }
 
             }
 
@@ -134,14 +134,11 @@ namespace ServiceAvailabilityAPI.Services
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                if (_pimResponse != null && _pimResponse.data != null)
-                {
-                    // CMS API invocation
-                    var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(productId, true);
-
-                    _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
-                }
             }
+            // CMS API invocation
+            var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent, true);
+
+            _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
 
 
             return true;
