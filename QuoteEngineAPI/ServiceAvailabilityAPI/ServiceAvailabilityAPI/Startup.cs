@@ -131,7 +131,7 @@ namespace ServiceAvailabilityAPI
 
                 config.AddConsumer<DIAServiceEventConsumer>();
                 config.AddConsumer<NetworkIntelligenceConsumer>();
-                //todo config.AddConsumer<EquipmentServiceEventConsumer>();
+                config.AddConsumer<EquipmentServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
@@ -145,9 +145,10 @@ namespace ServiceAvailabilityAPI
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
-                    //todo cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c => {
-                    //    c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
-                    //});
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
+                    {
+                        c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();

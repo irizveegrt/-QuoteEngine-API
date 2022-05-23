@@ -346,7 +346,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductCodeDesc = item.ProductDesc,//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
+                                ProductDesc = item.ProductDesc,//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName="Granite",
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
@@ -581,24 +581,23 @@ namespace ServiceAvailabilityAPI.Services
                                 );
                     }
 
-                    //2. Find IP Block IPQuantity 
+                    //2. Find IP Block IPQuantity - lower than or equal
                     var _multipleRecordsIPqty = pimResponseData
                                                     .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
                                                         && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
-                            .Where(i => i.ipQuantity >=A3ipQuantity)
-                            .OrderBy(or=>or.ipQuantity)
+                            .Where(i => i.ipQuantity <=A3ipQuantity)
+                            .OrderByDescending(or=>or.ipQuantity)
                             .FirstOrDefault();
 
-                       if(_recordFilteredByIpQty==null)
-                        {
-                            _recordFilteredByIpQty = _multipleRecordsIPqty
-                          // .Where(i => i.ipQuantity >= A3ipQuantity)
-                           .OrderByDescending(or => or.ipQuantity)
-                           .FirstOrDefault();
-                        }
+                       //if(_recordFilteredByIpQty==null)
+                       // {
+                       //     _recordFilteredByIpQty = _multipleRecordsIPqty
+                       //    .OrderByDescending(or => or.ipQuantity)
+                       //    .FirstOrDefault();
+                       // }
 
                         pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
                                     && s.hasErrors == false
@@ -755,7 +754,7 @@ namespace ServiceAvailabilityAPI.Services
                         new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = item.ProductFamily.ToUpper(),
+                            ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
                             ProductType = "SERVICE",
                             ProductGroup = item.GraniteProductGroup,
                             AccessType = item.GraniteAccessType,//cable
@@ -774,7 +773,7 @@ namespace ServiceAvailabilityAPI.Services
                             new PimSearch()
                             {
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = item.ProductFamily,
+                                ProductFamily = "BROADBAND", //item.ProductFamily,
                                 ProductType = "FEATURE",
                                 ProductGroup = item.GraniteProductGroup,
                                 AccessType = item.GraniteAccessType,
@@ -784,7 +783,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 VendorName = itemGrtVendor, //item.GraniteVendor,
                                 ContractTerm = _term,
-                                //Get IpQuantity = item.A3IpQuantity or higher than this
+                                //Get IpQuantity = item.A3IpQuantity or lower than this
 
                                 StateCode = item.State
                                 //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
@@ -799,7 +798,7 @@ namespace ServiceAvailabilityAPI.Services
                                   new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                      ProductFamily = item.ProductFamily,
+                                      ProductFamily = "BROADBAND", //item.ProductFamily,
                                       ProductType = "SERVICE",
                                       ProductGroup = item.GraniteProductGroup,
                                       AccessType = item.GraniteAccessType,
@@ -818,7 +817,7 @@ namespace ServiceAvailabilityAPI.Services
                         new PimSearch()
                                   {
                                       CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                      ProductFamily = item.ProductFamily,
+                                      ProductFamily = "BROADBAND", //item.ProductFamily,
                                       ProductType = "EQUIPMENT",
                                       ProductDesc = "MODEM",
                                       ProductDetail1 = "DEVICE",
@@ -842,7 +841,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApi for Equipment QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -909,7 +908,77 @@ namespace ServiceAvailabilityAPI.Services
 
             return _pimResponse;
         }
-        
+
+        public async Task<PimResponse> QueryPIMApiForGuardian(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("QueryPIMApi for Guarian QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+            List<PimSearch> _pimSearchList = null;
+
+
+            _pimSearchList.Add(new PimSearch()
+            {
+                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
+                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
+                ProductGroup = product.ProductBillingType.ToUpper(),
+                ProductDesc = product.ProductDesc.ToUpper(),
+                ProductDetail1 = "DEVICE",
+                ProductCode = product.AccessType, //: partnumber
+                VendorName = product.ProductVendor
+            });
+
+            #region Get RequestID
+            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+            #endregion
+
+            _logger.LogInformation("Pim Request JSON of Equp QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+
+            _pimResponse = await ConnectPIMApi(_pimSearchList);
+            _logger.LogInformation("Received PIM Response ");
+
+            #region Process For Response
+
+            if (_pimResponse.status == "success")
+            {
+                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                #region Response Filter 
+                //N/A
+                #endregion
+
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                        RequestDbId,
+                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        );
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+            }
+            else
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                _pimResponse = null;
+                //comment = "PIM " + "Failed";
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+            }
+            #endregion
+
+            return _pimResponse;
+        }
+
         #endregion
 
     }

@@ -14,6 +14,7 @@ using NITelco	 = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.Ne
 using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
 using Domain.SARepositories.Extensions;
 using Domain.Model;
+using ServiceAvailabilityAPI.Model;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -294,6 +295,115 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return isSuccessful;
 		}
+
+		public async Task<int> UpdateDefaultFlag(int PartnerResponseLocationProductID)
+		{
+			int requestId = -1;
+
+			try
+			{
+
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlag]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						DataTable dataTable = new DataTable();
+						dataTable.Columns.Add("ID", typeof(int));
+
+						var row = dataTable.NewRow();
+						row["ID"] = PartnerResponseLocationProductID;
+						dataTable.Rows.Add(row);
+						
+
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("PartnerResponseLocationProductIDs", dataTable));
+
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						SqlParameter returnCodeOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+						await sqlConnection.OpenAsync();
+						await sqlCommand.ExecuteNonQueryAsync();
+
+						var ret = returnCodeOut.Value;
+
+
+						if (requestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+
+				}
+			}
+			catch (Exception ex)
+			{
+				requestId = -1; _logger.LogError("UpdateA3DefaultShowFlag");// [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
+
+
+				return requestId;
+			}
+
+			return requestId;
+		}
+
+		public async Task<IEnumerable<PreferredProductDtos>> GetBroadbandResponseProducts(int quoteRequestLocationProductID)
+		{
+			var dtos = new List<PreferredProductDtos>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseProducts]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationProductID", quoteRequestLocationProductID));
+
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						SqlParameter returnCodeOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new PreferredProductDtos
+								{
+									PartnerResponseLocationProductID = sqlDataReader.GetInt32("PartnerResponseLocationProductID"),
+									PerferredProduct1 = sqlDataReader.GetStringEx("PerferredProduct1"),
+									PerferredProduct2 = sqlDataReader.GetStringEx("PerferredProduct2"),
+									RequestedDownloadSpeed = sqlDataReader.GetDecimal("RequestedDownloadSpeed"),
+									RequestedUploadSpeed = sqlDataReader.GetDecimal("RequestedUploadSpeed"),
+									VendorName = sqlDataReader.GetStringEx("VendorName"),
+									ProductGroup = sqlDataReader.GetStringEx("ProductGroup"),
+									AccessType = sqlDataReader.GetStringEx("AccessType"),
+									DownloadSpeedInKbps = sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
+									UploadSpeedInKbps = sqlDataReader.GetDecimal("UploadSpeedInKbps"),
+									Price = sqlDataReader.GetDecimal("Price")
+								});
+							}
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("Serviceability.GetBroadbandResponseProducts [" + quoteRequestLocationProductID + "]", ex); }
+
+			return dtos;
+		}
+
 
 		#region Helpers
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, /* NIBroadbandResult niBroadbandResult, */ IEnumerable<ProviderMappingDto> providerMapping)
