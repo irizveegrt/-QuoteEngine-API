@@ -226,13 +226,47 @@ namespace NetworkIntelligence.Services
            // bool blnRtn = false;
             var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
 
-
             PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault();
-            PreferredProductDtos selectedProduct2 = listProduct.FirstOrDefault(); //:Only 2 in list for A3 accessType and A3 accessType2 
-            if (listProduct.Count() > 1)
+            PreferredProductDtos selectedProduct2 = listProduct.LastOrDefault(); //:Only 2 in list for A3 accessType and A3 accessType2 
+           if(listProduct.Count() == 0)
+            {
+                return null;
+            }
+           else if(listProduct.Count() ==1)
+            {
+                return selectedProduct1;
+            }
+            else if (listProduct.Count() > 1)
+            {
                 selectedProduct2 = listProduct.LastOrDefault();
+            }
 
-            if(selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2)
+            PreferredProductDtos requestedItem = new PreferredProductDtos()
+            {
+                PerferredProduct1 = "Requested",
+                DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
+                UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+            };
+            List<PreferredProductDtos> listCollection = new List<PreferredProductDtos>()
+            {
+               // requestedItem,
+                new PreferredProductDtos()
+                {
+                    PerferredProduct1 = "PerferredProduct1",
+                    DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
+                    UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                },
+                new PreferredProductDtos()
+                {
+                    PerferredProduct1 = "PerferredProduct2",
+                    DownloadSpeedInKbps = selectedProduct2.RequestedDownloadSpeed * 1024,
+                    UploadSpeedInKbps = selectedProduct2.RequestedUploadSpeed * 1024
+                }
+            };
+            listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
+          
+            
+            if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2)
             {
                int idown= decimal.Compare(selectedProduct1.DownloadSpeedInKbps, selectedProduct2.DownloadSpeedInKbps);
                int iup = decimal.Compare(selectedProduct1.UploadSpeedInKbps, selectedProduct2.UploadSpeedInKbps);
@@ -246,16 +280,33 @@ namespace NetworkIntelligence.Services
                 }
                 else if(idown != 0 )
                 {
+                    var returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps)
+                        .OrderBy(o => o.DownloadSpeedInKbps);
+
+                    if(returnMultiple.Count()>1)
+                    {
+                        //Check by upload speed
+                        returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps).OrderBy(o => o.DownloadSpeedInKbps);
+                        
+                    }
+                     else
+                    {
+                        var selected = returnMultiple.FirstOrDefault().PerferredProduct1;
+                        if (selected == "PerferredProduct1")
+                        {
+                            return selectedProduct1;
+                        }
+                        else
+                            return selectedProduct2;
+                    }
+
                    decimal d1 = selectedProduct1.DownloadSpeedInKbps - (selectedProduct1.RequestedDownloadSpeed * 1024);
-                    decimal d2 = selectedProduct2.DownloadSpeedInKbps - (selectedProduct2.RequestedDownloadSpeed * 1024);
+                   decimal d2 = selectedProduct2.DownloadSpeedInKbps - (selectedProduct2.RequestedDownloadSpeed * 1024);
 
                    int id= decimal.Compare(d1, d2);
-                    //if(id ==)
+                   
                 }
-                else //iup !=0
-                {
-
-                }
+                
             }
             else
             {
