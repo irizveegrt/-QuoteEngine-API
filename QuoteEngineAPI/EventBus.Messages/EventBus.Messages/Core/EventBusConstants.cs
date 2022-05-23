@@ -20,6 +20,6 @@ namespace EventBus.Messages.Core
 
 		public const string ServiceResponseBBQueue = "bb-queue-response";
 
-		//todo public const string ServiceEqupimentQueue = "equ-queue";
+		public const string ServiceEqupimentQueue = "equ-queue";
 	}
 }

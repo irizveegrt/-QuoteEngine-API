@@ -48,6 +48,8 @@ namespace QE.Business.Entities
         public string ProductRateType__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
+        //public string Display_Download_Speed__c { get; set; }
+        //public string Display_Upload_Speed__c { get; set; }
         public Int32? Ip_Quantity__c { get; set; }
         public string Contract_Term__c { get; set; }
         public string Carrier_Address__c { get; set; }
