@@ -219,6 +219,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
         /// //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+        /// Includes Acess Type T1 Condition
         /// </summary>
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
@@ -233,9 +234,6 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    //string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-                    //_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
-
                     //Product descp= "DIA" : 
                     if (item.AmountType == "NRC")  //NRC Installation
                     {
@@ -296,21 +294,56 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //3. Router/Equipment
-                        if (Convert.ToBoolean(item.RouterRequested))
+                        if(item.GraniteAccessType =="T1")
                         {
+                            // #+1 If AccessType= T1, Add Default Router and Port 
+                            #region AccessType =T1
                             listPimSearch.Add(
-                                    new PimSearch()
-                                    {
-                                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                        ProductFamily = "ACCESS",
-                                        ProductType = "EQUIPMENT",
-                                        ProductGroup = "RENTAL",
-                                        //AccessType = N/A 
-                                        ProductDesc = "UCPE",
-                                        ProductDetail1 = "DEVICE", //ACCESSORY
-                                        ProductCode = item.RouterPartNumber
-                                    });
+                                       new PimSearch()
+                                       {
+                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                           ProductFamily = "ACCESS",
+                                           ProductType = "EQUIPMENT",
+                                           ProductGroup = "RENTAL",
+                                           ProductDesc = "ROUTER",
+                                           ProductDetail1 = "DEVICE",
+                                           ProductCode = "ISR4221/K9"
+                                       });
+
+                            listPimSearch.Add(
+                                       new PimSearch()
+                                       {
+                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                           ProductFamily = "ACCESS",
+                                           ProductType = "EQUIPMENT",
+                                           ProductGroup = "RENTAL",
+                                           ProductDesc = "ROUTER",
+                                           ProductDetail1 = "PORT CARD",
+                                           ProductCode = "NIM-1MFT-T1/E1="
+                                       });
+                            #endregion
                         }
+                        else
+                        {
+                            //3
+                            if (Convert.ToBoolean(item.RouterRequested))
+                            {
+                                listPimSearch.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                            ProductFamily = "ACCESS",
+                                            ProductType = "EQUIPMENT",
+                                            ProductGroup = "RENTAL",
+                                            ProductDesc = "UCPE",
+                                            ProductDetail1 = "DEVICE", 
+                                            ProductCode = item.RouterPartNumber
+                                        });
+                            }
+                        }
+                        
+
+                       
                     }
 
 
@@ -325,6 +358,7 @@ namespace ServiceAvailabilityAPI.Services
             return (listPimSearch, selGraniteCost);
 
         }
+
 
         public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
         {
@@ -712,7 +746,7 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
-                    #region If Granite : Do Acces Type = FE TAIL And Speed = 10M/10M
+                    #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper()=="FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
                         //1. Installation
