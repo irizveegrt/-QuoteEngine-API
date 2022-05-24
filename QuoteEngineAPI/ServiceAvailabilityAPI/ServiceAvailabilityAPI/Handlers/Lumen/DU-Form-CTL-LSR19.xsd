@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by XMLSpy 2008 Professional Ed. Release 2, Concurrent for 10 users (with SMP from 2008-01-12 to 2010-01-12) (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> DU-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+		09-11-2019
+			This DU-Form XSD Package contains Request and responses.
+		1. New Sub Forms
+			i.	INIT_INFO_GRP
+			ii.	END_USER_GRP
+			iii.	PROD_INFO_GRP
+		
+		09-19-2019
+		 i. Added CCNA,DTSENT,IMPCON and IMPCON_TEL_NO under INIT_INFO_GRP.
+		 ii. Added NCON under END_USER_GRP.
+		 iii. Added FEATURE_GRP as parent section.
+		 
+		This schema is developed to support LSOG 2Q19.
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DU  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DU">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="INIT_INFO_GRP"/>
+				<xs:element ref="END_USER_GRP"/>
+				<xs:element ref="PROD_INFO_GRP"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: INIT_INFO_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="INIT_INFO_GRP">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="CC" type="CC_Type"/>
+				<xs:element name="REQTYP" type="REQTYP_Type"/>
+				<xs:element name="ACT" type="ACT_Type"/>
+				<xs:element name="SUP" type="SUP_Type" minOccurs="0"/>
+				<xs:element name="INIT" type="INIT_25_Type"/>
+				<xs:element name="TEL_NO" type="TEL_NO_Type"/>
+				<xs:element name="EMAIL" type="EMAIL_Type" minOccurs="0"/>
+				<xs:element name="CCNA" type="CCNA_Type" minOccurs="0"/>
+				<xs:element name="DTSENT" type="DT_SENT_12_Type" minOccurs="0"/>
+				<xs:element name="IMPCON" type="IMPCON_Type" minOccurs="0"/>
+				<xs:element name="IMPCON_TEL_NO" type="TEL_NO_17_Type" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: END_USER_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="END_USER_GRP">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="NAME" type="NAME_Type"/>
+				<xs:element name="TEL_NO" type="TEL_NO_Type"/>
+				<xs:element name="NCON" type="NCON_Type"/>
+				<xs:element ref="SVC_ADDR_GRP"/>
+				<xs:element ref="SHIP_ADDR_GRP"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- PROD_INFO_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PROD_INFO_GRP">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="DDD" type="DDD_8_Type"/>
+				<xs:element name="APPTIME" type="APPTIME_Type" minOccurs="0"/>
+				<xs:element name="TNS" type="TNS_17_Type"/>
+				<xs:element name="APTCONF" type="APTCONF_Type" minOccurs="0"/>
+				<xs:element name="LNA" type="LNA_Type"/>
+				<xs:element name="TOS" type="TOS_Type"/>
+				<xs:element name="PROJECT" type="PROJECT_Type" minOccurs="0"/>
+				<xs:element name="VI" type="VI_Type" minOccurs="0"/>
+				<xs:element ref="FEATURE_GRP" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="TYPE_OF_DATA" type="TYPE_OF_DATA_Type" minOccurs="0"/>
+				<xs:element name="STIP_BLK_QTY" type="STIP_BLK_QTY_Type" minOccurs="0"/>
+				<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

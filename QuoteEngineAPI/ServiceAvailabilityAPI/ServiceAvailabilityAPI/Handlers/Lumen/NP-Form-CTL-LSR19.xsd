@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> NP-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This NP-Form XSD Package contains Request and Response
+	
+    This schema is developed to support LSOG 2Q19
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: NP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="NP" type="NP"/>
+	<xs:complexType name="NP">
+		<xs:sequence>
+			<xs:element ref="NP_ADMIN" minOccurs="0"/>
+			<xs:element ref="NP_SVC_DET" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: NP_ADMIN  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="NP_ADMIN" type="NP_ADMIN"/>
+	<xs:complexType name="NP_ADMIN">
+		<xs:sequence>
+			<xs:element name="NPQTY" type="NPQTY_5_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: NP_SVC_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="NP_SVC_DET" type="NP_SVC_DET"/>
+	<xs:complexType name="NP_SVC_DET">
+		<xs:sequence>
+			<xs:element name="PORTED_NBR" type="PORTED_NBR_Type" minOccurs="0"/>
+			<xs:element name="TNP" type="TNP_Type" minOccurs="0"/>
+			<xs:element name="CFTN" type="CFTN_Type" minOccurs="0"/>
+			<xs:element name="NPT" type="NPT_Type" minOccurs="0"/>
+			<xs:element name="RTI" type="RTI_Type" minOccurs="0"/>
+			<xs:element name="NPTG" type="NPTG_Type" minOccurs="0"/>
+			<!-- Element sequence changed for CTL start -->
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="LNUM" type="LNUM_Type" minOccurs="0"/>
+			<xs:element name="LNA" type="LNA_Type" minOccurs="0"/>
+			<!-- Element sequence changed for CTL end -->
+			<xs:element ref="BLOCK_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- Retained sections for CTL start -->
+			<xs:element ref="TRANSFER_OF_CALLS_GRP" minOccurs="0"/>
+			<xs:element ref="TRANSFER_OF_CALLS_SEC_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- Retained sections for CTL end -->
+			<xs:element ref="LEAN_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

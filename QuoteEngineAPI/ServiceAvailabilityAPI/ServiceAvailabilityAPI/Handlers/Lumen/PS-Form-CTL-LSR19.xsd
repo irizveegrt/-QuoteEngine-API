@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> PS-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This PS-Form XSD Package contains Request and Response.
+	
+
+    This schema is developed to support LSOG 2Q19
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PS  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PS" type="PS"/>
+	<xs:complexType name="PS">
+		<xs:sequence>
+			<xs:element ref="PS_ADMIN" minOccurs="0"/>
+			<xs:element ref="PS_SVC_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PS_ADMIN  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PS_ADMIN" type="PS_ADMIN"/>
+	<xs:complexType name="PS_ADMIN">
+		<xs:sequence>
+			<xs:element name="PQTY" type="PQTY_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PS_SVC_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PS_SVC_DET" type="PS_SVC_DET"/>
+	<xs:complexType name="PS_SVC_DET">
+		<xs:sequence>
+			<xs:element name="NPI" type="NPI_Type" minOccurs="0"/>
+			<xs:element name="LTOS" type="LTOS_Type" minOccurs="0"/>
+			<xs:element name="TNS" type="TNS_17_Type" minOccurs="0"/>
+			<xs:element name="S" type="S_Type" minOccurs="0"/>
+			<xs:element name="TERS" type="TERS_Type" minOccurs="0"/>
+			<xs:element name="OTN" type="OTN_12_Type" minOccurs="0"/>
+			<xs:element name="RL" type="RL_Type" minOccurs="0"/>
+			<xs:element name="CFA" type="CFA_Type" minOccurs="0"/>
+			<xs:element name="OECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="TSP" type="TSP_Type" minOccurs="0"/>
+			<xs:element name="SAN" type="SAN_30_Type" minOccurs="0"/>
+			<!--added elements ISR,DRT on 07/06/2017-->
+			<xs:element name="ISR" type="ISR_Type" minOccurs="0"/>
+			<xs:element name="DRT" type="DRT_Type" minOccurs="0"/>
+			<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+			<xs:element name="CCEA" type="CCEA_Type" minOccurs="0"/>
+			<xs:element name="JR" type="JR_Type" minOccurs="0"/>
+			<xs:element name="CNAM" type="CNAM_Type" minOccurs="0"/>
+			<xs:element name="SYSTEM_ID" type="SYSTEM_ID_Type" minOccurs="0"/>
+			<xs:element name="SHELF" type="SHELF_Type" minOccurs="0"/>
+			<xs:element name="SLOT" type="SLOT_Type" minOccurs="0"/>
+			<xs:element name="SPORT" type="SPORT_Type" minOccurs="0"/>
+			<xs:element name="RELAY_RACK" type="RELAY_RACK_Type" minOccurs="0"/>
+			<!--<xs:element name="UNIT" type="EquipmentUnit_Type" minOccurs="0"/>-->
+			<xs:element ref="CABLE_CONFIG_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="SVC_DET_GRP" minOccurs="0"/>
+			<xs:element ref="LINE_RESTRICT_2_GRP" minOccurs="0"/>
+			<xs:element ref="BLOCK_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="TRANSFER_OF_CALLS_GRP" minOccurs="0"/>
+			<xs:element ref="CONFIG_GRP" minOccurs="0"/>
+			<xs:element ref="DEMARC_JACK_GRP" minOccurs="0"/>
+			<xs:element ref="FEATURE_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="LEAN_GRP" minOccurs="0"/>
+			<xs:element ref="TRANSFER_OF_CALLS_SEC_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

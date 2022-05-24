@@ -41,26 +41,33 @@ namespace ServiceAvailabilityAPI.Models
                 public string city { get; set; }
                 public string zipCode { get; set; }
             }
-        }     
+        }
         public class Att
         {
             [Serializable]
             public class AttPrequal
             {
-                public QualRequest qualRequest { get; set; }
+                public string externalId { get; set; }
+                public Site site { get; set; }
             }
 
             [Serializable]
-            public class QualRequest
+            public class Site
             {
-                public Location location { get; set; }
-                public string phoneNumber { get; set; }
-                public string siteName { get; set; }
+                public string id { get; set; }
+                public LocationOptions location { get; set; }
+                public Service service { get; set; }
             }
 
             [Serializable]
-            public class Location
+            public class Service
             {
+                 public string id { get; set; }
+            }
+
+            [Serializable]
+            public class LocationOptions
+            {      
                 public string addressLine { get; set; }
                 public string city { get; set; }
                 public string state { get; set; }

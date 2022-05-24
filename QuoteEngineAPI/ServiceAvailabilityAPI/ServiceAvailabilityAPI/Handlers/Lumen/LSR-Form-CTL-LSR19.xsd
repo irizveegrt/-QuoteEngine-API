@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> LSR-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This LSR-Form XSD Package contains Request and Response
+	Changes on 9/11/2019
+	1. APTCON renamed to APTCONF.
+    2. FEATURE_DET moved from before AUTH_INFO_GRP to after.
+    This schema is developed to support LSOG 2Q19
+    
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: AUTHORIZATION  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="AUTHORIZATION" type="AUTHORIZATION"/>
+	<xs:complexType name="AUTHORIZATION">
+		<xs:sequence>
+			<!--<xs:element name="DATED" type="DATED_Type" minOccurs="0"/>
+			<xs:element name="AUTHNM" type="AUTHNM_Type" minOccurs="0"/>-->
+			<xs:element name="AAN" type="AAN_Type" minOccurs="0"/>
+			<xs:element name="NATN" type="NATN_Type" minOccurs="0"/>
+			<xs:element name="NAN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="EXP" type="EXP_Type" minOccurs="0"/>
+			<xs:element name="ER" type="ER_Type" minOccurs="0"/>
+			<xs:element name="PID" type="PID_Type" minOccurs="0"/>
+			<xs:element name="NNSP" type="NNSP_Type" minOccurs="0"/>
+			<xs:element name="ONSP" type="ONSP_Type" minOccurs="0"/>
+			<xs:element name="TOS" type="TOS_Type" minOccurs="0"/>
+			<!--Added element AC on 07/06/2017-->
+			<xs:element name="AC" type="AC_Type" minOccurs="0"/>
+			<xs:element name="SPEC" type="SPEC_Type" minOccurs="0"/>
+			<xs:element name="DLQTY" type="DLQTY_Type" minOccurs="0"/>
+			<xs:element name="DSPTCH" type="DSPTCH_Type" minOccurs="0"/>
+			<xs:element name="DDD" type="DDD_8_Type" minOccurs="0"/>
+			<!-- New Element added for CTL start  -->
+			<xs:element name="APTCONF" type="APTCONF_Type" minOccurs="0"/>
+			<!-- New Element added for CTL end -->
+			<xs:element name="DDD_APPTIME" type="APPTIME_9_Type" minOccurs="0"/>
+			<xs:element name="DDDO" type="DDD_8_Type" minOccurs="0"/>
+			<xs:element name="DDDO_APPTIME" type="APPTIME_9_Type" minOccurs="0"/>
+			<xs:element name="DFDT" type="DFDT_9_Type" minOccurs="0"/>
+			<xs:element name="DFDTO" type="DFDT_9_Type" minOccurs="0"/>
+			<xs:element name="CHC" type="CHC_Type" minOccurs="0"/>
+			<xs:element name="AENG" type="AENG_Type" minOccurs="0"/>
+			<xs:element name="ALBR" type="ALBR_Type" minOccurs="0"/>
+			<xs:element name="SCA" type="SCA_Type" minOccurs="0"/>
+			<!-- <xs:element name="RL" type="RL_Type" minOccurs="0"/> -->
+			<xs:element name="PORTTYP" type="PORTTYP_Type" minOccurs="0"/>
+			<xs:element name="ACTL" type="ACTL_Type" minOccurs="0"/>
+			<xs:element name="SACTL" type="ACTL_Type" minOccurs="0"/>
+			<xs:element name="AI" type="AI_Type" minOccurs="0"/>
+			<xs:element name="APOT" type="APOT_Type" minOccurs="0"/>
+			<xs:element name="LST" type="LST_Type" minOccurs="0"/>
+			<xs:element name="LSO" type="LSO_Type" minOccurs="0"/>
+			<xs:element name="NC" type="NC_Type" minOccurs="0"/>
+			<xs:element name="PBT" type="PBT_Type" minOccurs="0"/>
+			<xs:element name="NCI" type="NCI_Type" minOccurs="0"/>
+			<xs:element name="CHAN" type="ChannelCode_Type" minOccurs="0"/>
+			<xs:element name="SECNCI" type="NCI_Type" minOccurs="0"/>
+			<xs:element name="NPDI" type="NPDI_Type" minOccurs="0"/>
+			<!--<xs:element name="TNE" type="TNE_Type" minOccurs="0"/>-->
+			<xs:element ref="AUTH_INFO_GRP" minOccurs="0"/>
+			<xs:element ref="FEATURE_DET" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: CONTACT  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CONTACT" type="CONTACT"/>
+	<xs:complexType name="CONTACT">
+		<xs:sequence>
+			<xs:element name="INIT" type="INIT_25_Type" minOccurs="0"/>
+			<xs:element name="INIT_TEL_NO" type="TEL_NO_17_Type" minOccurs="0"/>
+			<xs:element name="INIT_EMAIL" type="EMAIL_Type" minOccurs="0"/>
+			<xs:element name="INIT_FAX_NO" type="FAX_NO_Type" minOccurs="0"/>
+			<!--<xs:element name="INIT_ADDR" type="ADDR_GRP" minOccurs="0"/>-->
+			<xs:element name="IMPCON" type="IMPCON_Type" minOccurs="0"/>
+			<xs:element name="IMPCON_TEL_NO" type="TEL_NO_17_Type" minOccurs="0"/>
+			<xs:element name="ALT_IMPCON" type="IMPCON_Type" minOccurs="0"/>
+			<xs:element name="ALT_IMP_TEL_NO" type="TEL_NO_17_Type" minOccurs="0"/>
+			<xs:element name="DSGCON" type="DSGCON_Type" minOccurs="0"/>
+			<xs:element name="DRC" type="DRC_Type" minOccurs="0"/>
+			<xs:element name="DSGCON_TEL_NO" type="TEL_NO_17_Type" minOccurs="0"/>
+			<xs:element name="DSGCON_FAX_NO" type="FAX_NO_Type" minOccurs="0"/>
+			<xs:element name="DSGCON_EMAIL" type="EMAIL_Type" minOccurs="0"/>
+			<xs:element name="DSGCON_ADDR" type="ADDR_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> FEATURE_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="FEATURE_DET" type="FEATURE_DET"/>
+	<xs:complexType name="FEATURE_DET">
+		<xs:sequence>
+			<xs:element name="FA" type="FA_Type" minOccurs="0"/>
+			<xs:element name="AFEATURE" type="AFEATURE_Type" minOccurs="0"/>
+			<xs:element name="AFEATURE_DETAIL" type="FEATURE_DETAIL_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LSR  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LSR" type="LSR"/>
+	<xs:complexType name="LSR">
+		<xs:sequence>
+			<xs:element ref="LSR_ADMIN" minOccurs="0"/>
+			<xs:element ref="LSR_BILL" minOccurs="0"/>
+			<xs:element ref="CONTACT" minOccurs="0"/>
+			<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+			<!-- Customised for CTL  -->
+			<xs:element ref="CTL_DET" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LSR_ADMIN  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LSR_ADMIN" type="LSR_ADMIN"/>
+	<xs:complexType name="LSR_ADMIN">
+		<xs:sequence>
+			<!--Added element BOPI on 07/06/2017-->
+			<xs:element name="BOPI" type="BOPI_Type" minOccurs="0"/>
+			<xs:element name="LOCQTY" type="LOCQTY_Type" minOccurs="0"/>
+			<xs:element name="HTQTY" type="HTQTY_Type" minOccurs="0"/>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="ATN_10_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+			<xs:element name="RESID" type="RESID_20_Type" minOccurs="0"/>
+			<xs:element name="DTSENT" type="DT_SENT_12_Type" minOccurs="0"/>
+			<xs:element name="NOR" type="NOR_4_Type" minOccurs="0"/>
+			<xs:element name="PROJECT" type="PROJECT_Type" minOccurs="0"/>
+			<xs:element name="PROJINDR" type="PROJINDR_Type" minOccurs="0"/>
+			<xs:element name="LSCP" type="LSCP_Type" minOccurs="0"/>
+			<xs:element name="REQTYP" type="REQTYP_Type" minOccurs="0"/>
+			<xs:element name="P" type="P_Type" minOccurs="0"/>
+			<xs:element name="SLI" type="SLI_Type" minOccurs="0"/>
+			<xs:element name="ACT" type="ACT_Type" minOccurs="0"/>
+			<xs:element name="ADET" type="ADET_12_Type" minOccurs="0"/>
+			<xs:element name="MI" type="MI_Type" minOccurs="0"/>
+			<xs:element name="SUP" type="SUP_Type" minOccurs="0"/>
+			<xs:element name="AFO" type="AFO_Type" minOccurs="0"/>
+			<xs:element name="RVER" type="RVER_Type" minOccurs="0"/>
+			<xs:element name="MEU" type="MEU_Type" minOccurs="0"/>
+			<xs:element name="RTR" type="RTR_Type" minOccurs="0"/>
+			<xs:element name="RPON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="RORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="CCNA" type="CNA_Type" minOccurs="0"/>
+			<xs:element name="CC" type="CC_Type" minOccurs="0"/>
+			<xs:element name="RCC" type="CC_Type" minOccurs="0"/>
+			<xs:element name="OCCNA" type="CCNA_Type" minOccurs="0"/>
+			<xs:element name="OCC" type="CC_Type" minOccurs="0"/>
+			<xs:element name="CIC" type="CIC_Type" minOccurs="0"/>
+			<xs:element name="CUST" type="CUST_Type" minOccurs="0"/>
+			<xs:element ref="AUTHORIZATION" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LSR_BILL  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LSR_BILL" type="LSR_BILL"/>
+	<xs:complexType name="LSR_BILL">
+		<xs:sequence>
+			<xs:element name="BI1" type="BI_Type" minOccurs="0"/>
+			<xs:element name="BAN1" type="BAN_Type" minOccurs="0"/>
+			<xs:element name="BI2" type="BI_Type" minOccurs="0"/>
+			<xs:element name="BAN2" type="BAN_Type" minOccurs="0"/>
+			<xs:element name="ACNA" type="CNA_Type" minOccurs="0"/>
+			<xs:element name="EBD" type="EBD_8_Type" minOccurs="0"/>
+			<xs:element name="NRI" type="NRI_Type" minOccurs="0"/>
+			<xs:element name="VTA" type="VTA_Type" minOccurs="0"/>
+			<xs:element ref="ADDR_GRP" minOccurs="0"/>
+			<xs:element ref="BILL_NAME_CONT_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

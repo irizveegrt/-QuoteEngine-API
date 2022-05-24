@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> PSON-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+			01/23/2020
+			This PSON (Pending Service Order Notice) Form XSD Package contains Request and Response
+   		 This schema is developed to support CTL Custom Response Notification
+        </xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PSON  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PSON" type="PSON"/>
+	<xs:complexType name="PSON">
+		<xs:complexContent>
+			<xs:extension base="NOTIFICATION_Type">
+				<xs:sequence>
+					<xs:element ref="DETAIL_GRP" maxOccurs="unbounded"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PSON  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DETAIL_GRP" type="DETAIL_GRP"/>
+	<xs:complexType name="DETAIL_GRP">
+		<xs:complexContent>
+			<xs:extension base="NOTIFICATION_Type">
+				<xs:sequence>
+					<xs:element name="PS_ADMIN" type="PSON_ADMIN"/>
+					<xs:element name="SE" type="PSON_SE" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="LINE_INFO" type="PSON_LINE_INFO" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="DID_INFO" type="PSON_DID_INFO" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="LISTING" type="PSON_LISTING" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="BILLING" type="PSON_BILLING" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="TRAFFIC" type="PSON_TRAFFIC" minOccurs="0" maxOccurs="unbounded"/>
+					<xs:element name="CONTROL" type="PSON_CONTROL" minOccurs="0" maxOccurs="unbounded"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: PS_ADMIN  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:complexType name="PSON_ADMIN">
+		<xs:sequence>
+			<!-- Elements added for CTL start  -->
+			<xs:element name="CC" type="CC_Type" minOccurs="0"/>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="OREF_NUM" type="OREF_NUM_Type"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="ORDSTAT" type="LENGTH_1_Type" minOccurs="0"/>
+			<xs:element name="DD" type="DD_8_Type" minOccurs="0"/>
+			<xs:element name="CD" type="CD_Type" minOccurs="0"/>
+			<xs:element name="ORD_CHG_IND" type="LENGTH_1_Type" minOccurs="0"/>
+			<xs:element name="APPDT" type="DD_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SE  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:complexType name="PSON_SE">
+		<xs:sequence>
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0"/>
+			<xs:element name="FEATURE" type="FEATURE_Type" minOccurs="0"/>
+			<xs:element name="FEATURE_DETAIL" type="FEATURE_DETAIL_999_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LINE_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:complexType name="PSON_LINE_INFO">
+		<xs:sequence>
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0"/>
+			<xs:element name="REF_NUM" type="REF_NUM_Type" minOccurs="0"/>
+			<xs:element name="HID" type="HID_5_Type" minOccurs="0"/>
+			<xs:element name="BCD" type="BCD_Type" minOccurs="0"/>
+			<xs:element name="APPDT" type="APPDT_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DID_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+		<xs:complexType name="PSON_DID_INFO">
+		<xs:sequence>
+			<xs:element name="DTLI" type="WTN_Type" minOccurs="0"/>
+			<xs:element name="DTK" type="LENGTH_4_Type" minOccurs="0"/>
+			<xs:element name="DTGN" type="LENGTH_4_Type" minOccurs="0"/>
+			<xs:element name="DRTI" type="LENGTH_4_Type" minOccurs="0"/>
+			<xs:element name="DTKID" type="LENGTH_10_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="DGOUT" type="LENGTH_2_Type" minOccurs="0"/>
+			<xs:element name="DTNR" type="LENGTH_17_Type" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	
+	<xs:complexType name="PSON_LISTING">
+		<xs:sequence>
+			<!-- Elements added for CTL start  -->
+			<xs:element name="LISTING_INFO" type="PSON_LISTING_INFO_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- Elements added for CTL end  -->
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING_INFO_Type  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:complexType name="PSON_LISTING_INFO_Type">
+		<xs:sequence>
+			<!-- Elements added for CTL start  -->
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="LHLFID" type="LHLFID_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="LHLFIDDATA" type="LHLFIDDATA_Type" minOccurs="0"/>
+			<!-- Elements added for CTL end  -->
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: BILLING  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	
+	<xs:complexType name="PSON_BILLING">
+		<xs:sequence>
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0"/>
+			<xs:element name="LHBFID" type="LHBFID_Type" minOccurs="0"/>
+			<xs:element name="LHBFIDDATA" type="LHBFIDDATA_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: TRAFFIC  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+		<xs:complexType name="PSON_TRAFFIC">
+		<xs:sequence>
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0"/>
+			<xs:element name="LHTFID" type="LHTFID_Type" minOccurs="0"/>
+			<xs:element name="LHTFIDDATA" type="LHTFIDDATA_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: CONTROL  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:complexType name="PSON_CONTROL">
+		<xs:sequence>
+			<xs:element name="ACTION_CODE" type="ACTION_CODE_Type" minOccurs="0"/>
+			<xs:element name="LHCFID" type="LHCFID_Type" minOccurs="0"/>
+			<xs:element name="LHCFIDDATA" type="LHCFIDDATA_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

@@ -44,4 +44,8 @@
     <WCFMetadata Include="Connected Services" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Handlers\Lumen\" />
+  </ItemGroup>
+
 </Project>
