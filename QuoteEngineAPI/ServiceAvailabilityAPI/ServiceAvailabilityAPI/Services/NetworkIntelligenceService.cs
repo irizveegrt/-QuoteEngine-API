@@ -228,6 +228,7 @@ namespace NetworkIntelligence.Services
 
             PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault();
             PreferredProductDtos selectedProduct2 = listProduct.LastOrDefault(); //:Only 2 in list for A3 accessType and A3 accessType2 
+
            if(listProduct.Count() == 0)
             {
                 return null;
@@ -239,6 +240,7 @@ namespace NetworkIntelligence.Services
             else if (listProduct.Count() > 1)
             {
                 selectedProduct2 = listProduct.LastOrDefault();
+                //And Proceed below
             }
 
             PreferredProductDtos requestedItem = new PreferredProductDtos()
@@ -266,51 +268,55 @@ namespace NetworkIntelligence.Services
             listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
           
             
-            if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2)
+            if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2) // When both Same e.g CABLE and CABLE
             {
                int idown= decimal.Compare(selectedProduct1.DownloadSpeedInKbps, selectedProduct2.DownloadSpeedInKbps);
                int iup = decimal.Compare(selectedProduct1.UploadSpeedInKbps, selectedProduct2.UploadSpeedInKbps);
 
                 if(idown == 0 && iup == 0 )
                 {
+                    //Check Price only when same speed
                     int iPrice = decimal.Compare(selectedProduct1.Price, selectedProduct2.Price);
                     if (iPrice==0) return selectedProduct1;
                     else if (iPrice < 0) return selectedProduct1; //s1 is less than s2
                     else if (iPrice > 0) return selectedProduct2;
                 }
+                else if (idown == 0 && iup != 0) //same down but different up
+                {
+                    var returnMultiple = listCollection.Where(x => x.UploadSpeedInKbps >= requestedItem.UploadSpeedInKbps)
+                        .OrderBy(o => o.UploadSpeedInKbps);
+
+                    var selected = returnMultiple.FirstOrDefault();
+                    if (selected.PerferredProduct1 == "PerferredProduct1")
+                    {
+                        return selectedProduct1;
+                    }
+                    else
+                        return selectedProduct2;
+                }
                 else if(idown != 0 )
                 {
+                    //Different speed
                     var returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps)
                         .OrderBy(o => o.DownloadSpeedInKbps);
 
-                    if(returnMultiple.Count()>1)
+                    var selected = returnMultiple.FirstOrDefault(); //Pick closet one.
+                    if (selected.PerferredProduct1 == "PerferredProduct1")
                     {
-                        //Check by upload speed
-                        returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps).OrderBy(o => o.DownloadSpeedInKbps);
-                        
+                        return selectedProduct1;
                     }
-                     else
-                    {
-                        var selected = returnMultiple.FirstOrDefault().PerferredProduct1;
-                        if (selected == "PerferredProduct1")
-                        {
-                            return selectedProduct1;
-                        }
-                        else
-                            return selectedProduct2;
-                    }
-
-                   decimal d1 = selectedProduct1.DownloadSpeedInKbps - (selectedProduct1.RequestedDownloadSpeed * 1024);
-                   decimal d2 = selectedProduct2.DownloadSpeedInKbps - (selectedProduct2.RequestedDownloadSpeed * 1024);
-
-                   int id= decimal.Compare(d1, d2);
-                   
+                    else
+                        return selectedProduct2;
                 }
+                
                 
             }
             else
             {
-                if (selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
+                if (selectedProduct1.PerferredProduct1 == "CABLE" && selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
+                    return selectedProduct1;
+                else if ( //selectedProduct1.PerferredProduct1 == "FIBER" &&
+                    selectedProduct1.PerferredProduct1 == selectedProduct1.ProductGroup && selectedProduct1.AccessType == "DRY LOOP")
                     return selectedProduct1;
                 else
                     return selectedProduct2;
