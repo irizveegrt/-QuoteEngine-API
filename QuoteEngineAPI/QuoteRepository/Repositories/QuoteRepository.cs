@@ -259,7 +259,9 @@ namespace DomainQE.Repositories
 			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
 
 
-			p.Add("@ParentMacnum", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
+
 			p.Add("@SalesRepName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@SolutionEngineerName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);

@@ -125,7 +125,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
-                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
+                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
                         //.Select(l => new QuoteServicableDB
                         //{
                         //    QuoteRequestID = l.QuoteRequestID,
@@ -170,7 +170,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                     #region Access Equipment
                     /*
                     var quoteServicableDbContext_Equp = quoteServicableDbContext
-                        .Where(p => p.product.ProductFamily.ToUpper() == "ACCESS" && p.product.ProductType.ToUpper() == "EQUIPMENT")
+                        .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT" 
+                                    || p.ProductType.ToUpper() =="GUARDIAN")
                         .ToList<QuoteServicableDB>();
 
                     foreach (var item in quoteServicableDbContext_Equp)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
@@ -8,6 +9,7 @@ using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using RestSharp;
 using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -15,18 +17,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityEquipRequestEvent>
     {
         #region Fields
-        private readonly ILogger<DIAServiceEventConsumer> _logger;
+        private readonly ILogger<EquipmentServiceEventConsumer> _logger;
         private readonly ServerConfiguration _config;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly PimService _pimService;
         //private readonly EquipmentService _equpService;
 
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
         public EquipmentServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              IPublishEndpoint publishEndpoint,
-            ILogger<DIAServiceEventConsumer> logger,
+            ILogger<EquipmentServiceEventConsumer> logger,
             PimService pimService)
             //EquipmentService equpService)
         {
@@ -52,7 +57,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                var _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                QE.Business.Entities.PimResponse _pimResponse =null;
+
+                if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
+                     _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                    _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+
+
                 if (_pimResponse != null && _pimResponse.data != null)
                 {
                     //Call CMS for COST update
@@ -77,5 +89,58 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
 
         }
+
+        public static void AwakeDownstreamAPIs(ILogger<EquipmentServiceEventConsumer> _logger)
+        {
+            if (lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<EquipmentServiceEventConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
+
     }
 }
