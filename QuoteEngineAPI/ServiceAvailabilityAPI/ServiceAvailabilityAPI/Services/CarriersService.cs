@@ -134,7 +134,7 @@ namespace ServiceAvailabilityAPI.Services
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-               //todo await _networkIntelligenceService.FindCheapestProduct(productId);
+                await _networkIntelligenceService.FindCheapestProduct(productId);
             }
             
            
