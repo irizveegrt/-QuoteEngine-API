@@ -619,6 +619,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("ElementQuantity", typeof(int));
 			dataTable.Columns.Add("State", typeof(string));
 			dataTable.Columns.Add("Country", typeof(string));
+			dataTable.Columns.Add("IpType", typeof(string));
 
 			foreach (var cmsApiResponse in dto.Data)
 			{
@@ -640,6 +641,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ElementQuantity"]      = cmsApiResponse.ElementQuantity;
 				row["State"]				= cmsApiResponse.State;
 				row["Country"]				= cmsApiResponse.Country;
+				row["IpType"]			    = cmsApiResponse.IpType;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
