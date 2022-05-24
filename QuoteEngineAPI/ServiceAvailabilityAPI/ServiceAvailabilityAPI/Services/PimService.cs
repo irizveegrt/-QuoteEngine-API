@@ -138,7 +138,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else if (productType == "GSE" || productType == "PIP")
                 {
-                    _pimSearchList = await GetPIMSearchRecord_GSE(_searchList);
+                    _pimSearchList = await GetPIMSearchRecord_GSE(_searchList, productType);
                 }
 
                 #region Get RequestID
@@ -326,7 +326,7 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList)
+        public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -373,24 +373,27 @@ namespace ServiceAvailabilityAPI.Services
 
                             });
 
-                        //2. CLASS OF SERVICE
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = "ACCESS",
-                                ProductType = "SERVICE",
-                                ProductGroup = "GSE",
-                                AccessType = item.GraniteAccessType,
-                                ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                        //2. CLASS OF SERVICE : GSE
+                        if (productType == "GSE")
+                        {
+                            listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "SERVICE",
+                                    ProductGroup = "GSE",
+                                    AccessType = item.GraniteAccessType,
+                                    ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "CLASS OF SERVICE",
-                                VendorName = item.GraniteVendor,
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                ServiceLevelTier= item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+                                    VendorName = item.GraniteVendor,
+                                    ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                    DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
+                        }
 
                     }
 
@@ -846,12 +849,11 @@ namespace ServiceAvailabilityAPI.Services
             PimResponse _pimResponse = null;
 
             //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = null;
+            List<PimSearch> _pimSearchList = new();
             
-
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
