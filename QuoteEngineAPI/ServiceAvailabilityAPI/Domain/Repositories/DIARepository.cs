@@ -420,6 +420,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("Ziply"):
 					return "ZIPLY FIBER";
 
+				case string s when s.StartsWith("Lightpath"):
+					return "Altice - Lightpath";
+
 				case string s when s.StartsWith("Granite Grid"):
 					return "Granite";
 
