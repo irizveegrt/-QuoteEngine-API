@@ -294,40 +294,40 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //3. Router/Equipment
-                        if(item.GraniteAccessType =="T1")
+                        if (Convert.ToBoolean(item.RouterRequested))
                         {
-                            // #+1 If AccessType= T1, Add Default Router and Port 
-                            #region AccessType =T1
-                            listPimSearch.Add(
-                                       new PimSearch()
-                                       {
-                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                           ProductFamily = "ACCESS",
-                                           ProductType = "EQUIPMENT",
-                                           ProductGroup = "RENTAL",
-                                           ProductDesc = "ROUTER",
-                                           ProductDetail1 = "DEVICE",
-                                           ProductCode = "ISR4221/K9"
-                                       });
-
-                            listPimSearch.Add(
-                                       new PimSearch()
-                                       {
-                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                           ProductFamily = "ACCESS",
-                                           ProductType = "EQUIPMENT",
-                                           ProductGroup = "RENTAL",
-                                           ProductDesc = "ROUTER",
-                                           ProductDetail1 = "PORT CARD",
-                                           ProductCode = "NIM-1MFT-T1/E1="
-                                       });
-                            #endregion
-                        }
-                        else
-                        {
-                            //3
-                            if (Convert.ToBoolean(item.RouterRequested))
+                            if (item.GraniteAccessType == "T1")
                             {
+                                // #+1 If AccessType= T1, Add Default Router and Port 
+                                #region AccessType =T1
+                                listPimSearch.Add(
+                                           new PimSearch()
+                                           {
+                                               CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                               ProductFamily = "ACCESS",
+                                               ProductType = "EQUIPMENT",
+                                               ProductGroup = "RENTAL",
+                                               ProductDesc = "ROUTER",
+                                               ProductDetail1 = "DEVICE",
+                                               ProductCode = item.RouterPartNumber,// "ISR4221/K9"
+                                           });
+
+                                listPimSearch.Add(
+                                           new PimSearch()
+                                           {
+                                               CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                               ProductFamily = "ACCESS",
+                                               ProductType = "EQUIPMENT",
+                                               ProductGroup = "RENTAL",
+                                               ProductDesc = "ROUTER",
+                                               ProductDetail1 = "PORT CARD",
+                                               ProductCode = "NIM-1MFT-T1/E1="
+                                           });
+                                #endregion
+                            }
+                            else
+                            {
+                                //3
                                 listPimSearch.Add(
                                         new PimSearch()
                                         {
@@ -336,12 +336,14 @@ namespace ServiceAvailabilityAPI.Services
                                             ProductType = "EQUIPMENT",
                                             ProductGroup = "RENTAL",
                                             ProductDesc = "UCPE",
-                                            ProductDetail1 = "DEVICE", 
+                                            ProductDetail1 = "DEVICE",
                                             ProductCode = item.RouterPartNumber
                                         });
+
                             }
+
                         }
-                        
+                            
 
                        
                     }
