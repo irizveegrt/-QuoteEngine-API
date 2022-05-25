@@ -40,6 +40,8 @@ namespace QE.Business.Entities
         public float? ipQuantity { get; set; }
         public decimal? downloadSpeedInKbps { get; set; }
         public decimal? uploadSpeedInKbps { get; set; }
+        public string downloadSpeed { get; set; }
+        public string uploadSpeed { get; set; }
         public string contractTerm { get; set; }
         public string serviceLevelTier { get; set; }
         public string costLevelTier { get; set; }
