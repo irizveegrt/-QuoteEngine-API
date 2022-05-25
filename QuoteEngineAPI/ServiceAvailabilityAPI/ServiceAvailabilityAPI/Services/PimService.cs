@@ -175,7 +175,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(pimResponseData.ToList(), _graniteDefaultRateAndCost)
+                                            GetPIMDetailResponseParameter(quoteRequestLocationProductId,pimResponseData.ToList(), _graniteDefaultRateAndCost)
                                             );
 
                     //Update status
@@ -219,6 +219,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
         /// //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+        /// Includes Acess Type T1 Condition
         /// </summary>
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
@@ -233,9 +234,6 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    //string _statecode = string.IsNullOrEmpty(item.State) ? string.Empty : item.State;
-                    //_statecode = item.GraniteProductDescription.ToString().Equals("DIA") ? null : _statecode;
-
                     //Product descp= "DIA" : 
                     if (item.AmountType == "NRC")  //NRC Installation
                     {
@@ -296,21 +294,56 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //3. Router/Equipment
-                        if (Convert.ToBoolean(item.RouterRequested))
+                        if(item.GraniteAccessType =="T1")
                         {
+                            // #+1 If AccessType= T1, Add Default Router and Port 
+                            #region AccessType =T1
                             listPimSearch.Add(
-                                    new PimSearch()
-                                    {
-                                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                        ProductFamily = "ACCESS",
-                                        ProductType = "EQUIPMENT",
-                                        ProductGroup = "RENTAL",
-                                        //AccessType = N/A 
-                                        ProductDesc = "UCPE",
-                                        ProductDetail1 = "DEVICE", //ACCESSORY
-                                        ProductCode = item.RouterPartNumber
-                                    });
+                                       new PimSearch()
+                                       {
+                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                           ProductFamily = "ACCESS",
+                                           ProductType = "EQUIPMENT",
+                                           ProductGroup = "RENTAL",
+                                           ProductDesc = "ROUTER",
+                                           ProductDetail1 = "DEVICE",
+                                           ProductCode = "ISR4221/K9"
+                                       });
+
+                            listPimSearch.Add(
+                                       new PimSearch()
+                                       {
+                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                           ProductFamily = "ACCESS",
+                                           ProductType = "EQUIPMENT",
+                                           ProductGroup = "RENTAL",
+                                           ProductDesc = "ROUTER",
+                                           ProductDetail1 = "PORT CARD",
+                                           ProductCode = "NIM-1MFT-T1/E1="
+                                       });
+                            #endregion
                         }
+                        else
+                        {
+                            //3
+                            if (Convert.ToBoolean(item.RouterRequested))
+                            {
+                                listPimSearch.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                            ProductFamily = "ACCESS",
+                                            ProductType = "EQUIPMENT",
+                                            ProductGroup = "RENTAL",
+                                            ProductDesc = "UCPE",
+                                            ProductDetail1 = "DEVICE", 
+                                            ProductCode = item.RouterPartNumber
+                                        });
+                            }
+                        }
+                        
+
+                       
                     }
 
 
@@ -325,6 +358,7 @@ namespace ServiceAvailabilityAPI.Services
             return (listPimSearch, selGraniteCost);
 
         }
+
 
         public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
         {
@@ -408,7 +442,7 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -419,6 +453,7 @@ namespace ServiceAvailabilityAPI.Services
                     new SqlMetaData("HasError", SqlDbType.Bit),
                         new SqlMetaData("RowError",  SqlDbType.VarChar,50),
                         new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
+                        new SqlMetaData("QuoteLocationProductID",  SqlDbType.Int),
                         new SqlMetaData("Currency",  SqlDbType.VarChar,25),
                         new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
                         new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
@@ -451,6 +486,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
                         new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
+
+                        new SqlMetaData("DisplayDownloadSpeed",  SqlDbType.VarChar,50),
+                        new SqlMetaData("DisplayUploadSpeed",  SqlDbType.VarChar,50),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -461,8 +499,9 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
 
                     record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
-                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
+                    record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteRequestLocationProductId);
 
+                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
                     record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
                     record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
@@ -479,8 +518,12 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
                     record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
                     record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
+
                     record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
                     record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("DisplayDownloadSpeed"), pp.downloadSpeed);
+                    record.SetValue(record.GetOrdinal("DisplayUploadSpeed"), pp.uploadSpeed);
+
                     record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
                     record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
                     record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
@@ -642,7 +685,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS
@@ -712,7 +755,7 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
-                    #region If Granite : Do Acces Type = FE TAIL And Speed = 10M/10M
+                    #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper()=="FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
                         //1. Installation
@@ -853,18 +896,23 @@ namespace ServiceAvailabilityAPI.Services
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = new();
-            
+
+            var _term = product.Term ==null ? null 
+                        : product.Term.ToLower().Contains("mtm") 
+                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
-                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
+                ProductFamily = "ACCESS",
+                ProductType = "EQUIPMENT",
                 ProductGroup = product.ProductBillingType.ToUpper(),
                 ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE", 
+                ProductDetail1 = "DEVICE",
                 ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor
-            });
+                VendorName = product.ProductVendor,
+                ContractTerm = _term
+            }); ;
 
             #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -889,7 +937,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
@@ -959,7 +1007,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
