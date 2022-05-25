@@ -175,7 +175,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(pimResponseData.ToList(), _graniteDefaultRateAndCost)
+                                            GetPIMDetailResponseParameter(quoteRequestLocationProductId,pimResponseData.ToList(), _graniteDefaultRateAndCost)
                                             );
 
                     //Update status
@@ -442,7 +442,7 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -453,6 +453,7 @@ namespace ServiceAvailabilityAPI.Services
                     new SqlMetaData("HasError", SqlDbType.Bit),
                         new SqlMetaData("RowError",  SqlDbType.VarChar,50),
                         new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
+                        new SqlMetaData("QuoteLocationProductID",  SqlDbType.Int),
                         new SqlMetaData("Currency",  SqlDbType.VarChar,25),
                         new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
                         new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
@@ -485,6 +486,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
                         new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
+
+                        new SqlMetaData("DisplayDownloadSpeed",  SqlDbType.VarChar,50),
+                        new SqlMetaData("DisplayUploadSpeed",  SqlDbType.VarChar,50),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -495,8 +499,9 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
 
                     record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
-                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
+                    record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteRequestLocationProductId);
 
+                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
                     record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
                     record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
@@ -513,8 +518,12 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
                     record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
                     record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
+
                     record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
                     record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("DisplayDownloadSpeed"), pp.downloadSpeed);
+                    record.SetValue(record.GetOrdinal("DisplayUploadSpeed"), pp.uploadSpeed);
+
                     record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
                     record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
                     record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
@@ -676,7 +685,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS
@@ -887,18 +896,23 @@ namespace ServiceAvailabilityAPI.Services
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = new();
-            
+
+            var _term = product.Term ==null ? null 
+                        : product.Term.ToLower().Contains("mtm") 
+                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
-                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
+                ProductFamily = "ACCESS",
+                ProductType = "EQUIPMENT",
                 ProductGroup = product.ProductBillingType.ToUpper(),
                 ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE", 
+                ProductDetail1 = "DEVICE",
                 ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor
-            });
+                VendorName = product.ProductVendor,
+                ContractTerm = _term
+            }); ;
 
             #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -923,7 +937,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
@@ -993,7 +1007,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
