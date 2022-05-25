@@ -197,7 +197,7 @@ namespace NetworkIntelligence.Services
                 {
                     var pimResponseId = cmsApiResponse.CallerQueryId;
                     var noCostFound = cmsApiResponse.HasErrors && (cmsApiResponse.Errors[0].StartsWith("No Match Found") || cmsApiResponse.Errors[0].StartsWith("No Cost Data found"));
-                    var ststus = cmsApiResponse.HasErrors ? (noCostFound ? QuoteDetailStatus.NoCMSPriceFound : QuoteDetailStatus.ErrorCMS) : QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
+                    var ststus = cmsApiResponse.HasErrors ? (noCostFound ? QuoteDetailStatus.NoCMSCostFound : QuoteDetailStatus.ErrorCMS) : QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
 
                     var cmsProductDetailsDto = cmsProductDetailsDtos.Where(x => x.PIMResponseId.ToString() == pimResponseId).FirstOrDefault();
 
