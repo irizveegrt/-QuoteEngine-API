@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using NetworkIntelligence.Services;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -22,10 +23,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly EbondedCarrierService _ebondedCarrierService;
         private readonly QuoteRepository _quoteRepository;
         private readonly PimService _pimService;
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
         #endregion
 
         public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
-            EbondedCarrierService ebondedCarrierService, PimService pimService,
+            EbondedCarrierService ebondedCarrierService, PimService pimService, NetworkIntelligenceService networkIntelligenceService,
             QuoteRepository quoteRepository,
             IPublishEndpoint publishEndpoint)
         {
@@ -33,19 +35,21 @@ namespace ServiceAvailabilityAPI.Services
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _pimService = pimService;
+            _networkIntelligenceService = networkIntelligenceService;
             _publishEndpoint = publishEndpoint; 
         }
 
         public async Task<bool> QueryEbondedVendors(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-            
+
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
 
+                //Ebonded Carrier Call
                 switch (vendor.GraniteVendor)
                 {
                     case "COMCAST":
@@ -54,11 +58,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if(_pimResponse!=null && _pimResponse.data!=null)
-                            {
-                                //Call CMS for COST update
-                            }
+
                         }
                         else
                         {
@@ -72,11 +72,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+
                         }
                         else
                         {
@@ -90,11 +86,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+
                         }
                         else
                         {
@@ -107,11 +99,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+
                         }
                         else
                         {
@@ -124,11 +112,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+
                         }
                         else
                         {
@@ -154,11 +138,26 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     default:
-                        var _pimResponse2 = await _pimService.QueryPIMApiForBB(productId);
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
-                 }
+                }
+
             }
+
+            //PIM Call Starts
+            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+            {
+                var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                await _networkIntelligenceService.FindCheapestProduct(productId);
+            }
+            
+           
+            
+            // CMS API invocation
+            var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent, true);
+
+           
+            _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
 
 
             return true;

@@ -394,6 +394,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case "Consolidated Legacy":
 				case "FairPoint":
+				case "Consolidated Communications":
 					return "CONSOLIDATED";
 				
 				case string s when s.StartsWith("Beyond Reach"):
@@ -404,7 +405,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case string s when s.StartsWith("CenturyLink"):
 				case string x when x.StartsWith("Level 3"):
-					return "Lumen";
+				case "Lumen":
+					return "CENTURYLINK";
 
 				case string s when s.StartsWith("Verizon"):
 					return "Verizon";
@@ -415,11 +417,17 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("WOW"):
 					return "WOW";
 
+				case string s when s.StartsWith("Ziply"):
+					return "ZIPLY FIBER";
+
+				case string s when s.StartsWith("Lightpath"):
+					return "Altice - Lightpath";
+
 				case string s when s.StartsWith("Granite Grid"):
 					return "Granite";
 
 				default:
-					return providerName;
+					return providerName.ToUpper();
 			} 
         }
 		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse_inline(int partnerResponseID)

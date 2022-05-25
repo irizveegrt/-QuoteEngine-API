@@ -47,6 +47,7 @@ namespace ServiceAvailabilityAPI
 
             services.Configure<ServerConfiguration>(options =>
             {
+                options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
                 options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
                 options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
                 options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
@@ -144,6 +145,7 @@ namespace ServiceAvailabilityAPI
 
                 config.AddConsumer<DIAServiceEventConsumer>();
                 config.AddConsumer<NetworkIntelligenceConsumer>();
+                config.AddConsumer<EquipmentServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
@@ -155,6 +157,11 @@ namespace ServiceAvailabilityAPI
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                    });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
+                    {
+                        c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
                     });
                 });
             });

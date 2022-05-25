@@ -11,6 +11,7 @@ using StandardAddressAPI.Models;
 using StandardAddressDataAccess;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -26,6 +27,11 @@ namespace StandardAddressAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly bool _useHardcodedAddress = false;
         private readonly string _localAddress = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
+        private static Stopwatch stopWatch;
+       
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
             IPublishEndpoint publishEndpoint,
@@ -38,11 +44,22 @@ namespace StandardAddressAPI.EventBusConsumer
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _repository = repository;
             _config = config.CurrentValue;
-
+            Dependencies = new Dictionary<string, string>(){
+                { "QE_Service", _config.QEUrl},
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
+            
         }
 
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
+            
+            
             // var command = _mapper.Map<command>(context.Message);
             //  var result = await _mediator.Send(command);
             var _list = context.Message.eventlist;
@@ -120,12 +137,66 @@ namespace StandardAddressAPI.EventBusConsumer
                 var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
                 addressResponses.eventlist.Add(addressEvent);
             }
-     
+            //check and wake up downstream APIs if not already awake.
+            AwakeDownstreamAPIs(_logger);
             await _publishEndpoint.Publish<AddressStandardizeResponseEventList>(addressResponses);
 
             _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
         }
 
-    
+       
+
+        public static void AwakeDownstreamAPIs(ILogger<AddressEventConsumer> _logger)
+        {
+            if (lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<AddressEventConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
+
     }
 }

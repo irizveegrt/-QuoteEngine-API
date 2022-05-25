@@ -16,7 +16,8 @@ namespace DomainQE.Models
         public string quoteRequestID { get; set; }
         public string quoteRequestStatus { get; set; }
         public string CustomerName { get; set; }
-        //public string OpportunityName { get; set; }
+        public string ParentMacnum { get; set; }
+        public string GrandParentMacnum { get; set; }
         public string ContactName { get; set; }
         public string Email { get; set; }
         public string phone { get; set; }
@@ -52,8 +53,14 @@ namespace DomainQE.Models
         public string graniteQuoteLocationProductID { get; set; }
         public string productFamily { get; set; }
         public string productType { get; set; }
-        public string accessType { get; set; }
+        public string accessType { get; set; }  //used for Access, Broaband and as PartNumber in Access Equipment
         public string accessType2 { get; set; }
+
+        public string productDesc { get; set; }
+        public string productVendor { get; set; }
+        public string productBillingType { get; set; } //used: Access Equipment
+        public string serviceLevelTier { get; set; }  //used: Access Equipment
+
         public string minSpeed { get; set; }
         public string ipType { get; set; }
         public string ipBlock { get; set; } //IPQuantity
@@ -61,6 +68,9 @@ namespace DomainQE.Models
 
         public Router RouterInfo { get; set; }
 
+        
+        
+       
     }
 
     public class Router

@@ -54,7 +54,7 @@ namespace QuoteEngineAPI.Service
             if (IsAllPimCallDone || IsAnyPending == false)
             {
                  bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
-                //if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
+                if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
                 try
                 {
                     if (IsAllPimCallDone)
@@ -65,7 +65,10 @@ namespace QuoteEngineAPI.Service
                     #region Auto Push to A3
                     var result = await GetQuoteA3Response(quoteId);
                     if (result != null)
+                    {
+                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
                         return "SentToA3";
+                    }
                     else
                         return "SendingtoA3Error";
                     #endregion
@@ -185,12 +188,14 @@ namespace QuoteEngineAPI.Service
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
+                        Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber,
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
@@ -207,6 +212,7 @@ namespace QuoteEngineAPI.Service
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
+                        ProductRateType__c=o.ProductRateType,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null :  Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
@@ -218,7 +224,24 @@ namespace QuoteEngineAPI.Service
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        House_Number__c = o.houseNumber,
+                        House_Number_Suffix__c = o.houseNumberSuffix,
+                        Street_Prefix__c = o.streetPrefix,
+                        Street_Name__c = o.streetName__c,
+                        Street_Suffix__c = o.streetSuffix,
+                        Thorough_Fare__c = o.Thoroughfare,
+                        Unit_Type__c = o.unitType,
+                        Unit_Value__c = o.unitValue,
+                        Elevation_Type__c = o.elevationType,
+                        Elevation_Value__c = o.elevationValue,
+                        Structure_Type__c = o.structureType,
+                        Structure_Value__c = o.structureValue,
+                        Range_Start_Number__c = o.rangeStartNumber,
+                        Range_End_Number__c = o.rangeEndNumber,
+                        Range_Side_Type__c = o.rangeSideType
+
                     }
                 );
             }

@@ -32,4 +32,11 @@ namespace Domain.Model
         PIM = 1,
         CMS = 2
     }
+
+    public enum AccessType
+    {
+        DIA,
+        GSE,
+        PIP
+    }
 }

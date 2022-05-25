@@ -1,0 +1,8 @@
+
+<div mat-dialog-title>{{dialogTitle}}</div>
+<div mat-dialog-content style="overflow:hidden">
+  <quote-location-list [quoteRequest]="quote"></quote-location-list>
+</div>
+<div mat-dialog-actions>
+  <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>
+</div>

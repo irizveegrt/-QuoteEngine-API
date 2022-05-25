@@ -1,0 +1,40 @@
+
+<div mat-dialog-title class="title">{{dialogTitle}}</div>
+<div mat-dialog-content>
+  <div class="row-separator"></div>
+  <div class="row-separator">
+    <div class="dnd-container" fileDnd (fileDropped)="onFileDnd($event)">
+      <img src="assets/images/dnd/dnd.png" class="dnd-image" alt="">
+      <h5>Drag and drop file here</h5>
+      <h5>or click the Select File button</h5>
+    </div>
+    <form [formGroup]="formGroup" class="form">
+      <input type="file" class="file-input" (change)="onFileSelected($event)" accept="{{fileUploadData.acceptedFileTypes}}" #fileUpload>
+      <mat-form-field class="granite-material-form-width required">
+        <div class="file-wrapper">
+           <div><input matInput formControlName="fileName" class="file-name" placeholder="File Name" autocomplete="off" (keydown)="onFileNameKeyDown($event)" /></div>
+          <div class="select-file-wrapper"><a role="button" tabindex="1" foc class="granite-link select-file" (click)="fileUpload.click()" #selectFileButton>Select File</a></div>
+        </div>
+      </mat-form-field>
+    </form>
+  </div>
+  <div class="row-separator attribute" [style.display]="fileDto.name? 'block': 'none'">
+    <div>Date&nbsp;<b>&nbsp;{{fileDto.date}}</b></div>
+    <div>Size&nbsp;<b>&nbsp;{{sizeInKb(fileDto.size)}}</b></div>
+    <div>Type&nbsp;<b>&nbsp;{{fileDto.type}}</b></div>
+  </div>
+</div>
+<div [style.display]="hasUpdateUpload? 'block': 'none'" [formGroup]="formGroup" >
+  <mat-checkbox [color]="'primary'" formControlName="isUpdate">Update / Edit Upload?</mat-checkbox>
+  <br /> 
+</div>
+<div>
+  <div mat-dialog-actions>
+    <button mat-button class="btn btn-granite btn-granite-outline" (click)="close(false)">Cancel</button>
+
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="upload()" [disabled]="!isValidFile()">Save</button>&nbsp;&nbsp;&nbsp;
+  </div>
+
+  <div class="file-template" [style.display]="hasTemplate? 'block': 'none'"><a role="button" (click)="downloadTemplate()" class="granite-link">Download Template</a></div>
+  <div class="upload-history"><span class="granite-link" (click)="openUploadHistoryDialog()">View Upload History</span></div>
+</div>

@@ -77,7 +77,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     //2.1 Add Filter to get DIA
                     #region DIA Process
-                    var quoteServicableDbContext_DIA = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "DIA").ToList<QuoteServicableDB>();
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext
+                        .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE" || p.product.ProductType.ToUpper() == "PIP")
+                        .ToList<QuoteServicableDB>();
+
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
                         ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
@@ -85,6 +88,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                             QuoteRequesttId = item_DIA.QuoteRequestID,
                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                             QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+                            
+                            productFamily = item_DIA.product.ProductFamily,
+                            ProductType = item_DIA.product.ProductType,
+                            AccessType = item_DIA.product.AccessType,
+                            SpeedInMbps= item_DIA.product.DownloadCircuitSpeedinMbps,
+
                             _msDiaRquest = new MSRequest()
                             {
                                 customerInfo = new customerInfo()
@@ -104,10 +113,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                zip=item_DIA.location.zip
                            } },
 
-                                productType = "Internet",//item_DIA.product.ProductType ==DIA
-                                terms = item_DIA.product.Term,
-                                config = GetConfigString(item_DIA.product.ProductFamily, item_DIA.product.ProductType, item_DIA.product.AccessType, item_DIA.product.DownloadCircuitSpeedinMbps)
-
+                                terms = item_DIA.product.Term
                             }
                         };
 
@@ -119,7 +125,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     //2.2 Add Filter to get Broadband
                     #region Broadband Process
-                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "BROADBAND")
+                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
                         //.Select(l => new QuoteServicableDB
                         //{
                         //    QuoteRequestID = l.QuoteRequestID,
@@ -160,39 +166,39 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
+                    // Add Filter for Equipment and Grid
+                    #region Access Equipment
+
+                    var quoteServicableDbContext_Equp = quoteServicableDbContext
+                        .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
+                                    || p.product.ProductType.ToUpper() == "GUARDIAN")
+                        .ToList<QuoteServicableDB>();
+
+                    foreach (var item in quoteServicableDbContext_Equp)
+                    {
+                        ServiceAvailabilityEquipRequestEvent _objPublish_Equp = new()
+                        {
+                            QuoteRequestId = item.QuoteRequestID,
+                            QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                            QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                            Product = item.product
+
+                        };
+                        //Now Publish
+                        await _publishEndpoint.Publish<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
+                        await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                    }
+
+                    #endregion
+
                 }
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
-        /// <summary>
-        /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
-        /// </summary>
-        /// <returns></returns>
-        private string GetConfigString(string productFamily, string productType, string productAccess, string speed)
-        {
-            if (productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase) && productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
-            {
-                string config = "FPA/INT/{0}/{1}/N/N";
-                var ispeed = Convert.ToDouble(speed);
-                config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
-                    : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
-                    : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
-                    : (productAccess == "FW") ? string.Format(config, "EOFW", ispeed)
-                    : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
-                    : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
-                    //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
-                    : string.Empty;
-
-
-                return config;
-
-            }
-            return string.Empty;
-        }
-
-
+        
 
     }
 

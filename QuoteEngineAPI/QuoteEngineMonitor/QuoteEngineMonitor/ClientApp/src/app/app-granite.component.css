@@ -1,0 +1,629 @@
+
+.granite-arrow-down:after { content: ""; margin: 0 0.5em; display: inline-block; border: 7px solid transparent; border-top: 8px solid gray; border-bottom: 0 none; }
+.granite-arrow-up:after { content: ""; margin: 0 0.5em; display: inline-block; border: 7px solid transparent; border-bottom: 8px solid gray; border-top: 0 none; }
+
+.granite-table thead tr td {
+  border-width: 0;
+}
+
+.granite-table tbody tr td {
+  border-top: 1px solid rgba(0,0,0,.12);
+  vertical-align: middle;
+}
+
+
+.granite-material-checkbox-in-form-field-wrapper {
+  float: right;
+  font-size: .7rem;
+  margin-top: -61px;
+}
+
+.granite-material-form-width {
+  width: 100%;
+}
+
+.granite-material-form-width-date-control-100 {
+  width: 100%;
+}
+
+
+/* remove underline for readonly fields */
+.granite-material-form-field-read-only .mat-form-field-underline {
+  display: none !important;
+}
+
+/* make text black for "Read only" mode for read only input controls*/
+.granite-material-form-field-read-only .mat-input-element:disabled {
+  color: rgba(0,0,0,1) !important;
+}
+
+/*let underline dusplay for "Read only" mode */
+.granite-material-form-field-read-only.mat-form-field-disabled .mat-form-field-underline {
+  display: block !important;
+}
+
+/* make text black for "Read only" mode for input controls */
+.granite-material-form-field-toggleable.mat-form-field-disabled .mat-input-element:disabled {
+  color: rgba(0,0,0,1) !important;
+}
+
+/* make text black for "Read only" mode for select controls*/
+.granite-material-form-field-toggleable .mat-select-disabled .mat-select-value {
+  color: rgba(0,0,0,1) !important;
+}
+
+/*.granite-material-form-field-toggleable.mat-form-field-disabled .mat-form-field-underline {
+  display: none !important;
+}
+
+*/
+/* app redeisgn */
+.granite-result-message2 {
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+  font-weight: bold;
+  color: #000000;
+  font-size: 14px;
+}
+
+.granite-result-message2-with-input {
+  padding-top: 15px;
+}
+
+.page-title-section {
+  margin: 20px 0px;
+}
+
+.page-title {
+  margin: 0;
+  font-weight: bold;
+  font-size: 22px;
+  min-height: 34px;
+}
+
+.page-sub-title {
+  margin-top: -5px;
+}
+
+.dashboard-widget-title {
+  margin: 0;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: rgba(0,0,0,1);
+  padding: 5px 0;
+}
+
+.section-title {
+  margin: 0;
+  font-weight: bold;
+  font-size: 1rem;
+  color: rgba(0,0,0,.7);
+  padding: 5px 0;
+}
+
+.confirmation-title {
+  margin: 0;
+  font-weight: bold;
+  font-size: 1rem;
+  color: #ffffff;
+  padding: 5px;
+  background-color: rgba(0, 0, 0, 0.54);
+}
+
+
+
+.granite-selector-header-checkbox {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.granite-selector-header-dropdown {
+  color: #757575;
+  margin-top: -5px;
+  padding-bottom: 0px;
+}
+
+.granite-dropdown-chevron-killer::after {
+  display: none;
+}
+
+.granite-link {
+  color: #007bff !important;
+  cursor: pointer;
+}
+
+.granite-white-link {
+  color: #FFFFFF !important;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn-granite {
+  font-family: 'Lato', sans-serif !important;
+  font-variant-caps: small-caps !important;
+  padding: 2px 20px 6px 20px !important;
+}
+
+.btn-granite-outline {
+  background-color: #FFFFFF !important;
+  border-color: #D2D0DF;
+  color: #000000 !important;
+}
+
+.btn-granite-primary {
+  background-color: #22B2DA !important;
+  color: #FFFFFF !important;
+}
+
+.chip-granite {
+  font-family: 'Lato', sans-serif !important;
+  font-variant-caps: small-caps !important;
+  font-weight: bold;
+  padding: 2px 20px 6px 20px !important;
+}
+
+.chip-granite-white {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+.chip-granite-border-dark {
+  border-color: #DCDAE6 !important;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.chip-granite-orange {
+  background-color: #FF9537 !important;
+  color: #FFFFFF !important;
+}
+
+  .chip-granite-orange::after {
+    background-color: transparent !important;
+    transition: none !important;
+  }
+
+.btn-granite-link-primary {
+  color: #22B2DA !important;
+}
+
+.btn-granite-link-white {
+  color: #000000;
+}
+
+.btn-granite-link {
+  color: black;
+  font-weight: bold;
+  padding: 0px !important;
+  text-decoration: underline;
+  /*from bootstrap "btn"*/
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: .25rem;
+  transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+
+  .btn-granite-link:hover {
+    color: black;
+    text-decoration: underline;
+  }
+
+  .btn-granite-link:focus {
+    box-shadow: 0 0 0 0rem rgba(255,255,255, 0);
+  }
+
+.btn-granite-hyperlink {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  color: #007bff !important;
+  font-size: 14px;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+
+  .btn-granite-hyperlink:hover {
+    border: 1px solid transparent !important;
+    color: #0056b3 !important;
+    font-size: 14px;
+    text-decoration: none !important;
+  }
+
+  .btn-granite-hyperlink:focus {
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: #0056b3 !important;
+    font-size: 14px;
+    text-decoration: none !important;
+  }
+
+.btn-granite-back {
+  color: black;
+  font-weight: bold;
+  margin-right: 15px;
+  padding: 0px 0px 6px 0px !important;
+  text-decoration: underline;
+  /*from bootstrap "btn"*/
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: .25rem;
+  transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+
+  .btn-granite-back:hover {
+    text-decoration: none;
+  }
+
+  .btn-granite-back:focus {
+    box-shadow: none !important;
+  }
+
+.btn-granite-danger {
+  border-color: #FF5454;
+  color: #FF5454 !important;
+}
+
+
+/********************
+SEARCH RESULTS
+*********************/
+
+.granite-search-query-panel {
+  overflow: hidden;
+}
+
+.granite-search-query-section-title {
+  font-weight: bold;
+}
+
+.granite-search-result-group-list {
+  border-bottom: #F3F3F5 solid 1px;
+  display: inline-flex;
+  flex-direction: row;
+  font-family: 'Lato', sans-serif !important;
+  list-style-type: none;
+  margin-bottom: 0;
+  padding-left: 10px;
+  padding-bottom: 0px;
+  width: 100%;
+}
+
+  .granite-search-result-group-list li {
+    cursor: pointer;
+    margin: 0 60px 0 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+    .granite-search-result-group-list li.active:after {
+      border-radius: 2px;
+      border-top: 5px solid #FF9537;
+      content: '';
+      display: block;
+      margin: 10px -10px 0 -10px;
+    }
+
+.granite-search-result-header {
+  padding: 0 7px 7px 0;
+}
+
+.granite-search-result-header-stacked {
+  color: #000000;
+  font-size: .85rem;
+  font-weight: bold;
+  padding: 0 15px;
+  text-decoration: none;
+}
+
+.granite-search-result-header-button {
+  color: #000000;
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: bold;
+  padding: 0;
+  text-align: left !important;
+  text-decoration: none;
+}
+
+  .granite-search-result-header-button:focus {
+    box-shadow: none;
+  }
+
+  .granite-search-result-header-button:hover {
+    text-decoration: none
+  }
+
+.granite-search-result-checkbox .mat-checkbox-layout {
+  margin-bottom: 0px !important;
+}
+
+@media (min-width: 1200px) {
+  .granite-search-result-row-xl {
+    border-top: 1px solid rgba(233, 236, 239, 1);
+    padding: 10px 0;
+  }
+}
+
+@media (min-width: 992px) {
+  .granite-search-result-row-lg {
+    border-top: 1px solid rgba(233, 236, 239, 1);
+    padding: 10px 0;
+  }
+}
+
+.granite-search-result-panel > .granite-search-result-row:last-child > div > .granite-search-result-row-divider {
+  display: none;
+}
+
+
+
+
+
+.granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar {
+  border-radius: 12px;
+  height: 24px;
+  width: 42px;
+}
+
+.granite-slide-toggle.mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+  background-color: #9dd41c;
+}
+
+.granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar .mat-slide-toggle-thumb-container {
+  margin-left: 3px;
+  margin-top: 5px;
+}
+
+  .granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar .mat-slide-toggle-thumb-container .mat-slide-toggle-thumb {
+    background-color: #FFFFFF;
+  }
+
+
+/*
+
+    NOTIFICATIONS
+
+*/
+
+.granite-notification {
+  height: 24px;
+  width: 24px;
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  border-radius: 50%;
+  position: relative;
+  line-height: 21px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.granite-notification-nav {
+  height: 23px !important;
+  width: 23px !important;
+  left: -8px;
+  line-height: 19px !important;
+  top: -5px;
+  padding-top: 2px;
+}
+
+.granite-notification-regular {
+  background-color: #FF9537;
+  color: #FFFFFF;
+  line-height: 23px !important;
+}
+
+.granite-notification-environment {
+  color: #D42A2A;
+  background-color: #FFFFFF;
+}
+
+.granite-notification-impersonation {
+  color: #F58A2B;
+  background-color: #FFFFFF;
+}
+
+.granite-notification-bell-hamburger {
+  top: 10px;
+  position: relative;
+  font-size: 1.2em;
+}
+
+.granite-notification-bell-badge-hamburger {
+  left: -5px;
+  top: -5px;
+  position: relative;
+  font-size: .9em;
+}
+
+.btn-notification-read-status {
+  text-decoration: none;
+  padding: 0 !important;
+  width: 19px;
+}
+
+.btn-column-selector {
+  text-decoration: none;
+  padding: 0 !important;
+  width: 20px;
+}
+
+.btn-notification-record {
+  color: black;
+  padding: 0 !important;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+  .btn-notification-record:focus {
+    text-decoration: none;
+  }
+
+  .btn-notification-record:hover {
+    text-decoration: none;
+  }
+
+.notification-bullet-pass:before {
+  content: "\2022";
+  color: #9DD41C;
+  /*font-size: 1rem;*/
+  padding-right: 5px;
+}
+
+.notification-bullet-fail:before {
+  content: "\2022";
+  color: #FF5454;
+  /*font-size: 1rem;*/
+  padding: 0 5px;
+}
+
+.granite-breadcrumb:after {
+  color: #707070;
+  content: '/';
+  display: inline;
+  margin: 0 15px;
+}
+
+
+
+/*
+
+    EXPORTING, DROPWDOWNS
+
+*/
+
+
+.granite-dropdown-menu {
+}
+
+.granite-dropdown-menu-export-center {
+  left: -50px !important;
+}
+
+.granite-dropdown-menu-export-right {
+  left: -20px !important;
+}
+
+.granite-dropdown-menu-item {
+  text-align: center !important;
+  font-variant: small-caps !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+  font-size: 17px !important;
+}
+
+  .granite-dropdown-menu-item:active {
+    color: #FFFFFF !important;
+  }
+
+.granite-dropdown-menu-button-width {
+  min-width: 100% !important;
+}
+
+
+
+/*
+
+    GRANITE OVERRIDES OF MATERIAL TABS mat-tab
+
+*/
+
+.granite-tab-group {
+  font-family: 'Lato', sans-serif !important;
+}
+
+  .granite-tab-group .mat-tab-label-content {
+    font-family: 'Lato', sans-serif !important;
+    font-size: 14px !important;
+    color: #000000 !important;
+  }
+
+  .granite-tab-group .mat-tab-label-active {
+    background-color: transparent !important;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .granite-tab-group .mat-ink-bar {
+    background-color: #FF9537 !important;
+    height: 6px !important;
+  }
+
+  .granite-tab-group .mat-tab-body-content {
+    padding: 0 15px !important;
+  }
+
+.granite-tab-group-tab-body-content-mimic {
+  padding: 0 15px !important;
+}
+
+/*
+
+    GRANITE OVERRIDES OF MATERIAL CARD mat-card
+
+*/
+.granite-mat-card {
+  box-shadow: 0px 3px 8px #00000008 !important;
+  margin-bottom: 0px !important;
+}
+
+
+
+/*
+
+    success and danger text
+
+*/
+
+.granite-success {
+  color: #9DD41C;
+}
+
+.granite-success-header {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.granite-alert {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.granite-alert-danger {
+  background-color: #D42A2A;
+  color: #FFFFFF;
+}
+
+.granite-danger-text {
+  color: #D42A2A !important;
+}
+
+.divider-light {
+  border-top: 1px solid #FBFBFC;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.text-right {
+  text-align: right !important;
+}
+
+.ml-5 {
+  margin-left: 3rem !important;
+}

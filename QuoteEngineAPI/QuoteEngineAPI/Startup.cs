@@ -35,6 +35,9 @@ namespace QuoteEngineAPI
 
             services.Configure<ServerConfiguration>(options =>
             {
+                options.AddressUrl = Configuration.GetSection("Server:Address_Service")["Url"];
+                options.ServiceAvailabilityUrl = Configuration.GetSection("Server:Service_Availability_Service")["Url"];
+
                 options.BaseUrl = Configuration.GetSection("Server:SFConfig")["baseUrl"];
                 options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
                 options.AuthRoute = Configuration.GetSection("Server:SFConfig")["authRoute"];

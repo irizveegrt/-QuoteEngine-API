@@ -259,7 +259,9 @@ namespace DomainQE.Repositories
 			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
 
 
-			p.Add("@ParentMacnum", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
+
 			p.Add("@SalesRepName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@SolutionEngineerName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -358,7 +360,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
 				new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
-
+				
 				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
 				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
 				new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
@@ -369,6 +371,10 @@ namespace DomainQE.Repositories
 				new SqlMetaData("IsRouterRequested",SqlDbType.Int),
 				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
+				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
+				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
+				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
+				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -396,35 +402,37 @@ namespace DomainQE.Repositories
 
 					downloadSpeedInMBPS = 0;
 					uploadSpeedInMBPS = 0;
-
-					try
+					if (product.minSpeed != null)
 					{
-
-
-						var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
-						if (productSpeed.Contains('/')) //e.g 3M/512K
+						try
 						{
-							var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
 
-							var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-							downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
 
-							speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-							uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+							var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
+							if (productSpeed.Contains('/')) //e.g 3M/512K
+							{
+								var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
 
+								var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
+								downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+
+								speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
+								uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+
+							}
+							else //Single speed e.g 1000MBPS 0r 1000M
+							{
+								var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
+								if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
+									downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+								else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
+									downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+							}
 						}
-						else //Single speed e.g 1000MBPS 0r 1000M
+						catch (Exception)
 						{
-							var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
-							if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
-								downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-							else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
-								downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+							throw new ValidationException("Invalid Speed format ");
 						}
-					}
-					catch (Exception )
-					{
-						throw new ValidationException("Invalid Speed format ");
 					}
 
 					recordP.SetValue(1, counter); //QuoteLocationID
@@ -435,18 +443,20 @@ namespace DomainQE.Repositories
                     recordP.SetValue(6, product.accessType2);
 
 
-                    recordP.SetValue(7, downloadSpeedInMBPS);
-					recordP.SetValue(8, uploadSpeedInMBPS );
-					recordP.SetValue(9, product.minSpeed);
+                    recordP.SetValue(7, product.minSpeed==null?null: downloadSpeedInMBPS);
+					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS );
+					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed);
 
 					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
+					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
 
-					//recordP.SetValue(10, product.ipBlock == "" ? null : Convert.ToInt32(product.ipBlock));
-					recordP.SetValue(10, Convert.ToInt32( _ipBlock));
+					recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32( _ipBlock));
+
 					recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
-					if (product.term.ToLower().Contains("mtm"))
+					if (product.term == null)
+						recordP.SetValue(12, null);
+					else if (product.term.ToLower().Contains("mtm"))
 						recordP.SetValue(12, product.term.ToUpper());
 					else
 					{
@@ -464,6 +474,12 @@ namespace DomainQE.Repositories
 					}
 					else
 						recordP.SetValue(13, 0);
+
+					recordP.SetValue(16, product.serviceLevelTier); 
+					recordP.SetValue(17, product.productDesc);
+
+					recordP.SetValue(18, product.productVendor);
+					recordP.SetValue(19, product.productBillingType);
 
 					dataTableProduct.Add(recordP);
 
@@ -636,10 +652,14 @@ namespace DomainQE.Repositories
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
 							Term = item.Term,
 							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-							IpType = item.IpType != null ? item.IpType?.ToString() : ""
-						}
+							IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
+                            ProductDesc = item.ProductDesc,
+                            ProductBillingType = item.ProductBillingType,
+                            ProductVendor = item.ProductVendor
+                        }
 
+						
 					};
 
 			

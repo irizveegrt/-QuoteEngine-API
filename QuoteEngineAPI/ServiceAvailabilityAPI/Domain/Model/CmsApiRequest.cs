@@ -27,6 +27,7 @@
             ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup);  //NaToNull(cmsProductDetailsDto.AccessType);
             ProductElementType = NaToNull(cmsProductDetailsDto.CMSProductElementType);
             VendorName         = NaToNull(cmsProductDetailsDto.VendorName);
+            Term               = NaToNull(cmsProductDetailsDto.ContractTerm);
             IpType             = NaToNull(cmsProductDetailsDto.ProductDetail1);
             DownloadSpeedInKb  = cmsProductDetailsDto.DownloadSpeedInKbps;
             UploadSpeedInKb    = cmsProductDetailsDto.UploadSpeedInKbps;

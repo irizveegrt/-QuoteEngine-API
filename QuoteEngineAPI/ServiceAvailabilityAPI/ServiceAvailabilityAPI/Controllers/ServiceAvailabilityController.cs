@@ -16,6 +16,7 @@ using System.Text.Json;
 using Domain.Model;
 using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Services;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -92,18 +93,28 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        [HttpGet("ServiceAvailabilityEquipment/{partnerResponseId}")]
+        public async Task<PimResponse> CallEquipment(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("get Equipment request - received");
+
+            PimResponse pimResponse = await  _pimService.QueryPIMApiForEquipment(quoteRequestLocationProductId, product);
+            return pimResponse;
+
+        }
+
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
         public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
         {
             _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
 
-            PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, true);
+            PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
 
             return pimResponse;
-            
+
         }
 
-        
+
 
     }
 }

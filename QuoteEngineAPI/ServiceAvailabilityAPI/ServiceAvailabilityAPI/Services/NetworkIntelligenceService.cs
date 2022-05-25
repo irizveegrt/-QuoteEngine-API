@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
+using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
@@ -30,6 +31,12 @@ namespace NetworkIntelligence.Services
 
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
+            async Task FailedNetworkIntelligence()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+            }
+
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
@@ -58,7 +65,9 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
 
-                    var responseJson = (await client.ExecuteAsync(request)).Content; 
+                    var responseJson = (await client.ExecuteAsync(request)).Content;
+
+                    if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -68,24 +77,21 @@ namespace NetworkIntelligence.Services
                         bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
                     }
 
-                    dto.RequestId              = requestId;
-                    dto.QuoteRequestId         = connectedToFiberBroadbandEvent.QuoteRequestId;
+                    dto.RequestId = requestId;
+                    dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
 
-
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
-                    {
-                        _logger.LogError("QueryNetworkIntelligenceApi Failed SaveApiQueryResponse", dto);
+                        throw new Exception("Failed SaveApiQueryResponse");
 
-                        //Update status: FailedNetworkIntelligence
-                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
-
-                    }
-                    else
-                        dto.Status = "success";
+                    dto.Status = "success";
                 } 
-                catch (Exception ex) { dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi", ex); }
+                catch (Exception ex) 
+                {
+                    await FailedNetworkIntelligence();
+
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi", ex);
+                }
             }
 
             return dto; 
@@ -129,7 +135,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    int iblnRtn = await _broadbandRepository.SaveBuildingApiQueryResponse(dto);
+                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1; 
                     if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";
@@ -159,14 +165,16 @@ namespace NetworkIntelligence.Services
 
         public async Task<CmsApiResponseWrapper> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi", connectedToFiberBroadbandEvent);
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
-                    var cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                     if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                     {
@@ -184,6 +192,19 @@ namespace NetworkIntelligence.Services
 
                 await _broadbandRepository.SaveCmsApiResponse(connectedToFiberBroadbandEvent.QuoteRequestId, cmsApiResponseWrapper);
 
+
+                foreach (var cmsApiResponse in cmsApiResponseWrapper.Data)
+                {
+                    var pimResponseId = cmsApiResponse.CallerQueryId;
+                    var noCostFound = cmsApiResponse.HasErrors && (cmsApiResponse.Errors[0].StartsWith("No Match Found") || cmsApiResponse.Errors[0].StartsWith("No Cost Data found"));
+                    var ststus = cmsApiResponse.HasErrors ? (noCostFound ? QuoteDetailStatus.NoCMSPriceFound : QuoteDetailStatus.ErrorCMS) : QuoteDetailStatus.CompletedPIM;  // AS PER Matina request (5/19 10:48am) QuoteDetailStatus.CompletedCMS;
+
+                    var cmsProductDetailsDto = cmsProductDetailsDtos.Where(x => x.PIMResponseId.ToString() == pimResponseId).FirstOrDefault();
+
+                    if (cmsProductDetailsDto != null)
+                        await _quoteRepository.UpdateQuoteDetailStatus(cmsProductDetailsDto.QuoteRequestLocationProductId, ststus.ToString());
+                }
+
             }
             catch (Exception ex)
             {
@@ -191,6 +212,117 @@ namespace NetworkIntelligence.Services
             }
 
             return cmsApiResponseWrapper;
+        }
+
+        public async Task<bool> FindCheapestProduct(int quoteRequestLocationProductId)
+        {
+            PreferredProductDtos selectedItem= await FindPreferredProduct(quoteRequestLocationProductId);
+            if (selectedItem != null)
+                await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+            return true;
+        }
+        public async Task<PreferredProductDtos> FindPreferredProduct(int quoteRequestLocationProductId)
+        {
+           // bool blnRtn = false;
+            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
+
+            PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault();
+            PreferredProductDtos selectedProduct2 = listProduct.LastOrDefault(); //:Only 2 in list for A3 accessType and A3 accessType2 
+
+           if(listProduct.Count() == 0)
+            {
+                return null;
+            }
+           else if(listProduct.Count() ==1)
+            {
+                return selectedProduct1;
+            }
+            else if (listProduct.Count() > 1)
+            {
+                selectedProduct2 = listProduct.LastOrDefault();
+                //And Proceed below
+            }
+
+            PreferredProductDtos requestedItem = new PreferredProductDtos()
+            {
+                PerferredProduct1 = "Requested",
+                DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
+                UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+            };
+            List<PreferredProductDtos> listCollection = new List<PreferredProductDtos>()
+            {
+               // requestedItem,
+                new PreferredProductDtos()
+                {
+                    PerferredProduct1 = "PerferredProduct1",
+                    DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
+                    UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                },
+                new PreferredProductDtos()
+                {
+                    PerferredProduct1 = "PerferredProduct2",
+                    DownloadSpeedInKbps = selectedProduct2.RequestedDownloadSpeed * 1024,
+                    UploadSpeedInKbps = selectedProduct2.RequestedUploadSpeed * 1024
+                }
+            };
+            listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
+          
+            
+            if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2) // When both Same e.g CABLE and CABLE
+            {
+               int idown= decimal.Compare(selectedProduct1.DownloadSpeedInKbps, selectedProduct2.DownloadSpeedInKbps);
+               int iup = decimal.Compare(selectedProduct1.UploadSpeedInKbps, selectedProduct2.UploadSpeedInKbps);
+
+                if(idown == 0 && iup == 0 )
+                {
+                    //Check Price only when same speed
+                    int iPrice = decimal.Compare(selectedProduct1.Price, selectedProduct2.Price);
+                    if (iPrice==0) return selectedProduct1;
+                    else if (iPrice < 0) return selectedProduct1; //s1 is less than s2
+                    else if (iPrice > 0) return selectedProduct2;
+                }
+                else if (idown == 0 && iup != 0) //same down but different up
+                {
+                    var returnMultiple = listCollection.Where(x => x.UploadSpeedInKbps >= requestedItem.UploadSpeedInKbps)
+                        .OrderBy(o => o.UploadSpeedInKbps);
+
+                    var selected = returnMultiple.FirstOrDefault();
+                    if (selected.PerferredProduct1 == "PerferredProduct1")
+                    {
+                        return selectedProduct1;
+                    }
+                    else
+                        return selectedProduct2;
+                }
+                else if(idown != 0 )
+                {
+                    //Different speed
+                    var returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps)
+                        .OrderBy(o => o.DownloadSpeedInKbps);
+
+                    var selected = returnMultiple.FirstOrDefault(); //Pick closet one.
+                    if (selected.PerferredProduct1 == "PerferredProduct1")
+                    {
+                        return selectedProduct1;
+                    }
+                    else
+                        return selectedProduct2;
+                }
+                
+                
+            }
+            else
+            {
+                if (selectedProduct1.PerferredProduct1 == "CABLE" && selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
+                    return selectedProduct1;
+                else if ( //selectedProduct1.PerferredProduct1 == "FIBER" &&
+                    selectedProduct1.PerferredProduct1 == selectedProduct1.ProductGroup && selectedProduct1.AccessType == "DRY LOOP")
+                    return selectedProduct1;
+                else
+                    return selectedProduct2;
+            }
+           
+            return null;
         }
 
         #region Helpers

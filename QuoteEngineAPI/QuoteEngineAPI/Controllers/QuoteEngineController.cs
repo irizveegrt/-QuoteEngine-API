@@ -16,8 +16,11 @@ using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
+using QuoteEngineAPI.Service;
 using DomainQE.Models;
 using System.Text.Json;
+using System.Timers;
+using System.Diagnostics;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -29,16 +32,34 @@ namespace QuoteEngineAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly ServerConfiguration _config;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly IMapper _mapper;
-        private static int MaxCount=100;
+        private static int MaxCount = 100;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
-            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper)
+            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
             _logger = logger;
             _quoteRepository = quoteRepository;
+            _quoteAutoResponseService = quoteAutoResponseService;
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+            Dependencies = new Dictionary<string, string>(){
+                { "Address_Service", _config.AddressUrl},
+            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
+            
+
         }
 
 
@@ -83,6 +104,9 @@ namespace QuoteEngineAPI.Controllers
                 //SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
 
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
                 if (request != null && result.Item1 > 0 && result.Item2 != null && result.Item2.Count > 0)
                 {
 
@@ -103,7 +127,9 @@ namespace QuoteEngineAPI.Controllers
                                 RecordID = location.QuoteRequestLocationID.ToString(),
                                 //QuoteID = qId,
                                 AddressLine1 = location.LocationAddress,
-                                AddressLine2 = string.Concat(location.BuildingApt, location.FloorSuite),
+                                AddressLine2 =string.Concat(
+                                                location.BuildingApt == null?string.Empty:location.BuildingApt,
+                                                location.FloorSuite == null ? string.Empty:location.FloorSuite),
                                 City = location.City,
                                 State = location.State,
                                 PostalCode = location.ZipCode
@@ -215,38 +241,8 @@ namespace QuoteEngineAPI.Controllers
             
             try
             {
-                var result = _quoteRepository.GetQuoteOutput(quoteId).Result;
-                if (result != null)
-                {
-                    A3Request a3Request = BuildQuoteResponse(result);
-
-                    var access_token = GetA3Token();
-                    if (!string.IsNullOrEmpty(access_token))
-                    {
-                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                        _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} payload: ", _a3RequestJson);
-                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-
-                        var client = new RestClient(_config.BaseUrl);
-                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                            .AddHeader("Authorization", "Bearer " + access_token)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddJsonBody(_a3RequestBodyJsonElement);
-
-                        // var a3Response = client.PostAsync<dynamic>(a3RestRequest).Result;
-                        var a3Response = client.PostAsync(a3RestRequest).Result;
-
-                        var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                        
-                        _logger.LogInformation("A3 Response {0} ", a3Response.Content.ToString());
-
-                        return a3Response.Content;
-                    }
-
-                    //A3Response a3Response = new A3Response();
-                }
-
+                var result =  _quoteAutoResponseService.GetQuoteA3Response(quoteId);
+                return result.Result;
             }
             catch (Exception )
             {
@@ -258,6 +254,57 @@ namespace QuoteEngineAPI.Controllers
            
         }
 
+        public static void AwakeDownstreamAPIs(ILogger<QuoteEngineController> _logger)
+        {
+            if(lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) *  (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<QuoteEngineController>  _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
         string GetA3Token()
         {
             try
@@ -348,12 +395,14 @@ namespace QuoteEngineAPI.Controllers
                         Standardized_Address2__c = o.StandardizedAddress2,
                         Standardized_City__c = o.StandardizedCity,
                         Standardized_State__c = o.StandardizedState,
+                        Standardized_Zip__c = o.StandardizedZip,
                         Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
                         Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
                         Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
                         Record_Status__c = o.QuoteRecordStatus,
                         Record_Error_Info__c = o.RecordErrorInfo,
                         Read_Flag__c = (o.ReadFlag == "t" ? true : false),
+                        Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber,
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         Product_Family__c = o.ProductFamily,
@@ -370,6 +419,7 @@ namespace QuoteEngineAPI.Controllers
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
+                        ProductRateType__c = o.ProductRateType,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
@@ -381,7 +431,23 @@ namespace QuoteEngineAPI.Controllers
                         Building_Status__c = o.BuildingStatus,
                         Prequal_Results__c = o.PrequalResults,
                         Prequal_Status__c = o.PrequalStatus,
-                        // Prequal_Service_Ability_ID__c= o.PrequalServiceAbilityID.ToString()
+                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        House_Number__c = o.houseNumber,
+                        House_Number_Suffix__c = o.houseNumberSuffix,
+                        Street_Prefix__c = o.streetPrefix,
+                        Street_Name__c = o.streetName__c,
+                        Street_Suffix__c = o.streetSuffix,
+                        Thorough_Fare__c = o.Thoroughfare,
+                        Unit_Type__c = o.unitType,
+                        Unit_Value__c = o.unitValue,
+                        Elevation_Type__c = o.elevationType,
+                        Elevation_Value__c = o.elevationValue,
+                        Structure_Type__c = o.structureType,
+                        Structure_Value__c = o.structureValue,
+                        Range_Start_Number__c = o.rangeStartNumber,
+                        Range_End_Number__c = o.rangeEndNumber,
+                        Range_Side_Type__c = o.rangeSideType
                     }
                 );
             }
