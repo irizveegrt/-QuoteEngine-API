@@ -10,6 +10,7 @@ using ServiceAvailabilityAPI.Models;
 using QE.Business.Entities;
 using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 using NAPService;
+using CenturyLinkService;
 using System.ServiceModel;
 using System.Data;
 using Newtonsoft.Json;
@@ -542,6 +543,10 @@ namespace EbondedCarrier.Services
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
 
 
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                dynamic channelFactory = new ChannelFactory<lsrport>(binding, endpoint);
+                var serviceClient = channelFactory.CreateChannel();
 
 
                 DataTable dt = new DataTable();

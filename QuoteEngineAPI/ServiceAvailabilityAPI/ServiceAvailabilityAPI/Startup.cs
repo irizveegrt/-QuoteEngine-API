@@ -118,6 +118,20 @@ namespace ServiceAvailabilityAPI
                     Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
                 };
+                options.LumenAPIConfig = new ServerConfiguration.LumenAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],               
+                    GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
+                };
+                options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
+                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],                
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
