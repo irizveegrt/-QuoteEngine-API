@@ -114,7 +114,71 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         }
 
-      
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
+        {
+            operationStopWatch = new Stopwatch();
+            operationStopWatch.Start();
+
+            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+            {
+                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                QuoteRequestId = context.Message.QuoteRequesttId,
+                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+            };
+
+
+            try
+            {
+
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                returnEventData = returnEventData1;
+
+                if (responseMSPost != null)
+                {
+                    //Get MS Calll
+                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum, operationStopWatch);
+
+                    returnEventData = returnEventData2;
+
+                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                    {
+                        #region PIM Call
+
+
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+
+                        #endregion
+                    }
+                }
+
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message);
+            }
+            finally
+            {
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+            }
+
+        }
+
 
         public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
         {

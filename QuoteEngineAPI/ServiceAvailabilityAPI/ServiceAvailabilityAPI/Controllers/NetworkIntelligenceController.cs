@@ -13,7 +13,7 @@ using Domain.Configuration;
 using Domain.Model;
 using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using System.Runtime.Serialization;
 #endregion
 

@@ -39,7 +39,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
 

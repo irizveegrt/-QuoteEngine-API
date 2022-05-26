@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
 using NAPService;
 using ServiceAvailabilityAPI.Handlers;
+using RabbitMQ.Client;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -129,8 +130,17 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<DIAServiceEventConsumer>();
-                config.AddConsumer<NetworkIntelligenceConsumer>();
+                config.AddConsumer<DIAServiceEventConsumer>()
+                .Endpoint(e =>
+                   {
+                       e.ConcurrentMessageLimit = 8;
+                    }); 
+
+                config.AddConsumer<NetworkIntelligenceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                });
+
                 config.AddConsumer<EquipmentServiceEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) => {
@@ -140,8 +150,15 @@ namespace ServiceAvailabilityAPI
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAHPQueue, c => {
+                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                    });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
+                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                    });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBHPQueue, c => {
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
@@ -149,6 +166,12 @@ namespace ServiceAvailabilityAPI
                     {
                         c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
                     });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceGridQueue, c =>
+                    {
+                        c.ConfigureConsumer<GridConsumer>(ctx);
+                    });
+
                 });
             });
             services.AddMassTransitHostedService();

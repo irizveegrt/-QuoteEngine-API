@@ -19,6 +19,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<AddressResponseEventConsumer> _logger;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly QuoteRepository _repository;
+        private bool highPriority = false;
        // private readonly ServerConfiguration _config;
 
         public AddressResponseEventConsumer( IMapper mapper, ILogger<AddressResponseEventConsumer> logger,
@@ -63,6 +64,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                 }
 
+                //Determine if High Priority
+                if (quoteServicableDbContext.Count < 25)
+                {
+                    highPriority = true;
+                }
+
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
                 if (!isSuccess)
@@ -75,6 +82,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 else if (isSuccess)
                 {
+                    
                     //2.1 Add Filter to get DIA
                     #region DIA Process
                     var quoteServicableDbContext_DIA = quoteServicableDbContext
@@ -118,7 +126,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                         };
 
                         //3. Publish
-                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                        if (highPriority)
+                        {
+                            await _publishEndpoint.Publish<ServiceAvailabilityDIARequestHPEvent>(_objPublishDIA);
+                        }
+                        else
+                        {
+                            await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                        }
                         await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
@@ -146,7 +161,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             QuoteRequestLocationProductIds = new List<int>(),
                             Locations = 
-                                        new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
+                                        new NetworkIntelligenceApiV6Location()
                                         {
                                             City = item_BB.location.city,
                                             State = item_BB.location.state,
@@ -161,7 +176,16 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
 
                         //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
-                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                        if (highPriority)
+                        {
+                            await _publishEndpoint.Publish<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
+                        }
+                        else
+                        {
+                            await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                        }
+
+                        
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
