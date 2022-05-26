@@ -82,7 +82,6 @@ namespace QuoteEngineMonitor
             {
                 configuration.RootPath = "ClientApp/dist";
             });
-
             services.AddScoped<EmployeeRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddHealthChecksUI().AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString")); // .AddInMemoryStorage();
