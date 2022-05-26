@@ -136,11 +136,14 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
                 }
-                else if (productType == "GSE" || productType == "PIP")
+                else if (productType == "GSE")
                 {
                     _pimSearchList = await GetPIMSearchRecord_GSE(_searchList, productType);
                 }
-
+                else if (productType == "PIP")
+                {
+                    _pimSearchList = await GetPIMSearchRecord_PIP(_searchList, productType);
+                }
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
@@ -372,6 +375,9 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
+                    var _term = item.TermMonth == null || item.TermMonth.ToLower() == "mtm" ? "mtm" 
+                                : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+
                     if (item.AmountType == "NRC")  //NRC Installation
                     {
                         listPimSearch.Add(
@@ -385,7 +391,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDesc = item.ProductDesc,//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName="Granite",
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                ContractTerm = _term,
                             });
 
                     }
@@ -403,7 +409,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDesc= item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                ContractTerm = _term,
                                 DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                 UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
@@ -421,9 +427,9 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductGroup = "GSE",
                                     AccessType = item.GraniteAccessType,
                                     ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
-                                ProductDetail1 = "CLASS OF SERVICE",
+                                    ProductDetail1 = "CLASS OF SERVICE",
                                     VendorName = item.GraniteVendor,
-                                    ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                    ContractTerm = _term,
                                     DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                     UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                     ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
@@ -438,6 +444,70 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                
+            });
+
+            return listPimSearch;
+
+        }
+        public async Task<List<PimSearch>> GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+            GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
+            await Task.Run(() =>
+            {
+
+                int countMrc = 0;
+                foreach (var item in _searchList)
+                {
+                    var _term = item.TermMonth == null || item.TermMonth.ToLower() == "mtm" ? "mtm"
+                                : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+
+                    if (item.AmountType == "NRC")  //NRC Installation
+                    {
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
+                                ProductFamily = "ACCESS",
+                                ProductType = "SERVICE",
+                                ProductGroup = "Layer 3",
+                                AccessType = item.GraniteAccessType, //E.G FE, 10GE
+                                ProductDesc = "PIP",
+                                ProductDetail1 = "SERVICE ACTIVATION",
+                                VendorName = "Granite",
+                                ContractTerm = _term,
+                            });
+
+                    }
+                    else if (item.AmountType == "MRC")
+                    {
+                        //1.Circuit
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "SERVICE",
+                                ProductGroup = "Layer 3",
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "PIP",
+                                ProductDetail1 = "MONTHLY SERVICE",
+                                VendorName = item.GraniteVendor,
+                                ContractTerm = _term,
+                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+
+                            });
+
+                        
+
+                    }
+
+
+
+                }
+
+
             });
 
             return listPimSearch;
