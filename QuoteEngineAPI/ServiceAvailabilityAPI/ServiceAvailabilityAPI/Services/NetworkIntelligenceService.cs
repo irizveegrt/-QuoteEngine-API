@@ -213,7 +213,7 @@ namespace NetworkIntelligence.Services
                     else
                     {
                         _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                        //update status- Final //todo
+                        //update status- Final 
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                     }
