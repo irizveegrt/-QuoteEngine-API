@@ -434,6 +434,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			} 
         }
 
+		/// <summary>
+		/// Granite uses Kbps speed in PIM
+		/// </summary>
+		/// <param name="strSpeed"></param>
+		/// <param name="unit"></param>
+		/// <returns></returns>
 		public string ConvertToKBPS(string strSpeed, out string unit)
         {
 			unit = "KBPS";

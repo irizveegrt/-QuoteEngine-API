@@ -28,6 +28,27 @@ namespace ServiceAvailabilityAPI.Services
         private readonly BroadbandRepository _broadbandRepository;
         #endregion
 
+        #region Helper
+        /// <summary>
+		/// Granite uses Kbps speed in PIM
+		/// </summary>
+		/// <param name="strSpeed"></param>
+		/// <param name="unit"></param>
+		/// <returns></returns>
+		public string ConvertToKBPS(string strSpeed, out string unit)
+        {
+            unit = "KBPS";
+            if (Convert.ToDecimal(strSpeed) >= 1000)
+            {
+                strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
+                unit = "KBPS";
+            }
+            else
+                strSpeed = (Convert.ToDecimal(strSpeed) * 1024).ToString();
+
+            return strSpeed;
+        }
+        #endregion
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
             QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
         {
@@ -639,12 +660,18 @@ namespace ServiceAvailabilityAPI.Services
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
+
+            string strConvertUnit = string.Empty;
             try
             {
                 //1. Get A4 Speeds, IpQuantity
                 Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
-                A3DownloadSpeedInKbps = connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                A3UploadSpeedInKbps = connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                
+                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+
+                A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
                 #region Get RequestID
