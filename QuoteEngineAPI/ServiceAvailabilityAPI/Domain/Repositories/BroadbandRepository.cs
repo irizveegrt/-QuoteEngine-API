@@ -599,7 +599,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper dto)
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper Responsedto)
 		{
 			DataTable dataTable = new DataTable();
 			dataTable.Columns.Add("HasError", typeof(bool));
@@ -621,7 +621,17 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("Country", typeof(string));
 			dataTable.Columns.Add("IpType", typeof(string));
 
-			foreach (var cmsApiResponse in dto.Data)
+			
+			var distinctPimResponseId = Responsedto.Data.Select(x => x.CallerQueryId).Distinct();
+			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
+			foreach(var id in distinctPimResponseId)
+            {
+				var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
+				if(dto.Where(s => s.CallerQueryId == id).Count() >1 )
+					dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+            }
+
+			foreach (var cmsApiResponse in dto)
 			{
 				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 				row["HasError"]				= cmsApiResponse.HasErrors;
@@ -646,8 +656,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("RequestID", quoteRequestId));
-			sqlCommand.Parameters.Add(new SqlParameter("ResponseStatus", dto.Status));
-			sqlCommand.Parameters.Add(new SqlParameter("ResponseError", dto.Error));
+			sqlCommand.Parameters.Add(new SqlParameter("ResponseStatus", Responsedto.Status));
+			sqlCommand.Parameters.Add(new SqlParameter("ResponseError", Responsedto.Error));
 			sqlCommand.Parameters.Add(new SqlParameter("CMSDetails", dataTable));
 			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ResponseID", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
