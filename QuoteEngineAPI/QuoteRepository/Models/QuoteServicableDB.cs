@@ -53,6 +53,7 @@ namespace DomainQE.Models
         public string ProductDesc { get; set; }
         public string ProductVendor { get; set; }
         public string ProductBillingType { get; set; }
+        public string ProductCodeDesc { get; set; }
 
     }
 
