@@ -59,7 +59,7 @@ namespace ServiceAvailabilityAPI.Services
             pimRequest.Timeout = 120000;
             pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
-            _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
+           _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
 
             return pimResponse;
         }
@@ -270,8 +270,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -410,8 +410,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -430,8 +430,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDetail1 = "CLASS OF SERVICE",
                                     VendorName = item.GraniteVendor,
                                     ContractTerm = _term,
-                                    DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                    UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                     ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
@@ -494,8 +494,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -808,6 +808,12 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto);
                     _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
                 }
+            }
+            else
+            {
+                //Update status: NoRecordFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoRecordFound.ToString());
+
             }
             return _pimResponse;
         }
