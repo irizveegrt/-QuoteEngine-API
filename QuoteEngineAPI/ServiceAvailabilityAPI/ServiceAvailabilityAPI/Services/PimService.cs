@@ -1076,17 +1076,17 @@ namespace ServiceAvailabilityAPI.Services
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = null;
 
+            var _term = product.Term == null ? null
+                        : product.Term.ToLower().Contains("mtm")
+                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
-                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor
+                ProductFamily = "ACCESS",
+                AccessType=product.AccessType,
+                ProductCodeDesc=product.ProductDesc,
+                ContractTerm = _term
             });
 
             #region Get RequestID
