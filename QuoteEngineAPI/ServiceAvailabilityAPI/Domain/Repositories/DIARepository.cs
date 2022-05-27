@@ -336,6 +336,8 @@ namespace ServiceAvailabilityAPI.Repositories
 									   : strTransform[1];
 
 									strSpeed = strTransform[0].Replace("M", "");
+
+									
 								}
 								else if (sku.subgroup.Equals("DS-1")) //e.g "subgroup": "DS-1",
 								{
@@ -357,11 +359,12 @@ namespace ServiceAvailabilityAPI.Repositories
 								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
 								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
 								*/
-
+								string strConvertUnit = "MBPS";
+								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
 								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name));
-								record.SetValue(record.GetOrdinal("GraniteSpeed"), strSpeed);
-								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"),"MBPS" ); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteSpeed"), strConvertSpeed);
+								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"), strConvertUnit ); //e.g 100M
 
 								dataTable.Add(record);
 							}
@@ -430,6 +433,27 @@ namespace ServiceAvailabilityAPI.Repositories
 					return providerName.ToUpper();
 			} 
         }
+
+		/// <summary>
+		/// Granite uses Kbps speed in PIM
+		/// </summary>
+		/// <param name="strSpeed"></param>
+		/// <param name="unit"></param>
+		/// <returns></returns>
+		public string ConvertToKBPS(string strSpeed, out string unit)
+        {
+			unit = "KBPS";
+			if (Convert.ToDecimal(strSpeed) >= 1000)
+			{
+				strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
+				unit = "KBPS";
+			}
+			else
+				strSpeed = (Convert.ToDecimal(strSpeed) * 1024).ToString();
+
+			return strSpeed;
+		}
+
 		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse_inline(int partnerResponseID)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))

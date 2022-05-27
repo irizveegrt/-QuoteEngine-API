@@ -28,6 +28,27 @@ namespace ServiceAvailabilityAPI.Services
         private readonly BroadbandRepository _broadbandRepository;
         #endregion
 
+        #region Helper
+        /// <summary>
+		/// Granite uses Kbps speed in PIM
+		/// </summary>
+		/// <param name="strSpeed"></param>
+		/// <param name="unit"></param>
+		/// <returns></returns>
+		public string ConvertToKBPS(string strSpeed, out string unit)
+        {
+            unit = "KBPS";
+            if (Convert.ToDecimal(strSpeed) >= 1000)
+            {
+                strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
+                unit = "KBPS";
+            }
+            else
+                strSpeed = (Convert.ToDecimal(strSpeed) * 1024).ToString();
+
+            return strSpeed;
+        }
+        #endregion
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
             QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
         {
@@ -59,7 +80,7 @@ namespace ServiceAvailabilityAPI.Services
             pimRequest.Timeout = 120000;
             pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
-            _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
+           _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
 
             return pimResponse;
         }
@@ -270,8 +291,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -410,8 +431,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -430,8 +451,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDetail1 = "CLASS OF SERVICE",
                                     VendorName = item.GraniteVendor,
                                     ContractTerm = _term,
-                                    DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                    UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
                                     ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
@@ -494,8 +515,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = (Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
 
                             });
 
@@ -639,12 +660,18 @@ namespace ServiceAvailabilityAPI.Services
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
+
+            string strConvertUnit = string.Empty;
             try
             {
                 //1. Get A4 Speeds, IpQuantity
                 Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
-                A3DownloadSpeedInKbps = connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                A3UploadSpeedInKbps = connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                
+                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+
+                A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
                 #region Get RequestID
@@ -808,6 +835,12 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto);
                     _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
                 }
+            }
+            else
+            {
+                //Update status: NoRecordFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoRecordFound.ToString());
+
             }
             return _pimResponse;
         }
@@ -1043,17 +1076,17 @@ namespace ServiceAvailabilityAPI.Services
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = null;
 
+            var _term = product.Term == null ? null
+                        : product.Term.ToLower().Contains("mtm")
+                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
-                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor
+                ProductFamily = "ACCESS",
+                AccessType=product.AccessType,
+                ProductCodeDesc=product.ProductDesc,
+                ContractTerm = _term
             });
 
             #region Get RequestID
