@@ -152,7 +152,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Setting up timers");
             if (aTimer == null)
             {
-                aTimer = new System.Timers.Timer(5000*60); //Every 5 minute check 
+                aTimer = new System.Timers.Timer(8000*60); //Every 8 minute check 
                 aTimer.Elapsed += new ElapsedEventHandler(OnTimedEvent);
                 aTimer.Start();
             }
@@ -171,10 +171,10 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds);
 
-            if (_operationStopWatch.ElapsedMilliseconds >= (2 * 60 * 60 * 100))
+            if (_operationStopWatch.ElapsedMilliseconds >= (2 * 60 * 60 * 1000))
             {
                 // close out current request - 
-                _logger.LogInformation("Timer check - killing process time elapsed : " + _operationStopWatch.ElapsedMilliseconds + " and target: " + (2 * 60 * 60 * 100));
+                _logger.LogInformation("Timer check - killing process time elapsed : " + _operationStopWatch.ElapsedMilliseconds + " and target: " + (2 * 60 * 60 * 1000));
                 _stopCurrentProcess = true;
                 aTimer.Close();
             }
