@@ -11,11 +11,12 @@ using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>
+    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>
     {
         #region Fields
         private readonly ILogger<DIAServiceEventConsumer> _logger;
@@ -66,7 +67,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-
+                Thread.Sleep(1000 * 60 * 5);
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = 
                     await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 
@@ -131,7 +132,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-
+                Thread.Sleep(1000*60);
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
                     await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 

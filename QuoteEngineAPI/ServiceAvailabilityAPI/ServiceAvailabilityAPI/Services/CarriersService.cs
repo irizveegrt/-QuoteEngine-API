@@ -133,13 +133,21 @@ namespace ServiceAvailabilityAPI.Services
             //PIM Call Starts
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
-                var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                await _networkIntelligenceService.FindCheapestProduct(productId);
+                try
+                {
+                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                    await _networkIntelligenceService.FindCheapestProduct(productId);
+                }
+                catch(Exception e)
+                {
+                    _logger.LogError("Error in QueryEbonded product loop", e.Message.ToString());
+
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
+
+                }
             }
             
-           
-            
-            // CMS API invocation
+            // CMS API invocation : product Loop is inside QuerycmsApi
             var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent, true);
 
            

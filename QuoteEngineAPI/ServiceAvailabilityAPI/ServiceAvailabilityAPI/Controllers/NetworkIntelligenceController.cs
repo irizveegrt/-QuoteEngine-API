@@ -82,7 +82,8 @@ namespace ServiceAvailabilityAPI.Controllers
 
 
         [HttpPost("querycmsapi")]
-        public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+            public async Task<bool> QueryCmsApi(int quoteRequestLocationId)
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ["+ quoteRequestLocationId +"]");
 

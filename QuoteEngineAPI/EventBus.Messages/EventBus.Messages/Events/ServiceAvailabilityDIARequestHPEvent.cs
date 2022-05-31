@@ -14,7 +14,7 @@ namespace EventBus.Messages.Events
         public string ProductType { get; set; }
         public string AccessType { get; set; }
         public string SpeedInMbps { get; set; }
-
+        public bool isHighPriority { get; } = true;
         public MSRequest _msDiaRquest { get; set; }
         
     }

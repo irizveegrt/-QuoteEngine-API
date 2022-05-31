@@ -9,7 +9,7 @@ namespace EventBus.Messages.Events
         public int QuoteRequestId { get; set; }
         public int QuoteRequestLocationId { get; set; }
         public List<int> QuoteRequestLocationProductIds { get; set; } = new List<int>();
-
+        public bool isHighPriority { get; } = true;
         public NetworkIntelligenceApiV6Location Locations { get; set; } = new();
 
     }

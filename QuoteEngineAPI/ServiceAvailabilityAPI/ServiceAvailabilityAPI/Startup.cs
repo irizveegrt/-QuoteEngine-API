@@ -143,6 +143,11 @@ namespace ServiceAvailabilityAPI
 
                 config.AddConsumer<EquipmentServiceEventConsumer>();
 
+                config.AddConsumer<GridConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                });
+
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                     cfg.UseHealthCheck(ctx);
@@ -180,6 +185,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
+            services.AddScoped<GridConsumer>();
             services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<BroadbandRepository>();

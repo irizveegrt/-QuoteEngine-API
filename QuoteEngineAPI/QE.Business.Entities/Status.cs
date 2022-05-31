@@ -36,7 +36,7 @@ namespace QE.Business.Entities
         CompletedPIM,
         CompletedCMS,
         NoPIMProductFound,
-        NoCMSPriceFound,
+        NoCMSCostFound,
         ErrorPIM,
         ErrorCMS=26,
         PendingNetworkIntelligence,

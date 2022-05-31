@@ -23,10 +23,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
         public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, 
-            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService)
+            NetworkIntelligenceService networkIntelligenceService)
         {
             _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
-            _carrierService = carrierService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };

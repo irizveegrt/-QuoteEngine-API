@@ -374,7 +374,8 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
 				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
 				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
-				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
+				new SqlMetaData("productBillingType",SqlDbType.VarChar, 100),
+				new SqlMetaData("productCodeDesc",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
