@@ -1074,7 +1074,7 @@ namespace ServiceAvailabilityAPI.Services
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = null;
+            List<PimSearch> _pimSearchList = new();
 
             var _term = product.Term == null ? null
                         : product.Term.ToLower().Contains("mtm")
@@ -1085,7 +1085,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
                 ProductFamily = "ACCESS",
                 AccessType=product.AccessType,
-                ProductCodeDesc=product.ProductDesc,
+                ProductCodeDesc=product.ProductCodeDesc,
                 ContractTerm = _term
             });
 
