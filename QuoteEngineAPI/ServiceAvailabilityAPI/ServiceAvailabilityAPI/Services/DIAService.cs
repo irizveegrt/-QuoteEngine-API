@@ -196,10 +196,13 @@ namespace ServiceAvailabilityAPI.Services
         protected string ConfigString(string productFamily, string productType, string productAccess, string speed)
         {
             //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
+            var speedAndUnit = HelperClass.GetSpeedAndUnit(speed);
+            var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1,speedAndUnit.Item2);
+
             if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/INT/{0}/{1}/N/N";
-                var ispeed = Convert.ToDouble(speed);
+                
                 config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
                     : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
@@ -216,7 +219,7 @@ namespace ServiceAvailabilityAPI.Services
                 productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/GSE/{0}/{1}";
-                var ispeed = Convert.ToDouble(speed);
+               // var ispeed = Convert.ToDouble(speed);
                 config =
                      (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
@@ -229,6 +232,24 @@ namespace ServiceAvailabilityAPI.Services
             
             return string.Empty;
         }
+
+       
+        decimal ConvertToMBPSMS(decimal speedValue, string unit)
+        {
+            if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
+            {
+                return (speedValue * 1000); 
+            }
+            else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
+            {
+                return (speedValue / 1000);
+            }
+            else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
+            {
+                return speedValue;
+            }
+        }
+
         public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum, Stopwatch operationStopWatch)
         {
             _operationStopWatch = operationStopWatch;
