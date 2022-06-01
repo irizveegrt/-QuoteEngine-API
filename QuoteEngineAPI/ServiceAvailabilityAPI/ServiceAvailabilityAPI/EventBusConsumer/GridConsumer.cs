@@ -16,16 +16,17 @@ using ServiceAvailabilityAPI.Services;
 using System.Diagnostics;
 using System;
 using RestSharp;
+using EventBus.Messages.Core;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
-        public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, IPublishEndpoint publishEndpoint, 
+        public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
             NetworkIntelligenceService networkIntelligenceService)
         {
-            _logger = logger; _config = config.CurrentValue; _publishEndpoint = publishEndpoint; _networkIntelligenceService = networkIntelligenceService;
+            _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -64,7 +65,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
             // return data- but mostly for status changes.
-            await _publishEndpoint.Publish(SAresponse);
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
             await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
         }
@@ -72,7 +74,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         #region Fields
         private readonly ILogger _logger;
         private readonly ServerConfiguration _config;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
         private readonly CarriersService _carrierService;
         private static Stopwatch stopWatch;

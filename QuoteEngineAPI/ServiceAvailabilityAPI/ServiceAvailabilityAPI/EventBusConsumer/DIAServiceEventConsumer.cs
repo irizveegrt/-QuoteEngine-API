@@ -1,4 +1,5 @@
 ﻿using Domain.Configuration;
+using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         #region Fields
         private readonly ILogger<DIAServiceEventConsumer> _logger;
         private readonly ServerConfiguration _config;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly DIAService _diaService;
         private static Stopwatch stopWatch;
         private Stopwatch operationStopWatch;
@@ -32,14 +33,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public DIAServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             IPublishEndpoint publishEndpoint,
+            ISendEndpointProvider sendEndpointProvider,
             ILogger<DIAServiceEventConsumer> logger,
             DIAService diaService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _diaService = diaService;
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -67,7 +68,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                Thread.Sleep(1000 * 60 * 5);
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = 
                     await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 
@@ -96,7 +96,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
-                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
                 await context.RespondAsync<MessageAccepted>(new
                 {
@@ -132,7 +133,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                Thread.Sleep(1000*60);
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
                     await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
 
@@ -161,7 +161,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
-                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
 
                 await context.RespondAsync<MessageAccepted>(new
                 {

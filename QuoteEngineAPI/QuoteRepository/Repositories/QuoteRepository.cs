@@ -64,7 +64,7 @@ namespace DomainQE.Repositories
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{
 				//var parameters = new { RecordId = recordID };
-				var query = string.Format(@"SELECT qr.[QuoteRequestID]
+				var query = string.Format(@"SELECT TOP 50 qr.[QuoteRequestID]
       ,qr.[QuoteRequestStatusID]
 	  ,rqs.QuoteRequestStatus
 	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
@@ -117,7 +117,7 @@ namespace DomainQE.Repositories
   on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
   join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
    join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
-  where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
+  where qr.CreatedDate >= DATEADD(day,-1, GETDATE())
   order by qr.QuoteRequestID desc");
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);

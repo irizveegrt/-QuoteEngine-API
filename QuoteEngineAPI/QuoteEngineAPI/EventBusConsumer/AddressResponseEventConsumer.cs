@@ -193,14 +193,19 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
 
-                        var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                        
+
+                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
+                        if (highPriority)
                         {
-                            QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                            var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
+                            {
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                            QuoteRequestId = item_BB.QuoteRequestID,
+                                QuoteRequestId = item_BB.QuoteRequestID,
 
-                            QuoteRequestLocationProductIds = new List<int>(),
-                            Locations = 
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
                                         new NetworkIntelligenceApiV6Location()
                                         {
                                             City = item_BB.location.city,
@@ -208,21 +213,38 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             Street = item_BB.location.street,
                                             Zip = item_BB.location.zip
                                         }
-                        };
+                            };
 
-                        foreach (var item in quoteServicableDbContext_BB)
-                        {
-                            _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                        }
-
-                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
-                        if (highPriority)
-                        {
+                            foreach (var item in quoteServicableDbContext_BB)
+                            {
+                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
                             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
                             await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
                         }
                         else
                         {
+                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                            {
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_BB.QuoteRequestID,
+
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
+                                        new NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_BB.location.city,
+                                            State = item_BB.location.state,
+                                            Street = item_BB.location.street,
+                                            Zip = item_BB.location.zip
+                                        }
+                            };
+
+                            foreach (var item in quoteServicableDbContext_BB)
+                            {
+                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
                             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
                             await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                         }

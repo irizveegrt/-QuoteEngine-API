@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -22,11 +23,9 @@ namespace StandardAddressAPI.EventBusConsumer
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<AddressEventConsumer> _logger;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly StandardAddressRepository _repository;
         private readonly ServerConfiguration _config;
-        private readonly bool _useHardcodedAddress = false;
-        private readonly string _localAddress = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
         private static Stopwatch stopWatch;
        
         private static DateTime? lastCallTimeStamp = null;
@@ -34,14 +33,14 @@ namespace StandardAddressAPI.EventBusConsumer
         
         public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
-            IPublishEndpoint publishEndpoint,
+            ISendEndpointProvider sendEndpointProvider,
             IOptionsMonitor<ServerConfiguration> config
             )
         {
            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _repository = repository;
             _config = config.CurrentValue;
             Dependencies = new Dictionary<string, string>(){
@@ -112,7 +111,7 @@ namespace StandardAddressAPI.EventBusConsumer
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
 
-            var client = new RestClient(_useHardcodedAddress ? _localAddress : _config.MelissaDataClientBaseUrl);
+            var client = new RestClient(_config.MelissaDataClientBaseUrl);
             var request = new RestRequest();
             request.AddJsonBody(requestBodyJsonElement);
 
@@ -139,7 +138,9 @@ namespace StandardAddressAPI.EventBusConsumer
             }
             //check and wake up downstream APIs if not already awake.
             AwakeDownstreamAPIs(_logger);
-            await _publishEndpoint.Publish<AddressStandardizeResponseEventList>(addressResponses);
+
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressResponseQueue));
+            await provider.Send<AddressStandardizeResponseEventList>(addressResponses);
 
             _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
         }

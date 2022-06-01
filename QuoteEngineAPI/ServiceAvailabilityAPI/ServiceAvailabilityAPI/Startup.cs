@@ -130,22 +130,28 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<DIAServiceEventConsumer>()
-                .Endpoint(e =>
+                config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
                    {
                        e.ConcurrentMessageLimit = 8;
-                    }); 
+                       e.PrefetchCount = 8;
+                   }); 
 
                 config.AddConsumer<NetworkIntelligenceConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
                 });
 
-                config.AddConsumer<EquipmentServiceEventConsumer>();
+                config.AddConsumer<EquipmentServiceEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
 
                 config.AddConsumer<GridConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
                 });
 
                 config.UsingRabbitMq((ctx, cfg) => {
@@ -153,27 +159,39 @@ namespace ServiceAvailabilityAPI
                     cfg.UseHealthCheck(ctx);
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAHPQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBHPQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
                     {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceGridQueue, c =>
                     {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<GridConsumer>(ctx);
                     });
 
