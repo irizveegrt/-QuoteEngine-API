@@ -46,6 +46,7 @@ namespace DomainQE.Models
         public string AccessType { get; set; }
         public string DownloadCircuitSpeedinMbps { get; set; }
         public string UploadCircuitSpeedinMbps { get; set; }
+        public string DisplaySpeed { get; set; }
         public string IpType { get; set; }
         public string IpQuantity { get; set; }
         public string Term { get; set; }
