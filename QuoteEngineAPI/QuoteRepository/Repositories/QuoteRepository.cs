@@ -375,6 +375,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
 				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
 				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
+				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -445,7 +446,7 @@ namespace DomainQE.Repositories
 
                     recordP.SetValue(7, product.minSpeed==null?null: downloadSpeedInMBPS);
 					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS );
-					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed);
+					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
 					//else.g / 24 - 256 IP Addresses
 					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
@@ -480,6 +481,7 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(18, product.productVendor);
 					recordP.SetValue(19, product.productBillingType);
+					recordP.SetValue(20, product.ProductCodeDesc);
 
 					dataTableProduct.Add(recordP);
 
@@ -513,11 +515,11 @@ namespace DomainQE.Repositories
         {
 			if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
 			{
-				return (speedValue * 1000);
+				return (speedValue * 1024); //1000);
 			}
 			else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
 			{
-				return (speedValue / 1000);
+				return (speedValue / 1024); //1000
 			}
 			else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
 			{
@@ -650,14 +652,16 @@ namespace DomainQE.Repositories
 							AccessType = item.AccessType,
 							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+							DisplaySpeed = item.DisplaySpeed,
 							Term = item.Term,
 							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
 							IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
                             ProductDesc = item.ProductDesc,
                             ProductBillingType = item.ProductBillingType,
-                            ProductVendor = item.ProductVendor
-                        }
+                            ProductVendor = item.ProductVendor,
+							ProductCodeDesc = item.ProductCodeDesc,
+						}
 
 						
 					};

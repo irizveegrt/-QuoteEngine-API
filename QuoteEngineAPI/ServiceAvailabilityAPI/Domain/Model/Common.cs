@@ -2,17 +2,40 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Domain.Model
 {
-   
+
     public class ServiceAvailabilityRequest
     {
         public int RequestTypeID { get; set; }
         public int QuoteRequestLocationProductID { get; set; }
     }
 
+    public static class HelperClass
+    {
+        public static Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
+        {
+            decimal num = 0;
+            string unit = "";
+            Regex reg = new Regex(@"([\d|\.]*)(\w*)");
+            MatchCollection matches = reg.Matches(valueNoSpace);
+            foreach (Match match in matches)
+            {
+                if (match.Success)
+                {
+                    GroupCollection groups = match.Groups;
+                    num = decimal.Parse(groups[1].Value);
+                    unit = groups[2].Value.ToString();
+                    break;
+                }
+            }
+            return Tuple.Create(num, unit);
+
+        }
+    }
     public enum ServiceRequestType
     {
         RFQEasyQuote = 1,

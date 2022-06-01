@@ -92,7 +92,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             productFamily = item_DIA.product.ProductFamily,
                             ProductType = item_DIA.product.ProductType,
                             AccessType = item_DIA.product.AccessType,
-                            SpeedInMbps= item_DIA.product.DownloadCircuitSpeedinMbps,
+                            SpeedInMbps= item_DIA.product.DisplaySpeed,//  DownloadCircuitSpeedinMbps,
 
                             _msDiaRquest = new MSRequest()
                             {

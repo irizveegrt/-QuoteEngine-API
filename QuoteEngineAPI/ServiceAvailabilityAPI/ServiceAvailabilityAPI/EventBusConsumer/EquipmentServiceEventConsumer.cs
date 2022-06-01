@@ -60,15 +60,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QE.Business.Entities.PimResponse _pimResponse =null;
 
                 if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
-                     _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
-                    _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-
-
-                if (_pimResponse != null && _pimResponse.data != null)
                 {
+                    _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                     //Call CMS for COST update
                 }
+                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                    _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
 
                 //publish the response.
