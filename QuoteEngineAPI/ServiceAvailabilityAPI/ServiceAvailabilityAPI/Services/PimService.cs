@@ -35,18 +35,18 @@ namespace ServiceAvailabilityAPI.Services
 		/// <param name="strSpeed"></param>
 		/// <param name="unit"></param>
 		/// <returns></returns>
-		public string ConvertToKBPS(string strSpeed, out string unit)
+		public string ConvertToKBPS(string strSpeedInMbps, out string unit)
         {
             unit = "KBPS";
-            if (Convert.ToDecimal(strSpeed) >= 1000)
-            {
-                strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
-                unit = "KBPS";
-            }
-            else
-                strSpeed = (Convert.ToDecimal(strSpeed) * 1024).ToString();
+            //if (Convert.ToDecimal(strSpeed) >= 1000)
+            //{
+            //    strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
+            //    unit = "KBPS";
+            //}
+            //else
+            strSpeedInMbps = (Convert.ToDecimal(strSpeedInMbps) * 1024).ToString();
 
-            return strSpeed;
+            return strSpeedInMbps;
         }
         #endregion
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
@@ -291,8 +291,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// (Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps,
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) // : is in Kbps
 
                             });
 
@@ -431,8 +431,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
 
                             });
 
@@ -449,10 +449,10 @@ namespace ServiceAvailabilityAPI.Services
                                     AccessType = item.GraniteAccessType,
                                     ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                     ProductDetail1 = "CLASS OF SERVICE",
-                                    VendorName = item.GraniteVendor,
+                                    VendorName = "Granite", //item.GraniteVendor,
                                     ContractTerm = _term,
-                                    DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                    UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
+                                    DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                    UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                                     ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
@@ -515,8 +515,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024),
-                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //(Convert.ToDecimal(item.GraniteSpeed) * 1024)
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
 
                             });
 
@@ -713,13 +713,17 @@ namespace ServiceAvailabilityAPI.Services
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
                         }
 
-                        grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
+                        if (_recordFilteredBySpeed != null)
+                        {
+                            grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
-                                && s.hasErrors == false 
-                                && s.index != _recordFilteredBySpeed.index);
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredBySpeed.index);
+                        }
 
                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
                                  s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
@@ -1074,7 +1078,7 @@ namespace ServiceAvailabilityAPI.Services
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = null;
+            List<PimSearch> _pimSearchList = new();
 
             var _term = product.Term == null ? null
                         : product.Term.ToLower().Contains("mtm")
@@ -1085,7 +1089,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
                 ProductFamily = "ACCESS",
                 AccessType=product.AccessType,
-                ProductCodeDesc=product.ProductDesc,
+                ProductCodeDesc=product.ProductCodeDesc,
                 ContractTerm = _term
             });
 

@@ -359,10 +359,12 @@ namespace ServiceAvailabilityAPI.Repositories
 								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
 								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
 								*/
-								string strConvertUnit = "MBPS";
-								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
+								
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
 								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name));
+								
+								string strConvertUnit = "KBPS";
+								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strConvertSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"), strConvertUnit ); //e.g 100M
 

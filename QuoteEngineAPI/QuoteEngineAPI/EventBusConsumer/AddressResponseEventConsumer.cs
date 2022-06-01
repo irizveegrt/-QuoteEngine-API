@@ -98,7 +98,6 @@ namespace QuoteEngineAPI.EventBusConsumer
                         //3. Publish
                         if (highPriority)
                         {
-
                             ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
                             {
                                 QuoteRequesttId = item_DIA.QuoteRequestID,
