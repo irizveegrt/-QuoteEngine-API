@@ -125,18 +125,14 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
-                            if (_pimResponse != null && _pimResponse.data != null)
-                            {
-                                //Call CMS for COST update
-                            }
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
                         }
-                        break;
+                        break;                      
                     default:
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
