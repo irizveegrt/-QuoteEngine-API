@@ -94,6 +94,13 @@ namespace ServiceAvailabilityAPI.Controllers
             var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
                 _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
 
+            if (access_token == null)
+            {
+                System.Threading.Thread.Sleep(30000);
+                access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
+           _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+            }
+
             var client = new HttpClient();
             var verizonRequest = new HttpRequestMessage
             {
@@ -118,7 +125,8 @@ namespace ServiceAvailabilityAPI.Controllers
 
             if (result.exactMatchAddressIndicator == "No")
             {
-
+                System.Threading.Thread.Sleep(10000);
+                access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
                 verizonPrequalRequest = _ebondedCarrierService.VerizonAutoAddressMapper(result, 1, VerizonPrequal.Locations.State);
                 client = new HttpClient();
                 verizonRequest = new HttpRequestMessage
@@ -150,29 +158,90 @@ namespace ServiceAvailabilityAPI.Controllers
             dto.PrequalResponse = verizonResponse;
             dto.Status = "success";
 
-
             return dto;
         }
         [HttpPost("ATT")]
         public async Task<EbondedCarrierResponse> ATTPrequalQuery(ConnectedToFiberBroadbandEvent AttPrequalRequest)
         {
-            _logger.LogInformation("EbondedCarrierController:Att", AttPrequalRequest);
+            EbondedCarrierResponse dto = null;
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(AttPrequalRequest);
+            _logger.LogInformation("EbondedCarrierService:QueryATTPrequal -", AttPrequalRequest.QuoteRequestLocationProductIds[0]);
 
-            _logger.LogInformation("EbondedCarrierController:Result", result);
-
-            if (result != null)
+            try
             {
-                _logger.LogInformation("BroadbandServiceConsumer.Consume  Att call was  SUCCESS result: {0} ", result.Status);
-                var _pimResponse = await _pimService.QueryPIMApiForBB(result.QuoteRequestLocationProductId);
-                if (_pimResponse != null && _pimResponse.data != null)
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(AttPrequalRequest.QuoteRequestLocationProductIds[0], QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
+                     AttPrequalRequest.QuoteRequestLocationProductIds[0]);
+
+                //var tokenClient = new Handlers.Token.TokenClient(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret);
+
+                ////get Access Token     
+                //var fields = new Dictionary<string, string>();
+                ////fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+                //fields.Add("grant_type", _config.AttAPIConfig.GrantType);
+                //Handlers.Token.TokenResponse tokenResponse = tokenClient.RequestAsync(fields).Result;
+                //var access_token = tokenResponse.AccessToken;
+
+                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret, _config.AttAPIConfig.GrantType);
+
+                if (access_token != null)
                 {
-                    //Call CMS for COST update
+                    //create Att Request
+                    EbondedCarrierRequest.Att.AttPrequal prequalRequest = _ebondedCarrierService.GetAttQualrequest(AttPrequalRequest.Locations, AttPrequalRequest.QuoteRequestLocationProductIds[0]);
+
+                    string requestUrl = _config.AttAPIConfig.APIUrl;
+                    var client = new HttpClient();
+                    client.DefaultRequestHeaders.Accept.Clear();
+                    var httpRequestMessage = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(requestUrl),
+                        Headers =
+                        {
+                            {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
+                            {  "authType", "OAUTH" }
+                        },
+                        Content = new StringContent(JsonConvert.SerializeObject(prequalRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
+                    };
+
+                    httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
+                    AttReponse.AttQualResponse attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+                    //att response mapping
+                    DataTable attresponse = _ebondedCarrierRepository.AttReponse();
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    attresponse = _ebondedCarrierService.AttResponseMapper(attReponse, requestId, AttPrequalRequest.QuoteRequestLocationProductIds[0], out alternateAddress);
+
+                    //Save Att Response 
+                    if (await _ebondedCarrierRepository.SaveAttRepsonse(attresponse, alternateAddress))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = AttPrequalRequest.QuoteRequestLocationProductIds[0];
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = true;
+                        dto.Status = "success";
+                    }
+                }
+                else
+                {
+
+                    _logger.LogError("EbondedCarrierService Failed QueryATTPrequal", "No Token received.");
                 }
             }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryATTPrequal", ex.Message);
 
-            return result;
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(AttPrequalRequest.QuoteRequestLocationProductIds[0], QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            return dto;
         }
 
         [HttpPost("Spectrum")]
@@ -191,12 +260,16 @@ namespace ServiceAvailabilityAPI.Controllers
             int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                 SpectrumPrequalRequest.QuoteRequestLocationProductIds[0]);
 
+            var client = new Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
 
             //get Access Token     
-            var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd,
-                    _config.SpectrumAPIConfig.Scope, _config.SpectrumAPIConfig.GrantType);
+            var fields = new Dictionary<string, string>();
+            fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+            fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
+            Handlers.Token.TokenResponse chtokenresponse = client.RequestAsync(fields).Result;
+            var access_token = chtokenresponse.AccessToken;
 
-            string requestAddressquery = "trackingId={0}&amp;address={1}&amp;city={2}&amp;state={3}&amp;zip={4}&amp;clientAddressKey={5}";
+            string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
             requestAddressquery = string.Format(requestAddressquery, SpectrumPrequalRequest.QuoteRequestLocationProductIds[0], SpectrumPrequalRequest.Locations.Street, SpectrumPrequalRequest.Locations.City, SpectrumPrequalRequest.Locations.State, SpectrumPrequalRequest.Locations.Zip, "Granite");
             string charterUrl = _config.SpectrumAPIConfig.APIUrl;
             string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
@@ -207,7 +280,8 @@ namespace ServiceAvailabilityAPI.Controllers
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(
                     new MediaTypeWithQualityHeaderValue("application/json"));
-
+                //To set token as bearer token
+                httpClient.SetBearerToken(access_token);
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
@@ -215,7 +289,6 @@ namespace ServiceAvailabilityAPI.Controllers
             }
 
 
-            //Save Return Spectrum response
             dto = new();
             //dto.QuoteRequestId = requestId;
             dto.QuoteRequestLocationProductId = SpectrumPrequalRequest.QuoteRequestLocationProductIds[0];

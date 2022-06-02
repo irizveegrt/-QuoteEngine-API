@@ -56,17 +56,13 @@ namespace ServiceAvailabilityAPI.Handlers
                     var settings = new List<KeyValuePair<string, string>>();                   
                     settings.Add(new KeyValuePair<string, string>("client_id", clientID));
                     settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-                    //var header = new List<KeyValuePair<string, string>>();
-                    //header.Add(new KeyValuePair<string, string>("grant_type", grant));
+                    settings.Add(new KeyValuePair<string, string>("grant_type", grant));
 
                     client.DefaultRequestHeaders.Accept.Clear();
                     var httpRequestMessage = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
-                        RequestUri = new Uri(tokenURL),
-                        Headers = {
-                            { "grant_type", grant }
-                        },
+                        RequestUri = new Uri(tokenURL),                  
                         Content = new StringContent(JsonConvert.SerializeObject(settings, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
                     };
                   

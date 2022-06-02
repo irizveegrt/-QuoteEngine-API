@@ -21,6 +21,8 @@ using System.Net.Http;
 using ServiceAvailabilityAPI.Handlers;
 using System.Net.Http.Headers;
 using System.Linq;
+using ServiceAvailabilityAPI.Handlers.Lumen;
+using System.Globalization;
 
 namespace EbondedCarrier.Services
 {
@@ -206,6 +208,13 @@ namespace EbondedCarrier.Services
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
                     _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
 
+                if (access_token == null)
+                {
+                    System.Threading.Thread.Sleep(3000);
+                    access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
+               _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                }
+
                 var client = new HttpClient();
                 var verizonRequest = new HttpRequestMessage
                 {
@@ -331,8 +340,16 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
                     quoteRequestLocationProductId);
 
+                var tokenClient = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret);
+
                 //get Access Token     
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret, _config.AttAPIConfig.GrantType);
+                var fields = new Dictionary<string, string>();
+                fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+                fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
+                ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = tokenClient.RequestAsync(fields).Result;
+                var access_token = tokenResponse.AccessToken;
+
+                access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret, _config.AttAPIConfig.GrantType);
 
                 if (access_token != null)
                 {
@@ -442,12 +459,16 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
+                var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
 
                 //get Access Token     
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd,
-                        _config.SpectrumAPIConfig.Scope, _config.SpectrumAPIConfig.GrantType);
+                var fields = new Dictionary<string, string>();
+                fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+                fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
+                ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
+                var access_token = tokenResponse.AccessToken;
 
-                string requestAddressquery = "trackingId={0}&amp;address={1}&amp;city={2}&amp;state={3}&amp;zip={4}&amp;clientAddressKey={5}";
+                string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
                 requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
                 string charterUrl = _config.SpectrumAPIConfig.APIUrl;
                 string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
@@ -458,7 +479,8 @@ namespace EbondedCarrier.Services
                     httpClient.DefaultRequestHeaders.Accept.Clear();
                     httpClient.DefaultRequestHeaders.Accept.Add(
                         new MediaTypeWithQualityHeaderValue("application/json"));
-
+                    //To set token as bearer token
+                    httpClient.SetBearerToken(access_token);
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
@@ -542,16 +564,19 @@ namespace EbondedCarrier.Services
                 //get Access Token     
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
 
+                LSR_PO_REQ clRequest = new LSR_PO_REQ();               
+                clRequest = LumenRequestMapper(location);
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
                 dynamic channelFactory = new ChannelFactory<lsrport>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
-
+                var result = await serviceClient.processSyncRequest(clRequest);
+                channelFactory.Close();
 
                 DataTable dt = new DataTable();
                 //Save Lumen Response                           
-                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenMapper(dt, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(dt, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -1052,41 +1077,43 @@ namespace EbondedCarrier.Services
                 int zipCode = addressOutputs.Where(x => x.zipCode.Contains(addressOutputs[0].zipCode.ToString())).Count();
                 if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
                 {
+                    int i = addressOutputs.Count == 1 ? 0: 1;
                     prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                    prequalRequest.address.addressId = addressOutputs[1].addressId;
-                    prequalRequest.address.city = addressOutputs[1].city;
-                    prequalRequest.address.elevationType = addressOutputs[1].elevationType;
-                    prequalRequest.address.elevationValue = addressOutputs[1].elevationValue;
-                    prequalRequest.address.houseNumber = addressOutputs[1].houseNumber;
-                    prequalRequest.address.houseNumberSuffix = addressOutputs[1].houseNumberSuffix;
-                    prequalRequest.address.streetName = addressOutputs[1].streetName;
-                    prequalRequest.address.streetPrefix = addressOutputs[1].streetPrefix;
-                    prequalRequest.address.streetSuffix = addressOutputs[1].streetSuffix;
-                    prequalRequest.address.structureType = addressOutputs[1].structureType;
-                    prequalRequest.address.structureValue = addressOutputs[1].structureValue;
-                    prequalRequest.address.thoroughfare = addressOutputs[1].thoroughfare;
-                    prequalRequest.address.unitType = addressOutputs[1].unitType;
-                    prequalRequest.address.unitValue = addressOutputs[1].unitValue;
-                    prequalRequest.address.zipCode = addressOutputs[1].zipCode;
+                    prequalRequest.address.addressId = addressOutputs[i].addressId;
+                    prequalRequest.address.city = addressOutputs[i].city;
+                    prequalRequest.address.elevationType = addressOutputs[i].elevationType;
+                    prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
+                    prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
+                    prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
+                    prequalRequest.address.streetName = addressOutputs[i].streetName;
+                    prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
+                    prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
+                    prequalRequest.address.structureType = addressOutputs[i].structureType;
+                    prequalRequest.address.structureValue = addressOutputs[i].structureValue;
+                    prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
+                    prequalRequest.address.unitType = addressOutputs[i].unitType;
+                    prequalRequest.address.unitValue = addressOutputs[i].unitValue;
+                    prequalRequest.address.zipCode = addressOutputs[i].zipCode;
                 }
                 else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
                 {
+                    int i = addressOutputs.Count - 1;
                     prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                    prequalRequest.address.addressId = addressOutputs[1].addressId;
-                    prequalRequest.address.city = addressOutputs[1].city;
-                    prequalRequest.address.elevationType = addressOutputs[1].elevationType;
-                    prequalRequest.address.elevationValue = addressOutputs[1].elevationValue;
-                    prequalRequest.address.houseNumber = addressOutputs[1].houseNumber;
-                    prequalRequest.address.houseNumberSuffix = addressOutputs[1].houseNumberSuffix;
-                    prequalRequest.address.streetName = addressOutputs[1].streetName;
-                    prequalRequest.address.streetPrefix = addressOutputs[1].streetPrefix;
-                    prequalRequest.address.streetSuffix = addressOutputs[1].streetSuffix;
-                    prequalRequest.address.structureType = addressOutputs[1].structureType;
-                    prequalRequest.address.structureValue = addressOutputs[1].structureValue;
-                    prequalRequest.address.thoroughfare = addressOutputs[1].thoroughfare;
-                    prequalRequest.address.unitType = addressOutputs[1].unitType;
-                    prequalRequest.address.unitValue = addressOutputs[1].unitValue;
-                    prequalRequest.address.zipCode = addressOutputs[1].zipCode;
+                    prequalRequest.address.addressId = addressOutputs[i].addressId;
+                    prequalRequest.address.city = addressOutputs[i].city;
+                    prequalRequest.address.elevationType = addressOutputs[i].elevationType;
+                    prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
+                    prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
+                    prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
+                    prequalRequest.address.streetName = addressOutputs[i].streetName;
+                    prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
+                    prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
+                    prequalRequest.address.structureType = addressOutputs[i].structureType;
+                    prequalRequest.address.structureValue = addressOutputs[i].structureValue;
+                    prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
+                    prequalRequest.address.unitType = addressOutputs[i].unitType;
+                    prequalRequest.address.unitValue = addressOutputs[i].unitValue;
+                    prequalRequest.address.zipCode = addressOutputs[i].zipCode;
                 }
                 else
                 {
@@ -1359,7 +1386,7 @@ namespace EbondedCarrier.Services
             return mappedLocation;
 
         }
-        private DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
             DataTable response = _ebondedCarrierRepository.AttReponse();
@@ -1512,7 +1539,48 @@ namespace EbondedCarrier.Services
 
         #endregion
         #region Lumen
-        public DataTable LumenMapper(DataTable LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public LSR_PO_REQ LumenRequestMapper(Location location)
+        {
+            LSR_PO_REQ lpr = new LSR_PO_REQ();
+            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ();
+            SVC_ADDR_GRP addr = new SVC_ADDR_GRP();
+            LSR_INQUIRY_HDR_Type HDR = new LSR_INQUIRY_HDR_Type();
+            tMLHeader tmlheader;
+
+            const int iRandomValue = 1;
+
+            //Set tml Header
+            tmlheader = new tMLHeader
+            {
+                ApplicationType = "LSRPO",//LSRPO
+                CorrelationID = string.Format("{0}", 2),
+                ApplicationVersion = "1.0",
+                TrackID = string.Format("{0}", 2),
+                TransportID = "GRNT_EMBQ" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+                From = "G09_GRANITE",
+                To = "EMBQ",
+                SendTimestamp = DateTime.Now,
+                RetryCount = "0"
+            };
+
+            //set 
+            HDR = new LSR_INQUIRY_HDR_Type
+            {
+                MESSAGE_ID = "",
+                MSG_TIMESTAMP = DateTime.Now.ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                TPID = "GRNT" + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0')
+            };
+
+            loop.SVC_ADDR_GRP = new SVC_ADDR_GRP[1] { addr };
+            lpr.HDR = HDR;
+            lpr.LOOP_QUAL_REQ = loop;
+
+
+            return lpr;
+
+
+        }
+        public DataTable LumenResponseMapper(DataTable LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             //DataTable dt = _ebondedCarrierRepository.LumenDatatable();
             DataTable dt = new DataTable();

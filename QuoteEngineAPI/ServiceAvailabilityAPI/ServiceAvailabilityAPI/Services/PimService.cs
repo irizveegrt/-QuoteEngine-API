@@ -903,15 +903,15 @@ namespace ServiceAvailabilityAPI.Services
 
             _pimSearchList.Add(new PimSearch()
             {
-                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = "ACCESS",
-                ProductType = "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor,
-                ContractTerm = _term
+                //CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                //ProductFamily = "ACCESS",
+                //ProductType = "EQUIPMENT",
+                //ProductGroup = product..ToUpper(),
+                //ProductDesc = product.ProductDesc.ToUpper(),
+                //ProductDetail1 = "DEVICE",
+                //ProductCode = product.AccessType, //: partnumber
+                //VendorName = product.ProductVendor,
+                //ContractTerm = _term
             }); ;
 
             #region Get RequestID
@@ -974,14 +974,14 @@ namespace ServiceAvailabilityAPI.Services
 
             _pimSearchList.Add(new PimSearch()
             {
-                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
-                ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor
+                //CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                //ProductFamily = product.ProductFamily.ToUpper(), //: "ACCESS"
+                //ProductType = product.ProductType.ToUpper(), //: "EQUIPMENT",
+                //ProductGroup = product.ProductBillingType.ToUpper(),
+                //ProductDesc = product.ProductDesc.ToUpper(),
+                //ProductDetail1 = "DEVICE",
+                //ProductCode = product.AccessType, //: partnumber
+                //VendorName = product.ProductVendor
             });
 
             #region Get RequestID
