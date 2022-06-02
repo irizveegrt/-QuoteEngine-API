@@ -1,4 +1,14 @@
 {
+  "IIS": {
+    "commandName": "IIS",
+    "launchBrowser": true,
+    "launchUrl": "http://localhost/QuoteEngineMonitor/openapi/index.html",
+    "environmentVariables": {
+      "ASPNETCORE_ENVIRONMENT": "Development"
+    },
+    "nativeDebugging": false,
+    "jsWebView2Debugging": true
+  },
   "iisSettings": {
     "windowsAuthentication": true,
     "anonymousAuthentication": true,
@@ -13,22 +23,12 @@
   },
   "$schema": "http://json.schemastore.org/launchsettings.json",
   "profiles": {
-        "IIS Express": {
-            "commandName": "IISExpress",
-            "launchUrl": "Openapi",
-            "environmentVariables": {
-                "ASPNETCORE_ENVIRONMENT": "Development"
-            }
-        },
-  },
-  "IIS": {
-      "commandName": "IIS",
-      "launchBrowser": true,
-      "launchUrl": "http://localhost/QuoteEngineMonitor/openapi/index.html",
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchUrl": "Openapi",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "nativeDebugging": false,
-      "jsWebView2Debugging": true
+      }
     }
+  }
 }
