@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> DL-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This DL-Form XSD Package contains Request and Response
+	
+	This schema is developed to support LSOG 2Q19.
+
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: ADVERTISING  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="ADVERTISING" type="ADVERTISING"/>
+	<xs:complexType name="ADVERTISING">
+		<xs:sequence>
+			<xs:element name="EA" type="EA_Type" minOccurs="0"/>
+			<xs:element name="ADVCONT" type="ADVCONT_25_Type" minOccurs="0"/>
+			<xs:element name="ADVCONT_TN" type="TN_Type" minOccurs="0"/>
+			<xs:element name="SIC" type="SIC_Type" minOccurs="0"/>
+			<xs:element name="YPH" type="YPH_Type" minOccurs="0"/>
+			<xs:element name="YPHV" type="YPHV_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DELIVERY_ADDR_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DELIVERY_ADDR_INFO" type="DELIVERY_ADDR_INFO"/>
+	<xs:complexType name="DELIVERY_ADDR_INFO">
+		<xs:sequence>
+			<xs:element name="DACT" type="DACT_Type" minOccurs="0"/>
+			<xs:element name="DIRQTY" type="DIRQTY_Type" minOccurs="0"/>
+			<xs:element ref="DIR_DEL_INFO" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="DIRECTORY_DELIV_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DIR_DEL_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DIR_DEL_INFO" type="DIR_DEL_INFO"/>
+	<xs:complexType name="DIR_DEL_INFO">
+		<xs:sequence>
+			<xs:element name="DIRQTYNC" type="DIRQTYC_Type" minOccurs="0"/>
+			<xs:element name="DIRDEL" type="DIRDEL_Type" minOccurs="0"/>
+			<xs:element ref="DIRECTORY_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DL  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DL" type="DL"/>
+	<xs:complexType name="DL">
+		<xs:sequence>
+			<xs:element ref="LISTING_INFO" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="DELIVERY_ADDR_INFO" minOccurs="0"/>
+			<xs:element ref="ADVERTISING" minOccurs="0"/>
+			<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING_CNTRL  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LISTING_CNTRL" type="LISTING_CNTRL"/>
+	<xs:complexType name="LISTING_CNTRL">
+		<xs:sequence>
+			<xs:element name="LACT" type="LACT_Type" minOccurs="0"/>
+			<xs:element name="ALI" type="ALI_Type" minOccurs="0"/>
+			<xs:element name="RTY" type="RTY_Type" minOccurs="0"/>
+			<xs:element name="LTY" type="LTY_Type" minOccurs="0"/>
+			<xs:element name="EOS" type="EOS_12_Type" minOccurs="0"/>
+			<xs:element name="STYC" type="STYC_Type" minOccurs="0"/>
+			<xs:element name="TOA" type="TOA_Type" minOccurs="0"/>
+			<xs:element name="DOI" type="DOI_Type" minOccurs="0"/>
+			<xs:element name="WPP" type="WPP_Type" minOccurs="0"/>
+			<!--<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>-->
+			<xs:element name="DLNUM" type="DLNUM_Type" minOccurs="0"/>
+			<!--<xs:element name="MTN" type="MTN_12_Type" minOccurs="0"/>-->
+			<!--<xs:element name="PPTN" type="MTN_12_Type" minOccurs="0"/>
+			<xs:element name="LTXQTY" type="LTXQTY_Type" minOccurs="0"/>-->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING_IND  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LISTING_IND" type="LISTING_IND"/>
+	<xs:complexType name="LISTING_IND">
+		<xs:sequence>
+			<xs:element name="DML" type="DML_Type" minOccurs="0"/>
+			<xs:element name="NOSL" type="NOSL_Type" minOccurs="0"/>
+			<xs:element name="TMKT" type="TMKT_Type" minOccurs="0"/>
+			<xs:element name="BRO" type="BRO_Type" minOccurs="0"/>
+			<xs:element name="ADV" type="ADV_Type" minOccurs="0"/>
+			<!--<xs:element name="OCD" type="OCD_Type" minOccurs="0"/>-->
+			<xs:element name="STR" type="STR_Type" minOccurs="0"/>
+			<xs:element name="DLNM" type="DLNM_Type" minOccurs="0"/>
+			<!-- <xs:element name="PROF" type="ProfessionalIdentifier_Type" minOccurs="0"/> -->
+			<xs:element name="DIRIDL" type="DIRIDL_Type" minOccurs="0"/>
+			<xs:element name="DIRNAME" type="DIRNAME_Type" minOccurs="0"/>
+			<xs:element name="DIRSUB" type="DIRSUB_Type" minOccurs="0"/>
+			<xs:element name="OMSD" type="OMSD_1_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LISTING_INFO" type="LISTING_INFO"/>
+	<xs:complexType name="LISTING_INFO">
+		<xs:sequence>
+			<xs:element ref="LISTING_CNTRL" minOccurs="0"/>
+			<xs:element ref="LISTING_IND" minOccurs="0"/>
+			<xs:element ref="LISTING_INSTRUCTION" minOccurs="0"/>
+			<xs:element ref="CAPTION_SLU_INDENT" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: LISTING_INSTRUCTION  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LISTING_INSTRUCTION" type="LISTING_INSTRUCTION"/>
+	<xs:complexType name="LISTING_INSTRUCTION">
+		<xs:sequence>
+			<xs:element name="LTN" type="LTN_Type" minOccurs="0"/>
+			<xs:element name="NSTN" type="NSTN_Type" minOccurs="0"/>
+			<xs:element name="OMTN" type="OMTN_Type" minOccurs="0"/>
+			<!-- <xs:element name="LTNE" type="LTNE_Type" minOccurs="0"/> -->
+			<xs:element name="LNPL" type="LNPL_Type" minOccurs="0"/>
+			<xs:element name="PLA" type="PLA_Type" minOccurs="0"/>
+			<xs:element name="LEX" type="LEX_7_Type" minOccurs="0"/>
+			<xs:element name="SHTN" type="SHTN_Type" minOccurs="0"/>
+			<xs:element name="HS" type="HS_Type" minOccurs="0"/>
+			<!-- <xs:element name="ACA" type="ACA_Type" minOccurs="0"/> -->
+			<xs:element name="SO" type="SO_Type" minOccurs="0"/>
+			<xs:element name="FAINFO" type="FAINFO_Type" minOccurs="0"/>
+			<xs:element name="FATN" type="FATN_Type" minOccurs="0"/>
+			<xs:element ref="LIST_NAME_GRP" minOccurs="0"/>
+			<xs:element ref="LIST_ADDR_GRP" minOccurs="0"/>
+			<xs:element ref="LIST_TEXT_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

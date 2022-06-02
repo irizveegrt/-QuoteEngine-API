@@ -1014,12 +1014,8 @@ namespace ServiceAvailabilityAPI.Services
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
                 ProductFamily = "ACCESS",
-                ProductType = "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
-                VendorName = product.ProductVendor,
+                AccessType = product.AccessType,
+                ProductCodeDesc = product.ProductCodeDesc,
                 ContractTerm = _term
             }); ;
 
