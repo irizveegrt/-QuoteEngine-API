@@ -121,8 +121,8 @@ namespace EbondedCarrier.Services
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
-                dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);              
-                var serviceClient = channelFactory.CreateChannel();               
+                dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
+                var serviceClient = channelFactory.CreateChannel();
                 PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
                 channelFactory.Close();
 
@@ -134,7 +134,7 @@ namespace EbondedCarrier.Services
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
-                    dto.Status = "success";                  
+                    dto.Status = "success";
                 }
             }
             catch (Exception ex)
@@ -564,7 +564,7 @@ namespace EbondedCarrier.Services
                 //get Access Token     
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
 
-                LSR_PO_REQ clRequest = new LSR_PO_REQ();               
+                LSR_PO_REQ clRequest = new LSR_PO_REQ();
                 clRequest = LumenRequestMapper(location);
 
                 var binding = new BasicHttpsBinding();
@@ -1077,7 +1077,7 @@ namespace EbondedCarrier.Services
                 int zipCode = addressOutputs.Where(x => x.zipCode.Contains(addressOutputs[0].zipCode.ToString())).Count();
                 if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
                 {
-                    int i = addressOutputs.Count == 1 ? 0: 1;
+                    int i = addressOutputs.Count == 1 ? 0 : 1;
                     prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
                     prequalRequest.address.addressId = addressOutputs[i].addressId;
                     prequalRequest.address.city = addressOutputs[i].city;

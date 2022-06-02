@@ -62,12 +62,12 @@ namespace ServiceAvailabilityAPI.Models
             [Serializable]
             public class Service
             {
-                 public string id { get; set; }
+                public string id { get; set; }
             }
 
             [Serializable]
             public class LocationOptions
-            {      
+            {
                 public string addressLine { get; set; }
                 public string city { get; set; }
                 public string state { get; set; }
@@ -78,6 +78,6 @@ namespace ServiceAvailabilityAPI.Models
 
             }
         }
-   
+
     }
 }

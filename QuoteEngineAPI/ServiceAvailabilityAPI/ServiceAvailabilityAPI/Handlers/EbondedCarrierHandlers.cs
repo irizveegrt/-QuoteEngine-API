@@ -23,14 +23,14 @@ namespace ServiceAvailabilityAPI.Handlers
                     var settings = new List<KeyValuePair<string, string>>();
                     settings.Add(new KeyValuePair<string, string>("client_id", clientID));
                     settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-                    if (scope != "" ) settings.Add(new KeyValuePair<string, string>("scope", scope));
+                    if (scope != "") settings.Add(new KeyValuePair<string, string>("scope", scope));
                     settings.Add(new KeyValuePair<string, string>("grant_type", grant));
 
                     HttpContent httpContent = new FormUrlEncodedContent(settings);
 
                     httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
-                    var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;           
+                    var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;
 
                     var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
 
@@ -41,7 +41,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-               
+
             }
             return verizonToken;
         }
@@ -53,7 +53,7 @@ namespace ServiceAvailabilityAPI.Handlers
                 using (var client = new HttpClient())
                 {
 
-                    var settings = new List<KeyValuePair<string, string>>();                   
+                    var settings = new List<KeyValuePair<string, string>>();
                     settings.Add(new KeyValuePair<string, string>("client_id", clientID));
                     settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
                     settings.Add(new KeyValuePair<string, string>("grant_type", grant));
@@ -62,10 +62,10 @@ namespace ServiceAvailabilityAPI.Handlers
                     var httpRequestMessage = new HttpRequestMessage
                     {
                         Method = HttpMethod.Post,
-                        RequestUri = new Uri(tokenURL),                  
+                        RequestUri = new Uri(tokenURL),
                         Content = new StringContent(JsonConvert.SerializeObject(settings, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
                     };
-                  
+
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
                     //ServicePointManager.Expect100Continue = true;
