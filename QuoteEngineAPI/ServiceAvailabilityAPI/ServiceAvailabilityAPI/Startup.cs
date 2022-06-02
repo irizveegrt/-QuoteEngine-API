@@ -198,15 +198,8 @@ namespace ServiceAvailabilityAPI
         {
        
             app.UseDeveloperExceptionPage();
-            app.UseSwagger();    
-            if (env.EnvironmentName == "Development")
-            {
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("v1/swagger.json", "ServiceAvailabilityAPI v1"));
-            }
-            else
-            {
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("v1/swagger.json", "ServiceAvailabilityAPI v1"));
-            }
+            app.UseSwagger();            
+            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));        
 
             app.UseHttpsRedirection();
 
