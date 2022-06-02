@@ -84,26 +84,26 @@ namespace QuoteEngineAPI.EventBusConsumer
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
                         ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
-                        {
-                            QuoteRequesttId = item_DIA.QuoteRequestID,
-                            QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                            QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-                            
-                            productFamily = item_DIA.product.ProductFamily,
-                            ProductType = item_DIA.product.ProductType,
-                            AccessType = item_DIA.product.AccessType,
+                            {
+                                QuoteRequesttId = item_DIA.QuoteRequestID,
+                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+
+                                productFamily = item_DIA.product.ProductFamily,
+                                ProductType = item_DIA.product.ProductType,
+                                AccessType = item_DIA.product.AccessType,
                             SpeedInMbps= item_DIA.product.DisplaySpeed,//  DownloadCircuitSpeedinMbps,
 
-                            _msDiaRquest = new MSRequest()
-                            {
-                                customerInfo = new customerInfo()
+                                _msDiaRquest = new MSRequest()
                                 {
-                                    company = item_DIA.customerInfo.company,
-                                    contact = item_DIA.customerInfo.contact,
-                                    email = item_DIA.customerInfo.email,
-                                    phone = item_DIA.customerInfo.phone
-                                },
-                                locations = new List<LocationService> { new LocationService()
+                                    customerInfo = new customerInfo()
+                                    {
+                                        company = item_DIA.customerInfo.company,
+                                        contact = item_DIA.customerInfo.contact,
+                                        email = item_DIA.customerInfo.email,
+                                        phone = item_DIA.customerInfo.phone
+                                    },
+                                    locations = new List<LocationService> { new LocationService()
                            {
                                location_name=item_DIA.location.location_name,
                                npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
@@ -113,9 +113,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                                zip=item_DIA.location.zip
                            } },
 
-                                terms = item_DIA.product.Term
-                            }
-                        };
+                                    terms = item_DIA.product.Term
+                                }
+                            };
 
                         //3. Publish
                         await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
@@ -138,14 +138,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
 
-                        var _objPublishBB = new ConnectedToFiberBroadbandEvent()
-                        {
-                            QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                            {
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                            QuoteRequestId = item_BB.QuoteRequestID,
+                                QuoteRequestId = item_BB.QuoteRequestID,
 
-                            QuoteRequestLocationProductIds = new List<int>(),
-                            Locations = 
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
                                         new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
                                         {
                                             City = item_BB.location.city,
@@ -153,13 +153,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             Street = item_BB.location.street,
                                             Zip = item_BB.location.zip
                                         }
-                        };
+                            };
 
-                        foreach (var item in quoteServicableDbContext_BB)
-                        {
-                            _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                        }
-
+                            foreach (var item in quoteServicableDbContext_BB)
+                            {
+                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
+                        
                         //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
                         await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
