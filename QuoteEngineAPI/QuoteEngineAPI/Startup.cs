@@ -112,7 +112,7 @@ namespace QuoteEngineAPI
            // {
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("v1/swagger.json", "QuoteEngineAPI v1"));
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineAPI v1"));
             //}
 
             app.UseHttpsRedirection();
