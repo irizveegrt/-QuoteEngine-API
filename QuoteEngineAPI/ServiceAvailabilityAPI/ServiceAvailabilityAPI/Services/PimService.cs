@@ -1012,15 +1012,15 @@ namespace ServiceAvailabilityAPI.Services
 
             _pimSearchList.Add(new PimSearch()
             {
-                //CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                //ProductFamily = "ACCESS",
-                //ProductType = "EQUIPMENT",
-                //ProductGroup = product..ToUpper(),
-                //ProductDesc = product.ProductDesc.ToUpper(),
-                //ProductDetail1 = "DEVICE",
-                //ProductCode = product.AccessType, //: partnumber
-                //VendorName = product.ProductVendor,
-                //ContractTerm = _term
+                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                ProductFamily = "ACCESS",
+                ProductType = "EQUIPMENT",
+                ProductGroup = "",
+                ProductDesc = product.ProductDesc.ToUpper(),
+                ProductDetail1 = "DEVICE",
+                ProductCode = product.AccessType, //: partnumber
+                VendorName = product.ProductVendor,
+                ContractTerm = _term
             }); ;
 
             #region Get RequestID
