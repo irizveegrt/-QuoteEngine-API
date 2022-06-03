@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using System.Net.Http;
 using System.Net.Http.Headers;
-
+using System.IO;
+using System.Xml;
+using System.Xml.Serialization;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
@@ -117,6 +119,62 @@ namespace ServiceAvailabilityAPI.Handlers
 
             }
             return verizonToken;
+        }
+
+    }
+    public static class Serializer
+    {
+
+        /// <summary>
+        /// Serialize objects of different types to string.
+        /// This method can be used for both localserviceporequest and localservicerequest serialization.
+        /// </summary>
+        /// <param name="objInst">Object to seriatize.</param>
+        /// <returns>XML formatted string.</returns>
+        public static string SerializeToXmlString(object objInst)
+        {
+
+            using (TextWriter sw = new StringWriter())
+            {
+                using (var xw = XmlWriter.Create(sw, new XmlWriterSettings
+                {
+                    OmitXmlDeclaration = true,
+                    ConformanceLevel = ConformanceLevel.Fragment
+                }))
+                {
+                    xw.WriteString(""); //DO NOT remove this line.
+                    (new XmlSerializer(objInst.GetType())).Serialize(xw, objInst);
+                }
+
+                return sw.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Deserialize XML string to object.
+        /// This method can be used for both order and preorder.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="xmlString">XML formatted string to serialize.</param>
+        /// <returns>Domain Object.</returns>
+        public static T DeserializeFromXmlString<T>(string xmlString)
+        {
+            return (T)DeserializeFromXmlString(xmlString, typeof(T));
+        }
+
+        /// <summary>
+        /// Deserialize XML string to object.
+        /// This method can be used for both order and preorder.
+        /// </summary>
+        /// <param name="xmlString">XML formatted string to serialize.</param>
+        /// <param name="type">Type of resulting object.</param>
+        /// <returns>Domain Object.</returns>
+        private static object DeserializeFromXmlString(string xmlString, Type type)
+        {
+            using (TextReader reader = new StringReader(xmlString))
+            {
+                return (new XmlSerializer(type)).Deserialize(reader);
+            }
         }
 
     }

@@ -23,6 +23,7 @@ using System.Net.Http.Headers;
 using System.Linq;
 using ServiceAvailabilityAPI.Handlers.Lumen;
 using System.Globalization;
+using System.ServiceModel.Channels;
 
 namespace EbondedCarrier.Services
 {
@@ -567,16 +568,41 @@ namespace EbondedCarrier.Services
                 LSR_PO_REQ clRequest = new LSR_PO_REQ();
                 clRequest = LumenRequestMapper(location);
 
-                var binding = new BasicHttpsBinding();
+                var client = new lsrportClient();
+                EndpointAddress endpointAddress = new EndpointAddress(_config.LumenAPIConfig.APIUrl);
+                EndpointAddressBuilder builder =  new EndpointAddressBuilder(endpointAddress);
+                AddressHeader header =  AddressHeader.CreateAddressHeader("Bearer", "Authorization", access_token);
+                builder.Headers.Add(header);
+                client.Endpoint.Address = builder.ToEndpointAddress();   
+                var result = await client.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
+            
+
+
+                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
                 dynamic channelFactory = new ChannelFactory<lsrport>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
-                var result = await serviceClient.processSyncRequest(clRequest);
-                channelFactory.Close();
+                LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+                
+                using (new OperationContextScope((IClientChannel)serviceClient))
+                {                  
+                    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+                    request.Headers["Authorization"] = string.Format("Bearer {0}", access_token);
+                    request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(LumenHeaderMapper());
+                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+          
+                    //invocation, only valid in this request.
+                    result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
+                    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                }
+              
+
+
+
 
                 DataTable dt = new DataTable();
                 //Save Lumen Response                           
-                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(dt, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -1539,12 +1565,8 @@ namespace EbondedCarrier.Services
 
         #endregion
         #region Lumen
-        public LSR_PO_REQ LumenRequestMapper(Location location)
+        public tMLHeader LumenHeaderMapper()
         {
-            LSR_PO_REQ lpr = new LSR_PO_REQ();
-            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ();
-            SVC_ADDR_GRP addr = new SVC_ADDR_GRP();
-            LSR_INQUIRY_HDR_Type HDR = new LSR_INQUIRY_HDR_Type();
             tMLHeader tmlheader;
 
             const int iRandomValue = 1;
@@ -1562,6 +1584,34 @@ namespace EbondedCarrier.Services
                 SendTimestamp = DateTime.Now,
                 RetryCount = "0"
             };
+        
+            return tmlheader;
+
+
+        }
+        public LSR_PO_REQ LumenRequestMapper(Location location)
+        {
+            LSR_PO_REQ lpr = new LSR_PO_REQ();
+            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ();
+            SVC_ADDR_GRP addr = new SVC_ADDR_GRP();
+            LSR_INQUIRY_HDR_Type HDR = new LSR_INQUIRY_HDR_Type();
+            //tMLHeader tmlheader;
+
+            const int iRandomValue = 1;
+
+            ////Set tml Header
+            //tmlheader = new tMLHeader
+            //{
+            //    ApplicationType = "LSRPO",//LSRPO
+            //    CorrelationID = string.Format("{0}", 2),
+            //    ApplicationVersion = "1.0",
+            //    TrackID = string.Format("{0}", 2),
+            //    TransportID = "GRNT_EMBQ" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+            //    From = "G09_GRANITE",
+            //    To = "EMBQ",
+            //    SendTimestamp = DateTime.Now,
+            //    RetryCount = "0"
+            //};
 
             //set 
             HDR = new LSR_INQUIRY_HDR_Type
@@ -1580,7 +1630,7 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable LumenResponseMapper(DataTable LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public DataTable LumenResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             //DataTable dt = _ebondedCarrierRepository.LumenDatatable();
             DataTable dt = new DataTable();

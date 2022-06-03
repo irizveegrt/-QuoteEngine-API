@@ -48,7 +48,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
         {
-            EbondedCarrierResponse result = new EbondedCarrierResponse();   
+            EbondedCarrierResponse result = new EbondedCarrierResponse();
 
             PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
