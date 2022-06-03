@@ -11,7 +11,7 @@ using ServiceAvailabilityAPI.Models;
 using EbondedCarrier.Services;
 using ServiceAvailabilityAPI.Services;
 using QE.Business.Entities;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using NAPService;
 using System.ServiceModel;
 using System.Data;

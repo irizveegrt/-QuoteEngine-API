@@ -3,7 +3,7 @@
 
 namespace EventBus.Messages.Events
 { 
-    public class ServiceAvailabilityDIARequestEvent : IntegrationBaseEvent
+    public class ServiceAvailabilityDIARequestEvent : IntegrationBaseEvent, IDIARequest
     {
         public int QuoteRequesttId { get; set; }
         public int QuoteRequestLocationId { get; set; }

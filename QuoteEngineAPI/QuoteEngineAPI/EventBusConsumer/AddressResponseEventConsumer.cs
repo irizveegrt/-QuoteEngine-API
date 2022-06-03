@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -17,21 +18,22 @@ namespace QuoteEngineAPI.EventBusConsumer
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
         private readonly ILogger<AddressResponseEventConsumer> _logger;
-        private readonly IPublishEndpoint _publishEndpoint;
         private readonly QuoteRepository _repository;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
+        private bool highPriority = false;
        // private readonly ServerConfiguration _config;
 
         public AddressResponseEventConsumer( IMapper mapper, ILogger<AddressResponseEventConsumer> logger,
             QuoteRepository repository,
-              IPublishEndpoint publishEndpoint
+            ISendEndpointProvider sendEndpointProvider
            // IOptionsMonitor<ServerConfiguration> config
             )
         {
            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _repository = repository;
+            _sendEndpointProvider = sendEndpointProvider;
            // _config = config.CurrentValue;
 
         }
@@ -63,6 +65,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                 }
 
+                //Determine if High Priority
+                if (_list.Count < 25)
+                {
+                    highPriority = true;
+                }
+
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
                 if (!isSuccess)
@@ -71,10 +79,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         QuoteRequestId = quoteRequestID
                     };
-                    await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
                 }
                 else if (isSuccess)
                 {
+                    
                     //2.1 Add Filter to get DIA
                     #region DIA Process
                     var quoteServicableDbContext_DIA = quoteServicableDbContext
@@ -83,7 +93,12 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
-                        ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
+                        
+
+                        //3. Publish
+                        if (highPriority)
+                        {
+                            ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
                             {
                                 QuoteRequesttId = item_DIA.QuoteRequestID,
                                 QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
@@ -92,7 +107,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 productFamily = item_DIA.product.ProductFamily,
                                 ProductType = item_DIA.product.ProductType,
                                 AccessType = item_DIA.product.AccessType,
-                            SpeedInMbps= item_DIA.product.DisplaySpeed,//  DownloadCircuitSpeedinMbps,
+                                SpeedInMbps = item_DIA.product.DownloadCircuitSpeedinMbps,
 
                                 _msDiaRquest = new MSRequest()
                                 {
@@ -116,9 +131,48 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     terms = item_DIA.product.Term
                                 }
                             };
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAHPQueue));
+                            await provider.Send<ServiceAvailabilityDIARequestHPEvent>(_objPublishDIA);
+                        }
+                        else
+                        {
 
-                        //3. Publish
-                        await _publishEndpoint.Publish<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                            ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
+                            {
+                                QuoteRequesttId = item_DIA.QuoteRequestID,
+                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+
+                                productFamily = item_DIA.product.ProductFamily,
+                                ProductType = item_DIA.product.ProductType,
+                                AccessType = item_DIA.product.AccessType,
+                                SpeedInMbps = item_DIA.product.DownloadCircuitSpeedinMbps,
+
+                                _msDiaRquest = new MSRequest()
+                                {
+                                    customerInfo = new customerInfo()
+                                    {
+                                        company = item_DIA.customerInfo.company,
+                                        contact = item_DIA.customerInfo.contact,
+                                        email = item_DIA.customerInfo.email,
+                                        phone = item_DIA.customerInfo.phone
+                                    },
+                                    locations = new List<LocationService> { new LocationService()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
+
+                                    terms = item_DIA.product.Term
+                                }
+                            };
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAQueue));
+                            await provider.Send<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                        }
                         await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
@@ -138,7 +192,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
 
-                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                        
+
+                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
+                        if (highPriority)
+                        {
+                            var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
                             {
                                 QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
@@ -146,7 +205,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
-                                        new ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location()
+                                        new NetworkIntelligenceApiV6Location()
                                         {
                                             City = item_BB.location.city,
                                             State = item_BB.location.state,
@@ -159,9 +218,37 @@ namespace QuoteEngineAPI.EventBusConsumer
                             {
                                 _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                             }
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
+                            await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
+                        }
+                        else
+                        {
+                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                            {
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_BB.QuoteRequestID,
+
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
+                                        new NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_BB.location.city,
+                                            State = item_BB.location.state,
+                                            Street = item_BB.location.street,
+                                            Zip = item_BB.location.zip
+                                        }
+                            };
+
+                            foreach (var item in quoteServicableDbContext_BB)
+                            {
+                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
+                            await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                        }
+
                         
-                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
-                        await _publishEndpoint.Publish<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                         await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
@@ -186,7 +273,8 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         };
                         //Now Publish
-                        await _publishEndpoint.Publish<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
+                        await provider.Send<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
                         await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
 

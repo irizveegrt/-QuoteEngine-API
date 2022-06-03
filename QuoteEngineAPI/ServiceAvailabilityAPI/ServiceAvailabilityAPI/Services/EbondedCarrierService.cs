@@ -8,7 +8,7 @@ using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Models;
 using QE.Business.Entities;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using NAPService;
 using CenturyLinkService;
 using System.ServiceModel;
@@ -56,7 +56,7 @@ namespace EbondedCarrier.Services
         }
 
         #region ComastPrequal
-        public async Task<EbondedCarrierResponse> QueryComcastPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(IBBRequest ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
             int quoteRequestLocationProductId = 0;
