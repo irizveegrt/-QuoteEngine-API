@@ -16,7 +16,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -29,7 +29,7 @@ namespace NetworkIntelligence.Services
              _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             async Task FailedNetworkIntelligence()
             {
@@ -97,7 +97,7 @@ namespace NetworkIntelligence.Services
             return dto; 
         }
 
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi", connectedToFiberBroadbandEvent);
              BuildingSilverResponseDto dto;
@@ -163,7 +163,7 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
+        public async Task<bool> QueryCmsApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi LocationID- ", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 namespace ServiceAvailabilityAPI.Controllers
 {
     public class RequestTestC2FTest
