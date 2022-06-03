@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> RFR-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This RFR-Form XSD Package contains Request and Response
+	Changes on 9/11/2019
+	Complex types added and some elements deleted
+	1: LEAN_GRP was moved at the bottom of the group.
+
+    This schema is developed to support LSOG 2Q19.
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: RELATED_CIRCUIT_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="RELATED_CIRCUIT_DET" type="RELATED_CIRCUIT_DET"/>
+	<xs:complexType name="RELATED_CIRCUIT_DET">
+		<xs:sequence>
+			<xs:element name="RPON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="RECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="RORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="RDLCI" type="DLCI_Type" minOccurs="0"/>
+			<xs:element name="RBC" type="BC_Type" minOccurs="0"/>
+			<xs:element name="RBE" type="BE_Type" minOccurs="0"/>
+			<xs:element name="RACNA" type="CNA_Type" minOccurs="0"/>
+			<xs:element name="RPSPEED" type="PSPEED_Type" minOccurs="0"/>
+			<xs:element name="RCIR" type="CIR_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: RFR  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="RFR" type="RFR"/>
+	<xs:complexType name="RFR">
+		<xs:sequence>
+			<xs:element ref="UNI_CIRCUIT_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="VIRTUAL_CIRCUIT_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="RELATED_CIRCUIT_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: UNI_CIRCUIT_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="UNI_CIRCUIT_DET" type="UNI_CIRCUIT_DET"/>
+	<xs:complexType name="UNI_CIRCUIT_DET">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="LNA" type="LNA_Type" minOccurs="0"/>
+			<xs:element name="CKR" type="CKR_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="CFA" type="CFA_Type" minOccurs="0"/>
+			<xs:element name="CLK" type="CKLKT_Type" minOccurs="0"/>
+			<xs:element name="NVC" type="NVC_Type" minOccurs="0"/>
+			<xs:element name="PSPEED" type="PSPEED_Type" minOccurs="0"/>
+			<xs:element name="LMP" type="LMP_Type" minOccurs="0"/>
+			<xs:element name="ZLG" type="ZLG_Type" minOccurs="0"/>
+			<xs:element name="JR" type="JR_Type" minOccurs="0"/>
+			<xs:element ref="DEMARC_JACK_GRP" minOccurs="0"/>
+			<xs:element ref="LEAN_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: VIRTUAL_CIRCUIT_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="VIRTUAL_CIRCUIT_DET" type="VIRTUAL_CIRCUIT_DET"/>
+	<xs:complexType name="VIRTUAL_CIRCUIT_DET">
+		<xs:sequence>
+			<xs:element name="LNUM" type="LNUM_Type" minOccurs="0"/>
+			<xs:element name="LNEX" type="LNEX_Type" minOccurs="0"/>
+			<xs:element name="VCACT" type="VCACT_Type" minOccurs="0"/>
+			<!--added element SVC on 07/06/2017-->
+			<xs:element name="SVC" type="SVC_Type" minOccurs="0"/>
+			<xs:element name="DLCI" type="DLCI_Type" minOccurs="0"/>
+			<xs:element name="CIR" type="CIR_Type" minOccurs="0"/>
+			<xs:element name="BC" type="BC_Type" minOccurs="0"/>
+			<xs:element name="BE" type="BE_Type" minOccurs="0"/>
+			<xs:element name="GD" type="GD_Type" minOccurs="0"/>
+			<xs:element ref="LEAN_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

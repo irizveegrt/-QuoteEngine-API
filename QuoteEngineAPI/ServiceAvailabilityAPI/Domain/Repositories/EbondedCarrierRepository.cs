@@ -12,8 +12,8 @@ using System.Collections.Specialized;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
-   public class EbondedCarrierRepository
-    {
+	public class EbondedCarrierRepository
+	{
 
 		private DatabaseOptions _databaseOptions;
 		private ILogger _logger;
@@ -23,11 +23,11 @@ namespace ServiceAvailabilityAPI.Repositories
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 		}
+		#region SaveResponses
+		#region Comcast
+		public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse)
 
-        #region Comcast
-        public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse)
-
-        {
+		{
 			if (comcastPrequalResponse == null)
 			{
 				_logger.LogError($"Error in SaveComcastPrequalResponse, no request type present on ServiceAvailability submitted.");
@@ -52,14 +52,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-			}		
+			}
 
 			return true;
-        }
-		
+		}
 
-		public  DataTable ComcastTable()
-        {
+
+		public DataTable ComcastTable()
+		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
@@ -91,7 +91,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Verizon
-		public async Task<bool> SaveVerizonRepsonse(DataTable verizonPrequalResponse, DataTable AltAddress)
+		public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
 		{
 			if (verizonPrequalResponse == null)
 			{
@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 
 			return true;
-		}	
+		}
 		#endregion
 		#region Att
 		public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
@@ -164,8 +164,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			var p = new DynamicParameters();
 
-			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);	
-			p.Add("@AlternativeAddress", attPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]"));
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", attPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -173,7 +173,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-			await cnn.QueryAsync("Serviceability.SaveVerizonPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			await cnn.QueryAsync("Serviceability.SaveSpectrumPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
 			if (p.Get<dynamic>("@ErrInfo") != null)
@@ -184,63 +184,74 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-        #endregion
-        #region Tables
-        public DataTable VerizonReponse()
+		#endregion
+		#region Lumen
+		public async Task<bool> SaveLumenRepsonse(DataTable LumenPrequalResponse)
 		{
-			DataTable dt = new DataTable();
-			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("AddressMatchStatus", typeof(string));
-			dt.Columns.Add("Address", typeof(string));
-			dt.Columns.Add("houseNumberLow", typeof(string));
-			dt.Columns.Add("houseNumberHigh", typeof(string));
-			dt.Columns.Add("streetName", typeof(string));
-			dt.Columns.Add("StreetThoroughfare", typeof(string));
-			dt.Columns.Add("unitValue", typeof(string));
-			dt.Columns.Add("levelValue", typeof(string));
-			dt.Columns.Add("structureValue", typeof(string));
-			dt.Columns.Add("rangeType", typeof(string));
-			dt.Columns.Add("rangeStartNumber", typeof(string));
-			dt.Columns.Add("rangeEndNumber", typeof(string));
-			dt.Columns.Add("oddEvenType", typeof(string));
-			dt.Columns.Add("City", typeof(string));
-			dt.Columns.Add("State", typeof(string));
-			dt.Columns.Add("ZipCode", typeof(string));
-			dt.Columns.Add("qualTimestamp", typeof(string));
-			dt.Columns.Add("addressValid", typeof(string));
-			dt.Columns.Add("siteQualified", typeof(string));
-			dt.Columns.Add("siteInvalidityReason", typeof(string));
-			dt.Columns.Add("globalLocationId", typeof(string));
-			dt.Columns.Add("taxGeoCode", typeof(string));
-			dt.Columns.Add("ServiceType", typeof(bool));
-			dt.Columns.Add("TransportType", typeof(bool));
-			dt.Columns.Add("DownloadSpeed", typeof(bool));
-			dt.Columns.Add("UploadSpeed", typeof(bool));
-			dt.Columns.Add("AbfQualificationStatus", typeof(bool));
-			dt.Columns.Add("AbfIntervalType", typeof(bool));
-			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
-			dt.Columns.Add("AbfInterval", typeof(string));
-			dt.Columns.Add("siteName", typeof(string));
-			dt.Columns.Add("insideWireRecommendedCode", typeof(string));
-			dt.Columns.Add("GraniteProductFamily", typeof(string));
-			dt.Columns.Add("GraniteProductType", typeof(string));
-			dt.Columns.Add("GraniteProductDescription", typeof(string));
-			dt.Columns.Add("GraniteProductGroup", typeof(string));
-			dt.Columns.Add("GraniteProductDetail1", typeof(string));
-			dt.Columns.Add("GraniteProductDetail2", typeof(string));
-			dt.Columns.Add("GraniteProductDetail3", typeof(string));
-			dt.Columns.Add("GraniteAccessType", typeof(string));
-			dt.Columns.Add("GraniteVendor", typeof(string));
-			dt.Columns.Add("GraniteSpeed", typeof(string));
-			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+			if (LumenPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveLumenPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
+
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", LumenPrequalResponse.AsTableValuedParameter("[Serviceability].[LumenPrequal]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveLumenPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
-			return dt;
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
 
+			return true;
 		}
-		public DataTable AttReponse()
+		#endregion
+
+		#region Frontier
+		public async Task<bool> SaveFrontierRepsonse(DataTable frontierPrequalResponse)
+		{
+			if (frontierPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
+
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@AlternativeAddress", frontierPrequalResponse.AsTableValuedParameter("[Serviceability].[FrontierPrequal]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveFrontierPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+		#endregion
+		#endregion
+		#region Tables
+
+		public DataTable VerizonReponse()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
@@ -294,14 +305,68 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
+		public DataTable AttReponse()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));
+			dt.Columns.Add("AddressMatchStatus", typeof(string));
+			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("houseNumberLow", typeof(string));
+			dt.Columns.Add("houseNumberHigh", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
+			dt.Columns.Add("StreetThoroughfare", typeof(string));
+			dt.Columns.Add("unitValue", typeof(string));
+			dt.Columns.Add("levelValue", typeof(string));
+			dt.Columns.Add("structureValue", typeof(string));
+			dt.Columns.Add("rangeType", typeof(string));
+			dt.Columns.Add("rangeStartNumber", typeof(string));
+			dt.Columns.Add("rangeEndNumber", typeof(string));
+			dt.Columns.Add("oddEvenType", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
+			dt.Columns.Add("qualTimestamp", typeof(string));
+			dt.Columns.Add("addressValid", typeof(string));
+			dt.Columns.Add("siteQualified", typeof(string));
+			dt.Columns.Add("siteInvalidityReason", typeof(string));
+			dt.Columns.Add("globalLocationId", typeof(string));
+			dt.Columns.Add("taxGeoCode", typeof(string));
+			dt.Columns.Add("ServiceType", typeof(bool));
+			dt.Columns.Add("TransportType", typeof(bool));
+			dt.Columns.Add("DownloadSpeed", typeof(bool));
+			dt.Columns.Add("UploadSpeed", typeof(bool));
+			dt.Columns.Add("AbfQualificationStatus", typeof(bool));
+			dt.Columns.Add("AbfIntervalType", typeof(bool));
+			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
+			dt.Columns.Add("AbfInterval", typeof(string));
+			dt.Columns.Add("siteName", typeof(string));
+			dt.Columns.Add("insideWireRecommendedCode", typeof(string));
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+
+			return dt;
+
+		}
 		public DataTable SpectrumResponse()
-        {
+		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("ResponseCode", typeof(string));
-			dt.Columns.Add("ResponseMessage", typeof(string));			
-			dt.Columns.Add("AddressStatusCode", typeof(string));		
+			dt.Columns.Add("ResponseMessage", typeof(string));
+			dt.Columns.Add("AddressStatusCode", typeof(string));
 			dt.Columns.Add("AddressStatusMessage", typeof(string));
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));
@@ -312,6 +377,47 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
 			dt.Columns.Add("PrequalResults", typeof(string));
 			dt.Columns.Add("PrequalMappedStatus", typeof(bool));
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+			return dt;
+
+		}
+		public DataTable LumenResponse()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));
+			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("StreetNumber", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
+			dt.Columns.Add("streeType", typeof(string));
+			dt.Columns.Add("streetSuffix", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("MessageID", typeof(string));
+
+			dt.Columns.Add("InteractionDate", typeof(string));
+			dt.Columns.Add("CompanyCode", typeof(string));
+			dt.Columns.Add("TXNUM", typeof(string));
+			dt.Columns.Add("TXTYP", typeof(bool));
+			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
+			dt.Columns.Add("QualifiedProduct", typeof(string));
+			dt.Columns.Add("QualMessage", typeof(string));
+			dt.Columns.Add("maximumDownloadSpeed", typeof(bool));
+			dt.Columns.Add("maximumUploadSpeed", typeof(string));
+			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
+			dt.Columns.Add("PrequalStatus", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
 			dt.Columns.Add("GraniteProductDescription", typeof(string));
@@ -365,32 +471,32 @@ namespace ServiceAvailabilityAPI.Repositories
 		#region Helpers
 		public List<string> GetCommonStreetTypeList()
 		{
-			SqlConnection sqlConn = new SqlConnection(_databaseOptions.CornerstoneConnectionString);		
+			SqlConnection sqlConn = new SqlConnection(_databaseOptions.CornerstoneConnectionString);
 			SqlCommand cmdSQL = new SqlCommand("Broadband.Get_BB_PostalServiceStreetType", sqlConn);
 			List<string> stList = new List<string>();
 
 			try
 			{
 
-					cmdSQL.CommandType = CommandType.StoredProcedure;
-					cmdSQL.CommandTimeout = 300;
-				    sqlConn.Open();
-				    SqlDataReader reader = cmdSQL.ExecuteReader(); 
-					//Load the returned records into the return value
-					if ((reader != null) && reader.HasRows)
+				cmdSQL.CommandType = CommandType.StoredProcedure;
+				cmdSQL.CommandTimeout = 300;
+				sqlConn.Open();
+				SqlDataReader reader = cmdSQL.ExecuteReader();
+				//Load the returned records into the return value
+				if ((reader != null) && reader.HasRows)
+				{
+					while (reader.Read())
 					{
-						while (reader.Read())
-						{
-							string streetType = string.Empty;
-							streetType = !string.IsNullOrEmpty(reader["StreetCommonAbbreviation"].ToString()) ? reader["StreetCommonAbbreviation"].ToString() : "";
-							stList.Add(streetType);
-						}
+						string streetType = string.Empty;
+						streetType = !string.IsNullOrEmpty(reader["StreetCommonAbbreviation"].ToString()) ? reader["StreetCommonAbbreviation"].ToString() : "";
+						stList.Add(streetType);
 					}
+				}
 				reader.Close();
 				GC.Collect();
 			}
 			catch (Exception ex)
-			{		
+			{
 				throw;
 			}
 
@@ -398,14 +504,14 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		public StringCollection LoadStreetDirectional()
-		{			
+		{
 			StringCollection streetDirectionals = new StringCollection();
 			streetDirectionals.AddRange(new string[25] { "N", "S", "E", "W", "NE", "NW", "SE", "SW", "None", "n", "s", "e", "w", "ne", "nw", "se", "sw", "nW", "Nw", "nE", "Ne", "Se", "sE", "sW", "Sw" });
 			return streetDirectionals;
 		}
 
-        #region Dictionarys
-        public Dictionary<string,string> VerizonThoroughfare()
+		#region Dictionarys
+		public Dictionary<string, string> VerizonThoroughfare()
 		{
 			Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
 			returnDictionary.Add("ALLEY", "ALY");
@@ -523,7 +629,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			returnDictionary.Add("WHARF", "WHF");
 			returnDictionary.Add("WAREHOUSE", "WHSE");
 			returnDictionary.Add("WALK", "CRES");
-			returnDictionary.Add("YARD", "YD");		
+			returnDictionary.Add("YARD", "YD");
 
 			return returnDictionary;
 		}

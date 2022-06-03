@@ -16,7 +16,6 @@ namespace ServiceAvailabilityAPI.Models
 
         public object PrequalResponse { get; set; }
     }
-
     public class VerizonResponse
     {
         [Serializable]
@@ -168,7 +167,6 @@ namespace ServiceAvailabilityAPI.Models
         }
 
     }
-
     public class AttReponse
     {
         public class AttQualResponse
@@ -267,7 +265,6 @@ namespace ServiceAvailabilityAPI.Models
         }
 
     }
-
     public class SpectrumResponse
     {
         public class SpectrumPrequalReponse
@@ -316,7 +313,6 @@ namespace ServiceAvailabilityAPI.Models
             public string ZipCode { get; set; }
         }
     }
-
     public class FrontierResponse
     {
 

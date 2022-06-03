@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_order" targetNamespace="http://www.synchronoss.com/lsr/ctl_order" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> DDPS-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	This DDPS-Form XSD Package contains Request and Response
+	1. Added LTOS and TSP under DID_DOD_TEL_NO section.
+	This schema is developed to support LSOG 2Q19
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: COMMON  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="COMMON" type="COMMON"/>
+	<xs:complexType name="COMMON">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="RNUM" type="RNUM_Type" minOccurs="0"/>
+			<xs:element name="AD" type="AD_Type" minOccurs="0"/>
+			<xs:element name="NPI" type="NPI_Type" minOccurs="0"/>
+			<!--<xs:element name="BSPRAO" type="BSPRAO_Type" minOccurs="0"/>-->
+			<!--<xs:element ref="LEAN_GRP" minOccurs="0"/>-->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DDPS  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DDPS" type="DDPS"/>
+	<xs:complexType name="DDPS">
+		<xs:sequence>
+			<xs:element ref="DDPS_ADMIN" minOccurs="0"/>
+			<xs:element ref="COMMON" minOccurs="0"/>
+			<xs:element ref="DID_DOD_TEL_NO" minOccurs="0"/>
+			<xs:element ref="TRUNK_SVC_DET" minOccurs="0"/>
+			<xs:element ref="FEATURE" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="TRANSFER_OF_CALLS_DET" minOccurs="0"/>
+			<xs:element ref="REMARKS_INFO" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DDPS_ADMIN  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DDPS_ADMIN" type="DDPS_ADMIN"/>
+	<xs:complexType name="DDPS_ADMIN">
+		<xs:sequence>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: DID_DOD_TEL_NO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="DID_DOD_TEL_NO" type="DID_DOD_TEL_NO"/>
+	<xs:complexType name="DID_DOD_TEL_NO">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="LTOS" type="LTOS_Type" minOccurs="0"/>
+			<xs:element name="RNUM" type="RNUM_Type" minOccurs="0"/>
+			<xs:element name="TNA" type="TNA_Type" minOccurs="0"/>
+			<xs:element name="QN" type="QN_Type" minOccurs="0"/>
+			<xs:element name="CKR" type="CKR_Type" minOccurs="0"/>
+			<xs:element name="TSP" type="TSP_Type" minOccurs="0"/>
+			<xs:element name="TNS" type="TNS_17_Type" minOccurs="0"/>
+			<xs:element name="OTNS" type="OTNS_17_Type" minOccurs="0"/>
+			<xs:element name="DA" type="DA_Type" minOccurs="0"/>
+			<xs:element name="DSTNQ" type="DSTNQ_Type" minOccurs="0"/>
+			<!--<xs:element name="DTNT" type="DTNT_Type" minOccurs="0"/>-->
+			<xs:element name="DSTN" type="DSTN_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="TGN" type="TGN_Type" minOccurs="0"/>
+			<xs:element name="RIN" type="RIN_Type" minOccurs="0"/>
+			<!--<xs:element name="CCEA" type="CCEA_Type" minOccurs="0"/>-->
+			<xs:element ref="BLOCK_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: FEATURE  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="FEATURE" type="FEATURE"/>
+	<xs:complexType name="FEATURE">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="RNUM" type="RNUM_Type" minOccurs="0"/>
+			<xs:element ref="FEATURE_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: TRANSFER_OF_CALLS_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="TRANSFER_OF_CALLS_DET" type="TRANSFER_OF_CALLS_DET"/>
+	<xs:complexType name="TRANSFER_OF_CALLS_DET">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="RNUM" type="RNUM_Type" minOccurs="0"/>
+			<xs:element ref="TRANSFER_OF_CALLS_GRP" minOccurs="0"/>
+			<xs:element ref="TRANSFER_OF_CALLS_SEC_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: TRUNK_SVC_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="TRUNK_SVC_DET" type="TRUNK_SVC_DET"/>
+	<xs:complexType name="TRUNK_SVC_DET">
+		<xs:sequence>
+			<xs:element name="LOCNUM" type="LOCNUM_Type" minOccurs="0"/>
+			<xs:element name="RNUM" type="RNUM_Type" minOccurs="0"/>
+			<xs:element name="TACT" type="TACT_Type" minOccurs="0"/>
+			<xs:element name="TERS" type="TERS_Type" minOccurs="0"/>
+			<xs:element name="TKQ" type="TKQ_Type" minOccurs="0"/>
+			<xs:element name="TNS" type="TNS_17_Type" minOccurs="0"/>
+			<xs:element name="OTN" type="OTN_12_Type" minOccurs="0"/>
+			<xs:element name="LTLI" type="LTLI_Type" minOccurs="0"/>
+			<xs:element name="TGN" type="TGN_Type" minOccurs="0"/>
+			<xs:element name="RIN" type="RIN_Type" minOccurs="0"/>
+			<xs:element name="TKID" type="TKID_Type" minOccurs="0"/>
+			<xs:element name="DIN" type="DIN_Type" minOccurs="0"/>
+			<xs:element name="DO" type="DO_Type" minOccurs="0"/>
+			<xs:element name="PULSE" type="PULSE_Type" minOccurs="0"/>
+			<xs:element name="PO" type="PO_Type" minOccurs="0"/>
+			<xs:element name="SSIG" type="SSIG_Type" minOccurs="0"/>
+			<xs:element name="SGNL" type="SGNL_Type" minOccurs="0"/>
+			<xs:element name="TTP" type="TTP_Type" minOccurs="0"/>
+			<xs:element name="GL" type="GL_Type" minOccurs="0"/>
+			<xs:element name="CABLE_ID" type="CABLE_ID_Type" minOccurs="0"/>
+			<xs:element name="CHAN_PAIR" type="CHAN_PAIR_Type" minOccurs="0"/>
+			<xs:element name="LSCP" type="LSCP_Type" minOccurs="0"/>
+			<xs:element name="JR" type="JR_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="RL" type="RL_Type" minOccurs="0"/>
+			<xs:element name="OECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="CKR" type="CKR_Type" minOccurs="0"/>
+			<xs:element name="CFA" type="CFA_Type" minOccurs="0"/>
+			<xs:element name="CCEA" type="CCEA_Type" minOccurs="0"/>
+			<xs:element name="FPI" type="FPI_Type" minOccurs="0"/>
+			<xs:element name="PIC" type="PIC_Type" minOccurs="0"/>
+			<xs:element name="LPIC" type="LPIC_Type" minOccurs="0"/>
+			<xs:element name="IPIC" type="IPIC_Type" minOccurs="0"/>
+			<xs:element ref="BLOCK_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="DEMARC_JACK_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

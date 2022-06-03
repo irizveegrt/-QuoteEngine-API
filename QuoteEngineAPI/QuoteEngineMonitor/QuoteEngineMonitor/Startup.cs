@@ -1,6 +1,5 @@
 #region Using
 using System;
-using System.Linq;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -12,7 +11,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc.Authorization;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using QuoteEngineMonitor.Model;
 using QuoteEngineMonitor.Repository;
@@ -32,8 +30,8 @@ namespace QuoteEngineMonitor
            
             services.Configure<DatabaseOptions>(options =>
             {
-                options.ApplicationName = "CostManagement";
-                options.ApplicationCode = "CMS";
+                options.ApplicationName = "QuoteEngineUI";
+                options.ApplicationCode = "QEUI";
                 options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneSqlServer");
                 options.QuotingConnectionString = Configuration.GetConnectionString("QuotingConnectionString");
             });
@@ -48,7 +46,7 @@ namespace QuoteEngineMonitor
             {
                 option.AddDefaultPolicy(builder =>
                 {
-                    builder.WithOrigins("http://localhost:4200")
+                    builder.WithOrigins("http://localhost:4400", "https://qemgrsit.granitenet.com", "https://qemgruat.granitenet.com", "https://qemgr.granitenet.com")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
@@ -86,7 +84,7 @@ namespace QuoteEngineMonitor
 
             services.AddScoped<EmployeeRepository>();
             services.AddScoped<QuoteRepository>(); 
-            services.AddHealthChecksUI().AddInMemoryStorage(); // .AddSqlServerStorage(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+            services.AddHealthChecksUI().AddSqlServerStorage(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
 
             services.AddSwaggerGen();
         }
@@ -94,8 +92,8 @@ namespace QuoteEngineMonitor
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
         {
           
-            if (env.IsDevelopment())
-            {
+            //if (env.IsDevelopment())
+            //{
                // app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
@@ -103,7 +101,7 @@ namespace QuoteEngineMonitor
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineMonitor v1");
                     c.RoutePrefix = "OpenAPI";
                 });
-            }
+            //}
 
             app.UseExceptionHandler(exceptionHandlerApp =>
             {
@@ -147,7 +145,7 @@ namespace QuoteEngineMonitor
                             ErrorCode = context.Response.StatusCode,
                             ErrorMessage = sb.ToString().Trim() 
                         };
-                        logger.LogError(ex,"CmsException ID: " + cmsException.Id 
+                        logger.LogError(ex,"QEMonitorException ID: " + cmsException.Id 
                             + " ErrorCode: " + cmsException.ErrorCode 
                             + " OccurenceDateTime: " + cmsException.OccurenceDateTime
                             + " ErrorMessage: " + cmsException.ErrorMessage );
