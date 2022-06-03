@@ -67,6 +67,8 @@ namespace DomainQE.Models
         public string ipBlock { get; set; } //IPQuantity
         public string term { get; set; }
 
+        //todo public Boolean isSurcharge { get; set; } = false;
+
         public Router RouterInfo { get; set; }
 
         
