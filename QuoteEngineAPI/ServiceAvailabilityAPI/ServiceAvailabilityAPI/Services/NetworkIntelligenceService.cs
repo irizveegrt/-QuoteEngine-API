@@ -274,14 +274,14 @@ namespace NetworkIntelligence.Services
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct1",
-                    DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct1.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct1.UploadSpeedInKbps
                 },
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct2",
-                    DownloadSpeedInKbps = selectedProduct2.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct2.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct2.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct2.UploadSpeedInKbps
                 }
             };
             listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
