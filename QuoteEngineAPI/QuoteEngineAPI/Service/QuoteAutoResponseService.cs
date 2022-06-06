@@ -119,9 +119,9 @@ namespace QuoteEngineAPI.Service
                 }
 
             }
-            catch (Exception )
+            catch (Exception e )
             {
-                _logger.LogError("Error Submitting Quote to A3 :" + quoteId);
+                _logger.LogError("Error Submitting Quote to A3 :" + quoteId, e.Message.ToString());
             }
 
 
