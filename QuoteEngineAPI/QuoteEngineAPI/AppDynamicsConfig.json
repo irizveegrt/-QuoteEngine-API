@@ -1,0 +1,15 @@
+{
+  "controller": {
+    "host": "granitetest.saas.appdynamics.com",
+    "port": 443,
+    "account": "granitetest",
+    "password": "ndl9bsd6sb4b",
+    "ssl": true,
+    "enable_tls12": true
+  },
+  "application": {
+    "name": "OneSource_UAT",
+    "tier": "OneSourceUAT",
+    "node": "OneSourceUAT"
+  }
+}
