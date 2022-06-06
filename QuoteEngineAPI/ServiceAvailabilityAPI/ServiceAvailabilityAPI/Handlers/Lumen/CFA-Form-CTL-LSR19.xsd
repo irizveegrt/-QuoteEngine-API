@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_preorder" targetNamespace="http://www.synchronoss.com/lsr/ctl_preorder" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> CFA-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>
+	
+    This schema is developed to support LSOG 2Q19
+		</xs:documentation>
+	</xs:annotation>
+	<!-- New Pre-order added for CTL -->
+	<xs:element name="CFA_REQ" type="CFA_REQ"/>
+	<xs:complexType name="CFA_REQ">
+		<xs:sequence>
+			<xs:element name="ACNA" type="ACNA_Type"/>
+			<xs:element name="LOCA" type="LOC_A_Type"/>
+			<xs:element name="LOCZ" type="LOC_A_Type"/>
+			<xs:element name="CABNM" type="CABNM_Type" minOccurs="0"/>
+			<xs:element name="FIRST_UNIT" type="FIRST_UNIT_Type" minOccurs="0"/>
+			<xs:element name="LAST_UNIT" type="LAST_UNIT_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="LAST_UNIT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FIRST_UNIT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CABNM_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:element name="CFA_RESP" type="CFA_RESP"/>
+	<xs:complexType name="CFA_RESP">
+		<xs:choice>
+			<xs:element name="CFA_GROUP_RESP" type="CFA_GROUP_RESP_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="CFA_UNITS_RESP" type="CFA_UNITS_RESP_Type" minOccurs="0"/>
+			<!-- <xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/> -->
+		</xs:choice>
+	</xs:complexType>
+	<xs:complexType name="CFA_GROUP_RESP_Type">
+		<xs:sequence>
+			<xs:element name="TOT_CFA_GROUPS" type="TOT_CFA_GROUPS_Type" minOccurs="0"/>
+			<xs:element name="LOCA" type="LOC_A_Type"/>
+			<xs:element name="LOCZ" type="LOC_A_Type"/>
+			<xs:element name="ACNA" type="ACNA_Type" minOccurs="0"/>
+			<xs:element name="CABNM_GRP" type="CABNM_GRP_Type" minOccurs="0"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CABNM_GRP_Type">
+		<xs:sequence>
+			<xs:element name="CABNM" type="CABNM_Type" minOccurs="0"/>
+			<xs:element name="CABTYP" type="CABTYP_Type" minOccurs="0"/>
+			<xs:element name="FIRST_UNIT" type="FIRST_UNIT_Type" minOccurs="0"/>
+			<xs:element name="LAST_UNIT" type="LAST_UNIT_Type" minOccurs="0"/>
+			<xs:element name="INVSTAT" type="INVSTAT_Type" minOccurs="0"/>
+			<xs:element name="QTYSPARE" type="QTYSPARE_Type" minOccurs="0"/>
+			<xs:element name="PCTAVAIL" type="PCTAVAIL_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PCTAVAIL_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="QTYSPARE_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="INVSTAT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CABTYP_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="13"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TOT_CFA_GROUPS_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="CFA_UNITS_RESP_Type">
+		<xs:sequence>
+			<xs:element name="TOT_CFA_GROUPS" type="TOT_CFA_GROUPS_Type" minOccurs="0"/>
+			<xs:element name="LOCA" type="LOC_A_Type"/>
+			<xs:element name="LOCZ" type="LOC_A_Type"/>
+			<xs:element name="CABNM_GRP" type="CABNM_GRP1_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CABNM_GRP1_Type">
+		<xs:sequence>
+			<xs:element name="CABNM" type="CABNM_Type" minOccurs="0"/>
+			<xs:element name="CABTYP" type="CABTYP_Type" minOccurs="0"/>
+			<xs:element name="UNIT" type="FIRST_UNIT_Type" minOccurs="0"/>
+			<xs:element name="SUBDF" type="SUBDF_Type" minOccurs="0"/>
+			<xs:element name="SUBDT" type="SUBDT_Type" minOccurs="0"/>
+			<xs:element name="ASGTRSTN" type="ASGTRSTN_Type" minOccurs="0"/>
+			<xs:element name="CURACT" type="CURACT_Type" minOccurs="0"/>
+			<xs:element name="PNDACT" type="PNDACT_Type" minOccurs="0"/>
+			<xs:element name="DIV_IND" type="DIV_IND_Type" minOccurs="0"/>
+			<xs:element name="CKTID_CLO" type="CKTID_CLO_Type" minOccurs="0"/>
+			<xs:element name="DUEDT" type="DUEDT_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="DUEDT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="8"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CKTID_CLO_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="45"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DIV_IND_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PNDACT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CURACT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ASGTRSTN_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SUBDT_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SUBDF_Type">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

@@ -57,7 +57,7 @@ namespace QuoteEngineMonitor.Repository
 									  JOIN [Quoting].[Quote].[QuoteRequestStatus] RQS on QR.QuoteRequestStatusID = RQS.QuoteRequestStatusID
 									  WHERE QR.CreatedDate >= {0} {1}
 									  ORDER BY QR.QuoteRequestID DESC",
-									  (startDate.HasValue ? "'" + startDate.Value.ToShortDateString() + "'" : "DATEADD(day, -7, GETDATE()))"),
+									  (startDate.HasValue ? "'" + startDate.Value.ToShortDateString() + "'" : "DATEADD(day, -2, GETDATE()))"),
 									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.ToShortDateString() + "'" : string.Empty));
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
+using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -19,7 +20,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         #region Fields
         private readonly ILogger<EquipmentServiceEventConsumer> _logger;
         private readonly ServerConfiguration _config;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
         //private readonly EquipmentService _equpService;
 
@@ -30,7 +31,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public EquipmentServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             IPublishEndpoint publishEndpoint,
+             ISendEndpointProvider sendEndpointProvider,
             ILogger<EquipmentServiceEventConsumer> logger,
             PimService pimService)
             //EquipmentService equpService)
@@ -39,7 +40,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger = logger;
             _pimService = pimService;
             //_equpService = equpService;
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
            
         }
 
@@ -69,7 +70,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                 //publish the response.
-                await _publishEndpoint.Publish<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
                 await context.RespondAsync<MessageAccepted>(new
                 {

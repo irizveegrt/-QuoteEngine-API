@@ -53,12 +53,12 @@ namespace DomainQE.Models
         public string graniteQuoteLocationProductID { get; set; }
         public string productFamily { get; set; }
         public string productType { get; set; }
-        public string accessType { get; set; }  //use for Access, Broaband and as PartNumber in Access Equipment
+        public string accessType { get; set; }  //use for Access, Broaband
         public string accessType2 { get; set; }
 
         public string productDesc { get; set; }
         public string productVendor { get; set; }
-        public string ProductCodeDesc { get; set; } //use: Guardian
+        public string ProductCodeDesc { get; set; } //use: Guardian, Equipment[PartNumber]
         public string productBillingType { get; set; } //use: Access Equipment
         public string serviceLevelTier { get; set; }  //use: Access Equipment
 
@@ -66,6 +66,8 @@ namespace DomainQE.Models
         public string ipType { get; set; }
         public string ipBlock { get; set; } //IPQuantity
         public string term { get; set; }
+
+        public Boolean isSurcharge { get; set; } = false;
 
         public Router RouterInfo { get; set; }
 

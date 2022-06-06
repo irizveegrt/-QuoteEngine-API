@@ -39,7 +39,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
 
@@ -121,8 +121,18 @@ namespace ServiceAvailabilityAPI.Services
                         break;
 
                     case "FRONTIER":
+                        cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
 
-                        break;
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                        }
+                        break;                      
                     default:
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;

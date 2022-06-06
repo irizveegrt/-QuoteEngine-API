@@ -16,7 +16,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -29,7 +29,7 @@ namespace NetworkIntelligence.Services
              _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             async Task FailedNetworkIntelligence()
             {
@@ -97,7 +97,7 @@ namespace NetworkIntelligence.Services
             return dto; 
         }
 
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi", connectedToFiberBroadbandEvent);
              BuildingSilverResponseDto dto;
@@ -163,7 +163,7 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<bool> QueryCmsApi(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent, bool updateSql = true)
+        public async Task<bool> QueryCmsApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryCmsApi LocationID- ", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -274,14 +274,14 @@ namespace NetworkIntelligence.Services
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct1",
-                    DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct1.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct1.UploadSpeedInKbps
                 },
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct2",
-                    DownloadSpeedInKbps = selectedProduct2.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct2.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct2.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct2.UploadSpeedInKbps
                 }
             };
             listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);

@@ -1018,7 +1018,7 @@ namespace ServiceAvailabilityAPI.Services
                 ProductGroup = product.ProductBillingType.ToUpper(),
                 ProductDesc = product.ProductDesc.ToUpper(),
                 ProductDetail1 = "DEVICE",
-                ProductCode = product.AccessType, //: partnumber
+                ProductCode = product.ProductCodeDesc, //: partnumber
                 VendorName = product.ProductVendor,
                 ContractTerm = _term
             }); ;

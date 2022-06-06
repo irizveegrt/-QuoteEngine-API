@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_preorder" targetNamespace="http://www.synchronoss.com/lsr/ctl_preorder" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> CSI-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>	
+	This CSI-Form XSD Package contains Request and Response
+	Changes on 9/11/2019
+	1.	CSI_INFO should be unbounded under CSI_RESP
+	2.	PLBO and FEATURE_INFO have reversed order 
+
+	This schema is developed to support LSOG 2Q19.
+		</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_DELIV_ADDR_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_DELIV_ADDR_INFO" type="CSI_DELIV_ADDR_INFO"/>
+	<xs:complexType name="CSI_DELIV_ADDR_INFO">
+		<xs:sequence>
+			<xs:element ref="CSI_DIRECTORY_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="DIRECTORY_DELIV_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_DET" type="CSI_DET"/>
+	<xs:complexType name="CSI_DET">
+		<xs:sequence>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="AFT" type="AFT_Type" minOccurs="0"/>
+			<xs:element name="CAI" type="CAI_Type" minOccurs="0"/>
+			<xs:element name="SAPR" type="SAPR_Type" minOccurs="0"/>
+			<xs:element name="SANO" type="SANO_Type" minOccurs="0"/>
+			<xs:element name="SASF" type="SASF_Type" minOccurs="0"/>
+			<xs:element name="SASD" type="SASD_Type" minOccurs="0"/>
+			<xs:element name="SASN" type="SASN_Type" minOccurs="0"/>
+			<xs:element name="SATH" type="SATH_Type" minOccurs="0"/>
+			<xs:element name="SASS" type="SASS_Type" minOccurs="0"/>
+			<!-- CITY element added for CTL with existing CITY_Type type start-->
+			<xs:element name="CITY" type="CITY_Type" minOccurs="0"/>
+			<!-- CITY element added for CTL with existing CITY_Type type end-->
+			<xs:element name="STATE" type="STATE_Type" minOccurs="0"/>
+			<!-- ZIP element added for CTL with existing ZIP_10_Type type start-->
+			<xs:element name="ZIP" type="ZIP_10_Type" minOccurs="0"/>
+			<!-- ZIP element added for CTL with existing ZIP_10_Type type end-->
+			<!-- New elements added for CTL start-->
+			<xs:element name="EMAIL" type="EMAIL_255_Type" minOccurs="0"/>
+			<xs:element name="SERVIND" type="SERVIND_Type" minOccurs="0"/>
+			<xs:element name="REFNUM" type="REFNUM_Type" minOccurs="0"/>
+			<!-- New elements added for CTL end-->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_DIR_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_DIR_INFO" type="CSI_DIR_INFO"/>
+	<xs:complexType name="CSI_DIR_INFO">
+		<xs:sequence>
+			<xs:element name="SIC" type="SIC_Type" minOccurs="0"/>
+			<xs:element name="YPH" type="YPH_Type" minOccurs="0"/>
+			<xs:element name="DIRIDL" type="DIRIDL_Type" minOccurs="0"/>
+			<xs:element name="DIRSUB" type="DIRSUB_Type" minOccurs="0"/>
+			<xs:element name="DIRNAME" type="DIRNAME_Type" minOccurs="0"/>
+			<xs:element name="DML" type="DML_Type" minOccurs="0"/>
+			<xs:element name="NOSL" type="NOSL_Type" minOccurs="0"/>
+			<xs:element name="TMKT" type="TMKT_Type" minOccurs="0"/>
+			<xs:element name="DLNM" type="DLNM_Type" minOccurs="0"/>
+			<xs:element name="BRO" type="BRO_Type" minOccurs="0"/>
+			<xs:element name="PROF" type="PROF_Type" minOccurs="0"/>
+			<xs:element name="WPP" type="WPP_Type" minOccurs="0"/>
+			<xs:element name="STR" type="STR_Type" minOccurs="0"/>
+			<xs:element name="OMSD" type="OMSD_Type" minOccurs="0"/>
+			<xs:element name="RTY" type="RTY_Type" minOccurs="0"/>
+			<xs:element name="LTY" type="LTY_Type" minOccurs="0"/>
+			<xs:element name="STYC" type="STYC_Type" minOccurs="0"/>
+			<xs:element name="TOA" type="TOA_Type" minOccurs="0"/>
+			<xs:element name="DOI" type="DOI_Type" minOccurs="0"/>
+			<xs:element name="ALI" type="ALI_Type" minOccurs="0"/>
+			<xs:element name="LVL" type="LVL_Type" minOccurs="0"/>
+			<xs:element name="PLS" type="PLS_Type" minOccurs="0"/>
+			<xs:element name="PLINFO" type="FAINFO_Type" minOccurs="0"/>
+			<xs:element name="PLTN" type="PLTN_Type" minOccurs="0"/>
+			<xs:element name="PLSO" type="PLSO_Type" minOccurs="0"/>
+			<xs:element name="PLFAINFO" type="FAINFO_Type" minOccurs="0"/>
+			<xs:element name="PLFATN" type="PLFATN_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_HUNT_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_HUNT_INFO" type="CSI_HUNT_INFO"/>
+	<xs:complexType name="CSI_HUNT_INFO">
+		<xs:sequence>
+			<xs:element name="HNTYP" type="HNTYP_Type" minOccurs="0"/>
+			<xs:element name="HID" type="HID_Type" minOccurs="0"/>
+			<xs:element name="HTSEQ" type="HTSEQ_Type" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_INFO" type="CSI_INFO"/>
+	<xs:complexType name="CSI_INFO">
+		<xs:sequence>
+			<xs:element name="TERS" type="TERS_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="DO" type="DO_Type" minOccurs="0"/>
+			<xs:element name="LTLI" type="LTLI_10_Type" minOccurs="0"/>
+			<xs:element name="TKID" type="TKID_Type" minOccurs="0"/>
+			<xs:element name="HID" type="HID_Type" minOccurs="0"/>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element name="PPT" type="PPT_Type" minOccurs="0"/>
+			<xs:element name="FEP" type="FEP_Type" minOccurs="0"/>
+			<xs:element name="NAME" type="NAME_Type" minOccurs="0"/>
+			<xs:element name="ORDN" type="ORDN_Type" minOccurs="0"/>
+			<xs:element name="CAI" type="CAI_Type" minOccurs="0"/>
+			<xs:element name="PIC" type="PIC_Type" minOccurs="0"/>
+			<xs:element name="LPIC" type="LPIC_Type" minOccurs="0"/>
+			<xs:element name="IPIC" type="IPIC_Type" minOccurs="0"/>
+			<xs:element name="NC" type="NC_Type" minOccurs="0"/>
+			<xs:element name="NCI" type="NCI_Type" minOccurs="0"/>
+			<xs:element name="SECNCI" type="NCI_Type" minOccurs="0"/>
+			<xs:element name="LST" type="LST_Type" minOccurs="0"/>
+			<xs:element name="PULSE" type="PULSE_Type" minOccurs="0"/>
+			<xs:element name="SGNL" type="SGNL_Type" minOccurs="0"/>
+			<xs:element name="SSIG" type="SSIG_Type" minOccurs="0"/>
+			<xs:element name="BLOCK" type="BlockList_1_Type" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="PLBO" type="PLBO_Type" minOccurs="0"/>
+			<xs:element ref="FEATURE_INFO" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- New Sections added for CTL start -->
+			<xs:element ref="LFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="FEAT_PP_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- New Sections added for CTL end -->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> LFID_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="LFID_GRP" type="LFID_GRP"/>
+	<xs:complexType name="LFID_GRP">
+		<xs:sequence>
+			<xs:element name="LFID" type="LFID_Type" minOccurs="0"/>
+			<xs:element name="LFIDDATA" type="LFIDDATA_Type" minOccurs="0"/>
+			<xs:element ref="FFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> FFID_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="FFID_GRP" type="FFID_GRP"/>
+	<xs:complexType name="FFID_GRP">
+		<xs:sequence>
+			<xs:element name="FFID" type="FFID_Type" minOccurs="0"/>
+			<xs:element name="FFIDDATA" type="FFIDDATA_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> FFID_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="FEAT_PP_GRP" type="FEAT_PP_GRP"/>
+	<xs:complexType name="FEAT_PP_GRP">
+		<xs:sequence>
+			<xs:element name="FEAT_PP" type="FEAT_PP_Type" minOccurs="0"/>
+			<xs:element name="FEAT_PP_QTY" type="FEAT_PP_QTY_Type" minOccurs="0"/>
+			<xs:element name="FEAT_PP_DESC" type="FEAT_PP_DESC_Type" minOccurs="0"/>
+			<xs:element name="FEAT_PP_RI" type="FEAT_PP_RI_Type" minOccurs="0"/>
+			<xs:element ref="FFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_LIST_ADDR_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- <xs:element name="CSI_LIST_ADDR_INFO" type="CSI_LIST_ADDR_INFO"/>
+	<xs:complexType name="CSI_LIST_ADDR_INFO">
+		<xs:sequence>
+			<xs:element name="LISTADR" type="LISTADR_Type" minOccurs="0"/>
+			<xs:element name="LIST_TEXT_GRP" type="LIST_TEXT_GRP_Type" minOccurs="0"/>
+			<xs:element ref="LIST_ADDR_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="LIST_TEXT_GRP_Type">
+		<xs:sequence>
+			<xs:element name="LTXTY" type="LTXTY_Type" minOccurs="0"/>
+			<xs:element name="LPHRASE" type="LPHRASE_Type" minOccurs="0"/>
+			<xs:element name="LTXNUM" type="LTXNUM_Type" minOccurs="0"/>
+			<xs:element name="LTEXT" type="LTEXT_Type" minOccurs="0"/>
+			
+			<xs:element ref="FFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			
+		</xs:sequence>
+	</xs:complexType> -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_LIST_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_LIST_INFO" type="CSI_LIST_INFO"/>
+	<xs:complexType name="CSI_LIST_INFO">
+		<xs:sequence>
+			<xs:element name="LISTNM" type="LISTNM_Type" minOccurs="0"/>
+			<xs:element name="LISTADR" type="LISTADR_Type" minOccurs="0"/>
+			<xs:element name="MTN" type="MTN_Type" minOccurs="0"/>
+			<xs:element ref="LIST_INSTRUCT_GRP" minOccurs="0"/>
+			<xs:element ref="LIST_ADDR_GRP" minOccurs="0"/>
+			<xs:element ref="LIST_NAME_GRP" minOccurs="0"/>
+			<xs:element ref="LIST_TEXT_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: CSI_REQ  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_REQ" type="CSI_REQ"/>
+	<xs:complexType name="CSI_REQ">
+		<xs:sequence>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_10_Type" minOccurs="0"/>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="TOS" type="TOS_Type" minOccurs="0"/>
+			<xs:element name="AGAUTH" type="AGAUTH_Type" minOccurs="0"/>
+			<xs:element name="DATED" type="DATED_Type" minOccurs="0"/>
+			<xs:element name="AUTHNM" type="AUTHNM_Type" minOccurs="0"/>
+			<xs:element ref="CSI_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- New elements added for CTL start-->
+			<xs:element name="TXACT" type="TXACT_Type" minOccurs="0"/>
+			<xs:element name="FEAT_PP_DESCIND" type="FEAT_PP_DESCIND_Type" minOccurs="0"/>
+			<xs:element name="CSR_DATE" type="CSR_DATE_Type" minOccurs="0"/>
+			<xs:element name="RTNMETH" type="RTNMETH_Type" minOccurs="0"/>
+			<xs:element name="QR" type="QR_2_Type" minOccurs="0"/>
+			<!-- New elements added for CTL end-->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: CSI_RESP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_RESP" type="CSI_RESP"/>
+	<xs:complexType name="CSI_RESP">
+		<xs:sequence>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="TOS" type="TOS_Type" minOccurs="0"/>
+			<xs:element name="AGAUTH" type="AGAUTH_Type" minOccurs="0"/>
+			<xs:element name="DATED" type="DATED_Type" minOccurs="0"/>
+			<xs:element name="AUTHNM" type="AUTHNM_Type" minOccurs="0"/>
+			<xs:element name="LSCP" type="LSCP_Type" minOccurs="0"/>
+			<xs:element name="CS" type="CS_Type" minOccurs="0"/>
+			<!-- <xs:element name="LNPL" type="LNPL_Type" minOccurs="0"/>
+					<xs:element name="LTN" type="LTN_Type" minOccurs="0"/>
+					<xs:element name="MTN" type="MTN_Type" minOccurs="0"/>
+					<xs:element name="NSTN" type="NSTN_Type" minOccurs="0"/>
+					<xs:element name="OMTN" type="OMTN_Type" minOccurs="0"/>
+					<xs:element name="PLA" type="PLA_Type" minOccurs="0"/> -->
+			<xs:element ref="SVC_ADDR_GRP" minOccurs="0"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="CSI_HUNT_INFO" minOccurs="0"/>
+			<xs:element ref="CSI_DELIV_ADDR_INFO" minOccurs="0"/>
+			<xs:element ref="CSI_LIST_INFO" minOccurs="0"/>
+			<!-- <xs:element ref="CSI_LIST_ADDR_INFO" minOccurs="0"/> -->
+			<xs:element ref="CSI_DIR_INFO" minOccurs="0"/>
+			<!-- <xs:element ref="CAPTION_SLU_INDENT" minOccurs="0" maxOccurs="unbounded"/> -->
+			<xs:element ref="CSI_INFO" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- New elements and sections added for CTL start -->
+			<xs:element name="TXACT" type="TXACT_Type" minOccurs="0"/>
+			<xs:element name="FEAT_PP_DESCAVAIL" type="FEAT_PP_DESCAVAIL_Type" minOccurs="0"/>
+			<xs:element name="VCSR" type="VCSR_Type" minOccurs="0"/>
+			<xs:element name="CSR_DATE" type="CSR_DATE_Type" minOccurs="0"/>
+			<xs:element name="RTNMETH" type="RTNMETH_Type" minOccurs="0"/>
+			<xs:element name="PGRTND" type="PGRTND_Type" minOccurs="0"/>
+			<xs:element name="CSRSIZE" type="CSRSIZE_Type" minOccurs="0"/>
+			<xs:element name="SERVIND" type="SERVIND_Type" minOccurs="0"/>
+			<xs:element name="ORIGDATE" type="ORIGDATE_Type" minOccurs="0"/>
+			<xs:element name="STATIND" type="STATIND_Type" minOccurs="0"/>
+			<xs:element name="ACCTDESC" type="ACCTDESC_Type" minOccurs="0"/>
+			<xs:element name="REFNUM" type="REFNUM_Type" minOccurs="0"/>
+			<xs:element name="FILENAMEPATH" type="FILENAMEPATH_Type" minOccurs="0"/>
+			<xs:element ref="CSI_BILLING_GRP" minOccurs="0"/>
+			<xs:element ref="SNE_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="PENDING_ORDERS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<!-- New elements and sections added for CTL end -->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> SNE_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SNE_GRP" type="SNE_GRP"/>
+	<xs:complexType name="SNE_GRP">
+		<xs:sequence>
+			<xs:element ref="FEAT_PP_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="MAJHD_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> MAJHD_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="MAJHD_GRP" type="MAJHD_GRP"/>
+	<xs:complexType name="MAJHD_GRP">
+		<xs:sequence>
+			<xs:element name="HEADNAME" type="HEADNAME_Type" minOccurs="0"/>
+			<xs:element name="HEADDTL" type="HEADDTL_Type" minOccurs="0"/>
+			<xs:element ref="FFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="FEAT_PP_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> PENDING_ORDERS_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="PENDING_ORDERS_GRP" type="PENDING_ORDERS_GRP"/>
+	<xs:complexType name="PENDING_ORDERS_GRP">
+		<xs:sequence>
+			<xs:element name="ORDER_NUMBER" type="ORDER_NUMBER_Type" minOccurs="0"/>
+			<xs:element name="ORDER_DUE_DATE" type="ORDER_DUE_DATE_Type" minOccurs="0"/>
+			<xs:element name="MERGE_INDICATOR" type="MERGE_INDICATOR_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> FEATURE_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="FEATURE_INFO" type="FEATURE_INFO"/>
+	<xs:complexType name="FEATURE_INFO">
+		<xs:sequence>
+			<xs:element name="FQTY" type="FQTY_Type" minOccurs="0"/>
+			<xs:element name="FUR" type="FUR_Type" minOccurs="0"/>
+			<xs:element ref="FEATURE_GRP" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: <<XSDcomplexType>> CSI_BILLING_GRP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="CSI_BILLING_GRP" type="CSI_BILLING_GRP"/>
+	<xs:complexType name="CSI_BILLING_GRP">
+		<xs:sequence>
+			<xs:element name="BILLNM" type="BILLNM_Type" minOccurs="0"/>
+			<xs:element name="SBILLNM" type="SBILLNM_Type" minOccurs="0"/>
+			<xs:element name="STREET" type="STREET_50_Type" minOccurs="0"/>
+			<xs:element name="FLOOR" type="FLOOR_15_Type" minOccurs="0"/>
+			<xs:element name="ROOM_MAILSTOP" type="ROOM_MAILSTOP_Type" minOccurs="0"/>
+			<xs:element name="CITY" type="CITY_Type" minOccurs="0"/>
+			<xs:element name="STATE" type="STATE_Type" minOccurs="0"/>
+			<xs:element name="ZIP" type="ZIP_10_Type" minOccurs="0"/>
+			<xs:element ref="LFID_GRP" minOccurs="0" maxOccurs="unbounded"/>
+			<!--<xs:element ref="FFID_GRP" minOccurs="0" maxOccurs="unbounded"/>-->
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

@@ -1,7 +1,7 @@
 ﻿#region Using
 using System;
 using Newtonsoft.Json;
-using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
+using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
 
 namespace ServiceAvailabilityAPI.Models
