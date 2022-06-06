@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by hekc0001 (Wisor Telecom) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.synchronoss.com/lsr/ctl_postorder" targetNamespace="http://www.synchronoss.com/lsr/ctl_postorder" elementFormDefault="qualified">
+	<xs:include schemaLocation="UOM-CTL-LSR19-Base.xsd"/>
+	<!-- ================================================= -->
+	<!-- Package: <<XSDschema>> SOIP-Form  -->
+	<!-- ================================================= -->
+	<xs:annotation>
+		<xs:documentation>		
+This SOIP-Form XSD Package contains Request and Response.
+
+This schema is developed to support LSOG 2Q19
+</xs:documentation>
+	</xs:annotation>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_ACTIVITIES_REQ  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_ACTIVITIES_REQ" type="SOIP_ACTIVITIES_REQ"/>
+	<xs:complexType name="SOIP_ACTIVITIES_REQ">
+		<xs:sequence>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="PON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_ACTIVITIES_RESP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_ACTIVITIES_RESP" type="SOIP_ACTIVITIES_RESP"/>
+	<xs:complexType name="SOIP_ACTIVITIES_RESP">
+		<xs:sequence>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="BAT" type="BAT_Type" minOccurs="0"/>
+			<xs:element name="CD" type="CD_Type" minOccurs="0"/>
+			<xs:element name="CENTER" type="CENTER_Type" minOccurs="0"/>
+			<xs:element name="DDT" type="DDT_Type" minOccurs="0"/>
+			<xs:element name="EAT" type="EAT_Type" minOccurs="0"/>
+			<xs:element name="MCO" type="MCO_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="PON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="SSCO" type="SSCO_Type" minOccurs="0"/>
+			<xs:element name="SC" type="SC_Type" minOccurs="0"/>
+			<xs:element name="TAT" type="TAT_Type" minOccurs="0"/>
+			<xs:element name="TECH" type="TECH_Type" minOccurs="0"/>
+			<xs:element name="TEST" type="TEST_Type" minOccurs="0"/>
+			<xs:element name="TET" type="TET_Type" minOccurs="0"/>
+			<xs:element name="TETT" type="TETT_Type" minOccurs="0"/>
+			<xs:element name="PRID" type="PRID_Type" minOccurs="0"/>
+			<xs:element name="TSG" type="TSG_Type" minOccurs="0"/>
+			<xs:element name="TWIP" type="TWIP_Type" minOccurs="0"/>
+			<xs:element name="POSD" type="POSD_Type" minOccurs="0"/>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_DET_INFO  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_DET_INFO" type="SOIP_DET_INFO"/>
+	<xs:complexType name="SOIP_DET_INFO">
+		<xs:sequence>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="LOGINFO" type="LOGINFO_Type" minOccurs="0"/>
+			<xs:element name="PSOR" type="PSOR_Type" minOccurs="0"/>
+			<xs:element name="SOD" type="SOD_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_DET_REQ  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_DET_REQ" type="SOIP_DET_REQ"/>
+	<xs:complexType name="SOIP_DET_REQ">
+		<xs:sequence>
+			<xs:element name="REGION" type="REGION_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_DET_RESP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_DET_RESP" type="SOIP_DET_RESP"/>
+	<xs:complexType name="SOIP_DET_RESP">
+		<xs:sequence>
+			<xs:element name="AAI" type="AAI_Type" minOccurs="0"/>
+			<xs:element name="APP" type="APP_Type" minOccurs="0"/>
+			<xs:element name="APPTIME" type="APPTIME_Type" minOccurs="0"/>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="CAI" type="CAI_Type" minOccurs="0"/>
+			<xs:element name="CD" type="CD_Type" minOccurs="0"/>
+			<xs:element name="CS" type="CS_Type" minOccurs="0"/>
+			<xs:element name="CUS" type="CUS_Type" minOccurs="0"/>
+			<xs:element name="DD" type="DD_Type" minOccurs="0"/>
+			<xs:element name="DPA" type="DPA_Type" minOccurs="0"/>
+			<xs:element name="MAC" type="MAC_Type" minOccurs="0"/>
+			<xs:element name="MACAT" type="MACAT_Type" minOccurs="0"/>
+			<xs:element name="MAD" type="MAD_Type" minOccurs="0"/>
+			<xs:element name="MLT" type="MechanizedLineTest_Type" minOccurs="0"/>
+			<xs:element name="NAME" type="NAME_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="PDI" type="PDI_Type" minOccurs="0"/>
+			<xs:element name="RCC" type="RCC_Type" minOccurs="0"/>
+			<xs:element name="RELEASED" type="RELEASED_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+			<xs:element name="SET" type="SET_Type" minOccurs="0"/>
+			<xs:element name="SOID" type="SOID_Type" minOccurs="0"/>
+			<xs:element name="SOPD" type="SOPD_Type" minOccurs="0"/>
+			<xs:element name="SOROUTE" type="SOROUTE_Type" minOccurs="0"/>
+			<xs:element name="SOSC" type="SOSC_Type" minOccurs="0"/>
+			<xs:element name="SOSFX" type="SOSFX_Type" minOccurs="0"/>
+			<xs:element name="SSCO" type="SSCO_Type" minOccurs="0"/>
+			<xs:element name="SSD" type="SSD_Type" minOccurs="0"/>
+			<xs:element name="SSODD" type="SSODD_Type" minOccurs="0"/>
+			<xs:element name="TECH" type="TECH_Type" minOccurs="0"/>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element ref="SOIP_DET_INFO" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_LIST_DET  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_LIST_DET" type="SOIP_LIST_DET"/>
+	<xs:complexType name="SOIP_LIST_DET">
+		<xs:sequence>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="CD" type="CD_Type" minOccurs="0"/>
+			<xs:element name="DD" type="DD_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="PON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="REGION" type="REGION_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0"/>
+			<xs:element name="SOPD" type="SOPD_Type" minOccurs="0"/>
+			<xs:element name="SOSC" type="SOSC_Type" minOccurs="0"/>
+			<xs:element name="SSCO" type="SSCO_Type" minOccurs="0"/>
+			<xs:element name="TAI" type="TAI_Type" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_LIST_REQ  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_LIST_REQ" type="SOIP_LIST_REQ"/>
+	<xs:complexType name="SOIP_LIST_REQ">
+		<xs:sequence>
+			<xs:element name="RCC" type="RCC_Type" minOccurs="0"/>
+			<xs:element name="AN" type="AN_Type" minOccurs="0"/>
+			<xs:element name="ATN" type="TelNumber_Type" minOccurs="0"/>
+			<xs:element name="ECCKT" type="ECCKT_Type" minOccurs="0"/>
+			<xs:element name="ORD" type="ORD_Type" minOccurs="0"/>
+			<xs:element name="PON" type="PON_Type" minOccurs="0"/>
+			<xs:element name="REGION" type="REGION_Type" minOccurs="0"/>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element name="SC" type="ICSC_Type" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Class: SOIP_LIST_RESP  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<xs:element name="SOIP_LIST_RESP" type="SOIP_LIST_RESP"/>
+	<xs:complexType name="SOIP_LIST_RESP">
+		<xs:sequence>
+			<xs:element name="RCC" type="RCC_Type" minOccurs="0"/>
+			<xs:element name="WTN" type="WTN_Type" minOccurs="0"/>
+			<xs:element ref="SOIP_LIST_DET" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element ref="RESP_STATUS_GRP" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+	<!-- Global Element Declarations  -->
+	<!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+</xs:schema>

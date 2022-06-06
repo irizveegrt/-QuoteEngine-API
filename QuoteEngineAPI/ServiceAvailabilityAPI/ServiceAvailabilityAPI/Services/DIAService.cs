@@ -42,7 +42,7 @@ namespace ServiceAvailabilityAPI.Services
             _stopCurrentProcess = false;
         }
 
-        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, ServiceAvailabilityDIARequestEvent context, Stopwatch operationStopWatch)
+        public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, Stopwatch operationStopWatch)
         {
                 _operationStopWatch = operationStopWatch;
                 setupObservability();

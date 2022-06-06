@@ -12,14 +12,20 @@ namespace EventBus.Messages.Core
 
 		public const string ServiceDIAQueue = "dia-queue";
 
+		public const string ServiceDIAHPQueue = "dia-queue-high-priority";
+
 		public const string AddressResponseQueue = "address-queue-response";
 
 		public const string ServiceResponseDIAQueue = "dia-queue-response";
 
 		public const string ServiceBBQueue = "bb-queue";
 
+		public const string ServiceBBHPQueue = "bb-queue-high-priority";
+
 		public const string ServiceResponseBBQueue = "bb-queue-response";
 
 		public const string ServiceEqupimentQueue = "equ-queue";
+
+		public const string ServiceGridQueue = "grid-queue";
 	}
 }

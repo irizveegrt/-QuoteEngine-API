@@ -5,5 +5,6 @@
   </PropertyGroup>
   <PropertyGroup>
     <ActiveDebugProfile>StandardAddress</ActiveDebugProfile>
+    <NameOfLastUsedPublishProfile>C:\Users\ecraddock\Source\repos\QuoteEngine-API\QuoteEngineAPI\StandardAddressAPI\StandardAddress\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
   </PropertyGroup>
 </Project>

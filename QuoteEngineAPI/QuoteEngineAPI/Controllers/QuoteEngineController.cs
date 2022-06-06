@@ -21,6 +21,7 @@ using DomainQE.Models;
 using System.Text.Json;
 using System.Timers;
 using System.Diagnostics;
+using EventBus.Messages.Core;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -30,7 +31,7 @@ namespace QuoteEngineAPI.Controllers
     {
         private readonly ILogger<QuoteEngineController> _logger;
         private readonly QuoteRepository _quoteRepository;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly ServerConfiguration _config;
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly IMapper _mapper;
@@ -41,12 +42,12 @@ namespace QuoteEngineAPI.Controllers
 
 
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
-            , IPublishEndpoint publishEndpoint, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
+            , ISendEndpointProvider sendEndpointProvider, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
             _logger = logger;
             _quoteRepository = quoteRepository;
             _quoteAutoResponseService = quoteAutoResponseService;
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             Dependencies = new Dictionary<string, string>(){
@@ -144,7 +145,9 @@ namespace QuoteEngineAPI.Controllers
                                     eventlist = new List<AddressStandardizeEvent>()
                                 };
                                 _objPublish.eventlist = batch;
-                                await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressQueue));
+                                await provider.Send<AddressStandardizeEventList>(_objPublish);
+                                //await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
                                 await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.AddressStdPending.ToString());
                                 batch.Clear();
                             }
@@ -159,7 +162,9 @@ namespace QuoteEngineAPI.Controllers
                                 eventlist = new List<AddressStandardizeEvent>()
                             };
                             _objPublish.eventlist = batch;
-                            await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressQueue));
+                            await provider.Send<AddressStandardizeEventList>(_objPublish);
+                            //await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
                             await _quoteRepository.UpdateQuoteStatus(qId, QuoteLevelStatus.AddressStdPending.ToString());
                         }
 

@@ -240,9 +240,11 @@ namespace QuoteEngineAPI.Service
                         Structure_Value__c = o.structureValue,
                         Range_Start_Number__c = o.rangeStartNumber,
                         Range_End_Number__c = o.rangeEndNumber,
-                        Range_Side_Type__c = o.rangeSideType
-                        //SurchargePercentage__c=o.SurchargePercentage,
-                        //SurchargeValue__c=o.SurchargeValue
+                        Range_Side_Type__c = o.rangeSideType,
+                        SurchargePercentage__c=o.SurchargePercentage,
+                        SurchargeValue__c=o.SurchargeValue,
+                        CarrierMaxDownloadSpeed__c= o.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed__c= o.CarrierMaxUploadSpeed
 
                     }
                 );

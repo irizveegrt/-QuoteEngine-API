@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
 using NAPService;
 using ServiceAvailabilityAPI.Handlers;
+using RabbitMQ.Client;
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -119,6 +120,20 @@ namespace ServiceAvailabilityAPI
                     Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
                 };
+                options.LumenAPIConfig = new ServerConfiguration.LumenAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
+                    ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],               
+                    GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
+                };
+                options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
+                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],                
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
@@ -129,26 +144,71 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<DIAServiceEventConsumer>();
-                config.AddConsumer<NetworkIntelligenceConsumer>();
-                config.AddConsumer<EquipmentServiceEventConsumer>();
+                config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
+                   {
+                       e.ConcurrentMessageLimit = 8;
+                       e.PrefetchCount = 8;
+                   }); 
+
+                config.AddConsumer<NetworkIntelligenceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
+
+                config.AddConsumer<EquipmentServiceEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
+
+                config.AddConsumer<GridConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
 
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                     cfg.UseHealthCheck(ctx);
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAHPQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                    });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBHPQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
                     {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
                         c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
                     });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceGridQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<GridConsumer>(ctx);
+                    });
+
                 });
             });
             services.AddMassTransitHostedService();
@@ -157,6 +217,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();
+            services.AddScoped<GridConsumer>();
             services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<BroadbandRepository>();
@@ -182,12 +243,10 @@ namespace ServiceAvailabilityAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            //if (env.IsDevelopment())
-            //{
-                app.UseDeveloperExceptionPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));
-            //}
+       
+            app.UseDeveloperExceptionPage();
+            app.UseSwagger();            
+            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));        
 
             app.UseHttpsRedirection();
 
