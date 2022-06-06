@@ -171,7 +171,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									ProviderName = sqlDataReader.GetStringEx("ProviderName"),
 									ProductName = sqlDataReader.GetStringEx("ProductName"),
 									ProductType = sqlDataReader.GetStringEx("ProductType"),
-									A3IpQuantity = sqlDataReader.GetInt32("A3IpQuantity"),
+									A3IpQuantity = sqlDataReader.GetStringEx("A3IpQuantity")=="" ? null: sqlDataReader.GetInt32("A3IpQuantity"),
 									IpType = sqlDataReader.GetStringEx("IpType"),
 									Term = sqlDataReader.GetStringEx("Term"),
 									DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
