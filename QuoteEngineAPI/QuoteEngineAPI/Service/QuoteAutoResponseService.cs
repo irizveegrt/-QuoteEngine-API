@@ -198,7 +198,7 @@ namespace QuoteEngineAPI.Service
                         Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
                         RFQ_Number__c = o.RFQNumber,
                         Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
-                        CMSCostItemID__c = o.CMSCostItemID ==null ? null : o.CMSCostItemID.ToString(),
+                        CMS_Cost_Item_ID__c = o.CMSCostItemID ==null ? null : o.CMSCostItemID.ToString(),
                         Product_Family__c = o.ProductFamily,
                         Product_Type__c = o.ProductType,
                         Access_Type__c = o.AccessType,
@@ -242,10 +242,10 @@ namespace QuoteEngineAPI.Service
                         Range_Start_Number__c = o.rangeStartNumber,
                         Range_End_Number__c = o.rangeEndNumber,
                         Range_Side_Type__c = o.rangeSideType,
-                        SurchargePercentage__c=o.SurchargePercentage,
-                        SurchargeValue__c=o.SurchargeValue,
-                        CarrierMaxDownloadSpeed__c= o.CarrierMaxDownloadSpeed,
-                        CarrierMaxUploadSpeed__c= o.CarrierMaxUploadSpeed
+                        Surcharge_Percentage__c=o.SurchargePercentage,
+                        Surcharge__c=o.SurchargeValue,
+                        Carrier_Max_Download_Speed__c= o.CarrierMaxDownloadSpeed,
+                        Carrier_Max_Upload_Speed__c= o.CarrierMaxUploadSpeed
 
                     }
                 );
