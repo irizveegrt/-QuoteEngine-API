@@ -7,4 +7,12 @@
     <ActiveDebugProfile>ServiceAvailabilityAPI</ActiveDebugProfile>
     <NameOfLastUsedPublishProfile>C:\Users\ecraddock\Source\repos\QuoteEngine-API\QuoteEngineAPI\ServiceAvailabilityAPI\ServiceAvailabilityAPI\Properties\PublishProfiles\IISProfile.pubxml</NameOfLastUsedPublishProfile>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Handlers\request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Update="Handlers\response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
 </Project>

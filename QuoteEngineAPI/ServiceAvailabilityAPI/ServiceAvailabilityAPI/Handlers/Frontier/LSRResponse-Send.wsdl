@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions targetNamespace="java:webservice.lsr.customer.wisor.com" xmlns:apachesoap="http://xml.apache.org/xml-soap" xmlns:tns="java:webservice.lsr.customer.wisor.com" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<message name="response">
+		<part xmlns:partns="http://www.w3.org/2001/XMLSchema" type="partns:string" name="string"/>
+	</message>
+	<message name="result">
+		<part xmlns:partns="http://www.w3.org/2001/XMLSchema" type="partns:string" name="result"/>
+	</message>
+	<portType name="lsrport">
+		<operation name="processAsyncResponse">
+			<input message="tns:response"/>
+			<output message="tns:result"/>
+		</operation>
+	</portType>
+	<binding type="tns:lsrport" name="lsrport">
+		<soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="processAsyncResponse">
+			<soap:operation style="rpc" soapAction=""/>
+			<input>
+				<soap:body namespace="java:webservice.lsr.customer.wisor.com" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"/>
+			</input>
+			<output>
+				<soap:body namespace="java:webservice.lsr.customer.wisor.com" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"/>
+			</output>
+		</operation>
+	</binding>
+	<service name="lsrservice">
+		<port name="lsrport" binding="tns:lsrport">
+			<soap:address location="http://clec.com"/>
+		</port>
+	</service>
+</definitions>
