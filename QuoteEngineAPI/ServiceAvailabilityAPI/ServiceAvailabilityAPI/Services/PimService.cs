@@ -1084,14 +1084,19 @@ namespace ServiceAvailabilityAPI.Services
                         : product.Term.ToLower().Contains("mtm")
                         ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
-            _pimSearchList.Add(new PimSearch()
+            List<string> ProductFamilies = new List<string>() { "ACCESS", "BROADBAND", "VoIP", "Wireless Mobility" };
+            int count = 10;
+            foreach (var pf in ProductFamilies)
             {
-                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = "ACCESS",
-                AccessType=product.AccessType,
-                ProductCodeDesc=product.ProductCodeDesc,
-                ContractTerm = _term
-            });
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                    ProductFamily = pf,  //default "ACCESS",
+                    AccessType = product.AccessType,
+                    ProductCodeDesc = product.ProductCodeDesc,
+                    ContractTerm = _term
+                });
+            }
 
             #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -1111,7 +1116,13 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                 #region Response Filter 
-                //N/A
+                var itemSelect = pimResponseData.Where(p => p.hasErrors ==false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
+                if(itemSelect == null)
+                {
+                    itemSelect = pimResponseData.Where(h=>h.hasErrors==false).FirstOrDefault(); //anything first exists
+                }
+                pimResponseData.RemoveAll(s => s.index != itemSelect.index);
+
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(

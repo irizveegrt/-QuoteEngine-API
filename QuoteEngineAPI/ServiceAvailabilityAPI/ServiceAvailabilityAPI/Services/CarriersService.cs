@@ -50,7 +50,7 @@ namespace ServiceAvailabilityAPI.Services
                 int productId = vendor.QuoteRequestLocationProductId;
 
                 //Ebonded Carrier Call
-                switch (vendor.GraniteVendor)
+                switch (vendor.GraniteVendor.ToUpper())
                 {
                     case "COMCAST":
                         var cc_result = await _ebondedCarrierService.QueryComcastPrequal(ebondedCarrierEvent.Locations, productId);
