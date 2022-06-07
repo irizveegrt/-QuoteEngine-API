@@ -33,7 +33,7 @@ namespace QE.Business.Entities
         public Boolean Cheapest_Product__c { get; set; }
         public string RFQ_Number__c { get; set; }
         public string Pim_Product_Pricing_ID__c { get; set; }
-        public string CMSCostItemID__c { get; set; }
+        public string CMS_Cost_Item_ID__c { get; set; }
         public string Product_Family__c { get; set; }
         public string Product_Type__c { get; set; }
         public string Access_Type__c { get; set; }
@@ -79,11 +79,11 @@ namespace QE.Business.Entities
         public string Range_End_Number__c { get; set; }
         public string Range_Side_Type__c { get; set; }
 
-        public decimal? SurchargePercentage__c { get; set; }
-        public decimal? SurchargeValue__c { get; set; }
+        public decimal? Surcharge_Percentage__c { get; set; }
+        public decimal? Surcharge__c { get; set; }
 
-        public decimal? CarrierMaxDownloadSpeed__c { get; set; }
-        public decimal? CarrierMaxUploadSpeed__c { get; set; }
+        public decimal? Carrier_Max_Download_Speed__c { get; set; }
+        public decimal? Carrier_Max_Upload_Speed__c { get; set; }
 
         
     }
