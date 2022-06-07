@@ -187,7 +187,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Frontier
-		public async Task<bool> SaveFrontierRepsonse(DataTable frontierPrequalResponse)
+		public async Task<bool> SaveFrontierResponse(DataTable frontierPrequalResponse)
 		{
 			if (frontierPrequalResponse == null)
 			{
