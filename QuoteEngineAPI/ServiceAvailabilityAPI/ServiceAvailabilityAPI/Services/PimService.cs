@@ -1121,7 +1121,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     itemSelect = pimResponseData.Where(h=>h.hasErrors==false).FirstOrDefault(); //anything first exists
                 }
-                pimResponseData.RemoveAll(s => s.index != itemSelect.index);
+                pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
 
                 #endregion
 
