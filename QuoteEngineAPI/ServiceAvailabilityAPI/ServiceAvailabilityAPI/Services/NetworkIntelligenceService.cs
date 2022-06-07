@@ -274,25 +274,25 @@ namespace NetworkIntelligence.Services
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct1",
-                    DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct1.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct1.UploadSpeedInKbps
                 },
                 new PreferredProductDtos()
                 {
                     PerferredProduct1 = "PerferredProduct2",
-                    DownloadSpeedInKbps = selectedProduct2.RequestedDownloadSpeed * 1024,
-                    UploadSpeedInKbps = selectedProduct2.RequestedUploadSpeed * 1024
+                    DownloadSpeedInKbps = selectedProduct2.DownloadSpeedInKbps,
+                    UploadSpeedInKbps = selectedProduct2.UploadSpeedInKbps
                 }
             };
             listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
           
             
-            if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2) // When both Same e.g CABLE and CABLE
-            {
+            //if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2) // When both Same e.g CABLE and CABLE
+            //{
                int idown= decimal.Compare(selectedProduct1.DownloadSpeedInKbps, selectedProduct2.DownloadSpeedInKbps);
                int iup = decimal.Compare(selectedProduct1.UploadSpeedInKbps, selectedProduct2.UploadSpeedInKbps);
 
-                if(idown == 0 && iup == 0 )
+                if(idown == 0 && iup == 0 ) //same down and up speed
                 {
                     //Check Price only when same speed
                     int iPrice = decimal.Compare(selectedProduct1.Price, selectedProduct2.Price);
@@ -329,17 +329,17 @@ namespace NetworkIntelligence.Services
                 }
                 
                 
-            }
-            else
-            {
-                if (selectedProduct1.PerferredProduct1 == "CABLE" && selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
-                    return selectedProduct1;
-                else if ( //selectedProduct1.PerferredProduct1 == "FIBER" &&
-                    selectedProduct1.PerferredProduct1 == selectedProduct1.ProductGroup && selectedProduct1.AccessType == "DRY LOOP")
-                    return selectedProduct1;
-                else
-                    return selectedProduct2;
-            }
+            //}
+            //else
+            //{
+            //    if (selectedProduct1.PerferredProduct1 == "CABLE" && selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
+            //        return selectedProduct1;
+            //    else if ( //selectedProduct1.PerferredProduct1 == "FIBER" &&
+            //        selectedProduct1.PerferredProduct1 == selectedProduct1.ProductGroup && selectedProduct1.AccessType == "DRY LOOP")
+            //        return selectedProduct1;
+            //    else
+            //        return selectedProduct2;
+            //}
            
             return null;
         }

@@ -58,7 +58,7 @@ namespace QuoteEngineMonitor.Repository
 									  WHERE QR.CreatedDate >= {0} {1}
 									  ORDER BY QR.QuoteRequestID DESC",
 									  (startDate.HasValue ? "'" + startDate.Value.ToShortDateString() + "'" : "DATEADD(day, -2, GETDATE()))"),
-									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.ToShortDateString() + "'" : string.Empty));
+									  (endDate.HasValue ? " AND QR.CreatedDate <='" + endDate.Value.AddDays(1).ToShortDateString() + "'" : string.Empty));
 
 				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 

@@ -14,7 +14,7 @@ namespace Domain.Model
         public string ProviderName { get; set; }
         public string ProductName { get; set; }
         public string ProductType { get; set; }
-        public int A3IpQuantity { get; set; }
+        public int? A3IpQuantity { get; set; }
         public string IpType { get; set; }
         public string Term { get; set; }
         public decimal DownloadCircuitSpeedinMbps { get; set; }
