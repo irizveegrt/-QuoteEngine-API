@@ -1,0 +1,2997 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 rel. 2 (http://www.altova.com) by Wisor Telecom (Wisor Telecom) -->
+<!-- WISOR CONFIDENTIAL AND PROPRIATERY -->
+<!-- edited with XMLSPY v5 rel. 4 U (http://www.xmlspy.com) by Prashanth (Wisor) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:sncrBase="http://www.synchronoss.com/base/SNCR_BASE" xmlns:obfBase="http://www.synchronoss.com/lsr/OBF_BASE" xmlns:ftrBase="http://www.synchronoss.com/lsr/FTR_BASE" xmlns="http://www.synchronoss.com/lsr/FTR_PO" targetNamespace="http://www.synchronoss.com/lsr/FTR_PO" elementFormDefault="qualified">
+	<xs:import namespace="http://www.synchronoss.com/lsr/FTR_BASE" schemaLocation="FTRLSRXML_BASE_1.0.xsd"/>
+	<xs:import namespace="http://www.synchronoss.com/lsr/OBF_BASE" schemaLocation="FTRLSRXML_OBF_BASE_1.0.xsd"/>
+	<xs:element name="localserviceporequest">
+		<xs:complexType>
+			
+				<xs:choice>
+					<xs:element name="customerserviceinquiry" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>customer service Inquiry form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_CSR_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="agauth">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:AGAUTH_VZE_PO_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="atn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:ATN_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ecckt" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:ECCKT_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="state">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:STATE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="parseind">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:PARSEIND_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<!--Added for the bug 33301-->
+								<!--xs:element name="cuscode" minOccurs="0">
+											<xs:complexType>
+												<xs:simpleContent>
+													<xs:extension base="obfBase:CUSCODE_VZE_Type">
+														
+														
+															
+																	
+																	
+																
+															
+														
+														
+													</xs:extension>
+												</xs:simpleContent>
+											</xs:complexType>
+										</xs:element-->
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="addressvalidation" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>address validation form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tos" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:TOS_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ctval" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CTVAL_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tntype" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TNTYPE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="qr">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:QR_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="reservationdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="reqnum" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:REQNUM_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!-- TD5423-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="npanxx" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:NPANXX_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="expind" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:EXPIND_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="tnassignment" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>telephone number assignment form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tos" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:TOS_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ctval" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CTVAL_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="selexc" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:SELEXC_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="crossexch" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CROSSEXCH_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tndata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="avtn">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AVTN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="tnsel" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:TNSEL_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="altrcsw" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ALTRCSW_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="switchdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="fx" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:FX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="exchsel" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:EXCHSEL_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="swdesc" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SWDESC_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="exchange" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:EXCHANGE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lst">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LST_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="wcn">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:WCN_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tntype" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TNTYPE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="qr">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:QR_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="reservationdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="reqnum" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:REQNUM_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!-- TD5423-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="customerdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="atn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ATN_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ln" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="stat" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STAT_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="cs" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="npanxx" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:NPANXX_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tax" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TAX_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="extcteffdt" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:EXTCTEFFDT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cti" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CTI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cf" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CF_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="expind" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:EXPIND_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="featureorserviceavailability" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>feature or service availability form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tos">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:TOS_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="exkey" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:EXKEY_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="npanxx">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:NPANXX_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="line" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:LINE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="appointmentscheduling" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>appointment scheduling form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="tos">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:TOS_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="reqtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:REQTYP_ASI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="act">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:ACT_ASI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="apprd">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:APPRD_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="apptime" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:APPTIME_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="qr">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:QR_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="sli" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:SLI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="nc" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:NC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="nci" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:NCI_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="secnci" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:SECNCI_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="reservationmaintenance" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>reservation maintenance form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resno" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESNO_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="reservationdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="reqnum" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:REQNUM_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="canceltn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:CANCELTN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="exresdt" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:EXRESDT_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!-- TD5423-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="xdslloopqualification" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>xdsl loop qualification form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="installationstatus" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>installation status form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ckttype">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CKTTYPE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ord">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:ORD_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ecckt">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:ECCKT_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="loopmakeup" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>loop make up form</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_name">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_NAME_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_telnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_TELLNUM_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_email">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_EMAIL_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="hour_response_required">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:HR_RESP_RQD_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="xdslloopqualificationext" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>xdsl loop qualification ext</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_name">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_NAME_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_telnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_TELLNUM_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_email">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_EMAIL_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="hour_response_required">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:HR_RESP_RQD_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="collocationfacilityassignment" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>collocation facility assignment</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="catype">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CATYPE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="switchdata" minOccurs="0" maxOccurs="unbounded">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="lst">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LST_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="systemid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:SYSTEMID_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="shelf" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:SHELF_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="slot" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:SLOT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="relayrack" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:RELAYRACK_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cableid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CABLEID_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="chanpair" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CHANPAIR_PO_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="loopqualificationextended" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>loop qualification extended</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_name">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_NAME_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_telnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_TELLNUM_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="init_email">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:INIT_EMAIL_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="hour_response_required">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:HR_RESP_RQD_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="loopqualificationbasic" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>loop qualification basic</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="catype" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:CATYPE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="resid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:RESID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="serviceorderinquiry" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>service order inquiry</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ms">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MS_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="icri">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:ICRI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ival">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:IVAL_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="directorylisting" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>directory listing</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="listid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:LISTID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="firstlvlsubcap" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:FIRSTLVLSUBCAP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ltn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:LTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="ord" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:ORD_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="mdnind" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:MDNIND_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="styc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:STYC_VZE_PO_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="icri" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:ICRI_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="diridl" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:DIRIDL_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="pkgid" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:PKGID_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="findingname" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:FINDINGNAME_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="fiberavailability" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>fiber availability</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="loopqualificationdsl" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>loop qualification dsl</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ccna">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CCNA_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txnum">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXNUM_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dtsent">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DTSENT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txtyp">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXTYP_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="txact">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:TXACT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="cc">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="obfBase:CC_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="location" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="route" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:ROUTE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="box" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:BOX_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="aft" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:AFT_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sapr" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SAPR_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sano" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SANO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasf" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASF_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasd" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASD_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sasn" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:SASN_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sath" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SATH_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="sass" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:SASS_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD1_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv1" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV1_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD2_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv2" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV2_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ld3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:LD3_VZE_PO_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="lv3" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:LV3_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="city" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:CITY_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="state">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="ftrBase:STATE_VZE_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="zip" minOccurs="0">
+												<xs:complexType>
+													<xs:simpleContent>
+														<xs:extension base="obfBase:ZIP_Type"/>
+													</xs:simpleContent>
+												</xs:complexType>
+											</xs:element>
+											<!--Added for the bug 33301-->
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="wtn" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:WTN_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dcaddress1" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DCADDRESS1_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dcunit" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DCUNIT_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dcunitvalue" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DCUNITVALUE_VZE10_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dccity" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DCCITY_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dcstate" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:STATE_VZE_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="dczip" minOccurs="0">
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="ftrBase:DCZIP_Type"/>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:choice>
+			
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

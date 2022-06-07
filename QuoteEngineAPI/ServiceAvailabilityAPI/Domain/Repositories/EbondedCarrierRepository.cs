@@ -58,37 +58,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 
-		public DataTable ComcastTable()
-		{
-			DataTable dt = new DataTable();
-			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("ServiceabilityId", typeof(int));
-			dt.Columns.Add("Address1", typeof(string));
-			dt.Columns.Add("Address2", typeof(string));
-			dt.Columns.Add("City", typeof(string));
-			dt.Columns.Add("PrequalResults", typeof(string));
-			dt.Columns.Add("PrequalMappedStatus", typeof(string));
-			dt.Columns.Add("State", typeof(string));
-			dt.Columns.Add("ZipCode", typeof(string));
-
-			dt.Columns.Add("GraniteProductFamily", typeof(string));
-			dt.Columns.Add("GraniteProductType", typeof(string));
-			dt.Columns.Add("GraniteProductDescription", typeof(string));
-			dt.Columns.Add("GraniteProductGroup", typeof(string));
-			dt.Columns.Add("GraniteProductDetail1", typeof(string));
-			dt.Columns.Add("GraniteProductDetail2", typeof(string));
-			dt.Columns.Add("GraniteProductDetail3", typeof(string));
-			dt.Columns.Add("GraniteAccessType", typeof(string));
-			dt.Columns.Add("GraniteVendor", typeof(string));
-			dt.Columns.Add("GraniteSpeed", typeof(string));
-			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
-
-
-			return dt;
-
-		}
+	
 		#endregion
 		#region Verizon
 		public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
@@ -216,9 +186,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			return true;
 		}
 		#endregion
-
 		#region Frontier
-		public async Task<bool> SaveFrontierRepsonse(DataTable frontierPrequalResponse)
+		public async Task<bool> SaveFrontierResponse(DataTable frontierPrequalResponse)
 		{
 			if (frontierPrequalResponse == null)
 			{
@@ -250,7 +219,37 @@ namespace ServiceAvailabilityAPI.Repositories
 		#endregion
 		#endregion
 		#region Tables
+		public DataTable ComcastTable()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));
+			dt.Columns.Add("ServiceabilityId", typeof(int));
+			dt.Columns.Add("Address1", typeof(string));
+			dt.Columns.Add("Address2", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("PrequalResults", typeof(string));
+			dt.Columns.Add("PrequalMappedStatus", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
 
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+
+			return dt;
+
+		}
 		public DataTable VerizonReponse()
 		{
 			DataTable dt = new DataTable();
@@ -414,6 +413,49 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
 			dt.Columns.Add("QualifiedProduct", typeof(string));
 			dt.Columns.Add("QualMessage", typeof(string));
+			dt.Columns.Add("maximumDownloadSpeed", typeof(bool));
+			dt.Columns.Add("maximumUploadSpeed", typeof(string));
+			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
+			dt.Columns.Add("PrequalStatus", typeof(string));
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+			return dt;
+
+		}
+		public DataTable FrontierResponse()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ErrorMessage", typeof(string));
+			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("StreetNumber", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
+			dt.Columns.Add("streeType", typeof(string));
+			dt.Columns.Add("streetSuffix", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
+			dt.Columns.Add("MessageID", typeof(string));
+			dt.Columns.Add("InteractionDate", typeof(string));
+			dt.Columns.Add("CompanyCode", typeof(string));
+			dt.Columns.Add("TXNUM", typeof(string));
+			dt.Columns.Add("TXTYP", typeof(string));
+			dt.Columns.Add("TXACT", typeof(string));
+			dt.Columns.Add("lst", typeof(string));
+			dt.Columns.Add("LoopStat", typeof(string));
+			dt.Columns.Add("rtind", typeof(string));
+			dt.Columns.Add("lsa", typeof(string));
 			dt.Columns.Add("maximumDownloadSpeed", typeof(bool));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
 			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));

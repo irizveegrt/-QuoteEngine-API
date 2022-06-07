@@ -10,7 +10,6 @@ using ServiceAvailabilityAPI.Models;
 using QE.Business.Entities;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using NAPService;
-using CenturyLinkService;
 using System.ServiceModel;
 using System.Data;
 using Newtonsoft.Json;
@@ -22,7 +21,13 @@ using ServiceAvailabilityAPI.Handlers;
 using System.Net.Http.Headers;
 using System.Linq;
 using ServiceAvailabilityAPI.Handlers.Lumen;
+using ServiceAvailabilityAPI.Handlers.Frontier;
 using System.Globalization;
+using System.ServiceModel.Channels;
+using System.Security.Cryptography.X509Certificates;
+using System.ServiceModel.Security;
+using System.ServiceModel;
+using System.ServiceModel.Description;
 
 namespace EbondedCarrier.Services
 {
@@ -202,7 +207,7 @@ namespace EbondedCarrier.Services
                 EbondedCarrierRequest.Verizon.PrequalRequest verizonPrequalRequest = new EbondedCarrierRequest.Verizon.PrequalRequest();
 
                 //map verizon request
-                verizonPrequalRequest = VerizonRequestMapper(location, requestId, quoteRequestLocationProductId);
+                verizonPrequalRequest = VerizonRequestMapper(location, 1, quoteRequestLocationProductId);
 
                 //get Access Token     
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
@@ -210,7 +215,7 @@ namespace EbondedCarrier.Services
 
                 if (access_token == null)
                 {
-                    System.Threading.Thread.Sleep(3000);
+                    System.Threading.Thread.Sleep(30000);
                     access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
                _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
                 }
@@ -239,8 +244,9 @@ namespace EbondedCarrier.Services
 
                 if (result.exactMatchAddressIndicator == "No")
                 {
-
-                    verizonPrequalRequest = VerizonAutoAddressMapper(result, requestId, location.State);
+                    System.Threading.Thread.Sleep(10000);
+                    access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                    verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location.State);
                     client = new HttpClient();
                     verizonRequest = new HttpRequestMessage
                     {
@@ -566,17 +572,46 @@ namespace EbondedCarrier.Services
 
                 LSR_PO_REQ clRequest = new LSR_PO_REQ();
                 clRequest = LumenRequestMapper(location);
+                ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader = LumenHeaderMapper();
+
+
+                //var client = new lsrportClient();
+                //EndpointAddress endpointAddress = new EndpointAddress(_config.LumenAPIConfig.APIUrl);
+                //client.Endpoint.Address = endpointAddress;
+                ////client.Endpoint.Contract.ContractType.sec = BasicHttpSecurityMode.Transport;
+                //ServicePointManager.Expect100Continue = true;
+                //ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                //var result = await client.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
+
+
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<lsrport>(binding, endpoint);
+                dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
-                var result = await serviceClient.processSyncRequest(clRequest);
-                channelFactory.Close();
+                LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+
+                using (new OperationContextScope((IClientChannel)serviceClient))
+                {
+                    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+                    MessageHeader messageHeader = MessageHeader.CreateHeader("tmlHeader", "java:lsr.webservice.wisor.com", _tmlHeader);
+                    request.Headers.Add("Authorization", string.Format("Bearer {0}", access_token));
+                    //request.Headers.Add("tmlHeader", messageHeader.ToString());
+
+                    OperationContext.Current.OutgoingMessageHeaders.Add(messageHeader);
+                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+
+                    var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
+                    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                }
+
+
+
+
 
                 DataTable dt = new DataTable();
                 //Save Lumen Response                           
-                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(dt, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -623,7 +658,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                dto = await QueryFrontierPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
 
 
             }
@@ -648,14 +683,28 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId);
 
 
-                //get Cert 
+
+                //Map request
+                ServiceAvailabilityAPI.Handlers.Frontier.localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
+                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
+                localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
 
 
 
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.FrontierAPIConfig.APIUrl));
+                dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
 
-                DataTable dt = new DataTable();
+                channelFactory.Credentials.ClientCertificate.SetCertificate(_config.FrontierAPIConfig.CertName, StoreLocation.LocalMachine, StoreName.My);
+                binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
+
+                var serviceClient = channelFactory.CreateChannel();
+
+                var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(frontierRequest));
+                var FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
                 //Save frontier Response                               
-                if (await _ebondedCarrierRepository.SaveFrontierRepsonse(FrontierMapper(dt, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -1539,18 +1588,14 @@ namespace EbondedCarrier.Services
 
         #endregion
         #region Lumen
-        public LSR_PO_REQ LumenRequestMapper(Location location)
+        public ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader LumenHeaderMapper()
         {
-            LSR_PO_REQ lpr = new LSR_PO_REQ();
-            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ();
-            SVC_ADDR_GRP addr = new SVC_ADDR_GRP();
-            LSR_INQUIRY_HDR_Type HDR = new LSR_INQUIRY_HDR_Type();
-            tMLHeader tmlheader;
+            ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader tmlheader;
 
             const int iRandomValue = 1;
 
             //Set tml Header
-            tmlheader = new tMLHeader
+            tmlheader = new ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader
             {
                 ApplicationType = "LSRPO",//LSRPO
                 CorrelationID = string.Format("{0}", 2),
@@ -1562,6 +1607,34 @@ namespace EbondedCarrier.Services
                 SendTimestamp = DateTime.Now,
                 RetryCount = "0"
             };
+
+            return tmlheader;
+
+
+        }
+        public LSR_PO_REQ LumenRequestMapper(Location location)
+        {
+            LSR_PO_REQ lpr = new LSR_PO_REQ();
+            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ();
+            SVC_ADDR_GRP addr = new SVC_ADDR_GRP();
+            LSR_INQUIRY_HDR_Type HDR = new LSR_INQUIRY_HDR_Type();
+            //tMLHeader tmlheader;
+
+            const int iRandomValue = 1;
+
+            ////Set tml Header
+            //tmlheader = new tMLHeader
+            //{
+            //    ApplicationType = "LSRPO",//LSRPO
+            //    CorrelationID = string.Format("{0}", 2),
+            //    ApplicationVersion = "1.0",
+            //    TrackID = string.Format("{0}", 2),
+            //    TransportID = "GRNT_EMBQ" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+            //    From = "G09_GRANITE",
+            //    To = "EMBQ",
+            //    SendTimestamp = DateTime.Now,
+            //    RetryCount = "0"
+            //};
 
             //set 
             HDR = new LSR_INQUIRY_HDR_Type
@@ -1580,7 +1653,7 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable LumenResponseMapper(DataTable LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public DataTable LumenResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             //DataTable dt = _ebondedCarrierRepository.LumenDatatable();
             DataTable dt = new DataTable();
@@ -1609,7 +1682,52 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Frontier
-        public DataTable FrontierMapper(DataTable FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID)
+        {
+            localserviceporequestLoopqualificationdsl mappedRequest = new localserviceporequestLoopqualificationdsl();
+            EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(location);
+            mappedRequest.ccna = new localserviceporequestLoopqualificationdslCcna();
+            mappedRequest.ccna.Value = "GIM";
+            mappedRequest.dtsent = new localserviceporequestLoopqualificationdslDtsent();
+            mappedRequest.dtsent.Value = String.Concat(DateTime.Now.ToString("yyyyMMdd"), DateTime.Now.ToString("HHmmss")).ToString();
+            mappedRequest.txnum = new localserviceporequestLoopqualificationdslTxnum();
+            mappedRequest.txnum.Value = "GRTY" + RequestID;
+            mappedRequest.txtyp = new localserviceporequestLoopqualificationdslTxtyp();
+            mappedRequest.txtyp.Value = TXTYP_VZE_Type.X;
+            mappedRequest.txact = new localserviceporequestLoopqualificationdslTxact();
+            mappedRequest.txact.Value = TXACT_VZE_Type.A;
+            mappedRequest.cc = new localserviceporequestLoopqualificationdslCC();
+            mappedRequest.cc.Value = "969B";
+
+            localserviceporequestLoopqualificationdslLocation requestLocation = new localserviceporequestLoopqualificationdslLocation();
+            requestLocation.state = new localserviceporequestLoopqualificationdslLocationState();
+            requestLocation.aft = new localserviceporequestLoopqualificationdslLocationAft();
+            requestLocation.state.Value = (STATE_VZE_Type)Enum.Parse(typeof(STATE_VZE_Type), location.State);
+            requestLocation.aft.Value = AFT_VZE_PO_Type.N;
+
+            requestLocation.zip = new localserviceporequestLoopqualificationdslLocationZip();
+            requestLocation.city = new localserviceporequestLoopqualificationdslLocationCity();
+            requestLocation.zip.Value = location.Zip;
+            requestLocation.city.Value = location.City;
+
+            requestLocation.sano = new localserviceporequestLoopqualificationdslLocationSano();
+            requestLocation.sasn = new localserviceporequestLoopqualificationdslLocationSasn();
+            requestLocation.sasd = new localserviceporequestLoopqualificationdslLocationSasd();
+            requestLocation.sass = new localserviceporequestLoopqualificationdslLocationSass();
+            requestLocation.sath = new localserviceporequestLoopqualificationdslLocationSath();
+            requestLocation.sano.Value = addressParts.houseNumber;//ServiceAdddressNumber
+            requestLocation.sasn.Value = addressParts.streetName;//ServiceAddressStreetName
+            if (addressParts.streetPrefix != "") requestLocation.sasd.Value = (SASD_Type)Enum.Parse(typeof(SASD_Type), addressParts.streetPrefix); //ServiceAddressStreetDirectionalPrefix
+            if (addressParts.streetSuffix != "") requestLocation.sass.Value = (SASS_Type)Enum.Parse(typeof(SASS_Type), addressParts.streetSuffix); //ServiceAddressNumberSuffix
+            requestLocation.sath.Value = addressParts.thoroughfare;//ServiceAddressStreetType
+
+            mappedRequest.location = requestLocation;
+
+            return mappedRequest;
+
+
+        }
+        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             //DataTable dt = _ebondedCarrierRepository.LumenDatatable();
             DataTable dt = new DataTable();
@@ -1618,7 +1736,31 @@ namespace EbondedCarrier.Services
             dr["RequestID"] = RequestID;
             dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-
+            dr["Address"] = FrontierPrequalReponse.location[0].aft;
+            dr["StreetNumber"] = FrontierPrequalReponse.location[0];
+            dr["streetName"] = FrontierPrequalReponse.location[0];
+            dr["streeType"] = FrontierPrequalReponse.location[0];
+            dr["streetSuffix"] = FrontierPrequalReponse.location[0];
+            dr["City"] = FrontierPrequalReponse.location[0];
+            dr["State"] = FrontierPrequalReponse.location[0];
+            dr["ZipCode"] = FrontierPrequalReponse.location[0];
+            dr["MessageID"] = FrontierPrequalReponse.msgid;
+            dr["InteractionDate"] = FrontierPrequalReponse.dtsent;
+            dr["CompanyCode"] = FrontierPrequalReponse.cc;
+            dr["TXNUM"] = FrontierPrequalReponse.txnum;
+            dr["TXTYP"] = FrontierPrequalReponse.txtyp;
+            dr["TXACT"] = FrontierPrequalReponse.txact;
+            dr["lst"] = FrontierPrequalReponse.fci;
+            dr["LoopStat"] = FrontierPrequalReponse.loopdata;
+            dr["rtind"] = FrontierPrequalReponse.resid;
+            dr["lsa"] = FrontierPrequalReponse.loopdata;
+            if (FrontierPrequalReponse.multilinetext != null)
+            {
+                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.multilinetext[0].mltdata[0].mlt;
+                dr["maximumUploadSpeed"] = FrontierPrequalReponse.multilinetext[0].mltdata[0].mlt;
+            }
+            dr["CoaxServiceabilityColor"] = FrontierPrequalReponse.responsestatus;
+            if (FrontierPrequalReponse.responsestatus != null) dr["PrequalStatus"] = FrontierPrequalReponse.responsestatus[0].respc;
 
             dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
