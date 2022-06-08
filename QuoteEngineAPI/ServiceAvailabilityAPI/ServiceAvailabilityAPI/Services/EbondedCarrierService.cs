@@ -585,19 +585,14 @@ namespace EbondedCarrier.Services
                 using (new OperationContextScope((IClientChannel)serviceClient))
                 {
                     HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-                    MessageHeader messageHeader = MessageHeader.CreateHeader("tmlHeader", "java:lsr.webservice.wisor.com", _tmlHeader);
-                    request.Headers.Add("Authorization", string.Format("Bearer {0}", access_token));
-                    //request.Headers.Add("tmlHeader", messageHeader.ToString());
-
-                    OperationContext.Current.OutgoingMessageHeaders.Add(messageHeader);
+                    request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(_tmlHeader);
+                    request.Headers["Authorization"] =  string.Format("Bearer {0}", access_token);                  
+      
                     OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
 
                     var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                     LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                 }
-
-
-
 
 
                 DataTable dt = new DataTable();
@@ -692,6 +687,8 @@ namespace EbondedCarrier.Services
                 var serviceClient = channelFactory.CreateChannel();
 
                 var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(frontierRequest));
+
+
                 var FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
                 localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
                 //Save frontier Response                               
@@ -1265,8 +1262,7 @@ namespace EbondedCarrier.Services
                     DataRow addressRow = altAddress.NewRow();
 
                     addressRow["RequestID"] = RequestID;
-                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                    addressRow["ErrorMessage"] = verizonMappedResponse.errors;
+                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;  
                     addressRow["Address"] = address.addressId;
                     addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
                     addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
