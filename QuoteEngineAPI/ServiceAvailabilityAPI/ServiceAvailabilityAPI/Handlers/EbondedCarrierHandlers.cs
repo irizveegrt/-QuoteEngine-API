@@ -9,11 +9,14 @@ using System.Net.Http.Headers;
 using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
+using Microsoft.Extensions.Logging;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
     public class EbondedCarrierHandlers
     {
+        private readonly ILogger<EbondedCarrierHandlers> _logger;
+
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string verizonToken = string.Empty;
@@ -43,7 +46,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return verizonToken;
         }
@@ -77,7 +80,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return returnToken;
         }
@@ -110,7 +113,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return verizonToken;
         }
