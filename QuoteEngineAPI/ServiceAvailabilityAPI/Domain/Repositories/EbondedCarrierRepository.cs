@@ -72,7 +72,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@ResponseDetails", verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[VerizonPrequal]"));
-			p.Add("@AlternativeAddress", verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
+			p.Add("@AlternativeAddress", AltAddress.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
