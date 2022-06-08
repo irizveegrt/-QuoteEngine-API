@@ -26,7 +26,6 @@ using System.Globalization;
 using System.ServiceModel.Channels;
 using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel.Security;
-using System.ServiceModel;
 using System.ServiceModel.Description;
 
 namespace EbondedCarrier.Services
@@ -346,16 +345,7 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
                     quoteRequestLocationProductId);
 
-                var tokenClient = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret);
-
-                //get Access Token     
-                var fields = new Dictionary<string, string>();
-                fields.Add("scope", _config.SpectrumAPIConfig.Scope);
-                fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
-                ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = tokenClient.RequestAsync(fields).Result;
-                var access_token = tokenResponse.AccessToken;
-
-                access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret, _config.AttAPIConfig.GrantType);
+                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.AttAPIConfig.TokenUrl, _config.AttAPIConfig.ClientId, _config.AttAPIConfig.ClientSecret, _config.AttAPIConfig.Scope, _config.AttAPIConfig.GrantType);
 
                 if (access_token != null)
                 {
@@ -383,6 +373,7 @@ namespace EbondedCarrier.Services
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     var responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
                     AttReponse.AttQualResponse attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+
                     //att response mapping
                     DataTable attresponse = _ebondedCarrierRepository.AttReponse();
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -594,19 +585,14 @@ namespace EbondedCarrier.Services
                 using (new OperationContextScope((IClientChannel)serviceClient))
                 {
                     HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-                    MessageHeader messageHeader = MessageHeader.CreateHeader("tmlHeader", "java:lsr.webservice.wisor.com", _tmlHeader);
-                    request.Headers.Add("Authorization", string.Format("Bearer {0}", access_token));
-                    //request.Headers.Add("tmlHeader", messageHeader.ToString());
-
-                    OperationContext.Current.OutgoingMessageHeaders.Add(messageHeader);
+                    request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(_tmlHeader);
+                    request.Headers["Authorization"] =  string.Format("Bearer {0}", access_token);                  
+      
                     OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
 
                     var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                     LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                 }
-
-
-
 
 
                 DataTable dt = new DataTable();
@@ -701,6 +687,8 @@ namespace EbondedCarrier.Services
                 var serviceClient = channelFactory.CreateChannel();
 
                 var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(frontierRequest));
+
+
                 var FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
                 localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
                 //Save frontier Response                               
@@ -1075,8 +1063,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-
-                throw;
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             finally
             {
@@ -1275,8 +1262,7 @@ namespace EbondedCarrier.Services
                     DataRow addressRow = altAddress.NewRow();
 
                     addressRow["RequestID"] = RequestID;
-                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                    addressRow["ErrorMessage"] = verizonMappedResponse.errors;
+                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;  
                     addressRow["Address"] = address.addressId;
                     addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
                     addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
@@ -1311,17 +1297,17 @@ namespace EbondedCarrier.Services
         public EbondedCarrierRequest.Att.AttPrequal GetAttQualrequest(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierRequest.Att.AttPrequal attrequest = new EbondedCarrierRequest.Att.AttPrequal();
-            attrequest = new EbondedCarrierRequest.Att.AttPrequal();
-            attrequest.site = new EbondedCarrierRequest.Att.Site();
-            attrequest.site.location = attAdressMapper(location);
-            attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
+            attrequest.qualRequest = new EbondedCarrierRequest.Att.QualRequest();
+            attrequest.qualRequest.location = new EbondedCarrierRequest.Att.Location();
+            attrequest.qualRequest.location = attAdressMapper(location);
+            attrequest.qualRequest.siteName = "GRT:" + quoteRequestLocationProductId.ToString();
 
 
             return attrequest;
         }
-        public EbondedCarrierRequest.Att.LocationOptions attAdressMapper(Location location)
+        public EbondedCarrierRequest.Att.Location attAdressMapper(Location location)
         {
-            EbondedCarrierRequest.Att.LocationOptions mappedLocation = new EbondedCarrierRequest.Att.LocationOptions();
+            EbondedCarrierRequest.Att.Location mappedLocation = new EbondedCarrierRequest.Att.Location();
             string StreetAddress_Line2 = null;
             string[] sAddrLines = null;
             string[] sSubLocParts = null;
@@ -1472,22 +1458,27 @@ namespace EbondedCarrier.Services
                         responseRow["ZipCode"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.zipCode;
                     }
                 }
-
-                responseRow["qualTimestamp"] = attResponse.qualResponse.details.qualTimestamp;
+                responseRow["qualTimestamp"] = DateTime.UtcNow;
                 responseRow["addressValid"] = attResponse.qualResponse.details.addressValid;
                 responseRow["siteQualified"] = attResponse.qualResponse.details.siteQualified;
                 responseRow["siteInvalidityReason"] = attResponse.qualResponse.details.siteInvalidityReason;
-                responseRow["globalLocation"] = attResponse.qualResponse.details.globalLocationId;
+                responseRow["globalLocationId"] = attResponse.qualResponse.details.globalLocationId;
                 responseRow["taxGeoCode"] = attResponse.qualResponse.details.taxGeoCode;
-                responseRow["ServiceType"] = attResponse.qualResponse.details.prioritizedSpeeds[0].serviceType;
-                responseRow["TransportType"] = attResponse.qualResponse.details.prioritizedSpeeds[0].transportType;
-                responseRow["DownloadSpeed"] = attResponse.qualResponse.details.prioritizedSpeeds[0].downStreamSpeed;
-                responseRow["UploadSpeed"] = attResponse.qualResponse.details.prioritizedSpeeds[0].upStreamSpeed;
-                responseRow["AbfQualificationStatus"] = attResponse.qualResponse.details.ABFIntervalDetails.abfQualificationStatus;
-                responseRow["AbfIntervalType"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalType;
-                responseRow["AbfIntervalTypeDescription"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalTypeDescription;
-                responseRow["AbfInterval"] = attResponse.qualResponse.details.ABFIntervalDetails.abfInterval;
-                responseRow["insideWireRecommendedCode"] = attResponse.qualResponse.details.insideWireRecommendedCode;
+                if (attResponse.qualResponse.details.prioritizedSpeeds != null)
+                {
+                    responseRow["ServiceType"] = attResponse.qualResponse.details.prioritizedSpeeds[0].serviceType;
+                    responseRow["TransportType"] = attResponse.qualResponse.details.prioritizedSpeeds[0].transportType;
+                    responseRow["DownloadSpeed"] = attResponse.qualResponse.details.prioritizedSpeeds[0].downStreamSpeed;
+                    responseRow["UploadSpeed"] = attResponse.qualResponse.details.prioritizedSpeeds[0].upStreamSpeed;
+                }
+                if (attResponse.qualResponse.details.ABFIntervalDetails != null)
+                {
+                    responseRow["AbfQualificationStatus"] = attResponse.qualResponse.details.ABFIntervalDetails.abfQualificationStatus;
+                    responseRow["AbfIntervalType"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalType;
+                    responseRow["AbfIntervalTypeDescription"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalTypeDescription;
+                    responseRow["AbfInterval"] = attResponse.qualResponse.details.ABFIntervalDetails.abfInterval;
+                    responseRow["insideWireRecommendedCode"] = attResponse.qualResponse.details.insideWireRecommendedCode;
+                }
             }
 
             responseRow["GraniteProductFamily"] = "";

@@ -72,7 +72,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@ResponseDetails", verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[VerizonPrequal]"));
-			p.Add("@AlternativeAddress", verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
+			p.Add("@AlternativeAddress", AltAddress.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -103,8 +103,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", altAdress.AsTableValuedParameter("[Serviceability].[ATTPrequal] "));
-			p.Add("@AlternativeAddress", attPrequalResponse.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
+			p.Add("@ResponseDetails", attPrequalResponse.AsTableValuedParameter("[Serviceability].[ATTPrequal] "));
+			p.Add("@AlternativeAddress", altAdress.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -112,7 +112,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-			await cnn.QueryAsync("Serviceability.SaveVerizonPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			await cnn.QueryAsync("Serviceability.SaveATTPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
 			if (p.Get<dynamic>("@ErrInfo") != null)
@@ -481,9 +481,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("ServiceabilityId", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));		
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("houseNumber", typeof(string));
 			dt.Columns.Add("houseNumberSuffix", typeof(string));
@@ -539,7 +537,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				throw;
+				_logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
 			}
 
 			return stList;
