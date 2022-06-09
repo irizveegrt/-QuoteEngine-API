@@ -6,12 +6,17 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using System.Net.Http;
 using System.Net.Http.Headers;
-
+using System.IO;
+using System.Xml;
+using System.Xml.Serialization;
+using Microsoft.Extensions.Logging;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
     public class EbondedCarrierHandlers
     {
+        private readonly ILogger<EbondedCarrierHandlers> _logger;
+
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string verizonToken = string.Empty;
@@ -41,7 +46,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return verizonToken;
         }
@@ -50,38 +55,32 @@ namespace ServiceAvailabilityAPI.Handlers
             string returnToken = string.Empty;
             try
             {
+                ServicePointManager.Expect100Continue = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 using (var client = new HttpClient())
-                {
+                {           
+               
+                        var postData = new List<KeyValuePair<string, string>>();
+                        postData.Add(new KeyValuePair<string, string>("client_id", clientID));
+                        postData.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
+                        postData.Add(new KeyValuePair<string, string>("grant_type", grant));
 
-                    var settings = new List<KeyValuePair<string, string>>();
-                    settings.Add(new KeyValuePair<string, string>("client_id", clientID));
-                    settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-                    settings.Add(new KeyValuePair<string, string>("grant_type", grant));
 
-                    client.DefaultRequestHeaders.Accept.Clear();
-                    var httpRequestMessage = new HttpRequestMessage
-                    {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(tokenURL),
-                        Content = new StringContent(JsonConvert.SerializeObject(settings, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
-                    };
+                        HttpContent content = new FormUrlEncodedContent(postData);
+                        content.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
-                    httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+                        var jsonResult = client.PostAsync(tokenURL, content).Result.Content.ReadAsStringAsync().Result;
 
-                    //ServicePointManager.Expect100Continue = true;
-                    //ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
-
-                    var token = JsonConvert.DeserializeObject<TokenResponse>(responseAtt);
-
-                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
-                    returnToken = token?.Access_token;
-
+                          var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+         
+                        //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
+                        returnToken = token?.Access_token;
+                    
                 }
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return returnToken;
         }
@@ -114,9 +113,65 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
             }
             return verizonToken;
+        }
+
+    }
+    public static class Serializer
+    {
+
+        /// <summary>
+        /// Serialize objects of different types to string.
+        /// This method can be used for both localserviceporequest and localservicerequest serialization.
+        /// </summary>
+        /// <param name="objInst">Object to seriatize.</param>
+        /// <returns>XML formatted string.</returns>
+        public static string SerializeToXmlString(object objInst)
+        {
+
+            using (TextWriter sw = new StringWriter())
+            {
+                using (var xw = XmlWriter.Create(sw, new XmlWriterSettings
+                {
+                    OmitXmlDeclaration = true,
+                    ConformanceLevel = ConformanceLevel.Fragment
+                }))
+                {
+                    xw.WriteString(""); //DO NOT remove this line.
+                    (new XmlSerializer(objInst.GetType())).Serialize(xw, objInst);
+                }
+
+                return sw.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Deserialize XML string to object.
+        /// This method can be used for both order and preorder.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="xmlString">XML formatted string to serialize.</param>
+        /// <returns>Domain Object.</returns>
+        public static T DeserializeFromXmlString<T>(string xmlString)
+        {
+            return (T)DeserializeFromXmlString(xmlString, typeof(T));
+        }
+
+        /// <summary>
+        /// Deserialize XML string to object.
+        /// This method can be used for both order and preorder.
+        /// </summary>
+        /// <param name="xmlString">XML formatted string to serialize.</param>
+        /// <param name="type">Type of resulting object.</param>
+        /// <returns>Domain Object.</returns>
+        private static object DeserializeFromXmlString(string xmlString, Type type)
+        {
+            using (TextReader reader = new StringReader(xmlString))
+            {
+                return (new XmlSerializer(type)).Deserialize(reader);
+            }
         }
 
     }

@@ -1,0 +1,3922 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<xs:schema xmlns="http://tempuri.org/response" elementFormDefault="qualified" targetNamespace="http://tempuri.org/response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="response">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="header" />
+        <xs:element ref="body" />
+      </xs:sequence>
+      <xs:attribute name="requestid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="body">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="subresponse" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="vendorspecificresponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="header">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="sender" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="recipient" />
+        <xs:element ref="transactioncodelist" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vendorspecificresponse" type="xs:string" />
+  <xs:element name="subresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="transactioncodelist" />
+        <xs:choice>
+          <xs:element ref="serviceavailabilityresponse" />
+          <xs:element ref="circuitmodificationresponse" />
+          <xs:element ref="vbrcalculationresponse" />
+          <xs:element ref="orderentryresponse" />
+          <xs:element ref="partnerupdatecreateresponse" />
+          <xs:element ref="partnerupdatecancelresponse" />
+          <xs:element ref="partnerstatusresponse" />
+          <xs:element ref="ordermodificationresponse" />
+          <xs:element ref="ordercancelationresponse" />
+          <xs:element ref="servicechangecancelresponse" />
+          <xs:element ref="orderstatusresponse" />
+          <xs:element ref="ordersummaryresponse" />
+          <xs:element ref="ticketentryresponse" />
+          <xs:element ref="ticketstatusresponse" />
+          <xs:element ref="savedorderretrievalresponse" />
+          <xs:element ref="savedorderremovalresponse" />
+          <xs:element ref="backhaullookupresponse" />
+          <xs:element ref="ipinterconnectlookupresponse" />
+          <xs:element ref="cpelookupresponse" />
+          <xs:element ref="networkweatherresponse" />
+          <xs:element ref="covadcircuitnumberlookupresponse" />
+          <xs:element ref="covadcircuitstatusresponse" />
+          <xs:element ref="serviceinforesponse" />
+          <xs:element ref="invoiceresponse" />
+          <xs:element ref="kitshipmentinforesponse" />
+          <xs:element ref="dispatchinforesponse" />
+          <xs:element ref="addressupdateresponse" />
+          <xs:element ref="addressstatusresponse" />
+          <xs:element ref="ticketupdateresponse" />
+          <xs:element ref="textlookupresponse" />
+          <xs:element ref="ilecavailabilityresponse" />
+          <xs:element ref="ilecrescheduleresponse" />
+          <xs:element ref="covadavailabilityresponse" />
+          <xs:element ref="covadappointmentresponse" />
+          <xs:element ref="covadrescheduleresponse" />
+          <xs:element ref="circuitinventoryresponse" />
+          <xs:element ref="passwordchangeresponse" />
+          <xs:element ref="shippingaddressresponse" />
+          <xs:element ref="shippingaddressupdateresponse" />
+          <xs:element ref="pvcreportresponse" />
+          <xs:element ref="circuitsummaryresponse" />
+          <xs:element ref="dslamstatisticsresponse" />
+          <xs:element ref="changesafemoderesponse" />
+          <xs:element ref="loopbacktestresponse" />
+          <xs:element ref="trafficdetectioninforesponse" />
+          <xs:element ref="actionrequiredresponse" />
+          <xs:element ref="tspcodechangeresponse" />
+          <xs:element ref="actionreportresponse" />
+          <xs:element ref="promocodevaldnresponse" />
+          <xs:element ref="partnernotificationresponse" />
+          <xs:element ref="servicefeaturelookupresponse" />
+          <xs:element ref="partnerservicelookupresponse" />
+          <xs:element ref="partnerservicecompatibilityresponse" />
+          <xs:element ref="tagsummaryresponse" />
+          <xs:element ref="enterpriseentryresponse" />
+          <xs:element ref="enterpriselookupresponse" />
+          <xs:element ref="centralofficedistanceresponse" />
+          <xs:element ref="servicesuspensionresponse" />
+          <xs:element ref="createvpnresponse" />
+          <xs:element ref="updatevpnresponse" />
+          <xs:element ref="editdldresponse" />
+          <xs:element ref="upsellispswitchresponse" />
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="type" type="xs:string" />
+      <xs:attribute name="id" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sender">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="key" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="personname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="key">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="login" />
+        <xs:element ref="password" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="businessid" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="login" type="xs:string" />
+  <xs:element name="password" type="xs:string" />
+  <xs:element name="businessid" type="xs:string" />
+  <xs:element name="tspcode">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="tspid" type="xs:string" />
+          <xs:attribute name="tsppriority" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="personname">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="first" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="middle" />
+        <xs:element ref="last" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="first" type="xs:string" />
+  <xs:element name="middle" type="xs:string" />
+  <xs:element name="last" type="xs:string" />
+  <xs:element name="email" type="xs:string" />
+  <xs:element name="address">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="street1" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="street2" />
+        <xs:element ref="city" />
+        <xs:element ref="state" />
+        <xs:element ref="zip" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="telephone" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cellphone" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="facsimile" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="email" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="url" />
+          <xs:element ref="internet" />
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="street1" type="xs:string" />
+  <xs:element name="street2" type="xs:string" />
+  <xs:element name="city" type="xs:string" />
+  <xs:element name="state" type="xs:string" />
+  <xs:element name="zip" type="xs:string" />
+  <xs:element name="internet" type="xs:string" />
+  <xs:element name="url" type="xs:string" />
+  <xs:element name="telephone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="npa" />
+        <xs:element ref="nxx" />
+        <xs:element ref="lastfour" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="extension" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="npa" type="xs:string" />
+  <xs:element name="nxx" type="xs:string" />
+  <xs:element name="lastfour" type="xs:string" />
+  <xs:element name="extension" type="xs:string" />
+  <xs:element name="facsimile" type="xs:string" />
+  <xs:element name="pager" type="xs:string" />
+  <xs:element name="cellphone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cellnpa" />
+        <xs:element ref="cellnxx" />
+        <xs:element ref="celllastfour" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cellnpa" type="xs:string" />
+  <xs:element name="cellnxx" type="xs:string" />
+  <xs:element name="celllastfour" type="xs:string" />
+  <xs:element name="customercircuit">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="worklog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="workloginformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="workloginformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+        <xs:element ref="department" />
+        <xs:element ref="message" />
+        <xs:element ref="contact" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="email" />
+      </xs:sequence>
+      <xs:attribute name="title" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="department" type="xs:string" />
+  <xs:element name="contact" type="xs:string" />
+  <xs:element name="ticketcontact">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element ref="email" />
+        <xs:element ref="telephone" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ticketnumber" type="xs:string" />
+  <xs:element name="pvcreport">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="clientcontactinformation" />
+      </xs:sequence>
+      <xs:attribute name="pvc" type="xs:string" use="required" />
+      <xs:attribute name="clientcircuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+      <xs:attribute name="datereserved" type="xs:string" use="required" />
+      <xs:attribute name="clientcircuitstatus" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="recipient">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ip" type="xs:string" />
+  <xs:element name="datetime">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="year" />
+        <xs:element ref="month" />
+        <xs:element ref="date" />
+        <xs:sequence minOccurs="0" maxOccurs="1">
+          <xs:element ref="hour" />
+          <xs:element ref="minute" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="second" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="timezone" />
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="year" type="xs:string" />
+  <xs:element name="month" type="xs:string" />
+  <xs:element name="date" type="xs:string" />
+  <xs:element name="hour" type="xs:string" />
+  <xs:element name="minute" type="xs:string" />
+  <xs:element name="second" type="xs:string" />
+  <xs:element name="timezone" type="xs:string" />
+  <xs:element name="fromdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="todate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="transactioncode">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="phrase" />
+        <xs:element ref="message" />
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="phrase" type="xs:string" />
+  <xs:element name="message" type="xs:string" />
+  <xs:element name="transactioncodelist">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="transactioncode" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="centraloffice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="centralofficecode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="centralofficecode" type="xs:string" />
+  <xs:element name="dslservice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="servicebrandname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numvoiceandfaxlines" />
+        <xs:element ref="downstreamlimit" />
+        <xs:element ref="upstreamlimit" />
+        <xs:element ref="monthlycost" />
+        <xs:element ref="serviceavailabilitydetails" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cpe" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="pricingdetails" />
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="servicebrandname" type="xs:string" />
+  <xs:element name="downstreamlimit" type="xs:string" />
+  <xs:element name="upstreamlimit" type="xs:string" />
+  <xs:element name="monthlycost" type="xs:string" />
+  <xs:element name="serviceavailabilitydetails">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="acceptordersdate" />
+        <xs:element ref="installordersdate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="suspensiondate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="acceptordersdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="installordersdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="suspensiondate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadcircuitnumber" type="xs:string" />
+  <xs:element name="ordernumber" type="xs:string" />
+  <xs:element name="serviceavailabilityresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="address" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="orderabilityresult" />
+          <xs:element ref="availabilityresult" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="linesharedqualinfo" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lpvaqualinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="centralofficedistance" type="xs:string" />
+  <xs:element name="adslcentralofficedistance" type="xs:string" />
+  <xs:element name="linesharedqualinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="confidencecolor" />
+        <xs:element ref="confidencereason" />
+        <xs:element ref="carrier" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="remoteterminal" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="linesplit" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="confidencecolor" type="xs:string" />
+  <xs:element name="confidencereason" type="xs:string" />
+  <xs:element name="carrier" type="xs:string" />
+  <xs:element name="linesplit" type="xs:string" />
+  <xs:element name="remoteterminal" type="xs:string" />
+  <xs:element name="orderabilityresult">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="centraloffice" />
+        <xs:element ref="centralofficedistance" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="adslcentralofficedistance" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="servicefamily" />
+      </xs:sequence>
+      <xs:attribute name="regionid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="servicefamily">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="service" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="pricedservice" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="dslservice" />
+        </xs:choice>
+        <xs:choice>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="backhaulcircuit" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="nni" />
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="type" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="local" />
+            <xs:enumeration value="remote" />
+            <xs:enumeration value="eoculocal" />
+            <xs:enumeration value="eocuremote" />
+            <xs:enumeration value="ebsdsllocal" />
+            <xs:enumeration value="ebsdslremote" />
+            <xs:enumeration value="ip" />
+            <xs:enumeration value="prip" />
+            <xs:enumeration value="remotevoice" />
+            <xs:enumeration value="voice" />
+            <xs:enumeration value="voiceip" />
+            <xs:enumeration value="resale" />
+            <xs:enumeration value="nen" />
+            <xs:enumeration value="lpvalocal" />
+            <xs:enumeration value="lpvaip" />
+            <xs:enumeration value="ds3" />
+            <xs:enumeration value="ds3ip" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pricedservice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="service" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="pricingdetails" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="availabilityresult">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="centraloffice" />
+        <xs:element ref="centralofficedistance" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="adslcentralofficedistance" />
+        <xs:element ref="preferredservices" />
+        <xs:element ref="qualifiedservices" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="preferredservices">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="dslservice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="qualifiedservices">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="dslservice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lpvaqualinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="confidencecolor" />
+        <xs:element ref="confidencereason" />
+        <xs:element ref="hotcuteligible" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="hotcuteligible" type="xs:string" />
+  <xs:element name="shippinginformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientbusinessname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="personname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="address" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="notes" />
+      </xs:sequence>
+      <xs:attribute default="yes" name="signaturerequired">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="shippingmethod">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="ground" />
+            <xs:enumeration value="twoday" />
+            <xs:enumeration value="nextday" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderentryinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="affiliateid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="enterprise" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="customercontactinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="serviceaddress" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientbusinessname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="affiliatebillingcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="billingcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientcontactinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nameonphonebill" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="creditcardinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="tspcode" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="service" />
+          <xs:element ref="dslservice" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="customercircuit" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="multievcinformationlist" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cpe" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientsitedetails" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="networkconfiguration" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceaccessinfo" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="additionalnetworkingtype" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="notes" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="projectcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="modified" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="shippinginformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="reversedomainname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="selfinstallsku" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="acnacode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="moveinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceserviceinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cpemanagement" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ileccarriercircuitid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="linesplitoverridedata" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dispatchservicelist" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lpvaprovisioninginformation" />
+        <!--<xs:element minOccurs="0" maxOccurs="1" ref="preferredinterruptionstart" />-->
+        <xs:element minOccurs="0" maxOccurs="1" ref="promocode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="vpn" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nni" />
+        <!--<xs:element minOccurs="0" maxOccurs="1" ref="costype" />-->
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosnetworkinformation" />
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" />
+      <xs:attribute name="covadcircuitnumber" type="xs:string" />
+      <xs:attribute name="parentcircuitnumber" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nameonphonebill">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="selfinstallsku">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute default="yes" name="kitrequired">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="yes" />
+                <xs:enumeration value="no" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="creditcardinformation">
+    <xs:complexType>
+      <xs:attribute name="type" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="mastercard" />
+            <xs:enumeration value="visa" />
+            <xs:enumeration value="discover" />
+            <xs:enumeration value="americanexpress" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="number" type="xs:string" use="required" />
+      <xs:attribute name="month" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="year" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="2000" />
+            <xs:enumeration value="2001" />
+            <xs:enumeration value="2002" />
+            <xs:enumeration value="2003" />
+            <xs:enumeration value="2004" />
+            <xs:enumeration value="2005" />
+            <xs:enumeration value="2006" />
+            <xs:enumeration value="2007" />
+            <xs:enumeration value="2008" />
+            <xs:enumeration value="2009" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="modified">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="moveinformation">
+    <xs:complexType>
+      <xs:attribute name="covadcircuitnumber" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="voiceserviceinformation">
+    <xs:complexType>
+      <xs:attribute name="numberofvoicelines" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cpemanagement">
+    <xs:complexType>
+      <xs:attribute name="manager">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="covad" />
+            <xs:enumeration value="isp" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="customercontactinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="serviceaddress">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="clientbusinessname" type="xs:string" />
+  <xs:element name="service">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" use="required" />
+          <xs:attribute default="1" name="contractid">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+                <xs:enumeration value="4" />
+                <xs:enumeration value="5" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="qos">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+                <xs:enumeration value="4" />
+                <xs:enumeration value="5" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="cos">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="enable" />
+                <xs:enumeration value="disable" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="evctype">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="single" />
+                <xs:enumeration value="multi" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="ethernetcos">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="bronze" />
+                <xs:enumeration value="silver" />
+                <xs:enumeration value="gold" />
+                <xs:enumeration value="custom_profile" />
+                <xs:enumeration value="cos_best_effort" />
+                <xs:enumeration value="cos_business_data" />
+                <xs:enumeration value="cos_critical_data" />
+                <xs:enumeration value="cos_real_time" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="isdispatchrequired">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="true" />
+                <xs:enumeration value="false" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="fusfexemptflag">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="yes" />
+                <xs:enumeration value="no" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="billingcode" type="xs:string" />
+  <xs:element name="affiliatebillingcode" type="xs:string" />
+  <xs:element name="affiliateid" type="xs:string" />
+  <xs:element name="clientcontactinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element ref="address" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cpe">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="natextensioninformation" />
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required" />
+      <xs:attribute name="label" type="xs:string" />
+      <xs:attribute name="cpeprovider">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="cpeconfigurer">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="cpemodel" type="xs:string" />
+      <xs:attribute name="cpepassword" type="xs:string" />
+      <xs:attribute name="networkingid">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="networkingtype">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="R" />
+            <xs:enumeration value="B" />
+            <xs:enumeration value="E" />
+            <xs:enumeration value="D" />
+            <xs:enumeration value="A" />
+            <xs:enumeration value="W" />
+            <xs:enumeration value="L" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="pppoausername" type="xs:string" />
+      <xs:attribute name="pppoadomain" type="xs:string" />
+      <xs:attribute name="pppoapassword" type="xs:string" />
+      <xs:attribute name="cpeinstallable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="cpeconfigurable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="vlanpreserve">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="vlanvalidate">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="vlanvalues" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="natextensioninformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="portmapping" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lanclientrouterip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="portmapping">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="port" />
+        <xs:element ref="protocol" />
+        <xs:element ref="lanip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="port" type="xs:string" />
+  <xs:element name="protocol" type="xs:string" />
+  <xs:element name="lanip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="clientsitedetails">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="numvoiceandfaxlines" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numisdnlines" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="computerlocation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="installnic" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numadditionaljacks" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dld" />
+      </xs:sequence>
+      <xs:attribute default="99" name="nidlocation">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="18" name="primaryos">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+            <xs:enumeration value="13" />
+            <xs:enumeration value="14" />
+            <xs:enumeration value="15" />
+            <xs:enumeration value="16" />
+            <xs:enumeration value="17" />
+            <xs:enumeration value="18" />
+            <xs:enumeration value="19" />
+            <xs:enumeration value="98" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="99" name="dwelling">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+            <xs:enumeration value="98" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="yes" name="insidewiringauthorized">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="yes" name="multistorybuilding">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="yes" name="multiunitbuilding">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="yes" name="distancemorethan50feet">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="dont_know" name="insidewiringavailable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+            <xs:enumeration value="dont_know" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="yes" name="insidewiringaboveceiling">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="multiplephoneclosets">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="either" name="preferredinstalltime">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="am" />
+            <xs:enumeration value="pm" />
+            <xs:enumeration value="either" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="allday" name="preferredilecinstalltime">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="allday" />
+            <xs:enumeration value="am" />
+            <xs:enumeration value="pm" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="1" name="numberofdevicesonline" type="xs:string" />
+      <xs:attribute default="no" name="specialdeviceonline">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="nicisavailable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="sundayinstallok">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="saturdayinstallok">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="alarmonline">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="tddonline">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="usbisavailable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="managedwiring">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="no" name="newconstruction">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="calleuforinstall">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="pullinforearlydispatch">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="numvoiceandfaxlines" type="xs:string" />
+  <xs:element name="numisdnlines" type="xs:string" />
+  <xs:element name="computerlocation" type="xs:string" />
+  <xs:element name="installnic">
+    <xs:complexType>
+      <xs:attribute name="pcbus" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="pcmcia" />
+            <xs:enumeration value="pci" />
+            <xs:enumeration value="isa" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="individual" name="oslicensetype">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="individual" />
+            <xs:enumeration value="corporate" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="numadditionaljacks" type="xs:string" />
+  <xs:element name="dld">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="dlddate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="loopordereddate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dlddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="loopordereddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="networkconfiguration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="assignedpvc" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="requestedpvc" />
+          <xs:element ref="preferredpvc" />
+        </xs:choice>
+        <!--<xs:element minOccurs="0" maxOccurs="1" ref="subscriberauthrequired" />-->
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cpe" />
+        <xs:sequence>
+          <xs:choice minOccurs="0" maxOccurs="1">
+            <xs:sequence>
+              <xs:element minOccurs="0" maxOccurs="1" ref="wanconfiguration" />
+              <xs:element minOccurs="0" maxOccurs="1" ref="lanport" />
+              <xs:element minOccurs="0" maxOccurs="1" ref="lanconfiguration" />
+              <xs:choice minOccurs="0" maxOccurs="1">
+                <xs:element ref="dhcpserver" />
+                <xs:element ref="dhcpinformation" />
+              </xs:choice>
+            </xs:sequence>
+            <xs:element ref="bridginginformation" />
+          </xs:choice>
+          <xs:element minOccurs="0" maxOccurs="1" ref="numberofips" />
+        </xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="dlci" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ipserviceinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceipserviceinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="managementconfiguration" />
+      </xs:sequence>
+      <xs:attribute name="type">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="static" name="routingprotocol">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="static" />
+            <xs:enumeration value="dynamic-unknown" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="numberofips" type="xs:string" />
+  <xs:element name="dlci" type="xs:string" />
+  <xs:element name="bridginginformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="wancustomerrouterip" />
+        <xs:choice>
+          <xs:element ref="usabletestclientip" />
+          <xs:element ref="usingdhcp" />
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="usabletestclientip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="usingdhcp">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="assignedpvc" type="xs:string" />
+  <xs:element name="requestedpvc" type="xs:string" />
+  <xs:element name="preferredpvc" type="xs:string" />
+  <xs:element name="wanconfiguration">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:choice>
+            <xs:element ref="wancustomerrouter" />
+            <xs:element ref="wancustomerrouterip" />
+          </xs:choice>
+          <xs:choice>
+            <xs:element ref="wanuserrouter" />
+            <xs:element ref="wanclientrouterip" />
+          </xs:choice>
+          <xs:element ref="wansubnetmask" />
+          <xs:element ref="wanroutingprotocol" />
+          <xs:choice minOccurs="0" maxOccurs="1">
+            <xs:element ref="wanbroadcast" />
+            <xs:element ref="wanbroadcastip" />
+          </xs:choice>
+        </xs:sequence>
+        <xs:sequence>
+          <xs:choice>
+            <xs:element ref="wanuserrouter" />
+            <xs:element ref="wanclientrouterip" />
+          </xs:choice>
+          <xs:element ref="wansubnetmask" />
+          <xs:element ref="wanroutingprotocol" />
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wancustomerrouter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wanuserrouter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wanbroadcast">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wancustomerrouterip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wanclientrouterip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wanbroadcastip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wansubnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wanroutingprotocol">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute default="3" name="name">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+                <xs:enumeration value="4" />
+                <xs:enumeration value="5" />
+                <xs:enumeration value="6" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanport">
+    <xs:complexType>
+      <xs:attribute name="physicallanbandwidth" type="xs:string" />
+      <xs:attribute name="physicallanoperability" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanconfiguration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="lanrouter" />
+          <xs:element ref="lanclientrouterip" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="lansubnetmask" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lanroutingprotocol" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lanusenat" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="staticlaninfo" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="multisubnets" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanrouter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanclientrouterip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lansubnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanroutingprotocol">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute default="3" name="name">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+                <xs:enumeration value="4" />
+                <xs:enumeration value="5" />
+                <xs:enumeration value="6" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lanusenat">
+    <xs:complexType>
+      <xs:attribute default="no" name="usenat">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dhcpinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="ip" />
+          <xs:element ref="dhcpserver" />
+          <xs:element ref="dhcpserverip" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="dhcppoolsize" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dhcppoolstartip" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="primarydnsserverip" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="secondarydnsserverip" />
+      </xs:sequence>
+      <xs:attribute default="yes" name="usedhcp">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dhcppoolsize" type="xs:string" />
+  <xs:element name="dhcppoolstartip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="primarydnsserverip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="secondarydnsserverip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dhcpserver">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dhcpserverip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="multisubnets">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="lansubnet" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ipserviceinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0" maxOccurs="1">
+          <xs:element ref="ipservicestartingip" />
+          <xs:element ref="ipservicesubnetmask" />
+        </xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="pppusername" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ppppassword" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ppprealm" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ipservicestartingip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ipservicesubnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pppusername" type="xs:string" />
+  <xs:element name="ppppassword" type="xs:string" />
+  <xs:element name="ppprealm" type="xs:string" />
+  <xs:element name="voiceipserviceinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0" maxOccurs="1">
+          <xs:element ref="numberofvoiceips" />
+          <xs:element ref="voicesvcstartingipaddress" />
+          <xs:element ref="voicesvcsubnetmask" />
+        </xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="voicepppusername" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceppppassword" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceppprealm" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="numberofvoiceips" type="xs:string" />
+  <xs:element name="voicesvcstartingipaddress">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="voicesvcsubnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="voicepppusername" type="xs:string" />
+  <xs:element name="voiceppppassword" type="xs:string" />
+  <xs:element name="voiceppprealm" type="xs:string" />
+  <xs:element name="managementconfiguration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="managementrouterip" />
+        <xs:element ref="managementsubnetmask" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="managementrouterip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="managementsubnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="voiceaccessinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="voavoicecircuitid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voicepvc" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numcomputerstowire" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numphonestowire" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="avgdistancetostation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numfloorsinbuilding" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="floorstobewired" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="otherwiringinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="pbxksumake" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="pbxksumodel" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="pbxksusupportvendor" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="closetlocation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numphonelines" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numfaxlines" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="numdatalines" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="maxphonecalls" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="maxfaxcalls" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="requestedvcb" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="networkconfiguration" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="natextensioninformation" />
+      </xs:sequence>
+      <xs:attribute default="false" name="isstationwiringrequired">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="1" name="crossconnecttype">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="true" name="israckspaceavailable">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="false" name="ispbxksuphonecloset">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="true" name="isclosetsamebuilding">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="true" name="ispbxksusamelocation">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute default="1" name="codec" type="xs:string" />
+      <xs:attribute default="true" name="istruckrollneeded">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="saturdayinstallok">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="preferredinstalltime">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="am" />
+            <xs:enumeration value="pm" />
+            <xs:enumeration value="either" />
+            <xs:enumeration value="any" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="voavoicecircuitid" type="xs:string" />
+  <xs:element name="voicepvc" type="xs:string" />
+  <xs:element name="numcomputerstowire" type="xs:string" />
+  <xs:element name="numphonestowire" type="xs:string" />
+  <xs:element name="avgdistancetostation" type="xs:string" />
+  <xs:element name="numfloorsinbuilding" type="xs:string" />
+  <xs:element name="floorstobewired" type="xs:string" />
+  <xs:element name="otherwiringinformation" type="xs:string" />
+  <xs:element name="pbxksumake" type="xs:string" />
+  <xs:element name="pbxksumodel" type="xs:string" />
+  <xs:element name="pbxksusupportvendor" type="xs:string" />
+  <xs:element name="closetlocation" type="xs:string" />
+  <xs:element name="numphonelines" type="xs:string" />
+  <xs:element name="numfaxlines" type="xs:string" />
+  <xs:element name="numdatalines" type="xs:string" />
+  <xs:element name="maxphonecalls" type="xs:string" />
+  <xs:element name="maxfaxcalls" type="xs:string" />
+  <xs:element name="requestedvcb" type="xs:string" />
+  <xs:element name="notes" type="xs:string" />
+  <xs:element name="reversedomainname" type="xs:string" />
+  <xs:element name="acnacode" type="xs:string" />
+  <xs:element name="ileccarriercircuitid" type="xs:string" />
+  <xs:element name="linesplitoverridedata">
+    <xs:complexType>
+      <xs:attribute name="acna" type="xs:string" use="required" />
+      <xs:attribute name="ccocn" type="xs:string" />
+      <xs:attribute name="portban" type="xs:string" />
+      <xs:attribute name="loopban" type="xs:string" />
+      <xs:attribute name="recid" type="xs:string" />
+      <xs:attribute name="rpon" type="xs:string" />
+      <xs:attribute name="nenaecc" type="xs:string" />
+      <xs:attribute name="afd" type="xs:string" />
+      <xs:attribute name="fictitioustn" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="projectcode" type="xs:string" />
+  <xs:element name="additionalnetworkingtype">
+    <xs:complexType>
+      <xs:attribute name="type">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchservicelist">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="dispatchservice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderentryresponse">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element ref="vendorordernumber" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="vendordisconnectordernumber" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="covadcircuitnumber" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="billingcode" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="purchaseordernumber" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="telephone" />
+        </xs:sequence>
+        <xs:element ref="quoteresponse" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="quoteresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="quotelineitem" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="mrctotal" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nrctotal" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="mrcfinal" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="quotelineitem">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="productdescription" />
+        <xs:element ref="nrcprice" />
+        <xs:element ref="mrcprice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vendorordernumber" type="xs:string" />
+  <xs:element name="vendordisconnectordernumber" type="xs:string" />
+  <xs:element name="productdescription" type="xs:string" />
+  <xs:element name="mrcprice" type="xs:string" />
+  <xs:element name="nrcprice" type="xs:string" />
+  <xs:element name="mrctotal" type="xs:string" />
+  <xs:element name="nrctotal" type="xs:string" />
+  <xs:element name="mrcfinal" type="xs:string" />
+  <xs:element name="partnerupdatecreateresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="actionrequestid" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionrequestid" type="xs:string" />
+  <xs:element name="partnerupdatecancelresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="partnerstatusresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <!--<xs:element ref="partnerstatusinformation" />-->
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ordermodificationresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="circuitmodificationresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="ordercancelationresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="servicechangecancelresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="insidewiring">
+    <xs:complexType>
+      <xs:attribute name="authorized" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="minutesspent" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lpvaprovisioninginformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="lpvamigrate" />
+        <xs:element ref="sipuserid" />
+        <xs:element ref="sippassword" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="sipviadname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="businessgroupname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceprofilename" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sipuserid" type="xs:string" />
+  <xs:element name="sippassword" type="xs:string" />
+  <xs:element name="sipviadname" type="xs:string" />
+  <xs:element name="businessgroupname" type="xs:string" />
+  <xs:element name="voiceprofilename" type="xs:string" />
+  <xs:element name="lpvamigrate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="chc" />
+        <xs:element ref="ddd" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="hotcutcompletiondate" />
+        <xs:element ref="nnsp" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nnsp" type="xs:string" />
+  <xs:element name="chc">
+    <xs:complexType>
+      <xs:attribute name="dfdt" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ddd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="hotcutcompletiondate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lpvaprovisioningchangeinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="sipuserid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="sippassword" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="sipviadname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="businessgroupname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceprofilename" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="enterprise" />
+        <xs:element ref="companyname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nameonphonebill" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="affiliatebillingcode" />
+        <xs:element ref="billingcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="tspcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="promocode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="vpn" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="service" />
+        <!--<xs:element minOccurs="0" maxOccurs="1" ref="costype" />-->
+        <xs:element minOccurs="0" maxOccurs="1" ref="multievcinformationlist" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosnetworkinformation" />
+        <xs:sequence minOccurs="0" maxOccurs="1">
+          <xs:element ref="address" />
+          <xs:element ref="networkconfiguration" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="backhaulcircuit" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="insidewiring" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="notes" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="voiceaccessinfo" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="reversedomainname" />
+        </xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="alternatecontactnumber" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nidlocation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dwelling" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="extrachangeorderinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="acna" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="purchaseordernumber" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="moveinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="shippinginformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="selfinstallsku" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="extracpeinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voiceserviceinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cpemanagement" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dispatchservicelist" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="looplength" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cpedropinformation" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="lpvaprovisioninginformation" />
+          <xs:element ref="lpvaprovisioningchangeinformation" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientsitedetails" />
+      </xs:sequence>
+      <xs:attribute name="primaryos">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+            <xs:enumeration value="13" />
+            <xs:enumeration value="14" />
+            <xs:enumeration value="15" />
+            <xs:enumeration value="16" />
+            <xs:enumeration value="17" />
+            <xs:enumeration value="18" />
+            <xs:enumeration value="19" />
+            <xs:enumeration value="98" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="primaryosname" type="xs:string" />
+      <xs:attribute name="preferredinstalltime">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="am" />
+            <xs:enumeration value="pm" />
+            <xs:enumeration value="either" />
+            <xs:enumeration value="any" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="preferredilecinstalltime">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="allday" />
+            <xs:enumeration value="am" />
+            <xs:enumeration value="pm" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="saturdayinstallok">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="sundayinstallok">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="extrachangeorderinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="previousservice" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="previousbackhaulcircuit" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="previouspvc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="previousservice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="service" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="previousbackhaulcircuit">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="backhaulcircuit" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="previouspvc" type="xs:string" />
+  <xs:element name="extracpeinformation">
+    <xs:complexType>
+      <xs:attribute name="cpeordered">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="yes" />
+            <xs:enumeration value="no" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="looplength" type="xs:string" />
+  <xs:element name="companyname" type="xs:string" />
+  <xs:element name="alternatecontactnumber">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="npa" />
+        <xs:element ref="nxx" />
+        <xs:element ref="lastfour" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="extension" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nidlocation">
+    <xs:complexType>
+      <xs:attribute name="id">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="value" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dwelling">
+    <xs:complexType>
+      <xs:attribute name="id">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+            <xs:enumeration value="6" />
+            <xs:enumeration value="7" />
+            <xs:enumeration value="8" />
+            <xs:enumeration value="9" />
+            <xs:enumeration value="10" />
+            <xs:enumeration value="11" />
+            <xs:enumeration value="12" />
+            <xs:enumeration value="98" />
+            <xs:enumeration value="99" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="value" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="acna" type="xs:string" />
+  <xs:element name="purchaseordernumber" type="xs:string" />
+  <xs:element name="ordersummaryinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="category" />
+        <xs:element ref="count" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="category" type="xs:string" />
+  <xs:element name="count" type="xs:string" />
+  <xs:element name="ordersummaryresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="ordersummaryinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="selfinstallclosemethod" type="xs:string" />
+  <xs:element name="status">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="code" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="neworderid" type="xs:string" />
+  <xs:element name="lastmilestone" type="xs:string" />
+  <xs:element name="cancelreason">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="covadreject">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="yes" />
+                <xs:enumeration value="no" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="disconnectreason" type="xs:string" />
+  <xs:element name="orderreceived">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderconfirmed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lineordered">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="linecommitted">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="testscheduled">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lineverified">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="appointmentscheduled">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="appointmentcompleted">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ordercanceled">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderclosed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="problems">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="problem" />
+      </xs:sequence>
+      <xs:attribute name="count" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="problem">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="problemid" />
+        <xs:element ref="problemstate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="problemid" type="xs:string" />
+  <xs:element name="problemstate" type="xs:string" />
+  <xs:element name="eventlog">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="event" />
+      </xs:sequence>
+      <xs:attribute name="count" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="event">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="login" />
+        <xs:element ref="userrole" />
+        <xs:element ref="ip" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="personname" />
+        <xs:element ref="eventtype" />
+        <xs:element ref="eventdate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="serverhost" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="eventtype" type="xs:string" />
+  <xs:element name="eventdate" type="xs:string" />
+  <xs:element name="serverhost" type="xs:string" />
+  <xs:element name="userrole" type="xs:string" />
+  <xs:element name="ilecdemarc" type="xs:string" />
+  <xs:element name="installationschedule">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="orderreceived" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="orderconfirmed" />
+        <xs:element ref="lineordered" />
+        <xs:element ref="linecommitted" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="testscheduled" />
+        <xs:element ref="lineverified" />
+        <xs:element ref="appointmentscheduled" />
+        <xs:element ref="appointmentcompleted" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ordercanceled" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="orderclosed" />
+      </xs:sequence>
+      <xs:attribute name="focdatechanged" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderstatusinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="covadcircuitnumber" />
+        <xs:element ref="orderinformation" />
+        <xs:element ref="status" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="selfinstallclosemethod" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cancelreason" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="disconnectreason" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="neworderid" />
+        <xs:choice>
+          <xs:sequence>
+            <xs:element minOccurs="0" maxOccurs="1" ref="centralofficecode" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="installationschedule" />
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element ref="orderreceived" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="orderconfirmed" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="linecommitted" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="appointmentscheduled" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="ordercanceled" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="orderclosed" />
+          </xs:sequence>
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="lastmilestone" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="worklog" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="actionrequired" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="selfinstallsku" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="problems" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ilecdemarc" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="eventlog" />
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required" />
+      <xs:attribute name="affiliateid" type="xs:string" />
+      <xs:attribute name="affiliatename" type="xs:string" />
+      <xs:attribute name="type" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionrequired">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="actionrequiredsince" />
+      </xs:sequence>
+      <xs:attribute name="type" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionrequiredsince">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderstatusresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="orderstatusinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ticketentryresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ticketnumber" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ticketstatusresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="ticketstatusinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ticketstatusinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ticketcontact" />
+        <xs:element ref="basicticketinfo" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="extraticketinfo" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="worklog" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dispatchlog" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="basicticketinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ticketnumber" />
+        <xs:element ref="ticketstatus" />
+        <xs:element ref="opendate" />
+        <xs:element ref="lastupdate" />
+        <xs:element ref="personname" />
+        <xs:element ref="telephone" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="company_name" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ticketstatus" type="xs:string" />
+  <xs:element name="opendate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lastupdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="company_name" type="xs:string" />
+  <xs:element name="extraticketinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="problemdescription" />
+        <xs:element ref="priority" />
+        <xs:element ref="startdate" />
+        <xs:element ref="reporteddate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="regionid" />
+        <xs:choice minOccurs="0" maxOccurs="1">
+          <xs:element ref="covadcircuitnumber" />
+          <xs:element ref="customercircuit" />
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="customerticketnumber" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="assignedto" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="resolveddate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="resolutioncode" />
+        <xs:element ref="resolution" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="closedate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="problemdescription" type="xs:string" />
+  <xs:element name="priority" type="xs:string" />
+  <xs:element name="startdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="reporteddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="regionid" type="xs:string" />
+  <xs:element name="customerticketnumber" type="xs:string" />
+  <xs:element name="assignedto" type="xs:string" />
+  <xs:element name="resolveddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="resolutioncode" type="xs:string" />
+  <xs:element name="resolution" type="xs:string" />
+  <xs:element name="closedate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchlog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="dispatchloginformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchloginformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="taskid" />
+        <xs:element ref="datetime" />
+        <xs:element ref="engineer" />
+        <xs:element ref="dispatchstatus" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="taskid" type="xs:string" />
+  <xs:element name="engineer" type="xs:string" />
+  <xs:element name="dispatchstatus" type="xs:string" />
+  <xs:element name="savedorderretrievalresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="orderentryinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="savedorderremovalresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="backhaulcircuit">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" use="required" />
+          <xs:attribute name="coverage" type="xs:string" />
+          <xs:attribute name="national">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="status">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="capacity" type="xs:string" />
+          <xs:attribute name="regionid" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="backhaullookupresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="backhaulcircuit" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cpelookupresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cpe" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="networkweatherresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="networkweatherinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="networkweatherinfo">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element ref="localweatherinfo" />
+        <xs:element ref="regionalweatherinfo" />
+        <xs:element ref="maintenceinfo" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="localweatherinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="basicweatherinfo" />
+        <xs:element ref="localinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="regionalweatherinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="basicweatherinfo" />
+        <xs:element ref="regionalinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="maintenceinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="basicweatherinfo" />
+        <xs:element ref="maintenancescheduleinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="basicweatherinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ticketnumber" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="networkelement" />
+        <xs:element ref="responsibility" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="condition" />
+        <xs:element ref="datecreated" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="datelastupdated" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="region" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="networkelement" type="xs:string" />
+  <xs:element name="responsibility" type="xs:string" />
+  <xs:element name="condition" type="xs:string" />
+  <xs:element name="datecreated">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="datelastupdated">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="region" type="xs:string" />
+  <xs:element name="localinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ttreporteddate" />
+        <xs:element ref="description" />
+        <xs:element ref="techdispatched" />
+        <xs:element ref="escalation" />
+        <xs:element ref="etr" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="outageduration" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ttreporteddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="techdispatched" type="xs:string" />
+  <xs:element name="escalation" type="xs:string" />
+  <xs:element name="etr" type="xs:string" />
+  <xs:element name="regionalinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ttreporteddate" />
+        <xs:element ref="description" />
+        <xs:element ref="escalation" />
+        <xs:element ref="etr" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="covadupdate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="outageduration" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadupdate" type="xs:string" />
+  <xs:element name="outageduration" type="xs:string" />
+  <xs:element name="maintenancescheduleinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="maintenancenumber" />
+        <xs:element ref="description" />
+        <xs:element ref="scheduleddate" />
+        <xs:element ref="status" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="techdispatched" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="maintenancenumber" type="xs:string" />
+  <xs:element name="scheduleddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadcircuitnumberlookupresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="covadcircuitinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadcircuitinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="covadcircuitnumber" />
+        <xs:element ref="covadcircuitstatus" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientbusinessname" />
+        <xs:element ref="clientcontactinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadcircuitdetails">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="covadcircuitnumber" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ileccircuitid" />
+        <xs:element ref="covadcircuitstatus" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="clientbusinessname" />
+        <xs:element ref="clientcontactinformation" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="servicehighlight" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="multievcinformationlist" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosnetworkinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="networkconfiguration" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="tickethighlight" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="circuitlinesplitinfo" />
+        <xs:element ref="ispname" />
+        <xs:element ref="companyname" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="enterprise" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="carrier" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="billingcode" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="affiliatebillingcode" />
+        <xs:element ref="milestone" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lpvaprovisioninginformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadcircuitstatus" type="xs:string" />
+  <xs:element name="servicehighlight">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="orderhighlight" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="backhaulcircuit" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="vpn" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="nni" />
+        <!--<xs:element minOccurs="0" maxOccurs="1" ref="costype" />-->
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required" />
+      <xs:attribute name="service" type="xs:string" use="required" />
+      <xs:attribute name="status" type="xs:string" use="required" />
+      <xs:attribute name="qos">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="cos">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="enable" />
+            <xs:enumeration value="disable" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="ethernetcos">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="bronze" />
+            <xs:enumeration value="silver" />
+            <xs:enumeration value="gold" />
+            <xs:enumeration value="custom_profile" />
+            <xs:enumeration value="cos_best_effort" />
+            <xs:enumeration value="cos_business_data" />
+            <xs:enumeration value="cos_critical_data" />
+            <xs:enumeration value="cos_real_time" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="orderhighlight">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:string" use="required" />
+      <xs:attribute name="type" type="xs:string" use="required" />
+      <xs:attribute name="status" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tickethighlight">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="description" />
+      </xs:sequence>
+      <xs:attribute name="ticketnumber" type="xs:string" use="required" />
+      <xs:attribute name="status" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="circuitlinesplitinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="centraloffice" />
+        <xs:element ref="ileccircuitid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="voicecablepair" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="datacablepair" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="recckt" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="apot" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ileccircuitid" type="xs:string" />
+  <xs:element name="voicecablepair" type="xs:string" />
+  <xs:element name="datacablepair" type="xs:string" />
+  <xs:element name="recckt" type="xs:string" />
+  <xs:element name="apot" type="xs:string" />
+  <xs:element name="ispname" type="xs:string" />
+  <xs:element name="milestone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datecreated" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="datesocreceived" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="dateconnected" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="datedisconnectinitiated" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="datedisconnected" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="datesocreceived">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dateconnected">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="datedisconnectinitiated">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="datedisconnected">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="description" type="xs:string" />
+  <xs:element name="covadcircuitstatusresponse">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element ref="covadcircuitnumber" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="ileccircuitid" />
+          <xs:element ref="covadcircuitstatus" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="clientbusinessname" />
+          <xs:element ref="clientcontactinformation" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="servicehighlight" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="networkconfiguration" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="tickethighlight" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="circuitlinesplitinfo" />
+          <xs:element ref="ispname" />
+          <xs:element ref="companyname" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="carrier" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="billingcode" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="affiliatebillingcode" />
+          <xs:element ref="milestone" />
+          <xs:element minOccurs="0" maxOccurs="1" ref="lpvaprovisioninginformation" />
+        </xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="covadcircuitdetails" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="serviceinforesponse">
+    <xs:complexType>
+      <xs:attribute name="dslserviceid" type="xs:string" use="required" />
+      <xs:attribute name="cpemodelid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="invoiceresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="lineitem" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lineitem">
+    <xs:complexType>
+      <xs:attribute name="customeraccountnumber" type="xs:string" use="required" />
+      <xs:attribute name="customername" type="xs:string" use="required" />
+      <xs:attribute name="affiliatename" type="xs:string" use="required" />
+      <xs:attribute name="invoicedate" type="xs:string" use="required" />
+      <xs:attribute name="invoicenumber" type="xs:string" use="required" />
+      <xs:attribute name="purchaseordernumber" type="xs:string" use="required" />
+      <xs:attribute name="circuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="ordernumber" type="xs:string" use="required" />
+      <xs:attribute name="cpeserialnumber" type="xs:string" use="required" />
+      <xs:attribute name="market" type="xs:string" use="required" />
+      <xs:attribute name="billingcode" type="xs:string" use="required" />
+      <xs:attribute name="affiliatebillingcode" type="xs:string" use="required" />
+      <xs:attribute name="endusername" type="xs:string" use="required" />
+      <xs:attribute name="servicedate" type="xs:string" use="required" />
+      <xs:attribute name="service" type="xs:string" use="required" />
+      <xs:attribute name="charges" type="xs:string" use="required" />
+      <xs:attribute name="eventtype" type="xs:string" use="required" />
+      <xs:attribute name="quantity" type="xs:string" use="required" />
+      <xs:attribute name="month" type="xs:string" use="required" />
+      <xs:attribute name="listprice" type="xs:string" use="required" />
+      <xs:attribute name="discount" type="xs:string" use="required" />
+      <xs:attribute name="netdue" type="xs:string" use="required" />
+      <xs:attribute name="adjustmentnumber" type="xs:string" use="required" />
+      <xs:attribute name="refinvoicenumber" type="xs:string" use="required" />
+      <xs:attribute name="backhaulcircuitname" type="xs:string" use="required" />
+      <xs:attribute name="co" type="xs:string" use="required" />
+      <xs:attribute name="city" type="xs:string" use="required" />
+      <xs:attribute name="state" type="xs:string" use="required" />
+      <xs:attribute name="sequencenumber" type="xs:string" use="required" />
+      <xs:attribute name="eventpoidid" type="xs:string" use="required" />
+      <xs:attribute name="troubleticketnumber" type="xs:string" use="required" />
+      <xs:attribute name="count" type="xs:string" use="required" />
+      <xs:attribute name="sumofnetdue" type="xs:string" use="required" />
+      <xs:attribute name="tiercode" type="xs:string" use="required" />
+      <xs:attribute name="accountcode" type="xs:string" use="required" />
+      <xs:attribute name="productcode" type="xs:string" use="required" />
+      <xs:attribute name="recordtype" type="xs:string" use="required" />
+      <xs:attribute name="installationphonenumber" type="xs:string" use="required" />
+      <xs:attribute name="accountactivationdate" type="xs:string" use="required" />
+      <xs:attribute name="serviceactivationdate" type="xs:string" use="required" />
+      <xs:attribute name="disconnectorderdate" type="xs:string" use="required" />
+      <xs:attribute name="county" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="passwordchangeresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="kitshipmentinforesponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="kitshipmentinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="kitshipmentinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="fulfilleddate" />
+      </xs:sequence>
+      <xs:attribute name="type" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="trackingnumber" type="xs:string" />
+      <xs:attribute name="shippingagent" type="xs:string" />
+      <xs:attribute name="covadcircuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="ticketnumber" type="xs:string" />
+      <xs:attribute name="ordernumber" type="xs:string" />
+      <xs:attribute name="rmanumber" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="fulfilleddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchinforesponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="dispatchinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="dispatchdate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="insidewiringinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cpedropinformation" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="repairtechtimeinformation" />
+      </xs:sequence>
+      <xs:attribute name="billable" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="Y" />
+            <xs:enumeration value="N" />
+            <xs:enumeration value="unknown" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="eunoshow" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="Y" />
+            <xs:enumeration value="N" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="reason" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="0" />
+            <xs:enumeration value="1" />
+            <xs:enumeration value="2" />
+            <xs:enumeration value="3" />
+            <xs:enumeration value="4" />
+            <xs:enumeration value="5" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="dispatchproblemid" type="xs:string" />
+      <xs:attribute name="covadcircuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="ticketnumber" type="xs:string" />
+      <xs:attribute name="ordernumber" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dispatchdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="insidewiringinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="duration" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="authorizedby" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="notificationsigner" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="additionalwiringrequired" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="repairtechtimeinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="duration" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="duration" type="xs:string" />
+  <xs:element name="authorizedby" type="xs:string" />
+  <xs:element name="notificationsigner" type="xs:string" />
+  <xs:element name="additionalwiringrequired">
+    <xs:complexType>
+      <xs:attribute name="reasonid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cpedropinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="serialnumber" />
+        <xs:element ref="providedby" />
+        <xs:element ref="dispositionid" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="repairinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="serialnumber" type="xs:string" />
+  <xs:element name="providedby" type="xs:string" />
+  <xs:element name="dispositionid" type="xs:string" />
+  <xs:element name="repairinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="oldcpemodelid" />
+        <xs:element ref="oldcpeserialnumber" />
+      </xs:sequence>
+      <xs:attribute name="inwarrantyflag" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="Y" />
+            <xs:enumeration value="N" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oldcpemodelid" type="xs:string" />
+  <xs:element name="oldcpeserialnumber" type="xs:string" />
+  <xs:element name="addressupdateresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="serviceavailibilityresult" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="serviceavailibilityresult">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="transactioncode" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="addressstatusresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="address" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ilecavailabilityresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="datetime" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ilecrescheduleresponse">
+    <xs:complexType>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadavailabilityresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="datetime" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadappointmentresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="datetime" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="covadrescheduleresponse">
+    <xs:complexType>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="shippingaddressresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="address" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="shippingaddressupdateresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="ticketupdateresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="textlookupresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="keytext" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="keytext">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="key" type="xs:string" />
+          <xs:attribute name="type" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="carrier" />
+                <xs:enumeration value="confidencereason" />
+                <xs:enumeration value="orderstatus" />
+                <xs:enumeration value="service" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="subtype" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="circuitinventoryresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="circuitinventoryinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="circuitinventoryinformation">
+    <xs:complexType>
+      <xs:attribute name="cpeproviderid" type="xs:string" use="required" />
+      <xs:attribute name="cpeconfiguredbyid" type="xs:string" />
+      <xs:attribute name="vendorserialnum" type="xs:string" />
+      <xs:attribute name="usedhcpflag">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="Y" />
+            <xs:enumeration value="N" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="cpemodelid" type="xs:string" use="required" />
+      <xs:attribute name="dhcpserverip" type="xs:string" />
+      <xs:attribute name="cpenetworkingid" type="xs:string" />
+      <xs:attribute name="wanrtngprotocolid" type="xs:string" />
+      <xs:attribute name="wanmask" type="xs:string" />
+      <xs:attribute name="wancustrouterip" type="xs:string" />
+      <xs:attribute name="wanclientrouterip" type="xs:string" />
+      <xs:attribute name="lanrtngprotocolid" type="xs:string" />
+      <xs:attribute name="lanmask" type="xs:string" />
+      <xs:attribute name="lanclientrouterip" type="xs:string" />
+      <xs:attribute name="enduserdlci" type="xs:string" />
+      <xs:attribute name="cpepassword" type="xs:string" />
+      <xs:attribute name="pppoausername" type="xs:string" />
+      <xs:attribute name="pppoapassword" type="xs:string" />
+      <xs:attribute name="pppoadomainname" type="xs:string" />
+      <xs:attribute name="usabletestclientip" type="xs:string" />
+      <xs:attribute name="cpename" type="xs:string" use="required" />
+      <xs:attribute name="clientcircuitnum" type="xs:string" use="required" />
+      <xs:attribute name="dateconnected" type="xs:string" />
+      <xs:attribute name="datedisconnected" type="xs:string" />
+      <xs:attribute name="circuitstatusid" type="xs:string" use="required" />
+      <xs:attribute name="clientcompanyname" type="xs:string" />
+      <xs:attribute name="clientcompanynamecaps" type="xs:string" />
+      <xs:attribute name="clientfirstname" type="xs:string" use="required" />
+      <xs:attribute name="clientfirstnamecaps" type="xs:string" use="required" />
+      <xs:attribute name="clientlastname" type="xs:string" use="required" />
+      <xs:attribute name="clientlastnamecaps" type="xs:string" use="required" />
+      <xs:attribute name="clientemail" type="xs:string" />
+      <xs:attribute name="clientworkphoneac" type="xs:string" />
+      <xs:attribute name="clientworkphoneprefix" type="xs:string" />
+      <xs:attribute name="clientworkphonesuffix" type="xs:string" />
+      <xs:attribute name="clientworkphoneext" type="xs:string" />
+      <xs:attribute name="clientprimaryos" type="xs:string" use="required" />
+      <xs:attribute name="sitephoneareacode" type="xs:string" use="required" />
+      <xs:attribute name="sitephoneprefix" type="xs:string" use="required" />
+      <xs:attribute name="sitephonesuffix" type="xs:string" use="required" />
+      <xs:attribute name="sitestreetaddress" type="xs:string" use="required" />
+      <xs:attribute name="siteunit" type="xs:string" />
+      <xs:attribute name="sitecity" type="xs:string" use="required" />
+      <xs:attribute name="sitestate" type="xs:string" use="required" />
+      <xs:attribute name="sitezip" type="xs:string" use="required" />
+      <xs:attribute name="upstreamcapacity" type="xs:string" use="required" />
+      <xs:attribute name="downstreamcapacity" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pvcreportresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="pvcreport" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="circuitsummaryresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="circuitsummaryinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="circuitsummaryinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="category" />
+        <xs:element ref="count" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dslamstatisticsresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="dslamstatisticsinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dslamstatisticsinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="basicdslamstatistics" />
+        <xs:choice>
+          <xs:element ref="adslinfo" />
+          <xs:element ref="idslinfo" />
+          <xs:element ref="sdslinfo" />
+          <xs:element ref="t1info" />
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="unbundledloopid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="basicdslamstatistics">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="technology" />
+        <xs:element ref="portstatus" />
+        <xs:element ref="cardstatus" />
+        <xs:element ref="trunkstatus" />
+        <xs:element ref="cellsrx" />
+        <xs:element ref="cellstx" />
+        <xs:element ref="hec" />
+        <xs:element ref="errrx" />
+        <xs:element ref="errtx" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="technology" type="xs:string" />
+  <xs:element name="portstatus" type="xs:string" />
+  <xs:element name="cardstatus" type="xs:string" />
+  <xs:element name="trunkstatus" type="xs:string" />
+  <xs:element name="cellsrx" type="xs:string" />
+  <xs:element name="cellstx" type="xs:string" />
+  <xs:element name="hec" type="xs:string" />
+  <xs:element name="errrx" type="xs:string" />
+  <xs:element name="errtx" type="xs:string" />
+  <xs:element name="adslinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="adslactualrx" />
+        <xs:element ref="adslactualtx" />
+        <xs:element ref="adslprovrx" />
+        <xs:element ref="adslprovtx" />
+        <xs:element ref="trainstarts" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="safemodeenabled" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="adslactualrx" type="xs:string" />
+  <xs:element name="adslactualtx" type="xs:string" />
+  <xs:element name="adslprovrx" type="xs:string" />
+  <xs:element name="adslprovtx" type="xs:string" />
+  <xs:element name="trainstarts" type="xs:string" />
+  <xs:element name="safemodeenabled" type="xs:string" />
+  <xs:element name="idslinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="idslrate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idslrate" type="xs:string" />
+  <xs:element name="sdslinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="sdslactualrate" />
+        <xs:element ref="sdslprovrate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sdslactualrate" type="xs:string" />
+  <xs:element name="sdslprovrate" type="xs:string" />
+  <xs:element name="t1info">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="t1actualrate" />
+        <xs:element ref="lineerr" />
+        <xs:element ref="patherr" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="t1actualrate" type="xs:string" />
+  <xs:element name="lineerr" type="xs:string" />
+  <xs:element name="patherr" type="xs:string" />
+  <xs:element name="loopbacktestresponse">
+    <xs:complexType>
+      <xs:attribute name="looptestresult" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="changesafemoderesponse">
+    <xs:complexType>
+      <xs:attribute name="safemoderesult" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="trafficdetectioninforesponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="trafficinfo" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="trafficinfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ordercloseddate" />
+      </xs:sequence>
+      <xs:attribute name="ordernumber" type="xs:string" use="required" />
+      <xs:attribute name="covadcircuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="daysinmonitorstatus" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ordercloseddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionrequiredresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="dispatchservice" type="xs:string" />
+  <xs:element name="tspcodechangeresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="tspcode" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vbrcalculationresponse">
+    <xs:complexType>
+      <xs:attribute name="vbr" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionreportresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="actionreportitem" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="actionreportitem">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="carrier" />
+        <xs:element ref="technology" />
+        <!--<xs:element ref="servicebrandcategory" />
+        <xs:element ref="installationtype" />-->
+        <xs:element ref="actionrequiredsince" />
+        <xs:element ref="covadcircuitnumber" />
+        <xs:element ref="serviceaddress" />
+        <xs:element ref="usercontact" />
+        <xs:element ref="nameonphonebill" />
+      </xs:sequence>
+      <xs:attribute name="orderid" type="xs:string" use="required" />
+      <xs:attribute name="type" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="usercontact">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="personname" />
+        <xs:element ref="email" />
+        <xs:element ref="telephone" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="promocodevaldnresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="promostartdate" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="promoenddate" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="promostartdate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="promoenddate">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="datetime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="promocode" type="xs:string" />
+  <xs:element name="partnernotificationresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="partnernotification" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="partnernotification" type="xs:string" />
+  <xs:element name="servicefeaturelookupresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="service" />
+        <xs:element ref="defaultservice" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="service" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="defaultservice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="service" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vpnlookupresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="vpn" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tagsummaryresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="tag" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tag">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="count" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vpncompatibilityresponse">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="cpe" />
+        <xs:element ref="service" />
+        <xs:element ref="wanroutingprotocol" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="vpn">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" />
+          <xs:attribute name="tag" type="xs:string" />
+          <xs:attribute name="status">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="topology" type="xs:string" />
+          <xs:attribute name="routingprotocol">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+                <xs:enumeration value="4" />
+                <xs:enumeration value="5" />
+                <xs:enumeration value="6" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="asnnumber" type="xs:string" />
+          <xs:attribute default="N" name="defaultoriginate">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="Y" />
+                <xs:enumeration value="N" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute default="N" name="partialvpn">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="Y" />
+                <xs:enumeration value="N" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="ordernumber" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="staticlaninfo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="lanclientrouterip" />
+        <xs:element ref="lansubnetmask" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pricingdetails">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:sequence>
+            <xs:element ref="mlc" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="nlc" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="mpc" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="ic" />
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element ref="mrc" />
+            <xs:element minOccurs="0" maxOccurs="1" ref="ic" />
+          </xs:sequence>
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" ref="mrcdiscount" />
+      </xs:sequence>
+      <xs:attribute name="contractid" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mlc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="amount" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="rmtchg" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="discount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nlc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="amount" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="rmtchg" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="discount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mpc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="amount" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="rmtchg" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="discount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mrc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="amount" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="rmtchg" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="discount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ic">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="amount" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="rmtchg" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="discount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="amount" type="xs:string" />
+  <xs:element name="rmtchg" type="xs:string" />
+  <xs:element name="discount" type="xs:string" />
+  <xs:element name="mrcdiscount" type="xs:string" />
+  <xs:element name="cosnetworkinformation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosdownstreampriorityscheme" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosupstreampriorityscheme" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="cosaclinformationlist" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cosdownstreampriorityscheme">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="scheme" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="IP" />
+                <xs:enumeration value="ETHERNET" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cosupstreampriorityscheme">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="scheme" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="IP" />
+                <xs:enumeration value="ETHERNET" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cosaclinformationlist">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cosaclinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="cosaclinformation">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="aclseqno" type="xs:string" use="required" />
+          <xs:attribute name="protocol" type="xs:string" />
+          <xs:attribute name="sourceip" type="xs:string" use="required" />
+          <xs:attribute name="sourcemask" type="xs:string" use="required" />
+          <xs:attribute name="fromsourceport" type="xs:string" />
+          <xs:attribute name="tosourceport" type="xs:string" />
+          <xs:attribute name="destip" type="xs:string" use="required" />
+          <xs:attribute name="destmask" type="xs:string" use="required" />
+          <xs:attribute name="fromdestport" type="xs:string" />
+          <xs:attribute name="todestport" type="xs:string" />
+          <xs:attribute name="prioritymarkingtype">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="IPP" />
+                <xs:enumeration value="DSCP" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="prioritymarkingvalue" type="xs:string" />
+          <xs:attribute name="targetpriority" type="xs:string" use="required" />
+          <xs:attribute name="comments" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ipinterconnectcircuit">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" use="required" />
+          <xs:attribute name="capacity" type="xs:string" use="required" />
+          <xs:attribute name="regionid" type="xs:string" />
+          <xs:attribute name="interface" type="xs:string" />
+          <xs:attribute name="provider" type="xs:string" />
+          <xs:attribute name="contractterm" type="xs:string" />
+          <xs:attribute name="status">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ipinterconnectlookupresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="ipinterconnectcircuit" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="partnerservicelookupresponse">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="vpn" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="nni" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="partnerservicecompatibilityresponse">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="cpe" />
+        <xs:element ref="service" />
+        <xs:element ref="wanroutingprotocol" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nni">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" use="required" />
+          <xs:attribute name="tag" type="xs:string" />
+          <xs:attribute name="status">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="0" />
+                <xs:enumeration value="1" />
+                <xs:enumeration value="2" />
+                <xs:enumeration value="3" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="coverage" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="enterpriseentryresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="enterprise" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="enterpriselookupresponse">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="enterprise" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="enterprise">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="id" type="xs:string" />
+          <xs:attribute name="email" type="xs:string" />
+          <xs:attribute name="count" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="centralofficedistanceresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="centraloffice" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="centralofficedistance" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="footprinttype" />
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="esaqual" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="lata" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="ocn" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="footprinttype" type="xs:string" />
+  <xs:element name="lata" type="xs:string" />
+  <xs:element name="ocn" type="xs:string" />
+  <xs:element name="esaqual">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="tech" />
+      </xs:sequence>
+      <xs:attribute name="vendor" type="xs:string" use="required" />
+      <xs:attribute name="techlist" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tech">
+    <xs:complexType>
+      <xs:attribute name="type" type="xs:string" use="required" />
+      <xs:attribute name="mrc" type="xs:string" />
+      <xs:attribute name="nrc" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="servicesuspensionresponse">
+    <xs:complexType>
+      <xs:attribute name="covadcircuitnumber" type="xs:string" use="required" />
+      <xs:attribute name="suspended">
+        <xs:simpleType>
+          <xs:restriction base="xs:NMTOKEN">
+            <xs:enumeration value="true" />
+            <xs:enumeration value="false" />
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lansubnet">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="networkaddress" />
+        <xs:element minOccurs="0" maxOccurs="1" ref="subnetmask" />
+      </xs:sequence>
+      <xs:attribute name="numberofips" type="xs:string" />
+      <xs:attribute name="quantity" type="xs:string" />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="networkaddress">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="subnetmask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ip" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="createvpnresponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="vpn" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="updatevpnresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="editdldresponse">
+    <xs:complexType />
+  </xs:element>
+  <xs:element name="multievcinformationlist">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="multievcinformation" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="multievcinformation">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="cpeevcid" type="xs:string" />
+          <xs:attribute name="evcbandwidth" type="xs:string" use="required" />
+          <xs:attribute name="svlan" type="xs:string" />
+          <xs:attribute name="cvlan" type="xs:string" />
+          <xs:attribute name="cevlanpreserve">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="yes" />
+                <xs:enumeration value="no" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="cevlanvalidate">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="yes" />
+                <xs:enumeration value="no" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="cevlanvalue" type="xs:string" />
+          <xs:attribute name="ethernetcosoption" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:NMTOKEN">
+                <xs:enumeration value="cos_best_effort" />
+                <xs:enumeration value="cos_business_data" />
+                <xs:enumeration value="cos_critical_data" />
+                <xs:enumeration value="cos_real_time" />
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="actionperformed" type="xs:string" />
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="upsellispswitchresponse">
+    <xs:complexType />
+  </xs:element>
+</xs:schema>

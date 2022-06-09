@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions targetNamespace="java:lsr.webservice.wisor.com" xmlns:apachesoap="http://xml.apache.org/xml-soap" xmlns:tns="java:lsr.webservice.wisor.com" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<message name="request">
+		<part xmlns:partns="http://www.w3.org/2001/XMLSchema" type="partns:string" name="string"/>
+	</message>
+	<message name="response">
+		<part xmlns:partns="http://www.w3.org/2001/XMLSchema" type="partns:string" name="response"/>
+	</message>
+	<portType name="lsrport">
+		<operation name="processAsyncRequest">
+			<input message="tns:request"/>
+			<output message="tns:response"/>
+		</operation>
+		<operation name="processSyncRequest">
+			<input message="tns:request"/>
+			<output message="tns:response"/>
+		</operation>
+	</portType>
+	<binding type="tns:lsrport" name="lsrport">
+		<soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="processAsyncRequest">
+			<soap:operation soapAction=""/>
+			<input>
+				<soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="java:lsr.webservice.wisor.com" use="literal"/>
+			</input>
+			<output>
+				<soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="java:lsr.webservice.wisor.com" use="literal"/>
+			</output>
+		</operation>
+		<operation name="processSyncRequest">
+			<soap:operation soapAction=""/>
+			<input>
+				<soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="java:lsr.webservice.wisor.com" use="literal"/>
+			</input>
+			<output>
+				<soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" namespace="java:lsr.webservice.wisor.com" use="literal"/>
+			</output>
+		</operation>		
+	</binding>
+	<service name="lsrservice">
+		<port binding="tns:lsrport" name="lsrport">
+			<soap:address location="http://10.16.4.23:8022/lsruomwebservice/services/lsrport"/>
+		</port>
+	</service>
+</definitions>
