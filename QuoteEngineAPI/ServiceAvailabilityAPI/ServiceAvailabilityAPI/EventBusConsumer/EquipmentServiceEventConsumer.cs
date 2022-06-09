@@ -22,7 +22,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
-        //private readonly EquipmentService _equpService;
+        private readonly CmsService _cmsService;
 
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -33,13 +33,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,
             ILogger<EquipmentServiceEventConsumer> logger,
-            PimService pimService)
-            //EquipmentService equpService)
+            PimService pimService, CmsService cmsService )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
-            //_equpService = equpService;
+            _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
            
         }
@@ -63,7 +62,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                 {
                     _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                    //Call CMS for COST update to do
+                    
+                    // CMS API invocation : product Loop is inside QuerycmsApi
+                    //to do var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
                 }
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
