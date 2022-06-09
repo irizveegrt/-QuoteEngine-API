@@ -63,10 +63,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                 {
                     _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                    //Call CMS for COST update
+                    //Call CMS for COST update to do
                 }
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
+                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
 
                 //publish the response.
