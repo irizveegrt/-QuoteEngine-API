@@ -25,8 +25,7 @@ using ServiceAvailabilityAPI.Handlers.Frontier;
 using System.Globalization;
 using System.ServiceModel.Channels;
 using System.Security.Cryptography.X509Certificates;
-using System.ServiceModel.Security;
-using System.ServiceModel.Description;
+using System.IO;
 
 namespace EbondedCarrier.Services
 {
@@ -44,13 +43,12 @@ namespace EbondedCarrier.Services
         public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers;
-
         }
 
         public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
         {
 
-            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryNoMatchPrequal -", quoteRequestLocationProductId);
 
             //Update status: PendingDirectCarrier
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoEbondedCarrierFound.ToString());
@@ -143,7 +141,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal", ex.Message);
+                _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal:" + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -499,7 +497,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal:" + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -575,24 +573,54 @@ namespace EbondedCarrier.Services
                 //var result = await client.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
 
 
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(_config.LumenAPIConfig.APIUrl);
+                req.Headers["Authorization"] = string.Format("Bearer {0}", access_token);
+                req.Headers.Add("SOAPAction", "\"http://tempuri.org/Register\"");
+                req.ContentType = "text/xml;charset=\"utf-8\"";
+                req.Accept = "text/xml";
+                req.Method = "POST";
 
-                var binding = new BasicHttpsBinding();
-                var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
-                var serviceClient = channelFactory.CreateChannel();
+                String SoapMessage = @"""<soapenv:Header>""" + Serializer.SerializeToXmlString(_tmlHeader) + "</soapenv:Header><soapenv:Body>" + Serializer.SerializeToXmlString(clRequest);
+                using (Stream stm = req.GetRequestStream())
+                {
+                    using (StreamWriter stmw = new StreamWriter(stm))
+                    {
+                        stmw.Write(SoapMessage);
+                    }
+                }
+
+
+                try
+                {
+                    WebResponse response = req.GetResponse();
+                    StreamReader sr = new StreamReader(response.GetResponseStream());                   
+                }
+                catch (Exception ex)
+                {
+                   
+                }
+
+
+                //var binding = new BasicHttpsBinding();
+                //var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                //dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
+                //var serviceClient = channelFactory.CreateChannel();
                 LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
 
-                using (new OperationContextScope((IClientChannel)serviceClient))
-                {
-                    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-                    request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(_tmlHeader);
-                    request.Headers["Authorization"] =  string.Format("Bearer {0}", access_token);                  
-      
-                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+                //var string1 = Serializer.SerializeToXmlString(_tmlHeader);
+                //var string2 = Serializer.SerializeToXmlString(clRequest);
 
-                    var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
-                    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
-                }
+                //using (new OperationContextScope((IClientChannel)serviceClient))
+                //{
+                //    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+                //    //request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(_tmlHeader);
+                //    request.Headers["Authorization"] =  string.Format("Bearer {0}", access_token);
+                //    //request.Headers.Add("tmlHeader", Serializer.SerializeToXmlString(_tmlHeader));
+                //    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+
+                //    var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(_tmlHeader) + Serializer.SerializeToXmlString(clRequest));
+                //    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                //}
 
 
                 DataTable dt = new DataTable();
@@ -1211,7 +1239,7 @@ namespace EbondedCarrier.Services
             if (verizonMappedResponse.fttiCapableIndicator != "No")
             {
                 responseRow["GraniteProductGroup"] = "Fiber";
-                responseRow["GraniteAccessType"] = "Dry Loop for FTTI";
+                responseRow["GraniteAccessType"] = "Dry Loop";
             }
             else if (verizonMappedResponse.dslCapableIndicator != "No")
             {

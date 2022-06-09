@@ -24,17 +24,19 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
         private readonly PimService _pimService;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
+        private readonly CmsService _cmsService;
         #endregion
 
         public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
             EbondedCarrierService ebondedCarrierService, PimService pimService, NetworkIntelligenceService networkIntelligenceService,
-            QuoteRepository quoteRepository,
+            QuoteRepository quoteRepository, CmsService cmsService,
             IPublishEndpoint publishEndpoint)
         {
             _logger = logger; _config = config.CurrentValue;
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _pimService = pimService;
+            _cmsService = cmsService;
             _networkIntelligenceService = networkIntelligenceService;
             _publishEndpoint = publishEndpoint; 
         }
@@ -85,25 +87,25 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling ATT Failed");
                         }
                         break;
-                    case "SPECTRUM":
+                    case "SPECTRUM": case "SPECTRUM - TIME WARNER/SPECTRUM - CHARTER":
                         cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
                     case "LUMEN":
@@ -125,12 +127,12 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
                         break;                      
                     default:
@@ -158,7 +160,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             
             // CMS API invocation : product Loop is inside QuerycmsApi
-            var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent, true);
+            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
 
            
             _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);

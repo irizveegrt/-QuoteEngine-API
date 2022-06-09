@@ -332,12 +332,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("siteInvalidityReason", typeof(string));
 			dt.Columns.Add("globalLocationId", typeof(string));
 			dt.Columns.Add("taxGeoCode", typeof(string));
-			dt.Columns.Add("ServiceType", typeof(bool));
-			dt.Columns.Add("TransportType", typeof(bool));
-			dt.Columns.Add("DownloadSpeed", typeof(bool));
-			dt.Columns.Add("UploadSpeed", typeof(bool));
-			dt.Columns.Add("AbfQualificationStatus", typeof(bool));
-			dt.Columns.Add("AbfIntervalType", typeof(bool));
+			dt.Columns.Add("ServiceType", typeof(string));
+			dt.Columns.Add("TransportType", typeof(string));
+			dt.Columns.Add("DownloadSpeed", typeof(string));
+			dt.Columns.Add("UploadSpeed", typeof(string));
+			dt.Columns.Add("AbfQualificationStatus", typeof(string));
+			dt.Columns.Add("AbfIntervalType", typeof(string));
 			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
 			dt.Columns.Add("AbfInterval", typeof(string));
 			dt.Columns.Add("siteName", typeof(string));
