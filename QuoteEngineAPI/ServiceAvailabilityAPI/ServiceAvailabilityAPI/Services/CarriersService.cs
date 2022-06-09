@@ -87,25 +87,25 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling ATT Failed");
                         }
                         break;
-                    case "SPECTRUM":
+                    case "SPECTRUM": case "SPECTRUM - TIME WARNER/SPECTRUM - CHARTER":
                         cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume  Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
                     case "LUMEN":
@@ -127,12 +127,12 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
                         break;                      
                     default:

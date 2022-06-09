@@ -48,7 +48,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
         {
-            _logger.LogInformation("EbondedCarrierController:Frontier", request);
+            _logger.LogInformation("EbondedCarrierController:Frontier", request.QuoteRequestLocationProductIds.ToString());
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(request);
 
