@@ -258,7 +258,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     var quoteServicableDbContext_Equp = quoteServicableDbContext
                         .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
-                                    || p.product.ProductType.ToUpper() == "GUARDIAN")
+                                    || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
                         .ToList<QuoteServicableDB>();
 
                     foreach (var item in quoteServicableDbContext_Equp)
