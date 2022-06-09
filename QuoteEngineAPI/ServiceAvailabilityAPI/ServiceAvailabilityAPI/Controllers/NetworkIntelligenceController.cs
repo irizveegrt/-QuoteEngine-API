@@ -15,6 +15,7 @@ using ServiceAvailabilityAPI.Models;
 using NetworkIntelligence.Services;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using System.Runtime.Serialization;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -23,9 +24,9 @@ namespace ServiceAvailabilityAPI.Controllers
     [Route("api/networkintelligence")]
     public class NetworkIntelligenceController : ControllerBase
     {
-        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CmsApiClient cmsApiClient)
+        public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CmsApiClient cmsApiClient, CmsService cmsService)
         {
-            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository; _cmsApiClient = cmsApiClient;
+            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository; _cmsApiClient = cmsApiClient; _cmsService = cmsService;
         }
 
         [HttpPost("callconnectedbaseviaproxy")]
@@ -83,13 +84,13 @@ namespace ServiceAvailabilityAPI.Controllers
 
         [HttpPost("querycmsapi")]
         //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
-            public async Task<bool> QueryCmsApi(int quoteRequestLocationId)
+            public async Task<bool> QueryCmsApiForBroadband(int quoteRequestLocationId)
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ["+ quoteRequestLocationId +"]");
 
             var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
 
-            var result = await _networkIntelligenceService.QueryCmsApi(connectedToFiberBroadbandEvent);
+            var result = await _cmsService.QueryCmsApiForBroadBand(connectedToFiberBroadbandEvent);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 
@@ -139,6 +140,7 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly NetworkIntelligenceService _networkIntelligenceService;
         private readonly QuoteRepository _quoteRepository;
         private readonly CmsApiClient _cmsApiClient;
+        private readonly CmsService _cmsService;
         #endregion 
     }
 

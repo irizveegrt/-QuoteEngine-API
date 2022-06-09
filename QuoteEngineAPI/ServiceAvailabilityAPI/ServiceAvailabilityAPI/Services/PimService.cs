@@ -445,7 +445,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                     ProductFamily = "ACCESS",
-                                    ProductType = "SERVICE",
+                                    ProductType = "FEATURE",
                                     ProductGroup = "GSE",
                                     AccessType = item.GraniteAccessType,
                                     ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
@@ -738,7 +738,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
-                            .Where(i => i.ipQuantity <=A3ipQuantity)
+                            .Where(i => i.ipQuantity <=A3ipQuantity && i.productAlias == "N/A")
                             .OrderByDescending(or=>or.ipQuantity)
                             .FirstOrDefault();
 
@@ -792,7 +792,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
-                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS
+                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
 
@@ -1050,9 +1050,9 @@ namespace ServiceAvailabilityAPI.Services
                                         GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
-                //Update status
+                //Update status : CMS Call to made
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
             }
             else
             {
