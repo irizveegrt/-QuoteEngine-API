@@ -93,7 +93,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling ATT Failed");
                         }
                         break;
-                    case "SPECTRUM": case "SPECTRUM - TIME WARNER/SPECTRUM - CHARTER":
+                    case string carrier when carrier.Contains("SPECTRUM"):
                         cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
@@ -106,7 +106,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
-                    case "LUMEN":
+                        case string carrier when carrier.Contains("LUMEN"): case string carrier2 when carrier2.Contains("CENTURYLINK"):
                         cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
 
-                    case "FRONTIER":
+                    case string carrier when carrier.Contains("FRONTIER"):                        
                         cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)

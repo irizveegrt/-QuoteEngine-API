@@ -125,9 +125,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Spectrum
-		public async Task<bool> SaveSpetrumRepsonse(DataTable attPrequalResponse)
+		public async Task<bool> SaveSpetrumRepsonse(DataTable spectrumPrequalResponse)
 		{
-			if (attPrequalResponse == null)
+			if (spectrumPrequalResponse == null)
 			{
 				_logger.LogError($"Error in SaveSpectrumPrequalResponse, no request type present on ServiceAvailability submitted.");
 				return false;
@@ -135,7 +135,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", attPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]"));
+			p.Add("@ResponseDetails", spectrumPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -363,9 +363,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ResponseCode", typeof(string));
+			dt.Columns.Add("ResponseCode", typeof(int));
 			dt.Columns.Add("ResponseMessage", typeof(string));
-			dt.Columns.Add("AddressStatusCode", typeof(string));
+			dt.Columns.Add("AddressStatusCode", typeof(int));
 			dt.Columns.Add("AddressStatusMessage", typeof(string));
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));
@@ -375,7 +375,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("FiberStatus", typeof(string));
 			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
 			dt.Columns.Add("PrequalResults", typeof(string));
-			dt.Columns.Add("PrequalMappedStatus", typeof(bool));
+			dt.Columns.Add("PrequalMappedStatus", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
 			dt.Columns.Add("GraniteProductDescription", typeof(string));
