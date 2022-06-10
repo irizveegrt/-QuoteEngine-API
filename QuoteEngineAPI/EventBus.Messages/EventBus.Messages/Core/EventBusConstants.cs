@@ -27,5 +27,11 @@ namespace EventBus.Messages.Core
 		public const string ServiceEqupimentQueue = "equ-queue";
 
 		public const string ServiceGridQueue = "grid-queue";
+
+		//POTS Queue
+
+		public const string ServicePOTSQueue = "POTS-queue";
+
+		public const string ServiceResponsePOTSQueue = "POTS-queue-response";
 	}
 }

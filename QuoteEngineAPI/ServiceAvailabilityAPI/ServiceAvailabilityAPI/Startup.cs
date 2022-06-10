@@ -44,6 +44,7 @@ namespace ServiceAvailabilityAPI
                 options.ApplicationCode = "QE";
                 options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
                 options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
+                options.CornerstoneServerConnectionString = Configuration.GetConnectionString("CornerstoneServerConnectionString");
             });
 
             services.Configure<ServerConfiguration>(options =>
@@ -167,7 +168,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
-
+                config.AddConsumer<POTSServiceEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                     cfg.UseHealthCheck(ctx);
@@ -208,6 +213,13 @@ namespace ServiceAvailabilityAPI
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<GridConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServicePOTSQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<POTSServiceEventConsumer>(ctx);
+                    });
+                    
 
                 });
             });
@@ -230,6 +242,8 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();
             services.AddScoped<EbondedCarrierHandlers>();
+            services.AddScoped<POTSService>();
+            services.AddScoped<POTSRepository>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

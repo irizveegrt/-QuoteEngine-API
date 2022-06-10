@@ -280,6 +280,39 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     #endregion
 
+
+                    #region POTS Process
+                    var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
+
+                        .ToList<QuoteServicableDB>();
+
+                    if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
+                    {
+                        foreach (var item_POTS in quoteServicableDbContext_POTS)
+                        {
+
+                            ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
+                            {
+                                QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_POTS.QuoteRequestID,
+                                QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
+                                QuoteLocationState = item_POTS.location.state,
+                                QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,
+                                productFamily = item_POTS.product.ProductFamily,
+                                ProductType = item_POTS.product.ProductType,
+                                productDescription = item_POTS.product.ProductDesc,
+                                term = item_POTS.product.Term,
+                                vendor = item_POTS.product.ProductVendor
+                            };
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServicePOTSQueue));
+                            await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
+                            await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                        #endregion
+
+                    }
+
                 }
             }
 
