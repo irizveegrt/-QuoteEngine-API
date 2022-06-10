@@ -1243,7 +1243,6 @@ namespace ServiceAvailabilityAPI.Services
             {
                 CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
                 ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
-                ProductDetail1 = "",
                 ProductCode = pots.USOC, //: ACCEL
                 RateGroup = pots.RateGroup,
                 VendorName = pots.GraniteVendor,
