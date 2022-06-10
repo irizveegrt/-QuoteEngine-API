@@ -69,7 +69,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                 else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
-                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product); 
+                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
 
                 //publish the response.
