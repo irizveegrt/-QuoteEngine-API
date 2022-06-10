@@ -90,8 +90,31 @@ namespace QuoteEngineAPI.Service
                 var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
                 if (result != null)
                 {
-                    //A3Request a3Request = BuildQuoteResponse(result);
+                   /* A3Request a3Request = BuildQuoteResponse(result);
+                    var access_token = GetA3Token();
+                    if (!string.IsNullOrEmpty(access_token))
+                    {
+                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                        _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
+                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
+                        var client = new RestClient(_config.BaseUrl);
+                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                            .AddHeader("Authorization", "Bearer " + access_token)
+                            .AddHeader("Content-Type", "application/json")
+                            .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                            .AddJsonBody(_a3RequestBodyJsonElement);
+                        _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
+                        //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
+                        var a3Response = await client.PostAsync(a3RestRequest);
+
+                        var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+                        _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+                        
+                        return (a3Response.Content);
+                    }
+                    */
                     List<string> contentReturned = new();
                     List<A3Request> a3RequestBatch = BuildQuoteResponseList(result);
 
@@ -120,7 +143,7 @@ namespace QuoteEngineAPI.Service
 
                         contentReturned.Add(a3Response.Content);
                     }
-
+                    return contentReturned;
                 }
 
             }
