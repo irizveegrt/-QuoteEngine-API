@@ -69,6 +69,7 @@ namespace QuoteEngineAPI
                 config.AddConsumer<AddressResponseEventConsumer>();
                 config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
                 config.AddConsumer<ServiceAvailabilityBBResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityPOTSResponseEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) =>
                 {
@@ -86,6 +87,10 @@ namespace QuoteEngineAPI
                     {
                         c.ConfigureConsumer<ServiceAvailabilityBBResponseEventConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponsePOTSQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityPOTSResponseEventConsumer>(ctx);
+                    });
                 });
             });
             services.AddMassTransitHostedService();
@@ -93,6 +98,7 @@ namespace QuoteEngineAPI
             services.AddScoped<AddressResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityBBResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityPOTSResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<QuoteAutoResponseService>();
             services.AddControllers();

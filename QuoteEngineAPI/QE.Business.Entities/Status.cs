@@ -47,7 +47,10 @@ namespace QE.Business.Entities
         FailedNetworkIntelligence,
         FailedBuildingSilver,
         NoRecordFound, // used :  BS
-        NoEbondedCarrierFound
+        NoEbondedCarrierFound,
+        PendingNPANXX,
+        SaveInternalPOTSResponse
+       
 
     }
     public enum ProcessStatus
