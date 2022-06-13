@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NetworkIntelligence.Services;
+using ServiceAvailabilityAPI.Model;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -41,7 +42,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, MarketTypeDtos marketType=null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
 
@@ -147,7 +148,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 try
                 {
-                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
                     await _networkIntelligenceService.FindCheapestProduct(productId);
                 }
                 catch(Exception e)
