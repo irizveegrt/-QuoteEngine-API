@@ -1219,18 +1219,9 @@ namespace EbondedCarrier.Services
             responseRow["DslCapableIndicator"] = verizonMappedResponse.dslCapableIndicator != "No";
             responseRow["AddressBuildIndicator"] = verizonMappedResponse.addressBuildIndicator != "No";
             responseRow["EstimatedBuildPlanInfo"] = false;
-            if (verizonMappedResponse.broadBandQualifiedProducts != null)
-            {
-                responseRow["broadbandQualifiedProduct"] = verizonMappedResponse.broadBandQualifiedProducts[0];
-                responseRow["maximumDownloadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed;
-                responseRow["maximumUploadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed;
-            }
-            else
-            {
                 responseRow["broadbandQualifiedProduct"] = "";
                 responseRow["maximumDownloadSpeed"] = "";
-                responseRow["maximumUploadSpeed"] = "";
-            }
+                responseRow["maximumUploadSpeed"] = "";         
             responseRow["GraniteProductFamily"] = "Verizon";
             responseRow["GraniteProductType"] = "";
             responseRow["GraniteProductDescription"] = "";
@@ -1240,16 +1231,34 @@ namespace EbondedCarrier.Services
             {
                 responseRow["GraniteProductGroup"] = "Fiber";
                 responseRow["GraniteAccessType"] = "Dry Loop";
+                if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                {
+                    responseRow["broadbandQualifiedProduct"] = verizonMappedResponse.broadBandQualifiedProducts[0];
+                    responseRow["maximumDownloadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumDownloadSpeed;
+                    responseRow["maximumUploadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumUploadSpeed;
+                }
             }
             else if (verizonMappedResponse.dslCapableIndicator != "No")
             {
                 responseRow["GraniteProductGroup"] = "Copper";
                 responseRow["GraniteAccessType"] = "Line Share for DSL";
+                if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                {
+                    responseRow["broadbandQualifiedProduct"] = verizonMappedResponse.broadBandQualifiedProducts[0];
+                    responseRow["maximumDownloadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed;
+                    responseRow["maximumUploadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed;
+                }
             }
             else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
             {
                 responseRow["GraniteProductGroup"] = "Copper";
                 responseRow["GraniteAccessType"] = " Dry Loop for Dry Loop";
+                if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                {
+                    responseRow["broadbandQualifiedProduct"] = verizonMappedResponse.broadBandQualifiedProducts[0];
+                    responseRow["maximumDownloadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumDownloadSpeed;
+                    responseRow["maximumUploadSpeed"] = verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumUploadSpeed;
+                }
             }
             else
             {
@@ -1513,7 +1522,7 @@ namespace EbondedCarrier.Services
             responseRow["GraniteProductType"] = "";
             responseRow["GraniteProductDescription"] = "";
             responseRow["GraniteProductGroup"] = "Fiber";
-            responseRow["GraniteAccessType"] = "Dry Loop for ATT Fiber";
+            responseRow["GraniteAccessType"] = "Dry Loop";
             responseRow["GraniteProductDetail1"] = "";
             responseRow["GraniteProductDetail2"] = "";
             responseRow["GraniteProductDetail3"] = "";
@@ -1564,16 +1573,15 @@ namespace EbondedCarrier.Services
         #region Spectrum
         private DataTable SpectrumResponseMapper(SpectrumResponse.SpectrumPrequalReponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
-            DataTable dt = _ebondedCarrierRepository.ComcastTable();
+            DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
             DataRow dr = dt.NewRow();
 
 
             dr["RequestID"] = RequestID;
-            dr["QuoteLocationProductID"] = QuoteLocationProductID;
-            dr["ErrorMessage"] = spectrumPrequalReponse.ServiceReturnStatus;
+            dr["QuoteLocationProductID"] = QuoteLocationProductID;  
 
             dr["ResponseCode"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
-            dr["ResponseMessage"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
+            dr["ResponseMessage"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseMessage;
             dr["AddressStatusCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusCode;
             dr["AddressStatusMessage"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusMessage;
             dr["Address1"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address1;
@@ -1583,18 +1591,18 @@ namespace EbondedCarrier.Services
             dr["ZipCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.ZipCode;
             dr["FiberStatus"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus;
             dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor;
-            dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult;
-            dr["PrequalMappedStatus"] = spectrumPrequalReponse.ServiceReturnStatus;
+            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor, spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus);
+            dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor.ToString() + ": " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus.ToString();
 
-
-            dr["GraniteProductFamily"] = "Broadband";
+            
+            dr["GraniteProductFamily"] = "";
             dr["GraniteProductType"] = "";
-            dr["GraniteProductDescription"] = "INTERNET ACCESS";
-            dr["GraniteProductGroup"] = "COAX";
+            dr["GraniteProductDescription"] = "";
+            dr["GraniteProductGroup"] = "FIBER";
             dr["GraniteProductDetail1"] = "";
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
-            dr["GraniteAccessType"] = "CABLE";
+            dr["GraniteAccessType"] = "DRY LOOP";
             dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.LegacyFootprint.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
@@ -1604,7 +1612,21 @@ namespace EbondedCarrier.Services
             return dt;
         }
 
-
+        public string spectrumMappedStatus(string color, string status)
+        {
+            if (color == "Green")
+            {
+                return "Pass";
+            }
+            else if (color == "Orange")
+            {
+                return "Pass";
+            }
+            else
+            {
+                return "Failed";
+            };
+        }
         #endregion
         #region Lumen
         public ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader LumenHeaderMapper()
