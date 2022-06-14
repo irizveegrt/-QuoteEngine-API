@@ -52,7 +52,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex.ToString()); }
 
 			return isSuccessful;
 		}
