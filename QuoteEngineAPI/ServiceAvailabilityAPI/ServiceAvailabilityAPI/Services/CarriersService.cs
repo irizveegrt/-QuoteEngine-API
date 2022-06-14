@@ -45,7 +45,8 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, MarketTypeDtos marketType=null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-
+            
+            ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
             foreach (var vendor in VendorMapping)
