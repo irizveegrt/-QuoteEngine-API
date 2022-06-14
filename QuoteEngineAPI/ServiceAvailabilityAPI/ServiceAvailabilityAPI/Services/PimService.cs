@@ -14,6 +14,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using DomainQE.Models;
+using EventBus.Messages.Events;
+using ServiceAvailabilityAPI.Model;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -411,7 +413,7 @@ namespace ServiceAvailabilityAPI.Services
                                 AccessType = item.GraniteAccessType,
                                 ProductDesc = item.ProductDesc,//POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT ?
                                 ProductDetail1 = "SERVICE ACTIVATION",
-                                VendorName="Granite",
+                                VendorName = "Granite",
                                 ContractTerm = _term,
                             });
 
@@ -427,7 +429,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = "SERVICE",
                                 ProductGroup = "GSE",
                                 AccessType = item.GraniteAccessType,
-                                ProductDesc= item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
@@ -437,26 +439,24 @@ namespace ServiceAvailabilityAPI.Services
                             });
 
                         //2. CLASS OF SERVICE : GSE
-                        if (productType == "GSE")
-                        {
-                            listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "FEATURE",
-                                    ProductGroup = "GSE",
-                                    AccessType = item.GraniteAccessType,
-                                    ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
-                                    ProductDetail1 = "CLASS OF SERVICE",
-                                    VendorName = "Granite", //item.GraniteVendor,
-                                    ContractTerm = _term,
-                                    DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
-                                    UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
-                                    ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "FEATURE",
+                                ProductGroup = "GSE",
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
+                                ProductDetail1 = "CLASS OF SERVICE",
+                                VendorName = "Granite", //item.GraniteVendor,
+                                ContractTerm = _term,
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
+                                ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
 
                             });
-                        }
+
 
                     }
 
@@ -819,7 +819,7 @@ namespace ServiceAvailabilityAPI.Services
             return pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId)
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, MarketTypeDtos marketType =null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
 
@@ -836,7 +836,7 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
                     ++i;
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto);
+                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto, marketType);
                     _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
                 }
             }
@@ -849,9 +849,12 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item)
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, MarketTypeDtos marketType=null)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            //
+            List<string> CarrierByMarket =new List<string>(){"Atlantic Broadband","Windstream", "RCN","WAVE","WOW" };
 
             await Task.Run(() =>
             {
@@ -865,7 +868,7 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (var itemGrtVendor in grtVendors)
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M
-                    if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper()=="FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
+                    if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
                         //1. Installation
                         listPimSearch.Add(
@@ -895,7 +898,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "MONTHLY SERVICE",
                                 VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = (10 * 1024), 
+                                DownloadSpeedInKbps = (10 * 1024),
                                 UploadSpeedInKbps = (10 * 1024)
 
                             });
@@ -904,39 +907,44 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
-                    //1.Circuit
+
+                    //1.Circuit 
                     listPimSearch.Add(
                         new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                             ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
-                            ProductType = "SERVICE",
+                                ProductType = "SERVICE",
                             ProductGroup = item.GraniteProductGroup,
                             AccessType = item.GraniteAccessType,//cable
-                            ProductDesc = "INTERNET ACCESS",
+                                ProductDesc = "INTERNET ACCESS",
                             ProductDetail1 = item.IpType, //static or dynamic
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            StateCode = item.State,
+                                ProductDetail2 = "MONTHLY SERVICE",
+                            StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
                             VendorName = itemGrtVendor,// item.GraniteVendor,
-                            ContractTerm = _term
+                                ContractTerm = _term,
+                            Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType
                         });
 
-                    //2. BB IP Block
-                    if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
-                    {
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = "BROADBAND", //item.ProductFamily,
-                                ProductType = "FEATURE",
-                                ProductGroup = item.GraniteProductGroup,
-                                AccessType = item.GraniteAccessType,
-                                ProductDesc = "INTERNET ACCESS",
-                                ProductDetail1 = item.IpType,
-                                ProductDetail2 = "IP BLOCK",
 
-                                VendorName = itemGrtVendor, //item.GraniteVendor,
+                    //2. BB IP Block
+                    if(!itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    {
+                        if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
+                        {
+                            listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "BROADBAND", //item.ProductFamily,
+                                ProductType = "FEATURE",
+                                    ProductGroup = item.GraniteProductGroup,
+                                    AccessType = item.GraniteAccessType,
+                                    ProductDesc = "INTERNET ACCESS",
+                                    ProductDetail1 = item.IpType,
+                                    ProductDetail2 = "IP BLOCK",
+
+                                    VendorName = itemGrtVendor, //item.GraniteVendor,
                                 ContractTerm = _term,
                                 //Get IpQuantity = item.A3IpQuantity or lower than this
 
@@ -944,7 +952,9 @@ namespace ServiceAvailabilityAPI.Services
                                 //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
 
                             });
+                        }
                     }
+                    
 
                     //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
@@ -970,16 +980,16 @@ namespace ServiceAvailabilityAPI.Services
                     //4: Modem : Always Added
                     listPimSearch.Add(
                         new PimSearch()
-                                  {
-                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                      ProductFamily = "BROADBAND", //item.ProductFamily,
-                                      ProductType = "EQUIPMENT",
-                                      ProductDesc = "MODEM",
-                                      ProductDetail1 = "DEVICE",
-                                      VendorName = itemGrtVendor, //item.GraniteVendor,
-                                      ContractTerm = _term,
-                                      ProductCode = "BB-MO-001"
-                                  });
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND", //item.ProductFamily,
+                            ProductType = "EQUIPMENT",
+                            ProductDesc = "MODEM",
+                            ProductDetail1 = "DEVICE",
+                            VendorName = itemGrtVendor, //item.GraniteVendor,
+                            ContractTerm = _term,
+                            ProductCode = "BB-MO-001"
+                        });
                 }
 
 
@@ -1203,6 +1213,77 @@ namespace ServiceAvailabilityAPI.Services
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
                                         GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                        );
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+            }
+            else
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                _pimResponse = null;
+                //comment = "PIM " + "Failed";
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+            }
+            #endregion
+
+            return _pimResponse;
+        }
+
+        #endregion
+
+        #region POTS
+
+        public async Task<PimResponse> QueryPIMApiForPOTS(int quoteRequestLocationProductId, PotsResponse pots)
+        {
+            _logger.LogInformation("QueryPIMApi for POTS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            
+
+            List<PimSearch> _pimSearchList = new();
+
+            _pimSearchList.Add(new PimSearch()
+            {
+                CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
+                ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
+                ProductCode = pots.USOC, //: ACCEL
+                RateGroup = pots.RateGroup,
+                VendorName = pots.GraniteVendor,
+                ContractTerm = pots.term,
+                StateCode = pots.State
+
+            });
+
+            #region Get RequestID
+            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+            #endregion
+
+            _logger.LogInformation("Pim Request JSON of POTS QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+
+            _pimResponse = await ConnectPIMApi(_pimSearchList);
+            _logger.LogInformation("Received PIM Response ");
+
+            #region Process For Response
+
+            if (_pimResponse.status == "success")
+            {
+                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                #region Response Filter 
+                //N/A
+                #endregion
+
+                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                        RequestDbId,
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId,pimResponseData.ToList(),null)
                                         );
 
                 //Update status
