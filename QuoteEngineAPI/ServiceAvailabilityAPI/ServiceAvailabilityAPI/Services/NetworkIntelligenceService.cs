@@ -200,6 +200,12 @@ namespace NetworkIntelligence.Services
                 //And Proceed below
             }
 
+           if(listProduct.Any(v=>v.VendorName == "GRANITE RURAL BROADBAND"))
+            {
+                return listProduct.FirstOrDefault(v => v.VendorName != "GRANITE RURAL BROADBAND");
+            }
+
+
             PreferredProductDtos requestedItem = new PreferredProductDtos()
             {
                 PerferredProduct1 = "Requested",
