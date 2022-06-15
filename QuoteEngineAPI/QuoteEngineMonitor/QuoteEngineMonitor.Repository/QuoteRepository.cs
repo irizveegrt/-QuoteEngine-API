@@ -23,6 +23,13 @@ namespace QuoteEngineMonitor.Repository
 
 		public async Task<IEnumerable<QuoteRequestUI>> GetQuoteDetails(DateTime? startDate, DateTime? endDate)
 		{
+			// get product status
+			var statusList = await GetAllQuoteStatusList("Location Product Record");
+			if(statusList != null)
+            {
+				statusList = statusList.ToList();
+            }
+            
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
 			{
 				//var parameters = new { RecordId = recordID };
@@ -32,7 +39,7 @@ namespace QuoteEngineMonitor.Repository
 										  ,qrl.[QuoteRequestLocationID], qrl.[LocationName], qrl.[LocationAddress], qrl.[City], qrl.[State], qrl.[ZipCode]
 									      ,qrl.[PhoneNumber], qrl.[Notes], qrl.[CreatedBy], qrl.[CreatedDate], qrl.[UpdatedDate]
 										  [QuoteRequestLocationProductId]
-										  ,[QuoteLocationProductStatusId]
+										  ,[QuoteLocationProductStatusId] as 'ProductStatusId'
 										  ,[ProductFamily]
 										  ,[ProductType]
 										  ,[AccessType]
@@ -119,7 +126,7 @@ namespace QuoteEngineMonitor.Repository
 					{
 						qrlpui = new ProductUI()
 						{
-							Status = quote.ProductStatus,
+							Status = statusList?.ToList()?.Find(s => s.Key == quote.ProductStatusId).Value ?? "",
 							graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
 							ProductFamily = quote.ProductFamily,
 							ProductType = quote.ProductType,
