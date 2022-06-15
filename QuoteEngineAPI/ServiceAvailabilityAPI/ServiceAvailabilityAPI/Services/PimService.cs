@@ -1254,8 +1254,8 @@ namespace ServiceAvailabilityAPI.Services
                 ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
                 ProductCode = pots.USOC, //: ACCEL
                 RateGroup = pots.RateGroup,
+                UsageGroup= pots.UsageGroup,
                 VendorName = pots.GraniteVendor,
-                ContractTerm = pots.term,
                 StateCode = pots.State
 
             });
