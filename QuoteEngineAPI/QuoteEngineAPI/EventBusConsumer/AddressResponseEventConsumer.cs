@@ -5,11 +5,15 @@ using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using QE.Business.Entities;
+using DomainQE.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using RestSharp;
 
 namespace QuoteEngineAPI.EventBusConsumer
 { 
@@ -21,9 +25,13 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly QuoteRepository _repository;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private bool highPriority = false;
-       // private readonly ServerConfiguration _config;
+        // private readonly ServerConfiguration _config;
+        private static Stopwatch stopWatch;
+        private static DateTime? lastCallTimeStamp = null;
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        private readonly ServerConfiguration _config;
 
-        public AddressResponseEventConsumer( IMapper mapper, ILogger<AddressResponseEventConsumer> logger,
+        public AddressResponseEventConsumer( IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<AddressResponseEventConsumer> logger,
             QuoteRepository repository,
             ISendEndpointProvider sendEndpointProvider
            // IOptionsMonitor<ServerConfiguration> config
@@ -34,13 +42,26 @@ namespace QuoteEngineAPI.EventBusConsumer
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
             _sendEndpointProvider = sendEndpointProvider;
-           // _config = config.CurrentValue;
-
+            _config = config.CurrentValue;
+            // _config = config.CurrentValue;
+            Dependencies = new Dictionary<string, string>(){
+                { "Address_Service", _config.AddressUrl},
+            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
             _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
+            
+            //check and wake up downstream APIs if not already awake. - this is case where Queue for addresses is backlogged for 20+ min address API will fall asleep.
+            AwakeDownstreamAPIs(_logger);
+
             int quoteRequestID;
             var _list = context.Message.eventlist;
 
@@ -319,7 +340,57 @@ namespace QuoteEngineAPI.EventBusConsumer
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
-        
+        public static void AwakeDownstreamAPIs(ILogger<AddressResponseEventConsumer> _logger)
+        {
+            if (lastCallTimeStamp == null)
+            {
+                lastCallTimeStamp = DateTime.Now;
+                callHealthCheckAPIS(_logger);
+            }
+            // great than 20 min  awaken APIs
+            // _logger.LogInformation("Stop Watch Elapsed MS - " + stopWatch.ElapsedMilliseconds);
+            // 60*1000 = 60000 ms = 1 min * 20 = 20 minutes.
+            if (stopWatch.ElapsedMilliseconds > ((20) * (1000) * (60)))
+            {
+                lastCallTimeStamp = DateTime.Now;
+                stopWatch.Restart();
+                callHealthCheckAPIS(_logger);
+            }
+        }
+
+        static void callHealthCheckAPIS(ILogger<AddressResponseEventConsumer> _logger)
+        {
+            try
+            {
+                foreach (var key in Dependencies.Keys)
+                {
+                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+
+                    var client = new RestClient(Dependencies[key]);
+                    var restRequest = new RestRequest("hc", Method.Get);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        //success waking worked
+                        _logger.LogInformation("Success awaken - " + key + " " + Dependencies[key]);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+
+            }
+        }
 
     }
 

@@ -15,8 +15,12 @@ namespace ServiceAvailabilityAPI.Handlers
 {
     public class EbondedCarrierHandlers
     {
-        private readonly ILogger<EbondedCarrierHandlers> _logger;
+        private  ILogger _logger;
 
+        public EbondedCarrierHandlers(ILoggerFactory loggerFactory)
+        {           
+            _logger = loggerFactory.CreateLogger<EbondedCarrierHandlers>();
+        }
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string verizonToken = string.Empty;

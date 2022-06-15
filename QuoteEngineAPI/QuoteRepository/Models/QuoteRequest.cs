@@ -21,6 +21,7 @@ namespace DomainQE.Models
         public string ContactName { get; set; }
         public string Email { get; set; }
         public string phone { get; set; }
+        public string UserEmail { get; set; }
         public List<Location> quoteLocationProducts { get; set; }
         public QuoteRequest()
         {
