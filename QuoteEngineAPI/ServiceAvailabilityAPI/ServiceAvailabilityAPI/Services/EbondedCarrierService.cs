@@ -845,7 +845,7 @@ namespace EbondedCarrier.Services
                 sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
 
                 prequalLocation.Street = rgx.Replace(prequalLocation.Street, "");
-
+                prequalLocation.Street = prequalLocation.Street.ToUpper();
 
                 if ((!string.IsNullOrEmpty(prequalLocation.Street) && prequalLocation.Street.Contains(" ")))
                 // || (!string.IsNullOrEmpty(StreetAddress_Line2) && StreetAddress_Line2.Contains(" ")))
@@ -886,7 +886,7 @@ namespace EbondedCarrier.Services
                         int intStreetType = -1;
                         foreach (string str in sAddrParts)
                         {
-                          if (Array.IndexOf(StreetTypeList.ToArray(), str) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str);
+                          if (Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper()) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper());
                         }
 
                         var test = StreetTypeList[intStreetType].ToString();
@@ -1224,185 +1224,193 @@ namespace EbondedCarrier.Services
             altAddress = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
             VerizonResponse.ResponseObject verizonMappedResponse = verizonResponse;
-            
+            DataRow responseRow = verizonResponseTable.NewRow();
+
             try
             {
-
-                for (int i = 0; i <= verizonMappedResponse.broadBandQualifiedProducts.Count - 1; i++)
-                {         
-                    int productCount = -1;
-                    if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null) productCount += 1;
-                    //if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null) productCount += 1;
-                    if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business != null) productCount += 1;
-                    //if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null) productCount += 1;
-                    for (int n = 0; n <= productCount; n++)
+                if (verizonResponse.errors == null)
+                {
+                    for (int i = 0; i <= verizonMappedResponse.broadBandQualifiedProducts.Count - 1; i++)
                     {
-                        DataRow responseRow = verizonResponseTable.NewRow();
-                        responseRow.Table.PrimaryKey = null;
-
-                        responseRow["RequestID"] = RequestID;
-                        responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                        responseRow["ErrorMessage"] = verizonMappedResponse.errors;
-
-                        if (verizonMappedResponse.rangeAddress != null)
+                        int productCount = -1;
+                        if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null) productCount += 1;
+                        //if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null) productCount += 1;
+                        if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business != null) productCount += 1;
+                        //if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null) productCount += 1;
+                        for (int n = 0; n <= productCount; n++)
                         {
-                            responseRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
-                            responseRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
-                            responseRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
-                        }
-                        else
-                        {
-                            responseRow["rangeStartNumber"] = "";
-                            responseRow["rangeEndNumber"] = "";
-                            responseRow["rangeSideType"] = "";
-                        }
-                        responseRow["InteractionDate"] = verizonMappedResponse.interactionDate;
-                        responseRow["CompanyCode"] = verizonMappedResponse.companyCode;
-                        responseRow["ExactMatchAddressIndicator"] = verizonMappedResponse.exactMatchAddressIndicator != "No";
-                        responseRow["RangeAddressIndicator"] = verizonMappedResponse.rangeAddressIndicator != "No";
-                        responseRow["ExistingFIOSCustomerIndicator"] = verizonMappedResponse.existingFIOSCustomerIndicator != "No";
-                        responseRow["FttiCapableIndicator"] = verizonMappedResponse.fttiCapableIndicator != "No";
-                        responseRow["DslCapableIndicator"] = verizonMappedResponse.dslCapableIndicator != "No";
-                        responseRow["AddressBuildIndicator"] = verizonMappedResponse.addressBuildIndicator != "No";
-                        responseRow["EstimatedBuildPlanInfo"] = false;
-                        responseRow["broadbandQualifiedProduct"] = "";
-                        responseRow["maximumDownloadSpeed"] = "";
-                        responseRow["maximumUploadSpeed"] = "";
-                        responseRow["GraniteProductFamily"] = "Verizon";
-                        responseRow["GraniteProductType"] = "";
-                        responseRow["GraniteProductDescription"] = "";
+                         
+                            responseRow.Table.PrimaryKey = null;
+                            responseRow = verizonResponseTable.NewRow();
+                            responseRow["RequestID"] = RequestID;
+                            responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                            responseRow["ErrorMessage"] = verizonMappedResponse.errors;
 
-                        //Map to granite product
-                        if (verizonMappedResponse.fttiCapableIndicator != "No")
-                        {
-                            responseRow["GraniteProductGroup"] = "Fiber";
-                            responseRow["GraniteAccessType"] = "Dry Loop";
-                            if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                            if (verizonMappedResponse.rangeAddress != null)
                             {
-                                if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business != null)
-                                {
-                                    responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
-                                    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business.maximumDownloadSpeed);
-                                    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business.maximumUploadSpeed);
-                            
-                                    verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business = null;
-                                    verizonMappedResponse.fttiCapableIndicator = "No";
-                                }
-                                //else if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null)
-                                //{
-                                //    responseRow["broadbandQualifiedProduct"] = "FTTI - Residential";
-                                //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumDownloadSpeed);
-                                //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumUploadSpeed);
-                                //    verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential = null;
-                                //}
-
+                                responseRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
+                                responseRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
+                                responseRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
                             }
-                        }
-                        else if (verizonMappedResponse.dslCapableIndicator != "No")
-                        {
-                            responseRow["GraniteProductGroup"] = "Copper";
-                            responseRow["GraniteAccessType"] = "Dry Loop";
-                            if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                            else
                             {
-                                if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null)
-                                {
-                                    responseRow["broadbandQualifiedProduct"] = "DSL - Business";
-                                    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
-                                    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
-                                    verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
-                                    verizonMappedResponse.dslCapableIndicator = "No";
-                                }
-                                //else if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null)
-                                //{
-                                //    responseRow["broadbandQualifiedProduct"] = "DSL - Residential";
-                                //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumDownloadSpeed);
-                                //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumUploadSpeed);
-                                //}
-
+                                responseRow["rangeStartNumber"] = "";
+                                responseRow["rangeEndNumber"] = "";
+                                responseRow["rangeSideType"] = "";
                             }
-                        }
-                       else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
-                        {
-                            responseRow["GraniteProductGroup"] = "Copper";
-                            responseRow["GraniteAccessType"] = "LINE SHARE";
-                            if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                            responseRow["InteractionDate"] = verizonMappedResponse.interactionDate;
+                            responseRow["CompanyCode"] = verizonMappedResponse.companyCode;
+                            responseRow["ExactMatchAddressIndicator"] = verizonMappedResponse.exactMatchAddressIndicator != "No";
+                            responseRow["RangeAddressIndicator"] = verizonMappedResponse.rangeAddressIndicator != "No";
+                            responseRow["ExistingFIOSCustomerIndicator"] = verizonMappedResponse.existingFIOSCustomerIndicator != "No";
+                            responseRow["FttiCapableIndicator"] = verizonMappedResponse.fttiCapableIndicator != "No";
+                            responseRow["DslCapableIndicator"] = verizonMappedResponse.dslCapableIndicator != "No";
+                            responseRow["AddressBuildIndicator"] = verizonMappedResponse.addressBuildIndicator != "No";
+                            responseRow["EstimatedBuildPlanInfo"] = false;
+                            responseRow["broadbandQualifiedProduct"] = "";
+                            responseRow["maximumDownloadSpeed"] = "";
+                            responseRow["maximumUploadSpeed"] = "";
+                            responseRow["GraniteProductFamily"] = "Verizon";
+                            responseRow["GraniteProductType"] = "";
+                            responseRow["GraniteProductDescription"] = "";
+
+                            //Map to granite product
+                            if (verizonMappedResponse.fttiCapableIndicator != "No")
                             {
-                                responseRow["broadbandQualifiedProduct"] = "Copper - ";
-                                responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumDownloadSpeed);
-                                responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumUploadSpeed);
-                            }
-                        }
-                        else
-                        {
-                            responseRow["GraniteProductGroup"] = "";
-                            responseRow["GraniteAccessType"] = "";
-                        }
-                        responseRow["GraniteProductDetail1"] = "";
-                        responseRow["GraniteProductDetail2"] = "";
-                        responseRow["GraniteProductDetail3"] = "";
-                        responseRow["GraniteVendor"] = "Verizon";
-                        responseRow["GraniteSpeed"] = "";
-                        responseRow["GraniteSpeedUnit"] = "";
-
-
-
-
-                        if (verizonMappedResponse.address != null)
-                        {
-                            responseRow["Address"] = verizonMappedResponse.address[0].addressId;
-                            responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
-                            responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
-                            responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
-                            responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
-                            responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
-                            responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                            responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
-                            responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
-                            responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
-                            responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
-                            responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
-                            responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
-                            responseRow["City"] = verizonMappedResponse.address[0].city;
-                            responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
-
-                            //map alt adress
-                            if (verizonMappedResponse.address.Count > 1)
-                            {
-                                foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+                                responseRow["GraniteProductGroup"] = "Fiber";
+                                responseRow["GraniteAccessType"] = "Dry Loop";
+                                if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                 {
-                                    DataRow addressRow = altAddress.NewRow();
-
-                                    addressRow["RequestID"] = RequestID;
-                                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                                    addressRow["Address"] = address.addressId;
-                                    addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
-                                    addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
-                                    addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
-                                    addressRow["streetName"] = Convert.ToString(address.streetName);
-                                    addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
-                                    addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
-                                    addressRow["unitType"] = Convert.ToString(address.unitType);
-                                    addressRow["unitValue"] = Convert.ToString(address.unitValue);
-                                    addressRow["elevationType"] = Convert.ToString(address.elevationType);
-                                    addressRow["elevationValue"] = Convert.ToString(address.elevationValue);
-                                    addressRow["structureType"] = Convert.ToString(address.structureType);
-                                    addressRow["structureValue"] = Convert.ToString(address.structureValue);
-                                    if (verizonMappedResponse.rangeAddress != null)
+                                    if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business != null)
                                     {
-                                        addressRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
-                                        addressRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
-                                        addressRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
+                                        responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
+                                        responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business.maximumDownloadSpeed);
+                                        responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business.maximumUploadSpeed);
+
+                                        verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business = null;
+                                        verizonMappedResponse.fttiCapableIndicator = "No";
                                     }
-                                    addressRow["City"] = address.city;
-                                    addressRow["ZipCode"] = address.zipCode;
-                                    altAddress.Rows.Add(addressRow);
+                                    //else if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null)
+                                    //{
+                                    //    responseRow["broadbandQualifiedProduct"] = "FTTI - Residential";
+                                    //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumDownloadSpeed);
+                                    //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumUploadSpeed);
+                                    //    verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential = null;
+                                    //}
+
                                 }
                             }
+                            else if (verizonMappedResponse.dslCapableIndicator != "No")
+                            {
+                                responseRow["GraniteProductGroup"] = "Copper";
+                                responseRow["GraniteAccessType"] = "Dry Loop";
+                                if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                                {
+                                    if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null)
+                                    {
+                                        responseRow["broadbandQualifiedProduct"] = "DSL - Business";
+                                        responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
+                                        responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
+                                        verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
+                                        verizonMappedResponse.dslCapableIndicator = "No";
+                                    }
+                                    //else if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null)
+                                    //{
+                                    //    responseRow["broadbandQualifiedProduct"] = "DSL - Residential";
+                                    //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumDownloadSpeed);
+                                    //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumUploadSpeed);
+                                    //}
 
+                                }
+                            }
+                            else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
+                            {
+                                responseRow["GraniteProductGroup"] = "Copper";
+                                responseRow["GraniteAccessType"] = "LINE SHARE";
+                                if (verizonMappedResponse.broadBandQualifiedProducts != null)
+                                {
+                                    responseRow["broadbandQualifiedProduct"] = "Copper - ";
+                                    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumDownloadSpeed);
+                                    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumUploadSpeed);
+                                }
+                            }
+                            else
+                            {
+                                responseRow["GraniteProductGroup"] = "";
+                                responseRow["GraniteAccessType"] = "";
+                            }
+                            responseRow["GraniteProductDetail1"] = "";
+                            responseRow["GraniteProductDetail2"] = "";
+                            responseRow["GraniteProductDetail3"] = "";
+                            responseRow["GraniteVendor"] = "Verizon";
+                            responseRow["GraniteSpeed"] = "";
+                            responseRow["GraniteSpeedUnit"] = "";
+
+
+
+
+                            if (verizonMappedResponse.address != null)
+                            {
+                                responseRow["Address"] = verizonMappedResponse.address[0].addressId;
+                                responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                                responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
+                                responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
+                                responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
+                                responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
+                                responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
+                                responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
+                                responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
+                                responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
+                                responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
+                                responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
+                                responseRow["City"] = verizonMappedResponse.address[0].city;
+                                responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+
+                                //map alt adress
+                                if (verizonMappedResponse.address.Count > 1)
+                                {
+                                    foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+                                    {
+                                        DataRow addressRow = altAddress.NewRow();
+
+                                        addressRow["RequestID"] = RequestID;
+                                        addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                                        addressRow["Address"] = address.addressId;
+                                        addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
+                                        addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
+                                        addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
+                                        addressRow["streetName"] = Convert.ToString(address.streetName);
+                                        addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
+                                        addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
+                                        addressRow["unitType"] = Convert.ToString(address.unitType);
+                                        addressRow["unitValue"] = Convert.ToString(address.unitValue);
+                                        addressRow["elevationType"] = Convert.ToString(address.elevationType);
+                                        addressRow["elevationValue"] = Convert.ToString(address.elevationValue);
+                                        addressRow["structureType"] = Convert.ToString(address.structureType);
+                                        addressRow["structureValue"] = Convert.ToString(address.structureValue);
+                                        if (verizonMappedResponse.rangeAddress != null)
+                                        {
+                                            addressRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
+                                            addressRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
+                                            addressRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
+                                        }
+                                        addressRow["City"] = address.city;
+                                        addressRow["ZipCode"] = address.zipCode;
+                                        altAddress.Rows.Add(addressRow);
+                                    }
+                                }
+                            }
+                            verizonResponseTable.Rows.Add(responseRow);
                         }
-                        
-                        verizonResponseTable.Rows.Add(responseRow);
                     }
+                }
+                else
+                {
+                    responseRow["RequestID"] = RequestID;
+                    responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                    responseRow["ErrorMessage"] = verizonMappedResponse.errors;
+                    verizonResponseTable.Rows.Add(responseRow);
                 }
             }
             catch (Exception ex)
