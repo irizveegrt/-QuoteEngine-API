@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NetworkIntelligence.Services;
+using ServiceAvailabilityAPI.Model;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -24,25 +25,28 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
         private readonly PimService _pimService;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
+        private readonly CmsService _cmsService;
         #endregion
 
         public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
             EbondedCarrierService ebondedCarrierService, PimService pimService, NetworkIntelligenceService networkIntelligenceService,
-            QuoteRepository quoteRepository,
+            QuoteRepository quoteRepository, CmsService cmsService,
             IPublishEndpoint publishEndpoint)
         {
             _logger = logger; _config = config.CurrentValue;
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _pimService = pimService;
+            _cmsService = cmsService;
             _networkIntelligenceService = networkIntelligenceService;
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, MarketTypeDtos marketType=null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-
+            
+            ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
             foreach (var vendor in VendorMapping)
@@ -145,7 +149,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 try
                 {
-                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId);
+                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
                     await _networkIntelligenceService.FindCheapestProduct(productId);
                 }
                 catch(Exception e)
@@ -158,7 +162,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             
             // CMS API invocation : product Loop is inside QuerycmsApi
-            var cmsApiResponseWrapper = await _networkIntelligenceService.QueryCmsApi(ebondedCarrierEvent, true);
+            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
 
            
             _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);

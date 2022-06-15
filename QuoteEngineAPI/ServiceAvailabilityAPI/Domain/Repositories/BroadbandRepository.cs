@@ -52,7 +52,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex.ToString()); }
 
 			return isSuccessful;
 		}
@@ -404,6 +404,43 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
+		public async Task<IEnumerable<MarketTypeDtos>> GetBroadBandMarketType(string zipcode)
+		{
+			var dtos = new List<MarketTypeDtos>();
+			try
+			{
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.CornerstoneConnectionString))
+				{
+					await sqlConnection.OpenAsync();
+
+					using (SqlCommand sqlCommand = new SqlCommand("[dbo].[GetCarrierMarketTypeByZip]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+						sqlCommand.Parameters.Add(new SqlParameter("ZipCode", zipcode));
+
+						SqlParameter errInfoOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+
+						using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+						{
+							while (await sqlDataReader.ReadAsync())
+							{
+								dtos.Add(new MarketTypeDtos
+								{
+									Carrier = sqlDataReader.GetStringEx("Carrier"),
+									MarketType = sqlDataReader.GetStringEx("MarketType")
+								});
+							}
+						}
+
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			}
+			catch (Exception ex) { _logger.LogError("[dbo].[GetCarrierMarketTypeByZip] [" + zipcode + "]", ex); }
+
+			return dtos;
+		}
 
 		#region Helpers
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, /* NIBroadbandResult niBroadbandResult, */ IEnumerable<ProviderMappingDto> providerMapping)

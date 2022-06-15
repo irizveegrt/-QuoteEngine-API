@@ -50,6 +50,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
             SAresponse._networkIntelligenceResponse = resultsNI;
 
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
+
             if (resultsNI.Status=="success")
             {
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
@@ -58,9 +60,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
 
-                    await _carrierService.QueryEbondedVendors(context.Message);
+                    await _carrierService.QueryEbondedVendors(context.Message, marketType);
 
-                }
+                } 
             }
             _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
@@ -84,6 +86,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
             SAresponse._networkIntelligenceResponse = resultsNI;
 
+
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
+
             if (resultsNI.Status == "success")
             {
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
@@ -92,7 +97,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
 
-                    await _carrierService.QueryEbondedVendors(context.Message);
+                    await _carrierService.QueryEbondedVendors(context.Message,marketType);
 
                 }
             }
