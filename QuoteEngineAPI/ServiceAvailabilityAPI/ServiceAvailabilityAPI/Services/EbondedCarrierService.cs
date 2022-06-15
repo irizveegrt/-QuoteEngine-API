@@ -1260,7 +1260,7 @@ namespace EbondedCarrier.Services
                                     responseRow["rangeEndNumber"] = "";
                                     responseRow["rangeSideType"] = "";
                                 }
-                                responseRow["InteractionDate"] = verizonMappedResponse.interactionDate;
+                                responseRow["InteractionDate"] = DateTime.Now;
                                 responseRow["CompanyCode"] = verizonMappedResponse.companyCode;
                                 responseRow["ExactMatchAddressIndicator"] = verizonMappedResponse.exactMatchAddressIndicator != "No";
                                 responseRow["RangeAddressIndicator"] = verizonMappedResponse.rangeAddressIndicator != "No";
@@ -1415,7 +1415,7 @@ namespace EbondedCarrier.Services
                         responseRow["rangeStartNumber"] = "";
                         responseRow["rangeEndNumber"] = "";
                         responseRow["rangeSideType"] = "";
-                        responseRow["InteractionDate"] = verizonMappedResponse.interactionDate;
+                        responseRow["InteractionDate"] = DateTime.Now;
                         responseRow["CompanyCode"] = verizonMappedResponse.companyCode;
                         responseRow["ExactMatchAddressIndicator"] = verizonMappedResponse.exactMatchAddressIndicator != "No";
                         responseRow["RangeAddressIndicator"] = verizonMappedResponse.rangeAddressIndicator != "No";
