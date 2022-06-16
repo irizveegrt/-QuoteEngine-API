@@ -1235,7 +1235,7 @@ namespace EbondedCarrier.Services
                         for (int i = 0; i <= verizonMappedResponse.broadBandQualifiedProducts.Count - 1; i++)
                         {
                             int productCount = -1;
-                            if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null) productCount += 1;
+                            if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business != null) productCount += 2;
                             //if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null) productCount += 1;
                             if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business != null) productCount += 1;
                             //if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null) productCount += 1;
@@ -1313,7 +1313,7 @@ namespace EbondedCarrier.Services
                                             responseRow["broadbandQualifiedProduct"] = "DSL - Business";
                                             responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
                                             responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
-                                            verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
+                                            //verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
                                             verizonMappedResponse.dslCapableIndicator = "No";
                                         }
                                         //else if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null)
@@ -1332,8 +1332,8 @@ namespace EbondedCarrier.Services
                                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                     {
                                         responseRow["broadbandQualifiedProduct"] = "Copper - ";
-                                        responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumDownloadSpeed);
-                                        responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].ftti.business.maximumUploadSpeed);
+                                        responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
+                                        responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
                                     }
                                 }
                                 else
