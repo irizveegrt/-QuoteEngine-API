@@ -7,8 +7,8 @@ namespace Domain.Model
         public int     QuoteRequestLocationId           { get; set; }
         public int     ResponseId                       { get; set; }
         public int     PartnerResponseLocationProductId { get; set; }
-        public int     PIMResponseId                    { get; set; }
-        public int     PimProductPricingId              { get; set; }
+        public int?     PIMResponseId                    { get; set; }
+        public int?     PimProductPricingId              { get; set; }
         public bool    PimHasError                      { get; set; }
         public string  PimError                         { get; set; }
         public string  Currency                         { get; set; }

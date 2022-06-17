@@ -183,7 +183,7 @@ namespace QuoteEngineMonitor.Model
         public string RouterModel { get; set; }
         public string UploadCirSpeed { get; set; }
         public string DisplaySpeed { get; set; }
-        public string ProductStatus { get; set; }
+        public int ProductStatusId { get; set; }
         public string ProductResponse { get; set; }
         public string ProductLocationCreatedBy { get; set; }
         public string ProductLocationCreatedDate { get; set; }
