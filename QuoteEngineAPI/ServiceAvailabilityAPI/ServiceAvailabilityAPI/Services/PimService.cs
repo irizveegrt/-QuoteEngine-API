@@ -715,11 +715,14 @@ namespace ServiceAvailabilityAPI.Services
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
 
                             //if No greater than or Equal found pick lowest closet rule : Worst Case
-                            _recordFilteredBySpeed = _multipleRecords
-                            .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                            .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                            .GroupBy(data => data.callerQueryId)
-                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                            if (_recordFilteredBySpeed == null)
+                            {
+                                _recordFilteredBySpeed = _multipleRecords
+                                .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                                .GroupBy(data => data.callerQueryId)
+                                .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                            }
                         }
 
                         if (_recordFilteredBySpeed != null)
