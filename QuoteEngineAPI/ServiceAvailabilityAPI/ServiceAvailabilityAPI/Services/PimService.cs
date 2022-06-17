@@ -714,6 +714,12 @@ namespace ServiceAvailabilityAPI.Services
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
 
+                            //if No greater than or Equal found pick lowest closet rule : Worst Case
+                            _recordFilteredBySpeed = _multipleRecords
+                            .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                            .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                            .GroupBy(data => data.callerQueryId)
+                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
                         }
 
                         if (_recordFilteredBySpeed != null)
@@ -724,6 +730,7 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
                         }
+                       
 
                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
                                  s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
@@ -867,7 +874,7 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
-                    #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M
+                    #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
                         //1. Installation
@@ -1061,7 +1068,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //Update status : CMS Call to made
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                //todo CMS invocation: await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
             }
             else
             {
@@ -1129,7 +1136,7 @@ namespace ServiceAvailabilityAPI.Services
                 var itemSelect = pimResponseData.Where(p => p.hasErrors ==false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
                 if(itemSelect == null)
                 {
-                    itemSelect = pimResponseData.Where(h=>h.hasErrors==false).FirstOrDefault(); //anything first exists
+                    itemSelect = pimResponseData.Where(h=>h.hasErrors==false).OrderBy(pf=>pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
                 }
                 pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
 
