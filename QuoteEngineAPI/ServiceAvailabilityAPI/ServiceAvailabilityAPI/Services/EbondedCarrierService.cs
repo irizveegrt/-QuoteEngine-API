@@ -462,35 +462,42 @@ namespace EbondedCarrier.Services
                 ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
                 var access_token = tokenResponse.AccessToken;
 
-                string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
-                requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
-                string charterUrl = _config.SpectrumAPIConfig.APIUrl;
-                string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
-                SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
-
-                using (var httpClient = new HttpClient())
+                if (access_token != null)
                 {
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(
-                        new MediaTypeWithQualityHeaderValue("application/json"));
-                    //To set token as bearer token
-                    httpClient.SetBearerToken(access_token);
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
-                    parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
+                    string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
+                    requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
+                    string charterUrl = _config.SpectrumAPIConfig.APIUrl;
+                    string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
+                    SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
+
+                    using (var httpClient = new HttpClient())
+                    {
+                        httpClient.DefaultRequestHeaders.Accept.Clear();
+                        httpClient.DefaultRequestHeaders.Accept.Add(
+                            new MediaTypeWithQualityHeaderValue("application/json"));
+                        //To set token as bearer token
+                        httpClient.SetBearerToken(access_token);
+                        ServicePointManager.Expect100Continue = true;
+                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                        var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
+                        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
+                    }
+
+
+                    //Save Spectrum Response               
+                    if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(parsedObject, requestId, quoteRequestLocationProductId)))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = true;
+                        dto.Status = "success";
+                    }
                 }
-
-
-                //Save Spectrum Response               
-                if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(parsedObject, requestId, quoteRequestLocationProductId)))
+                else
                 {
-                    dto = new();
-                    //dto.QuoteRequestId = requestId;
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = true;
-                    dto.Status = "success";
+                    _logger.LogInformation("EbondedCarrierService Spectrum No Token Found");
                 }
 
             }
@@ -775,7 +782,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
             dr["GraniteProductDescription"] = "INTERNET ACCESS";
-            dr["GraniteProductGroup"] = "";
+            dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
@@ -1747,14 +1754,14 @@ namespace EbondedCarrier.Services
             dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor.ToString() + ": " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus.ToString();
 
 
-            dr["GraniteProductFamily"] = "";
+            dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
-            dr["GraniteProductDescription"] = "";
-            dr["GraniteProductGroup"] = "FIBER";
+            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+            dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
-            dr["GraniteAccessType"] = "DRY LOOP";
+            dr["GraniteAccessType"] = "CABLE";
             dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.LegacyFootprint.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
