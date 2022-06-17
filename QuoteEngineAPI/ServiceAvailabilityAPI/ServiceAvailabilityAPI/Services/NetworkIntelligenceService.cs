@@ -205,6 +205,8 @@ namespace NetworkIntelligence.Services
                 return listProduct.FirstOrDefault(v => v.VendorName != "GRANITE RURAL BROADBAND");
             }
 
+            if (listProduct.Any(v => v.VendorName == "Granite"))
+                return listProduct.FirstOrDefault(v => v.VendorName == "Granite");
 
             PreferredProductDtos requestedItem = new PreferredProductDtos()
             {
