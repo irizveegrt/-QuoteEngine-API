@@ -72,7 +72,7 @@ namespace QE.Business.Entities
 
         public class Location
         {
-            public int quote_location_id { get; set; }
+            public string quote_location_id { get; set; }
             public Quote_Location_Info quote_location_info { get; set; }
             public Location_Info location_info { get; set; }
             public string comments { get; set; }
@@ -81,7 +81,7 @@ namespace QE.Business.Entities
 
         public class Quote_Location_Info
         {
-            public int quote_location_id { get; set; }
+            public string quote_location_id { get; set; }
             public string external_quote_id { get; set; }
             public string internal_comment { get; set; }
             public string proposal_comment { get; set; }

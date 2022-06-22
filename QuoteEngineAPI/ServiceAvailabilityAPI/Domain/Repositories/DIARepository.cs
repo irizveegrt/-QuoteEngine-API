@@ -195,7 +195,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					new SqlMetaData("ProviderId", SqlDbType.Int),
 					new SqlMetaData("TermMonths", SqlDbType.Int),
 					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
-                    new SqlMetaData("QuoteLocationId", SqlDbType.Int),
+                    new SqlMetaData("ExternalQuoteLocationId", SqlDbType.VarChar,255),
                     new SqlMetaData("ExternalQuoteId", SqlDbType.VarChar,255),
                     
 					new SqlMetaData("LocationName", SqlDbType.VarChar,255),
@@ -285,7 +285,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), _location_Info.became_ready_on);// Convert.ToDateTime(_location_Info.became_ready_on));
 
 								Quote_Location_Info _quote_location_info = loc.quote_location_info;
-								record.SetValue(record.GetOrdinal("QuoteLocationId"), _quote_location_info.quote_location_id);
+								record.SetValue(record.GetOrdinal("ExternalQuoteLocationId"), _quote_location_info.quote_location_id);
 								record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
 								record.SetValue(record.GetOrdinal("ReadFlag"), _quote_location_info.show);
 
