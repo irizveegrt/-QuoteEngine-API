@@ -1033,11 +1033,11 @@ namespace ServiceAvailabilityAPI.Services
             _pimSearchList.Add(new PimSearch()
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = "ACCESS",
+                ProductFamily = product.ProductFamily.ToUpper(),
                 ProductType = "EQUIPMENT",
                 ProductGroup = product.ProductBillingType.ToUpper(),
                 ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = "DEVICE",
+                ProductDetail1 = product.ProductDetail.ToUpper(),
                 ProductCode = product.ProductCodeDesc, //: partnumber
                 VendorName = product.ProductVendor,
                 ContractTerm = _term
