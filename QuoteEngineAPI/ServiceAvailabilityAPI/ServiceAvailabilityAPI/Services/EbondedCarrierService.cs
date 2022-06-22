@@ -1696,11 +1696,12 @@ namespace EbondedCarrier.Services
                     responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
                     responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
                     responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed);
-                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);                    
+                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);
+                    responseRow["GraniteProductAlias"] = "FTTB";
                     responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
-                    responseRow["GraniteProductGroup"] = "Fiber - FTTB";
+                    responseRow["GraniteProductGroup"] = "Fiber";
                     responseRow["GraniteAccessType"] = "Dry Loop";
                     responseRow["GraniteProductDetail1"] = "";
                     responseRow["GraniteProductDetail2"] = "";
@@ -1721,6 +1722,7 @@ namespace EbondedCarrier.Services
                     responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
                     responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed).Remove(0, 6);
                     responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed).Remove(0, 6);
+                    responseRow["GraniteProductAlias"] = "";
                     responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
