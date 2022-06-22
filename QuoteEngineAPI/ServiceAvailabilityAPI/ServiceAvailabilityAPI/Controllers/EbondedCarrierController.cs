@@ -23,6 +23,7 @@ using System.Net.Http;
 using ServiceAvailabilityAPI.Handlers;
 using System.Net.Http.Headers;
 using System.Linq;
+using NetworkIntelligence.Services;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -38,11 +39,15 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly QuoteRepository _quoteRepository;
         private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
         private readonly NAPServicePort _napServicePort;
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
 
         public EbondedCarrierController(ILogger<EbondedCarrierController> logger, IOptionsMonitor<ServerConfiguration> config, EbondedCarrierService ebondedCarrierService,
-            EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
+            EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers,
+            NetworkIntelligenceService networkIntelligenceService)
         {
-            _logger = logger; _config = config.CurrentValue; _ebondedCarrierService = ebondedCarrierService; _quoteRepository = quoteRepository; _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers; _pimService = pimService;
+            _logger = logger; _config = config.CurrentValue; _ebondedCarrierService = ebondedCarrierService; _quoteRepository = quoteRepository;
+            _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers; _pimService = pimService;
+            _networkIntelligenceService = networkIntelligenceService;
         }
 
         [HttpPost("Comcast")]
@@ -89,6 +94,10 @@ namespace ServiceAvailabilityAPI.Controllers
             EbondedCarrierResponse result = await _ebondedCarrierService.QuerySpectrumPrequal(SpectrumPrequalRequest);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
+
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(SpectrumPrequalRequest.Locations.Zip);
+
+            var _pimResponse = await _pimService.QueryPIMApiForBB(SpectrumPrequalRequest.QuoteRequestLocationProductIds[0], marketType);
 
             return result;
         }
