@@ -379,6 +379,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
 				new SqlMetaData("IsSurcharge",SqlDbType.Bit),
+				new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -487,6 +488,8 @@ namespace DomainQE.Repositories
 					recordP.SetValue(20, product.ProductCodeDesc);
 
 					recordP.SetValue(21, product.isSurcharge);
+
+					recordP.SetValue(22, product.ProductDetail); //ProductDetail1
 
 					dataTableProduct.Add(recordP);
 
@@ -666,6 +669,8 @@ namespace DomainQE.Repositories
                             ProductBillingType = item.ProductBillingType,
                             ProductVendor = item.ProductVendor,
 							ProductCodeDesc = item.ProductCodeDesc,
+							
+							ProductDetail = item.ProductDetail1,
 						}
 
 						

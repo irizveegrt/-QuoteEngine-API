@@ -56,6 +56,8 @@ namespace DomainQE.Models
         public string ProductBillingType { get; set; }
         public string ProductCodeDesc { get; set; }
 
+        public string ProductDetail { get; set; }
+
     }
 
 }
