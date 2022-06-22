@@ -708,6 +708,7 @@ namespace EbondedCarrier.Services
                 ServiceAvailabilityAPI.Handlers.Frontier.localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
                 frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
+                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader _tmlHeader = HeaderTmlMessage();
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
@@ -1507,12 +1508,13 @@ namespace EbondedCarrier.Services
         public EbondedCarrierRequest.Att.Location attAdressMapper(Location location)
         {
             EbondedCarrierRequest.Att.Location mappedLocation = new EbondedCarrierRequest.Att.Location();
+            string StreetAddress_Line1 = null;
             string StreetAddress_Line2 = null;
             string[] sAddrLines = null;
             string[] sSubLocParts = null;
             string sCurSubLocType = string.Empty;
             string sCurSubLocVal = string.Empty;
-            mappedLocation.city = location.City;
+            mappedLocation.city = location.City.ToUpper();
             mappedLocation.state = location.State;
             mappedLocation.zipCode = location.Zip;
 
@@ -1523,13 +1525,19 @@ namespace EbondedCarrier.Services
             foreach (string str in sAddrLines)
             {
                 if (Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper()) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper());
+
+                if (intStreetType == -1)
+                {
+                  StreetAddress_Line1 += str + " ";
+                }
+             
             }
 
             var test = StreetTypeList[intStreetType].ToString();
 
             sAddrLines = location.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-            sAddrLines[0] = sAddrLines[0] + ' ' + StreetTypeList[intStreetType].ToString();
-            if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
+            sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+            //if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
       
             mappedLocation.addressLine = sAddrLines[0];
             //break up address 2 into parts
@@ -1692,7 +1700,7 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
-                    responseRow["GraniteProductGroup"] = "Fiber";
+                    responseRow["GraniteProductGroup"] = "Fiber - FTTB";
                     responseRow["GraniteAccessType"] = "Dry Loop";
                     responseRow["GraniteProductDetail1"] = "";
                     responseRow["GraniteProductDetail2"] = "";
@@ -1939,19 +1947,19 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Frontier
-        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader HeaderTmlMessage(DataRow drow)
+        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader HeaderTmlMessage()
         {
             const int iRandomValue = 1;
 
             var _tmlHeader = new ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader
             {
-                ApplicationType = drow["ApplicationType"].ToString(),
-                CorrelationID = string.Format("{0}", drow["CorrelationID"].ToString() + 1),
-                ApplicationVersion = drow["ApplicationVersion"].ToString(),
-                TrackID = string.Format("{0}", drow["TrackID"].ToString() + 1),
-                TransportID = "GRNT_LSRFTRLSORPO" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
-                From = drow["eBondFrom"].ToString(),
-                To = drow["eBondTo"].ToString(),
+                //ApplicationType = drow["ApplicationType"].ToString(),
+                //CorrelationID = string.Format("{0}", drow["CorrelationID"].ToString() + 1),
+                //ApplicationVersion = drow["ApplicationVersion"].ToString(),
+                //TrackID = string.Format("{0}", drow["TrackID"].ToString() + 1),
+                //TransportID = "GRNT_LSRFTRLSORPO" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+                //From = drow["eBondFrom"].ToString(),
+                //To = drow["eBondTo"].ToString(),
                 SendTimestamp = DateTime.Now,
                 RetryCount = "0"
             };
