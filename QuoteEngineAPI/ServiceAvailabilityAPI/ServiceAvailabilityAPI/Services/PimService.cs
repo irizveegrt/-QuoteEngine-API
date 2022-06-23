@@ -298,7 +298,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             });
 
-                        //2. DIA IP Block
+                        //2. DIA IP Block : Case where Granite Grid then use AcessType(FE Tail or GE Tail)
                         if (item.A3IpQuantity >= 4)
                         {
                             listPimSearch.Add(
@@ -308,7 +308,7 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductFamily = "ACCESS",
                                     ProductType = "FEATURE",
                                     ProductGroup = "LAYER 3",
-                                    //AccessType = N/A 
+                                    AccessType = item.GraniteVendor == "Granite" ? item.GraniteAccessType : null ,
                                     ProductDetail1 = "STATIC",  // IP type = "STATIC" / dynamic
                                     ProductDetail2 = "IP BLOCK",
                                     ProductAlias = null, //not WAN 
