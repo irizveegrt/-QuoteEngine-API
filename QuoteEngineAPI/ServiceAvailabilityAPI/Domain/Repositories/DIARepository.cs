@@ -330,8 +330,8 @@ namespace ServiceAvailabilityAPI.Repositories
 									   : strTransform[1].Equals("ANY", StringComparison.OrdinalIgnoreCase) ? "ANY"
 									   : strTransform[1].Equals("EOC", StringComparison.OrdinalIgnoreCase) ? "EOC"
 									   : strTransform[1].Equals("EoFW", StringComparison.OrdinalIgnoreCase) ? "FW"
-									   : strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? "FE"
-									   : strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? "GE"
+									   : strTransform[1].Equals("FASTE", StringComparison.OrdinalIgnoreCase) ? (pd.provider_name.Equals("Granite Grid") ? "FE TAIL" : "FE")
+									   : strTransform[1].Equals("GIGE", StringComparison.OrdinalIgnoreCase) ? (pd.provider_name.Equals("Granite Grid") ? "GE TAIL" : "GE")
 									   : strTransform[1].Equals("FIBPLS", StringComparison.OrdinalIgnoreCase) ? strTransform[1] //TBD 
 									   : strTransform[1];
 
