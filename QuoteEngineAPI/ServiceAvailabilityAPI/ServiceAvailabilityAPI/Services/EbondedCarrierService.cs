@@ -1696,8 +1696,7 @@ namespace EbondedCarrier.Services
                     responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
                     responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
                     responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed);
-                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);
-                    responseRow["GraniteProductAlias"] = "FTTB";
+                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);                
                     responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
@@ -1709,6 +1708,7 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteVendor"] = "ATT";
                     responseRow["GraniteSpeed"] = "";
                     responseRow["GraniteSpeedUnit"] = "";
+                    responseRow["GraniteProductAlias"] = "FTTB";
 
                     bb2Added = true;
 
@@ -1721,8 +1721,7 @@ namespace EbondedCarrier.Services
                     responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
                     responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
                     responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed).Remove(0, 6);
-                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed).Remove(0, 6);
-                    responseRow["GraniteProductAlias"] = "";
+                    responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed).Remove(0, 6);           
                     responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
@@ -1734,6 +1733,7 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteVendor"] = "ATT";
                     responseRow["GraniteSpeed"] = "";
                     responseRow["GraniteSpeedUnit"] = "";
+                    responseRow["GraniteProductAlias"] = "";
                 }
                 else if (attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("ADSL In Region - Direct")).FirstOrDefault() != null)
                 {
@@ -1754,6 +1754,7 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteVendor"] = "ATT";
                     responseRow["GraniteSpeed"] = "";
                     responseRow["GraniteSpeedUnit"] = "";
+                    responseRow["GraniteProductAlias"] = "";
                 }
 
                 response.Rows.Add(responseRow);
