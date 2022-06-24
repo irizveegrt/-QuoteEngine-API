@@ -653,7 +653,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #region BroadBand
         public async Task<PimResponse> QueryPIMApi_ByBBVendor(int quoteRequestLocationProductID,
-                        List<Connected2FiberResponseDto> _connectFiberResponseList,
+                        Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null; int RequestDbId;
@@ -665,7 +665,7 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 //1. Get A4 Speeds, IpQuantity
-                Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
+                //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
                 
                 string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                 string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
@@ -846,8 +846,17 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
                     ++i;
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto, marketType);
-                    _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, _connectFiberResponseList, _listPimSearchRecord);
+
+                    if (dto.GraniteVendor.ToUpper() == "ATT")
+                    {
+                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB_ATT(dto, marketType);
+                        _pimResponse = await QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                    else
+                    {
+                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
                 }
             }
             else
@@ -859,6 +868,7 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
+        
         protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, MarketTypeDtos marketType=null)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
@@ -918,27 +928,27 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
 
-                    //1.Circuit 
+                    //1.Circuit : Filter by Speed for response
                     listPimSearch.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
-                                ProductType = "SERVICE",
-                            ProductGroup = item.GraniteProductGroup,
-                            AccessType = item.GraniteAccessType,//cable
-                                ProductDesc = "INTERNET ACCESS",
-                            ProductDetail1 = item.IpType, //static or dynamic
-                                ProductDetail2 = "MONTHLY SERVICE",
-                            StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
+                    new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                        ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
+                            ProductType = "SERVICE",
+                        ProductGroup = item.GraniteProductGroup,
+                        AccessType = item.GraniteAccessType,//cable
+                            ProductDesc = "INTERNET ACCESS",
+                        ProductDetail1 = item.IpType, //static or dynamic
+                            ProductDetail2 = "MONTHLY SERVICE",
+                        StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
                             VendorName = itemGrtVendor,// item.GraniteVendor,
-                                ContractTerm = _term,
-                            Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType
-                        });
+                            ContractTerm = _term,
+                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType
+                    });
 
 
                     //2. BB IP Block
-                    if(!itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    if (!itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
                     {
                         if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
                         {
@@ -947,7 +957,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                     ProductFamily = "BROADBAND", //item.ProductFamily,
-                                ProductType = "FEATURE",
+                                    ProductType = "FEATURE",
                                     ProductGroup = item.GraniteProductGroup,
                                     AccessType = item.GraniteAccessType,
                                     ProductDesc = "INTERNET ACCESS",
@@ -955,16 +965,16 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDetail2 = "IP BLOCK",
 
                                     VendorName = itemGrtVendor, //item.GraniteVendor,
-                                ContractTerm = _term,
-                                //Get IpQuantity = item.A3IpQuantity or lower than this
+                                    ContractTerm = _term,
+                                    //Get IpQuantity = item.A3IpQuantity or lower than this
 
-                                StateCode = item.State
-                                //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
+                                    StateCode = item.State
+                                    //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
 
-                            });
+                                });
                         }
                     }
-                    
+
 
                     //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
@@ -1000,7 +1010,8 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term,
                             ProductCode = "BB-MO-001"
                         });
-                }
+
+                } //end for loop
 
 
 
@@ -1008,6 +1019,284 @@ namespace ServiceAvailabilityAPI.Services
             });
 
             return listPimSearch;
+        }
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, MarketTypeDtos marketType = null)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+
+            await Task.Run(() =>
+            {
+                int countPimCall = 0;
+
+                var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+
+                 //ATT : RuleNo_BB002 
+
+                //1.Circuit : Filter by Speed for response
+                listPimSearch.Add(
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                    ProductFamily = "BROADBAND",
+                    ProductType = "SERVICE",
+                    ProductGroup = item.GraniteProductGroup,
+                    AccessType = item.GraniteAccessType,//e.g dryloop
+                    ProductDesc = "INTERNET ACCESS",
+                    ProductDetail1 = item.IpType, //static or dynamic
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    StateCode = item.State,
+                    VendorName = item.GraniteVendor,
+                    ContractTerm = _term,
+                    Market = null,
+                    // Filter in response ProductAlias= item.GraniteProductAlias and Speed
+                });
+
+                
+                //2. BB IP Block
+
+                if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
+                {
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND", //item.ProductFamily,
+                            ProductType = "FEATURE",
+                            ProductGroup = item.GraniteProductGroup,
+                            AccessType = item.GraniteAccessType,
+                            ProductDesc = "INTERNET ACCESS",
+                            ProductDetail1 = item.IpType,
+                            ProductDetail2 = "IP BLOCK",
+                            VendorName = item.GraniteVendor, //item.GraniteVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State
+                            //Get IpQuantity = item.A3IpQuantity or lower than this
+                            // ProductAlias = null : Filter in Response
+                        });
+                }
+
+                //3. Installation: 
+                if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
+                {
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND", //item.ProductFamily,
+                            ProductType = "SERVICE",
+                            ProductGroup = item.GraniteProductGroup,
+                            AccessType = item.GraniteAccessType,
+                            ProductDetail1 = item.IpType,
+                            ProductDetail2 = "INSTALLATION",
+                            VendorName = item.GraniteVendor,
+                            ContractTerm = _term
+                           // ProductAlias = null : Filter in Response
+                        });
+                }
+
+                //4: Modem : Always Added
+                listPimSearch.Add(
+                    new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                        ProductFamily = "BROADBAND", //item.ProductFamily,
+                        ProductType = "EQUIPMENT",
+                        ProductDesc = "MODEM",
+                        ProductDetail1 = "DEVICE",
+                        VendorName = item.GraniteVendor,
+                        ContractTerm = _term,
+                        ProductCode = "BB-MO-001"
+                        // ProductAlias = null : Filter in Response
+                    });
+
+
+            });
+
+            return listPimSearch;
+        }
+
+        public async Task<PimResponse> QueryPIMApi_ByBBVendor_ATT(int quoteRequestLocationProductID,
+                        Connected2FiberResponseDto connectedResponse,
+                        List<PimSearch> _pimSearchList)
+        {
+            PimResponse pimResponse = null; int RequestDbId;
+            decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
+            int? A3ipQuantity = null;
+            string graniteProductAlias = "N/A"; //default for Null we grt from Pim
+            string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
+
+            string strConvertUnit = string.Empty;
+            try
+            {
+                //1. Filter variables : A4 Speeds, IpQuantity , ProductAlias
+                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+
+                A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                
+                A3ipQuantity = connectedResponse.A3IpQuantity;
+                graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias)? graniteProductAlias : connectedResponse.GraniteProductAlias;
+                
+                #region Get RequestID
+                //2.Request Saving
+                List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                //2.1Request is saving for only unique locationProductId
+                RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
+                pimResponse = await ConnectPIMApi(_pimSearchList);
+
+                //4 PIM API Response
+                #region Process for Response
+                if (pimResponse.status == "success")
+                {
+
+                    List<PimProduct> pimResponseData = pimResponse.data.ToList();
+                    grtVendorDecidedWhenMultipleVendorExist = pimResponseData.FirstOrDefault().vendorName.ToUpper(); //By Default: When single vendor exists
+
+
+                    #region RuleNo_BB002 
+
+                    //1. Find Right min speed - MRC
+
+                    var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
+                    if (_multipleRecords != null && _multipleRecords.Count() > 0)
+                    {
+                        var _recordFilteredBySpeed = _multipleRecords
+                            .Where(r => 
+                                    r.productAlias == graniteProductAlias &&
+                                    r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && 
+                                    r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                            .GroupBy(data => data.callerQueryId)
+                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        if (_recordFilteredBySpeed == null)
+                        {
+                            _recordFilteredBySpeed = _multipleRecords
+                           .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                           .GroupBy(data => data.callerQueryId)
+                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                            //if No greater than or Equal found pick lowest closet rule : Worst Case
+                            if (_recordFilteredBySpeed == null)
+                            {
+                                _recordFilteredBySpeed = _multipleRecords
+                                .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                                .GroupBy(data => data.callerQueryId)
+                                .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                            }
+                        }
+
+                        if (_recordFilteredBySpeed != null)
+                        {
+                            grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
+
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" 
+                                    && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredBySpeed.index);
+                        }
+
+
+                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
+                                 s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                );
+                    }
+
+                    //2. Find IP Block IPQuantity - lower than or equal
+                    var _multipleRecordsIPqty = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                                        && r.hasErrors == false).ToList();
+                    if (_multipleRecordsIPqty != null)
+                    {
+                        var _recordFilteredByIpQty = _multipleRecordsIPqty
+                            .Where(i => i.productAlias == graniteProductAlias && i.ipQuantity <= A3ipQuantity)
+                            .OrderByDescending(or => or.ipQuantity)
+                            .FirstOrDefault();
+
+                        if (_recordFilteredByIpQty != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredByIpQty.index);
+                        else
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                    && s.hasErrors == false);
+
+                    }
+
+                    //3. Find Installation ProductAlias=null
+                    var _multipleRecordsIPBlock = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
+                    if (_multipleRecordsIPBlock != null)
+                    {
+                        var _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            .Where(p => p.productAlias == graniteProductAlias )
+                            .FirstOrDefault();
+                        if (_recordFilteredByProductAlias != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                && s.index != _recordFilteredByProductAlias.index);
+                        else
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                );
+                    }
+
+                    //4. Find MODEM with selected graniteVendor
+                    var _multipleRecordsModem = pimResponseData
+                                                    .Where(r => r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
+                    if (_multipleRecordsModem != null)
+                    {
+                        var _recordFilteredByProductModem = _multipleRecordsModem
+                            .Where(p => p.productAlias == graniteProductAlias)
+                            .FirstOrDefault();
+                        if (_recordFilteredByProductModem != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
+                                && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                && s.index != _recordFilteredByProductModem.index);
+                        else
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
+                                && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                                );
+                    }
+
+
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                RequestDbId,
+                                GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
+                                );
+
+                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                }
+                else
+                {
+                    pimResponse = null;
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                }
+                #endregion
+
+            }
+            catch (Exception e)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+            }
+
+
+            return pimResponse;
         }
 
         #endregion

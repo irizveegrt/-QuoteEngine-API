@@ -144,7 +144,7 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-            //PIM Call Starts
+            //PIM Call invocation: with Default Flag set with Cheapest product 
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 try
