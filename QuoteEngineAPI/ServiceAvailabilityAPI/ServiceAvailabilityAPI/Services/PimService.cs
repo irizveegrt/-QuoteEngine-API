@@ -888,12 +888,6 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
-                    //Check MarketType
-                    if(CarrierByMarket.Contains(itemGrtVendor))
-                    {
-                       marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
-                    }
-
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
@@ -934,6 +928,11 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
+                    //Check MarketType
+                    if (CarrierByMarket.Contains(itemGrtVendor))
+                    {
+                        marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
+                    }
 
                     //1.Circuit : Filter by Speed for response
                     listPimSearch.Add(
