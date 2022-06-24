@@ -341,8 +341,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
 			dt.Columns.Add("AbfInterval", typeof(string));
 			dt.Columns.Add("siteName", typeof(string));
-			dt.Columns.Add("insideWireRecommendedCode", typeof(string));
-			dt.Columns.Add("GraniteProductAlias", typeof(string)); 
+			dt.Columns.Add("insideWireRecommendedCode", typeof(string));		
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
 			dt.Columns.Add("GraniteProductDescription", typeof(string));
@@ -354,6 +353,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteVendor", typeof(string));
 			dt.Columns.Add("GraniteSpeed", typeof(string));
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+			dt.Columns.Add("GraniteProductAlias", typeof(string));
 
 
 			return dt;

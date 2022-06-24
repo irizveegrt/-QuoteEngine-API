@@ -24,6 +24,7 @@ namespace Domain.Model
         public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
         public string GraniteVendor { get; set; }
+        public string GraniteProductAlias { get; set; }
        
     }
 }

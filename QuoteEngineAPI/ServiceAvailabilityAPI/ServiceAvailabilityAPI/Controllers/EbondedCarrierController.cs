@@ -95,10 +95,10 @@ namespace ServiceAvailabilityAPI.Controllers
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(SpectrumPrequalRequest.Locations.Zip);
+           /* var marketType = await _networkIntelligenceService.QueryBBMarketType(SpectrumPrequalRequest.Locations.Zip);
 
             var _pimResponse = await _pimService.QueryPIMApiForBB(SpectrumPrequalRequest.QuoteRequestLocationProductIds[0], marketType);
-
+           */
             return result;
         }
 
