@@ -163,11 +163,11 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<MarketTypeDtos> QueryBBMarketType(string zipCode)
+        public async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode)
         {
             var listMarketType = await _broadbandRepository.GetBroadBandMarketType(zipCode.Split('-')[0]);
 
-            return listMarketType.FirstOrDefault();
+            return listMarketType;
         }
 
 

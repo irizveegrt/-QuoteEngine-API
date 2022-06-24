@@ -42,7 +42,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, MarketTypeDtos marketType=null)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType=null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
             
@@ -144,7 +144,7 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-            //PIM Call Starts
+            //PIM Call invocation: with Default Flag set with Cheapest product 
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 try
