@@ -42,7 +42,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, MarketTypeDtos marketType=null)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType=null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
             

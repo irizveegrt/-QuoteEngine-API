@@ -829,7 +829,7 @@ namespace ServiceAvailabilityAPI.Services
             return pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, MarketTypeDtos marketType =null)
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType =null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
 
@@ -849,7 +849,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
-                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB_ATT(dto, marketType);
+                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB_ATT(dto);
                         _pimResponse = await QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
@@ -869,12 +869,13 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, MarketTypeDtos marketType=null)
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes =null)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
-            //
+            //List Carrier related with MarketType
             List<string> CarrierByMarket =new List<string>(){"Atlantic Broadband","Windstream", "RCN","WAVE","WOW" };
+            MarketTypeDtos marketType = null;
 
             await Task.Run(() =>
             {
@@ -887,6 +888,12 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
+                    //Check MarketType
+                    if(CarrierByMarket.Contains(itemGrtVendor))
+                    {
+                       marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
+                    }
+
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
@@ -1020,7 +1027,7 @@ namespace ServiceAvailabilityAPI.Services
 
             return listPimSearch;
         }
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, MarketTypeDtos marketType = null)
+        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
