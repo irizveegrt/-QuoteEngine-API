@@ -1,4 +1,5 @@
-﻿using System;
+﻿#region Using
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,7 @@ using ServiceAvailabilityAPI.Handlers;
 using System.Net.Http.Headers;
 using System.Linq;
 using NetworkIntelligence.Services;
+#endregion
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -94,10 +96,6 @@ namespace ServiceAvailabilityAPI.Controllers
             EbondedCarrierResponse result = await _ebondedCarrierService.QuerySpectrumPrequal(SpectrumPrequalRequest);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
-
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(SpectrumPrequalRequest.Locations.Zip);
-
-            var _pimResponse = await _pimService.QueryPIMApiForBB(SpectrumPrequalRequest.QuoteRequestLocationProductIds[0], marketType);
 
             return result;
         }

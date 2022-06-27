@@ -23,7 +23,7 @@ namespace ServiceAvailabilityAPI.Handlers
         }
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
-            string verizonToken = string.Empty;
+            string returnToken = string.Empty;
             try
             {
                 using (var client = new HttpClient())
@@ -44,15 +44,15 @@ namespace ServiceAvailabilityAPI.Handlers
                     var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
 
                     //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
-                    verizonToken = token?.Access_token;
+                    returnToken = token?.Access_token;
 
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError("EbondedCarrierService Failed GenerateOAuth2TokenAsync", ex.Message);
             }
-            return verizonToken;
+            return returnToken;
         }
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string grant)
         {
@@ -84,7 +84,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError("EbondedCarrierService Failed GenerateOAuth2TokenAsync", ex.Message);
             }
             return returnToken;
         }

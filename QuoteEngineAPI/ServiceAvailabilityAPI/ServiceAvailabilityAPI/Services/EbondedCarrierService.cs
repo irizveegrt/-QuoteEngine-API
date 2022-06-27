@@ -1,4 +1,5 @@
-﻿using System;
+﻿#region Using
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -27,6 +28,7 @@ using System.ServiceModel.Channels;
 using System.Security.Cryptography.X509Certificates;
 using System.IO;
 using System.Text.RegularExpressions;
+#endregion
 
 namespace EbondedCarrier.Services
 {
@@ -565,80 +567,48 @@ namespace EbondedCarrier.Services
                 //get Access Token     
                 var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
 
-                LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                clRequest = LumenRequestMapper(location);
-                ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader = LumenHeaderMapper();
-
-
-                //var client = new lsrportClient();
-                //EndpointAddress endpointAddress = new EndpointAddress(_config.LumenAPIConfig.APIUrl);
-                //client.Endpoint.Address = endpointAddress;
-                ////client.Endpoint.Contract.ContractType.sec = BasicHttpSecurityMode.Transport;
-                //ServicePointManager.Expect100Continue = true;
-                //ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                //var result = await client.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
-
-
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(_config.LumenAPIConfig.APIUrl);
-                req.Headers["Authorization"] = string.Format("Bearer {0}", access_token);
-                req.Headers.Add("SOAPAction", "\"http://tempuri.org/Register\"");
-                req.ContentType = "text/xml;charset=\"utf-8\"";
-                req.Accept = "text/xml";
-                req.Method = "POST";
-
-                String SoapMessage = @"""<soapenv:Header>""" + Serializer.SerializeToXmlString(_tmlHeader) + "</soapenv:Header><soapenv:Body>" + Serializer.SerializeToXmlString(clRequest);
-                using (Stream stm = req.GetRequestStream())
+                if (access_token != null)
                 {
-                    using (StreamWriter stmw = new StreamWriter(stm))
+                    LSR_PO_REQ clRequest = new LSR_PO_REQ();
+                    clRequest = LumenRequestMapper(location);
+                    ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader = LumenHeaderMapper();
+
+                    var binding = new BasicHttpsBinding();
+                    var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                    dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
+                    var serviceClient = channelFactory.CreateChannel();
+                    LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+
+                    using (new OperationContextScope((IClientChannel)serviceClient))
                     {
-                        stmw.Write(SoapMessage);
+                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+
+                        MessageHeader tmlHeader = MessageHeader.CreateHeader("tMLHeader", "", _tmlHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
+                        request.Headers["Authorization"] = string.Format("Bearer {0}", access_token);
+
+                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+
+                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(_tmlHeader) + Serializer.SerializeToXmlString(clRequest));
+                        LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                    }
+
+
+                    DataTable dt = new DataTable();
+                    //Save Lumen Response                           
+                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = true;
+                        dto.Status = "success";
                     }
                 }
-
-
-                try
+                else
                 {
-                    WebResponse response = req.GetResponse();
-                    StreamReader sr = new StreamReader(response.GetResponseStream());
-                }
-                catch (Exception ex)
-                {
-
-                }
-
-
-                //var binding = new BasicHttpsBinding();
-                //var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
-                //dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
-                //var serviceClient = channelFactory.CreateChannel();
-                LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
-
-                //var string1 = Serializer.SerializeToXmlString(_tmlHeader);
-                //var string2 = Serializer.SerializeToXmlString(clRequest);
-
-                //using (new OperationContextScope((IClientChannel)serviceClient))
-                //{
-                //    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-                //    //request.Headers["tmlHeader"] = Serializer.SerializeToXmlString(_tmlHeader);
-                //    request.Headers["Authorization"] =  string.Format("Bearer {0}", access_token);
-                //    //request.Headers.Add("tmlHeader", Serializer.SerializeToXmlString(_tmlHeader));
-                //    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
-
-                //    var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(_tmlHeader) + Serializer.SerializeToXmlString(clRequest));
-                //    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
-                //}
-
-
-                DataTable dt = new DataTable();
-                //Save Lumen Response                           
-                if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
-                {
-                    dto = new();
-                    //dto.QuoteRequestId = requestId;
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = true;
-                    dto.Status = "success";
+                    _logger.LogInformation("EbondedCarrierService Lumen Token fialed");
                 }
 
             }
@@ -702,13 +672,12 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
                     quoteRequestLocationProductId);
 
-
-
                 //Map request
-                ServiceAvailabilityAPI.Handlers.Frontier.localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
+                localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
                 frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
-                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader _tmlHeader = HeaderTmlMessage();
+                FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
+                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
@@ -726,12 +695,30 @@ namespace EbondedCarrier.Services
 
                     var serviceClient = channelFactory.CreateChannel();
                     binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
+                    localserviceporesponse FrontierResponse = new localserviceporesponse();
+
+                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    {
+                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+
+                        MessageHeader SecurityHeader = MessageHeader.CreateHeader("Security", "", securityHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
 
 
-                    var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(frontierRequest));
+                        MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "", tmlHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
+
+                        //request.Headers.Add("Security", Serializer.SerializeToXmlString(securityHeader));
+                        //request.Headers.Add("tMLHeader", Serializer.SerializeToXmlString(tmlHeader));
+                        //OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+
+                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
+                        FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                    }
 
 
-                    var FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+          
+
                     localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
@@ -1950,24 +1937,38 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Frontier
-        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader HeaderTmlMessage()
+        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader FrontierHeaderTml()
         {
             const int iRandomValue = 1;
 
             var _tmlHeader = new ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader
             {
-                //ApplicationType = drow["ApplicationType"].ToString(),
-                //CorrelationID = string.Format("{0}", drow["CorrelationID"].ToString() + 1),
-                //ApplicationVersion = drow["ApplicationVersion"].ToString(),
-                //TrackID = string.Format("{0}", drow["TrackID"].ToString() + 1),
-                //TransportID = "GRNT_LSRFTRLSORPO" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
-                //From = drow["eBondFrom"].ToString(),
-                //To = drow["eBondTo"].ToString(),
+                ApplicationType = "TMLAPP",
+                CorrelationID = string.Format("{0}", 1),
+                ApplicationVersion = "1.0",
+                TrackID = string.Format("{0}", 1),
+                TransportID = "GRNT_LSRFTRLSORPO" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+                From = "GTFTRPO",
+                To = "FTRPO",
                 SendTimestamp = DateTime.Now,
                 RetryCount = "0"
             };
 
             return _tmlHeader;
+
+        }
+        public FrontierSoapHeader.SecurityHeader FrontierHeaderSecurity()
+        {
+          var securityHeader = new FrontierSoapHeader.SecurityHeader
+            {
+                UsernameToken = new FrontierSoapHeader.UsernameTokenHeader
+                {
+                    Username = "grntuser",
+                    Password = "grntpwd"
+                }
+            };
+
+            return securityHeader;
 
         }
         public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID)
