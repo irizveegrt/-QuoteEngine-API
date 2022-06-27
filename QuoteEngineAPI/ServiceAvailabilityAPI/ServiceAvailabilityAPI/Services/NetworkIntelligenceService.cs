@@ -192,14 +192,13 @@ namespace NetworkIntelligence.Services
            // bool blnRtn = false;
             var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
 
-            PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault(); 
-            //PreferredProductDtos selectedProduct2 = listProduct.FirstOrDefault(); 
-
             if (listProduct.Count() == 0)
             {
                 return null;
             }
-           
+
+            var givenProductInfo = listProduct.FirstOrDefault();
+
             if (listProduct.Any(v => v.VendorName == "Granite"))
                 return listProduct.FirstOrDefault(v => v.VendorName == "Granite");
 
@@ -222,8 +221,8 @@ namespace NetworkIntelligence.Services
             PreferredProductDtos requestedSpeed = new PreferredProductDtos()
             {
                 PerferredProduct1 = "Requested",
-                DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
-                UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
+                DownloadSpeedInKbps = givenProductInfo.RequestedDownloadSpeed * 1024,
+                UploadSpeedInKbps = givenProductInfo.RequestedUploadSpeed * 1024
             };
 
 
@@ -231,15 +230,15 @@ namespace NetworkIntelligence.Services
             List<PreferredProductDtos> preferredProductsType1 = new();
             List<PreferredProductDtos> preferredProductsType2 = new();
 
-            preferredProductsType1 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct1 ||
-                a.ProductGroup == selectedProduct1.PerferredProduct1).ToList();
+            preferredProductsType1 = listProduct.Where(a => a.AccessType == givenProductInfo.PerferredProduct1 ||
+                a.ProductGroup == givenProductInfo.PerferredProduct1).ToList();
 
             preferredProductsType1.ForEach(a => a.customType = "A");
 
-            preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2 ||
-                a.ProductGroup == selectedProduct1.PerferredProduct2).ToList();
+            preferredProductsType2 = listProduct.Where(a => a.AccessType == givenProductInfo.PerferredProduct2 ||
+                a.ProductGroup == givenProductInfo.PerferredProduct2).ToList();
 
-            preferredProductsType1.ForEach(a => a.customType = "B");
+            preferredProductsType2.ForEach(a => a.customType = "B");
 
             //if (preferredProductsType1 != null && preferredProductsType1.Count() > 0)
             //{
@@ -260,15 +259,15 @@ namespace NetworkIntelligence.Services
            
             var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-                                   .OrderBy(z => z.Price);
+                                   .OrderBy(z => z.Price).ToList();
             var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-                                   .OrderBy(z => z.Price);
+                                   .OrderBy(z => z.Price).ToList();
             if (selectType1BySpeed != null && selectType2BySpeed != null)
             {
                 var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
-                    .OrderBy(a=> preferences.IndexOf(a.customType))
-                    .ThenBy(z => z.Price);
+                    .OrderBy(a => preferences.IndexOf(a.customType));
+                    //.ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
 
