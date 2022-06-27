@@ -23,6 +23,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly POTSService _potsService;
+        private readonly QuoteRepository _quoteRepository; 
         private static Stopwatch stopWatch;
         private Stopwatch operationStopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -69,44 +70,55 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
+                var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
 
-                NPANXXResponse  returnEventData1 =  new NPANXXResponse();
-                returnEventData1 =
-                    await _potsService.CallNPANXXInfo(returnEventData,  operationStopWatch);
+                if(isTelephoneNum)
+                {
 
-            // Calling the Save Proc to save the Internal response
+                    NPANXXResponse returnEventData1 = new NPANXXResponse();
+                    returnEventData1 =
+                        await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
 
-            PotsResponse pots = new PotsResponse();
+                    // Calling the Save Proc to save the Internal response
 
-            var postPOTSdata = new PotsResponse()
-            {
-                QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
-                GraniteProductDescription = context.Message.productDescription,
-                GraniteProductGroup = context.Message.productGroup,
-                GraniteProductFamily = context.Message.productFamily,
-                GraniteVendor = returnEventData1.Carrier,
-                State = returnEventData1.StateCode,
-                UsageGroup = returnEventData1.UsageGroup,
-                RateGroup = returnEventData1.RateGroup,
-                GraniteProductType = context.Message.ProductType,
-                USOC = "ACCEL",
-                term = context.Message.term,
-                Vendor = context.Message.vendor
-            };
+                    PotsResponse pots = new PotsResponse();
 
-            int result;
+                    var postPOTSdata = new PotsResponse()
+                    {
+                        QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
+                        GraniteProductDescription = context.Message.productDescription,
+                        GraniteProductGroup = context.Message.productGroup,
+                        GraniteProductFamily = context.Message.productFamily,
+                        GraniteVendor = returnEventData1.Carrier,
+                        State = returnEventData1.StateCode,
+                        UsageGroup = returnEventData1.UsageGroup,
+                        RateGroup = returnEventData1.RateGroup,
+                        GraniteProductType = context.Message.ProductType,
+                        USOC = "ACCEL",
+                        term = context.Message.term,
+                        Vendor = context.Message.vendor
+                    };
 
-           result =  await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+                    int result;
 
-            if (result == 0)
-            {
-                #region PIM Call
+                    result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+
+                    if (result == 0)
+                    {
+                        #region PIM Call
 
 
-                returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
+                        returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
 
-                #endregion
-            }
+                        #endregion
+                    }
+                }
+                else
+                {
+                    _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null" );
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
+
+                }
 
             //check and wake up downstream APIs if not already awake.
             AwakeDownstreamAPIs(_logger);
@@ -150,6 +162,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 stopWatch.Restart();
                 callHealthCheckAPIS(_logger);
             }
+        }
+
+        public bool CheckTelephone(string telephoneNum)
+        {
+            bool isSuccess = true;
+
+            if (string.IsNullOrEmpty(telephoneNum))
+            {
+                isSuccess = false;
+            }
+
+            return isSuccess;
+
         }
 
         static void callHealthCheckAPIS(ILogger<POTSServiceEventConsumer> _logger)

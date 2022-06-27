@@ -102,8 +102,25 @@ namespace QuoteEngineAPI.Controllers
                     throw new Exception("ContactName is required");
                 }
 
+
+                // Condition for POTS when its only one location with one Product that is POTS
+                 if(request.quoteLocationProducts[0].graniteQuoteLocationProducts.Count == 1)
+                    {
+                          if(request.quoteLocationProducts[0].graniteQuoteLocationProducts[0].productType == "POTS")
+                     {
+                        if (string.IsNullOrEmpty(request.quoteLocationProducts[0].quoteTelephone))
+                        {
+                            throw new Exception("Location Phonenumber Required when Product is only POTS");
+                        }
+                     }
+                   
+                    }
+                
+
+
                 //SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
 
                 //check and wake up downstream APIs if not already awake.
                 AwakeDownstreamAPIs(_logger);

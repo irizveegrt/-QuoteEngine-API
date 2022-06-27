@@ -49,7 +49,8 @@ namespace QE.Business.Entities
         NoRecordFound, // used :  BS
         NoEbondedCarrierFound,
         PendingNPANXX,
-        SaveInternalPOTSResponse
+        SaveInternalPOTSResponse,
+        PotsValidationError
        
 
     }

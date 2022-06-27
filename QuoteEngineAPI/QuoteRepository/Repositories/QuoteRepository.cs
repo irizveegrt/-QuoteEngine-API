@@ -377,6 +377,8 @@ namespace DomainQE.Repositories
 				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
 				new SqlMetaData("IsSurcharge",SqlDbType.Bit),
+				new SqlMetaData("ProductDetail1",SqlDbType.VarChar,255)
+		
 			};
 
 			foreach (var location in req.quoteLocationProducts)
@@ -436,6 +438,8 @@ namespace DomainQE.Repositories
 							throw new ValidationException("Invalid Speed format ");
 						}
 					}
+
+					// Adding Error for POTS Line from not being processed ..
 
 					recordP.SetValue(1, counter); //QuoteLocationID
 					recordP.SetValue(2, product.graniteQuoteLocationProductID);
