@@ -520,12 +520,25 @@ namespace ServiceAvailabilityAPI.Services
 
                             });
 
-                        
+                        //2. CLASS OF SERVICE : PIP
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "SERVICE",
+                                ProductGroup = "Layer 3",
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "PIP",
+                                ProductDetail1 = "CLASS OF SERVICE",
+                                VendorName = "Granite",
+                                ContractTerm = _term,
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
+                                ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+                            });
 
                     }
-
-
-
                 }
 
 
