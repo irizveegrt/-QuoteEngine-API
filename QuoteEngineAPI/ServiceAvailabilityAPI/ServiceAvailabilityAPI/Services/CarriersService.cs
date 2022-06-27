@@ -102,7 +102,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
 
                         }
                         else
