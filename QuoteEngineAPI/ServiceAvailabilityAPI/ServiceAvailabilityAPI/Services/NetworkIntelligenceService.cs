@@ -178,114 +178,155 @@ namespace NetworkIntelligence.Services
                 await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
             return true;
         }
+
+        /// <summary>
+        /// Rule1: If Vendor: Granite then take this as Preferred Product
+        /// Rule2: If Vendor: GRANITE RURAL BROADBAND then skip and thenfind best
+        /// Rule3: If More than one Vendor: Selected first from PerferredProduct and if not matched then PerferredProduct2
+        /// Match Criteria: First by Speed and then Price
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <returns></returns>
         public async Task<PreferredProductDtos> FindPreferredProduct(int quoteRequestLocationProductId)
         {
            // bool blnRtn = false;
             var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
 
-            PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault();
-            PreferredProductDtos selectedProduct2 = listProduct.LastOrDefault(); //:Only 2 in list for A3 accessType and A3 accessType2 
+            PreferredProductDtos selectedProduct1 = listProduct.FirstOrDefault(); 
+            //PreferredProductDtos selectedProduct2 = listProduct.FirstOrDefault(); 
 
-           if(listProduct.Count() == 0)
+            if (listProduct.Count() == 0)
             {
                 return null;
             }
-           else if(listProduct.Count() ==1)
-            {
-                return selectedProduct1;
-            }
-            else if (listProduct.Count() > 1)
-            {
-                selectedProduct2 = listProduct.LastOrDefault();
-                //And Proceed below
-            }
-
-           if(listProduct.Any(v=>v.VendorName == "GRANITE RURAL BROADBAND"))
-            {
-                return listProduct.FirstOrDefault(v => v.VendorName != "GRANITE RURAL BROADBAND");
-            }
-
+           
             if (listProduct.Any(v => v.VendorName == "Granite"))
                 return listProduct.FirstOrDefault(v => v.VendorName == "Granite");
 
-            PreferredProductDtos requestedItem = new PreferredProductDtos()
+            else if (listProduct.Any(v => v.VendorName == "GRANITE RURAL BROADBAND"))
+            {
+                listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
+            }
+
+            if (listProduct.Count() == 1)
+            {
+                return listProduct.FirstOrDefault();
+            }
+            else if (listProduct.Count() == 0)
+            {
+                return null;
+            }
+            //else Proceed below
+
+            //1. Prepare for Speed Mapping in same unit - Kbps
+            PreferredProductDtos requestedSpeed = new PreferredProductDtos()
             {
                 PerferredProduct1 = "Requested",
                 DownloadSpeedInKbps = selectedProduct1.RequestedDownloadSpeed * 1024,
                 UploadSpeedInKbps = selectedProduct1.RequestedUploadSpeed * 1024
             };
-            List<PreferredProductDtos> listCollection = new List<PreferredProductDtos>()
-            {
-               // requestedItem,
-                new PreferredProductDtos()
-                {
-                    PerferredProduct1 = "PerferredProduct1",
-                    DownloadSpeedInKbps = selectedProduct1.DownloadSpeedInKbps,
-                    UploadSpeedInKbps = selectedProduct1.UploadSpeedInKbps
-                },
-                new PreferredProductDtos()
-                {
-                    PerferredProduct1 = "PerferredProduct2",
-                    DownloadSpeedInKbps = selectedProduct2.DownloadSpeedInKbps,
-                    UploadSpeedInKbps = selectedProduct2.UploadSpeedInKbps
-                }
-            };
-            listCollection.OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps);
-          
-            
-            //if (selectedProduct1.PerferredProduct1 == selectedProduct2.PerferredProduct2) // When both Same e.g CABLE and CABLE
-            //{
-               int idown= decimal.Compare(selectedProduct1.DownloadSpeedInKbps, selectedProduct2.DownloadSpeedInKbps);
-               int iup = decimal.Compare(selectedProduct1.UploadSpeedInKbps, selectedProduct2.UploadSpeedInKbps);
 
-                if(idown == 0 && iup == 0 ) //same down and up speed
+
+            //2. Group by PreferredType and order it
+            List<PreferredProductDtos> preferredProductsType1 = new();
+            List<PreferredProductDtos> preferredProductsType2 = new();
+
+            preferredProductsType1 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct1 ||
+                a.ProductGroup == selectedProduct1.PerferredProduct1).ToList();
+
+            preferredProductsType1.ForEach(a => a.customType = "A");
+
+            preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2 ||
+                a.ProductGroup == selectedProduct1.PerferredProduct2).ToList();
+
+            preferredProductsType1.ForEach(a => a.customType = "B");
+
+            //if (preferredProductsType1 != null && preferredProductsType1.Count() > 0)
+            //{
+            //    preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2).ToList();
+            //}
+            //else if (preferredProductsType1 == null || preferredProductsType1.Count() == 0) //accessType not finding then look at ProductGroup
+            //{
+            //    preferredProductsType1 = listProduct.Where(a => a.ProductGroup == selectedProduct1.PerferredProduct1).ToList();
+            //    preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2).ToList();
+            //}
+
+            List<String> preferences = new List<String> {"A","B" };
+                                            //listProduct.Select(s=>s.PerferredProduct1).FirstOrDefault() ,
+                                            //listProduct.Select(s=>s.PerferredProduct2).FirstOrDefault()};
+
+
+            //grouping
+           
+            var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
+                                             s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
+                                   .OrderBy(z => z.Price);
+            var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
+                                             s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
+                                   .OrderBy(z => z.Price);
+            if (selectType1BySpeed != null && selectType2BySpeed != null)
+            {
+                var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
+                    .OrderBy(a=> preferences.IndexOf(a.customType))
+                    .ThenBy(z => z.Price);
+                return sortedByPrice.FirstOrDefault();
+            }
+
+            /* Commented
+            //var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
+            //                                 s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
+            //                       .OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps).ThenBy(z => z.Price);
+            //var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
+            //                                 s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
+            //                       .OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps).ThenBy(z => z.Price);
+
+            if (selectType1BySpeed != null && selectType2BySpeed != null)
+            {
+                var PP1 = selectType1BySpeed.FirstOrDefault();
+                var PP2 = selectType2BySpeed.FirstOrDefault();
+
+                int idown = decimal.Compare(PP1.DownloadSpeedInKbps, PP2.DownloadSpeedInKbps);
+                int iup = decimal.Compare(PP1.UploadSpeedInKbps, PP2.UploadSpeedInKbps);
+
+                if (idown == 0 && iup == 0) //same down and up speed
                 {
-                    //Check Price only when same speed
-                    int iPrice = decimal.Compare(selectedProduct1.Price, selectedProduct2.Price);
-                    if (iPrice==0) return selectedProduct1;
-                    else if (iPrice < 0) return selectedProduct1; //s1 is less than s2
-                    else if (iPrice > 0) return selectedProduct2;
+                    //Check Price only when same speed and Pick cheapeast one
+                    int iPrice = decimal.Compare(PP1.Price, PP2.Price);
+                    if (iPrice == 0) return PP1;
+                    else if (iPrice < 0) return PP1; //s1 is less than s2
+                    else if (iPrice > 0) return PP2;
                 }
                 else if (idown == 0 && iup != 0) //same down but different up
                 {
-                    var returnMultiple = listCollection.Where(x => x.UploadSpeedInKbps >= requestedItem.UploadSpeedInKbps)
-                        .OrderBy(o => o.UploadSpeedInKbps);
-
-                    var selected = returnMultiple.FirstOrDefault();
-                    if (selected.PerferredProduct1 == "PerferredProduct1")
+                    if(iup<0)
                     {
-                        return selectedProduct1;
+                        return PP1;
                     }
-                    else
-                        return selectedProduct2;
+                    else if(iup>0)
+                    {
+                        return PP2;
+                    }
+                    
                 }
-                else if(idown != 0 )
+                else if (idown != 0) //Different speed
                 {
-                    //Different speed
-                    var returnMultiple = listCollection.Where(x => x.DownloadSpeedInKbps >= requestedItem.DownloadSpeedInKbps)
-                        .OrderBy(o => o.DownloadSpeedInKbps);
 
-                    var selected = returnMultiple.FirstOrDefault(); //Pick closet one.
-                    if (selected.PerferredProduct1 == "PerferredProduct1")
+                    if (idown < 0)
                     {
-                        return selectedProduct1;
+                        return PP1;
                     }
-                    else
-                        return selectedProduct2;
+                    else if (idown > 0)
+                    {
+                        return PP2;
+                    }
+                   
                 }
+            }    
+            */
+           
+
                 
-                
-            //}
-            //else
-            //{
-            //    if (selectedProduct1.PerferredProduct1 == "CABLE" && selectedProduct1.PerferredProduct1 == selectedProduct1.AccessType)
-            //        return selectedProduct1;
-            //    else if ( //selectedProduct1.PerferredProduct1 == "FIBER" &&
-            //        selectedProduct1.PerferredProduct1 == selectedProduct1.ProductGroup && selectedProduct1.AccessType == "DRY LOOP")
-            //        return selectedProduct1;
-            //    else
-            //        return selectedProduct2;
-            //}
+               
            
             return null;
         }

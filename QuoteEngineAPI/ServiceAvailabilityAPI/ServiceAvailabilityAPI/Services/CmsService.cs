@@ -42,50 +42,110 @@ namespace ServiceAvailabilityAPI.Services
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
-                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
-
-                    if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                    try
                     {
-                        foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+
+
+                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+
+                        if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                         {
-                            cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
-                        }
-
-                        //RequestID
-                        List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
-                        int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-
-                        cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
-
-                        if (RequestDbId != -1 || cmsApiResponseWrapper != null)
-                        {
-                            if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                            string _term = null;
+                            //Request 
+                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                             {
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                                continue;
+                                CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                                #region Apply Request Filter: update from above db resultset
+                                //Rule1 : Installation
+                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
+                                {
+                                    _term = cmsProductDetailsDto.ContractTerm;
+                                    cmsRequest.Term = null;
+                                }
+                                //Rule2: Equipment
+                                else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                                {
+                                    //todo
+                                }
+                                #endregion
+
+                                cmsApiRequests.Add(cmsRequest);
                             }
-                            else //saved failed
+
+                            //RequestID
+                            List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                            //Response
+                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
+
+                            #region Response Filter
+                            var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
+                            List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                            foreach (var id in distinctPimResponseId)
                             {
+                                //Rule1 for Install 
+                                if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL"))
+                                {
+                                    var listFilteredInstall = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL");
+                                    CmsApiResponse _itemFiltered = new();
+
+                                    if (listFilteredInstall.Count() == 1)
+                                        _itemFiltered = listFilteredInstall.FirstOrDefault();
+                                    else
+                                    {
+                                        _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
+                                        if (_itemFiltered == null)
+                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == _term).OrderBy(c => c.Cost).FirstOrDefault();
+                                    }
+
+                                    //Skip other if more returned
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                }
+
+                                //Rule2: Equipment
+                                //Rule3:Product Name logic - filter out teleworker and other rules for different carriers. 
+                                dto.RemoveAll(s => s.CallerQueryId == id && s.ProductName == "Teleworker");
+
+                            }
+                            #endregion
+
+
+                            if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                            {
+                                if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                                {
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                                    continue;
+                                }
+                                else //saved failed
+                                {
+
+                                }
+
+                            }
+                            //else //No returned from CMS Api or save failed
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
 
                             }
 
                         }
-                        //else //No returned from CMS Api or save failed
+                        else
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                            _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                            //update status- Final 
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                         }
-
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                        //update status- Final 
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
-
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
 
                 }//end for loop
 
@@ -94,7 +154,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
                 return false;
             }
 
@@ -116,8 +176,20 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                         {
-                            cmsApiRequests.Add(new CmsApiRequest(cmsProductDetailsDto));
+                        CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                        #region Apply Request Filter: update from above db resultset
+                        //RuleE1 : Equipment
+                       if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                        {
+                            //todo : Review
+                            //ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup); 
+                            //ProductPartNumber = NaToNull(cmsProductDetailsDto.ProductPartNumber);
                         }
+                        #endregion
+
+                        cmsApiRequests.Add(cmsRequest);
+                    }
 
                         //RequestID
                         List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
