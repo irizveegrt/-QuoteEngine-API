@@ -27,7 +27,7 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   dataSource!: MatTableDataSource<IQuoteRequest>;
   filterValue = "";
   expandedRow: number | null = null;
-  displayedColumns:string[] =  ['quoteRequestID', 'quoteRequestStatus', 'customerName', 'contactName', 'email', 'phone', 'externalQuoteId', 'createdDate'];
+  displayedColumns:string[] =  ['quoteRequestID', 'quoteRequestStatus', 'userEmail', 'customerName', 'contactName', 'email', 'phone', 'externalQuoteId', 'createdDate'];
   @ViewChild(MatSort) sort!: MatSort;
 
   today = new Date();
