@@ -102,8 +102,16 @@ namespace QuoteEngineAPI.Controllers
                     throw new Exception("ContactName is required");
                 }
 
-                //SaveQuote in DB
+                // SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
+                if (result.Item3 == 7)
+                {
+                    // duplicate request - skip it.
+                    resultMessage.QuoteRequestId = result.Item1;
+                    resultMessage.Status = "success";
+                    return Ok(resultMessage);
+                }
 
                 //check and wake up downstream APIs if not already awake.
                 AwakeDownstreamAPIs(_logger);
@@ -114,6 +122,7 @@ namespace QuoteEngineAPI.Controllers
                     qId = result.Item1;
                     var locations = result.Item2;
                     resultMessage.QuoteRequestId = qId;
+                   
                     //Queuing
                     try
                     {
