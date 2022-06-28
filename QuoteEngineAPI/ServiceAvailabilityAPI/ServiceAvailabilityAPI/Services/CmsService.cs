@@ -67,6 +67,7 @@ namespace ServiceAvailabilityAPI.Services
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
                                     //todo
+                                    continue;
                                 }
                                 #endregion
 
@@ -101,7 +102,8 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     //Skip other if more returned
-                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                    if (_itemFiltered != null)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                 }
 
                                 //Rule2: Equipment

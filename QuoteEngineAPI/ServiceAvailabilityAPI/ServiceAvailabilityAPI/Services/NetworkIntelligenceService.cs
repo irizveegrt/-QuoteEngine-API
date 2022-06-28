@@ -266,8 +266,8 @@ namespace NetworkIntelligence.Services
             if (selectType1BySpeed != null && selectType2BySpeed != null)
             {
                 var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
-                    .OrderBy(a => preferences.IndexOf(a.customType));
-                    //.ThenBy(z => z.Price);
+                    .OrderBy(a => preferences.IndexOf(a.customType))
+                    .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
 
