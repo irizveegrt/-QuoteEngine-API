@@ -245,7 +245,7 @@ namespace DomainQE.Repositories
 		}
 
 
-		public async Task<(int, List<LocationDB>)> SaveQuoteRequest(QuoteRequest newQuote)
+		public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
 			
 			var dataTableLocation = new List<SqlDataRecord>();
@@ -286,20 +286,25 @@ namespace DomainQE.Repositories
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
 			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-
+			int errorCode = 0;
 			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
-				int errorCode = p.Get<int>("@ReturnCode");
+				errorCode = p.Get<int>("@ReturnCode");
 				string errorInfo = p.Get<string>("@ErrInfo");
-				if (errorCode != 0)
+				if (errorCode != 0 && errorCode != 7)
 				{
 					_logger.LogError($"Error in SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+				}
+				else if(errorCode == 7)
+				{
+					_logger.LogError($"Duplicate SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
 				}
 			}
 
 			return (
 				(p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
-				(LocationList == null ? null : LocationList.ToList())
+				(LocationList == null ? null : LocationList.ToList()),
+				(errorCode)
 				);
 		}
 
