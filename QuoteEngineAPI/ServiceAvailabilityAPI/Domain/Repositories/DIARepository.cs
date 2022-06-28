@@ -129,7 +129,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg ="" )
 		{
 			if (partnerRequestID == 0 )
 			{
@@ -146,7 +146,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber);
+				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber, productType);
 				if (sqlDataRecords.Count > 0)
 					p.Add("@LocationProductData", sqlDataRecords.AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 				else
@@ -179,7 +179,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber, string productType)
 		{
             var dataTable = new List<SqlDataRecord>();
 
@@ -361,7 +361,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								*/
 								
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
-								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name));
+								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name, productType));
 								
 								string strConvertUnit = "KBPS";
 								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
@@ -384,7 +384,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dataTable;
 		}
 
-		public string DoMapVendor(string providerName)
+		public string DoMapVendor(string providerName, string produtType)
         {
 			switch (providerName)
 			{
@@ -409,9 +409,15 @@ namespace ServiceAvailabilityAPI.Repositories
 					return "Frontier";
 
 				case string s when s.StartsWith("CenturyLink"):
-				case string x when x.StartsWith("Level 3"):
 				case "Lumen":
 					return "CENTURYLINK";
+				case string x when x.StartsWith("Level 3"):
+					{
+						if (produtType != "GSE")
+							return "Level 3"; 
+						else
+							return "CENTURYLINK";
+					}
 
 				case string s when s.StartsWith("Verizon"):
 					return "Verizon";
