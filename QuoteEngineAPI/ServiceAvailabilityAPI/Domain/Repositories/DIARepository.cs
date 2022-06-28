@@ -413,7 +413,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					return "CENTURYLINK";
 				case string x when x.StartsWith("Level 3"):
 					{
-						if (produtType != "GSE")
+						if (produtType == "GSE")
 							return "Level 3"; 
 						else
 							return "CENTURYLINK";
