@@ -2198,37 +2198,74 @@ namespace EbondedCarrier.Services
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
                         {
-                            var test = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-');
-                            if (i == productCount - 1)
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
                             {
-                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[0].ToString();
-                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[1].ToString();
+                                if (i == productCount - 1)
+                                {
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[1].ToString();
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
+                                else
+                                {
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Line Share";
+                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
                             }
                             else
                             {
                                 dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
                                 dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
-                            }
+                                dr["GraniteProductFamily"] = "Broadband";
+                                dr["GraniteProductType"] = "";
+                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                dr["GraniteProductGroup"] = "Fiber";
+                                dr["GraniteProductDetail1"] = "";
+                                dr["GraniteProductDetail2"] = "";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "Dry Loop";
+                                dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+                            }                        
                         }
                         else
                         {
                             dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
                             dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
-                        }
-
-
-                        dr["GraniteProductFamily"] = "Broadband";
-                        dr["GraniteProductType"] = "";
-                        dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                        dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
-                        dr["GraniteProductDetail1"] = "";
-                        dr["GraniteProductDetail2"] = "";
-                        dr["GraniteProductDetail3"] = "";
-                        dr["GraniteAccessType"] = "Dry Loop";
-                        dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
-                        dr["GraniteSpeed"] = "";
-                        dr["GraniteSpeedUnit"] = "";
-
+                            dr["GraniteProductFamily"] = "Broadband";
+                            dr["GraniteProductType"] = "";
+                            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                            dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                            dr["GraniteProductDetail1"] = "";
+                            dr["GraniteProductDetail2"] = "";
+                            dr["GraniteProductDetail3"] = "";
+                            dr["GraniteAccessType"] = "Dry Loop";
+                            dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                            dr["GraniteSpeed"] = "";
+                            dr["GraniteSpeedUnit"] = "";
+                        }                 
                         dt.Rows.Add(dr);
                     }
                 }
