@@ -2056,12 +2056,12 @@ namespace EbondedCarrier.Services
                 dr["PrequalStatus"] = "Failed";
                 dr["GraniteProductFamily"] = "Broadband";
                 dr["GraniteProductType"] = "";
-                dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                dr["GraniteProductGroup"] = "COAX";
+                dr["GraniteProductDescription"] = "";
+                dr["GraniteProductGroup"] = "";
                 dr["GraniteProductDetail1"] = "";
                 dr["GraniteProductDetail2"] = "";
                 dr["GraniteProductDetail3"] = "";
-                dr["GraniteAccessType"] = "CABLE";
+                dr["GraniteAccessType"] = "";
                 dr["GraniteVendor"] = "CenturyLink - Century Tel/QWest/Sprint";
                 dr["GraniteSpeed"] = "";
                 dr["GraniteSpeedUnit"] = "";
@@ -2173,7 +2173,7 @@ namespace EbondedCarrier.Services
                     int productCount = products.Where(x => x.ToString() != "").Count();
                     for (int i = 0; i <= productCount - 1; i++)
                     {
-
+                        dr = dt.NewRow();
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
@@ -2198,15 +2198,23 @@ namespace EbondedCarrier.Services
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
                         {
-                            dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
-                            dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                            var test = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-');
+                            if (i == productCount - 1)
+                            {
+                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[0].ToString();
+                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[1].ToString();
+                            }
+                            else
+                            {
+                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                            }
                         }
                         else
                         {
                             dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
                             dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
                         }
-
 
 
                         dr["GraniteProductFamily"] = "Broadband";
@@ -2216,8 +2224,8 @@ namespace EbondedCarrier.Services
                         dr["GraniteProductDetail1"] = "";
                         dr["GraniteProductDetail2"] = "";
                         dr["GraniteProductDetail3"] = "";
-                        dr["GraniteAccessType"] = "CABLE";
-                        dr["GraniteVendor"] = "Frontier";
+                        dr["GraniteAccessType"] = "Dry Loop";
+                        dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
                         dr["GraniteSpeed"] = "";
                         dr["GraniteSpeedUnit"] = "";
 
