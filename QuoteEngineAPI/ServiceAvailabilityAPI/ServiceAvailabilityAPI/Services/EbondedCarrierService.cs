@@ -1985,15 +1985,16 @@ namespace EbondedCarrier.Services
 
                         if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
                         {
-                            string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Replace(" Bonded ", "").Split(" ");                       
+                         
+                            string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ");                    
                             dr["QualifiedProduct"] = qualmsgParts[1].ToString();
-                            dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 49);
-                            dr["maximumDownloadSpeed"] = qualmsgParts[7].ToString().Remove(qualmsgParts[7].Length - 1, 1);
-                            dr["maximumUploadSpeed"] = qualmsgParts[11].ToString().Remove(qualmsgParts[11].Length - 1, 1);
-                            dr["PrequalStatus"] = "Passed";
+                            dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 49);                      
 
                             if (qualmsgParts[1].ToString() == "VDSL" || qualmsgParts[1].ToString() == "ADSL2" || qualmsgParts[1].ToString() == "ADSL2+" || qualmsgParts[1].ToString() == "ATM" )
-                            {                         
+                            {
+                                dr["maximumDownloadSpeed"] = qualmsgParts[5].ToString().Remove(qualmsgParts[5].Length - 1, 1);
+                                dr["maximumUploadSpeed"] = qualmsgParts[9].Substring(0, qualmsgParts[9].IndexOf(";"));
+                                dr["PrequalStatus"] = "Passed";
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
                                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -2008,6 +2009,9 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
+                                dr["maximumDownloadSpeed"] = qualmsgParts[7].ToString().Remove(qualmsgParts[7].Length - 1, 1);
+                                dr["maximumUploadSpeed"] = qualmsgParts[11].ToString().Remove(qualmsgParts[11].Length - 1, 1);
+                                dr["PrequalStatus"] = "Passed";
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
                                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
