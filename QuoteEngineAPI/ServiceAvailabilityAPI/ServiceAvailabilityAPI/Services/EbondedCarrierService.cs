@@ -2003,7 +2003,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteProductDetail2"] = "";
                                 dr["GraniteProductDetail3"] = "";
                                 dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = "CenturyLink - Century Tel/QWest/Sprint";
+                                dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
                             }
@@ -2020,7 +2020,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteProductDetail2"] = "";
                                 dr["GraniteProductDetail3"] = "";
                                 dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = "CenturyLink - Century Tel/QWest/Sprint";
+                                dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
 
@@ -2217,7 +2217,7 @@ namespace EbondedCarrier.Services
                         dr["GraniteProductDetail2"] = "";
                         dr["GraniteProductDetail3"] = "";
                         dr["GraniteAccessType"] = "CABLE";
-                        dr["GraniteVendor"] = "Frontier - ";
+                        dr["GraniteVendor"] = "Frontier";
                         dr["GraniteSpeed"] = "";
                         dr["GraniteSpeedUnit"] = "";
 
