@@ -21,5 +21,6 @@ namespace ServiceAvailabilityAPI.Model
         public decimal UploadSpeedInKbps { get; set; }
         public decimal Price { get; set; }
 
+        public string customType { get; set; }
     }
 }

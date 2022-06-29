@@ -102,8 +102,30 @@ namespace QuoteEngineAPI.Controllers
                     throw new Exception("ContactName is required");
                 }
 
-                //SaveQuote in DB
+                // Condition for POTS when its only one location with one Product that is POTS
+                if (request.quoteLocationProducts[0].graniteQuoteLocationProducts.Count == 1)
+                {
+                    if (request.quoteLocationProducts[0].graniteQuoteLocationProducts[0].productType == "POTS")
+                    {
+                        if (string.IsNullOrEmpty(request.quoteLocationProducts[0].quoteTelephone))
+                        {
+                            throw new Exception("Location Phonenumber Required when Product is only POTS");
+                        }
+                    }
+
+                }
+
+
+                // SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;
+
+                if (result.Item3 == 7)
+                {
+                    // duplicate request - skip it.
+                    resultMessage.QuoteRequestId = result.Item1;
+                    resultMessage.Status = "success";
+                    return Ok(resultMessage);
+                }
 
                 //check and wake up downstream APIs if not already awake.
                 AwakeDownstreamAPIs(_logger);
@@ -114,6 +136,7 @@ namespace QuoteEngineAPI.Controllers
                     qId = result.Item1;
                     var locations = result.Item2;
                     resultMessage.QuoteRequestId = qId;
+                   
                     //Queuing
                     try
                     {

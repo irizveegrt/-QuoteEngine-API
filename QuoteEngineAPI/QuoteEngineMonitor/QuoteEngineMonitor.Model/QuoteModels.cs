@@ -85,6 +85,7 @@ namespace QuoteEngineMonitor.Model
         public string CustomerName { get; set; }
         //public string OpportunityName { get; set; }
         public string ContactName { get; set; }
+        public string UserEmail { get; set; }
         public string Email { get; set; }
         public string phone { get; set; }
 
@@ -141,6 +142,7 @@ namespace QuoteEngineMonitor.Model
     public class QuoteRequestUIMap
     {
         public string QuoteRequestStatus { get; set; }
+        public string UserEmail { get; set; }
         public int quoteRequestID { get; set; }
         public int quoteRequestStatusId { get; set; }
         public string QuoteCustomerName { get; set; }

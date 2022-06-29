@@ -520,12 +520,25 @@ namespace ServiceAvailabilityAPI.Services
 
                             });
 
-                        
+                        //2. CLASS OF SERVICE : PIP
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "SERVICE",
+                                ProductGroup = "Layer 3",
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "PIP",
+                                ProductDetail1 = "CLASS OF SERVICE",
+                                VendorName = "Granite",
+                                ContractTerm = _term,
+                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
+                                ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+                            });
 
                     }
-
-
-
                 }
 
 
@@ -940,21 +953,27 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                         ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
-                            ProductType = "SERVICE",
+                        ProductType = "SERVICE",
                         ProductGroup = item.GraniteProductGroup,
                         AccessType = item.GraniteAccessType,//cable
-                            ProductDesc = "INTERNET ACCESS",
+                        ProductDesc = "INTERNET ACCESS",
                         ProductDetail1 = item.IpType, //static or dynamic
-                            ProductDetail2 = "MONTHLY SERVICE",
+                        ProductDetail2 = "MONTHLY SERVICE",
                         StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
-                            VendorName = itemGrtVendor,// item.GraniteVendor,
-                            ContractTerm = _term,
-                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType
+                        VendorName = itemGrtVendor,// item.GraniteVendor,
+                        ContractTerm = _term,
+
+                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType,
+                        CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
 
 
                     //2. BB IP Block
-                    if (!itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    {
+                        //nothing : IP BLOCK
+                    }
+                    else
                     {
                         if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
                         {
@@ -1112,7 +1131,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "DEVICE",
                         VendorName = item.GraniteVendor,
                         ContractTerm = _term,
-                        ProductCode = "BB-MO-001"
+                        ProductCode = "BB-MO-002"
                         // ProductAlias = null : Filter in Response
                     });
 
@@ -1484,15 +1503,11 @@ namespace ServiceAvailabilityAPI.Services
             {
                 CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
                 ProductFamily = "WIRELESS MOBILITY",
-                ProductType = "SERVICE",
-                AccessType = "M2M/Iot",
                 ProductDesc = "EPIK EDGE",
-                ProductDetail1 = "POOLED CONNECTION",
-                ProductDetail2 = "MONTHLY SERVICE",
-                ProductCodeDesc = "POTS over LTE - Non-Pooled Verizon",
-                VendorName = "EPIK",
-                ContractTerm = _term
-            }); ;
+                ProductCodeDesc = "EPIK 4 PORT - FIRE ALARM BUNDLE",
+                VendorName = "EPIK"
+                // ContractTerm = _term
+            });
 
             #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
