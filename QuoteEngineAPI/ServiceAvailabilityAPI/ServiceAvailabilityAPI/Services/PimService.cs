@@ -200,7 +200,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
                     {
-                        decimal? A3SpeedInKbps =_searchList.FirstOrDefault().GraniteSpeed; 
+                        decimal? A3SpeedInKbps =Convert.ToDecimal( _searchList.FirstOrDefault().GraniteSpeed); 
                         
                         var _multipleRecords = pimResponseData.Where(r => r.productDetail1 == "CLASS OF SERVICE" && r.hasErrors == false).ToList();
                         if (_multipleRecords != null)
@@ -546,14 +546,16 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductFamily = "ACCESS",
                                 ProductType = "SERVICE",
                                 ProductGroup = "Layer 3",
-                                AccessType = item.GraniteAccessType,
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = "Granite",
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
-                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                                 ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
+
+                                // apply response filter with nearest up speed.
+                                //AccessType = item.GraniteAccessType,
+                                //DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                //UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                             });
 
                     }
