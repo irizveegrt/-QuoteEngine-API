@@ -45,7 +45,6 @@ namespace ServiceAvailabilityAPI.Services
                     try
                     {
 
-
                         cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                         if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
@@ -63,11 +62,19 @@ namespace ServiceAvailabilityAPI.Services
                                     _term = cmsProductDetailsDto.ContractTerm;
                                     cmsRequest.Term = null;
                                 }
-                                //Rule2: Equipment
+                                
+                                //Rule2: Equipment: Modem
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
-                                    //todo
-                                    continue;
+                                    cmsRequest = new CmsApiRequest()
+                                    {
+                                        CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
+                                        ProductLayer = cmsProductDetailsDto.CMSProductLayer,
+                                        ProductType = cmsProductDetailsDto.CMSProductType,
+                                        ProductAccessType = cmsProductDetailsDto.ProductGroup,
+                                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                                        VendorName = cmsProductDetailsDto.VendorName
+                                    };
                                 }
                                 #endregion
 
@@ -82,8 +89,16 @@ namespace ServiceAvailabilityAPI.Services
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
-                            var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
+                            
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                            
+                            //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                            dto.RemoveAll(s => s.ProductName == "Teleworker");
+
+                            //Rule1.A :Product Name logic - For ATT FTTB Product name valid is only BROADBAND II 
+                            dto.RemoveAll(s => s.ProductName != "BROADBAND II");
+
+                            var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
                             foreach (var id in distinctPimResponseId)
                             {
                                 //Rule1 for Install 
@@ -106,9 +121,27 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                 }
 
-                                //Rule2: Equipment
-                                //Rule3:Product Name logic - filter out teleworker and other rules for different carriers. 
-                                dto.RemoveAll(s => s.CallerQueryId == id && s.ProductName == "Teleworker");
+                                //Rule2: Equipment - Modem
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM"))
+                                {
+                                    var listFilteredModem = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM").OrderBy(c => c.Cost);
+                                    CmsApiResponse _itemFiltered = new();
+                                    if (listFilteredModem != null)
+                                    {
+                                        //First Priority
+                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE"))
+                                            .OrderBy(c => c.Cost)
+                                            .FirstOrDefault();
+                                        if (listFilteredModem == null)
+                                        {
+                                            _itemFiltered = listFilteredModem
+                                                .OrderBy(c => c.Cost)
+                                                .FirstOrDefault();
+                                        }
+
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                    }
+                                }
 
                             }
                             #endregion
@@ -181,8 +214,9 @@ namespace ServiceAvailabilityAPI.Services
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
                         #region Apply Request Filter: update from above db resultset
+                        
                         //RuleE1 : Equipment
-                       if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                        if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
                             //todo : Review
                             cmsRequest.ProductAccessType = cmsProductDetailsDto.ProductGroup;
@@ -201,7 +235,17 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                         {
-                            if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+
+                        #region Response Filter
+
+                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                        //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                        dto.RemoveAll(s => s.ProductName == "Teleworker");
+
+                        #endregion
+
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                             {
                                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
