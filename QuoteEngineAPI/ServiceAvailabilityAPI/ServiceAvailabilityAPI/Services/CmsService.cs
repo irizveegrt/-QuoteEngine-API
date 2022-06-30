@@ -185,8 +185,8 @@ namespace ServiceAvailabilityAPI.Services
                        if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
                             //todo : Review
-                            //ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup); 
-                            //ProductPartNumber = NaToNull(cmsProductDetailsDto.ProductPartNumber);
+                            cmsRequest.ProductAccessType = cmsProductDetailsDto.ProductGroup;
+                            cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode;
                         }
                         #endregion
 

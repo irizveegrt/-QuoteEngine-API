@@ -197,6 +197,26 @@ namespace ServiceAvailabilityAPI.Services
                             );
 
                     }
+
+                    if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
+                    {
+                        decimal? A3SpeedInKbps =_searchList.FirstOrDefault().GraniteSpeed; 
+                        
+                        var _multipleRecords = pimResponseData.Where(r => r.productDetail1 == "CLASS OF SERVICE" && r.hasErrors == false).ToList();
+                        if (_multipleRecords != null)
+                        {
+                            var _recordFilteredBySpeed = _multipleRecords
+                                .Where(r => r.downloadSpeedInKbps >= A3SpeedInKbps)
+                                .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(c => c.price)
+                                .GroupBy(data => data.callerQueryId)
+                                .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                            if (_recordFilteredBySpeed != null)
+                                pimResponseData.RemoveAll(s => s.productDetail1 == "CLASS OF SERVICE" && s.hasErrors == false 
+                                && s.index != _recordFilteredBySpeed.index);
+                        }
+
+                    }
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
@@ -206,13 +226,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     status = "success";
-                    //if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
+                    
                 }
                 else
                 {
-
-                    //if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
 
                     _pimResponse = null;
                     //comment = "PIM " + "Failed";
@@ -446,15 +463,16 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
                                 ProductGroup = "GSE",
-                                AccessType = item.GraniteAccessType,
                                 ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = "Granite", //item.GraniteVendor,
                                 ContractTerm = _term,
-                                DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
-                                UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                                 ServiceLevelTier = item.ProductServiceLevelTier //Silver/Bronze/Gold/Platinum
-
+                                
+                                //apply response filter with nearest up speed.
+                                //AccessType = item.GraniteAccessType,
+                                //DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                //UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                             });
 
 
@@ -492,11 +510,11 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductFamily = "ACCESS",
                                 ProductType = "SERVICE",
                                 ProductGroup = "Layer 3",
-                                AccessType = item.GraniteAccessType, //E.G FE, 10GE
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName = "Granite",
-                                ContractTerm = _term,
+                                ContractTerm = _term
+                               // AccessType = item.GraniteAccessType, //E.G FE, 10GE
                             });
 
                     }
@@ -1385,7 +1403,8 @@ namespace ServiceAvailabilityAPI.Services
 
                 //Update status : CMS Call to made
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                //todo CMS invocation: await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                //continue CMS invocation:
+               //todo await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
             }
             else
             {

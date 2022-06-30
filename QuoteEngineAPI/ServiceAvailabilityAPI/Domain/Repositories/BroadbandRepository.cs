@@ -497,7 +497,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["Latitude"]		   = location.Latitude;
 				row["Longitude"]	   = location.Longitude;
 				row["NiProductType"]   = null; // niResponse.IsSuccessful? telco.Type: null;
-				row["Provider"]		   = broadbandResult.ProviderName;
+				row["Provider"]		   = broadbandResult != null ? broadbandResult.ProviderName : null;
 				row["BuildingClli"]	   = // niResponse.IsSuccessful? telco.BuildingClli: null;
 				row["SWCClli"]		   = // niResponse.IsSuccessful? telco.SwcClli: null;
 				row["LataName"]		   = // niResponse.IsSuccessful? telco.Lata: null;
