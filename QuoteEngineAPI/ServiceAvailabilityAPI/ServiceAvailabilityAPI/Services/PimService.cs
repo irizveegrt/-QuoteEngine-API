@@ -1151,7 +1151,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "DEVICE",
                         VendorName = item.GraniteVendor,
                         ContractTerm = _term,
-                        ProductCode = "BB-MO-002"
+                        ProductCode = item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : "BB-MO-001"
                         // ProductAlias = null : Filter in Response
                     });
 
