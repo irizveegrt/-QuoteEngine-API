@@ -23,6 +23,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly POTSService _potsService;
+        private readonly QuoteRepository _quoteRepository;
         private static Stopwatch stopWatch;
         private Stopwatch operationStopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -34,11 +35,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<POTSServiceEventConsumer> logger,
-            POTSService potsService)
+            POTSService potsService,
+            QuoteRepository quoteRepository)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _potsService = potsService;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
@@ -68,69 +71,99 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             };
 
             try
-            {
+                {
+                    var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
+                if (isTelephoneNum)
+                {
+                    NPANXXResponse returnEventData1 = new NPANXXResponse();
+                    returnEventData1 =
+                        await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
 
-                NPANXXResponse  returnEventData1 =  new NPANXXResponse();
-                returnEventData1 =
-                    await _potsService.CallNPANXXInfo(returnEventData,  operationStopWatch);
+                    // Checking whether the state and the carrier are null
 
-            // Calling the Save Proc to save the Internal response
+                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && !string.IsNullOrEmpty(returnEventData1.StateCode))
+                    {
+                        // Calling the Save Proc to save the Internal response
 
-            PotsResponse pots = new PotsResponse();
+                        PotsResponse pots = new PotsResponse();
 
-            var postPOTSdata = new PotsResponse()
-            {
-                QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
-                GraniteProductDescription = context.Message.productDescription,
-                GraniteProductGroup = context.Message.productGroup,
-                GraniteProductFamily = context.Message.productFamily,
-                GraniteVendor = returnEventData1.Carrier,
-                State = returnEventData1.StateCode,
-                UsageGroup = returnEventData1.UsageGroup,
-                RateGroup = returnEventData1.RateGroup,
-                GraniteProductType = context.Message.ProductType,
-                USOC = "ACCEL",
-                term = context.Message.term,
-                Vendor = context.Message.vendor
-            };
+                        var postPOTSdata = new PotsResponse()
+                        {
+                            QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
+                            GraniteProductDescription = context.Message.productDescription,
+                            GraniteProductGroup = context.Message.productGroup,
+                            GraniteProductFamily = context.Message.productFamily,
+                            GraniteVendor = returnEventData1.Carrier,
+                            State = returnEventData1.StateCode,
+                            UsageGroup = returnEventData1.UsageGroup,
+                            RateGroup = returnEventData1.RateGroup,
+                            GraniteProductType = context.Message.ProductType,
+                            //USOC = "ACCEL",
+                            term = context.Message.term,
+                            Vendor = context.Message.vendor
+                        };
 
-            int result;
+                        int result;
 
-           result =  await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+                        result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
 
-            if (result == 0)
-            {
-                #region PIM Call
+                        if (result == 0)
+                        {
+                            #region PIM Call
 
 
-                returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
+                            returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
 
-                #endregion
+                            #endregion
+                        }
+                     }
+                    else
+                    {
+                        _logger.LogError("POTSServiceEventConsumer Exception State and Carrier not Defined");
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+
+                    }
+                   
+                 }
+                else
+                {
+                    _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
+                }
+
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponsePOTSQueue));
+                await provider.Send<ServiceAvailabilityPOTSResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
+
             }
-
-            //check and wake up downstream APIs if not already awake.
-            AwakeDownstreamAPIs(_logger);
-
-            //publish the response.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponsePOTSQueue));
-            await provider.Send<ServiceAvailabilityPOTSResponseEvent>(returnEventData);
-
-            await context.RespondAsync<MessageAccepted>(new
-            {
-                Value = $"Received: {context.Message.Id}"
-            });
-
-        }
-            catch (Exception ex)
-            {
-                _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
-            }
-            finally
-            {
-                _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-            }
+                catch (Exception ex)
+                {
+                    _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
+                }
+                finally
+                {
+                    _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
             
 
+        }
+
+        public bool CheckTelephone(string telephoneNum)
+        {
+            bool isSuccess = true;
+            if (string.IsNullOrEmpty(telephoneNum))
+            {
+                isSuccess = false;
+            }
+            return isSuccess;
         }
 
 

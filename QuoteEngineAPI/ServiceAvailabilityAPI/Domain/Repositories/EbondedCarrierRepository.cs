@@ -197,7 +197,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@AlternativeAddress", frontierPrequalResponse.AsTableValuedParameter("[Serviceability].[FrontierPrequal]"));
+			p.Add("@ResponseDetails", frontierPrequalResponse.AsTableValuedParameter("[Serviceability].[FrontierPrequal]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -405,18 +405,17 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("streetSuffix", typeof(string));
 			dt.Columns.Add("City", typeof(string));
 			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
 			dt.Columns.Add("MessageID", typeof(string));
-
 			dt.Columns.Add("InteractionDate", typeof(string));
 			dt.Columns.Add("CompanyCode", typeof(string));
 			dt.Columns.Add("TXNUM", typeof(string));
-			dt.Columns.Add("TXTYP", typeof(bool));
+			dt.Columns.Add("TXTYP", typeof(string));
 			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
 			dt.Columns.Add("QualifiedProduct", typeof(string));
 			dt.Columns.Add("QualMessage", typeof(string));
-			dt.Columns.Add("maximumDownloadSpeed", typeof(bool));
+			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
-			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
 			dt.Columns.Add("PrequalStatus", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
@@ -448,7 +447,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("State", typeof(string));
 			dt.Columns.Add("ZipCode", typeof(string));
 			dt.Columns.Add("MessageID", typeof(string));
-			dt.Columns.Add("InteractionDate", typeof(string));
+			dt.Columns.Add("InteractionDate", typeof(DateTime));
 			dt.Columns.Add("CompanyCode", typeof(string));
 			dt.Columns.Add("TXNUM", typeof(string));
 			dt.Columns.Add("TXTYP", typeof(string));
@@ -457,9 +456,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("LoopStat", typeof(string));
 			dt.Columns.Add("rtind", typeof(string));
 			dt.Columns.Add("lsa", typeof(string));
-			dt.Columns.Add("maximumDownloadSpeed", typeof(bool));
+			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
-			dt.Columns.Add("CoaxServiceabilityColor", typeof(string));
 			dt.Columns.Add("PrequalStatus", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));

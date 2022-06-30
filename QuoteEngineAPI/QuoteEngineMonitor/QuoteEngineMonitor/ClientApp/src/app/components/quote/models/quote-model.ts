@@ -2,6 +2,7 @@ import { MatTableDataSource } from '@angular/material/table';
 
 export interface IQuoteRequest {
   quoteRequestID: string;
+  userEmail: string;
   quoteRequestStatus: string;
   customerName: string;
   contactName: string;

@@ -1,4 +1,4 @@
-﻿
+﻿using System.Xml.Serialization;
 
 namespace ServiceAvailabilityAPI.Handlers.Lumen
 {
@@ -7,7 +7,7 @@ namespace ServiceAvailabilityAPI.Handlers.Lumen
     [System.SerializableAttribute()]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
-    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://tml.t1m1.org/tML.Transport.xsd")]
+   // [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://tml.t1m1.org/tML.Transport.xsd")]
     [System.Xml.Serialization.XmlRootAttribute("tMLHeader", Namespace = "http://tml.t1m1.org/tML.Transport.xsd", IsNullable = false)]
     public class tMLHeader
     {
@@ -15,20 +15,21 @@ namespace ServiceAvailabilityAPI.Handlers.Lumen
         private string transportIDField;
 
         private string correlationIDField;
-
+    
         private string trackIDField;
 
         private string applicationTypeField;
         private string applicationVersionField;
-        private string fromField;
+        private string FromField;
 
-        private string toField;
+        private string ToField;
 
         private System.DateTime sendTimestampField;
 
         private string retryCountField;
 
         /// <remarks/>
+        [XmlAttribute(Namespace = "")]
         public string TransportID
         {
             get
@@ -42,6 +43,7 @@ namespace ServiceAvailabilityAPI.Handlers.Lumen
         }
 
         /// <remarks/>
+        [XmlAttribute(Namespace = "")]
         public string CorrelationID
         {
             get
@@ -99,11 +101,11 @@ namespace ServiceAvailabilityAPI.Handlers.Lumen
         {
             get
             {
-                return this.fromField;
+                return this.FromField;
             }
             set
             {
-                this.fromField = value;
+                this.FromField = value;
             }
         }
 
@@ -112,11 +114,11 @@ namespace ServiceAvailabilityAPI.Handlers.Lumen
         {
             get
             {
-                return this.toField;
+                return this.ToField;
             }
             set
             {
-                this.toField = value;
+                this.ToField = value;
             }
         }
 

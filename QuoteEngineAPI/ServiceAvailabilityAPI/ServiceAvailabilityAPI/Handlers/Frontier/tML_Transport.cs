@@ -37,9 +37,9 @@ namespace ServiceAvailabilityAPI.Handlers.Frontier
 
         private string applicationVersionField;
 
-        private string fromField;
+        private string FromField;
 
-        private string toField;
+        private string ToField;
 
         private System.DateTime sendTimestampField;
 
@@ -115,11 +115,11 @@ namespace ServiceAvailabilityAPI.Handlers.Frontier
         {
             get
             {
-                return this.fromField;
+                return this.FromField;
             }
             set
             {
-                this.fromField = value;
+                this.FromField = value;
             }
         }
 
@@ -128,11 +128,11 @@ namespace ServiceAvailabilityAPI.Handlers.Frontier
         {
             get
             {
-                return this.toField;
+                return this.ToField;
             }
             set
             {
-                this.toField = value;
+                this.ToField = value;
             }
         }
 

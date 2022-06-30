@@ -33,7 +33,7 @@ namespace QuoteEngineMonitor.Repository
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
 			{
 				//var parameters = new { RecordId = recordID };
-				var query = string.Format(@"SELECT qr.[QuoteRequestID], qr.[QuoteRequestStatusID], rqs.QuoteRequestStatus
+				var query = string.Format(@"SELECT qr.[QuoteRequestID], qr.UserEmail, qr.[QuoteRequestStatusID], rqs.QuoteRequestStatus
 										  ,qr.[QuoteRequestSourceId], qr.[QuoteCustomerName], qr.[Notes], qr.[CreatedBy], qr.[CreatedDate], qr.[UpdatedDate]
 										  ,qr.[QuoteContactName], qr.[QuoteContactNumber], qr.[QuoteContactEmail], qr.[ExternalQuoteID], qr.[ExternalQuoteStatus]
 										  ,qrl.[QuoteRequestLocationID], qrl.[LocationName], qrl.[LocationAddress], qrl.[City], qrl.[State], qrl.[ZipCode]
@@ -82,6 +82,7 @@ namespace QuoteEngineMonitor.Repository
 						qrui = new QuoteRequestUI()
 						{
 							quoteRequestID = quote.quoteRequestID.ToString(),
+							UserEmail = quote.UserEmail?.ToString(),
 							ContactName = quote.QuoteContactName,
 							CustomerName = quote.QuoteCustomerName,
 							Email = quote.QuoteContactEmail,
