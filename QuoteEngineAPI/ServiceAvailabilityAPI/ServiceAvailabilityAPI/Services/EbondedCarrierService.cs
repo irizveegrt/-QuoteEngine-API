@@ -2063,7 +2063,7 @@ namespace EbondedCarrier.Services
                 dr["GraniteProductDetail2"] = "";
                 dr["GraniteProductDetail3"] = "";
                 dr["GraniteAccessType"] = "";
-                dr["GraniteVendor"] = "CenturyLink - Century Tel/QWest/Sprint";
+                dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
                 dr["GraniteSpeed"] = "";
                 dr["GraniteSpeedUnit"] = "";
                 dt.Rows.Add(dr);
