@@ -1598,24 +1598,9 @@ namespace ServiceAvailabilityAPI.Services
                 #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
                 if(pots.GraniteProductType == "POTS") { 
 
-                if (pots.GraniteProductDescription == "Local")
+                if (pots.GraniteProductDescription.ToUpper() == "LOCAL")
                 {
-                    int i = 0;
-                    int index = 0;
-                    foreach(var x in pimResponseData)
-                    {
-                        i++;
-
-                        if(x.productCode == "PICC")
-                        {
-                                index = i - 1;
-                        }
-                    }
-                    if(index <= pimResponseData.Count)
-                    {
-                        pimResponseData.RemoveAt(index);
-                    }
-                   
+                        pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
                 }
                 }
 
