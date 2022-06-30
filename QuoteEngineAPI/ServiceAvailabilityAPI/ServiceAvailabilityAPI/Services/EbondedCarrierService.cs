@@ -883,18 +883,6 @@ namespace EbondedCarrier.Services
                         sAddrParts[0] = sAddrParts[0] + ' ' + StreetTypeList[intStreetType].ToString();
                         if (sAddrParts.Length > 1) StreetAddress_Line2 = sAddrParts[1].TrimStart(' ');
                         sAddrParts = sAddrParts[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                        //string AddressPart1 = prequalLocation.Street.Substring(0, sAddrParts[0].Length);
-                        //string AddressPart2 = prequalLocation.Street.Substring(sAddrParts[0].Length);
-                        //int i = AddressPart1.Length;
-                        //int ii = AddressPart2.Substring(AddressPart2.IndexOf(' ' )).Length;
-                        //int lenDiff = prequalLocation.Street.Length - AddressPart2.Substring(AddressPart2.IndexOf(' ')).Length;
-                        //int lenAddressPart1 = prequalLocation.Street.Substring(0, lenDiff).Length;
-
-
-                        //sAddrLines[0] = prequalLocation.Street.Substring(0, lenAddressPart1 - 1);
-                        //sAddrLines[1] = prequalLocation.Street.Substring(lenAddressPart1);
-
-                        //sAddrParts = sAddrLines[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
                         //The first piece will always be the street number
                         //if(sAddrParts[0].IsNumeric())
@@ -2136,11 +2124,13 @@ namespace EbondedCarrier.Services
             requestLocation.city.Value = location.City;
 
             requestLocation.sano = new localserviceporequestLoopqualificationdslLocationSano();
+            requestLocation.sano.Value = addressParts.houseNumber;//ServiceAdddressNumber
             requestLocation.sasn = new localserviceporequestLoopqualificationdslLocationSasn();
+            requestLocation.sasn.Value = addressParts.streetName;//ServiceAddressStreetName
 
             requestLocation.sath = new localserviceporequestLoopqualificationdslLocationSath();
-            requestLocation.sano.Value = addressParts.houseNumber;//ServiceAdddressNumber
-            requestLocation.sasn.Value = addressParts.streetName;//ServiceAddressStreetName
+            requestLocation.sath.Value = addressParts.thoroughfare;//ServiceAddressStreetType
+
             if (addressParts.streetPrefix != "")
             {
                 requestLocation.sasd = new localserviceporequestLoopqualificationdslLocationSasd();
@@ -2152,7 +2142,7 @@ namespace EbondedCarrier.Services
                 requestLocation.sass.Value = (SASS_Type)Enum.Parse(typeof(SASS_Type), addressParts.streetSuffix); //ServiceAddressNumberSuffix
             }
 
-            requestLocation.sath.Value = addressParts.thoroughfare;//ServiceAddressStreetType
+
 
             mappedRequest.location = requestLocation;
 
@@ -2164,7 +2154,6 @@ namespace EbondedCarrier.Services
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
-
 
             if (FrontierPrequalReponse.loopdata[0] != null)
             {
@@ -2202,8 +2191,8 @@ namespace EbondedCarrier.Services
                             {
                                 if (i == productCount - 1)
                                 {
-                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[0].ToString();
-                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[1].ToString().Split('/')[1].ToString();
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
                                     dr["PrequalStatus"] = "Passed";
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
@@ -2212,7 +2201,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail1"] = "";
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
-                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteAccessType"] = "Line Share";
                                     dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
@@ -2229,7 +2218,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail1"] = "";
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
-                                    dr["GraniteAccessType"] = "Line Share";
+                                    dr["GraniteAccessType"] = "Dry Loop";
                                     dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
@@ -2272,6 +2261,44 @@ namespace EbondedCarrier.Services
                         }                 
                         dt.Rows.Add(dr);
                     }
+                }
+                else
+                {
+                    dr = dt.NewRow();
+                    dr["RequestID"] = RequestID;
+                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                    dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
+                    dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
+                    dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
+                    dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
+                    dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
+                    dr["City"] = FrontierPrequalReponse.location[0].city.Value;
+                    dr["State"] = FrontierPrequalReponse.location[0].state.Value;
+                    dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
+                    dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
+                    dr["InteractionDate"] = DateTime.Now;
+                    dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
+                    dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
+                    dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
+                    dr["TXACT"] = FrontierPrequalReponse.txact.Value;
+                    dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                    dr["rtind"] = FrontierPrequalReponse.resid;
+                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
+                    dr["maximumDownloadSpeed"] = "";
+                    dr["maximumUploadSpeed"] = "";
+                    dr["PrequalStatus"] = "Failed";
+                    dr["GraniteProductFamily"] = "Broadband";
+                    dr["GraniteProductType"] = "";
+                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                    dr["GraniteProductDetail1"] = "";
+                    dr["GraniteProductDetail2"] = "";
+                    dr["GraniteProductDetail3"] = "";
+                    dr["GraniteAccessType"] = "Dry Loop";
+                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                    dr["GraniteSpeed"] = "";
+                    dr["GraniteSpeedUnit"] = "";
+
                 }
             }
 
