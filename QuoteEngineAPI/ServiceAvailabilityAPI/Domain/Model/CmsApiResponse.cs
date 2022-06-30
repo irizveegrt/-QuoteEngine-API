@@ -54,7 +54,13 @@ namespace Domain.Model
         public int     CostItemId  { get; set; } 
         public int     Index       { get; set; } 
         public decimal Cost        { get; set; }
-        public string  Currency    { get; set; } 
+        public string  Currency    { get; set; }
+
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public decimal? Msrp { get; set; }
+        public string SubscriptionLength { get; set; }
+        public string ProductName { get; set; }
 
         public bool    HasErrors   { get { return Errors.Count > 0; } }
         public List<string> Errors { get; set; } = new List<string>();

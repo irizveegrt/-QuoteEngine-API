@@ -39,7 +39,10 @@
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote Status</mat-header-cell>
         <mat-cell *matCellDef="let row">{{row.quoteRequestStatus | splitCamelCase}}</mat-cell>
       </ng-container>
-
+      <ng-container matColumnDef="userEmail">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Agent Email</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.userEmail}}</mat-cell>
+      </ng-container>
       <ng-container matColumnDef="customerName">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Customer</mat-header-cell>
         <mat-cell *matCellDef="let row">{{row.customerName}}</mat-cell>

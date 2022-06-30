@@ -18,6 +18,7 @@
             ElementQuantity    = rhs.ElementQuantity;
             State              = rhs.State;
             CallerQueryId      = rhs.Country;
+            ProductPartNumber = rhs.ProductPartNumber;
         }
         public CmsApiRequest(CmsProductDetailsDto cmsProductDetailsDto) 
         {
@@ -34,6 +35,7 @@
             ElementQuantity    = cmsProductDetailsDto.IpQuantity;
             State              = NaToNull(cmsProductDetailsDto.StateCode);
             Country            = NaToNull(cmsProductDetailsDto.Country);
+            
         }
 
         public string NaToNull(string s) => s == "N/A" ? null : s;
@@ -51,6 +53,7 @@
         public int     ElementQuantity    { get; set; }
         public string  State              { get; set; }
         public string  Country            { get; set; }
+        public string ProductPartNumber { get; set; }
 
     }
 }

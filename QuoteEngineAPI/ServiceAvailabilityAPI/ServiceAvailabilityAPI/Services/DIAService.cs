@@ -250,7 +250,7 @@ namespace ServiceAvailabilityAPI.Services
             }
         }
 
-        public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, string _rfqTrackNum, Stopwatch operationStopWatch)
+        public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, string _rfqTrackNum, Stopwatch operationStopWatch)
         {
             _operationStopWatch = operationStopWatch;
             setupObservability();
@@ -290,7 +290,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
-                returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, "TIMEOUT after 2 hours");
+                returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null,"", errorMsg: "TIMEOUT after 2 hours");
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Invalid Response - timeout after 2 hours ";
@@ -343,7 +343,7 @@ namespace ServiceAvailabilityAPI.Services
                         await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.NoQuoteFound.ToString());
 
                         //Save Response- Error
-                        returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, _error);
+                        returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null,"", errorMsg: _error);
 
                         returnEventData._msResponse = null;
                         //returnEventData.comment = "MS Get" + _error;
@@ -355,7 +355,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject);
+                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, productType : context.ProductType);
 
                         if (returnPartnerResponseId == -99) //quote returned but no qualified to save
                         {

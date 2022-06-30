@@ -77,7 +77,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     //Get MS Calll
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum, operationStopWatch);
+                        await _diaService.CallMSGetRfq(returnEventData, context.Message,responseMSPost.rfqTrackNum, operationStopWatch);
 
                     returnEventData = returnEventData2;
 
@@ -142,7 +142,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     //Get MS Calll
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                        await _diaService.CallMSGetRfq(returnEventData, responseMSPost.rfqTrackNum, operationStopWatch);
+                        await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
 
                     returnEventData = returnEventData2;
 
