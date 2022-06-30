@@ -98,7 +98,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             UsageGroup = returnEventData1.UsageGroup,
                             RateGroup = returnEventData1.RateGroup,
                             GraniteProductType = context.Message.ProductType,
-                            //USOC = "ACCEL",
+                            USOC = "ACCEL",
                             term = context.Message.term,
                             Vendor = context.Message.vendor
                         };
