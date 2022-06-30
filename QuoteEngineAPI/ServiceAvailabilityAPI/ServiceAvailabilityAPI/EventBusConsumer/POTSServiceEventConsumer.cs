@@ -35,11 +35,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<POTSServiceEventConsumer> logger,
-            POTSService potsService)
+            POTSService potsService,
+            QuoteRepository quoteRepository)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _potsService = potsService;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
@@ -71,54 +73,66 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
                 {
                     var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
-                    if (isTelephoneNum)
-                   {
-                        NPANXXResponse  returnEventData1 =  new NPANXXResponse();
+                if (isTelephoneNum)
+                {
+                    NPANXXResponse returnEventData1 = new NPANXXResponse();
                     returnEventData1 =
-                        await _potsService.CallNPANXXInfo(returnEventData,  operationStopWatch);
+                        await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
 
-                // Calling the Save Proc to save the Internal response
+                    // Checking whether the state and the carrier are null
 
-                PotsResponse pots = new PotsResponse();
+                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && !string.IsNullOrEmpty(returnEventData1.StateCode))
+                    {
+                        // Calling the Save Proc to save the Internal response
 
-                var postPOTSdata = new PotsResponse()
-                {
-                    QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
-                    GraniteProductDescription = context.Message.productDescription,
-                    GraniteProductGroup = context.Message.productGroup,
-                    GraniteProductFamily = context.Message.productFamily,
-                    GraniteVendor = returnEventData1.Carrier,
-                    State = returnEventData1.StateCode,
-                    UsageGroup = returnEventData1.UsageGroup,
-                    RateGroup = returnEventData1.RateGroup,
-                    GraniteProductType = context.Message.ProductType,
-                    USOC = "ACCEL",
-                    term = context.Message.term,
-                    Vendor = context.Message.vendor
-                };
+                        PotsResponse pots = new PotsResponse();
 
-                int result;
+                        var postPOTSdata = new PotsResponse()
+                        {
+                            QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
+                            GraniteProductDescription = context.Message.productDescription,
+                            GraniteProductGroup = context.Message.productGroup,
+                            GraniteProductFamily = context.Message.productFamily,
+                            GraniteVendor = returnEventData1.Carrier,
+                            State = returnEventData1.StateCode,
+                            UsageGroup = returnEventData1.UsageGroup,
+                            RateGroup = returnEventData1.RateGroup,
+                            GraniteProductType = context.Message.ProductType,
+                            //USOC = "ACCEL",
+                            term = context.Message.term,
+                            Vendor = context.Message.vendor
+                        };
 
-               result =  await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+                        int result;
 
-                if (result == 0)
-                {
-                    #region PIM Call
+                        result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+
+                        if (result == 0)
+                        {
+                            #region PIM Call
 
 
-                    returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
+                            returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
 
-                    #endregion
-                }
-                    }
+                            #endregion
+                        }
+                     }
                     else
                     {
-                        _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
-                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
-                    }
+                        _logger.LogError("POTSServiceEventConsumer Exception State and Carrier not Defined");
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
 
-                    //check and wake up downstream APIs if not already awake.
-                    AwakeDownstreamAPIs(_logger);
+                    }
+                   
+                 }
+                else
+                {
+                    _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
+                }
+
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponsePOTSQueue));
