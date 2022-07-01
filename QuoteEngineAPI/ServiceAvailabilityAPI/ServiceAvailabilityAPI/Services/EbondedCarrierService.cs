@@ -685,10 +685,10 @@ namespace EbondedCarrier.Services
                 dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
 
 
-                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.FrontierAPIConfig.CertName, true)[0];
-                if (cert != null)
+                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.FrontierAPIConfig.CertName, true);
+                if (cert.Count > 0)
                 {
-                    channelFactory.Credentials.ClientCertificate.Certificate = cert;
+                    channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
 
 
                     var serviceClient = channelFactory.CreateChannel();
@@ -730,7 +730,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal" + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -820,6 +820,7 @@ namespace EbondedCarrier.Services
             List<string> StreetTypeList = null;
             StringCollection StreetDirectionals = null;
             Dictionary<string, string> sStreetIdentifiers = null;
+            string StreetAddress_Line1 = "";
             string StreetAddress_Line2 = "";
             string streetShort = "";
             Regex rgx = new Regex("[^a-zA-Z0-9 -]");
@@ -870,19 +871,27 @@ namespace EbondedCarrier.Services
 
                     if (!string.IsNullOrEmpty(prequalLocation.Street) && prequalLocation.Street.Contains(" "))
                     {
-                        sAddrParts = prequalLocation.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        sAddrLines = prequalLocation.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         int intStreetType = -1;
-                        foreach (string str in sAddrParts)
+                        foreach (string str in sAddrLines)
                         {
                             if (Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper()) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper());
+
+                            if (intStreetType == -1)
+                            {
+                                StreetAddress_Line1 += str + " ";
+                            }
+
                         }
 
                         var test = StreetTypeList[intStreetType].ToString();
 
-                        sAddrParts = prequalLocation.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-                        sAddrParts[0] = sAddrParts[0] + ' ' + StreetTypeList[intStreetType].ToString();
-                        if (sAddrParts.Length > 1) StreetAddress_Line2 = sAddrParts[1].TrimStart(' ');
-                        sAddrParts = sAddrParts[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        sAddrLines = prequalLocation.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
+                        sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+
+
+                        if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
+                        sAddrParts = sAddrLines[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
                         //The first piece will always be the street number
                         //if(sAddrParts[0].IsNumeric())
