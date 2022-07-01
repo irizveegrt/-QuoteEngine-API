@@ -110,7 +110,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
-                        case string carrier when carrier.Contains("LUMEN"): case string carrier2 when carrier2.Contains("CENTURYLINK"):
+                    case string carrier when carrier.Contains("LUMEN"): case string carrier2 when carrier2.Contains("CENTURYLINK"):
                         cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)

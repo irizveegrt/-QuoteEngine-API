@@ -725,9 +725,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
                     grtVendorDecidedWhenMultipleVendorExist = pimResponseData.FirstOrDefault().vendorName.ToUpper(); //By Default: When single vendor exists
-                    
-                    
+
+
                     #region RuleNo_BB001 
+                    pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
 
                     //1. Find Right min speed - MRC
 
@@ -766,12 +767,11 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
                         }
-                       
-
-                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
-                                 s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                );
                     }
+
+                    pimResponseData.RemoveAll(s => 
+                     s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                    );
 
                     //2. Find IP Block IPQuantity - lower than or equal
                     var _multipleRecordsIPqty = pimResponseData
@@ -784,17 +784,18 @@ namespace ServiceAvailabilityAPI.Services
                             .OrderByDescending(or=>or.ipQuantity)
                             .FirstOrDefault();
 
-                       //if(_recordFilteredByIpQty==null)
-                       // {
-                       //     _recordFilteredByIpQty = _multipleRecordsIPqty
-                       //    .OrderByDescending(or => or.ipQuantity)
-                       //    .FirstOrDefault();
-                       // }
+                        if (_recordFilteredByIpQty == null)
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                           .Where(i => i.ipQuantity <= A3ipQuantity)
+                           .OrderByDescending(or => or.ipQuantity)
+                           .FirstOrDefault();
+                        }
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
+                        if (_recordFilteredByIpQty != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
-
                     }
 
                     //3. Find Installation ProductAlias=null
@@ -803,12 +804,16 @@ namespace ServiceAvailabilityAPI.Services
                     if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
-                            .Where(p => p.productAlias == "N/A")
+                           .Where(p => p.productAlias == "N/A")
+                           .FirstOrDefault();
+
+                        if (_recordFilteredByProductAlias == null)
+                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
+                        if (_recordFilteredByProductAlias != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductAlias.index);
-
 
                     }
 
