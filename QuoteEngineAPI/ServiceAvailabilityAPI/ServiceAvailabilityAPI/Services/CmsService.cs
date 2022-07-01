@@ -96,7 +96,7 @@ namespace ServiceAvailabilityAPI.Services
                             dto.RemoveAll(s => s.ProductName == "Teleworker");
 
                             //Rule1.A :Product Name logic - For ATT FTTB Product name valid is only BROADBAND II 
-                            dto.RemoveAll(s => s.ProductName != "BROADBAND II");
+                            dto.RemoveAll(s => s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
 
                             var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
                             foreach (var id in distinctPimResponseId)
@@ -129,10 +129,10 @@ namespace ServiceAvailabilityAPI.Services
                                     if (listFilteredModem != null)
                                     {
                                         //First Priority
-                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE"))
+                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName !=null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")) )
                                             .OrderBy(c => c.Cost)
                                             .FirstOrDefault();
-                                        if (listFilteredModem == null)
+                                        if (_itemFiltered == null)
                                         {
                                             _itemFiltered = listFilteredModem
                                                 .OrderBy(c => c.Cost)
