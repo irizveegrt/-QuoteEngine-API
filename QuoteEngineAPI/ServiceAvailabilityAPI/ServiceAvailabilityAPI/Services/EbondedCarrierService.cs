@@ -1949,6 +1949,10 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
             DataRow dr = dt.NewRow();         
             string prevproduct = "";
+            string currProduct = "";
+            bool addLineShare = false;
+            string lineshareDownload = "";
+            string lineshareUpload = "";
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -1956,7 +1960,10 @@ namespace EbondedCarrier.Services
                 int resultsCount = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP.Count();
                 for (int j = 0; j < resultsCount; j++)
                 {
-                    if (prevproduct != LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1])
+          
+                    bool test = dt.AsEnumerable().Any(row => currProduct == row.Field<string>("QualifiedProduct"));
+                    currProduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
+                    if (prevproduct != currProduct && !test)
                     {
                         prevproduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
                         dr = dt.NewRow();
@@ -1988,10 +1995,12 @@ namespace EbondedCarrier.Services
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
                             int indexOfDownSpeed = Array.IndexOf(qualmsgParts , "Max Down to");                         
 
-                            if (prevproduct == "VDSL" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+")
+                            if ((prevproduct == "VDSL2" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+") && addLineShare == false)
                             {
-                                dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
-                                dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                lineshareDownload = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                lineshareUpload = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                dr["maximumDownloadSpeed"] = lineshareDownload;
+                                dr["maximumUploadSpeed"] = lineshareUpload;
                                 dr["PrequalStatus"] = "Passed";
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
@@ -2004,7 +2013,27 @@ namespace EbondedCarrier.Services
                                 dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
-                            }                   
+                                addLineShare = true;
+
+                            }
+                           else if (addLineShare)
+                            {
+                                dr["maximumDownloadSpeed"] = lineshareDownload;
+                                dr["maximumUploadSpeed"] = lineshareUpload;
+                                dr["PrequalStatus"] = "Passed";
+                                dr["GraniteProductFamily"] = "Broadband";
+                                dr["GraniteProductType"] = "";
+                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                dr["GraniteProductGroup"] = "Copper";
+                                dr["GraniteProductDetail1"] = "";
+                                dr["GraniteProductDetail2"] = "";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "Line Share";
+                                dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+                                addLineShare = false;
+                            }
                             else
                             {
                                 dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
