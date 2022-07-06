@@ -1157,25 +1157,50 @@ namespace EbondedCarrier.Services
                 int streetName = addressOutputs.Where(x => x.streetName.Contains(addressOutputs[0].streetName.ToString())).Count();
                 int city = addressOutputs.Where(x => x.city.Contains(addressOutputs[0].city.ToString())).Count();
                 int zipCode = addressOutputs.Where(x => x.zipCode.Contains(addressOutputs[0].zipCode.ToString())).Count();
+                VerizonResponse.AddressOutput firstUnit = addressOutputs.Where(x => x.unitValue.Contains("100")).FirstOrDefault();
+
                 if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
                 {
                     int i = addressOutputs.Count == 1 ? 0 : 1;
-                    prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                    prequalRequest.address.addressId = addressOutputs[i].addressId;
-                    prequalRequest.address.city = addressOutputs[i].city;
-                    prequalRequest.address.elevationType = addressOutputs[i].elevationType;
-                    prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
-                    prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
-                    prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
-                    prequalRequest.address.streetName = addressOutputs[i].streetName;
-                    prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
-                    prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
-                    prequalRequest.address.structureType = addressOutputs[i].structureType;
-                    prequalRequest.address.structureValue = addressOutputs[i].structureValue;
-                    prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
-                    prequalRequest.address.unitType = addressOutputs[i].unitType;
-                    prequalRequest.address.unitValue = addressOutputs[i].unitValue;
-                    prequalRequest.address.zipCode = addressOutputs[i].zipCode;
+                    if (firstUnit == null)
+                    {
+                        prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                        prequalRequest.address.addressId = addressOutputs[i].addressId;
+                        prequalRequest.address.city = addressOutputs[i].city;
+                        prequalRequest.address.elevationType = addressOutputs[i].elevationType;
+                        prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
+                        prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
+                        prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
+                        prequalRequest.address.streetName = addressOutputs[i].streetName;
+                        prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
+                        prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
+                        prequalRequest.address.structureType = addressOutputs[i].structureType;
+                        prequalRequest.address.structureValue = addressOutputs[i].structureValue;
+                        prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
+                        prequalRequest.address.unitType = addressOutputs[i].unitType;
+                        prequalRequest.address.unitValue = addressOutputs[i].unitValue;
+                        prequalRequest.address.zipCode = addressOutputs[i].zipCode;
+                    }
+                    else
+                    {
+                        prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                        prequalRequest.address.addressId = firstUnit.addressId;
+                        prequalRequest.address.city = firstUnit.city;
+                        prequalRequest.address.elevationType = firstUnit.elevationType;
+                        prequalRequest.address.elevationValue = firstUnit.elevationValue;
+                        prequalRequest.address.houseNumber = firstUnit.houseNumber;
+                        prequalRequest.address.houseNumberSuffix = firstUnit.houseNumberSuffix;
+                        prequalRequest.address.streetName = firstUnit.streetName;
+                        prequalRequest.address.streetPrefix = firstUnit.streetPrefix;
+                        prequalRequest.address.streetSuffix = firstUnit.streetSuffix;
+                        prequalRequest.address.structureType = firstUnit.structureType;
+                        prequalRequest.address.structureValue = firstUnit.structureValue;
+                        prequalRequest.address.thoroughfare = firstUnit.thoroughfare;
+                        prequalRequest.address.unitType = firstUnit.unitType;
+                        prequalRequest.address.unitValue = firstUnit.unitValue;
+                        prequalRequest.address.zipCode = firstUnit.zipCode;
+                     ;
+                    }
                 }
                 else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
                 {
@@ -1949,6 +1974,9 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
             DataRow dr = dt.NewRow();         
             string prevproduct = "";
+            string currProduct = "";          
+            string copperFastestDownload = "0";
+            string currentDownload = "";
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -1956,7 +1984,10 @@ namespace EbondedCarrier.Services
                 int resultsCount = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP.Count();
                 for (int j = 0; j < resultsCount; j++)
                 {
-                    if (prevproduct != LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1])
+          
+                    bool test = dt.AsEnumerable().Any(row => currProduct == row.Field<string>("QualifiedProduct"));
+                    currProduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
+                    if (prevproduct != currProduct && !test)
                     {
                         prevproduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
                         dr = dt.NewRow();
@@ -1988,23 +2019,33 @@ namespace EbondedCarrier.Services
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
                             int indexOfDownSpeed = Array.IndexOf(qualmsgParts , "Max Down to");                         
 
-                            if (prevproduct == "VDSL" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+")
+                            if ((prevproduct == "VDSL2" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+"))
                             {
-                                dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
-                                dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
-                                dr["PrequalStatus"] = "Passed";
-                                dr["GraniteProductFamily"] = "Broadband";
-                                dr["GraniteProductType"] = "";
-                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                                dr["GraniteProductGroup"] = "Copper";
-                                dr["GraniteProductDetail1"] = "";
-                                dr["GraniteProductDetail2"] = "";
-                                dr["GraniteProductDetail3"] = "";
-                                dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
-                                dr["GraniteSpeed"] = "";
-                                dr["GraniteSpeedUnit"] = "";
-                            }                   
+                                currentDownload = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                currentDownload = currentDownload.Substring(0, currentDownload.Length - 1);
+
+                                if (Convert.ToInt64(currentDownload) > Convert.ToInt64(copperFastestDownload))
+                                {
+                                    dr["maximumDownloadSpeed"] = currentDownload;
+                                    dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";")); ;
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                    copperFastestDownload = currentDownload;
+
+                                    dt.Rows.Cast<DataRow>().Where(r => r.ItemArray[0].ToString() == "GraniteProductGroup").ToList().ForEach(r => r.Delete());
+                                    dt.Rows.Add(dr);
+                                }
+                            }                 
                             else
                             {
                                 dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
@@ -2021,11 +2062,10 @@ namespace EbondedCarrier.Services
                                 dr["GraniteVendor"] = "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint";
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
-
-
+                                dt.Rows.Add(dr);
                             }
                         }
-                        dt.Rows.Add(dr);
+                      
                     }
                 }
             }
