@@ -1598,7 +1598,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
                 ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
-               // ProductCode = pots.USOC, //: ACCEL
+                ProductCode = pots.USOC, //: ACCEL
                 RateGroup = pots.RateGroup,
                 UsageGroup = pots.UsageGroup,
                 VendorName = pots.GraniteVendor,
@@ -1624,14 +1624,14 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                 #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
-                if(pots.GraniteProductType == "POTS") { 
+                /*if(pots.GraniteProductType == "POTS") { 
 
                 if (pots.GraniteProductDescription.ToUpper() == "LOCAL")
                 {
                         pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
                 }
                 }
-                
+                */
                 #endregion 
 
                 #region Response Filter 
