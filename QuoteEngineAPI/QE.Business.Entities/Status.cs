@@ -50,7 +50,8 @@ namespace QE.Business.Entities
         NoEbondedCarrierFound,
         PendingNPANXX,
         SaveInternalPOTSResponse,
-        PotsValidationError
+        PotsValidationError,
+        EbondedCarrierFailed
 
 
     }
