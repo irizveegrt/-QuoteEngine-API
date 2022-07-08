@@ -439,6 +439,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("ErrorMessage", typeof(string));
 			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("streetPrefix", typeof(string));
 			dt.Columns.Add("StreetNumber", typeof(string));
 			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("streeType", typeof(string));
