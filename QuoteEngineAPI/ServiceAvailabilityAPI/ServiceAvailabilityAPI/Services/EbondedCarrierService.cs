@@ -147,7 +147,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -280,8 +280,7 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    //dto.PrequalResponse = verizonResponse;
-                  
+                    //dto.PrequalResponse = verizonResponse;                  
                     dto.PrequalResponse = true;
                     dto.Status = "success";
                 }
@@ -291,7 +290,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryVerzionPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -403,7 +402,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryATTPrequal" + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -511,7 +510,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal:" + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -633,7 +632,7 @@ namespace EbondedCarrier.Services
                 _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
-                    _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - IS NULL");
+                    _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal - IS NULL");
                     return dto;
                 }
                 if (ebondedCarrierEvent.Locations == null)
@@ -734,6 +733,124 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal " + ex.Message.ToString());
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+            }
+            return dto;
+        }
+        #endregion
+        #region ZiplyPrequal
+        public async Task<EbondedCarrierResponse> QueryZiplyPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
+                }
+
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal", ex.Message);
+            }
+            return dto;
+        }
+        public async Task<EbondedCarrierResponse> QueryZiplyPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryZipleyPrequal -", quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    quoteRequestLocationProductId);
+
+                //Map request
+                localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
+                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
+                localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
+                FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
+                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
+
+                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                store.Open(OpenFlags.ReadOnly);
+
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.ZiplyAPIConfig.APIUrl));
+                dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
+
+
+                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.FrontierAPIConfig.CertName, true);
+                if (cert.Count > 0)
+                {
+                    channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
+
+
+                    var serviceClient = channelFactory.CreateChannel();
+                    binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
+                    localserviceporesponse FrontierResponse = new localserviceporesponse();
+
+                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    {
+                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+
+                        MessageHeader SecurityHeader = MessageHeader.CreateHeader("Security", "http://schemas.xmlsoap.org/ws/2002/07/secext", securityHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
+
+
+                        MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
+                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
+                        FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                    }
+
+
+                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+                    //Save frontier Response                               
+                    if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
+                        dto.Status = "success";
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -1285,7 +1402,7 @@ namespace EbondedCarrier.Services
                                 responseRow["broadbandQualifiedProduct"] = "";
                                 responseRow["maximumDownloadSpeed"] = "";
                                 responseRow["maximumUploadSpeed"] = "";
-                                responseRow["GraniteProductFamily"] = "Verizon";
+                                responseRow["GraniteProductFamily"] = "";
                                 responseRow["GraniteProductType"] = "";
                                 responseRow["GraniteProductDescription"] = "";
 
@@ -1480,7 +1597,7 @@ namespace EbondedCarrier.Services
                     responseRow["broadbandQualifiedProduct"] = "";
                     responseRow["maximumDownloadSpeed"] = "";
                     responseRow["maximumUploadSpeed"] = "";
-                    responseRow["GraniteProductFamily"] = "Verizon";
+                    responseRow["GraniteProductFamily"] = "";
                     responseRow["GraniteProductType"] = "";
                     responseRow["GraniteProductDescription"] = "";
 
@@ -2027,7 +2144,7 @@ namespace EbondedCarrier.Services
                                 currentDownload = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
                                 currentDownload = currentDownload.Substring(0, currentDownload.Length - 1);
 
-                                if (Convert.ToInt64(currentDownload) > Convert.ToInt64(copperFastestDownload))
+                                if (Convert.ToDecimal(currentDownload) > Convert.ToDecimal(copperFastestDownload))
                                 {
                                     dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
                                     dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";")); ;

@@ -93,5 +93,14 @@ namespace Domain.Configuration
 
         }
 
+        public ZiplyAPI ZiplyAPIConfig { get; set; }
+        public class ZiplyAPI
+        {
+            public string APIUrl { get; set; }
+            public string TokenUrl { get; set; }
+            public string CertName { get; set; }
+
+        }
+
     }
 }
