@@ -1483,7 +1483,7 @@ namespace EbondedCarrier.Services
 
                                 if (verizonMappedResponse.address != null)
                                 {
-                                    responseRow["Address"] = verizonMappedResponse.address[0].addressId;
+                                    responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
                                     responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
                                     responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
                                     responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
@@ -2114,7 +2114,7 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-                        dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                        dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
                         dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
                         dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
                         dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
@@ -2193,7 +2193,7 @@ namespace EbondedCarrier.Services
             {
                 dr["RequestID"] = RequestID;
                 dr["QuoteLocationProductID"] = QuoteLocationProductID;
-                dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
                 dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
                 dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
                 dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
