@@ -55,10 +55,10 @@ namespace ServiceAvailabilityAPI.Services
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-
+                carrierResult = null;
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
-                {
+                {                
                     case "COMCAST":
                         var cc_result = await _ebondedCarrierService.QueryComcastPrequal(ebondedCarrierEvent.Locations, productId);
 
@@ -140,7 +140,34 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
-                        break;                      
+                        break;
+
+                    case string carrier when carrier.Contains("ZIPLY"):
+                        cc_result = await _ebondedCarrierService.QueryZiplyPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierResult = cc_result;
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
+                        }
+                        break;
+                    //case string carrier when carrier.Contains("WINDSTREAM"):
+                    //     cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
+
+                    //    if (cc_result != null)
+                    //    {
+                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
+                    //        carrierResult = cc_result;
+                    //    }
+                    //    else
+                    //    {
+                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
+                    //    }
+                    //    break;
                     default:
                         //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
@@ -148,8 +175,7 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-            if (carrierResult != null)
-            {
+    
                 //PIM Call invocation: with Default Flag set with Cheapest product 
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                 {
@@ -166,7 +192,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
                 }
-            }
+            
             
             // CMS API invocation : product Loop is inside QuerycmsApi
             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
