@@ -280,7 +280,9 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    dto.PrequalResponse = verizonResponse;
+                    //dto.PrequalResponse = verizonResponse;
+                  
+                    dto.PrequalResponse = true;
                     dto.Status = "success";
                 }
             }
@@ -385,6 +387,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
+                        //dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
                         dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
@@ -1500,7 +1503,7 @@ namespace EbondedCarrier.Services
             attrequest.qualRequest.location = new EbondedCarrierRequest.Att.Location();
             attrequest.qualRequest.location = attAdressMapper(location);
             attrequest.qualRequest.siteName = "GRT:" + quoteRequestLocationProductId.ToString();
-            //attrequest.qualRequest.phoneNumber = "";
+           // attrequest.qualRequest.phoneNumber = "2813644413";
 
 
             return attrequest;
@@ -2026,7 +2029,7 @@ namespace EbondedCarrier.Services
 
                                 if (Convert.ToInt64(currentDownload) > Convert.ToInt64(copperFastestDownload))
                                 {
-                                    dr["maximumDownloadSpeed"] = currentDownload;
+                                    dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
                                     dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";")); ;
                                     dr["PrequalStatus"] = "Passed";
                                     dr["GraniteProductFamily"] = "Broadband";
@@ -2216,7 +2219,8 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-                        dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
+                        dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
                         dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
@@ -2230,7 +2234,7 @@ namespace EbondedCarrier.Services
                         dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
                         dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
                         dr["TXACT"] = FrontierPrequalReponse.txact.Value;
-                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";                       
                         dr["rtind"] = FrontierPrequalReponse.resid;                     
                         dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
 
@@ -2240,6 +2244,7 @@ namespace EbondedCarrier.Services
                             {
                                 if (i == productCount - 1)
                                 {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
                                     dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
                                     dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
                                     dr["PrequalStatus"] = "Passed";
@@ -2257,6 +2262,7 @@ namespace EbondedCarrier.Services
                                 }
                                 else
                                 {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
                                     dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
                                     dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
                                     dr["PrequalStatus"] = "Passed";
@@ -2275,6 +2281,7 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
+                                dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
                                 dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
                                 dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
                                 dr["PrequalStatus"] = "Passed";
@@ -2293,6 +2300,7 @@ namespace EbondedCarrier.Services
                         }
                         else
                         {
+                            dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
                             dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
                             dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
                             dr["PrequalStatus"] = "Passed";
@@ -2331,8 +2339,9 @@ namespace EbondedCarrier.Services
                     dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
                     dr["TXACT"] = FrontierPrequalReponse.txact.Value;
                     dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                    dr["LoopStat"] = FrontierPrequalReponse.loopdata[0].loopstat.Value;
                     dr["rtind"] = FrontierPrequalReponse.resid;
-                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
+                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa != null ? FrontierPrequalReponse.loopdata[0].lsa.Value : "";
                     dr["maximumDownloadSpeed"] = "";
                     dr["maximumUploadSpeed"] = "";
                     dr["PrequalStatus"] = "Failed";
