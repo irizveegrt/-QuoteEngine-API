@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace ServiceAvailabilityAPI.Models
 {
@@ -71,6 +68,49 @@ namespace ServiceAvailabilityAPI.Models
                 public string phoneNumber { get; set; }
                 public string siteName { get; set; }
             }
+
+        }
+
+        public  class Windstream
+        {
+            [Serializable]
+            public class WindstreamRequest
+            {
+                [JsonProperty("userInfo")]
+                public UserInfo UserInfo { get; set; }
+
+                [JsonProperty("address")]
+                public Address Address { get; set; }
+            }
+
+            [Serializable]
+            public class UserInfo
+            {
+                [JsonProperty("username")]
+                public string Username { get; set; }
+
+                [JsonProperty("password")]
+                public string Password { get; set; }
+
+            }
+
+            [Serializable]
+            public class Address
+            {
+                [JsonProperty("addressLine")]
+                public string AddressLine { get; set; }
+
+                [JsonProperty("city")]
+                public string City { get; set; }
+
+                [JsonProperty("state")]
+                public string State { get; set; }
+
+                [JsonProperty("zip")]
+                public string Zip { get; set; }
+
+            }
+
 
         }
     }

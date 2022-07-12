@@ -102,5 +102,14 @@ namespace Domain.Configuration
 
         }
 
+        public WindstreamAPI WindstreamAPIConfig { get; set; }
+        public class WindstreamAPI
+        {
+            public string APIUrl { get; set; }
+            public string TokenUrl { get; set; }
+            public string CertName { get; set; }
+
+        }
+
     }
 }
