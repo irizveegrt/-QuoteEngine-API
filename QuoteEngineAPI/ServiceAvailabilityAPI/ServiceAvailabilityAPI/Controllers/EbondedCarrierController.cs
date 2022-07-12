@@ -124,6 +124,30 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+        [HttpPost("Ziply")]
+        public async Task<EbondedCarrierResponse> ZiplyPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
+        {
 
+            _logger.LogInformation("EbondedCarrierController:Ziply", ZiplyPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryZiplyPrequal(ZiplyPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Ziply", result);
+
+            return result;
+        }
+
+        [HttpPost("Windstream")]
+        public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
+        {
+
+            _logger.LogInformation("EbondedCarrierController:Windstream", ZiplyPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryFrontierPrequal(ZiplyPrequalRequest);
+
+            _logger.LogInformation("EbondedCarrierController:Windstream", result);
+
+            return result;
+        }
     }
 }

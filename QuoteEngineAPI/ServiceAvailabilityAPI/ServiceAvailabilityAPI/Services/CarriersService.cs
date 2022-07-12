@@ -50,12 +50,12 @@ namespace ServiceAvailabilityAPI.Services
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-            Models.EbondedCarrierResponse carrierResult = null;
+            bool carrierSuccessfull;
 
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-                carrierResult = null;
+                carrierSuccessfull = false;
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
                 {                
@@ -65,7 +65,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
 
                         }
                         else
@@ -80,7 +80,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
@@ -94,7 +94,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
@@ -107,7 +107,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
@@ -134,7 +134,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
@@ -148,28 +148,28 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
+                            carrierSuccessfull = true;
                         }
                         else
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
                         }
                         break;
-                    //case string carrier when carrier.Contains("WINDSTREAM"):
-                    //     cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
+                    case string carrier when carrier.Contains("WINDSTREAM"):
+                        cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(ebondedCarrierEvent.Locations, productId);
 
-                    //    if (cc_result != null)
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                    //        carrierResult = cc_result;
-                    //    }
-                    //    else
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
-                    //    }
-                    //    break;
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = true;
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
+                        }
+                        break;
                     default:
-                        //await _ebondedCarrierService.QueryNoMatchVendor(productId);
+                        carrierSuccessfull = true;
                         break;
                 }
 

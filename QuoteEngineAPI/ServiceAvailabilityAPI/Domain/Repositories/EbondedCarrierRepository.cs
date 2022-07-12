@@ -218,9 +218,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Ziply
-		public async Task<bool> SaveZiplyResponse(DataTable frontierPrequalResponse)
+		public async Task<bool> SaveZiplyResponse(DataTable ZiplyPrequalResponse)
 		{
-			if (frontierPrequalResponse == null)
+			if (ZiplyPrequalResponse == null)
 			{
 				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
 				return false;
@@ -228,7 +228,38 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", frontierPrequalResponse.AsTableValuedParameter("[Serviceability].[ZiplyFiberPrequal]"));
+			p.Add("@ResponseDetails", ZiplyPrequalResponse.AsTableValuedParameter("[Serviceability].[ZiplyFiberPrequal]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveZiplyFiberPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+		#endregion
+		#region Windstream
+		public async Task<bool> SaveWindstreamResponse(DataTable WindstreamPrequalResponse)
+		{
+			if (WindstreamPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
+
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", WindstreamPrequalResponse.AsTableValuedParameter("[Serviceability].[WindstreamFiberPrequal]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -430,6 +461,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("ErrorMessage", typeof(string));
 			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("streetPrefix", typeof(string));			
 			dt.Columns.Add("StreetNumber", typeof(string));
 			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("streeType", typeof(string));

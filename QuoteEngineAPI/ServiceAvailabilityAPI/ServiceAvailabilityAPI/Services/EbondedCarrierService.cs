@@ -787,13 +787,13 @@ namespace EbondedCarrier.Services
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.ZiplyPrequal),
                     quoteRequestLocationProductId);
 
                 //Map request
-                localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
-                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
-                localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
+                localserviceporequestLoopqualificationdsl ziplyRequest = new localserviceporequestLoopqualificationdsl();
+                ziplyRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
+                localserviceporequest lsr = new localserviceporequest() { Item = ziplyRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
 
@@ -813,7 +813,7 @@ namespace EbondedCarrier.Services
 
                     var serviceClient = channelFactory.CreateChannel();
                     binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
-                    localserviceporesponse FrontierResponse = new localserviceporesponse();
+                    localserviceporesponse ZiplyResponse = new localserviceporesponse();
 
                     using (new OperationContextScope((IClientChannel)serviceClient))
                     {
@@ -826,11 +826,11 @@ namespace EbondedCarrier.Services
                         MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
                         OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
-                        FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                        ZiplyResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
                     }
 
 
-                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)ZiplyResponse.Item;
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
@@ -838,13 +838,101 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
+                        dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
                 }
                 else
                 {
                     _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            return dto;
+        }
+        #endregion
+        #region WindstreamPrequal
+        public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
+                }
+
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal", ex.Message);
+            }
+            return dto;
+        }
+        public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal -", quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    quoteRequestLocationProductId);
+
+                EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest = WindstreamRequestMapper(location);
+                WindstreamResponse.WindstreamPrequalResponse WindstreamResponse = new WindstreamResponse.WindstreamPrequalResponse();
+
+                string jsonRequest = JsonConvert.SerializeObject(WSRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                    WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result);
+                }
+
+
+                //Save frontier Response                               
+                if (await _ebondedCarrierRepository.SaveZiplyResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = true;
+                    dto.Status = "success";
                 }
 
             }
@@ -1319,7 +1407,7 @@ namespace EbondedCarrier.Services
                         prequalRequest.address.unitType = firstUnit.unitType;
                         prequalRequest.address.unitValue = firstUnit.unitValue;
                         prequalRequest.address.zipCode = firstUnit.zipCode;
-                     ;
+                        ;
                     }
                 }
                 else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
@@ -1620,7 +1708,7 @@ namespace EbondedCarrier.Services
             attrequest.qualRequest.location = new EbondedCarrierRequest.Att.Location();
             attrequest.qualRequest.location = attAdressMapper(location);
             attrequest.qualRequest.siteName = "GRT:" + quoteRequestLocationProductId.ToString();
-           // attrequest.qualRequest.phoneNumber = "2813644413";
+            // attrequest.qualRequest.phoneNumber = "2813644413";
 
 
             return attrequest;
@@ -2076,7 +2164,9 @@ namespace EbondedCarrier.Services
                 CITY = location.City,
                 SANO = addressParts.houseNumber,
                 SASN = addressParts.streetName,
-                SATH = addressParts.thoroughfare
+                SATH = addressParts.thoroughfare,
+                SASD = addressParts.streetPrefix,
+                SASS = addressParts.streetSuffix
 
             };
 
@@ -2092,9 +2182,9 @@ namespace EbondedCarrier.Services
         public DataTable LumenResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
-            DataRow dr = dt.NewRow();         
+            DataRow dr = dt.NewRow();
             string prevproduct = "";
-            string currProduct = "";          
+            string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
 
@@ -2104,7 +2194,7 @@ namespace EbondedCarrier.Services
                 int resultsCount = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP.Count();
                 for (int j = 0; j < resultsCount; j++)
                 {
-          
+
                     bool test = dt.AsEnumerable().Any(row => currProduct == row.Field<string>("QualifiedProduct"));
                     currProduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
                     if (prevproduct != currProduct && !test)
@@ -2115,6 +2205,7 @@ namespace EbondedCarrier.Services
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
                         dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                        dr["streetPrefix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD : "";
                         dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
                         dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
                         dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
@@ -2132,12 +2223,12 @@ namespace EbondedCarrier.Services
 
 
                         if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
-                        {                                                              
+                        {
                             dr["QualifiedProduct"] = prevproduct;
                             dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 49);
 
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
-                            int indexOfDownSpeed = Array.IndexOf(qualmsgParts , "Max Down to");                         
+                            int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
 
                             if ((prevproduct == "VDSL2" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+"))
                             {
@@ -2165,7 +2256,7 @@ namespace EbondedCarrier.Services
                                     dt.Rows.Cast<DataRow>().Where(r => r.ItemArray[0].ToString() == "GraniteProductGroup").ToList().ForEach(r => r.Delete());
                                     dt.Rows.Add(dr);
                                 }
-                            }                 
+                            }
                             else
                             {
                                 dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
@@ -2185,7 +2276,7 @@ namespace EbondedCarrier.Services
                                 dt.Rows.Add(dr);
                             }
                         }
-                      
+
                     }
                 }
             }
@@ -2229,7 +2320,7 @@ namespace EbondedCarrier.Services
             return dt;
         }
         #endregion
-        #region Frontier
+        #region Frontier/Ziply
         public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader FrontierHeaderTml()
         {
             const int iRandomValue = 1;
@@ -2351,8 +2442,8 @@ namespace EbondedCarrier.Services
                         dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
                         dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
                         dr["TXACT"] = FrontierPrequalReponse.txact.Value;
-                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";                       
-                        dr["rtind"] = FrontierPrequalReponse.resid;                     
+                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                        dr["rtind"] = FrontierPrequalReponse.resid;
                         dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
@@ -2413,7 +2504,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
-                            }                        
+                            }
                         }
                         else
                         {
@@ -2432,7 +2523,7 @@ namespace EbondedCarrier.Services
                             dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
                             dr["GraniteSpeed"] = "";
                             dr["GraniteSpeedUnit"] = "";
-                        }                 
+                        }
                         dt.Rows.Add(dr);
                     }
                 }
@@ -2544,6 +2635,27 @@ namespace EbondedCarrier.Services
             Tuple<string, string> t = new Tuple<string, string>(ret, loopStatus);
 
             return t;
+        }
+        #endregion
+        #region WindStream
+        EbondedCarrierRequest.Windstream.WindstreamRequest WindstreamRequestMapper(Location RequestLocation)
+            {
+            EbondedCarrierRequest.Windstream.WindstreamRequest windstreamRequest = new EbondedCarrierRequest.Windstream.WindstreamRequest();
+
+
+
+            return windstreamRequest;
+            }
+
+        DataTable WindstreamResponseMapper(WindstreamResponse.WindstreamPrequalResponse Response, int requestID, int locationProductID)
+        {
+            DataTable reponseMapped = new DataTable();
+
+
+
+
+            return reponseMapped;
+
         }
         #endregion
         #endregion

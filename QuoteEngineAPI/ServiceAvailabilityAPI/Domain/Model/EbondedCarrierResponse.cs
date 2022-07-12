@@ -313,14 +313,80 @@ namespace ServiceAvailabilityAPI.Models
             public string ZipCode { get; set; }
         }
     }
-    public class FrontierResponse
+    public class WindstreamResponse
     {
+        public class WindstreamPrequalResponse
+        {
+            [JsonProperty("status")]
+            public string Status { get; set; }
+
+            [JsonProperty("message")]
+            public string Message { get; set; }
+
+            [JsonProperty("qualification")]
+            public Qualification Qualification { get; set; }
+
+            [JsonProperty("addressInfo")]
+            public AddressInfo[] AddressInfo { get; set; }
+            // public List<AddressInfo> AddressInfo { get; set; }
+
+            //[JsonProperty("qualification")]
+            //public object[] qualification { get; set; }
+
+            //[JsonProperty("addressInfo")]
+            //public object[] AddressInfo { get; set; }
+        }
 
 
-    }
-    public class LumenResponse
-    {
+        [Serializable]
+        public class Qualification
+        {
+            [JsonProperty("qualified")]
+            public bool Qualified { get; set; }
 
+            [JsonProperty("maxBandwidth")]
+            public string MaxBandwidth { get; set; }
 
+            [JsonProperty("chipset")]
+            public string Chipset { get; set; }
+        }
+
+        [Serializable]
+        public class AddressInfo
+        {
+            [JsonProperty("type")]
+            public string Type { get; set; }
+
+            [JsonProperty("sano")]
+            public string Sano { get; set; }
+
+            [JsonProperty("sasd")]
+            public string Sasd { get; set; }
+
+            [JsonProperty("sasn")]
+            public string Sasn { get; set; }
+
+            [JsonProperty("sath")]
+            public string Sath { get; set; }
+
+            [JsonProperty("sass")]
+            public string Sass { get; set; }
+
+            [JsonProperty("ld")]
+            public string Ld { get; set; }
+
+            [JsonProperty("lv")]
+            public string Lv { get; set; }
+
+            [JsonProperty("city")]
+            public string City { get; set; }
+
+            [JsonProperty("state")]
+            public string State { get; set; }
+
+            [JsonProperty("zip")]
+            public string Zip { get; set; }
+
+        }
     }
 }
