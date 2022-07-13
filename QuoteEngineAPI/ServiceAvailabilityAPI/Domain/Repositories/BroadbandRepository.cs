@@ -661,7 +661,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("State", typeof(string));
 			dataTable.Columns.Add("Country", typeof(string));
 			dataTable.Columns.Add("IpType", typeof(string));
-			dataTable.Columns.Add("ProductAccessSubType", typeof(string));
+			//tododataTable.Columns.Add("ProductAccessSubType", typeof(string));
 
 			var distinctPimResponseId = Responsedto.Data.Select(x => x.CallerQueryId).Distinct();
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
@@ -693,7 +693,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["State"]				= cmsApiResponse.State;
 				row["Country"]				= cmsApiResponse.Country;
 				row["IpType"]			    = cmsApiResponse.IpType;
-				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
+				//todorow["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
