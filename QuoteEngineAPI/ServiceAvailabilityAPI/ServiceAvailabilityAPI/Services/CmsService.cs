@@ -93,7 +93,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
                             
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "Teleworker");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
                             //Rule1.A :Product Name logic - For ATT FTTB Product name valid is only BROADBAND II 
                             dto.RemoveAll(s => s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
