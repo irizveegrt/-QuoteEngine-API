@@ -295,7 +295,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex.Message.ToString()); }
 
 			return isSuccessful;
 		}
