@@ -53,7 +53,12 @@ namespace Domain.SARepositories.Extensions
         static public decimal GetDecimal(this IDataReader dr, string name) 
         { 
             decimal v = default(decimal); try { v = dr.GetDecimal(dr.GetOrdinal(name)); } catch { } return v;
-        } 
+        }
+        static public decimal? GetNullableDecimal(this IDataReader dr, string name)
+        {
+            return dr.IsDBNull(dr.GetOrdinal(name)) ? (decimal?)null :
+                   dr.GetDecimal(dr.GetOrdinal(name)); 
+        }
 
         static public double GetDouble(this IDataReader dr, string name) 
         { 

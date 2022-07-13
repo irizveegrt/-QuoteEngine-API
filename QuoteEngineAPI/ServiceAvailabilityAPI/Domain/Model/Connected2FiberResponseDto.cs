@@ -17,14 +17,21 @@ namespace Domain.Model
         public int? A3IpQuantity { get; set; }
         public string IpType { get; set; }
         public string Term { get; set; }
+        
         public decimal DownloadCircuitSpeedinMbps { get; set; }
         public decimal UploadCircuitSpeedinMbps { get; set; }
+
+    
+        public decimal? CarrierMaxDownloadSpeedInKbps { get; set; }
+        public decimal? CarrierMaxUploadSpeedInKbps { get; set; }
 
         public string ProductFamily { get; set; }
         public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
         public string GraniteVendor { get; set; }
         public string GraniteProductAlias { get; set; }
-       
+
+        
+
     }
 }
