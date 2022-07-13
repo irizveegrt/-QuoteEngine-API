@@ -328,13 +328,9 @@ namespace ServiceAvailabilityAPI.Models
 
             [JsonProperty("addressInfo")]
             public AddressInfo[] AddressInfo { get; set; }
-            // public List<AddressInfo> AddressInfo { get; set; }
 
-            //[JsonProperty("qualification")]
-            //public object[] qualification { get; set; }
-
-            //[JsonProperty("addressInfo")]
-            //public object[] AddressInfo { get; set; }
+            [JsonProperty("price")]
+            public Price Price { get; set; }
         }
 
 
@@ -387,6 +383,18 @@ namespace ServiceAvailabilityAPI.Models
             [JsonProperty("zip")]
             public string Zip { get; set; }
 
+        }
+        [Serializable]
+        public class Price
+        {
+            [JsonProperty("description")]
+            public bool Description { get; set; }
+
+            [JsonProperty("mrc")]
+            public string Mrc { get; set; }
+
+            [JsonProperty("nrc")]
+            public string Nrc { get; set; }
         }
     }
 }

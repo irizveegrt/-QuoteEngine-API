@@ -106,8 +106,8 @@ namespace Domain.Configuration
         public class WindstreamAPI
         {
             public string APIUrl { get; set; }
-            public string TokenUrl { get; set; }
-            public string CertName { get; set; }
+            public string ClientUN { get; set; }
+            public string ClientPwd { get; set; }
 
         }
 
