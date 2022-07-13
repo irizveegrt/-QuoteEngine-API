@@ -513,8 +513,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName = "Granite",
-                                ContractTerm = _term
-                               // AccessType = item.GraniteAccessType, //E.G FE, 10GE
+                                ContractTerm = _term,
+                                AccessType = item.GraniteAccessType, //E.G FE, 10GE
                             });
 
                     }
