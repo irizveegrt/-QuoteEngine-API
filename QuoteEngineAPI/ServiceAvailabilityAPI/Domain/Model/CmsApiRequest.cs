@@ -9,6 +9,7 @@
             ProductLayer       = rhs.ProductLayer;
             ProductType        = rhs.ProductType;
             ProductAccessType  = rhs.ProductAccessType;
+            ProductAccessSubType = rhs.ProductAccessSubType;
             ProductElementType = rhs.ProductElementType;
             VendorName         = rhs.VendorName;
             Term               = rhs.Term;
@@ -25,7 +26,10 @@
             CallerQueryId      = cmsProductDetailsDto.PIMResponseId.ToString();
             ProductLayer       = NaToNull(cmsProductDetailsDto.CMSProductLayer);
             ProductType        = NaToNull(cmsProductDetailsDto.CMSProductType);
+
             ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup);  //NaToNull(cmsProductDetailsDto.AccessType);
+            ProductAccessSubType = NaToNull(cmsProductDetailsDto.AccessType);
+            
             ProductElementType = NaToNull(cmsProductDetailsDto.CMSProductElementType);
             VendorName         = NaToNull(cmsProductDetailsDto.VendorName);
             Term               = NaToNull(cmsProductDetailsDto.ContractTerm);
@@ -44,6 +48,7 @@
         public string  ProductLayer       { get; set; }
         public string  ProductType        { get; set; }
         public string  ProductAccessType  { get; set; }
+        public string ProductAccessSubType { get; set; }
         public string  ProductElementType { get; set; }
         public string  VendorName         { get; set; }
         public string  Term               { get; set; }
