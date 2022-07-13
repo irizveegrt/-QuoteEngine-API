@@ -149,6 +149,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
+                                cmsApiResponseWrapper.Data = dto;
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());

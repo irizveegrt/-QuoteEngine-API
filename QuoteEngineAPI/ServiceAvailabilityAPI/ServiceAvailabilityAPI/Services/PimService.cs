@@ -690,6 +690,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null; int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
@@ -699,7 +700,12 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
-                
+
+                //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
+                _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
+                _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
+
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                 string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
@@ -733,10 +739,11 @@ namespace ServiceAvailabilityAPI.Services
                     //1. Find Right min speed - MRC
 
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
-                    if (_multipleRecords != null && _multipleRecords.Count()>0)
+                    if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -744,6 +751,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -753,6 +761,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -769,19 +778,19 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    pimResponseData.RemoveAll(s => 
+                    pimResponseData.RemoveAll(s =>
                      s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
                     var _multipleRecordsIPqty = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist 
+                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                                         && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
-                            .Where(i => i.ipQuantity <=A3ipQuantity && i.productAlias == "N/A")
-                            .OrderByDescending(or=>or.ipQuantity)
+                            .Where(i => i.ipQuantity <= A3ipQuantity && i.productAlias == "N/A")
+                            .OrderByDescending(or => or.ipQuantity)
                             .FirstOrDefault();
 
                         if (_recordFilteredByIpQty == null)
@@ -800,7 +809,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //3. Find Installation ProductAlias=null
                     var _multipleRecordsIPBlock = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist  && r.hasErrors == false).ToList();
+                                                    .Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
                     if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
@@ -825,13 +834,13 @@ namespace ServiceAvailabilityAPI.Services
                         var _recordFilteredByProductModem = _multipleRecordsModem
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM" 
+                        pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
                                 && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 && s.index != _recordFilteredByProductModem.index);
 
                     }
 
-                    
+
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
@@ -1171,6 +1180,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null; int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string graniteProductAlias = "N/A"; //default for Null we grt from Pim
@@ -1180,15 +1190,20 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 //1. Filter variables : A4 Speeds, IpQuantity , ProductAlias
+                //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
+                _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
+                _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
+
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                 string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
                 A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                 A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
-                
+
                 A3ipQuantity = connectedResponse.A3IpQuantity;
-                graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias)? graniteProductAlias : connectedResponse.GraniteProductAlias;
-                
+                graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias) ? graniteProductAlias : connectedResponse.GraniteProductAlias;
+
                 #region Get RequestID
                 //2.Request Saving
                 List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -1217,10 +1232,11 @@ namespace ServiceAvailabilityAPI.Services
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
                         var _recordFilteredBySpeed = _multipleRecords
-                            .Where(r => 
+                            .Where(r =>
                                     r.productAlias == graniteProductAlias &&
-                                    r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && 
+                                    r.downloadSpeedInKbps >= A3DownloadSpeedInKbps &&
                                     r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1228,6 +1244,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1237,6 +1254,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1247,7 +1265,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" 
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
                                     && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
@@ -1286,7 +1304,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_multipleRecordsIPBlock != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
-                            .Where(p => p.productAlias == graniteProductAlias )
+                            .Where(p => p.productAlias == graniteProductAlias)
                             .FirstOrDefault();
                         if (_recordFilteredByProductAlias != null)
                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false

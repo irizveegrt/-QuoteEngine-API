@@ -177,12 +177,15 @@ namespace ServiceAvailabilityAPI.Repositories
 									DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
 									UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
 
-									State =sqlDataReader.GetStringEx("State"),
+									CarrierMaxDownloadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxDownloadSpeed"),
+									CarrierMaxUploadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxUploadSpeed"),
+
+									State = sqlDataReader.GetStringEx("State"),
 									ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
 									GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-									GraniteProductAlias=sqlDataReader.GetStringEx("GraniteProductAlias")
+									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias")
 								});
 							}
 						}
@@ -192,7 +195,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetConnected2FiberResponse ["+ quoteRequestLocationProductId +"]", ex); }
+			catch (Exception ex) { _logger.LogError("GetConnected2FiberResponse [" + quoteRequestLocationProductId + "]", ex); }
 
 			return dtos;
 		}
@@ -292,7 +295,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex.Message.ToString()); }
 
 			return isSuccessful;
 		}
