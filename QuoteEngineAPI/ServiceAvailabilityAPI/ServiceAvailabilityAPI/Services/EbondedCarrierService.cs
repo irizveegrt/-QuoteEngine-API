@@ -853,7 +853,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -884,7 +884,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                dto = await QueryWindstreamPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
 
 
             }
@@ -912,6 +912,7 @@ namespace EbondedCarrier.Services
                 WindstreamResponse.WindstreamPrequalResponse WindstreamResponse = new WindstreamResponse.WindstreamPrequalResponse();
 
                 string jsonRequest = JsonConvert.SerializeObject(WSRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                string responseWS = string.Empty;
 
                 using (var httpClient = new HttpClient())
                 {
@@ -920,12 +921,14 @@ namespace EbondedCarrier.Services
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                    WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result);
+                    responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-
+                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
+        
                 //Save frontier Response                               
-                if (await _ebondedCarrierRepository.SaveZiplyResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveWindstreamResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -941,7 +944,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -1532,15 +1535,8 @@ namespace EbondedCarrier.Services
                                             responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
                                             responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
                                             //verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
-                                            verizonMappedResponse.dslCapableIndicator = "No";
-                                        }
-                                        //else if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null)
-                                        //{
-                                        //    responseRow["broadbandQualifiedProduct"] = "DSL - Residential";
-                                        //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumDownloadSpeed);
-                                        //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumUploadSpeed);
-                                        //}
-
+                                            //verizonMappedResponse.dslCapableIndicator = "Yes";
+                                        }                              
                                     }
                                 }
                                 else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
@@ -1552,6 +1548,7 @@ namespace EbondedCarrier.Services
                                         responseRow["broadbandQualifiedProduct"] = "Copper - ";
                                         responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
                                         responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
+                                        responseRow["DslCapableIndicator"] = "Yes";
                                     }
                                 }
                                 else
@@ -2642,19 +2639,122 @@ namespace EbondedCarrier.Services
             {
             EbondedCarrierRequest.Windstream.WindstreamRequest windstreamRequest = new EbondedCarrierRequest.Windstream.WindstreamRequest();
 
+            windstreamRequest.UserInfo = new EbondedCarrierRequest.Windstream.UserInfo();
+            windstreamRequest.Address = new EbondedCarrierRequest.Windstream.Address();
+            windstreamRequest.UserInfo.Username = _config.WindstreamAPIConfig.ClientUN;
+            windstreamRequest.UserInfo.Password = _config.WindstreamAPIConfig.ClientPwd;
 
+            windstreamRequest.Address.AddressLine = RequestLocation.Street;
+            windstreamRequest.Address.City = RequestLocation.City;
+            windstreamRequest.Address.State = RequestLocation.State;
+            windstreamRequest.Address.Zip = RequestLocation.Zip;
 
             return windstreamRequest;
             }
 
         DataTable WindstreamResponseMapper(WindstreamResponse.WindstreamPrequalResponse Response, int requestID, int locationProductID)
         {
-            DataTable reponseMapped = new DataTable();
+            DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
+            DataRow dr = dt.NewRow();
+
+            if (Response.Status == "ERROR")
+            {
+
+                dr["RequestID"] = requestID;
+                dr["QuoteLocationProductID"] = locationProductID;
+                dr["ResponseStatus"] = Response.Status;
+                dr["Message"] = Response.Message.ToString();
+                dr["IsQulaified"] = 0;
+                dr["maximumDownloadSpeed"] = "";
+                dr["maximumUploadSpeed"] = "";
+                dr["Chipset"] = "";
+
+                if (Response.AddressInfo.Length > 0)
+                {
+                    dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
+                    dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
+                    dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                    dr["streetName"] = Response.AddressInfo[0].Sasn;
+                    dr["streeType"] = Response.AddressInfo[0].Sath;
+                    dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
+                    dr["City"] = Response.AddressInfo[0].City.ToString();
+                    dr["State"] = Response.AddressInfo[0].State.ToString();
+                    dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+                }
+                dr["PriceDescription"] = "";
+                dr["MRC"] = 0;
+                dr["NRC"] = 0;    
+                dr["PrequalStatus"] = "Failed";
+                dr["GraniteProductFamily"] = "Broadband";
+                dr["GraniteProductType"] = "";
+                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                dr["GraniteProductGroup"] = "Copper";
+                dr["GraniteProductDetail1"] = "";
+                dr["GraniteProductDetail2"] = "";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "Dry Loop";
+                dr["GraniteVendor"] = "Windstream";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+
+                dt.Rows.Add(dr);
+
+            }
+            else
+            {
+                dr["RequestID"] = requestID;
+                dr["QuoteLocationProductID"] = locationProductID;
+                dr["ResponseStatus"] = Response.Status;
+                dr["Message"] = Response.Message.ToString();
+                dr["IsQulaified"] = Response.Qualification.Qualified;
+                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["Chipset"] = Response.Qualification.Chipset;
+
+                dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
+                dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
+                dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                dr["streetName"] = Response.AddressInfo[0].Sasn;
+                dr["streeType"] = Response.AddressInfo[0].Sath;
+                dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
+                dr["City"] = Response.AddressInfo[0].City.ToString();
+                dr["State"] = Response.AddressInfo[0].State.ToString();
+                dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+                
+                if (Response.Price != null)
+                {
+                    dr["PriceDescription"] = Response.Price.Description;
+                    dr["MRC"] = Response.Price.Mrc;
+                    dr["NRC"] = Response.Price.Nrc;
+                }
+                else
+                {
+                    dr["PriceDescription"] = "";
+                    dr["MRC"] = 0;
+                    dr["NRC"] = 0;
+                }
+              
+                dr["PrequalStatus"] = "Passed";
+                dr["GraniteProductFamily"] = "Broadband";
+                dr["GraniteProductType"] = "";
+                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                if (Response.Qualification.Chipset != "FTTP")
+                { dr["GraniteProductGroup"] = "Copper"; }
+                else { dr["GraniteProductGroup"] = "Fiber"; }                
+                dr["GraniteProductDetail1"] = "";
+                dr["GraniteProductDetail2"] = "";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "Dry Loop";
+                dr["GraniteVendor"] = "Windstream";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+
+                dt.Rows.Add(dr);    
+
+            }
 
 
-
-
-            return reponseMapped;
+            return dt;
 
         }
         #endregion

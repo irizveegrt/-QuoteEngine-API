@@ -99,7 +99,6 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
-
         [HttpPost("Lumen")]
         public async Task<EbondedCarrierResponse> lumenPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
         {
@@ -111,7 +110,6 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
-
         [HttpPost("Frontier")]
         public async Task<EbondedCarrierResponse> FrontierPrequalQuery(ConnectedToFiberBroadbandEvent FrontierPrequalRequest)
         {
@@ -136,14 +134,13 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
-
         [HttpPost("Windstream")]
-        public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
+        public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(ConnectedToFiberBroadbandEvent WindstreamPrequalRequest)
         {
 
-            _logger.LogInformation("EbondedCarrierController:Windstream", ZiplyPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Windstream", WindstreamPrequalRequest);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryFrontierPrequal(ZiplyPrequalRequest);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryWindstreamPrequal(WindstreamPrequalRequest);
 
             _logger.LogInformation("EbondedCarrierController:Windstream", result);
 
