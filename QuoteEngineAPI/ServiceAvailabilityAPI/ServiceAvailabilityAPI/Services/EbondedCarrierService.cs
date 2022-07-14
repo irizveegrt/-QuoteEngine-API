@@ -1461,7 +1461,7 @@ namespace EbondedCarrier.Services
                                     responseRow["GraniteAccessType"] = "LINE SHARE";
                                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                     {
-                                        responseRow["broadbandQualifiedProduct"] = "Copper - ";
+                                        responseRow["broadbandQualifiedProduct"] = "Copper - Line Share";
                                         responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
                                         responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
                                         responseRow["DslCapableIndicator"] = true;
