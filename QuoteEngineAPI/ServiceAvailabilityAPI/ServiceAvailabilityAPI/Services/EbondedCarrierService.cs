@@ -216,7 +216,7 @@ namespace EbondedCarrier.Services
                 {
                     System.Threading.Thread.Sleep(30000);
                     access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
-               _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                    _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
                 }
 
                 var client = new HttpClient();
@@ -1535,7 +1535,7 @@ namespace EbondedCarrier.Services
                                             responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
                                             responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
                                             //verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
-                                            verizonMappedResponse.dslCapableIndicator = "Yes";
+                                            verizonMappedResponse.dslCapableIndicator = "No";
                                         }                              
                                     }
                                 }
@@ -1545,10 +1545,10 @@ namespace EbondedCarrier.Services
                                     responseRow["GraniteAccessType"] = "LINE SHARE";
                                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                     {
-                                        responseRow["broadbandQualifiedProduct"] = "Copper - ";
+                                        responseRow["broadbandQualifiedProduct"] = "Copper - Business";
                                         responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
                                         responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
-                                        responseRow["DslCapableIndicator"] = "Yes";
+                                        responseRow["DslCapableIndicator"] = true;
                                     }
                                 }
                                 else
