@@ -741,6 +741,16 @@ namespace ServiceAvailabilityAPI.Services
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
+                        bool blnExistsCarrierSpeedMatch = _multipleRecords
+                          .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
+
+                        if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                        {
+                            _multipleRecords = _multipleRecords
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
+                                .ToList();
+                        }
+
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
                             .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
@@ -1225,26 +1235,34 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     #region RuleNo_BB002 
-
+                    pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
                     //1. Find Right min speed - MRC
 
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
+                        bool blnExistsCarrierSpeedMatch = _multipleRecords
+                           .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
+
+                        if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                        {
+                            _multipleRecords = _multipleRecords
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
+                                .ToList();
+                        }
+
                         var _recordFilteredBySpeed = _multipleRecords
-                            .Where(r =>
-                                    r.productAlias == graniteProductAlias &&
-                                    r.downloadSpeedInKbps >= A3DownloadSpeedInKbps &&
-                                    r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
-                            .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
-                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                            .GroupBy(data => data.callerQueryId)
-                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                           .Where(r =>
+                                   r.productAlias == graniteProductAlias &&
+                                   r.downloadSpeedInKbps >= A3DownloadSpeedInKbps &&
+                                   r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                           .GroupBy(data => data.callerQueryId)
+                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
                         if (_recordFilteredBySpeed == null)
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1254,7 +1272,6 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
