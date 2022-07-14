@@ -251,26 +251,31 @@ namespace NetworkIntelligence.Services
             //}
 
             List<String> preferences = new List<String> {"A","B" };
-                                            //listProduct.Select(s=>s.PerferredProduct1).FirstOrDefault() ,
-                                            //listProduct.Select(s=>s.PerferredProduct2).FirstOrDefault()};
+            //listProduct.Select(s=>s.PerferredProduct1).FirstOrDefault() ,
+            //listProduct.Select(s=>s.PerferredProduct2).FirstOrDefault()};
 
 
             //grouping
-           
             var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
                                    .OrderBy(z => z.Price).ToList();
             var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
                                    .OrderBy(z => z.Price).ToList();
-            if (selectType1BySpeed != null && selectType2BySpeed != null)
+            if (selectType1BySpeed.Count > 1 &&  selectType2BySpeed.Count > 1 )
             {
                 var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
                     .OrderBy(a => preferences.IndexOf(a.customType))
                     .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
-
+            else
+            {
+                if (preferredProductsType1.Count == 1)  //:Alwyas select Default Option : Preferred Product1
+                    return preferredProductsType1.FirstOrDefault();
+                else //if no PreProd 1 then chose remaining option
+                    return preferredProductsType2.FirstOrDefault();
+            }
             /* Commented
             //var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
             //                                 s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
