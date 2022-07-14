@@ -753,7 +753,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
-                            .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -761,7 +760,6 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -771,7 +769,6 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();

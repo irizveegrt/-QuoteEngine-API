@@ -1464,6 +1464,7 @@ namespace EbondedCarrier.Services
                                         responseRow["broadbandQualifiedProduct"] = "Copper - ";
                                         responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
                                         responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
+                                        responseRow["DslCapableIndicator"] = true;
                                     }
                                 }
                                 else
