@@ -1535,7 +1535,7 @@ namespace EbondedCarrier.Services
                                             responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumDownloadSpeed);
                                             responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business.maximumUploadSpeed);
                                             //verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
-                                            //verizonMappedResponse.dslCapableIndicator = "Yes";
+                                            verizonMappedResponse.dslCapableIndicator = "Yes";
                                         }                              
                                     }
                                 }
