@@ -48,7 +48,7 @@ namespace ServiceAvailabilityAPI.Services
             
             ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
-            var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
+             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
             bool carrierSuccessfull;
 

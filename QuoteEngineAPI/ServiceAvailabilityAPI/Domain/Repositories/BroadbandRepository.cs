@@ -177,12 +177,15 @@ namespace ServiceAvailabilityAPI.Repositories
 									DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
 									UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
 
-									State =sqlDataReader.GetStringEx("State"),
+									CarrierMaxDownloadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxDownloadSpeed"),
+									CarrierMaxUploadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxUploadSpeed"),
+
+									State = sqlDataReader.GetStringEx("State"),
 									ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
 									GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-									GraniteProductAlias=sqlDataReader.GetStringEx("GraniteProductAlias")
+									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias")
 								});
 							}
 						}
@@ -292,7 +295,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex.Message.ToString()); }
 
 			return isSuccessful;
 		}
@@ -658,8 +661,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("State", typeof(string));
 			dataTable.Columns.Add("Country", typeof(string));
 			dataTable.Columns.Add("IpType", typeof(string));
+			//tododataTable.Columns.Add("ProductAccessSubType", typeof(string));
 
-			
 			var distinctPimResponseId = Responsedto.Data.Select(x => x.CallerQueryId).Distinct();
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
 			foreach(var id in distinctPimResponseId)
@@ -690,6 +693,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["State"]				= cmsApiResponse.State;
 				row["Country"]				= cmsApiResponse.Country;
 				row["IpType"]			    = cmsApiResponse.IpType;
+				//todorow["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));

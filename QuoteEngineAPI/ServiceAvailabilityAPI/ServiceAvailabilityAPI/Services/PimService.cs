@@ -513,8 +513,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 VendorName = "Granite",
-                                ContractTerm = _term
-                               // AccessType = item.GraniteAccessType, //E.G FE, 10GE
+                                ContractTerm = _term,
+                                AccessType = item.GraniteAccessType, //E.G FE, 10GE
                             });
 
                     }
@@ -690,6 +690,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null; int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
@@ -699,7 +700,12 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
-                
+
+                //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
+                _CarrierMaxDownloadSpeedInKbps   = connectedResponse.CarrierMaxDownloadSpeedInKbps!=null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
+                _CarrierMaxUploadSpeedInKbps     = connectedResponse.CarrierMaxUploadSpeedInKbps!=null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
+
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                 string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
@@ -737,6 +743,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .Where( c=> c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -744,6 +751,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -753,6 +761,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1171,6 +1180,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null; int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
             decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string graniteProductAlias = "N/A"; //default for Null we grt from Pim
@@ -1180,6 +1190,11 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 //1. Filter variables : A4 Speeds, IpQuantity , ProductAlias
+                //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
+                _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
+                _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
+
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                 string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
@@ -1221,6 +1236,7 @@ namespace ServiceAvailabilityAPI.Services
                                     r.productAlias == graniteProductAlias &&
                                     r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && 
                                     r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                            .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1228,6 +1244,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             _recordFilteredBySpeed = _multipleRecords
                            .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                           .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                            .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                            .GroupBy(data => data.callerQueryId)
                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
@@ -1237,6 +1254,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _recordFilteredBySpeed = _multipleRecords
                                 .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
