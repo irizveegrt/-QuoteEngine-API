@@ -62,10 +62,11 @@ namespace ServiceAvailabilityAPI.Services
                                     _term = cmsProductDetailsDto.ContractTerm;
                                     cmsRequest.Term = null;
                                 }
-                                
+
                                 //Rule2: Equipment: Modem
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
+                                    //Reassigned as new cmsRequest to make irrelevant field to null
                                     cmsRequest = new CmsApiRequest()
                                     {
                                         CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
@@ -89,11 +90,11 @@ namespace ServiceAvailabilityAPI.Services
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
-                            
+
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
-                            
+
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "Teleworker");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
                             //Rule1.A :Product Name logic - For ATT FTTB Product name valid is only BROADBAND II 
                             dto.RemoveAll(s => s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
@@ -129,7 +130,7 @@ namespace ServiceAvailabilityAPI.Services
                                     if (listFilteredModem != null)
                                     {
                                         //First Priority
-                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName !=null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")) )
+                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
                                             .OrderBy(c => c.Cost)
                                             .FirstOrDefault();
                                         if (_itemFiltered == null)
@@ -149,6 +150,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
+                                cmsApiResponseWrapper.Data = dto;
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
