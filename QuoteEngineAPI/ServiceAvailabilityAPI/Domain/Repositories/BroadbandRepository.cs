@@ -665,12 +665,12 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			var distinctPimResponseId = Responsedto.Data.Select(x => x.CallerQueryId).Distinct();
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
-			foreach(var id in distinctPimResponseId)
-            {
-				var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
-				if(dto.Where(s => s.CallerQueryId == id).Count() >1 )
-					dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
-            }
+			//foreach(var id in distinctPimResponseId)
+   //         {
+			//	var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
+			//	if(dto.Where(s => s.CallerQueryId == id).Count() >1 )
+			//		dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+   //         }
 
 			foreach (var cmsApiResponse in dto)
 			{

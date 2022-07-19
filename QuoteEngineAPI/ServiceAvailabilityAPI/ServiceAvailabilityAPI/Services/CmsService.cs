@@ -33,7 +33,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi LocationID- ", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            _logger.LogInformation("CMSService:QueryCmsApi LocationID- ", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -96,12 +96,22 @@ namespace ServiceAvailabilityAPI.Services
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                             dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
-                            //Rule1.A :Product Name logic - For ATT FTTB Product name valid is only BROADBAND II 
-                            dto.RemoveAll(s => s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
 
                             var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
                             foreach (var id in distinctPimResponseId)
                             {
+                                var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(c => c.PIMResponseId == Convert.ToInt32(id)).FirstOrDefault();
+
+                                //Rule1.A :Product Name logic - For ATT, where ProductAlias = FTTB then vallid cms is with ProductName = BROADBAND II
+                                if (_cmsProductDetailsDto.VendorName == "ATT" && _cmsProductDetailsDto.ProductAlias == "FTTB")
+                                {
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
+                                }
+                                else if (_cmsProductDetailsDto.VendorName == "ATT" && _cmsProductDetailsDto.ProductAlias == "N/A")
+                                {
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND");
+                                }
+
                                 //Rule1 for Install 
                                 if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL"))
                                 {
@@ -143,6 +153,13 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                     }
                                 }
+                                else //Filter one if index exists for same id
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
+                                    if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+
 
                             }
                             #endregion
