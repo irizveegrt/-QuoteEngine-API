@@ -1508,13 +1508,23 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                 #region Response Filter 
-                var itemSelect = pimResponseData.Where(p => p.hasErrors ==false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
-                if(itemSelect == null)
+                var itemSelect = pimResponseData.Where(p => p.hasErrors == false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
+                if (itemSelect == null)
                 {
-                    itemSelect = pimResponseData.Where(h=>h.hasErrors==false).OrderBy(pf=>pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
+                    itemSelect = pimResponseData.Where(h => h.hasErrors == false).OrderBy(pf => pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
                 }
-                pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
 
+                pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
+                /* Bug fixes below 34374: Guardian PIM Error - when no matching and remove above line
+                 * if (itemSelect != null)
+                {
+                    pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
+                }
+                else
+                {
+                    pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
+                }
+                */
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
