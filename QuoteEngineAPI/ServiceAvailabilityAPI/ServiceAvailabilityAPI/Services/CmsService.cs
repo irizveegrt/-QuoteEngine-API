@@ -249,7 +249,8 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                     }
                                 }
-                                else //Filter one if index exists for same id
+                                
+                                //else //Filter one if index exists for same id - For ALL incase
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
                                     if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
