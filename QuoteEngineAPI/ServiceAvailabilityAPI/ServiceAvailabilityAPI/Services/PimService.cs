@@ -1513,7 +1513,10 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     itemSelect = pimResponseData.Where(h => h.hasErrors == false).OrderBy(pf => pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
                 }
-                if (itemSelect != null)
+
+                pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
+                /* Bug fixes below 34374: Guardian PIM Error - when no matching and remove above line
+                 * if (itemSelect != null)
                 {
                     pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
                 }
@@ -1521,7 +1524,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
                 }
-
+                */
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
