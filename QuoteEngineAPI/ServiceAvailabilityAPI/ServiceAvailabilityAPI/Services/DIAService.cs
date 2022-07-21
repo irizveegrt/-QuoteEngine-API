@@ -105,14 +105,33 @@ namespace ServiceAvailabilityAPI.Services
                 goto MSPostCall;
             }
 
-            if (responseMSPost.Content.ToString().Contains("Unauthorized use."))
+            if (responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
+                responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(1000);
                 goto MSPostCall;
             }
 
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+            JObject resultObj = null;
+            try
+            {
+                 resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError("DIAServiceEventConsumer.Consume CallMSPost Parsing Exception {0} ", ex.Message);
+                
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object" ;
+                aTimer.Close();
+                return (returnEventData, null);
+            }
+
+
             if (responseMSPost.Content.ToString().Contains("error"))
             {
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
