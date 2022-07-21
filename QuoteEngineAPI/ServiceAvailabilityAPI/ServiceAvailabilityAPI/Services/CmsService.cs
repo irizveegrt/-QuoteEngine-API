@@ -122,9 +122,11 @@ namespace ServiceAvailabilityAPI.Services
                                         _itemFiltered = listFilteredInstall.FirstOrDefault();
                                     else
                                     {
+
                                         _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
                                         if (_itemFiltered == null)
-                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == _term).OrderBy(c => c.Cost).FirstOrDefault();
+                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty(_cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm)
+                                            ).OrderBy(c => c.Cost).FirstOrDefault();
                                     }
 
                                     //Skip other if more returned
@@ -153,7 +155,8 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                     }
                                 }
-                                else //Filter one if index exists for same id
+
+                                //else //Filter one if index exists for same id - For ALL incase
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
                                     if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
