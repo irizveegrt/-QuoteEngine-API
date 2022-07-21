@@ -125,7 +125,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
-            var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductType.ToUpper() == "BROADBAND");
 
             foreach (var broadbandProduct in nroadbandProducts)
                 connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
