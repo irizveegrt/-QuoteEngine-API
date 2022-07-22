@@ -208,7 +208,7 @@ namespace ServiceAvailabilityAPI.Services
                                         .Where(r => r.callerQueryId == id && r.productDetail1 == "CLASS OF SERVICE"
                                                 && r.hasErrors == false).ToList();
 
-                            if (_multipleRecords != null && _multipleRecords.Count >1)
+                            if (_multipleRecords != null && _multipleRecords.Count > 1)
                             {
 
                                 var _recordFilteredBySpeed = _multipleRecords
@@ -219,12 +219,24 @@ namespace ServiceAvailabilityAPI.Services
 
                                 if (_recordFilteredBySpeed == null)
                                 {
-                                    _recordFilteredBySpeed = _multipleRecords.OrderBy(c => c.price).FirstOrDefault();
+                                    _recordFilteredBySpeed = _multipleRecords.Where(r => r.downloadSpeedInKbps >= A3SpeedInKbps && r.accessType == "N/A")
+                                        .OrderBy(c => c.price).FirstOrDefault();
+
+                                    if (_recordFilteredBySpeed == null) //still null
+                                        _recordFilteredBySpeed = _multipleRecords.Where(r => r.accessType == "N/A")
+                                       .OrderBy(c => c.price).FirstOrDefault();
                                 }
-                                    if (_recordFilteredBySpeed != null)
+
+                                if (_recordFilteredBySpeed != null)
                                     pimResponseData.RemoveAll(s => s.callerQueryId == id && s.productDetail1 == "CLASS OF SERVICE" && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
 
+                            }
+                            else
+                            {
+                                var item = pimResponseData.Where(s => s.callerQueryId == id).OrderBy(c => c.price).FirstOrDefault();
+                                if (pimResponseData.Where(s => s.callerQueryId == id).Count() > 1)
+                                    pimResponseData.RemoveAll(s => s.callerQueryId == id && s.index != item.index);
                             }
                         }
                        
