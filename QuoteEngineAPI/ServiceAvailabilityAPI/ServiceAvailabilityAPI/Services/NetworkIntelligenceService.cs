@@ -240,19 +240,7 @@ namespace NetworkIntelligence.Services
 
             preferredProductsType2.ForEach(a => a.customType = "B");
 
-            //if (preferredProductsType1 != null && preferredProductsType1.Count() > 0)
-            //{
-            //    preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2).ToList();
-            //}
-            //else if (preferredProductsType1 == null || preferredProductsType1.Count() == 0) //accessType not finding then look at ProductGroup
-            //{
-            //    preferredProductsType1 = listProduct.Where(a => a.ProductGroup == selectedProduct1.PerferredProduct1).ToList();
-            //    preferredProductsType2 = listProduct.Where(a => a.AccessType == selectedProduct1.PerferredProduct2).ToList();
-            //}
-
             List<String> preferences = new List<String> { "A", "B" };
-            //listProduct.Select(s=>s.PerferredProduct1).FirstOrDefault() ,
-            //listProduct.Select(s=>s.PerferredProduct2).FirstOrDefault()};
 
 
             //grouping
@@ -271,65 +259,29 @@ namespace NetworkIntelligence.Services
             }
             else
             {
-                if (preferredProductsType1.Count == 1)  //:Alwyas select Default Option : Preferred Product1
-                    return preferredProductsType1.FirstOrDefault();
-                else //if no PreProd 1 then chose remaining option
-                    return preferredProductsType2.FirstOrDefault();
+                if (preferredProductsType1.Count >= 1)  //:Alwyas select Default Option : Preferred Product1
+                {
+                    if (preferredProductsType1.Count == 1)
+                        return preferredProductsType1.FirstOrDefault();
+                    else
+                    {
+                        var sortedByPrice = selectType1BySpeed
+                                           .OrderBy(z => z.Price);
+                        return sortedByPrice.FirstOrDefault();
+                    }
+                }
+                else if (preferredProductsType2.Count >= 1)
+                {
+                    if (preferredProductsType2.Count == 1)
+                        return preferredProductsType2.FirstOrDefault();
+                    else
+                    {
+                        var sortedByPrice = selectType2BySpeed
+                                           .OrderBy(z => z.Price);
+                        return sortedByPrice.FirstOrDefault();
+                    }
+                }
             }
-            /* Commented
-            //var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
-            //                                 s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-            //                       .OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps).ThenBy(z => z.Price);
-            //var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
-            //                                 s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-            //                       .OrderBy(x => x.DownloadSpeedInKbps).ThenBy(y => y.UploadSpeedInKbps).ThenBy(z => z.Price);
-
-            if (selectType1BySpeed != null && selectType2BySpeed != null)
-            {
-                var PP1 = selectType1BySpeed.FirstOrDefault();
-                var PP2 = selectType2BySpeed.FirstOrDefault();
-
-                int idown = decimal.Compare(PP1.DownloadSpeedInKbps, PP2.DownloadSpeedInKbps);
-                int iup = decimal.Compare(PP1.UploadSpeedInKbps, PP2.UploadSpeedInKbps);
-
-                if (idown == 0 && iup == 0) //same down and up speed
-                {
-                    //Check Price only when same speed and Pick cheapeast one
-                    int iPrice = decimal.Compare(PP1.Price, PP2.Price);
-                    if (iPrice == 0) return PP1;
-                    else if (iPrice < 0) return PP1; //s1 is less than s2
-                    else if (iPrice > 0) return PP2;
-                }
-                else if (idown == 0 && iup != 0) //same down but different up
-                {
-                    if(iup<0)
-                    {
-                        return PP1;
-                    }
-                    else if(iup>0)
-                    {
-                        return PP2;
-                    }
-                    
-                }
-                else if (idown != 0) //Different speed
-                {
-
-                    if (idown < 0)
-                    {
-                        return PP1;
-                    }
-                    else if (idown > 0)
-                    {
-                        return PP2;
-                    }
-                   
-                }
-            }    
-            */
-
-
-
 
 
             return null;
