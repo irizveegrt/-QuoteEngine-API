@@ -44,14 +44,15 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, Stopwatch operationStopWatch)
         {
-                _operationStopWatch = operationStopWatch;
-                setupObservability();
- 
+            _operationStopWatch = operationStopWatch;
+            setupObservability();
+
 
             MSPostResponse msPostResponse = null;
             MSRequest msRequest = context._msDiaRquest;
-            
+
             int _quoteRequestLocationProductID = returnEventData.QuoteRequestLocationProductID;
+            int cntRetry = 0;
 
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingRFQ.ToString());
@@ -96,23 +97,63 @@ namespace ServiceAvailabilityAPI.Services
                 return (returnEventData, null);
             }
 
-            _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
+            _logger.LogInformation("Response MasterStream Post Call : {0} ", responseMSPost.Content?.ToString());
 
             if (responseMSPost.Content == null)
             {
                 _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0} " + responseMSPost.ErrorMessage);
                 Thread.Sleep(1000);
                 goto MSPostCall;
+
             }
 
-            if (responseMSPost.Content.ToString().Contains("Unauthorized use."))
+            if (responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
+                responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(1000);
-                goto MSPostCall;
+
+                cntRetry++;
+
+                if (cntRetry < 5)
+                    goto MSPostCall;
+
+                //After re-try if still these response contains
+                string _error = responseMSPost.Content.ToString().Contains("Unauthorized use.") ? "Unauthorized use."
+                    : "MasterStream upstream request timeout";
+
+                //3 Save Response Error
+                var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + _error;
+                aTimer.Close();
+                return (returnEventData, null);
+
             }
 
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+            JObject resultObj = null;
+            try
+            {
+                resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("DIAServiceEventConsumer.Consume CallMSPost Parsing Exception {0} ", ex.Message);
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object";
+                aTimer.Close();
+                return (returnEventData, null);
+            }
+
+
             if (responseMSPost.Content.ToString().Contains("error"))
             {
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
