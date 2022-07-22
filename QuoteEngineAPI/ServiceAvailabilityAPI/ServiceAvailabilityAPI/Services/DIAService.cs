@@ -52,6 +52,7 @@ namespace ServiceAvailabilityAPI.Services
             MSRequest msRequest = context._msDiaRquest;
             
             int _quoteRequestLocationProductID = returnEventData.QuoteRequestLocationProductID;
+            int cntRetry = 0;
 
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingRFQ.ToString());
@@ -96,13 +97,14 @@ namespace ServiceAvailabilityAPI.Services
                 return (returnEventData, null);
             }
 
-            _logger.LogInformation("Response MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
+            _logger.LogInformation("Response MasterStream Post Call : {0} " , responseMSPost.Content?.ToString());
 
             if (responseMSPost.Content == null)
             {
                 _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0} " + responseMSPost.ErrorMessage);
                 Thread.Sleep(1000);
                 goto MSPostCall;
+
             }
 
             if (responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
@@ -110,7 +112,27 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(1000);
-                goto MSPostCall;
+
+                cntRetry++;
+
+                if (cntRetry < 5)
+                    goto MSPostCall;
+
+                //After re-try if still these response contains
+                string _error = responseMSPost.Content.ToString().Contains("Unauthorized use.") ? "Unauthorized use."
+                    : "MasterStream upstream request timeout";
+
+                //3 Save Response Error
+                var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + _error;
+                aTimer.Close();
+                return (returnEventData, null);
+
             }
 
             JObject resultObj = null;
