@@ -113,10 +113,14 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(1000);
 
+                #region Re-try comment for release 7/26/2022
+                /*
                 cntRetry++;
 
                 if (cntRetry < 5)
                     goto MSPostCall;
+                */
+                #endregion
 
                 //After re-try if still these response contains
                 string _error = responseMSPost.Content.ToString().Contains("Unauthorized use.") ? "Unauthorized use."
