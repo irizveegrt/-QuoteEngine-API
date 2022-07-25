@@ -1696,11 +1696,12 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
                 }
                 }
-                
-                #endregion 
+
+                #endregion
 
                 #region Response Filter 
-                //N/A
+                var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
+                pimResponseData.RemoveAll(s => s.index != distinctPim.index);
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
