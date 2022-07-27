@@ -87,6 +87,7 @@ namespace ServiceAvailabilityAPI.Services
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}" , quoteRequestLocationProductId);
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
@@ -200,7 +201,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     catch (Exception ex)
                     {
-                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand - Exception -" + ex.Message.ToString());
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
 
@@ -263,7 +264,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "Teleworker");
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
                         #endregion
 
