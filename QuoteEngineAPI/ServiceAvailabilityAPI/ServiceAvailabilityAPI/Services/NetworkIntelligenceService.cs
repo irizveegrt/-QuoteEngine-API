@@ -204,7 +204,10 @@ namespace NetworkIntelligence.Services
 
             else if (listProduct.Any(v => v.VendorName == "GRANITE RURAL BROADBAND"))
             {
-                listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
+                if (listProduct.Count() == 1)
+                    return listProduct.FirstOrDefault();
+                else //Exclude this Vendor from list
+                    listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
             }
 
             if (listProduct.Count() == 1)

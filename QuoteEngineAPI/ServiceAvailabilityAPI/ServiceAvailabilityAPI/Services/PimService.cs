@@ -1488,7 +1488,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForGuardian(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApi for Guarian QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApi for Guarian QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
