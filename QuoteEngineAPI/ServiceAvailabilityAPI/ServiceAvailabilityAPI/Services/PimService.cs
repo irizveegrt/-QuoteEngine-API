@@ -982,6 +982,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 ProductCodeDesc = "ACTIVATION",
+                                VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
                             });
 
