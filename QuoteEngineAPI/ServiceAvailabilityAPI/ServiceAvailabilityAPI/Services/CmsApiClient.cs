@@ -40,6 +40,9 @@ namespace NetworkIntelligence.Services
                     .AddHeader("Authorization", "Bearer "+ accessToken)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
+
+                _logger.LogInformation("Pim Request JSON  {0}", jsonElement.ToString());
+
                 var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 
                 cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
@@ -50,7 +53,7 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex) 
             { 
-                _logger.LogError("CmsApiClient.Query", ex);
+                _logger.LogError("CmsApiClient.Query Exception - {0} ", ex);
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
