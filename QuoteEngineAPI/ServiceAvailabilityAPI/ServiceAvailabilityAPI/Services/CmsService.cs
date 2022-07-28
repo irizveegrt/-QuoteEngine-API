@@ -212,7 +212,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand "+ ex.Message.ToString());
                 return false;
             }
 
