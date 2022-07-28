@@ -37,7 +37,7 @@ namespace NetworkIntelligence.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
             }
 
-            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi", connectedToFiberBroadbandEvent);
+            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
 
@@ -69,6 +69,8 @@ namespace NetworkIntelligence.Services
 
                     if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
 
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
+
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
                     var bl = dto.Body.Location;
@@ -81,8 +83,13 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
 
+                    if(dto.Status == "fail")
+                    {
+                        throw new Exception("Fail response in QueryNetworkIntelligenceApi Message : " + dto.Message + "and status :"+ dto.Status);
+                    }
+
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
-                        throw new Exception("Failed SaveApiQueryResponse");
+                        throw new Exception("Save Failed SaveApiQueryResponse NI");
 
                     dto.Status = "success";
                 } 
@@ -90,7 +97,7 @@ namespace NetworkIntelligence.Services
                 {
                     await FailedNetworkIntelligence();
 
-                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi", ex);
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi"+ ex.Message.ToString());
                 }
             }
 
@@ -99,8 +106,8 @@ namespace NetworkIntelligence.Services
 
         public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi", connectedToFiberBroadbandEvent);
-             BuildingSilverResponseDto dto;
+            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            BuildingSilverResponseDto dto;
 
             //Update status: PendingBuildingSilver
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
@@ -127,6 +134,7 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Body", string.Empty);
 
                     string responseJson = (await client.ExecuteAsync(request)).Content;
+                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi Response: " + responseJson);
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -153,11 +161,11 @@ namespace NetworkIntelligence.Services
                         foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                             await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
 
-                        _logger.LogError("QueryBuildingSilverApi Failed SaveApiQueryResponse", dto);
+                        _logger.LogError("Save Failed SaveApiQueryResponse BS", dto);
                     }
                 
                 }
-                catch (Exception ex) { dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryNetworkIntelligenceApi", ex); }
+                catch (Exception ex) { dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryBuildingSilverApi " + ex.Message.ToString()); }
             }
 
             return dto;
@@ -284,10 +292,14 @@ namespace NetworkIntelligence.Services
                         return sortedByPrice.FirstOrDefault();
                     }
                 }
+                //else // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
+                //{
+                //    return listProduct.OrderBy(z => z.Price).FirstOrDefault();
+                //}
             }
-            
-           
-            return null;
+
+            // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
+            return listProduct.OrderBy(z => z.Price).FirstOrDefault();
         }
 
         #region Helpers

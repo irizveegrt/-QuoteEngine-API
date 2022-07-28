@@ -138,7 +138,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController=false)
         {
-            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
             string status = string.Empty;
@@ -746,7 +746,7 @@ namespace ServiceAvailabilityAPI.Services
                 RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
+                _logger.LogInformation("Pim Request JSON of BB {0}", quoteRequestLocationProductID.ToString());
                 pimResponse = await ConnectPIMApi(_pimSearchList);
 
                 //4 PIM API Response
@@ -910,7 +910,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType =null)
         {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1245,7 +1245,7 @@ namespace ServiceAvailabilityAPI.Services
                 RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
+                _logger.LogInformation("Pim Request JSON of BB ATT{0}", quoteRequestLocationProductID.ToString());
                 pimResponse = await ConnectPIMApi(_pimSearchList);
 
                 //4 PIM API Response
@@ -1413,7 +1413,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApi for Equipment QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1446,10 +1446,10 @@ namespace ServiceAvailabilityAPI.Services
             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
             #endregion
 
-            _logger.LogInformation("Pim Request JSON of Equp QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+            _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
 
             _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response ");
+            _logger.LogInformation("Received PIM Response Equipment");
 
             #region Process For Response
 
@@ -1488,7 +1488,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForGuardian(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApi for Guarian QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1522,10 +1522,10 @@ namespace ServiceAvailabilityAPI.Services
             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
             #endregion
 
-            _logger.LogInformation("Pim Request JSON of Equp QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+            _logger.LogInformation("PimService.QueryPIMApiForGuardian JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
 
             _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response ");
+            _logger.LogInformation("Received PIM Response Guardian ");
 
             #region Process For Response
 
@@ -1576,7 +1576,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEpik(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApi for Epik QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1606,10 +1606,8 @@ namespace ServiceAvailabilityAPI.Services
             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
             #endregion
 
-            _logger.LogInformation("Pim Request JSON of Epik QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
-
             _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response ");
+            _logger.LogInformation("Received PIM Response Pots ");
 
             #region Process For Response
 
@@ -1651,7 +1649,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForPOTS(int quoteRequestLocationProductId, PotsResponse pots)
         {
-            _logger.LogInformation("QueryPIMApi for POTS QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
