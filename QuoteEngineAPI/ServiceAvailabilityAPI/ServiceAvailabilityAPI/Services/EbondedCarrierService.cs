@@ -372,12 +372,24 @@ namespace EbondedCarrier.Services
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     var responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
-                    AttReponse.AttQualResponse attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+
+                    AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
+                    AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
+
+                    if (responseAtt.Contains("alternateAddresses"))
+                    {
+                      altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(responseAtt);
+                    }
+                    else
+                    {
+                      attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+                    }
+                   
 
                     //att response mapping
                     DataTable attresponse = _ebondedCarrierRepository.AttReponse();
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    attresponse = AttResponseMapper(attReponse, location, requestId, quoteRequestLocationProductId, out alternateAddress);
+                    attresponse = AttResponseMapper(attReponse, location, altAddress, requestId, quoteRequestLocationProductId, out alternateAddress);
 
                     //Save Att Response 
                     if (await _ebondedCarrierRepository.SaveAttRepsonse(attresponse, alternateAddress))
@@ -716,7 +728,7 @@ namespace EbondedCarrier.Services
 
                     //frontier alt address
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(); };
+                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
 
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
@@ -1773,7 +1785,7 @@ namespace EbondedCarrier.Services
             return mappedLocation;
 
         }
-        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.alternateAddresses[] attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.attAltAddress attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
             DataTable response = _ebondedCarrierRepository.AttReponse();
@@ -1939,7 +1951,7 @@ namespace EbondedCarrier.Services
                 //map alt adress
                 if (attAltAddresses != null)
                 {
-                 foreach (AttReponse.alternateAddresses address in attAltAddresses)
+                 foreach (AttReponse.alternateAddresses address in attAltAddresses.alternateAddresses)
                     {
                         DataRow addressRow = altAddress.NewRow();
 

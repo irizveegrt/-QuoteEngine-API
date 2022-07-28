@@ -223,6 +223,16 @@ namespace ServiceAvailabilityAPI.Models
             public List<Characteristic> characteristic { get; set; }
         }
 
+        public class attAltAddress
+        {
+            public string id { get; set; }
+            public string faultCode { get; set; }
+            public string description { get; set; }
+            public DateTime endDate { get; set; }
+            public alternateAddresses[] alternateAddresses { get; set; }
+        }
+
+
         public class alternateAddresses
         {
             public string addressLine { get; set; }
