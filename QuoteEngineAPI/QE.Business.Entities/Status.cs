@@ -53,6 +53,7 @@ namespace QE.Business.Entities
         FailedBuildingSilver,
         NoRecordFound, // used :  BS
         NoEbondedCarrierFound,
+        ErrorPostCarrierFound,
         PendingNPANXX,
         SaveInternalPOTSResponse,
         PotsValidationError,
