@@ -377,7 +377,7 @@ namespace EbondedCarrier.Services
                     //att response mapping
                     DataTable attresponse = _ebondedCarrierRepository.AttReponse();
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    attresponse = AttResponseMapper(attReponse, requestId, quoteRequestLocationProductId, out alternateAddress);
+                    attresponse = AttResponseMapper(attReponse, location, requestId, quoteRequestLocationProductId, out alternateAddress);
 
                     //Save Att Response 
                     if (await _ebondedCarrierRepository.SaveAttRepsonse(attresponse, alternateAddress))
@@ -713,6 +713,11 @@ namespace EbondedCarrier.Services
 
 
                     localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+
+                    //frontier alt address
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(); };
+
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
@@ -831,6 +836,10 @@ namespace EbondedCarrier.Services
 
 
                     localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)ZiplyResponse.Item;
+
+                    //frontier alt address
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
@@ -1764,12 +1773,10 @@ namespace EbondedCarrier.Services
             return mappedLocation;
 
         }
-        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.alternateAddresses[] attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
             DataTable response = _ebondedCarrierRepository.AttReponse();
-            bool bb2Added = false;
-
 
             //map response to datatable      
             DataRow responseRow = response.NewRow();
@@ -1792,6 +1799,17 @@ namespace EbondedCarrier.Services
                         responseRow["siteInvalidityReason"] = "";
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                        responseRow["Address"] = location.Street;
+                        responseRow["houseNumberLow"] = "";
+                        responseRow["houseNumberHigh"] = "";
+                        responseRow["streetName"] = "";
+                        responseRow["StreetThoroughfare"] = "";
+                        responseRow["unitValue"] = "";
+                        responseRow["levelValue"] = "";
+                        responseRow["structureValue"] = "";
+                        responseRow["City"] = location.City;
+                        responseRow["State"] = location.State;
+                        responseRow["ZipCode"] = location.Zip;
                         if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR") != null)
                         {
                             responseRow["AbfQualificationStatus"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR").value;
@@ -1799,32 +1817,32 @@ namespace EbondedCarrier.Services
                         if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/CODE") != null)
                         {
                             responseRow["AbfIntervalType"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTATUS/CODE").value;
-                        }                      
+                        }
                         if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS") != null)
                         {
                             responseRow["AbfIntervalTypeDescription"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS").value;
-                        }             
+                        }
                         if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR") != null)
                         {
                             responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
-                        }                     
+                        }
                         if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
                         {
                             responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
                         }
-                       
+
 
                     }
 
-                    if (attResponse.site[0].serviceAvailability.service.Where(x => x.name.Contains("ABF")).FirstOrDefault() != null && !bb2Added)
+                    if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Contains("ABF")).FirstOrDefault() != null)
                     {
 
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).FirstOrDefault();
+                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Contains("ABF")).FirstOrDefault();
 
                         responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic[0].value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic[4].value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic[5].value);
+                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
+                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
+                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -1837,19 +1855,18 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "FTTB";
-
-                        bb2Added = true;
+                        response.Rows.Add(responseRow);
 
                     }
-                    else if (attResponse.site[0].serviceAvailability.service.Where(x => x.name.Equals("VDSL")).FirstOrDefault() != null)
+                    else if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("VDSL")).FirstOrDefault() != null)
                     {
 
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Equals("VDSL")).FirstOrDefault();
+                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("VDSL")).FirstOrDefault();
 
                         responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic[0].value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic[4].value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic[5].value);
+                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
+                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
+                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -1862,15 +1879,16 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "";
+                        response.Rows.Add(responseRow);
                     }
-                    else if (attResponse.site[0].serviceAvailability.service.Where(x => x.name.Equals("IPDSL")).FirstOrDefault() != null)
+                    else if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("IPDSL")).FirstOrDefault() != null)
                     {
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Equals("IPDSL")).FirstOrDefault();
+                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("IPDSL")).FirstOrDefault();
 
                         responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic[0].value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic[4].value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic[5].value);
+                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
+                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
+                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -1883,13 +1901,9 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "";
+                        response.Rows.Add(responseRow);
                     }
-
-                    response.Rows.Add(responseRow);
-
-
                 }
-
             }
             else
             {
@@ -1922,36 +1936,36 @@ namespace EbondedCarrier.Services
                 responseRow["GraniteSpeedUnit"] = "";
                 responseRow["GraniteProductAlias"] = "";
 
-                ////map alt adress
-                //if (attResponse.alternateAddresses != null)
-                //{              
-                //        foreach (AttReponse.alternateAddresses address in attResponse.alternateAddresses)
-                //        {
-                //            DataRow addressRow = altAddress.NewRow();
+                //map alt adress
+                if (attAltAddresses != null)
+                {
+                 foreach (AttReponse.alternateAddresses address in attAltAddresses)
+                    {
+                        DataRow addressRow = altAddress.NewRow();
 
-                //            addressRow["Address"] = address.addressLine;
-                //            addressRow["houseNumber"] = "";
-                //            addressRow["houseNumberSuffix"] = "";
-                //            addressRow["streetPrefix"] = "";
-                //            addressRow["streetName"] = "";
-                //            addressRow["streetSuffix"] = "";
-                //            addressRow["Thoroughfare"] = "";
-                //            addressRow["unitType"] = Convert.ToString(address.unitType);
-                //            addressRow["unitValue"] = Convert.ToString(address.unitValue);
-                //            addressRow["elevationType"] = "";
-                //            addressRow["elevationValue"] = "";
-                //            addressRow["structureType"] = "";
-                //            addressRow["structureValue"] = "";
+                        addressRow["Address"] = address.addressLine;
+                        addressRow["houseNumber"] = "";
+                        addressRow["houseNumberSuffix"] = "";
+                        addressRow["streetPrefix"] = "";
+                        addressRow["streetName"] = "";
+                        addressRow["streetSuffix"] = "";
+                        addressRow["Thoroughfare"] = "";
+                        addressRow["unitType"] = Convert.ToString(address.unitType);
+                        addressRow["unitValue"] = Convert.ToString(address.unitValue);
+                        addressRow["elevationType"] = "";
+                        addressRow["elevationValue"] = "";
+                        addressRow["structureType"] = "";
+                        addressRow["structureValue"] = "";
 
-                //            addressRow["rangeStartNumber"] = "";
-                //            addressRow["rangeEndNumber"] = "";
-                //            addressRow["rangeSideType"] = "";
+                        addressRow["rangeStartNumber"] = "";
+                        addressRow["rangeEndNumber"] = "";
+                        addressRow["rangeSideType"] = "";
 
-                //            addressRow["City"] = address.city;
-                //            addressRow["ZipCode"] = address.postalCode;
-                //            altAddress.Rows.Add(addressRow);
-                //        }                    
-                //}
+                        addressRow["City"] = address.city;
+                        addressRow["ZipCode"] = address.postalCode;
+                        altAddress.Rows.Add(addressRow);
+                    }
+                }
 
                 response.Rows.Add(responseRow);
             }
@@ -2497,6 +2511,39 @@ namespace EbondedCarrier.Services
             }
 
             return dt;
+        }
+        public DataTable MapFrontierAltAddress(localserviceporesponseLoopqualificationdslresponseLocation[] Locations)
+        {
+            DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();
+
+            for (int i = 0; i <= Locations.Length - 1; i++)
+            {
+                DataRow addressRow = altAddress.NewRow();
+
+                addressRow["Address"] = Locations[i].sano.ToString() + " " + Locations[i].sasn.ToString() + " " + Convert.ToString(Locations[i].sath.Value) != null ? Convert.ToString(Locations[i].sath.Value) : "";
+                addressRow["houseNumber"] = Locations[i].sano.ToString();
+                addressRow["houseNumberSuffix"] = "";
+                addressRow["streetPrefix"] = Convert.ToString(Locations[i].sasd.Value) != null ? Convert.ToString(Locations[i].sasd.Value) : "";
+                addressRow["streetName"] = Locations[i].sasn.ToString();
+                addressRow["streetSuffix"] = "";
+                addressRow["Thoroughfare"] = Convert.ToString(Locations[i].sath.Value) != null ? Convert.ToString(Locations[i].sath.Value) : "";
+                addressRow["unitType"] = Convert.ToString(Locations[i].ld1.Value) != null ? Convert.ToString(Locations[i].ld1.Value) : "";
+                addressRow["unitValue"] = Convert.ToString(Locations[i].lv1.Value) != null ? Convert.ToString(Locations[i].lv1.Value) : "";
+                addressRow["elevationType"] = Convert.ToString(Locations[i].ld2.Value) != null ? Convert.ToString(Locations[i].ld2.Value) : "";
+                addressRow["elevationValue"] = Convert.ToString(Locations[i].lv2.Value) != null ? Convert.ToString(Locations[i].lv2.Value) : "";
+                addressRow["structureType"] = Convert.ToString(Locations[i].ld3.Value) != null ? Convert.ToString(Locations[i].ld3.Value) : "";
+                addressRow["structureValue"] = Convert.ToString(Locations[i].lv3.Value) != null ? Convert.ToString(Locations[i].lv3.Value) : "";
+
+                addressRow["rangeStartNumber"] = "";
+                addressRow["rangeEndNumber"] = "";
+                addressRow["rangeSideType"] = "";
+
+                addressRow["City"] = Locations[i].city;
+                addressRow["ZipCode"] = Locations[i].zip;
+                altAddress.Rows.Add(addressRow);
+            }
+
+            return altAddress;
         }
         public static Tuple<string, string> GetPrequalLoopStatDescription(string input)
         {
