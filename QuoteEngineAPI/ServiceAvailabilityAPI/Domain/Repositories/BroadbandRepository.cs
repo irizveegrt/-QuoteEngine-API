@@ -105,6 +105,16 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
+					foreach (BuildingSilverApiResponseResult broadbandResult in dto.Body.results)
+					{
+						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.provider.ToLower() 
+						&& broadbandResult.accessMediums != null && p.ProductName.ToLower() == broadbandResult.accessMediums[0].ToLower()).FirstOrDefault();
+
+						if (providerMap == null)
+						{
+							continue;
+						}
+
 						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveBuildingSilverResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 						{
 							SqlParameter errInfoOut = AppendParameters_BuildingSilver(sqlCommand, dto, providerMapping);

@@ -104,6 +104,8 @@ namespace NetworkIntelligence.Services
 
                     if (responseJson == null) throw new Exception("Failed API call [" + requestUrl + "]");
 
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
+
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
                     var bl = dto.Body.Location;
