@@ -193,28 +193,53 @@ namespace ServiceAvailabilityAPI.Services
                                                        .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
                                                            && r.hasErrors == false).ToList();
                         pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
-                                        && s.hasErrors == false && s.productAlias != "N/A"
-                            );
+                                        && s.hasErrors == false && s.productAlias != "N/A" );
 
                     }
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
                     {
-                        decimal? A3SpeedInKbps =Convert.ToDecimal( _searchList.FirstOrDefault().GraniteSpeed); 
-                        
-                        var _multipleRecords = pimResponseData.Where(r => r.productDetail1 == "CLASS OF SERVICE" && r.hasErrors == false).ToList();
-                        if (_multipleRecords != null)
-                        {
-                            var _recordFilteredBySpeed = _multipleRecords
-                                .Where(r => r.downloadSpeedInKbps >= A3SpeedInKbps)
-                                .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(c => c.price)
-                                .GroupBy(data => data.callerQueryId)
-                                .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                        decimal? A3SpeedInKbps = Convert.ToDecimal( _searchList.FirstOrDefault().GraniteSpeed);
 
-                            if (_recordFilteredBySpeed != null)
-                                pimResponseData.RemoveAll(s => s.productDetail1 == "CLASS OF SERVICE" && s.hasErrors == false 
-                                && s.index != _recordFilteredBySpeed.index);
+                        var distinctPimResponseId = pimResponseData.Select(x => x.callerQueryId).Distinct().ToList();
+                        foreach (var id in distinctPimResponseId)
+                        {
+                            var _multipleRecords = pimResponseData
+                                        .Where(r => r.callerQueryId == id && r.productDetail1 == "CLASS OF SERVICE"
+                                                && r.hasErrors == false).ToList();
+
+                            if (_multipleRecords != null && _multipleRecords.Count > 1)
+                            {
+
+                                var _recordFilteredBySpeed = _multipleRecords
+                                    .Where(r => r.downloadSpeedInKbps >= A3SpeedInKbps && r.accessType == "N/A")
+                                    .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(c => c.price)
+                                    .GroupBy(data => data.callerQueryId)
+                                    .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                                if (_recordFilteredBySpeed == null)
+                                {
+                                    _recordFilteredBySpeed = _multipleRecords.Where(r => r.downloadSpeedInKbps >= A3SpeedInKbps && r.accessType == "N/A")
+                                        .OrderBy(c => c.price).FirstOrDefault();
+
+                                    if (_recordFilteredBySpeed == null) //still null
+                                        _recordFilteredBySpeed = _multipleRecords.Where(r => r.accessType == "N/A")
+                                       .OrderBy(c => c.price).FirstOrDefault();
+                                }
+
+                                if (_recordFilteredBySpeed != null)
+                                    pimResponseData.RemoveAll(s => s.callerQueryId == id && s.productDetail1 == "CLASS OF SERVICE" && s.hasErrors == false
+                                    && s.index != _recordFilteredBySpeed.index);
+
+                            }
+                            else
+                            {
+                                var item = pimResponseData.Where(s => s.callerQueryId == id).OrderBy(c => c.price).FirstOrDefault();
+                                if (pimResponseData.Where(s => s.callerQueryId == id).Count() > 1)
+                                    pimResponseData.RemoveAll(s => s.callerQueryId == id && s.index != item.index);
+                            }
                         }
+                       
 
                     }
                     #endregion
@@ -243,7 +268,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception e)
             {
-                _logger.LogError("Error in Pim Service", e.Message);
+                _logger.LogError("Error in Pim Service {0}", e.Message);
 
                 status = "error";
             }
@@ -544,8 +569,8 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                 ProductFamily = "ACCESS",
-                                ProductType = "SERVICE",
-                                ProductGroup = "Layer 3",
+                                ProductType = "FEATURE",
+                                ProductGroup = "LAYER 3",
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "CLASS OF SERVICE",
                                 VendorName = "Granite",
@@ -957,6 +982,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 ProductDetail1 = "SERVICE ACTIVATION",
                                 ProductCodeDesc = "ACTIVATION",
+                                VendorName = item.GraniteVendor,
                                 ContractTerm = _term,
                             });
 
@@ -1671,11 +1697,12 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
                 }
                 }
-                
-                #endregion 
+
+                #endregion
 
                 #region Response Filter 
-                //N/A
+                var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
+                pimResponseData.RemoveAll(s => s.index != distinctPim.index);
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
