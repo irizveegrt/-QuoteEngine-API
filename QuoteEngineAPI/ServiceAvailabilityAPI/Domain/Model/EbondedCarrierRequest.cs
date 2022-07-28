@@ -1,5 +1,6 @@
 ﻿using System;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace ServiceAvailabilityAPI.Models
 {
@@ -45,30 +46,47 @@ namespace ServiceAvailabilityAPI.Models
             [Serializable]
             public class AttPrequal
             {
-                public QualRequest qualRequest { get; set; }
+                public string externalId { get; set; }
+                public List<Site> site { get; set; }
             }
 
+            [Serializable]
+            public class Site
+            {
+                public string id { get; set; }
+                public Place place { get; set; }
+                public List<Service> service { get; set; }
+            }
+            [Serializable]
+            public class Place
+            {
+                public Location Location { get; set; }
+            }
             [Serializable]
             public class Location
             {
-                public string addressLine { get; set; }
-                public string city { get; set; }
-                public string state { get; set; }
-                public string zipCode { get; set; }
-                public string unitValue { get; set; }
-                public string structureValue { get; set; }
-                public string levelValue { get; set; }
-
+                public LocationOptions LocationOptions { get; set; }
+            }
+            [Serializable]
+            public class LocationOptions
+            {
+                public UnfieldedAddress UnfieldedAddress { get; set; }
             }
 
             [Serializable]
-            public class QualRequest
+            public class UnfieldedAddress
             {
-                public Location location { get; set; }
-                public string phoneNumber { get; set; }
-                public string siteName { get; set; }
-            }
+                public string addressLine { get; set; }
+                public string city { get; set; }
+                public string postalCode { get; set; }
+                public string state { get; set; }
 
+            }
+            [Serializable]
+            public class Service
+            {
+                public string id { get; set; }
+            }    
         }
 
         public  class Windstream
