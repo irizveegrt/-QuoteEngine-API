@@ -150,7 +150,7 @@ namespace NetworkIntelligence.Services
 
                         //Update status: NoRecordFound
                         foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoProviderMappingFound.ToString());
 
                     }
                     else if (iblnRtn==2)

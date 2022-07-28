@@ -216,6 +216,8 @@ namespace ServiceAvailabilityAPI.Services
                 return false;
             }
 
+            _logger.LogInformation("QueryCmsApi(" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
+
             return true;
         }
 
