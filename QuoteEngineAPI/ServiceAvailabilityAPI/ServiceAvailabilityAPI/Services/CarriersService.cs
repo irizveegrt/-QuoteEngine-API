@@ -65,7 +65,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
 
                         }
                         else
@@ -80,7 +80,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -94,7 +94,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -107,7 +107,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -134,7 +134,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -148,7 +148,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -161,7 +161,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = true;
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -175,8 +175,8 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-            if (carrierSuccessfull)
-            {
+            //if (carrierSuccessfull)
+            //{
                 //PIM Call invocation: with Default Flag set with Cheapest product 
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                 {
@@ -192,7 +192,7 @@ namespace ServiceAvailabilityAPI.Services
                         await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
 
                     }
-                }
+                //}
 
 
                 // CMS API invocation : product Loop is inside QuerycmsApi

@@ -134,12 +134,19 @@ namespace EbondedCarrier.Services
                 //Save Comcast Response
                 if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastResponseMapper(result, requestId, quoteRequestLocationProductId)))
                 {
-                    dto = new();
+                    dto = new();                 
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
-                    dto.Status = "success";
+                    if (comcastMappedStatus(result.orderDetails.siteDetails.prequalResults) == "Passed")
+                    {
+                        dto.Status = "success";
+                    }
+                    else {
+                        dto.Status = "failed Carrier";
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                    }
                 }
             }
             catch (Exception ex)
@@ -607,7 +614,7 @@ namespace EbondedCarrier.Services
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
                   
-                    if (LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
                     {
                         DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
                         alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
