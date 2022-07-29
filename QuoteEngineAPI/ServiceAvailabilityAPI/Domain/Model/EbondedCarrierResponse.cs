@@ -171,98 +171,170 @@ namespace ServiceAvailabilityAPI.Models
     {
         public class AttQualResponse
         {
-            public QualResponse qualResponse { get; set; }
-            public OrderAsyncResponse orderAsyncResponse { get; set; }
+            public string externalId { get; set; }
+            public List<Site> site { get; set; }
         }
-
-        public class Address
+        public class Site
         {
-            public string houseNumberLow { get; set; }
-            public string houseNumberHigh { get; set; }
-            public string streetName { get; set; }
-            public string streetThoroughfare { get; set; }
-            public string addressLine { get; set; }
-            public string city { get; set; }
-            public string state { get; set; }
-            public string zipCode { get; set; }
-            public string levelValue { get; set; }
-            public string unitValue { get; set; }
-            public string structureValue { get; set; }
-            public string postalCode { get; set; }
-            public string county { get; set; }
-            public string country { get; set; }
-            public string rangeType { get; set; }
-            public string oddEvenType { get; set; }
-
-        }
-
-        public class SimilarAddress
-        {
-            public Address address { get; set; }
-        }
-        public class RangedAddress
-        {
-            public Address address { get; set; }
-        }
-        public class AlternateAdresses
-        {
-            public string matchStatus { get; set; }
-            public List<SimilarAddress> similarAddresses { get; set; }
-            public List<RangedAddress> rangedAddresses { get; set; }
-        }
-        public class PrioritizedSpeed
-        {
-            public string serviceType { get; set; }
-            public string transportType { get; set; }
-            public string downStreamSpeed { get; set; }
-            public string upStreamSpeed { get; set; }
-        }
-
-        public class ABFIntervalDetails
-        {
-            public string abfQualificationStatus { get; set; }
-            public string abfIntervalType { get; set; }
-            public string abfIntervalTypeDescription { get; set; }
-            public string abfInterval { get; set; }
-        }
-
-        public class Details
-        {
-            public DateTime qualTimestamp { get; set; }
-            public bool addressValid { get; set; }
-            public bool siteQualified { get; set; }
-            public string siteInvalidityReason { get; set; }
-            public string globalLocationId { get; set; }
-            public string taxGeoCode { get; set; }
-            public List<PrioritizedSpeed> prioritizedSpeeds { get; set; }
-            public ABFIntervalDetails ABFIntervalDetails { get; set; }
-            public string insideWireRecommendedCode { get; set; }
-            public string siteName { get; set; }
-            public AlternateAdresses alternateAdresses { get; set; }
-        }
-
-        public class QualResponse
-        {
-            public string status { get; set; }
             public string id { get; set; }
-            public DateTime startDate { get; set; }
-            public DateTime endDate { get; set; }
-            public Details details { get; set; }
+            public string href { get; set; }
+            public string description { get; set; }
+            public DateTime interactionDate { get; set; }
+            public DateTime interactionDateComplete { get; set; }
+            public string interactionStatus { get; set; }
+            public Place place { get; set; }
+            public ServiceAvailability serviceAvailability { get; set; }
+        }
+        public class Characteristic
+        {
+            public string name { get; set; }
+            public string value { get; set; }
         }
 
-        public class ErrorDetails
+        public class Place
         {
+            public string id { get; set; }
+            public string href { get; set; }
+            public List<Characteristic> characteristic { get; set; }
+        }
+
+
+        public class Service
+        {
+            public string id { get; set; }
+            public string href { get; set; }
+            public string name { get; set; }
+            public string availability { get; set; }
+            public DateTime serviceabilityDate { get; set; }
+            public List<ServiceSpecification> serviceSpecification { get; set; }
+        }
+
+        public class ServiceAvailability
+        {
+            public List<Service> service { get; set; }
+        }
+
+        public class ServiceSpecification
+        {
+            public string id { get; set; }
+            public string availability { get; set; }
+            public string href { get; set; }
+            public string name { get; set; }
+            public List<Characteristic> characteristic { get; set; }
+        }
+
+        public class attAltAddress
+        {
+            public string id { get; set; }
             public string faultCode { get; set; }
             public string description { get; set; }
-        }
-        public class OrderAsyncResponse
-        {
-            public string status { get; set; }
-            public string id { get; set; }
-            public DateTime startDate { get; set; }
             public DateTime endDate { get; set; }
-            public ErrorDetails errorDetails { get; set; }
+            public alternateAddresses[] alternateAddresses { get; set; }
         }
+
+
+        public class alternateAddresses
+        {
+            public string addressLine { get; set; }
+            public string unitType { get; set; }
+            public string unitValue { get; set; }
+            public string city { get; set; }
+            public string state { get; set; }
+            public string postalCode { get; set; }
+          
+        }
+
+
+        ////old
+
+        //public class Address
+        //{
+        //    public string houseNumberLow { get; set; }
+        //    public string houseNumberHigh { get; set; }
+        //    public string streetName { get; set; }
+        //    public string streetThoroughfare { get; set; }
+        //    public string addressLine { get; set; }
+        //    public string city { get; set; }
+        //    public string state { get; set; }
+        //    public string zipCode { get; set; }
+        //    public string levelValue { get; set; }
+        //    public string unitValue { get; set; }
+        //    public string structureValue { get; set; }
+        //    public string postalCode { get; set; }
+        //    public string county { get; set; }
+        //    public string country { get; set; }
+        //    public string rangeType { get; set; }
+        //    public string oddEvenType { get; set; }
+
+        //}
+
+        //public class SimilarAddress
+        //{
+        //    public Address address { get; set; }
+        //}
+        //public class RangedAddress
+        //{
+        //    public Address address { get; set; }
+        //}
+        //public class AlternateAdresses
+        //{
+        //    public string matchStatus { get; set; }
+        //    public List<SimilarAddress> similarAddresses { get; set; }
+        //    public List<RangedAddress> rangedAddresses { get; set; }
+        //}
+        //public class PrioritizedSpeed
+        //{
+        //    public string serviceType { get; set; }
+        //    public string transportType { get; set; }
+        //    public string downStreamSpeed { get; set; }
+        //    public string upStreamSpeed { get; set; }
+        //}
+
+        //public class ABFIntervalDetails
+        //{
+        //    public string abfQualificationStatus { get; set; }
+        //    public string abfIntervalType { get; set; }
+        //    public string abfIntervalTypeDescription { get; set; }
+        //    public string abfInterval { get; set; }
+        //}
+
+        //public class Details
+        //{
+        //    public DateTime qualTimestamp { get; set; }
+        //    public bool addressValid { get; set; }
+        //    public bool siteQualified { get; set; }
+        //    public string siteInvalidityReason { get; set; }
+        //    public string globalLocationId { get; set; }
+        //    public string taxGeoCode { get; set; }
+        //    public List<PrioritizedSpeed> prioritizedSpeeds { get; set; }
+        //    public ABFIntervalDetails ABFIntervalDetails { get; set; }
+        //    public string insideWireRecommendedCode { get; set; }
+        //    public string siteName { get; set; }
+        //    public AlternateAdresses alternateAdresses { get; set; }
+        //}
+
+        //public class QualResponse
+        //{
+        //    public string status { get; set; }
+        //    public string id { get; set; }
+        //    public DateTime startDate { get; set; }
+        //    public DateTime endDate { get; set; }
+        //    public Details details { get; set; }
+        //}
+
+        //public class ErrorDetails
+        //{
+        //    public string faultCode { get; set; }
+        //    public string description { get; set; }
+        //}
+        //public class OrderAsyncResponse
+        //{
+        //    public string status { get; set; }
+        //    public string id { get; set; }
+        //    public DateTime startDate { get; set; }
+        //    public DateTime endDate { get; set; }
+        //    public ErrorDetails errorDetails { get; set; }
+        //}
 
     }
     public class SpectrumResponse
