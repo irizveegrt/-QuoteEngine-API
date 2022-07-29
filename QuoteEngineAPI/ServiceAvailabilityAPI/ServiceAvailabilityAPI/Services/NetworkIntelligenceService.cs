@@ -40,6 +40,7 @@ namespace NetworkIntelligence.Services
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
+            int cntRetry = 0;
 
             // Update status: PendingNetworkIntelligence
             if (updateSql)
@@ -64,12 +65,39 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
+                    request.Timeout = 120000;
 
-                    var responseJson = (await client.ExecuteAsync(request)).Content;
+                gotoExecute:
+                   // var responseJson = (await client.ExecuteAsync(request)).Content;
+                    var restResponse = client.ExecuteAsync(request);
+                    var restResult = restResponse.Result;
+                    var responseJson = restResult.Content;
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi "+ connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
+
+                    if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
+                    {   
+                        if ((int)restResult.StatusCode == 504)  //>=400
+                        {
+                            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
+
+                            #region retry logic
+                            cntRetry++;
+
+                            if (cntRetry < 5)
+                            {
+                                goto gotoExecute;
+                            }
+
+                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            #endregion
+                        }
+                        else
+                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                    }
+
+                    
 
                     if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
-
-                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -97,7 +125,7 @@ namespace NetworkIntelligence.Services
                 {
                     await FailedNetworkIntelligence();
 
-                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi"+ ex.Message.ToString());
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception"+ ex.Message.ToString());
                 }
             }
 
@@ -106,9 +134,15 @@ namespace NetworkIntelligence.Services
 
         public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
         {
+            async Task FailedBuildingSilver()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+            }
+
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
             BuildingSilverResponseDto dto;
-
+            int cntRetry = 0;
             //Update status: PendingBuildingSilver
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingBuildingSilver.ToString());
@@ -132,9 +166,35 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
+                    request.Timeout = 120000;
 
-                    string responseJson = (await client.ExecuteAsync(request)).Content;
-                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi Response: " + responseJson);
+         gotoExecute:               
+                    //string responseJson = (await client.ExecuteAsync(request)).Content;
+                    var restResponse =  client.ExecuteAsync(request);
+                    var restResult = restResponse.Result;
+                    string responseJson = restResult.Content;
+                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
+
+                    if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
+                    {
+                        if ((int)restResult.StatusCode == 504)  //>=400
+                        {
+                            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
+
+                            #region retry logic
+                            cntRetry++;
+
+                            if (cntRetry < 5)
+                            {
+                                goto gotoExecute;
+                            }
+
+                            throw new Exception("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            #endregion
+                        }
+                        else
+                            throw new Exception("Fail response in QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                    }
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -157,15 +217,15 @@ namespace NetworkIntelligence.Services
                         dto.Status = "success";
                     else
                     {
-                        //Update status: FailedBuildingSilver
-                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
-
-                        _logger.LogError("Save Failed SaveApiQueryResponse BS", dto);
+                        throw new Exception("Save Failed SaveApiQueryResponse BS");
                     }
                 
                 }
-                catch (Exception ex) { dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryBuildingSilverApi " + ex.Message.ToString()); }
+                catch (Exception ex) {
+                    await FailedBuildingSilver();
+
+                    dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryBuildingSilverApi "+ connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Exception :"+ ex.Message.ToString());
+                }
             }
 
             return dto;
