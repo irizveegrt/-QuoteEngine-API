@@ -166,32 +166,17 @@ namespace ServiceAvailabilityAPI.Services
 
 
             //PIM Call invocation: with Default Flag set with Cheapest product 
-            List<int> listNotNoCarrierFoundStatus = new();
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
-                if (_pimResponse != null)
-                {
+                if(_pimResponse != null)
                     await _networkIntelligenceService.FindCheapestProduct(productId);
-                    listNotNoCarrierFoundStatus.Add(productId);
-                }
             }
 
 
             // CMS API invocation : product Loop is inside QuerycmsApi
-             var _productList= ebondedCarrierEvent.QuoteRequestLocationProductIds.Except( listNotNoCarrierFoundStatus).ToList();
-
-            if (_productList != null && _productList.Count > 0)
-            {
-                ebondedCarrierEvent.QuoteRequestLocationProductIds = _productList;
-
-                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(
-                    ebondedCarrierEvent,
-                    true);
-
-            }
-           
-
+             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand( ebondedCarrierEvent, true);
+            
             return true;
         }
     }

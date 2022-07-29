@@ -106,6 +106,25 @@ namespace NetworkIntelligence.Services
 
                     _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
 
+                            #region retry logic
+                            cntRetry++;
+
+                            if (cntRetry < 5)
+                            {
+                                goto gotoExecute;
+                            }
+
+                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            #endregion
+                        }
+                        else
+                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                    }
+
+                    
+
+                    if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
+
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
                     var bl = dto.Body.Location;
