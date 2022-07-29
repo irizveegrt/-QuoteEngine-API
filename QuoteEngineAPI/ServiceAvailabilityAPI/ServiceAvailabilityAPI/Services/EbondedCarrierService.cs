@@ -606,6 +606,12 @@ namespace EbondedCarrier.Services
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
+                  
+                    if (LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    {
+                        DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                        alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
+                    }
 
                     //Save Lumen Response                           
                     if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
@@ -1806,8 +1812,8 @@ namespace EbondedCarrier.Services
                     if (attResponse.site[0].place != null)
                     {
                         responseRow["qualTimestamp"] = DateTime.UtcNow;
-                        responseRow["addressValid"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "REGION").value;
-                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus;
+                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
                         responseRow["siteInvalidityReason"] = "";
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
@@ -2266,6 +2272,40 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+        public DataTable LumenAltAddressMapper(SVC_ADDR_RANGE[] LumenAltAddress)
+        {
+            DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();     
+
+                foreach (SVC_ADDR_RANGE address in LumenAltAddress)
+                {
+                DataRow addressRow = altAddress.NewRow();
+
+                addressRow["Address"] = address.SVC_ADDR_GRP[0].SANO.ToString();
+                addressRow["houseNumber"] = address.SVC_ADDR_GRP[0].SANO.ToString();
+                addressRow["houseNumberSuffix"] = "";
+                addressRow["streetPrefix"] = "";
+                addressRow["streetName"] = address.SVC_ADDR_GRP[0].SASN.ToString();
+                addressRow["streetSuffix"] = "";
+                addressRow["Thoroughfare"] = address.SVC_ADDR_GRP[0].SATH.ToString();
+                addressRow["unitType"] = "";
+                addressRow["unitValue"] = "";
+                addressRow["elevationType"] = "";
+                addressRow["elevationValue"] = "";
+                addressRow["structureType"] = "";
+                addressRow["structureValue"] = "";
+
+                addressRow["rangeStartNumber"] = "";
+                addressRow["rangeEndNumber"] = "";
+                addressRow["rangeSideType"] = "";
+
+                addressRow["City"] = address.SVC_ADDR_GRP[0].CITY.ToString();
+                addressRow["ZipCode"] = address.SVC_ADDR_GRP[0].ZIP.ToString();
+                altAddress.Rows.Add(addressRow);
+
+            }
+
+            return altAddress;
+        }
         #endregion
         #region Frontier/Ziply
         public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader FrontierHeaderTml()
@@ -2381,11 +2421,12 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
+                        string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
+                        dr["streeType"] = thoroughfare;
                         dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                         dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                         dr["State"] = FrontierPrequalReponse.location[0].state.Value;
