@@ -111,7 +111,7 @@ namespace ServiceAvailabilityAPI.Services
                 responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
-                Thread.Sleep(1000);
+                Thread.Sleep(10000);
 
                 cntRetry++;
 
@@ -352,7 +352,7 @@ namespace ServiceAvailabilityAPI.Services
             if (strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
             {
                 _logger.LogInformation("DIAService.CallMSGetRfq. Invalid Response --> " + strGetContent);
-
+                Thread.Sleep(30000);
                 cntRetry++;
 
                 if (cntRetry < 5)

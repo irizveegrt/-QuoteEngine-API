@@ -940,8 +940,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             else
             {
-                //Update status: NoRecordFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoRecordFound.ToString());
+                //Update status: NoCarrierFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
 
             }
             return _pimResponse;

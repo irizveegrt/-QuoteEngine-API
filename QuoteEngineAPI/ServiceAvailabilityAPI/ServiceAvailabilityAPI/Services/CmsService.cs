@@ -31,6 +31,25 @@ namespace ServiceAvailabilityAPI.Services
             _cmsApiClient = cmsApiClient;
         }
 
+        public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
+        {
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                //donothing: Already Proceed from PIM and now checking at CMS too
+                return true;
+            }
+            else
+            {
+                //Update status: NoCarrierFound - already done in PIM call
+                // _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                return false;
+            }
+
+
+        }
+
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
@@ -42,6 +61,9 @@ namespace ServiceAvailabilityAPI.Services
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
+                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                        continue; //validate next product
+
                     try
                     {
 
@@ -215,6 +237,8 @@ namespace ServiceAvailabilityAPI.Services
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand "+ ex.Message.ToString());
                 return false;
             }
+
+            _logger.LogInformation("QueryCmsApi(" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
 
             return true;
         }
