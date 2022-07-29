@@ -50,7 +50,7 @@ namespace ServiceAvailabilityAPI.Services
 
              var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-            bool carrierSuccessfull;
+            bool carrierSuccessfull = false;
 
             foreach (var vendor in VendorMapping)
             {
@@ -175,7 +175,8 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-    
+            if (carrierSuccessfull)
+            {
                 //PIM Call invocation: with Default Flag set with Cheapest product 
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                 {
@@ -192,14 +193,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
                 }
-            
-            
-            // CMS API invocation : product Loop is inside QuerycmsApi
-            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
 
-           
-            _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
 
+                // CMS API invocation : product Loop is inside QuerycmsApi
+                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
+
+
+                _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
+            }
 
             return true;
         }
