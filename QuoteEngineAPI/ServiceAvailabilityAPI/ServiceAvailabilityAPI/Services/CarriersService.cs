@@ -42,31 +42,28 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint; 
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType=null)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-            
+
             ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-            Models.EbondedCarrierResponse carrierResult = null;
 
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-                carrierResult = null;
+
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
-                {                
+                {
                     case "COMCAST":
                         var cc_result = await _ebondedCarrierService.QueryComcastPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
-
                         }
                         else
                         {
@@ -80,7 +77,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
@@ -94,7 +90,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
@@ -107,20 +102,19 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
-                    case string carrier when carrier.Contains("LUMEN"): case string carrier2 when carrier2.Contains("CENTURYLINK"):
+                    case string carrier when carrier.Contains("LUMEN"):
+                    case string carrier2 when carrier2.Contains("CENTURYLINK"):
                         cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
@@ -128,13 +122,12 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
 
-                    case string carrier when carrier.Contains("FRONTIER"):                        
+                    case string carrier when carrier.Contains("FRONTIER"):
                         cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
@@ -148,7 +141,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierResult = cc_result;
                         }
                         else
                         {
@@ -156,50 +148,34 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     //case string carrier when carrier.Contains("WINDSTREAM"):
-                    //     cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
+                    //    cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(ebondedCarrierEvent.Locations, productId);
 
                     //    if (cc_result != null)
                     //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                    //        carrierResult = cc_result;
+                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
                     //    }
                     //    else
                     //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
+                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
                     //    }
                     //    break;
                     default:
-                        //await _ebondedCarrierService.QueryNoMatchVendor(productId);
                         break;
                 }
 
             }
 
-    
-                //PIM Call invocation: with Default Flag set with Cheapest product 
-                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-                {
-                    try
-                    {
-                        var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
-                        await _networkIntelligenceService.FindCheapestProduct(productId);
-                    }
-                    catch (Exception e)
-                    {
-                        _logger.LogError("Error in QueryEbonded product loop", e.Message.ToString());
 
-                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoRecordFound.ToString());
+            //PIM Call invocation: with Default Flag set with Cheapest product 
+            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+            {
+                var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
+                await _networkIntelligenceService.FindCheapestProduct(productId);
+            }
 
-                    }
-                }
-            
-            
+
             // CMS API invocation : product Loop is inside QuerycmsApi
             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
-
-           
-            _logger.LogInformation("QueryCmsApi(" + String.Join(",", ebondedCarrierEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
-
 
             return true;
         }

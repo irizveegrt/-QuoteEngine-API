@@ -34,10 +34,10 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
-            DIARepository diaRepository,PimService pimService)
+            DIARepository diaRepository, PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue; 
-            _quoteRepository = quoteRepository;_diaRepository = diaRepository;
+            _logger = logger; _config = config.CurrentValue;
+            _quoteRepository = quoteRepository; _diaRepository = diaRepository;
             _pimService = pimService;
             _stopCurrentProcess = false;
         }
@@ -111,16 +111,12 @@ namespace ServiceAvailabilityAPI.Services
                 responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
-                Thread.Sleep(1000);
+                Thread.Sleep(10000);
 
-                #region Re-try comment for release 7/26/2022
-                /*
                 cntRetry++;
 
                 if (cntRetry < 5)
                     goto MSPostCall;
-                */
-                #endregion
 
                 //After re-try if still these response contains
                 string _error = responseMSPost.Content.ToString().Contains("Unauthorized use.") ? "Unauthorized use."
@@ -146,7 +142,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume CallMSPost Parsing Exception {0} ", ex.Message);
+                _logger.LogError("DIAService.CallMSGetPost CallMSPost Parsing Exception {0} ", ex.Message);
 
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
@@ -197,7 +193,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Setting up timers");
             if (aTimer == null)
             {
-                aTimer = new System.Timers.Timer(8000*60); //Every 8 minute check 
+                aTimer = new System.Timers.Timer(8000 * 60); //Every 8 minute check 
                 aTimer.Elapsed += new ElapsedEventHandler(OnTimedEvent);
                 aTimer.Start();
             }
@@ -209,7 +205,7 @@ namespace ServiceAvailabilityAPI.Services
                     aTimer.Start();
                 }
             }
-           
+
         }
 
         private void OnTimedEvent(object source, ElapsedEventArgs e)
@@ -242,12 +238,12 @@ namespace ServiceAvailabilityAPI.Services
         {
             //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
             var speedAndUnit = HelperClass.GetSpeedAndUnit(speed);
-            var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1,speedAndUnit.Item2);
+            var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1, speedAndUnit.Item2);
 
             if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/INT/{0}/{1}/N/N";
-                
+
                 config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
                     : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
@@ -264,7 +260,7 @@ namespace ServiceAvailabilityAPI.Services
                 productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
             {
                 string config = "FPA/GSE/{0}/{1}";
-               // var ispeed = Convert.ToDouble(speed);
+                // var ispeed = Convert.ToDouble(speed);
                 config =
                      (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
@@ -274,16 +270,16 @@ namespace ServiceAvailabilityAPI.Services
                 return config;
 
             }
-            
+
             return string.Empty;
         }
 
-       
+
         decimal ConvertToMBPSMS(decimal speedValue, string unit)
         {
             if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
             {
-                return (speedValue * 1000); 
+                return (speedValue * 1000);
             }
             else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
             {
@@ -301,7 +297,9 @@ namespace ServiceAvailabilityAPI.Services
             setupObservability();
 
             int returnPartnerResponseId = -1;
-            _logger.LogInformation("starting call to GET MS - DIA - RFQID: {0}", _rfqTrackNum);
+            int cntRetry = 0;
+
+            _logger.LogInformation("DIAService.CallMSGetRfq Starting call to GET MS - DIA - RFQID: {0}", _rfqTrackNum);
             if (string.IsNullOrEmpty(_rfqTrackNum))
             {
                 //error
@@ -335,32 +333,62 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
-                returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null,"", errorMsg: "TIMEOUT after 2 hours");
+                returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, "", errorMsg: "TIMEOUT after 2 hours");
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Invalid Response - timeout after 2 hours ";
 
                 return (returnEventData, returnPartnerResponseId);
             }
-            _logger.LogInformation("starting call to GET MS - DIA - before 10000 ms delay");
-            _logger.LogInformation("calling: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
-            Thread.Sleep(10000);
 
+            _logger.LogInformation("DIAService.CallMSGetRfq calling 10000ms delay: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
+            Thread.Sleep(10000);
 
             var responseGetCall = await clientGetCall.ExecuteAsync(requestGetCall);
             var strGetContent = responseGetCall.Content;
+            _logger.LogInformation("DIAService.CallMSGetRfq Response: " + strGetContent);
 
             returnPartnerResponseId = -1;
-            if (strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access"))
+            if (strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
             {
-                //dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strContent);
-                // JObject obj = JObject.Parse(dobj);
-                _logger.LogInformation("starting call to GET MS - DIA - Error. Response --> " + strGetContent);
-                goto reTryMSGetCall;
+                _logger.LogInformation("DIAService.CallMSGetRfq. Invalid Response --> " + strGetContent);
+                Thread.Sleep(30000);
+                cntRetry++;
+
+                if (cntRetry < 5)
+                    goto reTryMSGetCall;
+
+                //After re-try if still these response contains
+                //if (strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
+
+                _logger.LogInformation("After Re try complete. Invalid Response --> " + strGetContent);
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Response - null return ";
+
+                aTimer.Close();
+                return (returnEventData, returnPartnerResponseId);
             }
 
-            dynamic dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
-            _logger.LogInformation("Response: " + strGetContent);
+            dynamic dobj = null;
+            try
+            {
+                dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("DIAService.CallMSGetRfq CallMSGet Parsing Exception {0} ", ex.Message);
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Response Exception return ";
+            }
+
             if (dobj == null)
             {
                 _logger.LogInformation("Invalid Response - null return");
@@ -368,7 +396,7 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
 
                 returnEventData._msResponse = null;
-                returnEventData.comment = "MS Get" + "Invalid Response -null return ";
+                returnEventData.comment = "MS Get" + " Response -null ";
             }
             else
             {
@@ -388,7 +416,7 @@ namespace ServiceAvailabilityAPI.Services
                         await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.NoQuoteFound.ToString());
 
                         //Save Response- Error
-                        returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null,"", errorMsg: _error);
+                        returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null, "", errorMsg: _error);
 
                         returnEventData._msResponse = null;
                         //returnEventData.comment = "MS Get" + _error;
@@ -400,7 +428,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, productType : context.ProductType);
+                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, productType: context.ProductType);
 
                         if (returnPartnerResponseId == -99) //quote returned but no qualified to save
                         {
@@ -410,7 +438,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         else
-                            returnEventData._msResponse = rootobject;
+                            returnEventData._msResponse = rootobject; //SUCCESS SAVE 
 
                     }
                 }
@@ -420,15 +448,15 @@ namespace ServiceAvailabilityAPI.Services
             return (returnEventData, returnPartnerResponseId);
         }
 
-          public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
+        public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
             PimResponse pimResponse = null;
 
-            _logger.LogInformation("Start Pim call - PartnerResponseID " + partnerResponseId);
+            _logger.LogInformation("DIAService.CallPIMAPI Start Pim call - QuoteLocationProductId: {0} and PartnerResponseID: {1} ", returnEventData.QuoteRequestLocationProductID, partnerResponseId);
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
+                pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId, productType);
 
             }
             catch (Exception e)

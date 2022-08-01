@@ -184,7 +184,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 string errorInfo = p.Get<string>("@ErrInfo");
                 if (errorCode != 0)
                 {
-                    _logger.LogError($"Error in Update Quote Detail Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+                    _logger.LogError($"Error in Update Quote Detail for staus: {status} calling QuoteDB: {errorInfo } Return Code: {errorCode}");
                 }
             }
 

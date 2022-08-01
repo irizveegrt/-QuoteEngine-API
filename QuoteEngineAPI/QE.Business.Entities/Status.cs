@@ -20,7 +20,8 @@ namespace QE.Business.Entities
         InitiatedFailed,
         SentToA3
     }
-    public enum QuoteDetailStatus { 
+    public enum QuoteDetailStatus
+    {
         Initiated = 9,
         AddressStdPending,
         AddressStdSuccess,
@@ -35,12 +36,14 @@ namespace QE.Business.Entities
         ProductandPricingPending,
         CompletedPIM,
         CompletedCMS,
+        NoCarrierFound,
         NoPIMProductFound,
         NoCMSCostFound,
         ErrorPIM,
-        ErrorCMS=26,
+        ErrorCMS,
         PendingNetworkIntelligence,
         PendingBuildingSilver,
+        NoProviderMappingFound,
         FootprintFailed,
         PendingDirectCarrier,
         NoQuoteFound,

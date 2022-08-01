@@ -389,6 +389,20 @@ namespace DomainQE.Repositories
 
 			foreach (var location in req.quoteLocationProducts)
 			{
+				//Validate Location
+				try
+                {
+					if (location.quoteTelephone != null) 
+                    {
+						
+						location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
+                    }
+                }
+				catch(Exception ex)
+                {
+					throw new ValidationException(ex.Message.ToString());
+				}
+
 				var record = new SqlDataRecord(metaDataLocation);
 				
 				record.SetValue(0, ++counter); //QuoteLocationID
