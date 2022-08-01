@@ -28,6 +28,7 @@ using System.ServiceModel.Channels;
 using System.Security.Cryptography.X509Certificates;
 using System.IO;
 using System.Text.RegularExpressions;
+using SpectrumSVC;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -374,6 +375,8 @@ namespace EbondedCarrier.Services
                         Content = new StringContent(JsonConvert.SerializeObject(prequalRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
                     };
 
+                    var test = JsonConvert.SerializeObject(prequalRequest);
+
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
                     ServicePointManager.Expect100Continue = true;
@@ -476,39 +479,46 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
-                var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
+                //var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
 
                 //get Access Token     
-                var fields = new Dictionary<string, string>();
-                fields.Add("scope", _config.SpectrumAPIConfig.Scope);
-                fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
-                ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
-                var access_token = tokenResponse.AccessToken;
+                //var fields = new Dictionary<string, string>();
+                //fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+                //fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
+                //ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
+                ////var access_token = tokenResponse.AccessToken;
+                //string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
+                //requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
+                //string charterUrl = _config.SpectrumAPIConfig.APIUrl;
+                //string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
+                //SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
+                //using (var httpClient = new HttpClient())
+                //    {
+                //        httpClient.DefaultRequestHeaders.Accept.Clear();
+                //        httpClient.DefaultRequestHeaders.Accept.Add(
+                //            new MediaTypeWithQualityHeaderValue("application/json"));
+                //        //To set token as bearer token
+                //       // httpClient.SetBearerToken(access_token);
+                //        ServicePointManager.Expect100Continue = true;
+                //        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                //        var prequalResponse = httpClient.GetStringAsync(_config.SpectrumAPIConfig.APIUrl).Result;
+                //        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
+                //    }
 
-                if (access_token != null)
-                {
-                    string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
-                    requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
-                    string charterUrl = _config.SpectrumAPIConfig.APIUrl;
-                    string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
-                    SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
+                PartnerCoaxCheckRequest SpectrumRequest = new PartnerCoaxCheckRequest();
+                SpectrumRequest = SpectrumRequestMapper(location);
 
-                    using (var httpClient = new HttpClient())
-                    {
-                        httpClient.DefaultRequestHeaders.Accept.Clear();
-                        httpClient.DefaultRequestHeaders.Accept.Add(
-                            new MediaTypeWithQualityHeaderValue("application/json"));
-                        //To set token as bearer token
-                        httpClient.SetBearerToken(access_token);
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                        var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
-                        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
-                    }
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
+                dynamic channelFactory = new ChannelFactory<CPPServiceabilitySoap>(binding, endpoint);
+                var serviceClient = channelFactory.CreateChannel();
+                PartnerCoaxCheckResponse result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
+
+
 
 
                     //Save Spectrum Response               
-                    if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(parsedObject, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(result, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
@@ -517,11 +527,8 @@ namespace EbondedCarrier.Services
                         dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
-                }
-                else
-                {
-                    _logger.LogInformation("EbondedCarrierService Spectrum No Token Found");
-                }
+                
+            
 
             }
             catch (Exception ex)
@@ -1746,12 +1753,16 @@ namespace EbondedCarrier.Services
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
             EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
+            EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
+            SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
             place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
             SiteDetails.place = place;
             SiteDetails.id = quoteRequestLocationProductId.ToString();
+            service.id = "IPBB";
+            SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 
 
@@ -2000,7 +2011,24 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Spectrum
-        private DataTable SpectrumResponseMapper(SpectrumResponse.SpectrumPrequalReponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
+        private PartnerCoaxCheckRequest SpectrumRequestMapper(Location location)
+        {
+            PartnerCoaxCheckRequest MapperSpectrumRequest = new PartnerCoaxCheckRequest();
+            MapperSpectrumRequest.Body = new PartnerCoaxCheckRequestBody();
+            MapperSpectrumRequest.Body.organizationname = "GIS";
+            MapperSpectrumRequest.Body.username = _config.SpectrumAPIConfig.ClientId;
+            MapperSpectrumRequest.Body.securitytoken = _config.SpectrumAPIConfig.ClientPwd;
+            MapperSpectrumRequest.Body.sourcedesc = "Channel Partner API";
+            MapperSpectrumRequest.Body.searchaddress = location.Street;
+            MapperSpectrumRequest.Body.searchcity = location.City;
+            MapperSpectrumRequest.Body.searchstate = location.State;
+            MapperSpectrumRequest.Body.searchzip5 = location.Zip;
+
+            return MapperSpectrumRequest;
+
+
+        }
+        private DataTable SpectrumResponseMapper(PartnerCoaxCheckResponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
             DataRow dr = dt.NewRow();
@@ -2009,19 +2037,19 @@ namespace EbondedCarrier.Services
             dr["RequestID"] = RequestID;
             dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-            dr["ResponseCode"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
-            dr["ResponseMessage"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseMessage;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusCode;
-            dr["AddressStatusMessage"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusMessage;
-            dr["Address1"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address1;
-            dr["Address2"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address2;
-            dr["City"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.City;
-            dr["State"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.State;
-            dr["ZipCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.ZipCode;
-            dr["FiberStatus"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus;
-            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor;
-            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor, spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus);
-            dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor.ToString() + ": " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus.ToString();
+            dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1: 0;
+            dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToInt32(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
+            dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
+            dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
+            dr["Address2"] = "";
+            dr["City"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdcity;
+            dr["State"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdstate;
+            dr["ZipCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdzip5;
+            dr["FiberStatus"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servicesavailable;
+            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator;
+            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator, spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc);
+            dr["PrequalResults"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator.ToString() + ": " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc;
 
 
             dr["GraniteProductFamily"] = "Broadband";
@@ -2032,7 +2060,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.LegacyFootprint.ToString();
+            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.cableprovider.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
 
