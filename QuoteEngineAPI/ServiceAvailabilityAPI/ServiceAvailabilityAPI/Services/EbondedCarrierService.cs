@@ -1921,6 +1921,8 @@ namespace EbondedCarrier.Services
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
             EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
+            EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
+            SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
