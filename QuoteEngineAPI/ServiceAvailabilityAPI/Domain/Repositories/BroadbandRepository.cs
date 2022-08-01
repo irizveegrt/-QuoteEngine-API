@@ -52,7 +52,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"]", ex.ToString()); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"] - {0}", ex.ToString()); }
 
 			return isSuccessful;
 		}
@@ -112,7 +112,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
 					foreach (BuildingSilverApiResponseResult broadbandResult in dto.Body.results)
 					{
-						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.provider.ToLower() && p.ProductName.ToLower() == broadbandResult.accessMediums[0].ToLower()).FirstOrDefault();
+						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.provider.ToLower() 
+						&& broadbandResult.accessMediums != null && p.ProductName.ToLower() == broadbandResult.accessMediums[0].ToLower()).FirstOrDefault();
 
 						if (providerMap == null)
 						{
@@ -271,7 +272,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto ["+ quoteRequestLocationProductId +"]", ex); }
+			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto ["+ quoteRequestLocationProductId +"] - {0}", ex.Message.ToString() ); }
 
 			return dtos;
 		}
@@ -295,7 +296,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")]", ex.Message.ToString()); }
+			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")] - {0}", ex.Message.ToString()); }
 
 			return isSuccessful;
 		}
