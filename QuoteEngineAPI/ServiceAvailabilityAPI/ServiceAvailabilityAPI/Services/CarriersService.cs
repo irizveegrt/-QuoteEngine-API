@@ -175,8 +175,7 @@ namespace ServiceAvailabilityAPI.Services
 
             }
 
-            if (carrierSuccessfull)
-            {
+
                 //PIM Call invocation: with Default Flag set with Cheapest product 
                 foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
                 {
@@ -187,7 +186,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 // CMS API invocation : product Loop is inside QuerycmsApi
                 var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
-            }
+            
             return true;
         }
     }

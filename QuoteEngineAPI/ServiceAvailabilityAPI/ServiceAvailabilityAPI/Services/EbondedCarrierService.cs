@@ -51,7 +51,7 @@ namespace EbondedCarrier.Services
         public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
         {
 
-            _logger.LogInformation("EbondedCarrierService:QueryNoMatchPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryNoMatchPrequal -" + quoteRequestLocationProductId);
 
             //Update status: PendingDirectCarrier
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoEbondedCarrierFound.ToString());
