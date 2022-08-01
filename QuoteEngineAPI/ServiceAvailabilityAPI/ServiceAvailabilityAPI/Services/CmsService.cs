@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
-{   
+{
     public class CmsService
     {
         #region Fields
@@ -31,6 +31,25 @@ namespace ServiceAvailabilityAPI.Services
             _cmsApiClient = cmsApiClient;
         }
 
+        public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
+        {
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                //donothing: Already Proceed from PIM and now checking at CMS too
+                return true;
+            }
+            else
+            {
+                //Update status: NoCarrierFound - already done in PIM call
+                // _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                return false;
+            }
+
+
+        }
+
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
@@ -42,6 +61,9 @@ namespace ServiceAvailabilityAPI.Services
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
+                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                        continue; //validate next product
+
                     try
                     {
 
@@ -87,6 +109,7 @@ namespace ServiceAvailabilityAPI.Services
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
@@ -200,7 +223,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     catch (Exception ex)
                     {
-                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand - Exception -" + ex.Message.ToString());
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
 
@@ -211,9 +234,11 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand", ex.Message.ToString());
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand " + ex.Message.ToString());
                 return false;
             }
+
+            _logger.LogInformation("QueryCmsApi(" + String.Join(",", connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Select(x => x.ToString()).ToArray()) + ") resulted", cmsApiResponseWrapper);
 
             return true;
         }
@@ -227,16 +252,16 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
-                    if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
-                        foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
-                        {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
                         #region Apply Request Filter: update from above db resultset
-                        
+
                         //RuleE1 : Equipment
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
@@ -249,53 +274,53 @@ namespace ServiceAvailabilityAPI.Services
                         cmsApiRequests.Add(cmsRequest);
                     }
 
-                        //RequestID
-                        List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
-                        int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
-                        cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
-                        if (RequestDbId != -1 || cmsApiResponseWrapper != null)
-                        {
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
 
                         #region Response Filter
 
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "Teleworker");
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
                         #endregion
 
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
-                            {
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                                
-                            }
-                            else //saved failed
-                            {
-
-                            }
-
-                        }
-                        //else //No returned from CMS Api or save failed
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                        }
+                        else //saved failed
+                        {
 
                         }
 
                     }
-                    else
+                    //else //No returned from CMS Api or save failed
                     {
-                        _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                        //update status- Final 
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
 
                     }
 
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
-               
+                }
+
+
+
 
 
 
