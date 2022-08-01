@@ -55,7 +55,7 @@ namespace ServiceAvailabilityAPI.Services
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-                carrierSuccessfull = false;
+                //carrierSuccessfull = false;
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
                 {                
