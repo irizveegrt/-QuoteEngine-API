@@ -118,7 +118,7 @@ namespace NetworkIntelligence.Services
                             #endregion
                         }
                         else
-                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
                     
