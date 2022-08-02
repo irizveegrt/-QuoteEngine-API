@@ -1119,7 +1119,7 @@ namespace EbondedCarrier.Services
                                         address.streetName = string.Concat(" ", address.streetName);
                                     name = sAddrParts[iAddParts];
                                     //Add string in the left to keep street name same order as iterating in reverse order to check for number ending street name first.
-                                    address.streetName = address.streetName + " " + name;
+                                    address.streetName = name + " " + address.streetName;
 
                                 }
                             }
