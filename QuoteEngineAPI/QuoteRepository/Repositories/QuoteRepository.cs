@@ -389,8 +389,22 @@ namespace DomainQE.Repositories
 
 			foreach (var location in req.quoteLocationProducts)
 			{
+				//Validate Location
+				try
+				{
+					if (location.quoteTelephone != null)
+					{
+
+						location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
+					}
+				}
+				catch (Exception ex)
+				{
+					throw new ValidationException(ex.Message.ToString());
+				}
+
 				var record = new SqlDataRecord(metaDataLocation);
-				
+
 				record.SetValue(0, ++counter); //QuoteLocationID
 
 				record.SetValue(2, location.quoteLocationName);
@@ -448,19 +462,19 @@ namespace DomainQE.Repositories
 					recordP.SetValue(1, counter); //QuoteLocationID
 					recordP.SetValue(2, product.graniteQuoteLocationProductID);
 					recordP.SetValue(3, product.productFamily);
-                    recordP.SetValue(4, product.productType);
-                    recordP.SetValue(5, product.accessType);
-                    recordP.SetValue(6, product.accessType2);
+					recordP.SetValue(4, product.productType);
+					recordP.SetValue(5, product.accessType);
+					recordP.SetValue(6, product.accessType2);
 
 
-                    recordP.SetValue(7, product.minSpeed==null?null: downloadSpeedInMBPS);
-					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS );
+					recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
+					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
 					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
 					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-')+1).Replace(" IP Addresses","").Trim();
+					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim();
 
-					recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32( _ipBlock));
+					recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
 
 					recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
@@ -475,8 +489,8 @@ namespace DomainQE.Repositories
 						recordP.SetValue(12, _term);
 					}
 
-					if(product.RouterInfo!=null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)) )
-                    {
+					if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
+					{
 						//recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
 						recordP.SetValue(13, 1);
 						recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
@@ -485,7 +499,7 @@ namespace DomainQE.Repositories
 					else
 						recordP.SetValue(13, 0);
 
-					recordP.SetValue(16, product.serviceLevelTier); 
+					recordP.SetValue(16, product.serviceLevelTier);
 					recordP.SetValue(17, product.productDesc);
 
 					recordP.SetValue(18, product.productVendor);
@@ -501,7 +515,7 @@ namespace DomainQE.Repositories
 				}
 			}
 
-			
+
 		}
 
 		Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
