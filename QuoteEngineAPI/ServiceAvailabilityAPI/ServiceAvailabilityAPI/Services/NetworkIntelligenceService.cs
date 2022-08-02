@@ -257,7 +257,7 @@ namespace NetworkIntelligence.Services
         /// <returns></returns>
         public async Task<PreferredProductDtos> FindPreferredProduct(int quoteRequestLocationProductId)
         {
-           // bool blnRtn = false;
+            // bool blnRtn = false;
             var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
 
             if (listProduct.Count() == 0)
@@ -311,7 +311,7 @@ namespace NetworkIntelligence.Services
 
             preferredProductsType2.ForEach(a => a.customType = "B");
 
-            List<String> preferences = new List<String> {"A","B" };
+            List<String> preferences = new List<String> { "A", "B" };
 
 
             //grouping
@@ -321,14 +321,14 @@ namespace NetworkIntelligence.Services
             var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
                                    .OrderBy(z => z.Price).ToList();
-            if (selectType1BySpeed.Count > 1 &&  selectType2BySpeed.Count > 1 )
+            if (selectType1BySpeed.Count > 1 && selectType2BySpeed.Count > 1)
             {
                 var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
                     .OrderBy(a => preferences.IndexOf(a.customType))
                     .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
-            else
+            else //No speed matched and match by Price only
             {
                 if (preferredProductsType1.Count >= 1)  //:Alwyas select Default Option : Preferred Product1
                 {
@@ -336,9 +336,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType1.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType1BySpeed
-                                           .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                        if (selectType1BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType1BySpeed
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType1
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 else if (preferredProductsType2.Count >= 1)
@@ -347,9 +356,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType2.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType2BySpeed
+                        if (selectType2BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType2BySpeed
                                            .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType2
+                                           .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 //else // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
