@@ -329,7 +329,7 @@ namespace NetworkIntelligence.Services
                     .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
-            else
+            else //No speed matched and match by Price only
             {
                 if (preferredProductsType1.Count >= 1)  //:Alwyas select Default Option : Preferred Product1
                 {
@@ -337,9 +337,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType1.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType1BySpeed
-                                           .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                        if (selectType1BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType1BySpeed
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType1
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 else if (preferredProductsType2.Count >= 1)
@@ -348,9 +357,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType2.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType2BySpeed
+                        if (selectType2BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType2BySpeed
                                            .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType2
+                                           .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 //else // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
