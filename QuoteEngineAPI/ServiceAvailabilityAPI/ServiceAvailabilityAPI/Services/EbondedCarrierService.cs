@@ -202,7 +202,8 @@ namespace EbondedCarrier.Services
             EbondedCarrierResponse dto = null;
             //Results tables
             DataTable verzionResponse = _ebondedCarrierRepository.VerizonReponse();
-            DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+            DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
+            DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
             _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal -", quoteRequestLocationProductId);
 
@@ -251,7 +252,7 @@ namespace EbondedCarrier.Services
                 var verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
 
                 VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
-                verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, out alternateAddress);
+                verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
 
                 if (result.exactMatchAddressIndicator == "No")
                 {
@@ -278,12 +279,13 @@ namespace EbondedCarrier.Services
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
                     result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
-                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, out alternateAddress);
+                    alternateAddressIn.Merge(alternateAddressOut);
+                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
                 }
 
 
                 //Save Verizon Response      
-                if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddress))
+                if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddressOut))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -1492,13 +1494,13 @@ namespace EbondedCarrier.Services
             }
             return prequalRequest;
         }
-        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, out DataTable altAddressOut)
         {
-            altAddress = _ebondedCarrierRepository.AlternateAddress();
+            altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
             VerizonResponse.ResponseObject verizonMappedResponse = verizonResponse;
             DataRow responseRow = verizonResponseTable.NewRow();
-
+            altAddressOut.Merge(altAddressIn);
             try
             {
                 if (verizonResponse.errors == null)
@@ -1619,29 +1621,13 @@ namespace EbondedCarrier.Services
 
 
                                 if (verizonMappedResponse.address != null)
-                                {
-                                    responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                                    responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
-                                    responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
-                                    responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
-                                    responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
-                                    responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
-                                    responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                                    responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
-                                    responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
-                                    responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
-                                    responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
-                                    responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
-                                    responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
-                                    responseRow["City"] = verizonMappedResponse.address[0].city;
-                                    responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
-
+                                {                
                                     //map alt adress
                                     if (verizonMappedResponse.address.Count > 1)
                                     {
                                         foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
                                         {
-                                            DataRow addressRow = altAddress.NewRow();
+                                            DataRow addressRow = altAddressOut.NewRow();
 
                                             addressRow["RequestID"] = RequestID;
                                             addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
@@ -1666,8 +1652,26 @@ namespace EbondedCarrier.Services
                                             }
                                             addressRow["City"] = address.city;
                                             addressRow["ZipCode"] = address.zipCode;
-                                            altAddress.Rows.Add(addressRow);
+                                            altAddressOut.Rows.Add(addressRow);
                                         }
+                                    }
+                                    else
+                                    {
+                                        responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                        responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                                        responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
+                                        responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
+                                        responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
+                                        responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
+                                        responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                        responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
+                                        responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
+                                        responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
+                                        responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
+                                        responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
+                                        responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
+                                        responseRow["City"] = verizonMappedResponse.address[0].city;
+                                        responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
                                     }
                                 }
 
@@ -1676,7 +1680,7 @@ namespace EbondedCarrier.Services
                                 {
                                     foreach (VerizonResponse.RangeAddress address in verizonMappedResponse.rangeAddress)
                                     {
-                                        DataRow addressRow = altAddress.NewRow();
+                                        DataRow addressRow = altAddressOut.NewRow();
 
                                         addressRow["RequestID"] = RequestID;
                                         addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
@@ -1698,7 +1702,7 @@ namespace EbondedCarrier.Services
                                         addressRow["rangeSideType"] = Convert.ToString(address.rangeSideType);
                                         addressRow["City"] = address.city;
                                         addressRow["ZipCode"] = address.zipCode;
-                                        altAddress.Rows.Add(addressRow);
+                                        altAddressOut.Rows.Add(addressRow);
                                     }
                                 }
                                 verizonResponseTable.Rows.Add(responseRow);
@@ -1739,21 +1743,57 @@ namespace EbondedCarrier.Services
 
                         if (verizonMappedResponse.address != null)
                         {
-                            responseRow["Address"] = verizonMappedResponse.address[0].addressId;
-                            responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
-                            responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
-                            responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
-                            responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
-                            responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
-                            responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                            responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
-                            responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
-                            responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
-                            responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
-                            responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
-                            responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
-                            responseRow["City"] = verizonMappedResponse.address[0].city;
-                            responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                            //map alt adress
+                            if (verizonMappedResponse.address.Count > 1)
+                            {
+                                foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+                                {
+                                    DataRow addressRow = altAddressOut.NewRow();
+
+                                    addressRow["RequestID"] = RequestID;
+                                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                                    addressRow["Address"] = address.addressId;
+                                    addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
+                                    addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
+                                    addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
+                                    addressRow["streetName"] = Convert.ToString(address.streetName);
+                                    addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
+                                    addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
+                                    addressRow["unitType"] = Convert.ToString(address.unitType);
+                                    addressRow["unitValue"] = Convert.ToString(address.unitValue);
+                                    addressRow["elevationType"] = Convert.ToString(address.elevationType);
+                                    addressRow["elevationValue"] = Convert.ToString(address.elevationValue);
+                                    addressRow["structureType"] = Convert.ToString(address.structureType);
+                                    addressRow["structureValue"] = Convert.ToString(address.structureValue);
+                                    if (verizonMappedResponse.rangeAddress != null)
+                                    {
+                                        addressRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
+                                        addressRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
+                                        addressRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
+                                    }
+                                    addressRow["City"] = address.city;
+                                    addressRow["ZipCode"] = address.zipCode;
+                                    altAddressOut.Rows.Add(addressRow);
+                                }
+                            }
+                            else
+                            {
+                                responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                                responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
+                                responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
+                                responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
+                                responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
+                                responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
+                                responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
+                                responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
+                                responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
+                                responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
+                                responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
+                                responseRow["City"] = verizonMappedResponse.address[0].city;
+                                responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                            }
                         }
 
                         //Map range Addresses
@@ -1761,7 +1801,7 @@ namespace EbondedCarrier.Services
                         {
                             foreach (VerizonResponse.RangeAddress address in verizonMappedResponse.rangeAddress)
                             {
-                                DataRow addressRow = altAddress.NewRow();
+                                DataRow addressRow = altAddressOut.NewRow();
 
                                 addressRow["RequestID"] = RequestID;
                                 addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
@@ -1783,7 +1823,7 @@ namespace EbondedCarrier.Services
                                 addressRow["rangeSideType"] = Convert.ToString(address.rangeSideType);
                                 addressRow["City"] = address.city;
                                 addressRow["ZipCode"] = address.zipCode;
-                                altAddress.Rows.Add(addressRow);
+                                altAddressOut.Rows.Add(addressRow);
                             }
                         }
                         verizonResponseTable.Rows.Add(responseRow);
