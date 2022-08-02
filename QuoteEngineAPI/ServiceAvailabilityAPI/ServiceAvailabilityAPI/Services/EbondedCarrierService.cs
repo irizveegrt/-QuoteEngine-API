@@ -993,21 +993,28 @@ namespace EbondedCarrier.Services
                     {
                         sAddrLines = prequalLocation.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         int intStreetType = -1;
+                        int prevStreetType = -1;
                         foreach (string str in sAddrLines)
                         {
                             if (Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper()) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper());
 
-                            if (intStreetType == -1)
+                            if (intStreetType == -1 || prevStreetType != intStreetType)
                             {
                                 StreetAddress_Line1 += str + " ";
+                                if (intStreetType != -1 && prevStreetType == -1) prevStreetType = intStreetType;
                             }
 
                         }
 
-                        var test = StreetTypeList[intStreetType].ToString();
-
                         sAddrLines = prequalLocation.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-                        sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+                        if (prevStreetType == -1)
+                        {
+                            sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+                        }
+                        else
+                        {
+                            sAddrLines[0] = StreetAddress_Line1;
+                        }
 
 
                         if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
@@ -1079,7 +1086,7 @@ namespace EbondedCarrier.Services
                                     }
                                     else
                                     {
-                                        address.streetName += sAddrParts[iAddParts];
+                                        address.streetName = sAddrParts[iAddParts] + address.streetName;
                                     }
 
                                 }
@@ -1112,7 +1119,7 @@ namespace EbondedCarrier.Services
                                         address.streetName = string.Concat(" ", address.streetName);
                                     name = sAddrParts[iAddParts];
                                     //Add string in the left to keep street name same order as iterating in reverse order to check for number ending street name first.
-                                    address.streetName = name + address.streetName;
+                                    address.streetName = address.streetName + " " + name;
 
                                 }
                             }
@@ -1639,6 +1646,7 @@ namespace EbondedCarrier.Services
             mappedLocation.state = location.State;
             mappedLocation.zipCode = location.Zip;
 
+
             List<string> StreetTypeList = _ebondedCarrierRepository.GetCommonStreetTypeList();
 
             sAddrLines = location.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -1654,13 +1662,18 @@ namespace EbondedCarrier.Services
 
             }
 
-            var test = StreetTypeList[intStreetType].ToString();
+            if (intStreetType != -1)
+            {
+                sAddrLines = location.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
+                sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+                mappedLocation.addressLine = sAddrLines[0];
+            }
+            else
+            {
+                sAddrLines = location.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                mappedLocation.addressLine = StreetAddress_Line1;
+            }
 
-            sAddrLines = location.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-            sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
-            //if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
-
-            mappedLocation.addressLine = sAddrLines[0];
             //break up address 2 into parts
             if (!string.IsNullOrEmpty(StreetAddress_Line2))
             {
@@ -2077,7 +2090,8 @@ namespace EbondedCarrier.Services
                 CITY = location.City,
                 SANO = addressParts.houseNumber,
                 SASN = addressParts.streetName,
-                SATH = addressParts.thoroughfare
+                SATH = addressParts.thoroughfare,
+                SASD = addressParts.streetPrefix
 
             };
 
