@@ -88,11 +88,11 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
-                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
 
@@ -189,11 +189,11 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
-                            throw new Exception("Fail response in QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail response in QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });

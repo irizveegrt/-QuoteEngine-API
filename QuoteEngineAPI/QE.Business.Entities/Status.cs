@@ -54,6 +54,7 @@ namespace QE.Business.Entities
         PendingNPANXX,
         SaveInternalPOTSResponse,
         PotsValidationError,
+        FootprintFailedPots,
         EbondedCarrierFailed
 
 
