@@ -120,7 +120,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     else
                     {
                         _logger.LogError("POTSServiceEventConsumer Exception State and Carrier not Defined");
-                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
 
                     }
                    
