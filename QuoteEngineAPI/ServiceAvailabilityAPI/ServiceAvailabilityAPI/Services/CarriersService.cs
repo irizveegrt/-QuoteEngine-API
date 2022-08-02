@@ -50,11 +50,12 @@ namespace ServiceAvailabilityAPI.Services
 
              var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-            
+            bool carrierSuccessfull = false;
+
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-               
+                //carrierSuccessfull = false;
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
                 {                
@@ -64,6 +65,8 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
+
                         }
                         else
                         {
@@ -77,6 +80,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -90,6 +94,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -102,6 +107,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -114,6 +120,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -127,6 +134,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -140,6 +148,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -152,6 +161,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -159,6 +169,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     default:
+                        carrierSuccessfull = true;
                         break;
                 }
 
