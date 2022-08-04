@@ -380,7 +380,7 @@ namespace EbondedCarrier.Services
                         Content = new StringContent(JsonConvert.SerializeObject(prequalRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
                     };
 
-                    var test = JsonConvert.SerializeObject(prequalRequest);
+                   //var test = JsonConvert.SerializeObject(prequalRequest);
 
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
