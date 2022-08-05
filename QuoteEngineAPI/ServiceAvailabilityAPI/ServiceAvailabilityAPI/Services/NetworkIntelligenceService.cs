@@ -36,6 +36,11 @@ namespace NetworkIntelligence.Services
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
             }
+            async Task NetworkIntelligenceTimeOut()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
+            }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -88,7 +93,7 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
+                            throw new TimeoutException("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
@@ -121,6 +126,11 @@ namespace NetworkIntelligence.Services
 
                     dto.Status = "success";
                 } 
+                catch(TimeoutException ex)
+                {
+                    await NetworkIntelligenceTimeOut();
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
+                }
                 catch (Exception ex) 
                 {
                     await FailedNetworkIntelligence();
@@ -138,6 +148,11 @@ namespace NetworkIntelligence.Services
             {
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+            }
+            async Task BuildingSilverTimeOut()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.BuildingSilverTimeOut.ToString());
             }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
@@ -189,7 +204,7 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
+                            throw new TimeoutException("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
@@ -220,6 +235,11 @@ namespace NetworkIntelligence.Services
                         throw new Exception("Save Failed SaveApiQueryResponse BS");
                     }
                 
+                }
+                catch (TimeoutException ex)
+                {
+                    await BuildingSilverTimeOut();
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
                 }
                 catch (Exception ex) {
                     await FailedBuildingSilver();

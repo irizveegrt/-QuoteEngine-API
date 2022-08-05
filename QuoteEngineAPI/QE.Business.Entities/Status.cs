@@ -42,6 +42,8 @@ namespace QE.Business.Entities
         ErrorCMS,
         PendingNetworkIntelligence,
         PendingBuildingSilver,
+        NetworkIntelligenceTimeOut,
+        BuildingSilverTimeOut,
         NoProviderMappingFound,
         FootprintFailed,
         PendingDirectCarrier,
