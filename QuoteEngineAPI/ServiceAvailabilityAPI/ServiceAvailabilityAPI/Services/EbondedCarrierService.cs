@@ -1973,27 +1973,7 @@ namespace EbondedCarrier.Services
                         responseRow["structureValue"] = "";
                         responseRow["City"] = location.City;
                         responseRow["State"] = location.State;
-                        responseRow["ZipCode"] = location.Zip;
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR") != null)
-                        {
-                            responseRow["AbfQualificationStatus"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/CODE") != null)
-                        {
-                            responseRow["AbfIntervalType"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTATUS/CODE").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS") != null)
-                        {
-                            responseRow["AbfIntervalTypeDescription"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR") != null)
-                        {
-                            responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
-                        {
-                            responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
-                        }
+                        responseRow["ZipCode"] = location.Zip;            
 
 
                     }
@@ -2019,6 +1999,26 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "FTTB";
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR") != null)
+                        {
+                            responseRow["AbfQualificationStatus"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/CODE") != null)
+                        {
+                            responseRow["AbfIntervalType"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTATUS/CODE").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS") != null)
+                        {
+                            responseRow["AbfIntervalTypeDescription"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR") != null)
+                        {
+                            responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
+                        {
+                            responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
+                        }
                         response.Rows.Add(responseRow);
 
                     }
