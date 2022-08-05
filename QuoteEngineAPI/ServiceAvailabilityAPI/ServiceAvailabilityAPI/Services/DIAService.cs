@@ -88,7 +88,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, "timeout after 2 hours waiting.");
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQTimeout.ToString());
 
 
                 returnEventData._msResponse = null;
@@ -126,7 +126,7 @@ namespace ServiceAvailabilityAPI.Services
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
 
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQTimeout.ToString());
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + _error;
@@ -332,7 +332,7 @@ namespace ServiceAvailabilityAPI.Services
             if (_stopCurrentProcess)
             {
                 _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
-                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
                 returnPartnerResponseId = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), null,"", errorMsg: "TIMEOUT after 2 hours");
 
                 returnEventData._msResponse = null;
@@ -364,7 +364,7 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("After Re try complete. Invalid Response --> " + strGetContent);
                 
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Response - null return ";
