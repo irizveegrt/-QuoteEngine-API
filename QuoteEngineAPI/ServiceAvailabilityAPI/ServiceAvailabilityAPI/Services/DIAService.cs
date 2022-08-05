@@ -88,7 +88,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, "timeout after 2 hours waiting.");
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQTimeout.ToString());
 
 
                 returnEventData._msResponse = null;
