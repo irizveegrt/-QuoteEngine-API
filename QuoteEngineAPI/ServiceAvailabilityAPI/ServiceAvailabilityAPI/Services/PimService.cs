@@ -1607,7 +1607,7 @@ namespace ServiceAvailabilityAPI.Services
             #endregion
 
             _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response Pots ");
+            _logger.LogInformation("Received PIM Response Epik ");
 
             #region Process For Response
 
@@ -1653,7 +1653,8 @@ namespace ServiceAvailabilityAPI.Services
 
             PimResponse _pimResponse = null;
 
-            
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             List<PimSearch> _pimSearchList = new();
 
@@ -1678,7 +1679,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Pim Request JSON of POTS QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
 
             _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response ");
+            _logger.LogInformation("Received PIM Response Pots ");
 
             #region Process For Response
 

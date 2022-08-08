@@ -36,6 +36,11 @@ namespace NetworkIntelligence.Services
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
             }
+            async Task NetworkIntelligenceTimeOut()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
+            }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -88,11 +93,11 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new TimeoutException("Fail Retry attempt in QueryNetworkIntelligenceApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
-                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
                     
@@ -121,6 +126,11 @@ namespace NetworkIntelligence.Services
 
                     dto.Status = "success";
                 } 
+                catch(TimeoutException ex)
+                {
+                    await NetworkIntelligenceTimeOut();
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
+                }
                 catch (Exception ex) 
                 {
                     await FailedNetworkIntelligence();
@@ -138,6 +148,11 @@ namespace NetworkIntelligence.Services
             {
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+            }
+            async Task BuildingSilverTimeOut()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.BuildingSilverTimeOut.ToString());
             }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
@@ -189,11 +204,11 @@ namespace NetworkIntelligence.Services
                                 goto gotoExecute;
                             }
 
-                            throw new Exception("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new TimeoutException("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                             #endregion
                         }
                         else
-                            throw new Exception("Fail response in QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode + "description:" + restResult.StatusDescription);
+                            throw new Exception("Fail response in QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
@@ -220,6 +235,11 @@ namespace NetworkIntelligence.Services
                         throw new Exception("Save Failed SaveApiQueryResponse BS");
                     }
                 
+                }
+                catch (TimeoutException ex)
+                {
+                    await BuildingSilverTimeOut();
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
                 }
                 catch (Exception ex) {
                     await FailedBuildingSilver();
@@ -257,7 +277,7 @@ namespace NetworkIntelligence.Services
         /// <returns></returns>
         public async Task<PreferredProductDtos> FindPreferredProduct(int quoteRequestLocationProductId)
         {
-           // bool blnRtn = false;
+            // bool blnRtn = false;
             var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
 
             if (listProduct.Count() == 0)
@@ -311,7 +331,7 @@ namespace NetworkIntelligence.Services
 
             preferredProductsType2.ForEach(a => a.customType = "B");
 
-            List<String> preferences = new List<String> {"A","B" };
+            List<String> preferences = new List<String> { "A", "B" };
 
 
             //grouping
@@ -321,14 +341,14 @@ namespace NetworkIntelligence.Services
             var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
                                              s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
                                    .OrderBy(z => z.Price).ToList();
-            if (selectType1BySpeed.Count > 1 &&  selectType2BySpeed.Count > 1 )
+            if (selectType1BySpeed.Count > 1 && selectType2BySpeed.Count > 1)
             {
                 var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
                     .OrderBy(a => preferences.IndexOf(a.customType))
                     .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
-            else
+            else //No speed matched and match by Price only
             {
                 if (preferredProductsType1.Count >= 1)  //:Alwyas select Default Option : Preferred Product1
                 {
@@ -336,9 +356,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType1.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType1BySpeed
-                                           .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                        if (selectType1BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType1BySpeed
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType1
+                                               .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 else if (preferredProductsType2.Count >= 1)
@@ -347,9 +376,18 @@ namespace NetworkIntelligence.Services
                         return preferredProductsType2.FirstOrDefault();
                     else
                     {
-                        var sortedByPrice = selectType2BySpeed
+                        if (selectType2BySpeed.Count() > 1)
+                        {
+                            var sortedByPrice = selectType2BySpeed
                                            .OrderBy(z => z.Price);
-                        return sortedByPrice.FirstOrDefault();
+                            return sortedByPrice.FirstOrDefault();
+                        }
+                        else
+                        {
+                            var sortedByPrice = preferredProductsType2
+                                           .OrderBy(z => z.Price);
+                            return sortedByPrice.FirstOrDefault();
+                        }
                     }
                 }
                 //else // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast

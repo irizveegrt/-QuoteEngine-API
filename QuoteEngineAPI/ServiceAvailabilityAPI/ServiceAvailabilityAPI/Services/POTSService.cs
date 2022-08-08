@@ -63,17 +63,16 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        public async Task<int> SaveInternalPOTSResponse(PotsResponse potsResponse ,Stopwatch operationStopWatch)
+        public async Task<int> SaveInternalPOTSResponse(PotsResponse potsResponse, Stopwatch operationStopWatch)
         {
             _operationStopWatch = operationStopWatch;
             setupObservability();
 
-           
-            //Update status
+            var result = await _potsRepository.SavePOTSInternalResponse(potsResponse);
+
+            //Update status : still keeping PendingNPANXX status
             await _quoteRepository.UpdateQuoteDetailStatus(potsResponse.QuoteRequestLocationProductID, QuoteDetailStatus.SaveInternalPOTSResponse.ToString());
-
-            var result =  await _potsRepository.SavePOTSInternalResponse(potsResponse);
-
+            await _quoteRepository.UpdateQuoteDetailStatus(potsResponse.QuoteRequestLocationProductID, QuoteDetailStatus.PendingNPANXX.ToString());
             return result;
         }
 
