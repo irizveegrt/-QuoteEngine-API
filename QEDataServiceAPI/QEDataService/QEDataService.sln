@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31515.178
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QEDataService", "QEDataService.csproj", "{EA85F64D-D48B-43E1-BE1E-B5286B2257CE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QEDataServiceRepository", "..\QEDataServiceRepository\QEDataServiceRepository.csproj", "{4EFED6DF-7274-45D2-A830-0F72E6BC71B0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EA85F64D-D48B-43E1-BE1E-B5286B2257CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA85F64D-D48B-43E1-BE1E-B5286B2257CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA85F64D-D48B-43E1-BE1E-B5286B2257CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA85F64D-D48B-43E1-BE1E-B5286B2257CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4EFED6DF-7274-45D2-A830-0F72E6BC71B0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EFED6DF-7274-45D2-A830-0F72E6BC71B0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EFED6DF-7274-45D2-A830-0F72E6BC71B0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EFED6DF-7274-45D2-A830-0F72E6BC71B0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8A3B591A-7261-4ECB-B053-E5659512F4BB}
+	EndGlobalSection
+EndGlobal
