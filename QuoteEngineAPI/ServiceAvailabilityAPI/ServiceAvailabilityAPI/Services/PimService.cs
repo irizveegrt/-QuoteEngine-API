@@ -1653,7 +1653,8 @@ namespace ServiceAvailabilityAPI.Services
 
             PimResponse _pimResponse = null;
 
-
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             List<PimSearch> _pimSearchList = new();
 

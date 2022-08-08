@@ -385,65 +385,66 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		public string DoMapVendor(string providerName, string produtType)
-        {
+		{
 			switch (providerName)
 			{
-				case string s when s.StartsWith("AT&T"):
+				case string s when s.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase):
 					return "ATT";
 
-				case string s when s.StartsWith("Comcast"):
+				case string s when s.StartsWith("Comcast", StringComparison.InvariantCultureIgnoreCase):
 					return "Comcast";
 
-				case string s when s.StartsWith("Cox"):
+				case string s when s.StartsWith("Cox", StringComparison.InvariantCultureIgnoreCase):
 					return "COX";
 
 				case "Consolidated Legacy":
 				case "FairPoint":
 				case "Consolidated Communications":
 					return "CONSOLIDATED";
-				
-				case string s when s.StartsWith("Beyond Reach"):
+
+				case string s when s.StartsWith("Beyond Reach", StringComparison.InvariantCultureIgnoreCase):
 					return "BEYONDREACH";
 
-				case string s when s.StartsWith("Frontier"):
+				case string s when s.StartsWith("Frontier", StringComparison.InvariantCultureIgnoreCase):
 					return "Frontier";
 
-				case string s when s.StartsWith("CenturyLink"):
+				case string s when s.StartsWith("CenturyLink", StringComparison.InvariantCultureIgnoreCase):
 				case "Lumen":
 					return "CENTURYLINK";
-				case string x when x.StartsWith("Level 3"):
+				case string x when x.StartsWith("Level 3", StringComparison.InvariantCultureIgnoreCase):
 					{
 						if (produtType == "GSE")
-							return "Level 3"; 
+							return "Level 3";
 						else
 							return "CENTURYLINK";
 					}
 
-				case string s when s.StartsWith("Verizon"):
+				case string s when s.StartsWith("Verizon", StringComparison.InvariantCultureIgnoreCase):
 					return "Verizon";
 
-				case string s when s.StartsWith("Windstream"):
+				case string s when s.StartsWith("Windstream", StringComparison.InvariantCultureIgnoreCase):
 					return "Windstream";
 
-				case string s when s.StartsWith("WOW"):
+				case string s when s.StartsWith("WOW", StringComparison.InvariantCultureIgnoreCase):
 					return "WOW";
 
-				case string s when s.StartsWith("Ziply"):
+				case string s when s.StartsWith("Ziply", StringComparison.InvariantCultureIgnoreCase):
 					return "ZIPLY FIBER";
 
-				case string s when s.StartsWith("Lightpath"):
+				case string s when s.StartsWith("Lightpath", StringComparison.InvariantCultureIgnoreCase):
 					return "Altice - Lightpath";
 
-				case string s when s.StartsWith("Logix"):
+				case string s when s.StartsWith("Logix", StringComparison.InvariantCultureIgnoreCase):
 					return "Alpheus";
 
-				case string s when s.StartsWith("Granite Grid"):
+				case string s when s.StartsWith("Granite", StringComparison.InvariantCultureIgnoreCase):
+					//Granite Grid , Granite Fiber
 					return "Granite";
 
 				default:
 					return providerName.ToUpper();
-			} 
-        }
+			}
+		}
 
 		/// <summary>
 		/// Granite uses Kbps speed in PIM
