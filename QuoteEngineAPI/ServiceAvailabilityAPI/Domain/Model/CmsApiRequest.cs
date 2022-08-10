@@ -9,7 +9,7 @@
             ProductLayer       = rhs.ProductLayer;
             ProductType        = rhs.ProductType;
             ProductAccessType  = rhs.ProductAccessType;
-            //todoProductAccessSubType = rhs.ProductAccessSubType;
+            ProductAccessSubType = rhs.ProductAccessSubType;
             ProductElementType = rhs.ProductElementType;
             VendorName         = rhs.VendorName;
             Term               = rhs.Term;
@@ -27,8 +27,8 @@
             ProductLayer       = NaToNull(cmsProductDetailsDto.CMSProductLayer);
             ProductType        = NaToNull(cmsProductDetailsDto.CMSProductType);
 
-            ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup);  //NaToNull(cmsProductDetailsDto.AccessType);
-           //todoProductAccessSubType = NaToNull(cmsProductDetailsDto.AccessType);
+            ProductAccessType  = NaToNull(cmsProductDetailsDto.ProductGroup);
+            ProductAccessSubType = null;// NaToNull(cmsProductDetailsDto.AccessType);
             
             ProductElementType = NaToNull(cmsProductDetailsDto.CMSProductElementType);
             VendorName         = NaToNull(cmsProductDetailsDto.VendorName);
@@ -48,14 +48,14 @@
         public string  ProductLayer       { get; set; }
         public string  ProductType        { get; set; }
         public string  ProductAccessType  { get; set; }
-        //todopublic string ProductAccessSubType { get; set; }
+        public string ProductAccessSubType { get; set; }
         public string  ProductElementType { get; set; }
         public string  VendorName         { get; set; }
         public string  Term               { get; set; }
         public string  IpType             { get; set; }
-        public decimal DownloadSpeedInKb  { get; set; }
-        public decimal UploadSpeedInKb    { get; set; }
-        public int     ElementQuantity    { get; set; }
+        public decimal? DownloadSpeedInKb  { get; set; }
+        public decimal? UploadSpeedInKb    { get; set; }
+        public int?     ElementQuantity    { get; set; }
         public string  State              { get; set; }
         public string  Country            { get; set; }
         public string ProductPartNumber { get; set; }

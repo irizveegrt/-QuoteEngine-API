@@ -247,14 +247,14 @@ namespace DomainQE.Repositories
 
 		public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
-			
+
 			var dataTableLocation = new List<SqlDataRecord>();
 			var dataTableProduct = new List<SqlDataRecord>();
-			GetLocationAndProductTableParameter(newQuote,out dataTableLocation,out dataTableProduct);
+			GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
-			
+
 			p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
 			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
 
@@ -278,6 +278,8 @@ namespace DomainQE.Repositories
 			p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
 
+			p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
+
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -295,7 +297,7 @@ namespace DomainQE.Repositories
 				{
 					_logger.LogError($"Error in SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
 				}
-				else if(errorCode == 7)
+				else if (errorCode == 7)
 				{
 					_logger.LogError($"Duplicate SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
 				}
@@ -309,9 +311,9 @@ namespace DomainQE.Repositories
 		}
 
 		//public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
-  //      {
+		//      {
 		//	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-  //          {
+		//          {
 		//		var parameters = new { RecordId = recordID };
 		//		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
 		//		where QuoteRequestLocationId IN(

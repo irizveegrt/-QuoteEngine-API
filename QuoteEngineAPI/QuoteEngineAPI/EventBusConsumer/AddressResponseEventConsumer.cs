@@ -83,17 +83,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                 foreach (var item in quoteServicableDbContext)
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                        || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
+                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
                     {
                         isSuccess = true;// : Always for mentioned products
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                            QuoteDetailStatus.AddressStdSuccess.ToString() );
                     }
-                    else
-                    {
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                        isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
-                    }
+
+                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                 }
 
                 //Determine if High Priority
