@@ -705,7 +705,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("State", typeof(string));
 			dataTable.Columns.Add("Country", typeof(string));
 			dataTable.Columns.Add("IpType", typeof(string));
-			//tododataTable.Columns.Add("ProductAccessSubType", typeof(string));
+			dataTable.Columns.Add("ProductAccessSubType", typeof(string));
 
 			dataTable.Columns.Add("ProductName", typeof(string));
 			dataTable.Columns.Add("ProductPartNumber", typeof(string));
