@@ -15,7 +15,6 @@ namespace DomainQE.Models
     {
         public string quoteRequestID { get; set; }
         public string quoteRequestStatus { get; set; }
-        public string ExternalQRNumber { get; set; }
         public string CustomerName { get; set; }
         public string ParentMacnum { get; set; }
         public string GrandParentMacnum { get; set; }
