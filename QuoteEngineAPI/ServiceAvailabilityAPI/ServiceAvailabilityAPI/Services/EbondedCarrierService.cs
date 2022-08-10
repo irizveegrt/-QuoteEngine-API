@@ -403,6 +403,18 @@ namespace EbondedCarrier.Services
 
                         }
                     }
+                    if (responseAtt.Contains("upstream request timeout"))
+                    {
+                            dto = new();
+                            //dto.QuoteRequestId = requestId;
+                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                            dto.RequestId = requestId;
+                            //dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
+                            dto.PrequalResponse = false;
+                            dto.Status = "failed";
+                        return dto;
+
+                    }
 
                     if (responseAtt.Contains("alternateAddresses"))
                     {
@@ -2199,15 +2211,15 @@ namespace EbondedCarrier.Services
 
         public string spectrumMappedStatus(string color, string status)
         {
-            if (color == "Green")
+            if (color.ToUpper() == "GREEN")
             {
                 return "Pass";
             }
-            else if (color == "Yellow")
+            else if (color.ToUpper() == "YELLOW")
             {
                 return "Pass";
             }
-            else if (color == "Orange")
+            else if (color.ToUpper() == "ORANGE")
             {
                 return "Pass";
             }
