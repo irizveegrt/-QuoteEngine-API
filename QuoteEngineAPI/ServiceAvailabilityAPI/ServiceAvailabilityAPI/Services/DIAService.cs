@@ -99,16 +99,14 @@ namespace ServiceAvailabilityAPI.Services
 
             _logger.LogInformation("Response MasterStream Post Call : {0} ", responseMSPost.Content?.ToString());
 
-            if (responseMSPost.Content == null)
+            if (responseMSPost.Content == null || string.IsNullOrEmpty(responseMSPost.Content))
             {
                 _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0} " + responseMSPost.ErrorMessage);
-                Thread.Sleep(1000);
-                goto MSPostCall;
-
             }
-
-            if (responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
-                responseMSPost.Content.ToString().Contains("upstream request timeout"))
+            
+            if (responseMSPost.Content == null || string.IsNullOrEmpty(responseMSPost.Content)
+                            || responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
+                            responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
                 Thread.Sleep(10000);
@@ -126,7 +124,11 @@ namespace ServiceAvailabilityAPI.Services
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
 
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+                if (responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
+                            responseMSPost.Content.ToString().Contains("upstream request timeout"))
+                    await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQTimeout.ToString());
+                else
+                    await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + _error;
@@ -349,7 +351,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("DIAService.CallMSGetRfq Response: " + strGetContent);
 
             returnPartnerResponseId = -1;
-            if (strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
+            if (string.IsNullOrEmpty(strGetContent) || strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
             {
                 _logger.LogInformation("DIAService.CallMSGetRfq. Invalid Response --> " + strGetContent);
                 Thread.Sleep(30000);
@@ -364,8 +366,11 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("After Re try complete. Invalid Response --> " + strGetContent);
 
                 //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
-
+                if (strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout")
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
+                else
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+                    
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Response - null return ";
 
