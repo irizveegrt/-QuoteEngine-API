@@ -366,7 +366,7 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("After Re try complete. Invalid Response --> " + strGetContent);
 
                 //Update status
-                if (strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout")
+                if (strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
                     await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
                 else
                     await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
