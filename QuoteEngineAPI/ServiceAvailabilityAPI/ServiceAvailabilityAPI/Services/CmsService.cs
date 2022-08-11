@@ -250,7 +250,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                 }
                                 
-                                //else //Filter one if index exists for same id - For ALL incase
+                                //Lastly again //Filter one if still exists more for same id - For ALL incase
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
                                     if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
