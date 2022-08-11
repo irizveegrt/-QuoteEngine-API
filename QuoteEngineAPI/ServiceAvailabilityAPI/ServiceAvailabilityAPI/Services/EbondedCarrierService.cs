@@ -2015,8 +2015,8 @@ namespace EbondedCarrier.Services
 
                         responseRow["ServiceType"] =  attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
                         responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
-                        responseRow["DownloadSpeed"] = downloadSpeed;
-                        responseRow["UploadSpeed"] = uploadSpeed;
+                        responseRow["DownloadSpeed"] = downloadSpeed.ToString();
+                        responseRow["UploadSpeed"] = uploadSpeed.ToString();
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -2074,8 +2074,8 @@ namespace EbondedCarrier.Services
 
                         responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
                         responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
-                        responseRow["DownloadSpeed"] = downloadSpeed;
-                        responseRow["UploadSpeed"] = uploadSpeed;
+                        responseRow["DownloadSpeed"] = downloadSpeed.ToString();
+                        responseRow["UploadSpeed"] = downloadSpeed.ToString();
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
