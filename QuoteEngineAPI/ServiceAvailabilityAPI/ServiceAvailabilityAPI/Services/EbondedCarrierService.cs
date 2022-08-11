@@ -1173,6 +1173,10 @@ namespace EbondedCarrier.Services
                         {
                             sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                         }
+                        else if (prevStreetType == intStreetType)
+                        {
+                            sAddrLines[0] = StreetAddress_Line1;
+                        }
                         else
                         {
                             sAddrLines[0] = StreetAddress_Line1.Split(StreetTypeList[intStreetType].ToString())[0].ToString();
@@ -1957,10 +1961,13 @@ namespace EbondedCarrier.Services
             //map response to datatable      
             DataRow responseRow = response.NewRow();
 
+            bool FTTBAdded = false;
+            bool DryloopAdded = false;
+
             if (attResponse.site != null)
             {
-                int count = attResponse.site[0].serviceAvailability.service.GroupBy(p => p.serviceSpecification).Count();
-
+                int count = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Count();
+               
                 for (int i = 0; i <= count - 1; i++)
                 {
                     responseRow = response.NewRow();
@@ -1985,20 +1992,31 @@ namespace EbondedCarrier.Services
                         responseRow["structureValue"] = "";
                         responseRow["City"] = location.City;
                         responseRow["State"] = location.State;
-                        responseRow["ZipCode"] = location.Zip;            
-
-
+                        responseRow["ZipCode"] = location.Zip;         
                     }
 
-                    if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Contains("ABF")).FirstOrDefault() != null)
+                    if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
                     {
 
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Contains("ABF")).FirstOrDefault();
+                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).ToList();
+                        decimal downloadSpeed = 0;
+                        decimal uploadSpeed = 0;
+                        foreach (AttReponse.ServiceSpecification service in speedlist)
+                        {
+                            if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
+                            {
+                                downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                            }
+                            if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
+                            {
+                                uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                            }                         
+                        }
 
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
+                        responseRow["ServiceType"] =  attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
+                        responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
+                        responseRow["DownloadSpeed"] = downloadSpeed;
+                        responseRow["UploadSpeed"] = uploadSpeed;
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -2032,17 +2050,32 @@ namespace EbondedCarrier.Services
                             responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
                         }
                         response.Rows.Add(responseRow);
+                        FTTBAdded = true;
 
                     }
-                    else if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("VDSL")).FirstOrDefault() != null)
+                    else if (!DryloopAdded && (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("VDSL") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("IPDSL")))
                     {
 
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("VDSL")).FirstOrDefault();
+                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("VDSL")).ToList();
+                        speedlist.AddRange(attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("IPDSL")).ToList());
+                        decimal downloadSpeed = 0;
+                        decimal uploadSpeed = 0;
+                        foreach (AttReponse.ServiceSpecification service in speedlist)
+                        {
+                            if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
+                            {
+                                downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                            }
+                            if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
+                            {
+                                uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                            }
+                        }
 
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
+                        responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
+                        responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
+                        responseRow["DownloadSpeed"] = downloadSpeed;
+                        responseRow["UploadSpeed"] = uploadSpeed;
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -2056,28 +2089,7 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "";
                         response.Rows.Add(responseRow);
-                    }
-                    else if (attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("IPDSL")).FirstOrDefault() != null)
-                    {
-                        var firstSpeed = attResponse.site[0].serviceAvailability.service[i].serviceSpecification.Where(x => x.name.Equals("IPDSL")).FirstOrDefault();
-
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.name);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "SERVICECODE").value);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "DOWNLOADSPEED").value);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.characteristic.FirstOrDefault(item => item.name.ToUpper() == "UPLOADSPEED").value);
-                        responseRow["GraniteProductFamily"] = "";
-                        responseRow["GraniteProductType"] = "";
-                        responseRow["GraniteProductDescription"] = "";
-                        responseRow["GraniteProductGroup"] = "Fiber";
-                        responseRow["GraniteAccessType"] = "Dry Loop";
-                        responseRow["GraniteProductDetail1"] = "";
-                        responseRow["GraniteProductDetail2"] = "";
-                        responseRow["GraniteProductDetail3"] = "";
-                        responseRow["GraniteVendor"] = "ATT";
-                        responseRow["GraniteSpeed"] = "";
-                        responseRow["GraniteSpeedUnit"] = "";
-                        responseRow["GraniteProductAlias"] = "";
-                        response.Rows.Add(responseRow);
+                        DryloopAdded = true;
                     }
                 }
             }
@@ -2387,8 +2399,17 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
-                                dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
-                                dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                if (indexOfDownSpeed != -1)
+                                {
+                                    dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                    dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                }
+                                else
+                                {
+                                    dr["maximumDownloadSpeed"] = "";
+                                    dr["maximumUploadSpeed"] = "";
+
+                                }
                                 dr["PrequalStatus"] = "Passed";
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
@@ -2705,7 +2726,7 @@ namespace EbondedCarrier.Services
                     dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
                     dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                     dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                    dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
+                    dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value : "";
                     dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                     dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                     dr["State"] = FrontierPrequalReponse.location[0].state.Value;
