@@ -2001,22 +2001,27 @@ namespace EbondedCarrier.Services
                         var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).ToList();
                         decimal downloadSpeed = 0;
                         decimal uploadSpeed = 0;
+                        string download = "";
+                        string upload = "";
                         foreach (AttReponse.ServiceSpecification service in speedlist)
                         {
+                            var namestrs = service.name.Split(' ');
                             if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
                             {
                                 downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                                download = namestrs[0].ToString();
                             }
                             if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
                             {
                                 uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                                upload = namestrs[3].ToString();
                             }                         
                         }
 
                         responseRow["ServiceType"] =  attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
                         responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
-                        responseRow["DownloadSpeed"] = downloadSpeed.ToString();
-                        responseRow["UploadSpeed"] = uploadSpeed.ToString();
+                        responseRow["DownloadSpeed"] = download;
+                        responseRow["UploadSpeed"] = upload;
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -2060,22 +2065,27 @@ namespace EbondedCarrier.Services
                         speedlist.AddRange(attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("IPDSL")).ToList());
                         decimal downloadSpeed = 0;
                         decimal uploadSpeed = 0;
+                        string download = "";
+                        string upload = "";
                         foreach (AttReponse.ServiceSpecification service in speedlist)
                         {
+                            var namestrs = service.name.Split(' ');
                             if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
                             {
                                 downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                                download = namestrs[0].ToString();
                             }
                             if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
                             {
                                 uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                                upload = namestrs[3].ToString();
                             }
                         }
 
                         responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
                         responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
-                        responseRow["DownloadSpeed"] = downloadSpeed.ToString();
-                        responseRow["UploadSpeed"] = downloadSpeed.ToString();
+                        responseRow["DownloadSpeed"] = download;
+                        responseRow["UploadSpeed"] = upload;
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
