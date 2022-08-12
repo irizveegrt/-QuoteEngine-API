@@ -664,16 +664,10 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("State", typeof(string));
 			dataTable.Columns.Add("Country", typeof(string));
 			dataTable.Columns.Add("IpType", typeof(string));
-			//tododataTable.Columns.Add("ProductAccessSubType", typeof(string));
+			dataTable.Columns.Add("ProductAccessSubType", typeof(string));
 
-			var distinctPimResponseId = Responsedto.Data.Select(x => x.CallerQueryId).Distinct();
+
 			List<CmsApiResponse> dto = Responsedto.Data.ToList();
-			//foreach(var id in distinctPimResponseId)
-			//         {
-			//	var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
-			//	if(dto.Where(s => s.CallerQueryId == id).Count() >1 )
-			//		dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
-			//         }
 
 			foreach (var cmsApiResponse in dto)
 			{
@@ -690,13 +684,13 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ProductElementType"] = cmsApiResponse.ProductElementType;
 				row["VendorName"] = cmsApiResponse.VendorName;
 				row["Term"] = cmsApiResponse.Term;
-				row["DownloadSpeedInKbps"] = cmsApiResponse.DownloadSpeedInKb;
-				row["UploadSpeedInKbps"] = cmsApiResponse.UploadSpeedInKb;
-				row["ElementQuantity"] = cmsApiResponse.ElementQuantity;
+				row["DownloadSpeedInKbps"] = cmsApiResponse.DownloadSpeedInKb == null ? 0.00 : cmsApiResponse.DownloadSpeedInKb;
+				row["UploadSpeedInKbps"] = cmsApiResponse.UploadSpeedInKb == null ? 0.00 : cmsApiResponse.UploadSpeedInKb;
+				row["ElementQuantity"] = cmsApiResponse.ElementQuantity == null ? 0 : cmsApiResponse.ElementQuantity;
 				row["State"] = cmsApiResponse.State;
 				row["Country"] = cmsApiResponse.Country;
 				row["IpType"] = cmsApiResponse.IpType;
-				//todorow["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
+				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
