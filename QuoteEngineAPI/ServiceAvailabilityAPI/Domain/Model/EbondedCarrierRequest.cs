@@ -86,10 +86,10 @@ namespace ServiceAvailabilityAPI.Models
             public class Service
             {
                 public string id { get; set; }
-            }    
+            }
         }
 
-        public  class Windstream
+        public class Windstream
         {
             [Serializable]
             public class WindstreamRequest
@@ -99,6 +99,10 @@ namespace ServiceAvailabilityAPI.Models
 
                 [JsonProperty("address")]
                 public Address Address { get; set; }
+
+
+                [JsonProperty("options")]
+                public Options options { get; set; }
             }
 
             [Serializable]
@@ -129,6 +133,19 @@ namespace ServiceAvailabilityAPI.Models
 
             }
 
+            [Serializable]
+            public class Options
+            {
+                [JsonProperty("modem_rental")]
+                public string Modem_rental { get; set; }
+
+                [JsonProperty("static_ips")]
+                public string Static_ips { get; set; }
+
+                [JsonProperty("bandwidth_needed")]
+                public string Bandwidth_needed { get; set; }
+
+            }
 
         }
     }
