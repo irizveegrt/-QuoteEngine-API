@@ -237,8 +237,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             City = item_BB.location.city,
                                             State = item_BB.location.state,
                                             Street = item_BB.location.street,
-                                            Zip = item_BB.location.zip
-                                        }
+                                            Zip = item_BB.location.zip,
+                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps,
+                                            IPQty = item_BB.product.IpQuantity
+                                        },
                             };
 
                             foreach (var item in quoteServicableDbContext_BB)
@@ -263,7 +265,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             City = item_BB.location.city,
                                             State = item_BB.location.state,
                                             Street = item_BB.location.street,
-                                            Zip = item_BB.location.zip
+                                            Zip = item_BB.location.zip,
+                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps,
+                                            IPQty = item_BB.product.IpQuantity
                                         }
                             };
 
