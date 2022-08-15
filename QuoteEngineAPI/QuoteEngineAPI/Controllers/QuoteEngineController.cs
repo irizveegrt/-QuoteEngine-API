@@ -123,7 +123,8 @@ namespace QuoteEngineAPI.Controllers
                 {
                     // duplicate request - skip it.
                     resultMessage.QuoteRequestId = result.Item1;
-                    resultMessage.Status = "success";
+                    resultMessage.Status = "error";
+                    resultMessage.ErrorMessage = "Resubmit Attempt - try after 5 mins";
                     return Ok(resultMessage);
                 }
 

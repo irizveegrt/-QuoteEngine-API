@@ -74,7 +74,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = e.Results.Contains("AS") ? true : false;
+                var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10")? true : false;
 
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                 await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
@@ -83,17 +83,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                 foreach (var item in quoteServicableDbContext)
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                        || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
+                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
                     {
                         isSuccess = true;// : Always for mentioned products
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                            QuoteDetailStatus.AddressStdSuccess.ToString() );
                     }
-                    else
-                    {
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                        isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
-                    }
+
+                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                 }
 
                 //Determine if High Priority

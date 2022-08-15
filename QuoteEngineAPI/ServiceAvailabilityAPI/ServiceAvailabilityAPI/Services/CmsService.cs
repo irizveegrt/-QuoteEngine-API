@@ -78,14 +78,37 @@ namespace ServiceAvailabilityAPI.Services
                                 CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
                                 #region Apply Request Filter: update from above db resultset
-                                //Rule1 : Installation
-                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
+                                //Rule : Main Service
+                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE")
+                                {
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
+
+                                    //Find by closet speed - Main Service todo -cms correction
+                                    //cmsRequest.DownloadSpeedInKb = null;
+                                    //cmsRequest.UploadSpeedInKb = null;
+                                }
+
+                                //Rule : Main Service and IP
+                                else if ( cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                {
+                                    cmsRequest.ElementQuantity = null;
+                                    //if (cmsProductDetailsDto.VendorName == "ATT")
+                                    //{
+                                    //    if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                    //         //Apply later if response is more Rule:RuleATT_IP
+                                    //}
+                                }
+                                //Rule3 : Installation
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
                                 {
                                     _term = cmsProductDetailsDto.ContractTerm;
                                     cmsRequest.Term = null;
                                 }
                                 
-                                //Rule2: Equipment: Modem
+                                //Rule4: Equipment: Modem
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
                                     //Reassigned as new cmsRequest to make irrelevant field to null
@@ -125,18 +148,50 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(c => c.PIMResponseId == Convert.ToInt32(id)).FirstOrDefault();
 
-                                //Rule1.A :Product Name logic - For ATT, where ProductAlias = FTTB then vallid cms is with ProductName = BROADBAND II
-                                if (_cmsProductDetailsDto.VendorName == "ATT" && _cmsProductDetailsDto.ProductAlias == "FTTB")
+                                //Rule1.A :Product Name logic - For ATT
+                                if (_cmsProductDetailsDto.VendorName == "ATT")
                                 {
-                                    dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
-                                }
-                                else if (_cmsProductDetailsDto.VendorName == "ATT" && _cmsProductDetailsDto.ProductAlias == "N/A")
-                                {
-                                    dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND");
+                                    if (_cmsProductDetailsDto.ProductAlias == "FTTB")
+                                    {
+                                        //: ProductAlias = FTTB then vallid cms is with ProductName = BROADBAND II
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
+                                    }
+                                    else if (_cmsProductDetailsDto.ProductAlias == "N/A")
+                                    {
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND");
+                                    }
                                 }
 
-                                //Rule1 for Install 
-                                if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL"))
+                                //Rule Main Service
+                                if (dto.Exists(s => s.CallerQueryId == id && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                        .FirstOrDefault();
+                                    if(item == null)
+                                    {
+                                       item = dto.Where(s => s.CallerQueryId == id &&
+                                                   s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                       .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                       .FirstOrDefault();
+                                    }
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule:RuleATT_IP : Filter by quantity + other carriers too
+                                else if (dto.Exists(s => s.CallerQueryId == id && _cmsProductDetailsDto.CMSProductElementType == "IP"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id && s.ElementQuantity >= _cmsProductDetailsDto.IpQuantity)
+                                        .OrderBy(i => i.ElementQuantity)
+                                        .ThenBy(c => c.Cost).ToList().FirstOrDefault();
+                                    if (item == null)
+                                        item = dto.Where(s => s.CallerQueryId == id).OrderBy(i => i.ElementQuantity)
+                                        .OrderBy(c => c.Cost).FirstOrDefault();
+
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule3 for Install 
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL"))
                                 {
                                     var listFilteredInstall = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL");
                                     CmsApiResponse _itemFiltered = new();
@@ -145,10 +200,10 @@ namespace ServiceAvailabilityAPI.Services
                                         _itemFiltered = listFilteredInstall.FirstOrDefault();
                                     else
                                     {
-                                        
+
                                         _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
                                         if (_itemFiltered == null)
-                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty( _cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm )
+                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty(_cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm)
                                             ).OrderBy(c => c.Cost).FirstOrDefault();
                                     }
 
@@ -157,7 +212,7 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                 }
 
-                                //Rule2: Equipment - Modem
+                                //Rule4: Equipment - Modem
                                 else if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM"))
                                 {
                                     var listFilteredModem = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM").OrderBy(c => c.Cost);
@@ -165,7 +220,7 @@ namespace ServiceAvailabilityAPI.Services
                                     if (listFilteredModem != null)
                                     {
                                         //First Priority
-                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName !=null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")) )
+                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
                                             .OrderBy(c => c.Cost)
                                             .FirstOrDefault();
                                         if (_itemFiltered == null)
@@ -179,7 +234,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                 }
                                 
-                                //else //Filter one if index exists for same id - For ALL incase
+                                //Lastly again //Filter one if still exists more for same id - For ALL incase
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
                                     if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
