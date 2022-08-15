@@ -1915,8 +1915,7 @@ namespace EbondedCarrier.Services
             place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
             SiteDetails.place = place;
             SiteDetails.id = quoteRequestLocationProductId.ToString();
-            //service.id = "IPBB";
-            service.id = "";
+            service.id = "IPBB";          
             SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 
