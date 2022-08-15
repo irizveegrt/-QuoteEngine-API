@@ -141,32 +141,32 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
                         break;
-                    //case string carrier when carrier.Contains("ZIPLY"):
-                    //    cc_result = await _ebondedCarrierService.QueryZiplyPrequal(ebondedCarrierEvent.Locations, productId);
+                    case string carrier when carrier.Contains("ZIPLY"):
+                        cc_result = await _ebondedCarrierService.QueryZiplyPrequal(ebondedCarrierEvent.Locations, productId);
 
-                    //    if (cc_result != null)
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                    //        carrierSuccessfull = cc_result.IsSuccessful;
-                    //    }
-                    //    else
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
-                    //    }
-                    //    break;
-                    //case string carrier when carrier.Contains("WINDSTREAM"):
-                    //    cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(ebondedCarrierEvent.Locations, productId);
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
+                        }
+                        break;
+                    case string carrier when carrier.Contains("WINDSTREAM"):
+                        cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(ebondedCarrierEvent.Locations, productId);
 
-                    //    if (cc_result != null)
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
-                    //        carrierSuccessfull = cc_result.IsSuccessful;
-                    //    }
-                    //    else
-                    //    {
-                    //        _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
-                    //    }
-                    //    break;
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
+                            carrierSuccessfull = cc_result.IsSuccessful;
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
+                        }
+                        break;
                     default:
                         carrierSuccessfull = true;
                         break;
