@@ -141,7 +141,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
                         break;
-                    case string carrier when carrier.Contains("ZIPLY"):
+                    case string carrier when carrier.Contains("NW FIBER"):
                         cc_result = await _ebondedCarrierService.QueryZiplyPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)

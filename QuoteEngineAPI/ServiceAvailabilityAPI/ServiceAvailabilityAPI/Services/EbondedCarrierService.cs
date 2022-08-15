@@ -124,6 +124,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
+               // comcastRequest.siteDetails.countryCode = location.Country;
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
@@ -1062,6 +1063,7 @@ namespace EbondedCarrier.Services
         {
             return requalResponse switch
             {
+                "System Error" => "Passed",
                 "Existing Comcast Network at Address" => "Passed",
                 "Comcast Network in Close Proximity" => "Passed",
                 "Comcast Service Nearby" => "Passed",
@@ -1913,7 +1915,7 @@ namespace EbondedCarrier.Services
             place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
             SiteDetails.place = place;
             SiteDetails.id = quoteRequestLocationProductId.ToString();
-            service.id = "IPBB";
+            service.id = "IPBB";          
             SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 

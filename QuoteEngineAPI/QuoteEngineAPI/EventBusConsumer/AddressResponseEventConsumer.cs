@@ -238,8 +238,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             State = item_BB.location.state,
                                             Street = item_BB.location.street,
                                             Zip = item_BB.location.zip,
-                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps != null ? item_BB.product.UploadCircuitSpeedinMbps : "",
-                                            IPQty = item_BB.product.IpQuantity != null ? item_BB.product.IpQuantity : ""
+                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                            IPQty = item_BB.product.IpQuantity ?? ""
                                         },
                             };
 
@@ -266,8 +266,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             State = item_BB.location.state,
                                             Street = item_BB.location.street,
                                             Zip = item_BB.location.zip,
-                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps != null ? item_BB.product.UploadCircuitSpeedinMbps : "",
-                                            IPQty = item_BB.product.IpQuantity != null ? item_BB.product.IpQuantity : ""
+                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                            IPQty = item_BB.product.IpQuantity ?? ""
                                         }
                             };
 
