@@ -986,6 +986,8 @@ namespace EbondedCarrier.Services
                 string jsonRequest = JsonConvert.SerializeObject(WSRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
                 string responseWS = string.Empty;
 
+                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+
                 using (var httpClient = new HttpClient())
                 {
                     httpClient.DefaultRequestHeaders.Accept.Clear();
@@ -1913,10 +1915,10 @@ namespace EbondedCarrier.Services
             place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
             SiteDetails.place = place;
             SiteDetails.id = quoteRequestLocationProductId.ToString();
-            //EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
-            //SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
-            //service.id = "IPBB";          
-            //SiteDetails.service.Add(service);
+            EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
+            SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
+            service.id = "IPBB";
+            SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 
 
