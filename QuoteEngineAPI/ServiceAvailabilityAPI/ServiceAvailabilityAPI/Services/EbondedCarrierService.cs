@@ -101,7 +101,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -347,7 +347,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryATTPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryATTPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -725,7 +725,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -970,7 +970,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -1906,17 +1906,17 @@ namespace EbondedCarrier.Services
             attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
-            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
-            EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
-            SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
+            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();       
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
             place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
             SiteDetails.place = place;
             SiteDetails.id = quoteRequestLocationProductId.ToString();
-            service.id = "IPBB";          
-            SiteDetails.service.Add(service);
+            //EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
+            //SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
+            //service.id = "IPBB";          
+            //SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 
 
