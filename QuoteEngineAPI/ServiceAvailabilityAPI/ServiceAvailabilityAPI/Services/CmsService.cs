@@ -87,9 +87,9 @@ namespace ServiceAvailabilityAPI.Services
                                         cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
 
-                                    //Find by closet speed - Main Service todo -cms correction
-                                    //cmsRequest.DownloadSpeedInKb = null;
-                                    //cmsRequest.UploadSpeedInKb = null;
+                                    //Find by closet speed - Main Service
+                                    cmsRequest.DownloadSpeedInKb = null;
+                                    cmsRequest.UploadSpeedInKb = null;
                                 }
 
                                 //Rule : Main Service and IP
