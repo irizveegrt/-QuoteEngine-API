@@ -56,7 +56,6 @@ namespace ServiceAvailabilityAPI.Services
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
-            var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
                 foreach (int quoteRequestLocationProductId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
@@ -64,6 +63,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (!await ValidateCarrierFound(quoteRequestLocationProductId))
                         continue; //validate next product
 
+                    var cmsApiRequests = new List<CmsApiRequest>();
                     try
                     {
 
@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                                    continue;
+                                    continue; // Iterate to next quoteLocationProductID
                                 }
                                 else //saved failed
                                 {
