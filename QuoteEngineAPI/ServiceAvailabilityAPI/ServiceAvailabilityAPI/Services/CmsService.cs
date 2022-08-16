@@ -55,6 +55,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
 
             try
             {
@@ -63,7 +64,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (!await ValidateCarrierFound(quoteRequestLocationProductId))
                         continue; //validate next product
 
-                    var cmsApiRequests = new List<CmsApiRequest>();
+                    cmsApiRequests = new List<CmsApiRequest>();
                     try
                     {
 
