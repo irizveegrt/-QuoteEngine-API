@@ -2678,7 +2678,7 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID, bool isZiply)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
