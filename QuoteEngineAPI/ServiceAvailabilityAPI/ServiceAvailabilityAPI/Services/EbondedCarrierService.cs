@@ -904,7 +904,7 @@ namespace EbondedCarrier.Services
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
                     if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId, true)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
@@ -2620,10 +2620,14 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
+        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID, bool isZiply)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
+
+            string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+
+            if (isZiply) Carrier = "NW FIBER"; 
 
             if (FrontierPrequalReponse.loopdata[0] != null)
             {
@@ -2675,7 +2679,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
                                     dr["GraniteAccessType"] = "Line Share";
-                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
                                 }
@@ -2693,7 +2697,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
                                     dr["GraniteAccessType"] = "Dry Loop";
-                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
                                 }
@@ -2712,7 +2716,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteProductDetail2"] = "";
                                 dr["GraniteProductDetail3"] = "";
                                 dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                dr["GraniteVendor"] = Carrier;
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
                             }
@@ -2731,7 +2735,7 @@ namespace EbondedCarrier.Services
                             dr["GraniteProductDetail2"] = "";
                             dr["GraniteProductDetail3"] = "";
                             dr["GraniteAccessType"] = "Dry Loop";
-                            dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                            dr["GraniteVendor"] = Carrier;
                             dr["GraniteSpeed"] = "";
                             dr["GraniteSpeedUnit"] = "";
                         }
@@ -2772,7 +2776,7 @@ namespace EbondedCarrier.Services
                     dr["GraniteProductDetail2"] = "";
                     dr["GraniteProductDetail3"] = "";
                     dr["GraniteAccessType"] = "Dry Loop";
-                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                    dr["GraniteVendor"] = Carrier;
                     dr["GraniteSpeed"] = "";
                     dr["GraniteSpeedUnit"] = "";
 
