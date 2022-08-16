@@ -785,7 +785,7 @@ namespace EbondedCarrier.Services
                     if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
 
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId, false)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
