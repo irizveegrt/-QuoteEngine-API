@@ -2663,7 +2663,7 @@ namespace EbondedCarrier.Services
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
                         {
-                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1.Contains("Copper"))
                             {
                                 if (i == productCount - 1)
                                 {
