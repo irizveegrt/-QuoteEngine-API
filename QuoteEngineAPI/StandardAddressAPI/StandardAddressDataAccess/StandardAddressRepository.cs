@@ -141,10 +141,15 @@ namespace StandardAddressDataAccess
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
 				drow["Notes"] = item.Results;
-				
 
-				if (item.Results.Split(',').Any(c=>c.StartsWith("AS")))
+
+				if (item.Results.Split(',').Any(c => c.StartsWith("AS")) ||
+					item.Results.Split(',').Any(c => c.StartsWith("AE02")) ||
+					item.Results.Split(',').Any(c => c.StartsWith("AE10"))
+					)
+				{
 					drow["IsValidAddress"] = 1; //valid
+				}
 				else
 					drow["IsValidAddress"] = 0;
 
