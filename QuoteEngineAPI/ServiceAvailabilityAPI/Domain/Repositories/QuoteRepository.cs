@@ -104,7 +104,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     UploadCircuitSpeedinMbps      = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
                                     DisplaySpeed                  = sqlDataReader.GetStringEx("DisplaySpeed"),
                                     IpType                        = sqlDataReader.GetStringEx("IpType"),
-                                    IpQuantity = sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
+                                    IpQuantity                    = sqlDataReader.IsDBNull("IpQuantity") ? 0: sqlDataReader.GetInt32("IpQuantity"),
                                     Term                          = sqlDataReader.GetStringEx("Term")
                                 });
                             }
