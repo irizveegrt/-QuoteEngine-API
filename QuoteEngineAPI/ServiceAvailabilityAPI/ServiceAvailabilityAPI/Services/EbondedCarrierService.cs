@@ -28,6 +28,7 @@ using System.ServiceModel.Channels;
 using System.Security.Cryptography.X509Certificates;
 using System.IO;
 using System.Text.RegularExpressions;
+using SpectrumSVC;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -51,7 +52,7 @@ namespace EbondedCarrier.Services
         public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
         {
 
-            _logger.LogInformation("EbondedCarrierService:QueryNoMatchPrequal -" + quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryNoMatchPrequal - " + quoteRequestLocationProductId);
 
             //Update status: PendingDirectCarrier
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoEbondedCarrierFound.ToString());
@@ -100,7 +101,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -123,6 +124,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
+                // comcastRequest.siteDetails.countryCode = location.Country;
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
@@ -139,7 +141,15 @@ namespace EbondedCarrier.Services
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
-                    dto.Status = "success";
+                    if (comcastMappedStatus(result.orderDetails.siteDetails.prequalResults) == "Passed")
+                    {
+                        dto.Status = "success";
+                    }
+                    else
+                    {
+                        dto.Status = "failed Carrier";
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                    }
                 }
             }
             catch (Exception ex)
@@ -191,6 +201,10 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryVerzionPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
+            //Results tables
+            DataTable verzionResponse = _ebondedCarrierRepository.VerizonReponse();
+            DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
+            DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
             _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal -", quoteRequestLocationProductId);
 
@@ -216,9 +230,10 @@ namespace EbondedCarrier.Services
                 {
                     System.Threading.Thread.Sleep(30000);
                     access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
-               _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                    _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
                 }
 
+                //Call Verizon API
                 var client = new HttpClient();
                 var verizonRequest = new HttpRequestMessage
                 {
@@ -233,19 +248,18 @@ namespace EbondedCarrier.Services
                     Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
                 };
 
-                //var testContent = JsonConvert.SerializeObject(verizonPrequalRequest);
-
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
 
                 VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
+                verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
 
                 if (result.exactMatchAddressIndicator == "No")
                 {
                     System.Threading.Thread.Sleep(10000);
                     access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
-                    verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location.State);
+                    verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
                     client = new HttpClient();
                     verizonRequest = new HttpRequestMessage
                     {
@@ -266,15 +280,13 @@ namespace EbondedCarrier.Services
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
                     result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
+                    alternateAddressIn.Merge(alternateAddressOut);
+                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
                 }
 
-                //Map Results to tables
-                DataTable verzionResponse = _ebondedCarrierRepository.VerizonReponse();
-                DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, out alternateAddress);
 
                 //Save Verizon Response      
-                if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddress))
+                if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddressOut))
                 {
                     dto = new();
                     //dto.QuoteRequestId = requestId;
@@ -335,7 +347,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryATTPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryATTPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -367,17 +379,58 @@ namespace EbondedCarrier.Services
                         Content = new StringContent(JsonConvert.SerializeObject(prequalRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
                     };
 
+                    var test = JsonConvert.SerializeObject(prequalRequest);
+
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     var responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
-                    AttReponse.AttQualResponse attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+
+                    AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
+                    AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
+
+                    if (responseAtt.Contains("ApsException: Service not available"))
+                    {
+                        System.Threading.Thread.Sleep(10000);
+
+                        for (int i = 0; i > 5; i++)
+                        {
+
+                            ServicePointManager.Expect100Continue = true;
+                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                            responseAtt = client.SendAsync(httpRequestMessage).Result.Content.ReadAsStringAsync().Result;
+                            if (!responseAtt.Contains("ApsException: Service not available")) break;
+
+                        }
+                    }
+                    if (responseAtt.Contains("upstream request timeout"))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        //dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
+
+                    }
+
+                    if (responseAtt.Contains("alternateAddresses"))
+                    {
+                        altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(responseAtt);
+                    }
+                    else
+                    {
+                        attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+                    }
+
 
                     //att response mapping
                     DataTable attresponse = _ebondedCarrierRepository.AttReponse();
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    attresponse = AttResponseMapper(attReponse, requestId, quoteRequestLocationProductId, out alternateAddress);
+                    attresponse = AttResponseMapper(attReponse, location, altAddress, requestId, quoteRequestLocationProductId, out alternateAddress);
 
                     //Save Att Response 
                     if (await _ebondedCarrierRepository.SaveAttRepsonse(attresponse, alternateAddress))
@@ -457,52 +510,56 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
-                var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
+                //var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
 
                 //get Access Token     
-                var fields = new Dictionary<string, string>();
-                fields.Add("scope", _config.SpectrumAPIConfig.Scope);
-                fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
-                ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
-                var access_token = tokenResponse.AccessToken;
+                //var fields = new Dictionary<string, string>();
+                //fields.Add("scope", _config.SpectrumAPIConfig.Scope);
+                //fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
+                //ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
+                ////var access_token = tokenResponse.AccessToken;
+                //string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
+                //requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
+                //string charterUrl = _config.SpectrumAPIConfig.APIUrl;
+                //string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
+                //SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
+                //using (var httpClient = new HttpClient())
+                //    {
+                //        httpClient.DefaultRequestHeaders.Accept.Clear();
+                //        httpClient.DefaultRequestHeaders.Accept.Add(
+                //            new MediaTypeWithQualityHeaderValue("application/json"));
+                //        //To set token as bearer token
+                //       // httpClient.SetBearerToken(access_token);
+                //        ServicePointManager.Expect100Continue = true;
+                //        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                //        var prequalResponse = httpClient.GetStringAsync(_config.SpectrumAPIConfig.APIUrl).Result;
+                //        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
+                //    }
 
-                if (access_token != null)
+                PartnerCoaxCheckRequest SpectrumRequest = new PartnerCoaxCheckRequest();
+                SpectrumRequest = SpectrumRequestMapper(location);
+
+                var binding = new BasicHttpsBinding();
+                var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
+                dynamic channelFactory = new ChannelFactory<CPPServiceabilitySoap>(binding, endpoint);
+                var serviceClient = channelFactory.CreateChannel();
+                PartnerCoaxCheckResponse result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
+
+
+
+
+                //Save Spectrum Response               
+                if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(result, requestId, quoteRequestLocationProductId)))
                 {
-                    string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
-                    requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
-                    string charterUrl = _config.SpectrumAPIConfig.APIUrl;
-                    string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
-                    SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
-
-                    using (var httpClient = new HttpClient())
-                    {
-                        httpClient.DefaultRequestHeaders.Accept.Clear();
-                        httpClient.DefaultRequestHeaders.Accept.Add(
-                            new MediaTypeWithQualityHeaderValue("application/json"));
-                        //To set token as bearer token
-                        httpClient.SetBearerToken(access_token);
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                        var prequalResponse = httpClient.GetStringAsync(requesturi).Result;
-                        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
-                    }
-
-
-                    //Save Spectrum Response               
-                    if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(parsedObject, requestId, quoteRequestLocationProductId)))
-                    {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = true;
-                        dto.Status = "success";
-                    }
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = true;
+                    dto.Status = "success";
                 }
-                else
-                {
-                    _logger.LogInformation("EbondedCarrierService Spectrum No Token Found");
-                }
+
+
 
             }
             catch (Exception ex)
@@ -595,6 +652,12 @@ namespace EbondedCarrier.Services
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
 
+                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    {
+                        DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                        alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
+                    }
+
                     //Save Lumen Response                           
                     if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
                     {
@@ -662,7 +725,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal - " + quoteRequestLocationProductId);
 
             try
             {
@@ -674,7 +737,7 @@ namespace EbondedCarrier.Services
 
                 //Map request
                 localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
-                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
+                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId, false);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
@@ -713,6 +776,11 @@ namespace EbondedCarrier.Services
 
 
                     localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+
+                    //frontier alt address
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
+
                     //Save frontier Response                               
                     if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
@@ -787,15 +855,15 @@ namespace EbondedCarrier.Services
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.ZiplyPrequal),
                     quoteRequestLocationProductId);
 
                 //Map request
-                localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
-                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
-                localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
+                localserviceporequestLoopqualificationdsl ziplyRequest = new localserviceporequestLoopqualificationdsl();
+                ziplyRequest = frontierRequestMapper(location, quoteRequestLocationProductId, true);
+                localserviceporequest lsr = new localserviceporequest() { Item = ziplyRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
-                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
+                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = ZiplyHeaderTml();
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
@@ -805,7 +873,7 @@ namespace EbondedCarrier.Services
                 dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
 
 
-                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.FrontierAPIConfig.CertName, true);
+                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.ZiplyAPIConfig.CertName, true);
                 if (cert.Count > 0)
                 {
                     channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
@@ -813,7 +881,7 @@ namespace EbondedCarrier.Services
 
                     var serviceClient = channelFactory.CreateChannel();
                     binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
-                    localserviceporesponse FrontierResponse = new localserviceporesponse();
+                    localserviceporesponse ZiplyResponse = new localserviceporesponse();
 
                     using (new OperationContextScope((IClientChannel)serviceClient))
                     {
@@ -826,19 +894,23 @@ namespace EbondedCarrier.Services
                         MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
                         OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
-                        FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                        ZiplyResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
                     }
 
 
-                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)ZiplyResponse.Item;
+
+                    //frontier alt address
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveZiplyResponse(ZiplyResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
+                        dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
                 }
@@ -853,7 +925,101 @@ namespace EbondedCarrier.Services
                 _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+            }
+            return dto;
+        }
+        #endregion
+        #region WindstreamPrequal
+        public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
+                }
+
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryWindstreamPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal", ex.Message);
+            }
+            return dto;
+        }
+        public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    quoteRequestLocationProductId);
+
+                EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest = WindstreamRequestMapper(location);
+                WindstreamResponse.WindstreamPrequalResponse WindstreamResponse = new WindstreamResponse.WindstreamPrequalResponse();
+
+                string jsonRequest = JsonConvert.SerializeObject(WSRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                string responseWS = string.Empty;
+
+                //used for debugging
+                // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                    responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
+                }
+
+                // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
+
+                //Save frontier Response                              
+                if (await _ebondedCarrierRepository.SaveWindstreamResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = responseWS;
+                    dto.Status = "success";
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
             }
             return dto;
         }
@@ -900,6 +1066,7 @@ namespace EbondedCarrier.Services
         {
             return requalResponse switch
             {
+                "System Error" => "Passed",
                 "Existing Comcast Network at Address" => "Passed",
                 "Comcast Network in Close Proximity" => "Passed",
                 "Comcast Service Nearby" => "Passed",
@@ -1006,15 +1173,27 @@ namespace EbondedCarrier.Services
 
                         }
 
-                        sAddrLines = prequalLocation.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-                        if (prevStreetType == -1)
+                        if (intStreetType != -1)
                         {
-                            sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+                            sAddrLines = prequalLocation.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
+                            if (prevStreetType == -1)
+                            {
+                                sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
+                            }
+                            else if (prevStreetType == intStreetType)
+                            {
+                                sAddrLines[0] = StreetAddress_Line1;
+                            }
+                            else
+                            {
+                                sAddrLines[0] = StreetAddress_Line1.Split(StreetTypeList[intStreetType].ToString())[0].ToString();
+                            }
                         }
                         else
                         {
                             sAddrLines[0] = StreetAddress_Line1;
                         }
+
 
 
                         if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
@@ -1032,17 +1211,17 @@ namespace EbondedCarrier.Services
                             bool isNumber = false;
                             int Number;
 
-                            isNumber = int.TryParse(sAddrParts[iAddParts].Trim(), out Number);
-                            if (isNumber && !firstnumCheck)
-                            {
-                                if (!string.IsNullOrEmpty(address.houseNumber))
-                                    address.houseNumber = prequalLocation.Street.Replace(sAddrParts[0], "");
+                            //isNumber = int.TryParse(sAddrParts[iAddParts].Trim(), out Number);
+                            //if (isNumber && !firstnumCheck)
+                            //{
+                            //    if (!string.IsNullOrEmpty(address.houseNumber))
+                            //        address.houseNumber = prequalLocation.Street.Replace(sAddrParts[0], "");
 
-                                else
-                                    address.houseNumber = prequalLocation.Street;
+                            //    else
+                            //        address.houseNumber = prequalLocation.Street;
 
-                                break; // stop further checking of street type
-                            }
+                            //    break; // stop further checking of street type
+                            //}
                             //if street type found please stop checking further for street type
                             //already checked for first number
                             firstnumCheck = true;
@@ -1098,7 +1277,7 @@ namespace EbondedCarrier.Services
                                     if (!string.IsNullOrEmpty(address.streetName))
                                         address.streetName = string.Concat(" ", address.streetName);
                                     string temp = sAddrParts[iAddParts];
-                                    address.streetName = temp + address.streetName;
+                                    address.streetName = address.streetName + temp;
                                 }
                             }
                             else
@@ -1119,7 +1298,7 @@ namespace EbondedCarrier.Services
                                         address.streetName = string.Concat(" ", address.streetName);
                                     name = sAddrParts[iAddParts];
                                     //Add string in the left to keep street name same order as iterating in reverse order to check for number ending street name first.
-                                    address.streetName = name + " " + address.streetName;
+                                    address.streetName = name + "" + address.streetName;
 
                                 }
                             }
@@ -1265,89 +1444,97 @@ namespace EbondedCarrier.Services
 
             return address;
         }
-        public EbondedCarrierRequest.Verizon.PrequalRequest VerizonAutoAddressMapper(VerizonResponse.ResponseObject verizonMappedResponse, int quoteID, string state)
+        public EbondedCarrierRequest.Verizon.PrequalRequest VerizonAutoAddressMapper(VerizonResponse.ResponseObject verizonMappedResponse, int quoteID, Location location)
         {
             EbondedCarrierRequest.Verizon.PrequalRequest prequalRequest = new EbondedCarrierRequest.Verizon.PrequalRequest();
 
             prequalRequest.messageId = "GRT" + quoteID;
             prequalRequest.interactionDate = DateTime.Now.ToString();
             prequalRequest.companyCode = "GIM";
-            prequalRequest.stateOrProvince = state;
+            prequalRequest.stateOrProvince = location.State;
             prequalRequest.workingTelephoneNumber = "";
 
             if (verizonMappedResponse.exactMatchAddressIndicator == "No")
             {
                 List<VerizonResponse.AddressOutput> addressOutputs = verizonMappedResponse.address;
-                int TotalRows = addressOutputs.Count;
-
-                int houseNumber = addressOutputs.Where(x => x.houseNumber.Contains(addressOutputs[0].houseNumber.ToString())).Count();
-                int streetName = addressOutputs.Where(x => x.streetName.Contains(addressOutputs[0].streetName.ToString())).Count();
-                int city = addressOutputs.Where(x => x.city.Contains(addressOutputs[0].city.ToString())).Count();
-                int zipCode = addressOutputs.Where(x => x.zipCode.Contains(addressOutputs[0].zipCode.ToString())).Count();
-                VerizonResponse.AddressOutput firstUnit = addressOutputs.Where(x => x.unitValue.Contains("100")).FirstOrDefault();
-
-                if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
+                if (addressOutputs != null)
                 {
-                    int i = addressOutputs.Count == 1 ? 0 : 1;
-                    if (firstUnit == null)
+                    int TotalRows = addressOutputs.Count;
+
+                    int houseNumber = addressOutputs.Where(x => x.houseNumber.Contains(addressOutputs[0].houseNumber.ToString())).Count();
+                    int streetName = addressOutputs.Where(x => x.streetName.Contains(addressOutputs[0].streetName.ToString())).Count();
+                    int city = addressOutputs.Where(x => x.city.Contains(addressOutputs[0].city.ToString())).Count();
+                    int zipCode = addressOutputs.Where(x => x.zipCode.Contains(addressOutputs[0].zipCode.ToString())).Count();
+                    VerizonResponse.AddressOutput firstUnit = addressOutputs.Where(x => x.unitValue.Contains("100")).FirstOrDefault();
+
+                    if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
                     {
-                        prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                        prequalRequest.address.addressId = addressOutputs[i].addressId;
-                        prequalRequest.address.city = addressOutputs[i].city;
-                        prequalRequest.address.elevationType = addressOutputs[i].elevationType;
-                        prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
-                        prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
-                        prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
-                        prequalRequest.address.streetName = addressOutputs[i].streetName;
-                        prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
-                        prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
-                        prequalRequest.address.structureType = addressOutputs[i].structureType;
-                        prequalRequest.address.structureValue = addressOutputs[i].structureValue;
-                        prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
-                        prequalRequest.address.unitType = addressOutputs[i].unitType;
-                        prequalRequest.address.unitValue = addressOutputs[i].unitValue;
-                        prequalRequest.address.zipCode = addressOutputs[i].zipCode;
+                        int i = addressOutputs.Count == 1 ? 0 : 1;
+                        if (firstUnit == null && addressOutputs[i].zipCode == location.Zip)
+                        {
+                            prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                            prequalRequest.address.addressId = addressOutputs[i].addressId;
+                            prequalRequest.address.city = addressOutputs[i].city;
+                            prequalRequest.address.elevationType = addressOutputs[i].elevationType;
+                            prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
+                            prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
+                            prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
+                            prequalRequest.address.streetName = addressOutputs[i].streetName;
+                            prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
+                            prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
+                            prequalRequest.address.structureType = addressOutputs[i].structureType;
+                            prequalRequest.address.structureValue = addressOutputs[i].structureValue;
+                            prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
+                            prequalRequest.address.unitType = addressOutputs[i].unitType;
+                            prequalRequest.address.unitValue = addressOutputs[i].unitValue;
+                            prequalRequest.address.zipCode = addressOutputs[i].zipCode;
+                        }
+                        else
+                        {
+                            if (firstUnit.zipCode == location.Zip)
+                            {
+                                prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                                prequalRequest.address.addressId = firstUnit.addressId;
+                                prequalRequest.address.city = firstUnit.city;
+                                prequalRequest.address.elevationType = firstUnit.elevationType;
+                                prequalRequest.address.elevationValue = firstUnit.elevationValue;
+                                prequalRequest.address.houseNumber = firstUnit.houseNumber;
+                                prequalRequest.address.houseNumberSuffix = firstUnit.houseNumberSuffix;
+                                prequalRequest.address.streetName = firstUnit.streetName;
+                                prequalRequest.address.streetPrefix = firstUnit.streetPrefix;
+                                prequalRequest.address.streetSuffix = firstUnit.streetSuffix;
+                                prequalRequest.address.structureType = firstUnit.structureType;
+                                prequalRequest.address.structureValue = firstUnit.structureValue;
+                                prequalRequest.address.thoroughfare = firstUnit.thoroughfare;
+                                prequalRequest.address.unitType = firstUnit.unitType;
+                                prequalRequest.address.unitValue = firstUnit.unitValue;
+                                prequalRequest.address.zipCode = firstUnit.zipCode;
+                            }
+                        }
                     }
-                    else
+                    else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
                     {
-                        prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                        prequalRequest.address.addressId = firstUnit.addressId;
-                        prequalRequest.address.city = firstUnit.city;
-                        prequalRequest.address.elevationType = firstUnit.elevationType;
-                        prequalRequest.address.elevationValue = firstUnit.elevationValue;
-                        prequalRequest.address.houseNumber = firstUnit.houseNumber;
-                        prequalRequest.address.houseNumberSuffix = firstUnit.houseNumberSuffix;
-                        prequalRequest.address.streetName = firstUnit.streetName;
-                        prequalRequest.address.streetPrefix = firstUnit.streetPrefix;
-                        prequalRequest.address.streetSuffix = firstUnit.streetSuffix;
-                        prequalRequest.address.structureType = firstUnit.structureType;
-                        prequalRequest.address.structureValue = firstUnit.structureValue;
-                        prequalRequest.address.thoroughfare = firstUnit.thoroughfare;
-                        prequalRequest.address.unitType = firstUnit.unitType;
-                        prequalRequest.address.unitValue = firstUnit.unitValue;
-                        prequalRequest.address.zipCode = firstUnit.zipCode;
-                     ;
+                        int i = addressOutputs.Count - 1;
+                        if (addressOutputs[i].zipCode == location.Zip)
+                        {
+                            prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                            prequalRequest.address.addressId = addressOutputs[i].addressId;
+                            prequalRequest.address.city = addressOutputs[i].city;
+                            prequalRequest.address.elevationType = addressOutputs[i].elevationType;
+                            prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
+                            prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
+                            prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
+                            prequalRequest.address.streetName = addressOutputs[i].streetName;
+                            prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
+                            prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
+                            prequalRequest.address.structureType = addressOutputs[i].structureType;
+                            prequalRequest.address.structureValue = addressOutputs[i].structureValue;
+                            prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
+                            prequalRequest.address.unitType = addressOutputs[i].unitType;
+                            prequalRequest.address.unitValue = addressOutputs[i].unitValue;
+                            prequalRequest.address.zipCode = addressOutputs[i].zipCode;
+                        }
                     }
-                }
-                else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
-                {
-                    int i = addressOutputs.Count - 1;
-                    prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                    prequalRequest.address.addressId = addressOutputs[i].addressId;
-                    prequalRequest.address.city = addressOutputs[i].city;
-                    prequalRequest.address.elevationType = addressOutputs[i].elevationType;
-                    prequalRequest.address.elevationValue = addressOutputs[i].elevationValue;
-                    prequalRequest.address.houseNumber = addressOutputs[i].houseNumber;
-                    prequalRequest.address.houseNumberSuffix = addressOutputs[i].houseNumberSuffix;
-                    prequalRequest.address.streetName = addressOutputs[i].streetName;
-                    prequalRequest.address.streetPrefix = addressOutputs[i].streetPrefix;
-                    prequalRequest.address.streetSuffix = addressOutputs[i].streetSuffix;
-                    prequalRequest.address.structureType = addressOutputs[i].structureType;
-                    prequalRequest.address.structureValue = addressOutputs[i].structureValue;
-                    prequalRequest.address.thoroughfare = addressOutputs[i].thoroughfare;
-                    prequalRequest.address.unitType = addressOutputs[i].unitType;
-                    prequalRequest.address.unitValue = addressOutputs[i].unitValue;
-                    prequalRequest.address.zipCode = addressOutputs[i].zipCode;
                 }
                 else
                 {
@@ -1356,13 +1543,13 @@ namespace EbondedCarrier.Services
             }
             return prequalRequest;
         }
-        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, out DataTable altAddressOut)
         {
-            altAddress = _ebondedCarrierRepository.AlternateAddress();
+            altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
             VerizonResponse.ResponseObject verizonMappedResponse = verizonResponse;
             DataRow responseRow = verizonResponseTable.NewRow();
-
+            altAddressOut.Merge(altAddressIn);
             try
             {
                 if (verizonResponse.errors == null)
@@ -1453,13 +1640,6 @@ namespace EbondedCarrier.Services
                                             //verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business = null;
                                             verizonMappedResponse.dslCapableIndicator = "No";
                                         }
-                                        //else if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null)
-                                        //{
-                                        //    responseRow["broadbandQualifiedProduct"] = "DSL - Residential";
-                                        //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumDownloadSpeed);
-                                        //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential.maximumUploadSpeed);
-                                        //}
-
                                     }
                                 }
                                 else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
@@ -1468,7 +1648,7 @@ namespace EbondedCarrier.Services
                                     responseRow["GraniteAccessType"] = "LINE SHARE";
                                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                     {
-                                        responseRow["broadbandQualifiedProduct"] = "Copper - Line Share";
+                                        responseRow["broadbandQualifiedProduct"] = "Copper - Business";
                                         responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
                                         responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
                                         responseRow["DslCapableIndicator"] = true;
@@ -1491,28 +1671,12 @@ namespace EbondedCarrier.Services
 
                                 if (verizonMappedResponse.address != null)
                                 {
-                                    responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                                    responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
-                                    responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
-                                    responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
-                                    responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
-                                    responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
-                                    responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                                    responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
-                                    responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
-                                    responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
-                                    responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
-                                    responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
-                                    responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
-                                    responseRow["City"] = verizonMappedResponse.address[0].city;
-                                    responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
-
                                     //map alt adress
                                     if (verizonMappedResponse.address.Count > 1)
                                     {
                                         foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
                                         {
-                                            DataRow addressRow = altAddress.NewRow();
+                                            DataRow addressRow = altAddressOut.NewRow();
 
                                             addressRow["RequestID"] = RequestID;
                                             addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
@@ -1537,13 +1701,64 @@ namespace EbondedCarrier.Services
                                             }
                                             addressRow["City"] = address.city;
                                             addressRow["ZipCode"] = address.zipCode;
-                                            altAddress.Rows.Add(addressRow);
+                                            altAddressOut.Rows.Add(addressRow);
                                         }
+                                    }
+                                    else
+                                    {
+                                        responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                        responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                                        responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
+                                        responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
+                                        responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
+                                        responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
+                                        responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                        responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
+                                        responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
+                                        responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
+                                        responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
+                                        responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
+                                        responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
+                                        responseRow["City"] = verizonMappedResponse.address[0].city;
+                                        responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                                    }
+                                }
+
+                                //Map range Addresses
+                                if (verizonMappedResponse.rangeAddress != null && verizonMappedResponse.rangeAddress.Count > 1)
+                                {
+                                    foreach (VerizonResponse.RangeAddress address in verizonMappedResponse.rangeAddress)
+                                    {
+                                        DataRow addressRow = altAddressOut.NewRow();
+
+                                        addressRow["RequestID"] = RequestID;
+                                        addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                                        addressRow["Address"] = address.rangeSideType;
+                                        addressRow["houseNumber"] = "";
+                                        addressRow["houseNumberSuffix"] = "";
+                                        addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
+                                        addressRow["streetName"] = Convert.ToString(address.streetName);
+                                        addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
+                                        addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
+                                        addressRow["unitType"] = "";
+                                        addressRow["unitValue"] = "";
+                                        addressRow["elevationType"] = "";
+                                        addressRow["elevationValue"] = "";
+                                        addressRow["structureType"] = "";
+                                        addressRow["structureValue"] = "";
+                                        addressRow["rangeStartNumber"] = Convert.ToString(address.rangeStartNumber);
+                                        addressRow["rangeEndNumber"] = Convert.ToString(address.rangeEndNumber);
+                                        addressRow["rangeSideType"] = Convert.ToString(address.rangeSideType);
+                                        addressRow["City"] = address.city;
+                                        addressRow["ZipCode"] = address.zipCode;
+                                        altAddressOut.Rows.Add(addressRow);
                                     }
                                 }
                                 verizonResponseTable.Rows.Add(responseRow);
                             }
                         }
+
+
                     }
                     else
                     {
@@ -1577,21 +1792,88 @@ namespace EbondedCarrier.Services
 
                         if (verizonMappedResponse.address != null)
                         {
-                            responseRow["Address"] = verizonMappedResponse.address[0].addressId;
-                            responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
-                            responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
-                            responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
-                            responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
-                            responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
-                            responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
-                            responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
-                            responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
-                            responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
-                            responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
-                            responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
-                            responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
-                            responseRow["City"] = verizonMappedResponse.address[0].city;
-                            responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                            //map alt adress
+                            if (verizonMappedResponse.address.Count > 1)
+                            {
+                                foreach (VerizonResponse.AddressOutput address in verizonMappedResponse.address)
+                                {
+                                    DataRow addressRow = altAddressOut.NewRow();
+
+                                    addressRow["RequestID"] = RequestID;
+                                    addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                                    addressRow["Address"] = address.addressId;
+                                    addressRow["houseNumber"] = Convert.ToString(address.houseNumber);
+                                    addressRow["houseNumberSuffix"] = Convert.ToString(address.houseNumberSuffix);
+                                    addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
+                                    addressRow["streetName"] = Convert.ToString(address.streetName);
+                                    addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
+                                    addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
+                                    addressRow["unitType"] = Convert.ToString(address.unitType);
+                                    addressRow["unitValue"] = Convert.ToString(address.unitValue);
+                                    addressRow["elevationType"] = Convert.ToString(address.elevationType);
+                                    addressRow["elevationValue"] = Convert.ToString(address.elevationValue);
+                                    addressRow["structureType"] = Convert.ToString(address.structureType);
+                                    addressRow["structureValue"] = Convert.ToString(address.structureValue);
+                                    if (verizonMappedResponse.rangeAddress != null)
+                                    {
+                                        addressRow["rangeStartNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeStartNumber);
+                                        addressRow["rangeEndNumber"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeEndNumber);
+                                        addressRow["rangeSideType"] = Convert.ToString(verizonMappedResponse.rangeAddress[0].rangeSideType);
+                                    }
+                                    addressRow["City"] = address.city;
+                                    addressRow["ZipCode"] = address.zipCode;
+                                    altAddressOut.Rows.Add(addressRow);
+                                }
+                            }
+                            else
+                            {
+                                responseRow["Address"] = verizonMappedResponse.address[0].houseNumber + " " + Convert.ToString(verizonMappedResponse.address[0].streetName) + " " + Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                responseRow["houseNumber"] = verizonMappedResponse.address[0].houseNumber;
+                                responseRow["houseNumberSuffix"] = Convert.ToString(verizonMappedResponse.address[0].houseNumberSuffix);
+                                responseRow["streetPrefix"] = Convert.ToString(verizonMappedResponse.address[0].streetPrefix);
+                                responseRow["streetName"] = Convert.ToString(verizonMappedResponse.address[0].streetName);
+                                responseRow["streetSuffix"] = Convert.ToString(verizonMappedResponse.address[0].streetSuffix);
+                                responseRow["Thoroughfare"] = Convert.ToString(verizonMappedResponse.address[0].thoroughfare);
+                                responseRow["unitType"] = Convert.ToString(verizonMappedResponse.address[0].unitType);
+                                responseRow["unitValue"] = Convert.ToString(verizonMappedResponse.address[0].unitValue);
+                                responseRow["elevationType"] = Convert.ToString(verizonMappedResponse.address[0].elevationType);
+                                responseRow["elevationValue"] = Convert.ToString(verizonMappedResponse.address[0].elevationValue);
+                                responseRow["structureType"] = Convert.ToString(verizonMappedResponse.address[0].structureType);
+                                responseRow["structureValue"] = Convert.ToString(verizonMappedResponse.address[0].structureValue);
+                                responseRow["City"] = verizonMappedResponse.address[0].city;
+                                responseRow["ZipCode"] = verizonMappedResponse.address[0].zipCode;
+                            }
+                        }
+
+                        //Map range Addresses
+                        if (verizonMappedResponse.rangeAddress != null && verizonMappedResponse.rangeAddress.Count > 1)
+                        {
+                            foreach (VerizonResponse.RangeAddress address in verizonMappedResponse.rangeAddress)
+                            {
+                                DataRow addressRow = altAddressOut.NewRow();
+
+                                addressRow["RequestID"] = RequestID;
+                                addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                                addressRow["Address"] = address.rangeSideType;
+                                addressRow["houseNumber"] = "";
+                                addressRow["houseNumberSuffix"] = "";
+                                addressRow["streetPrefix"] = Convert.ToString(address.streetPrefix);
+                                addressRow["streetName"] = Convert.ToString(address.streetName);
+                                addressRow["streetSuffix"] = Convert.ToString(address.streetSuffix);
+                                addressRow["Thoroughfare"] = Convert.ToString(address.thoroughfare);
+                                addressRow["unitType"] = "";
+                                addressRow["unitValue"] = "";
+                                addressRow["elevationType"] = "";
+                                addressRow["elevationValue"] = "";
+                                addressRow["structureType"] = "";
+                                addressRow["structureValue"] = "";
+                                addressRow["rangeStartNumber"] = Convert.ToString(address.rangeStartNumber);
+                                addressRow["rangeEndNumber"] = Convert.ToString(address.rangeEndNumber);
+                                addressRow["rangeSideType"] = Convert.ToString(address.rangeSideType);
+                                addressRow["City"] = address.city;
+                                addressRow["ZipCode"] = address.zipCode;
+                                altAddressOut.Rows.Add(addressRow);
+                            }
                         }
                         verizonResponseTable.Rows.Add(responseRow);
                     }
@@ -1624,215 +1906,107 @@ namespace EbondedCarrier.Services
         public EbondedCarrierRequest.Att.AttPrequal GetAttQualrequest(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierRequest.Att.AttPrequal attrequest = new EbondedCarrierRequest.Att.AttPrequal();
-            attrequest.qualRequest = new EbondedCarrierRequest.Att.QualRequest();
-            attrequest.qualRequest.location = new EbondedCarrierRequest.Att.Location();
-            attrequest.qualRequest.location = attAdressMapper(location);
-            attrequest.qualRequest.siteName = "GRT:" + quoteRequestLocationProductId.ToString();
-           // attrequest.qualRequest.phoneNumber = "2813644413";
+            attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
+            attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
+            EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
+            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
+            place.Location = new EbondedCarrierRequest.Att.Location();
+            place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
+            place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
+            place.Location.LocationOptions.UnfieldedAddress = attAdressMapper(location);
+            SiteDetails.place = place;
+            SiteDetails.id = quoteRequestLocationProductId.ToString();
+            EbondedCarrierRequest.Att.Service service = new EbondedCarrierRequest.Att.Service();
+            SiteDetails.service = new List<EbondedCarrierRequest.Att.Service>();
+            service.id = "IPBB";
+            SiteDetails.service.Add(service);
+            attrequest.site.Add(SiteDetails);
 
 
             return attrequest;
         }
-        public EbondedCarrierRequest.Att.Location attAdressMapper(Location location)
+        public EbondedCarrierRequest.Att.UnfieldedAddress attAdressMapper(Location location)
         {
-            EbondedCarrierRequest.Att.Location mappedLocation = new EbondedCarrierRequest.Att.Location();
-            string StreetAddress_Line1 = null;
-            string StreetAddress_Line2 = null;
-            string[] sAddrLines = null;
-            string[] sSubLocParts = null;
-            string sCurSubLocType = string.Empty;
-            string sCurSubLocVal = string.Empty;
+            EbondedCarrierRequest.Att.UnfieldedAddress mappedLocation = new EbondedCarrierRequest.Att.UnfieldedAddress();
             mappedLocation.city = location.City.ToUpper();
             mappedLocation.state = location.State;
-            mappedLocation.zipCode = location.Zip;
-
-
-            List<string> StreetTypeList = _ebondedCarrierRepository.GetCommonStreetTypeList();
-
-            sAddrLines = location.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            int intStreetType = -1;
-            foreach (string str in sAddrLines)
-            {
-                if (Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper()) != -1) intStreetType = Array.IndexOf(StreetTypeList.ToArray(), str.ToUpper());
-
-                if (intStreetType == -1)
-                {
-                    StreetAddress_Line1 += str + " ";
-                }
-
-            }
-
-            if (intStreetType != -1)
-            {
-                sAddrLines = location.Street.Split(StreetTypeList[intStreetType].ToString(), StringSplitOptions.RemoveEmptyEntries);
-                sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
-                mappedLocation.addressLine = sAddrLines[0];
-            }
-            else
-            {
-                sAddrLines = location.Street.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                mappedLocation.addressLine = StreetAddress_Line1;
-            }
-
-            //break up address 2 into parts
-            if (!string.IsNullOrEmpty(StreetAddress_Line2))
-            {
-                if (StreetAddress_Line2.Contains(","))
-                {
-                    //The sub-location type contains multiple identifiers; for each identifier, use the 1st word as the type and the remaining as the value
-                    sAddrLines = StreetAddress_Line2.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-
-                    for (int iLocTypeParts = 0; iLocTypeParts < sAddrLines.Length; iLocTypeParts++)
-                    {
-                        sCurSubLocType = string.Empty;
-                        sCurSubLocVal = string.Empty;
-
-                        if (sAddrLines[iLocTypeParts].Contains(" "))
-                            sSubLocParts = sAddrLines[iLocTypeParts].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                        else
-                        {
-                            sSubLocParts = new string[] { };
-
-                            Array.Resize(ref sSubLocParts, 1);
-                            sSubLocParts[0] = sAddrLines[iLocTypeParts].Trim();
-                        }
-
-                        //Break the sublocation into it's constituent parts
-                        sCurSubLocType = sSubLocParts[0].Trim();
-
-                        if (sSubLocParts.Length > 1)
-                        {
-                            for (int iSubLocParts = 1; iSubLocParts < sSubLocParts.Length; iSubLocParts++)
-                            {
-                                if (!string.IsNullOrEmpty(sCurSubLocVal))
-                                    sCurSubLocVal += " ";
-
-                                sCurSubLocVal += sSubLocParts[iSubLocParts].Trim();
-                            }
-                        }
-
-                        //Store the sub location values into the appropriate fields
-                        switch (iLocTypeParts)
-                        {
-                            case 0:
-                                mappedLocation.unitValue = sCurSubLocVal;
-
-                                break;
-
-                            case 1:
-
-                                mappedLocation.levelValue = sCurSubLocVal;
-
-                                break;
-
-                            default:
-                                if (string.IsNullOrEmpty(mappedLocation.structureValue))
-                                {
-
-                                    mappedLocation.structureValue = sCurSubLocVal;
-                                }
-                                else //If there's anything left after the 3rd sub location, put it all into the SubLocation3Value
-                                {
-                                    if (!string.IsNullOrEmpty(sCurSubLocVal))
-                                        mappedLocation.structureValue += " " + sCurSubLocVal;
-                                }
-
-                                break;
-                        }
-                    }
-
-                    //Clean up
-                    if (sAddrLines != null)
-                    {
-                        Array.Clear(sAddrLines, 0, sAddrLines.Length);
-                        Array.Resize(ref sAddrLines, 0);
-                        sAddrLines = null;
-                    }
-                }
-                else if (StreetAddress_Line2.Contains(" "))
-                {
-
-                    mappedLocation.unitValue = StreetAddress_Line2.Substring(StreetAddress_Line2.IndexOf(" ", StringComparison.OrdinalIgnoreCase)).Trim();
-                }
-                else
-                    mappedLocation.unitValue = StreetAddress_Line2;
-            }
-
+            mappedLocation.postalCode = location.Zip;
+            mappedLocation.addressLine = location.Street;
 
             return mappedLocation;
 
         }
-        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
+        public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.attAltAddress attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
             DataTable response = _ebondedCarrierRepository.AttReponse();
-            bool bb2Added = false;
-
 
             //map response to datatable      
             DataRow responseRow = response.NewRow();
 
-            if (attResponse.qualResponse.details.prioritizedSpeeds != null)
+            EbondedCarrierRequest.Verizon.AddressInput addressParsed = VerizonAddressMapper(location);
+
+            bool FTTBAdded = false;
+            bool DryloopAdded = false;
+
+            if (attResponse.site != null)
             {
-                int count = attResponse.qualResponse.details.prioritizedSpeeds.GroupBy(p => p.serviceType).Count();
+                int count = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Count();
 
                 for (int i = 0; i <= count - 1; i++)
                 {
                     responseRow = response.NewRow();
                     responseRow["RequestID"] = RequestID;
                     responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                    responseRow["ErrorMessage"] = attResponse.qualResponse.status;
-                    if (attResponse.qualResponse.details != null)
+                    responseRow["ErrorMessage"] = "";
+                    if (attResponse.site[0].place != null)
                     {
-                        if (attResponse.qualResponse.details.alternateAdresses != null)
-                        {
-                            responseRow["AddressMatchStatus"] = attResponse.qualResponse.details.alternateAdresses.matchStatus;
-
-                            if (attResponse.qualResponse.details.alternateAdresses.similarAddresses != null)
-                            {
-                                responseRow["Address"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.addressLine;
-                                responseRow["houseNumberLow"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.houseNumberLow;
-                                responseRow["houseNumberHigh"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.houseNumberHigh;
-                                responseRow["streetName"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.streetName;
-                                responseRow["StreetThoroughfare"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.streetThoroughfare;
-                                responseRow["unitValue"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.unitValue;
-                                responseRow["levelValue"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.levelValue;
-                                responseRow["structureValue"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.structureValue;
-
-                                responseRow["rangeStartNumber"] = "";
-                                responseRow["rangeEndNumber"] = "";
-                                responseRow["rangeSideType"] = "";
-                                responseRow["oddEvenType"] = "";
-                                responseRow["City"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.city;
-                                responseRow["State"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.state;
-                                responseRow["ZipCode"] = attResponse.qualResponse.details.alternateAdresses.similarAddresses[0].address.zipCode;
-                            }
-                        }
                         responseRow["qualTimestamp"] = DateTime.UtcNow;
-                        responseRow["addressValid"] = attResponse.qualResponse.details.addressValid;
-                        responseRow["siteQualified"] = attResponse.qualResponse.details.siteQualified;
-                        responseRow["siteInvalidityReason"] = attResponse.qualResponse.details.siteInvalidityReason;
-                        responseRow["globalLocationId"] = attResponse.qualResponse.details.globalLocationId;
-                        responseRow["taxGeoCode"] = attResponse.qualResponse.details.taxGeoCode;
-                        if (attResponse.qualResponse.details.ABFIntervalDetails != null)
-                        {
-                            responseRow["AbfQualificationStatus"] = attResponse.qualResponse.details.ABFIntervalDetails.abfQualificationStatus;
-                            responseRow["AbfIntervalType"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalType;
-                            responseRow["AbfIntervalTypeDescription"] = attResponse.qualResponse.details.ABFIntervalDetails.abfIntervalTypeDescription;
-                            responseRow["AbfInterval"] = attResponse.qualResponse.details.ABFIntervalDetails.abfInterval;
-                            responseRow["insideWireRecommendedCode"] = attResponse.qualResponse.details.insideWireRecommendedCode;
-                        }
+                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteInvalidityReason"] = "";
+                        responseRow["globalLocationId"] = attResponse.site[0].place.id;
+                        responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                        responseRow["Address"] = location.Street;
+                        responseRow["houseNumberLow"] = "";
+                        responseRow["houseNumberHigh"] = "";
+                        responseRow["streetName"] = addressParsed.streetName;
+                        responseRow["StreetThoroughfare"] = addressParsed.thoroughfare;
+                        responseRow["unitValue"] = addressParsed.unitValue;
+                        responseRow["levelValue"] = "";
+                        responseRow["structureValue"] = "";
+                        responseRow["City"] = location.City;
+                        responseRow["State"] = location.State;
+                        responseRow["ZipCode"] = location.Zip;
                     }
 
-                    if (attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("Broadband II")).FirstOrDefault() != null && !bb2Added)
+                    if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
                     {
 
-                        var firstSpeed = attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("Broadband II")).FirstOrDefault();
+                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).ToList();
+                        decimal downloadSpeed = 0;
+                        decimal uploadSpeed = 0;
+                        string download = "";
+                        string upload = "";
+                        foreach (AttReponse.ServiceSpecification service in speedlist)
+                        {
+                            var namestrs = service.name.Split(' ');
+                            if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
+                            {
+                                downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                                download = namestrs[0].ToString();
+                            }
+                            if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
+                            {
+                                uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                                upload = namestrs[3].ToString();
+                            }
+                        }
 
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);
+                        responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
+                        responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
+                        responseRow["DownloadSpeed"] = download;
+                        responseRow["UploadSpeed"] = upload;
                         responseRow["GraniteProductFamily"] = "";
                         responseRow["GraniteProductType"] = "";
                         responseRow["GraniteProductDescription"] = "";
@@ -1845,88 +2019,72 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
                         responseRow["GraniteProductAlias"] = "FTTB";
-
-                        bb2Added = true;
-
-                    }
-                    else if (attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("Broadband")).FirstOrDefault() != null)
-                    {
-
-                        var firstSpeed = attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("Broadband")).FirstOrDefault();
-
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed).Remove(0, 6);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed).Remove(0, 6);
-                        responseRow["GraniteProductFamily"] = "";
-                        responseRow["GraniteProductType"] = "";
-                        responseRow["GraniteProductDescription"] = "";
-                        responseRow["GraniteProductGroup"] = "Fiber";
-                        responseRow["GraniteAccessType"] = "Dry Loop";
-                        responseRow["GraniteProductDetail1"] = "";
-                        responseRow["GraniteProductDetail2"] = "";
-                        responseRow["GraniteProductDetail3"] = "";
-                        responseRow["GraniteVendor"] = "ATT";
-                        responseRow["GraniteSpeed"] = "";
-                        responseRow["GraniteSpeedUnit"] = "";
-                        responseRow["GraniteProductAlias"] = "";
-                    }
-                    else if (attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("ADSL In Region - Direct")).FirstOrDefault() != null)
-                    {
-                        var firstSpeed = attResponse.qualResponse.details.prioritizedSpeeds.Where(x => x.serviceType.Equals("ADSL In Region - Direct")).FirstOrDefault();
-
-                        responseRow["ServiceType"] = Convert.ToString(firstSpeed.serviceType);
-                        responseRow["TransportType"] = Convert.ToString(firstSpeed.transportType);
-                        responseRow["DownloadSpeed"] = Convert.ToString(firstSpeed.downStreamSpeed);
-                        responseRow["UploadSpeed"] = Convert.ToString(firstSpeed.upStreamSpeed);
-                        responseRow["GraniteProductFamily"] = "";
-                        responseRow["GraniteProductType"] = "";
-                        responseRow["GraniteProductDescription"] = "";
-                        responseRow["GraniteProductGroup"] = "Fiber";
-                        responseRow["GraniteAccessType"] = "Dry Loop";
-                        responseRow["GraniteProductDetail1"] = "";
-                        responseRow["GraniteProductDetail2"] = "";
-                        responseRow["GraniteProductDetail3"] = "";
-                        responseRow["GraniteVendor"] = "ATT";
-                        responseRow["GraniteSpeed"] = "";
-                        responseRow["GraniteSpeedUnit"] = "";
-                        responseRow["GraniteProductAlias"] = "";
-                    }
-
-                    response.Rows.Add(responseRow);
-
-                    //map alt adress
-                    if (attResponse.qualResponse.details != null)
-                    {
-                        if (attResponse.qualResponse.details.alternateAdresses != null)
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR") != null)
                         {
-                            foreach (AttReponse.SimilarAddress address in attResponse.qualResponse.details.alternateAdresses.similarAddresses)
+                            responseRow["AbfQualificationStatus"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/COLOR").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTAUS/CODE") != null)
+                        {
+                            responseRow["AbfIntervalType"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "BUILDINGFIBERSTATUS/CODE").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS") != null)
+                        {
+                            responseRow["AbfIntervalTypeDescription"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERSTATUS").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR") != null)
+                        {
+                            responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
+                        }
+                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
+                        {
+                            responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
+                        }
+                        response.Rows.Add(responseRow);
+                        FTTBAdded = true;
+
+                    }
+                    else if (!DryloopAdded && (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("VDSL") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("IPDSL")))
+                    {
+
+                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("VDSL")).ToList();
+                        speedlist.AddRange(attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("IPDSL")).ToList());
+                        decimal downloadSpeed = 0;
+                        decimal uploadSpeed = 0;
+                        string download = "";
+                        string upload = "";
+                        foreach (AttReponse.ServiceSpecification service in speedlist)
+                        {
+                            var namestrs = service.name.Split(' ');
+                            if (downloadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value))
                             {
-                                DataRow addressRow = altAddress.NewRow();
-
-                                addressRow["Address"] = address.address.addressLine;
-                                addressRow["houseNumber"] = Convert.ToString(address.address.addressLine);
-                                addressRow["houseNumberSuffix"] = "";
-                                addressRow["streetPrefix"] = "";
-                                addressRow["streetName"] = Convert.ToString(address.address.streetName);
-                                addressRow["streetSuffix"] = "";
-                                addressRow["Thoroughfare"] = Convert.ToString(address.address.streetThoroughfare);
-                                addressRow["unitType"] = "";
-                                addressRow["unitValue"] = Convert.ToString(address.address.unitValue);
-                                addressRow["elevationType"] = "";
-                                addressRow["elevationValue"] = "";
-                                addressRow["structureType"] = "";
-                                addressRow["structureValue"] = Convert.ToString(address.address.structureValue);
-
-                                addressRow["rangeStartNumber"] = Convert.ToString(address.address.houseNumberLow);
-                                addressRow["rangeEndNumber"] = Convert.ToString(address.address.houseNumberHigh);
-                                addressRow["rangeSideType"] = "";
-
-                                addressRow["City"] = address.address.city;
-                                addressRow["ZipCode"] = address.address.zipCode;
-                                altAddress.Rows.Add(addressRow);
+                                downloadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("downloadSpeed")).FirstOrDefault().value);
+                                download = namestrs[0].ToString();
+                            }
+                            if (uploadSpeed <= Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value))
+                            {
+                                uploadSpeed = Convert.ToDecimal(service.characteristic.Where(x => x.name.Contains("uploadSpeed")).FirstOrDefault().value);
+                                upload = namestrs[3].ToString();
                             }
                         }
+
+                        responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
+                        responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
+                        responseRow["DownloadSpeed"] = download;
+                        responseRow["UploadSpeed"] = upload;
+                        responseRow["GraniteProductFamily"] = "";
+                        responseRow["GraniteProductType"] = "";
+                        responseRow["GraniteProductDescription"] = "";
+                        responseRow["GraniteProductGroup"] = "Fiber";
+                        responseRow["GraniteAccessType"] = "Dry Loop";
+                        responseRow["GraniteProductDetail1"] = "";
+                        responseRow["GraniteProductDetail2"] = "";
+                        responseRow["GraniteProductDetail3"] = "";
+                        responseRow["GraniteVendor"] = "ATT";
+                        responseRow["GraniteSpeed"] = "";
+                        responseRow["GraniteSpeedUnit"] = "";
+                        responseRow["GraniteProductAlias"] = "";
+                        response.Rows.Add(responseRow);
+                        DryloopAdded = true;
                     }
                 }
             }
@@ -1936,13 +2094,14 @@ namespace EbondedCarrier.Services
                 responseRow = response.NewRow();
                 responseRow["RequestID"] = RequestID;
                 responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
-                responseRow["ErrorMessage"] = attResponse.qualResponse.status;
+                responseRow["ErrorMessage"] = "";
                 responseRow["qualTimestamp"] = DateTime.UtcNow;
-                responseRow["addressValid"] = attResponse.qualResponse.details.addressValid;
-                responseRow["siteQualified"] = attResponse.qualResponse.details.siteQualified;
-                responseRow["siteInvalidityReason"] = attResponse.qualResponse.details.siteInvalidityReason;
-                responseRow["globalLocationId"] = attResponse.qualResponse.details.globalLocationId;
-                responseRow["taxGeoCode"] = attResponse.qualResponse.details.taxGeoCode;
+                responseRow["addressValid"] = "";
+
+                responseRow["siteQualified"] = "";
+                responseRow["siteInvalidityReason"] = "";
+                responseRow["globalLocationId"] = "";
+                responseRow["taxGeoCode"] = "";
                 responseRow["ServiceType"] = "";
                 responseRow["TransportType"] = "";
                 responseRow["DownloadSpeed"] = "";
@@ -1959,14 +2118,64 @@ namespace EbondedCarrier.Services
                 responseRow["GraniteSpeed"] = "";
                 responseRow["GraniteSpeedUnit"] = "";
                 responseRow["GraniteProductAlias"] = "";
+
+                //map alt adress
+                if (attAltAddresses.alternateAddresses != null)
+                {
+                    foreach (AttReponse.alternateAddresses address in attAltAddresses.alternateAddresses)
+                    {
+                        DataRow addressRow = altAddress.NewRow();
+
+                        addressRow["Address"] = address.addressLine;
+                        addressRow["houseNumber"] = "";
+                        addressRow["houseNumberSuffix"] = "";
+                        addressRow["streetPrefix"] = "";
+                        addressRow["streetName"] = "";
+                        addressRow["streetSuffix"] = "";
+                        addressRow["Thoroughfare"] = "";
+                        addressRow["unitType"] = Convert.ToString(address.unitType);
+                        addressRow["unitValue"] = Convert.ToString(address.unitValue);
+                        addressRow["elevationType"] = "";
+                        addressRow["elevationValue"] = "";
+                        addressRow["structureType"] = "";
+                        addressRow["structureValue"] = "";
+
+                        addressRow["rangeStartNumber"] = "";
+                        addressRow["rangeEndNumber"] = "";
+                        addressRow["rangeSideType"] = "";
+
+                        addressRow["City"] = address.city;
+                        addressRow["ZipCode"] = address.postalCode;
+                        altAddress.Rows.Add(addressRow);
+                    }
+                }
+
                 response.Rows.Add(responseRow);
             }
+
 
             return response;
         }
         #endregion
         #region Spectrum
-        private DataTable SpectrumResponseMapper(SpectrumResponse.SpectrumPrequalReponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
+        private PartnerCoaxCheckRequest SpectrumRequestMapper(Location location)
+        {
+            PartnerCoaxCheckRequest MapperSpectrumRequest = new PartnerCoaxCheckRequest();
+            MapperSpectrumRequest.Body = new PartnerCoaxCheckRequestBody();
+            MapperSpectrumRequest.Body.organizationname = "GIS";
+            MapperSpectrumRequest.Body.username = _config.SpectrumAPIConfig.ClientId;
+            MapperSpectrumRequest.Body.securitytoken = _config.SpectrumAPIConfig.ClientPwd;
+            MapperSpectrumRequest.Body.sourcedesc = "Channel Partner API";
+            MapperSpectrumRequest.Body.searchaddress = location.Street;
+            MapperSpectrumRequest.Body.searchcity = location.City;
+            MapperSpectrumRequest.Body.searchstate = location.State;
+            MapperSpectrumRequest.Body.searchzip5 = location.Zip;
+
+            return MapperSpectrumRequest;
+
+
+        }
+        private DataTable SpectrumResponseMapper(PartnerCoaxCheckResponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
             DataRow dr = dt.NewRow();
@@ -1975,19 +2184,19 @@ namespace EbondedCarrier.Services
             dr["RequestID"] = RequestID;
             dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-            dr["ResponseCode"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseCode;
-            dr["ResponseMessage"] = spectrumPrequalReponse.ServiceReturnStatus.ResponseMessage;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusCode;
-            dr["AddressStatusMessage"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.AddressStatus.StatusMessage;
-            dr["Address1"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address1;
-            dr["Address2"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.Address2;
-            dr["City"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.City;
-            dr["State"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.State;
-            dr["ZipCode"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ValidatedAddress.ZipCode;
-            dr["FiberStatus"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus;
-            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor;
-            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor, spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus);
-            dr["PrequalResults"] = spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.CoaxServiceabilityColor.ToString() + ": " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.FiberStatus.ToString();
+            dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1 : 0;
+            dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToInt32(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
+            dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
+            dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
+            dr["Address2"] = "";
+            dr["City"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdcity;
+            dr["State"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdstate;
+            dr["ZipCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdzip5;
+            dr["FiberStatus"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servicesavailable;
+            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator;
+            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator, spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc);
+            dr["PrequalResults"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator.ToString() + ": " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc;
 
 
             dr["GraniteProductFamily"] = "Broadband";
@@ -1998,7 +2207,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.CarrierServiceabilitySMBResult.ServiceabilitySMB.LegacyFootprint.ToString();
+            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.cableprovider.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
 
@@ -2009,15 +2218,15 @@ namespace EbondedCarrier.Services
 
         public string spectrumMappedStatus(string color, string status)
         {
-            if (color == "Green")
+            if (color.ToUpper() == "GREEN")
             {
                 return "Pass";
             }
-            else if (color == "Yellow")
+            else if (color.ToUpper() == "YELLOW")
             {
                 return "Pass";
             }
-            else if (color == "Orange")
+            else if (color.ToUpper() == "ORANGE")
             {
                 return "Pass";
             }
@@ -2091,7 +2300,8 @@ namespace EbondedCarrier.Services
                 SANO = addressParts.houseNumber,
                 SASN = addressParts.streetName,
                 SATH = addressParts.thoroughfare,
-                SASD = addressParts.streetPrefix
+                SASD = addressParts.streetPrefix,
+                SASS = addressParts.streetSuffix
 
             };
 
@@ -2107,9 +2317,9 @@ namespace EbondedCarrier.Services
         public DataTable LumenResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
-            DataRow dr = dt.NewRow();         
+            DataRow dr = dt.NewRow();
             string prevproduct = "";
-            string currProduct = "";          
+            string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
 
@@ -2119,7 +2329,7 @@ namespace EbondedCarrier.Services
                 int resultsCount = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP.Count();
                 for (int j = 0; j < resultsCount; j++)
                 {
-          
+
                     bool test = dt.AsEnumerable().Any(row => currProduct == row.Field<string>("QualifiedProduct"));
                     currProduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
                     if (prevproduct != currProduct && !test)
@@ -2130,8 +2340,8 @@ namespace EbondedCarrier.Services
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
                         dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
-                        dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
                         dr["streetPrefix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD : "";
+                        dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
                         dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
                         dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
                         dr["streetSuffix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS : "";
@@ -2148,12 +2358,12 @@ namespace EbondedCarrier.Services
 
 
                         if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
-                        {                                                              
+                        {
                             dr["QualifiedProduct"] = prevproduct;
                             dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 49);
 
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
-                            int indexOfDownSpeed = Array.IndexOf(qualmsgParts , "Max Down to");                         
+                            int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
 
                             if ((prevproduct == "VDSL2" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+"))
                             {
@@ -2181,11 +2391,20 @@ namespace EbondedCarrier.Services
                                     dt.Rows.Cast<DataRow>().Where(r => r.ItemArray[0].ToString() == "GraniteProductGroup").ToList().ForEach(r => r.Delete());
                                     dt.Rows.Add(dr);
                                 }
-                            }                 
+                            }
                             else
                             {
-                                dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
-                                dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                if (indexOfDownSpeed != -1)
+                                {
+                                    dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                    dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                }
+                                else
+                                {
+                                    dr["maximumDownloadSpeed"] = "";
+                                    dr["maximumUploadSpeed"] = "";
+
+                                }
                                 dr["PrequalStatus"] = "Passed";
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
@@ -2201,7 +2420,7 @@ namespace EbondedCarrier.Services
                                 dt.Rows.Add(dr);
                             }
                         }
-                      
+
                     }
                 }
             }
@@ -2244,8 +2463,42 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+        public DataTable LumenAltAddressMapper(SVC_ADDR_RANGE[] LumenAltAddress)
+        {
+            DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();
+
+            foreach (SVC_ADDR_RANGE address in LumenAltAddress)
+            {
+                DataRow addressRow = altAddress.NewRow();
+
+                addressRow["Address"] = address.SVC_ADDR_GRP[0].SANO.ToString();
+                addressRow["houseNumber"] = address.SVC_ADDR_GRP[0].SANO.ToString();
+                addressRow["houseNumberSuffix"] = "";
+                addressRow["streetPrefix"] = "";
+                addressRow["streetName"] = address.SVC_ADDR_GRP[0].SASN.ToString();
+                addressRow["streetSuffix"] = "";
+                addressRow["Thoroughfare"] = address.SVC_ADDR_GRP[0].SATH.ToString();
+                addressRow["unitType"] = "";
+                addressRow["unitValue"] = "";
+                addressRow["elevationType"] = "";
+                addressRow["elevationValue"] = "";
+                addressRow["structureType"] = "";
+                addressRow["structureValue"] = "";
+
+                addressRow["rangeStartNumber"] = "";
+                addressRow["rangeEndNumber"] = "";
+                addressRow["rangeSideType"] = "";
+
+                addressRow["City"] = address.SVC_ADDR_GRP[0].CITY.ToString();
+                addressRow["ZipCode"] = address.SVC_ADDR_GRP[0].ZIP.ToString();
+                altAddress.Rows.Add(addressRow);
+
+            }
+
+            return altAddress;
+        }
         #endregion
-        #region Frontier
+        #region Frontier/Ziply
         public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader FrontierHeaderTml()
         {
             const int iRandomValue = 1;
@@ -2259,6 +2512,26 @@ namespace EbondedCarrier.Services
                 TransportID = "FTRPOGTFTRP" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
                 From = "GTFTRPO",
                 To = "FTRPO",
+                SendTimestamp = DateTime.Now,
+                RetryCount = "0"
+            };
+
+            return _tmlHeader;
+
+        }
+        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader ZiplyHeaderTml()
+        {
+            const int iRandomValue = 1;
+
+            var _tmlHeader = new ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader
+            {
+                ApplicationType = "TMLAPP",
+                CorrelationID = string.Format("{0}", 1),
+                ApplicationVersion = "1.0",
+                TrackID = string.Format("{0}", 1),
+                TransportID = "FTRPOGTFTRP" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
+                From = "GTNWFPO",
+                To = "NWFPO",
                 SendTimestamp = DateTime.Now,
                 RetryCount = "0"
             };
@@ -2280,7 +2553,7 @@ namespace EbondedCarrier.Services
             return securityHeader;
 
         }
-        public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID)
+        public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID, bool isZiply)
         {
             localserviceporequestLoopqualificationdsl mappedRequest = new localserviceporequestLoopqualificationdsl();
             EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(location);
@@ -2295,7 +2568,15 @@ namespace EbondedCarrier.Services
             mappedRequest.txact = new localserviceporequestLoopqualificationdslTxact();
             mappedRequest.txact.Value = TXACT_VZE_Type.A;
             mappedRequest.cc = new localserviceporequestLoopqualificationdslCC();
-            mappedRequest.cc.Value = "969B";
+            if (isZiply)
+            {
+                mappedRequest.cc.Value = "595B";
+            }
+            else
+            {
+                mappedRequest.cc.Value = "969B";
+            }
+
 
             localserviceporequestLoopqualificationdslLocation requestLocation = new localserviceporequestLoopqualificationdslLocation();
             requestLocation.state = new localserviceporequestLoopqualificationdslLocationState();
@@ -2311,10 +2592,17 @@ namespace EbondedCarrier.Services
             requestLocation.sano = new localserviceporequestLoopqualificationdslLocationSano();
             requestLocation.sano.Value = addressParts.houseNumber;//ServiceAdddressNumber
             requestLocation.sasn = new localserviceporequestLoopqualificationdslLocationSasn();
-            requestLocation.sasn.Value = addressParts.streetName;//ServiceAddressStreetName
+            requestLocation.sasn.Value = addressParts.streetName;//ServiceAddressStreetName           
 
             requestLocation.sath = new localserviceporequestLoopqualificationdslLocationSath();
             requestLocation.sath.Value = addressParts.thoroughfare;//ServiceAddressStreetType
+
+            //Frontier Fort Hill Weirdness
+            if (addressParts.thoroughfare.ToUpper() == "HILL" || addressParts.thoroughfare.ToUpper() == "HL")
+            {
+                requestLocation.sasn.Value += " " + addressParts.thoroughfare;
+                requestLocation.sath.Value = "";
+            }
 
             if (addressParts.streetPrefix != "")
             {
@@ -2340,6 +2628,8 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
 
+            string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+
             if (FrontierPrequalReponse.loopdata[0] != null)
             {
                 if (FrontierPrequalReponse.loopdata[0].lsa != null)
@@ -2352,11 +2642,12 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
+                        string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
+                        dr["streeType"] = thoroughfare;
                         dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                         dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                         dr["State"] = FrontierPrequalReponse.location[0].state.Value;
@@ -2367,8 +2658,8 @@ namespace EbondedCarrier.Services
                         dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
                         dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
                         dr["TXACT"] = FrontierPrequalReponse.txact.Value;
-                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";                       
-                        dr["rtind"] = FrontierPrequalReponse.resid;                     
+                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                        dr["rtind"] = FrontierPrequalReponse.resid;
                         dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
@@ -2389,7 +2680,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
                                     dr["GraniteAccessType"] = "Line Share";
-                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
                                 }
@@ -2407,7 +2698,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteProductDetail2"] = "";
                                     dr["GraniteProductDetail3"] = "";
                                     dr["GraniteAccessType"] = "Dry Loop";
-                                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                    dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
                                     dr["GraniteSpeedUnit"] = "";
                                 }
@@ -2426,10 +2717,10 @@ namespace EbondedCarrier.Services
                                 dr["GraniteProductDetail2"] = "";
                                 dr["GraniteProductDetail3"] = "";
                                 dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                                dr["GraniteVendor"] = Carrier;
                                 dr["GraniteSpeed"] = "";
                                 dr["GraniteSpeedUnit"] = "";
-                            }                        
+                            }
                         }
                         else
                         {
@@ -2445,10 +2736,10 @@ namespace EbondedCarrier.Services
                             dr["GraniteProductDetail2"] = "";
                             dr["GraniteProductDetail3"] = "";
                             dr["GraniteAccessType"] = "Dry Loop";
-                            dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                            dr["GraniteVendor"] = Carrier;
                             dr["GraniteSpeed"] = "";
                             dr["GraniteSpeedUnit"] = "";
-                        }                 
+                        }
                         dt.Rows.Add(dr);
                     }
                 }
@@ -2460,7 +2751,7 @@ namespace EbondedCarrier.Services
                     dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
                     dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                     dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                    dr["streeType"] = FrontierPrequalReponse.location[0].sath.Value;
+                    dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value : "";
                     dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                     dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                     dr["State"] = FrontierPrequalReponse.location[0].state.Value;
@@ -2486,7 +2777,7 @@ namespace EbondedCarrier.Services
                     dr["GraniteProductDetail2"] = "";
                     dr["GraniteProductDetail3"] = "";
                     dr["GraniteAccessType"] = "Dry Loop";
-                    dr["GraniteVendor"] = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+                    dr["GraniteVendor"] = Carrier;
                     dr["GraniteSpeed"] = "";
                     dr["GraniteSpeedUnit"] = "";
 
@@ -2494,6 +2785,203 @@ namespace EbondedCarrier.Services
             }
 
             return dt;
+        }
+        public DataTable ZiplyResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.FrontierResponse();
+            DataRow dr = dt.NewRow();
+
+            string Carrier = "NW FIBER";
+
+
+            if (FrontierPrequalReponse.loopdata[0] != null)
+            {
+                if (FrontierPrequalReponse.loopdata[0].lsa != null)
+                {
+                    string[] products = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-');
+                    int productCount = products.Where(x => x.ToString() != "").Count();
+                    for (int i = 0; i <= productCount - 1; i++)
+                    {
+                        dr = dt.NewRow();
+                        dr["RequestID"] = RequestID;
+                        dr["QuoteLocationProductID"] = QuoteLocationProductID;
+
+                        string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
+                        dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
+                        dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
+                        dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
+                        dr["streeType"] = thoroughfare;
+                        dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
+                        dr["City"] = FrontierPrequalReponse.location[0].city.Value;
+                        dr["State"] = FrontierPrequalReponse.location[0].state.Value;
+                        dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
+                        dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
+                        dr["InteractionDate"] = DateTime.Now;
+                        dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
+                        dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
+                        dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
+                        dr["TXACT"] = FrontierPrequalReponse.txact.Value;
+                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                        dr["rtind"] = FrontierPrequalReponse.resid;
+                        dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
+
+                        if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
+                        {
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
+                            {
+                                if (i == productCount - 1)
+                                {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Line Share";
+                                    dr["GraniteVendor"] = Carrier;
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
+                                else
+                                {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteVendor"] = Carrier;
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
+                            }
+                            else
+                            {
+                                dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                dr["PrequalStatus"] = "Passed";
+                                dr["GraniteProductFamily"] = "Broadband";
+                                dr["GraniteProductType"] = "";
+                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                dr["GraniteProductGroup"] = "Fiber";
+                                dr["GraniteProductDetail1"] = "";
+                                dr["GraniteProductDetail2"] = "";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "Dry Loop";
+                                dr["GraniteVendor"] = Carrier;
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+                            }
+                        }
+                        else
+                        {
+                            dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                            dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
+                            dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
+                            dr["PrequalStatus"] = "Passed";
+                            dr["GraniteProductFamily"] = "Broadband";
+                            dr["GraniteProductType"] = "";
+                            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                            dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                            dr["GraniteProductDetail1"] = "";
+                            dr["GraniteProductDetail2"] = "";
+                            dr["GraniteProductDetail3"] = "";
+                            dr["GraniteAccessType"] = "Dry Loop";
+                            dr["GraniteVendor"] = Carrier;
+                            dr["GraniteSpeed"] = "";
+                            dr["GraniteSpeedUnit"] = "";
+                        }
+                        dt.Rows.Add(dr);
+                    }
+                }
+                else
+                {
+                    dr = dt.NewRow();
+                    dr["RequestID"] = RequestID;
+                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                    dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
+                    dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
+                    dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
+                    dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value : "";
+                    dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
+                    dr["City"] = FrontierPrequalReponse.location[0].city.Value;
+                    dr["State"] = FrontierPrequalReponse.location[0].state.Value;
+                    dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
+                    dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
+                    dr["InteractionDate"] = DateTime.Now;
+                    dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
+                    dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
+                    dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
+                    dr["TXACT"] = FrontierPrequalReponse.txact.Value;
+                    dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                    dr["LoopStat"] = FrontierPrequalReponse.loopdata[0].loopstat.Value;
+                    dr["rtind"] = FrontierPrequalReponse.resid;
+                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa != null ? FrontierPrequalReponse.loopdata[0].lsa.Value : "";
+                    dr["maximumDownloadSpeed"] = "";
+                    dr["maximumUploadSpeed"] = "";
+                    dr["PrequalStatus"] = "Failed";
+                    dr["GraniteProductFamily"] = "Broadband";
+                    dr["GraniteProductType"] = "";
+                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                    dr["GraniteProductDetail1"] = "";
+                    dr["GraniteProductDetail2"] = "";
+                    dr["GraniteProductDetail3"] = "";
+                    dr["GraniteAccessType"] = "Dry Loop";
+                    dr["GraniteVendor"] = Carrier;
+                    dr["GraniteSpeed"] = "";
+                    dr["GraniteSpeedUnit"] = "";
+
+                }
+            }
+
+            return dt;
+        }
+        public DataTable MapFrontierAltAddress(localserviceporesponseLoopqualificationdslresponseLocation[] Locations)
+        {
+            DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();
+
+            for (int i = 0; i <= Locations.Length - 1; i++)
+            {
+                DataRow addressRow = altAddress.NewRow();
+
+                addressRow["Address"] = Locations[i].sano.ToString() + " " + Locations[i].sasn.ToString() + " " + Convert.ToString(Locations[i].sath.Value) != null ? Convert.ToString(Locations[i].sath.Value) : "";
+                addressRow["houseNumber"] = Locations[i].sano.ToString();
+                addressRow["houseNumberSuffix"] = "";
+                addressRow["streetPrefix"] = Convert.ToString(Locations[i].sasd.Value) != null ? Convert.ToString(Locations[i].sasd.Value) : "";
+                addressRow["streetName"] = Locations[i].sasn.ToString();
+                addressRow["streetSuffix"] = "";
+                addressRow["Thoroughfare"] = Convert.ToString(Locations[i].sath.Value) != null ? Convert.ToString(Locations[i].sath.Value) : "";
+                addressRow["unitType"] = Convert.ToString(Locations[i].ld1.Value) != null ? Convert.ToString(Locations[i].ld1.Value) : "";
+                addressRow["unitValue"] = Convert.ToString(Locations[i].lv1.Value) != null ? Convert.ToString(Locations[i].lv1.Value) : "";
+                addressRow["elevationType"] = Convert.ToString(Locations[i].ld2.Value) != null ? Convert.ToString(Locations[i].ld2.Value) : "";
+                addressRow["elevationValue"] = Convert.ToString(Locations[i].lv2.Value) != null ? Convert.ToString(Locations[i].lv2.Value) : "";
+                addressRow["structureType"] = Convert.ToString(Locations[i].ld3.Value) != null ? Convert.ToString(Locations[i].ld3.Value) : "";
+                addressRow["structureValue"] = Convert.ToString(Locations[i].lv3.Value) != null ? Convert.ToString(Locations[i].lv3.Value) : "";
+
+                addressRow["rangeStartNumber"] = "";
+                addressRow["rangeEndNumber"] = "";
+                addressRow["rangeSideType"] = "";
+
+                addressRow["City"] = Locations[i].city;
+                addressRow["ZipCode"] = Locations[i].zip;
+                altAddress.Rows.Add(addressRow);
+            }
+
+            return altAddress;
         }
         public static Tuple<string, string> GetPrequalLoopStatDescription(string input)
         {
@@ -2560,6 +3048,136 @@ namespace EbondedCarrier.Services
             Tuple<string, string> t = new Tuple<string, string>(ret, loopStatus);
 
             return t;
+        }
+        #endregion
+        #region WindStream
+        EbondedCarrierRequest.Windstream.WindstreamRequest WindstreamRequestMapper(Location RequestLocation)
+        {
+            EbondedCarrierRequest.Windstream.WindstreamRequest windstreamRequest = new EbondedCarrierRequest.Windstream.WindstreamRequest();
+
+            windstreamRequest.UserInfo = new EbondedCarrierRequest.Windstream.UserInfo();
+            windstreamRequest.UserInfo.Username = _config.WindstreamAPIConfig.ClientUN;
+            windstreamRequest.UserInfo.Password = _config.WindstreamAPIConfig.ClientPwd;
+
+            windstreamRequest.Address = new EbondedCarrierRequest.Windstream.Address();
+            windstreamRequest.Address.AddressLine = RequestLocation.Street;
+            windstreamRequest.Address.City = RequestLocation.City;
+            windstreamRequest.Address.State = RequestLocation.State;
+            windstreamRequest.Address.Zip = RequestLocation.Zip;
+
+            windstreamRequest.options = new EbondedCarrierRequest.Windstream.Options();
+            windstreamRequest.options.Modem_rental = "Y";
+            windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "100 MB";
+            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
+
+
+            return windstreamRequest;
+        }
+
+        DataTable WindstreamResponseMapper(WindstreamResponse.WindstreamPrequalResponse Response, int requestID, int locationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
+            DataRow dr = dt.NewRow();
+
+            if (Response.Status == "ERROR")
+            {
+
+                dr["RequestID"] = requestID;
+                dr["QuoteLocationProductID"] = locationProductID;
+                dr["ResponseStatus"] = Response.Status;
+                dr["Message"] = Response.Message.ToString();
+                dr["IsQulaified"] = 0;
+                dr["maximumDownloadSpeed"] = "";
+                dr["maximumUploadSpeed"] = "";
+                dr["Chipset"] = "";
+
+                if (Response.AddressInfo.Length > 0)
+                {
+                    dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
+                    dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
+                    dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                    dr["streetName"] = Response.AddressInfo[0].Sasn;
+                    dr["streeType"] = Response.AddressInfo[0].Sath;
+                    dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
+                    dr["City"] = Response.AddressInfo[0].City.ToString();
+                    dr["State"] = Response.AddressInfo[0].State.ToString();
+                    dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+                }
+                dr["PriceDescription"] = "";
+                dr["MRC"] = 0;
+                dr["NRC"] = 0;
+                dr["PrequalStatus"] = "Failed";
+                dr["GraniteProductFamily"] = "Broadband";
+                dr["GraniteProductType"] = "";
+                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                dr["GraniteProductGroup"] = "Copper";
+                dr["GraniteProductDetail1"] = "";
+                dr["GraniteProductDetail2"] = "";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "Dry Loop";
+                dr["GraniteVendor"] = "Windstream";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+
+                dt.Rows.Add(dr);
+
+            }
+            else
+            {
+                dr["RequestID"] = requestID;
+                dr["QuoteLocationProductID"] = locationProductID;
+                dr["ResponseStatus"] = Response.Status;
+                dr["Message"] = Response.Message.ToString();
+                dr["IsQulaified"] = Response.Qualification.Qualified;
+                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["Chipset"] = Response.Qualification.Chipset;
+
+                dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
+                dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
+                dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                dr["streetName"] = Response.AddressInfo[0].Sasn;
+                dr["streeType"] = Response.AddressInfo[0].Sath;
+                dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
+                dr["City"] = Response.AddressInfo[0].City.ToString();
+                dr["State"] = Response.AddressInfo[0].State.ToString();
+                dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+
+                if (Response.Price != null)
+                {
+                    dr["PriceDescription"] = Response.Price.Description;
+                    dr["MRC"] = Response.Price.Mrc;
+                    dr["NRC"] = Response.Price.Nrc;
+                }
+                else
+                {
+                    dr["PriceDescription"] = "";
+                    dr["MRC"] = 0;
+                    dr["NRC"] = 0;
+                }
+
+                dr["PrequalStatus"] = "Passed";
+                dr["GraniteProductFamily"] = "Broadband";
+                dr["GraniteProductType"] = "";
+                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                if (Response.Qualification.Chipset != "FTTP")
+                { dr["GraniteProductGroup"] = "Copper"; }
+                else { dr["GraniteProductGroup"] = "Fiber"; }
+                dr["GraniteProductDetail1"] = "";
+                dr["GraniteProductDetail2"] = "";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "Dry Loop";
+                dr["GraniteVendor"] = "Windstream";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+
+                dt.Rows.Add(dr);
+
+            }
+
+
+            return dt;
+
         }
         #endregion
         #endregion
