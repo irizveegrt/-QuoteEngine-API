@@ -164,8 +164,10 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule Main Service
-                                if (dto.Exists(s => s.CallerQueryId == id && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors==false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
                                 {
+                                   
+
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
                                         .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
@@ -180,7 +182,7 @@ namespace ServiceAvailabilityAPI.Services
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
                                 //Rule:RuleATT_IP : Filter by quantity + other carriers too
-                                else if (dto.Exists(s => s.CallerQueryId == id && _cmsProductDetailsDto.CMSProductElementType == "IP"))
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType == "IP"))
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id && s.ElementQuantity >= _cmsProductDetailsDto.IpQuantity)
                                         .OrderBy(i => i.ElementQuantity)
@@ -192,7 +194,7 @@ namespace ServiceAvailabilityAPI.Services
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
                                 //Rule3 for Install 
-                                else if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL"))
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "INSTALL"))
                                 {
                                     var listFilteredInstall = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL");
                                     CmsApiResponse _itemFiltered = new();
@@ -214,7 +216,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule4: Equipment - Modem
-                                else if (dto.Exists(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM"))
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "MODEM"))
                                 {
                                     var listFilteredModem = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM").OrderBy(c => c.Cost);
                                     CmsApiResponse _itemFiltered = new();
