@@ -785,7 +785,7 @@ namespace EbondedCarrier.Services
                     if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
 
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId, false)))
+                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
@@ -2676,7 +2676,7 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID, bool isZiply)
+        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
@@ -2717,7 +2717,7 @@ namespace EbondedCarrier.Services
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
                         {
-                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1.Contains("Copper"))
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
                             {
                                 if (i == productCount - 1)
                                 {
