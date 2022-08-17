@@ -1,8 +1,6 @@
 ﻿using System;
+using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Models
 {
@@ -48,28 +46,105 @@ namespace ServiceAvailabilityAPI.Models
             [Serializable]
             public class AttPrequal
             {
-                public QualRequest qualRequest { get; set; }
+                public string externalId { get; set; }
+                public List<Site> site { get; set; }
             }
 
+            [Serializable]
+            public class Site
+            {
+                public string id { get; set; }
+                public Place place { get; set; }
+                public List<Service> service { get; set; }
+            }
+            [Serializable]
+            public class Place
+            {
+                public Location Location { get; set; }
+            }
             [Serializable]
             public class Location
             {
+                public LocationOptions LocationOptions { get; set; }
+            }
+            [Serializable]
+            public class LocationOptions
+            {
+                public UnfieldedAddress UnfieldedAddress { get; set; }
+            }
+
+            [Serializable]
+            public class UnfieldedAddress
+            {
                 public string addressLine { get; set; }
                 public string city { get; set; }
+                public string postalCode { get; set; }
                 public string state { get; set; }
-                public string zipCode { get; set; }
-                public string unitValue { get; set; }
-                public string structureValue { get; set; }
-                public string levelValue { get; set; }
+
+            }
+            [Serializable]
+            public class Service
+            {
+                public string id { get; set; }
+            }
+        }
+
+        public class Windstream
+        {
+            [Serializable]
+            public class WindstreamRequest
+            {
+                [JsonProperty("userInfo")]
+                public UserInfo UserInfo { get; set; }
+
+                [JsonProperty("address")]
+                public Address Address { get; set; }
+
+
+                [JsonProperty("options")]
+                public Options options { get; set; }
+            }
+
+            [Serializable]
+            public class UserInfo
+            {
+                [JsonProperty("username")]
+                public string Username { get; set; }
+
+                [JsonProperty("password")]
+                public string Password { get; set; }
 
             }
 
             [Serializable]
-            public class QualRequest
+            public class Address
             {
-                public Location location { get; set; }
-                public string phoneNumber { get; set; }
-                public string siteName { get; set; }
+                [JsonProperty("addressLine")]
+                public string AddressLine { get; set; }
+
+                [JsonProperty("city")]
+                public string City { get; set; }
+
+                [JsonProperty("state")]
+                public string State { get; set; }
+
+                [JsonProperty("zip")]
+                public string Zip { get; set; }
+
+            }
+
+            [Serializable]
+            public class Options
+            {
+                [JsonProperty("modem_rental")]
+                public string Modem_rental { get; set; }
+
+                [JsonProperty("static_ips")]
+                public string Static_ips { get; set; }
+
+                [JsonProperty("bandwidth_needed")]
+                public string Bandwidth_needed { get; set; }
+
             }
 
         }

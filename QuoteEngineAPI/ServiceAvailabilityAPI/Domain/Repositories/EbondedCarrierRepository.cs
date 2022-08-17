@@ -58,7 +58,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 
-	
+
 		#endregion
 		#region Verizon
 		public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
@@ -218,9 +218,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		#endregion
 		#region Ziply
-		public async Task<bool> SaveZiplyResponse(DataTable frontierPrequalResponse)
+		public async Task<bool> SaveZiplyResponse(DataTable ZiplyPrequalResponse)
 		{
-			if (frontierPrequalResponse == null)
+			if (ZiplyPrequalResponse == null)
 			{
 				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
 				return false;
@@ -228,7 +228,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", frontierPrequalResponse.AsTableValuedParameter("[Serviceability].[ZiplyFiberPrequal]"));
+			p.Add("@ResponseDetails", ZiplyPrequalResponse.AsTableValuedParameter("[Serviceability].[ZiplyFiberPrequal]"));
 			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -237,6 +237,37 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			await cnn.QueryAsync("Serviceability.SaveZiplyFiberPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+			if (p.Get<dynamic>("@ErrInfo") != null)
+			{
+				var errInfo = p.Get<dynamic>("@ErrInfo");
+				var errCode = p.Get<dynamic>("@ReturnCode");
+			}
+
+			return true;
+		}
+		#endregion
+		#region Windstream
+		public async Task<bool> SaveWindstreamResponse(DataTable WindstreamPrequalResponse)
+		{
+			if (WindstreamPrequalResponse == null)
+			{
+				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				return false;
+			}
+			var p = new DynamicParameters();
+
+			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@ResponseDetails", WindstreamPrequalResponse.AsTableValuedParameter("[Serviceability].[WindstreamPrequal]"));
+			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+			await cnn.QueryAsync("Serviceability.SaveWindstreamPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 
 			if (p.Get<dynamic>("@ErrInfo") != null)
@@ -372,7 +403,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
 			dt.Columns.Add("AbfInterval", typeof(string));
 			dt.Columns.Add("siteName", typeof(string));
-			dt.Columns.Add("insideWireRecommendedCode", typeof(string));		
+			dt.Columns.Add("insideWireRecommendedCode", typeof(string));
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
 			dt.Columns.Add("GraniteProductDescription", typeof(string));
@@ -550,12 +581,52 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
+
+		public DataTable WindstreamResponse()
+		{
+			DataTable dt = new DataTable();
+			dt.Columns.Add("RequestID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("ResponseStatus", typeof(string));
+			dt.Columns.Add("Message", typeof(string));
+			dt.Columns.Add("IsQulaified", typeof(string));
+			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
+			dt.Columns.Add("maximumUploadSpeed", typeof(string));
+			dt.Columns.Add("Chipset", typeof(string));
+			dt.Columns.Add("Address", typeof(string));
+			dt.Columns.Add("streetPrefix", typeof(string));
+			dt.Columns.Add("StreetNumber", typeof(string));
+			dt.Columns.Add("streetName", typeof(string));
+			dt.Columns.Add("streeType", typeof(string));
+			dt.Columns.Add("streetSuffix", typeof(string));
+			dt.Columns.Add("City", typeof(string));
+			dt.Columns.Add("State", typeof(string));
+			dt.Columns.Add("ZipCode", typeof(string));
+			dt.Columns.Add("PriceDescription", typeof(string));
+			dt.Columns.Add("MRC", typeof(decimal));
+			dt.Columns.Add("NRC", typeof(decimal));
+			dt.Columns.Add("PrequalStatus", typeof(string));
+			dt.Columns.Add("GraniteProductFamily", typeof(string));
+			dt.Columns.Add("GraniteProductType", typeof(string));
+			dt.Columns.Add("GraniteProductDescription", typeof(string));
+			dt.Columns.Add("GraniteProductGroup", typeof(string));
+			dt.Columns.Add("GraniteProductDetail1", typeof(string));
+			dt.Columns.Add("GraniteProductDetail2", typeof(string));
+			dt.Columns.Add("GraniteProductDetail3", typeof(string));
+			dt.Columns.Add("GraniteAccessType", typeof(string));
+			dt.Columns.Add("GraniteVendor", typeof(string));
+			dt.Columns.Add("GraniteSpeed", typeof(string));
+			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+			return dt;
+
+		}
 		#region Shared Tables
 		public DataTable AlternateAddress()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));		
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("houseNumber", typeof(string));
 			dt.Columns.Add("houseNumberSuffix", typeof(string));
