@@ -39,7 +39,7 @@ namespace ServiceAvailabilityAPI.Services
             _pimService = pimService;
             _cmsService = cmsService;
             _networkIntelligenceService = networkIntelligenceService;
-            _publishEndpoint = publishEndpoint; 
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
@@ -49,6 +49,7 @@ namespace ServiceAvailabilityAPI.Services
             ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
+
             bool carrierSuccessfull = false;
 
             foreach (var vendor in VendorMapping)
@@ -141,8 +142,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
                         }
                         break;
-
-                    //case string carrier when carrier.Contains("ZIPLY"):
+                    //case string carrier when carrier.Contains("NW FIBER"):
                     //    cc_result = await _ebondedCarrierService.QueryZiplyPrequal(ebondedCarrierEvent.Locations, productId);
 
                     //    if (cc_result != null)
@@ -176,17 +176,17 @@ namespace ServiceAvailabilityAPI.Services
             }
 
 
-                //PIM Call invocation: with Default Flag set with Cheapest product 
-                foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-                {
-                    var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
-                    await _networkIntelligenceService.FindCheapestProduct(productId);
-                }
+            //PIM Call invocation: with Default Flag set with Cheapest product 
+            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+            {
+                var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
+                await _networkIntelligenceService.FindCheapestProduct(productId);
+            }
 
 
-                // CMS API invocation : product Loop is inside QuerycmsApi
-                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
-            
+            // CMS API invocation : product Loop is inside QuerycmsApi
+            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
+
             return true;
         }
     }

@@ -30,5 +30,7 @@ namespace EventBus.Messages.Events
         public string State { get; set; }
         public string Country { get; set; }
         public string Zip { get; set; }
+        public string Bandwidth_needed { get; set; }
+        public string IPQty { get; set; }
     }
 }
