@@ -124,7 +124,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
-                // comcastRequest.siteDetails.countryCode = location.Country;
+               // comcastRequest.siteDetails.countryCode = location.Country;
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
@@ -987,7 +987,7 @@ namespace EbondedCarrier.Services
                 string responseWS = string.Empty;
 
                 //used for debugging
-                // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+               // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -999,7 +999,7 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+               // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
                 //Save frontier Response                              
@@ -1180,7 +1180,7 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType == intStreetType)
+                            else if (prevStreetType != intStreetType)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
                             }
@@ -1909,7 +1909,7 @@ namespace EbondedCarrier.Services
             attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
-            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
+            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();       
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
@@ -2791,7 +2791,7 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
 
-            string Carrier = "NW FIBER";
+           string Carrier = "NW FIBER";
 
 
             if (FrontierPrequalReponse.loopdata[0] != null)
@@ -3069,7 +3069,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.options.Modem_rental = "Y";
             windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "100 MB";
             windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
-
+     
 
             return windstreamRequest;
         }
