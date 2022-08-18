@@ -281,6 +281,7 @@ namespace EbondedCarrier.Services
                     verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
                     result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
                     alternateAddressIn.Merge(alternateAddressOut);
+                    verzionResponse = _ebondedCarrierRepository.VerizonReponse();
                     verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
                 }
 
