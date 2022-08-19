@@ -124,7 +124,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
-               // comcastRequest.siteDetails.countryCode = location.Country;
+                // comcastRequest.siteDetails.countryCode = location.Country;
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
@@ -760,18 +760,42 @@ namespace EbondedCarrier.Services
                     binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
                     localserviceporesponse FrontierResponse = new localserviceporesponse();
 
-                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    try
                     {
-                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+                        using (new OperationContextScope((IClientChannel)serviceClient))
+                        {
+                            HttpRequestMessageProperty request = new HttpRequestMessageProperty();
 
-                        MessageHeader SecurityHeader = MessageHeader.CreateHeader("Security", "http://schemas.xmlsoap.org/ws/2002/07/secext", securityHeader);
-                        OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
+                            MessageHeader SecurityHeader = MessageHeader.CreateHeader("Security", "http://schemas.xmlsoap.org/ws/2002/07/secext", securityHeader);
+                            OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
 
 
-                        MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
-                        OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
-                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
-                        FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                            MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
+                            OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
+                            var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
+                            FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        if (ex.Message.Contains("WG1604"))
+                        {
+                            if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierDownResponse(location, requestId, quoteRequestLocationProductId)))
+                            {
+                                dto = new();
+                                //dto.QuoteRequestId = requestId;
+                                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                                dto.RequestId = requestId;
+                                dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
+                                dto.Status = "failed";
+                            }
+                            return dto;
+                            
+                        }
+                        else
+                        {
+                            throw ex;
+                        }
                     }
 
 
@@ -987,7 +1011,7 @@ namespace EbondedCarrier.Services
                 string responseWS = string.Empty;
 
                 //used for debugging
-               // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+                // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -999,7 +1023,7 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-               // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
                 //Save frontier Response                              
@@ -1514,7 +1538,7 @@ namespace EbondedCarrier.Services
                     }
                     else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
                     {
-                        int i = addressOutputs.Count - 1;
+                        int i = addressOutputs.Count == 1 ? 0 : 1;
                         if (addressOutputs[i].zipCode == location.Zip)
                         {
                             prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
@@ -1909,7 +1933,7 @@ namespace EbondedCarrier.Services
             attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
-            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();       
+            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
@@ -2786,12 +2810,60 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+        public DataTable FrontierDownResponse(Location location, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.FrontierResponse();
+            DataRow dr = dt.NewRow();
+
+            string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
+
+
+            dr = dt.NewRow();
+            dr["RequestID"] = RequestID;
+            dr["QuoteLocationProductID"] = QuoteLocationProductID;
+            dr["ErrorMessage"] = "Frontier API is down";
+            dr["Address"] = location.Street;
+            dr["StreetNumber"] = "";
+            dr["streetName"] = "";
+            dr["streeType"] = "";
+            dr["streetSuffix"] = "";
+            dr["City"] = location.City;
+            dr["State"] = location.State;
+            dr["ZipCode"] = location.Zip;
+            dr["MessageID"] = "";
+            dr["InteractionDate"] = DateTime.Now;
+            dr["CompanyCode"] = "";
+            dr["TXNUM"] = "";
+            dr["TXTYP"] = "";
+            dr["TXACT"] = "";
+            dr["lst"] = "";
+            dr["LoopStat"] = "";
+            dr["rtind"] = "";
+            dr["lsa"] = "";
+            dr["maximumDownloadSpeed"] = "";
+            dr["maximumUploadSpeed"] = "";
+            dr["PrequalStatus"] = "Failed";
+            dr["GraniteProductFamily"] = "Broadband";
+            dr["GraniteProductType"] = "";
+            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+            dr["GraniteProductGroup"] = "";
+            dr["GraniteProductDetail1"] = "";
+            dr["GraniteProductDetail2"] = "";
+            dr["GraniteProductDetail3"] = "";
+            dr["GraniteAccessType"] = "Dry Loop";
+            dr["GraniteVendor"] = Carrier;
+            dr["GraniteSpeed"] = "";
+            dr["GraniteSpeedUnit"] = "";
+            dt.Rows.Add(dr);
+
+            return dt;
+        }
         public DataTable ZiplyResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
 
-           string Carrier = "NW FIBER";
+            string Carrier = "NW FIBER";
 
 
             if (FrontierPrequalReponse.loopdata[0] != null)
@@ -3069,7 +3141,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.options.Modem_rental = "Y";
             windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "100 MB";
             windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
-     
+
 
             return windstreamRequest;
         }
