@@ -122,6 +122,10 @@ namespace ServiceAvailabilityAPI.Services
                                         ProductElementType = cmsProductDetailsDto.CMSProductElementType,
                                         VendorName = cmsProductDetailsDto.VendorName
                                     };
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
                                 }
                                 #endregion
 
@@ -166,7 +170,6 @@ namespace ServiceAvailabilityAPI.Services
                                 //Rule Main Service
                                 if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
                                 {
-
 
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
@@ -222,15 +225,25 @@ namespace ServiceAvailabilityAPI.Services
                                     CmsApiResponse _itemFiltered = new();
                                     if (listFilteredModem != null)
                                     {
-                                        //First Priority
-                                        _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
-                                            .OrderBy(c => c.Cost)
-                                            .FirstOrDefault();
-                                        if (_itemFiltered == null)
+
+                                        if (_cmsProductDetailsDto.VendorName.ToUpper() == "Verizon".ToUpper() ||
+                                            _cmsProductDetailsDto.VendorName.ToUpper() == "Frontier".ToUpper())
                                         {
-                                            _itemFiltered = listFilteredModem
+                                            //Should be seeing all ProductName including should also be seeing FTTI – Wholesale , VOL Service (Bulkbill),WHOLESALE ADVANTAGE
+                                            _itemFiltered = listFilteredModem.OrderBy(c => c.Cost).FirstOrDefault();
+                                        }
+                                        else
+                                        {
+                                            //First Priority : Wholsesame adv and wholsale advantage
+                                            _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
                                                 .OrderBy(c => c.Cost)
                                                 .FirstOrDefault();
+                                            if (_itemFiltered == null)
+                                            {
+                                                _itemFiltered = listFilteredModem
+                                                    .OrderBy(c => c.Cost)
+                                                    .FirstOrDefault();
+                                            }
                                         }
 
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
