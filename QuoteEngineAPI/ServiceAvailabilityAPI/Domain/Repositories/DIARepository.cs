@@ -434,6 +434,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("Lightpath", StringComparison.InvariantCultureIgnoreCase):
 					return "Altice - Lightpath";
 
+				case string s when s.StartsWith("FirstLight", StringComparison.InvariantCultureIgnoreCase):
+					return "First Light Fiber";
+
 				case string s when s.StartsWith("Logix", StringComparison.InvariantCultureIgnoreCase):
 					return "Alpheus";
 
