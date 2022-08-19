@@ -118,6 +118,15 @@ namespace StandardAddressAPI.EventBusConsumer
             var response = client.PostAsync<object>(request);
             var result = response.Result;
 
+            _logger.LogInformation("Request : " + requestBodyJsonElement.ToString());
+            _logger.LogInformation("Response : " + result.ToString());
+
+
+            if(result == null || string.IsNullOrEmpty(result.ToString()))
+            {
+                _logger.LogInformation("Response Invalid: " + result);
+            }
+
             JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
 
             var items = (resultObj["Records"]);
