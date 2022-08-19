@@ -1204,7 +1204,7 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType != intStreetType)
+                            else if (prevStreetType != intStreetType || prevStreetType != -1)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
                             }
