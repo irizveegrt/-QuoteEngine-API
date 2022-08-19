@@ -1204,7 +1204,7 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType != intStreetType)
+                            else if (prevStreetType != intStreetType || prevStreetType != -1)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
                             }
@@ -1983,17 +1983,20 @@ namespace EbondedCarrier.Services
                     responseRow["RequestID"] = RequestID;
                     responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
                     responseRow["ErrorMessage"] = "";
+
+
                     if (attResponse.site[0].place != null)
                     {
                         responseRow["qualTimestamp"] = DateTime.UtcNow;
                         responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
                         responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["AddressMatchStatus"] = true;
                         responseRow["siteInvalidityReason"] = "";
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
                         responseRow["Address"] = location.Street;
-                        responseRow["houseNumberLow"] = "";
-                        responseRow["houseNumberHigh"] = "";
+                        responseRow["houseNumberLow"] = addressParsed.houseNumber;
+                        responseRow["houseNumberHigh"] = addressParsed.houseNumber;
                         responseRow["streetName"] = addressParsed.streetName;
                         responseRow["StreetThoroughfare"] = addressParsed.thoroughfare;
                         responseRow["unitValue"] = addressParsed.unitValue;
