@@ -1423,22 +1423,40 @@ namespace ServiceAvailabilityAPI.Services
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = new();
 
-            var _term = product.Term ==null ? null 
-                        : product.Term.ToLower().Contains("mtm") 
-                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+            var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null 
+                        : string.Concat(product.Term.Trim(), " YR");
 
-            _pimSearchList.Add(new PimSearch()
+            if (product.ProductBillingType.ToUpper() == "MRC")
             {
-                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = product.ProductFamily.ToUpper(),
-                ProductType = "EQUIPMENT",
-                ProductGroup = product.ProductBillingType.ToUpper(),
-                ProductDesc = product.ProductDesc.ToUpper(),
-                ProductDetail1 = product.ProductDetail.ToUpper(),
-                ProductCode = product.ProductCodeDesc, //: partnumber
-                VendorName = product.ProductVendor,
-                ContractTerm = _term
-            }); ;
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                    ProductFamily = product.ProductFamily.ToUpper(),
+                    ProductType = "EQUIPMENT",
+                    ProductGroup = _term == null ? "RENTAL" : "FINANCED", 
+                    ProductDesc = product.ProductDesc.ToUpper(),
+                    ProductDetail1 = product.ProductDetail.ToUpper(),
+                    ProductCode = product.ProductCodeDesc, //: partnumber
+                    VendorName = product.ProductVendor,
+                    ContractTerm = _term
+                });
+            }
+            else if (product.ProductBillingType.ToUpper() == "NRC")
+            {
+            
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                    ProductFamily = product.ProductFamily.ToUpper(),
+                    ProductType = "EQUIPMENT",
+                    ProductGroup = "PURCHASED",
+                    ProductDesc = product.ProductDesc.ToUpper(),
+                    ProductDetail1 = product.ProductDetail.ToUpper(),
+                    ProductCode = product.ProductCodeDesc, //: partnumber
+                    VendorName = product.ProductVendor,
+                    ContractTerm = null
+                });
+            }
 
             #region Get RequestID
             List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -1469,7 +1487,7 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status : CMS Call to made
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
                 //continue CMS invocation:
-               //todo await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+               //to do await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
             }
             else
             {
