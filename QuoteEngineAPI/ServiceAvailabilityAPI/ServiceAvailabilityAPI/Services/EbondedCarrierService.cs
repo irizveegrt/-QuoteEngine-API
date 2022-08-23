@@ -3068,7 +3068,8 @@ namespace EbondedCarrier.Services
 
             windstreamRequest.options = new EbondedCarrierRequest.Windstream.Options();
             windstreamRequest.options.Modem_rental = "Y";
-            windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "100 MB";
+            //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
+            windstreamRequest.options.Bandwidth_needed = "10 MB";
             windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
      
 
