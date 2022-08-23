@@ -281,6 +281,7 @@ namespace EbondedCarrier.Services
                     verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
                     result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
                     alternateAddressIn.Merge(alternateAddressOut);
+                    verzionResponse = _ebondedCarrierRepository.VerizonReponse();
                     verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
                 }
 
@@ -782,7 +783,7 @@ namespace EbondedCarrier.Services
                     if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
 
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId, false)))
+                    if (await _ebondedCarrierRepository.SaveFrontierResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
@@ -904,7 +905,7 @@ namespace EbondedCarrier.Services
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
                     if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
                     //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveZiplyResponse(FrontierResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId, true)))
+                    if (await _ebondedCarrierRepository.SaveZiplyResponse(ZiplyResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
@@ -986,7 +987,8 @@ namespace EbondedCarrier.Services
                 string jsonRequest = JsonConvert.SerializeObject(WSRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
                 string responseWS = string.Empty;
 
-                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+                //used for debugging
+               // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -998,10 +1000,10 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+               // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
-                //Save frontier Response                               
+                //Save frontier Response                              
                 if (await _ebondedCarrierRepository.SaveWindstreamResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
@@ -2622,14 +2624,12 @@ namespace EbondedCarrier.Services
 
 
         }
-        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID, bool isZiply)
+        public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
 
             string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
-
-            if (isZiply) Carrier = "NW FIBER"; 
 
             if (FrontierPrequalReponse.loopdata[0] != null)
             {
@@ -2665,7 +2665,171 @@ namespace EbondedCarrier.Services
 
                         if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
                         {
-                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1.Contains("Copper"))
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
+                            {
+                                if (i == productCount - 1)
+                                {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Line Share";
+                                    dr["GraniteVendor"] = Carrier;
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
+                                else
+                                {
+                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteVendor"] = Carrier;
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                }
+                            }
+                            else
+                            {
+                                dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
+                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
+                                dr["PrequalStatus"] = "Passed";
+                                dr["GraniteProductFamily"] = "Broadband";
+                                dr["GraniteProductType"] = "";
+                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                dr["GraniteProductGroup"] = "Fiber";
+                                dr["GraniteProductDetail1"] = "";
+                                dr["GraniteProductDetail2"] = "";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "Dry Loop";
+                                dr["GraniteVendor"] = Carrier;
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+                            }
+                        }
+                        else
+                        {
+                            dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
+                            dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
+                            dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
+                            dr["PrequalStatus"] = "Passed";
+                            dr["GraniteProductFamily"] = "Broadband";
+                            dr["GraniteProductType"] = "";
+                            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                            dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                            dr["GraniteProductDetail1"] = "";
+                            dr["GraniteProductDetail2"] = "";
+                            dr["GraniteProductDetail3"] = "";
+                            dr["GraniteAccessType"] = "Dry Loop";
+                            dr["GraniteVendor"] = Carrier;
+                            dr["GraniteSpeed"] = "";
+                            dr["GraniteSpeedUnit"] = "";
+                        }
+                        dt.Rows.Add(dr);
+                    }
+                }
+                else
+                {
+                    dr = dt.NewRow();
+                    dr["RequestID"] = RequestID;
+                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                    dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
+                    dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
+                    dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
+                    dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value : "";
+                    dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
+                    dr["City"] = FrontierPrequalReponse.location[0].city.Value;
+                    dr["State"] = FrontierPrequalReponse.location[0].state.Value;
+                    dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
+                    dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
+                    dr["InteractionDate"] = DateTime.Now;
+                    dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
+                    dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
+                    dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
+                    dr["TXACT"] = FrontierPrequalReponse.txact.Value;
+                    dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                    dr["LoopStat"] = FrontierPrequalReponse.loopdata[0].loopstat.Value;
+                    dr["rtind"] = FrontierPrequalReponse.resid;
+                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa != null ? FrontierPrequalReponse.loopdata[0].lsa.Value : "";
+                    dr["maximumDownloadSpeed"] = "";
+                    dr["maximumUploadSpeed"] = "";
+                    dr["PrequalStatus"] = "Failed";
+                    dr["GraniteProductFamily"] = "Broadband";
+                    dr["GraniteProductType"] = "";
+                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
+                    dr["GraniteProductDetail1"] = "";
+                    dr["GraniteProductDetail2"] = "";
+                    dr["GraniteProductDetail3"] = "";
+                    dr["GraniteAccessType"] = "Dry Loop";
+                    dr["GraniteVendor"] = Carrier;
+                    dr["GraniteSpeed"] = "";
+                    dr["GraniteSpeedUnit"] = "";
+
+                }
+            }
+
+            return dt;
+        }
+        public DataTable ZiplyResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.FrontierResponse();
+            DataRow dr = dt.NewRow();
+
+           string Carrier = "NW FIBER";
+
+
+            if (FrontierPrequalReponse.loopdata[0] != null)
+            {
+                if (FrontierPrequalReponse.loopdata[0].lsa != null)
+                {
+                    string[] products = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-');
+                    int productCount = products.Where(x => x.ToString() != "").Count();
+                    for (int i = 0; i <= productCount - 1; i++)
+                    {
+                        dr = dt.NewRow();
+                        dr["RequestID"] = RequestID;
+                        dr["QuoteLocationProductID"] = QuoteLocationProductID;
+
+                        string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
+                        dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
+                        dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
+                        dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
+                        dr["streeType"] = thoroughfare;
+                        dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
+                        dr["City"] = FrontierPrequalReponse.location[0].city.Value;
+                        dr["State"] = FrontierPrequalReponse.location[0].state.Value;
+                        dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
+                        dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
+                        dr["InteractionDate"] = DateTime.Now;
+                        dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
+                        dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
+                        dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
+                        dr["TXACT"] = FrontierPrequalReponse.txact.Value;
+                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
+                        dr["rtind"] = FrontierPrequalReponse.resid;
+                        dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
+
+                        if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
+                        {
+                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
                             {
                                 if (i == productCount - 1)
                                 {
@@ -2904,8 +3068,10 @@ namespace EbondedCarrier.Services
 
             windstreamRequest.options = new EbondedCarrierRequest.Windstream.Options();
             windstreamRequest.options.Modem_rental = "Y";
-            windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed;
-            windstreamRequest.options.Static_ips = RequestLocation.IPQty;
+            //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
+            windstreamRequest.options.Bandwidth_needed = "10 MB";
+            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
+     
 
             return windstreamRequest;
         }
