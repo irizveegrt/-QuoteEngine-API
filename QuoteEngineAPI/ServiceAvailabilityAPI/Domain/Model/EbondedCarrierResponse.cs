@@ -460,7 +460,7 @@ namespace ServiceAvailabilityAPI.Models
         public class Price
         {
             [JsonProperty("description")]
-            public bool Description { get; set; }
+            public string Description { get; set; }
 
             [JsonProperty("mrc")]
             public string Mrc { get; set; }
