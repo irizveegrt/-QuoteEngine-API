@@ -135,6 +135,18 @@ namespace ServiceAvailabilityAPI
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
                     CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],                
                 };
+                options.ZiplyAPIConfig = new ServerConfiguration.ZiplyAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:ZiplyAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:ZiplyAPIConfig")["TokenUrl"],
+                    CertName = Configuration.GetSection("Server:ZiplyAPIConfig")["CertName"],
+                };
+                options.WindstreamAPIConfig = new ServerConfiguration.WindstreamAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:WindstreamAPIConfig")["APIUrl"],
+                    ClientUN = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientUN"],
+                    ClientPwd = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientPwd"],
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
