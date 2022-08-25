@@ -1969,13 +1969,13 @@ namespace EbondedCarrier.Services
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
                         responseRow["Address"] = location.Street;
-                        responseRow["houseNumberLow"] = "";
-                        responseRow["houseNumberHigh"] = "";
+                        responseRow["houseNumberLow"] = addressParsed.houseNumber;
+                        responseRow["houseNumberHigh"] = addressParsed.houseNumber;
                         responseRow["streetName"] = addressParsed.streetName;
                         responseRow["StreetThoroughfare"] = addressParsed.thoroughfare;
                         responseRow["unitValue"] = addressParsed.unitValue;
-                        responseRow["levelValue"] = "";
-                        responseRow["structureValue"] = "";
+                        responseRow["levelValue"] = addressParsed.elevationValue;
+                        responseRow["structureValue"] = addressParsed.structureValue;
                         responseRow["City"] = location.City;
                         responseRow["State"] = location.State;
                         responseRow["ZipCode"] = location.Zip;
