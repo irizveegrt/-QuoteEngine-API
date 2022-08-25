@@ -1920,7 +1920,7 @@ namespace EbondedCarrier.Services
             attrequest.externalId = "GRT:" + quoteRequestLocationProductId.ToString();
             attrequest.site = new List<EbondedCarrierRequest.Att.Site>();
             EbondedCarrierRequest.Att.Site SiteDetails = new EbondedCarrierRequest.Att.Site();
-            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();       
+            EbondedCarrierRequest.Att.Place place = new EbondedCarrierRequest.Att.Place();
             place.Location = new EbondedCarrierRequest.Att.Location();
             place.Location.LocationOptions = new EbondedCarrierRequest.Att.LocationOptions();
             place.Location.LocationOptions.UnfieldedAddress = new EbondedCarrierRequest.Att.UnfieldedAddress();
