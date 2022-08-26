@@ -88,53 +88,6 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         #region DIA Access
-        //public async Task<PimResponse>  QueryPIMApi(int quoteRequestLocationProductID,
-        //                List<PimSearch> _pimSearchList )
-        //{
-        //    PimResponse pimResponse = null; int RequestDbId = -1;
-
-        //    try
-        //    {
-        //        // Request Saving
-        //        List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-
-        //        RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
-
-        //        _logger.LogInformation("Pim Request JSON of {0}", quoteRequestLocationProductID.ToString());
-        //         pimResponse = await ConnectPIMApi(_pimSearchList);
-
-        //        //PIM API Response
-        //        if (pimResponse.status == "success")
-        //        {
-
-        //            List<PimProduct> pimResponseData = pimResponse.data.ToList();
-
-        //            int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, pimResponseData, null);
-
-        //            //Update status
-        //            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
-
-        //        }
-        //        else
-        //        {
-        //            pimResponse = null;
-        //            int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, null, "Bad Request Error");
-
-        //            //Update status
-        //            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
-        //        }
-
-
-        //    }
-        //    catch (Exception e)
-        //    {
-        //        _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
-
-        //    }
-            
-
-        //    return pimResponse;
-        //}
 
         public async Task<PimResponse> QueryPIMApiForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController=false)
         {
@@ -1706,20 +1659,23 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                 #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
-                
-                if(pots.GraniteProductType == "POTS") { 
 
-                if (pots.GraniteProductDescription.ToUpper() == "LOCAL")
+                if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
                 {
-                        pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
-                }
+                    pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
                 }
 
                 #endregion
 
                 #region Response Filter 
-                var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
-                pimResponseData.RemoveAll(s => s.index != distinctPim.index);
+                /*var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
+                pimResponseData.RemoveAll(s => s.index != distinctPim.index); */
+
+                var selectedDistinctByPC = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
+                    .SelectMany(r => r.Where(p => p.price == r.Min(c => c.price)))
+                    .ToList<PimProduct>();
+
+                 pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item)) ; 
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
