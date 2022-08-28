@@ -1428,8 +1428,13 @@ namespace ServiceAvailabilityAPI.Services
             {
                 List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
+                //Default to one selection by cheapeast price
+                var item = pimResponseData.OrderBy(p => p.price).FirstOrDefault();
+                if (pimResponseData.Count() > 1)
+                    pimResponseData.RemoveAll(s => s.index != item.index);
+
                 #region Response Filter 
-                 //N/A
+                //N/A
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
