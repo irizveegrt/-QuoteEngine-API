@@ -99,31 +99,15 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-				//var locationProducts = await _quoteRepository.GetLocationProductsByLocationId(dto.QuoteRequestLocationId);
-				//var locationProduct = locationProducts.Where(l => !string.IsNullOrWhiteSpace(l.ProductType) && l.ProductType.ToLower() == "broadband").FirstOrDefault();
-
-				//if (locationProduct == null) throw new Exception("No Broadband product found, Quote Request Location ID [" + dto.QuoteRequestLocationId + "]");
-
 				var providerMapping = await _quoteRepository.GetProviderMapping();
 
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
 
-					foreach (BuildingSilverApiResponseResult broadbandResult in dto.Body.results)
-					{
-						var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.provider.ToLower() 
-						&& broadbandResult.accessMediums != null && p.ProductName.ToLower() == broadbandResult.accessMediums[0].ToLower()).FirstOrDefault();
-
-						if (providerMap == null)
-						{
-							continue;
-						}
-
 						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveBuildingSilverResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 						{
-							string stateMap = GetStateByName(broadbandResult.state);
-							SqlParameter errInfoOut = AppendParameters(sqlCommand, dto, broadbandResult, providerMap, stateMap);
+							SqlParameter errInfoOut = AppendParameters_BuildingSilver(sqlCommand, dto, providerMapping);
 
 							await sqlCommand.ExecuteNonQueryAsync();
 
@@ -132,7 +116,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 							isSuccessful = 2;
 						}
-					}
+					
 				}
 			}
 			catch (Exception ex) { 
@@ -448,6 +432,13 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		#region Helpers
+		/// <summary>
+		/// AddParameters: NI Save
+		/// </summary>
+		/// <param name="sqlCommand"></param>
+		/// <param name="niResponse"></param>
+		/// <param name="providerMapping"></param>
+		/// <returns></returns>
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, /* NIBroadbandResult niBroadbandResult, */ IEnumerable<ProviderMappingDto> providerMapping)
 		{
 			NILocation location = niResponse.Body.Location;
@@ -565,11 +556,10 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, BuildingSilverResponseDto bsResponse, BuildingSilverApiResponseResult bsResult, ProviderMappingDto providerMap, string state)
+		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping )
 		{
-			DataTable dataTable = new DataTable();
-			var row = dataTable.NewRow(); dataTable.Rows.Add(row);
-
+			#region Create dataTable
+            DataTable dataTable = new DataTable();
 			dataTable.Columns.Add("RequestID", typeof(int));
 			dataTable.Columns.Add("QuoteLocationID", typeof(int));
 			dataTable.Columns.Add("Address", typeof(string));
@@ -586,6 +576,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("LataName", typeof(string));
 			dataTable.Columns.Add("AccessMedia", typeof(string));
 			dataTable.Columns.Add("Provider", typeof(string));
+			dataTable.Columns.Add("CustomProduct", typeof(string));
+
 			dataTable.Columns.Add("NPA", typeof(string));
 			dataTable.Columns.Add("NXX", typeof(string));
 			dataTable.Columns.Add("BuildingSilverUniqueKey", typeof(string));
@@ -602,35 +594,67 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteVendor", typeof(string));
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
-
-			row["RequestID"] = bsResponse.RequestId;
-			row["QuoteLocationID"] = bsResponse.QuoteRequestLocationId;
 			
-			row["Address"] = bsResult.street;
-			row["City"] = bsResult.city;
-			row["State"] = state; //bsResult.state;
-			row["ZipCode"] = bsResult.postal;
-			row["MsaName"] = bsResult.msaname;
-			row["Latitude"] = bsResult.latitude;
-			row["Longitude"] = bsResult.longitude;
-			row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
-			row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
-			row["BuildingConnectionStatus"] = bsResult.buildingConnectionStatus;
-			row["ClliCode"] = bsResult.cllicode;
-			row["LataName"] = bsResult.lata;
 
-			row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
-			row["Provider"] = bsResult.provider;
+			#endregion
 
-			row["NPA"] = bsResult.npa;
-			row["NXX"] = bsResult.nxx;
-			row["BuildingSilverUniqueKey"] = bsResult.uniqueKey;
-			row["BuildingSilverLocationID"] = bsResult.globalLocationId;
+			void AddDataRow(ProviderMappingDto providerMap, BuildingSilverApiResponseResult bsResult)
+            {
+				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 
-			row["GraniteAccessType"] = providerMap.GraniteAccessType;
-			row["GraniteVendor"] = providerMap.GraniteProvider;
-			row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
-			//sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+				row["RequestID"] = buildingSilverResponseDto.RequestId;
+				row["QuoteLocationID"] = buildingSilverResponseDto.QuoteRequestLocationId;
+
+				row["Address"] = bsResult.street;
+				row["City"] = bsResult.city;
+				row["State"] = GetStateByName(bsResult.state);
+				row["ZipCode"] = bsResult.postal;
+				row["MsaName"] = bsResult.msaname;
+				row["Latitude"] = bsResult.latitude;
+				row["Longitude"] = bsResult.longitude;
+				row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
+				row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
+				row["BuildingConnectionStatus"] = bsResult.buildingConnectionStatus;
+				row["ClliCode"] = bsResult.cllicode;
+				row["LataName"] = bsResult.lata;
+
+				row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
+				row["Provider"] = bsResult.provider;
+				row["CustomField"] = providerMap.CustomProducts;
+
+				row["NPA"] = bsResult.npa;
+				row["NXX"] = bsResult.nxx;
+				row["BuildingSilverUniqueKey"] = bsResult.uniqueKey;
+				row["BuildingSilverLocationID"] = bsResult.globalLocationId;
+
+				row["GraniteAccessType"] = providerMap.GraniteAccessType;
+				row["GraniteVendor"] = providerMap.GraniteProvider;
+				row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
+				
+			}
+
+
+            foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
+			{
+				
+				var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider.ToLower()
+				&& bsResult.accessMediums != null && p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower()
+				&& ( (bsResult.customField == null || string.IsNullOrEmpty(bsResult.customField.customproducts)) ? true 
+				: p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower())  /* check customeProduct too if not Null*/
+				).FirstOrDefault();
+				
+				if (providerMap == null)
+				{
+					continue;
+				}
+
+				_logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
+					+ (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
+				
+				AddDataRow(providerMap, bsResult);
+			}
+                
+
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
@@ -640,7 +664,14 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return errInfoOut;
 		}
-
+		
+		/// <summary>
+		/// AddParameter: Add CMS response 
+		/// </summary>
+		/// <param name="sqlCommand"></param>
+		/// <param name="quoteRequestId"></param>
+		/// <param name="Responsedto"></param>
+		/// <returns></returns>
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper Responsedto)
 		{
 			DataTable dataTable = new DataTable();
