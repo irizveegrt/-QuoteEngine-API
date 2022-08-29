@@ -1962,12 +1962,7 @@ namespace EbondedCarrier.Services
                     responseRow["ErrorMessage"] = "";
                     if (attResponse.site[0].place != null)
                     {
-                        responseRow["qualTimestamp"] = DateTime.UtcNow;
-                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
-                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
-                        responseRow["siteInvalidityReason"] = "";
-                        responseRow["globalLocationId"] = attResponse.site[0].place.id;
-                        responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                        responseRow["AddressMatchStatus"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
                         responseRow["Address"] = location.Street;
                         responseRow["houseNumberLow"] = addressParsed.houseNumber;
                         responseRow["houseNumberHigh"] = addressParsed.houseNumber;
@@ -1979,6 +1974,12 @@ namespace EbondedCarrier.Services
                         responseRow["City"] = location.City;
                         responseRow["State"] = location.State;
                         responseRow["ZipCode"] = location.Zip;
+                        responseRow["qualTimestamp"] = DateTime.UtcNow;
+                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteInvalidityReason"] = "";
+                        responseRow["globalLocationId"] = attResponse.site[0].place.id;
+                        responseRow["taxGeoCode"] = attResponse.site[0].place.href;
                     }
 
                     if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
