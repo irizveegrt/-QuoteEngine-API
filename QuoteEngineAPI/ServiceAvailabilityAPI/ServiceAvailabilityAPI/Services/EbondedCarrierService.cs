@@ -1000,7 +1000,7 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
                 //Save frontier Response                              
@@ -2828,6 +2828,7 @@ namespace EbondedCarrier.Services
                         dr = dt.NewRow();
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                        dr["ErrorMessage"] = "";
 
                         string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
                         dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
@@ -3128,6 +3129,7 @@ namespace EbondedCarrier.Services
                     dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
                 }
                 dr["PriceDescription"] = "";
+                dr["PriceTier"] = "";
                 dr["MRC"] = 0;
                 dr["NRC"] = 0;
                 dr["PrequalStatus"] = "Failed";
@@ -3170,6 +3172,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString(): "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }
