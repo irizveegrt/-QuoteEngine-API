@@ -581,7 +581,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
-
 		public DataTable WindstreamResponse()
 		{
 			DataTable dt = new DataTable();
