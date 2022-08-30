@@ -10,7 +10,7 @@ namespace ServiceAvailabilityAPI.Models
     public class BuildingSilverResponseDto
     {
         public BuildingSilverResponseDto() { /* NOP */ }
-        public BuildingSilverResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId)//, Location location)
+        public BuildingSilverResponseDto(int requestId, int quoteRequestId, int quoteRequestLocationId)//, Location location)
         {
             RequestId = requestId;
             QuoteRequestId = quoteRequestId;
@@ -52,10 +52,7 @@ namespace ServiceAvailabilityAPI.Models
         public string msaname { get; set; }
         public string latitude { get; set; }
         public string longitude { get; set; }
-        public string primaryNumber { get; set; }
-        public string streetName { get; set; }
-        public string streetSuffix { get; set; }
-        public string plus4Code { get; set; }
+        public string building_notes { get; set; }
         public string[] buildingCategory { get; set; }
         public string networkBuildStatus { get; set; }
         public string buildingConnectionStatus { get; set; }
@@ -67,17 +64,38 @@ namespace ServiceAvailabilityAPI.Models
         public string npa { get; set; }
         public string nxx { get; set; }
         public string npanxx { get; set; }
+        public int installIntervalValue { get; set; }
         public string uniqueKey { get; set; }
         public string globalLocationId { get; set; }
-        public string building_notes { get; set; }
-        public int installIntervalValue { get; set; }
-        public string minimumCircuitLevel { get; set; }
+        public Customfield customField { get; set; }
+        public Servicespeedlist[] serviceSpeedList { get; set; }
+        public string primaryNumber { get; set; }
+        public string streetName { get; set; }
+        public string streetSuffix { get; set; }
+        public string demarccode { get; set; }
+        public string fiberOwnership { get; set; }
         public int minimumQuantity { get; set; }
-        public string handoffType { get; set; }
         public string distanceBandValue { get; set; }
-        public string indatelPricingZone { get; set; }
+        public string plus4Code { get; set; }
+        public string customerKey { get; set; }
         public string level3PricingZone { get; set; }
         public string sprintPricingZone { get; set; }
+    }
+
+    public class Customfield
+    {
+        public string customproducts { get; set; }
+    }
+
+    public class Servicespeedlist
+    {
+        public string serviceName { get; set; }
+        public string speedName { get; set; }
+        public string buildingSpeedOption { get; set; }
+        public string pricingChannel { get; set; }
+        public string networkConnectionStatus { get; set; }
+        public string buildingConnectionStatus { get; set; }
+        public string currencyType { get; set; }
     }
 
 }

@@ -144,7 +144,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     ProductTech         = sqlDataReader.GetStringEx("ProductTech"),
                                     GraniteProvider     = sqlDataReader.GetStringEx("GraniteProvider"),
                                     GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
-                                    GraniteAccessType   = sqlDataReader.GetStringEx("GraniteAccessType")
+                                    GraniteAccessType   = sqlDataReader.GetStringEx("GraniteAccessType"),
+                                    CustomProducts      = sqlDataReader.GetStringEx("CustomProducts")
                                 });
                             }
                         }
