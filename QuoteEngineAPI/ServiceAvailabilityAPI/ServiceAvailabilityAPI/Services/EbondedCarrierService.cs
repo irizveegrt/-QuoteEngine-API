@@ -2830,7 +2830,7 @@ namespace EbondedCarrier.Services
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
                         dr["ErrorMessage"] = "";
 
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
