@@ -325,34 +325,36 @@ namespace ServiceAvailabilityAPI.Services
             {
                     cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
-                    if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
-                        foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
-                        {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
                         #region Apply Request Filter: update from above db resultset
-                        
-                        //RuleE1 : Equipment
+
+                        //RuleE1 : Equipment : Always only one
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
                             //todo : Review
-                            cmsRequest.ProductAccessType = cmsProductDetailsDto.ProductGroup;
                             cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode;
+                            cmsRequest.ProductLayer = "Equipment";
+                            cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
+                            cmsRequest.IpType = null;
                         }
                         #endregion
 
                         cmsApiRequests.Add(cmsRequest);
                     }
 
-                        //RequestID
-                        List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
-                        int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
-                        cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Equipment");
 
-                        if (RequestDbId != -1 || cmsApiResponseWrapper != null)
-                        {
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
 
                         #region Response Filter
 
@@ -361,44 +363,46 @@ namespace ServiceAvailabilityAPI.Services
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                         dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
+                        //Lastly again //Filter one if still exists more for same id - For ALL incase
+                        {
+                            var item = dto.OrderBy(c => c.Cost).FirstOrDefault();
+                            dto.RemoveAll(s => s.Index != item.Index);
+                        }
+
                         #endregion
 
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
-                            {
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
-                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                                
-                            }
-                            else //saved failed
-                            {
-
-                            }
-
-                        }
-                        //else //No returned from CMS Api or save failed
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
 
                         }
 
                     }
-                    else
+                    
+                    //No returned from CMS Api or save failed
                     {
-                        _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                        //update status- Final 
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
-
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
 
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
-               
-
-
+                }
 
             }
             catch (Exception ex)
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
 

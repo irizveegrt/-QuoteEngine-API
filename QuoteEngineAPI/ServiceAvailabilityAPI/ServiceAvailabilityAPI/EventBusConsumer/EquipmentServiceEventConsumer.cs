@@ -62,9 +62,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                 {
                     _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                    
-                    // CMS API invocation : product Loop is inside QuerycmsApi
-                    //to do var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
+
+                    // CMS API invocation :
+                    if (_pimResponse != null)
+                    {
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
+                    }
                 }
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);

@@ -22,7 +22,7 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests)
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType="Broadband")
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -36,7 +36,10 @@ namespace NetworkIntelligence.Services
                 var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
 
                 var restClient = new RestClient();
-                var restRequest = new RestRequest(_config.CmsApiConfig.CmsBaseUrl, Method.Post)
+                string responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                                       : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+
+                var restRequest = new RestRequest(responseString, Method.Post)
                     .AddHeader("Authorization", "Bearer "+ accessToken)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
