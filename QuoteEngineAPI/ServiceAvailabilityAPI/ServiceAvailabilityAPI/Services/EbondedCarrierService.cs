@@ -1017,7 +1017,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
