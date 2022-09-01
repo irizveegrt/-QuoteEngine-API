@@ -250,6 +250,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteNetworkStatus", SqlDbType.VarChar,100),
 
 				};
 
@@ -349,20 +350,13 @@ namespace ServiceAvailabilityAPI.Repositories
 									continue;  //skip todo : confirm with Boyan
                                 }
 
-								/* Pim Category - Doing at GetPIMSearchRecord_DIA()
-								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
-								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
-								record.SetValue(record.GetOrdinal("GraniteProductDescription"), "DIA");
-								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER 3" );
-
-								record.SetValue(record.GetOrdinal("GraniteProductDetail1"),(sku.amount_type=="MRC"? "MONTHLY SERVICE" : "STATIC"));
-								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
-								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
-								*/
+								/* Pim Category: Granite* fields used in Pim inputs */
 								
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
 								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name, productType));
-								
+
+								record.SetValue(record.GetOrdinal("GraniteNetworkStatus"), DoMapVendorToGrtNewtork(pd.provider_name));
+
 								string strConvertUnit = "KBPS";
 								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strConvertSpeed);
@@ -448,6 +442,26 @@ namespace ServiceAvailabilityAPI.Repositories
 					return providerName.ToUpper();
 			} 
         }
+		public string DoMapVendorToGrtNewtork(string providerName)
+		{
+			List<string> strOnNet = new List<string>() { "Alpheus", "Altice", "Arvig", "AT&T ASE", "AT&T Blitz", "AT&T Promo Tier", "Atlantic Broadband", "Bell Canada", "C Spire", "CenturyLink MOE", "CenturyLink+", "Cincinnati Bell", "Comcast Fiber", "Comcast HFC", "Consolidated Legacy", "Cox", "Cox HFC", "Crown Castle", "FairPoint", "FiberLight", "FirstLight", "Frontier - EPATH", "Hargray", "IndaTel", "Level 3 (TWT)", "Lightpath", "Mediacom", "MetroNet", "Midco", "Pilot Fiber", "Rogers", "Segra", "Sparklight", "Telus", "Uniti", "Verizon", "Verizon TLS", "Wave", "WOW HFC", "WOW!", "Zayo", "Ziply" };
+
+			List<string> strOffNet = new List<string>() { "AireSpring", "AT&T ADI", "Beyond Reach", "CenturyLink", "Centurylink Fiber+", "Cogent", "Dobson", "Frontier -EIA", "GeoLinks", "GTT", "Hawaii Telecom", "Level 3 (Legacy)", "LS Network", "McDonough Telco", "Nex-Tech", "Nitel", "Shaw", "Southern Light", "Spectrum", "Towerstream", "TPx", "Verizon IDE", "Windstream", "Windstream Fixed Wireless" };
+
+
+			if (strOnNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
+			{
+				return "OnNet";
+			}
+			else if (strOffNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
+			{
+				return "OffNet";
+			}
+
+			return "OffNet";
+
+			
+		}
 
 		/// <summary>
 		/// Granite uses Kbps speed in PIM
