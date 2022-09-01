@@ -911,7 +911,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = true;
+                        dto.PrequalResponse = ZiplyResponse;
                         dto.Status = "success";
                     }
                 }
