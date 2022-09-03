@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
 using QuoteEngineAPI.EventBusConsumer;
 using QuoteEngineAPI.Service;
+using System;
 
 namespace QuoteEngineAPI
 {
@@ -32,7 +33,7 @@ namespace QuoteEngineAPI
                 options.ApplicationCode = "QE";
                 options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("QuoteSqlServerConnectionString");
             });
-
+           
             services.Configure<ServerConfiguration>(options =>
             {
                 options.AddressUrl = Configuration.GetSection("Server:Address_Service")["Url"];
@@ -48,7 +49,32 @@ namespace QuoteEngineAPI
                 options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
                 options.SFOrigin = Configuration.GetSection("Server:SFConfig")["SFOrigin"];
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
+
+                //Dyn Env if available.
+
+                options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];
+                options.Env1_BaseUrl = Configuration.GetSection("Server:SFConfig:Env1")["baseUrl"];
+                options.Env1_Username = Configuration.GetSection("Server:SFConfig:Env1")["userName"];
+                options.Env1_Password = Configuration.GetSection("Server:SFConfig:Env1")["password"];
+                options.Env1_ClientID = Configuration.GetSection("Server:SFConfig:Env1")["clientId"];
+                options.Env1_ClientSecret = Configuration.GetSection("Server:SFConfig:Env1")["ClientSecret"];
+
+                options.Env2_Name = Configuration.GetSection("Server:SFConfig:Env2")["EnvName"];
+                options.Env2_BaseUrl = Configuration.GetSection("Server:SFConfig:Env2")["baseUrl"];
+                options.Env2_Username = Configuration.GetSection("Server:SFConfig:Env2")["userName"];
+                options.Env2_Password = Configuration.GetSection("Server:SFConfig:Env2")["password"];
+                options.Env2_ClientID = Configuration.GetSection("Server:SFConfig:Env2")["clientId"];
+                options.Env2_ClientSecret = Configuration.GetSection("Server:SFConfig:Env2")["ClientSecret"];
+
+                options.Env3_Name = Configuration.GetSection("Server:SFConfig:Env3")["EnvName"];
+                options.Env3_BaseUrl = Configuration.GetSection("Server:SFConfig:Env3")["baseUrl"];
+                options.Env3_Username = Configuration.GetSection("Server:SFConfig:Env3")["userName"];
+                options.Env3_Password = Configuration.GetSection("Server:SFConfig:Env3")["password"];
+                options.Env3_ClientID = Configuration.GetSection("Server:SFConfig:Env3")["clientId"];
+                options.Env3_ClientSecret = Configuration.GetSection("Server:SFConfig:Env3")["ClientSecret"];
             });
+
+         
 
             services.AddCors(option =>
             {
@@ -109,6 +135,11 @@ namespace QuoteEngineAPI
 
             services.AddHealthChecks()
                 .AddSqlServer(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+        }
+
+        private object GetEnv(string v)
+        {
+            throw new System.NotImplementedException();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

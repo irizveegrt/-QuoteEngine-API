@@ -279,6 +279,7 @@ namespace DomainQE.Repositories
 			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);

@@ -87,6 +87,12 @@ namespace QuoteEngineAPI.Controllers
             try
             {
                 _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
+                var referer = Request.Headers["Referer"];
+                if(!String.IsNullOrEmpty(referer))
+                {
+                        request.Environment = referer;
+                        _logger.LogInformation("Header: {Key}: {Value}", "Referer", referer);
+                }
                 int qId = -1;
                 if (request == null)
                 {
