@@ -581,7 +581,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 
 		}
-
 		public DataTable WindstreamResponse()
 		{
 			DataTable dt = new DataTable();
@@ -603,6 +602,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("State", typeof(string));
 			dt.Columns.Add("ZipCode", typeof(string));
 			dt.Columns.Add("PriceDescription", typeof(string));
+			dt.Columns.Add("PriceTier", typeof(string));
 			dt.Columns.Add("MRC", typeof(decimal));
 			dt.Columns.Add("NRC", typeof(decimal));
 			dt.Columns.Add("PrequalStatus", typeof(string));

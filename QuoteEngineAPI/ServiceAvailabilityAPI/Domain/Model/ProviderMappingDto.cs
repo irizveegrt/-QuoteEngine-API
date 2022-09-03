@@ -8,5 +8,6 @@
         public string  GraniteProvider     { get; set; }
         public string  GraniteProductGroup { get; set; }
         public string  GraniteAccessType   { get; set; }
+        public string CustomProducts { get; set; }
     }
 }
