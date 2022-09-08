@@ -911,7 +911,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = true;
+                        dto.PrequalResponse = ZiplyResponse;
                         dto.Status = "success";
                     }
                 }
@@ -1000,7 +1000,7 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                // if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
                 //Save frontier Response                              
@@ -1017,7 +1017,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1962,12 +1962,7 @@ namespace EbondedCarrier.Services
                     responseRow["ErrorMessage"] = "";
                     if (attResponse.site[0].place != null)
                     {
-                        responseRow["qualTimestamp"] = DateTime.UtcNow;
-                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
-                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
-                        responseRow["siteInvalidityReason"] = "";
-                        responseRow["globalLocationId"] = attResponse.site[0].place.id;
-                        responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                        responseRow["AddressMatchStatus"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
                         responseRow["Address"] = location.Street;
                         responseRow["houseNumberLow"] = addressParsed.houseNumber;
                         responseRow["houseNumberHigh"] = addressParsed.houseNumber;
@@ -1979,6 +1974,12 @@ namespace EbondedCarrier.Services
                         responseRow["City"] = location.City;
                         responseRow["State"] = location.State;
                         responseRow["ZipCode"] = location.Zip;
+                        responseRow["qualTimestamp"] = DateTime.UtcNow;
+                        responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                        responseRow["siteInvalidityReason"] = "";
+                        responseRow["globalLocationId"] = attResponse.site[0].place.id;
+                        responseRow["taxGeoCode"] = attResponse.site[0].place.href;
                     }
 
                     if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
@@ -2098,6 +2099,27 @@ namespace EbondedCarrier.Services
                 responseRow["ErrorMessage"] = "";
                 responseRow["qualTimestamp"] = DateTime.UtcNow;
                 responseRow["addressValid"] = "";
+
+                if (attResponse.site[0].place != null)
+                {
+                    responseRow["qualTimestamp"] = DateTime.UtcNow;
+                    responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                    responseRow["siteQualified"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                    responseRow["siteInvalidityReason"] = "";
+                    responseRow["globalLocationId"] = attResponse.site[0].place.id;
+                    responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                    responseRow["Address"] = location.Street;
+                    responseRow["houseNumberLow"] = addressParsed.houseNumber;
+                    responseRow["houseNumberHigh"] = addressParsed.houseNumber;
+                    responseRow["streetName"] = addressParsed.streetName;
+                    responseRow["StreetThoroughfare"] = addressParsed.thoroughfare;
+                    responseRow["unitValue"] = addressParsed.unitValue;
+                    responseRow["levelValue"] = addressParsed.elevationValue;
+                    responseRow["structureValue"] = addressParsed.structureValue;
+                    responseRow["City"] = location.City;
+                    responseRow["State"] = location.State;
+                    responseRow["ZipCode"] = location.Zip;
+                }
 
                 responseRow["siteQualified"] = "";
                 responseRow["siteInvalidityReason"] = "";
@@ -2806,13 +2828,13 @@ namespace EbondedCarrier.Services
                         dr = dt.NewRow();
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                        dr["ErrorMessage"] = "";
 
-                        string thoroughfare = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value.ToString() : "";
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + thoroughfare;
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = thoroughfare;
+                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
                         dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                         dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                         dr["State"] = FrontierPrequalReponse.location[0].state.Value;
@@ -3106,6 +3128,7 @@ namespace EbondedCarrier.Services
                     dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
                 }
                 dr["PriceDescription"] = "";
+                dr["PriceTier"] = "";
                 dr["MRC"] = 0;
                 dr["NRC"] = 0;
                 dr["PrequalStatus"] = "Failed";
@@ -3148,6 +3171,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString() : "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }
