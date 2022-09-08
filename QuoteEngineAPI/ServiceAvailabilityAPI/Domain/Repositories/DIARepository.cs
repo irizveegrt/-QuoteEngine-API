@@ -15,8 +15,8 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
-    public class DIARepository
-    {
+	public class DIARepository
+	{
 		private DatabaseOptions _databaseOptions;
 		private ILogger _logger;
 
@@ -26,7 +26,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = loggerFactory.CreateLogger<DIARepository>();
 		}
 
-		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig="", string rfqNumber="")
+		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig = "", string rfqNumber = "")
 		{
 			if (newServiceAvailability == null)
 			{
@@ -36,16 +36,16 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			var p = new DynamicParameters();
 
-			p.Add("@RequestTypeID", value: newServiceAvailability.RequestTypeID, dbType: DbType.Int32, direction: ParameterDirection.Input); 
-			
-			p.Add("@QuoteRequestLocationProductIDs", GetIDsTableParameter(newServiceAvailability).AsTableValuedParameter("[dbo].[IDs]")); 
+			p.Add("@RequestTypeID", value: newServiceAvailability.RequestTypeID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+			p.Add("@QuoteRequestLocationProductIDs", GetIDsTableParameter(newServiceAvailability).AsTableValuedParameter("[dbo].[IDs]"));
 
 			p.Add("@RFQNumber", value: rfqNumber, dbType: DbType.String, direction: ParameterDirection.Input);
-			
+
 			p.Add("@configString", value: stringconfig, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@PartnerRequestID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
-	
+
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -54,7 +54,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
 			await cnn.QueryAsync("Serviceability.SavePartnerRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-			
+
 			if (p.Get<dynamic>("@PartnerRequestID") == null)
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
@@ -83,7 +83,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, MSPostResponse mSPostResponse, string errorMsg = "")
 		{
-			if ( partnerRequestID==0 )
+			if (partnerRequestID == 0)
 			{
 				_logger.LogError($"Error in SaveRFQEasyQuoteResponse, no request type present on ServiceAvailability submitted.");
 				return 0;
@@ -92,18 +92,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			
+
 			if (!string.IsNullOrEmpty(errorMsg))
 			{
 				p.Add("@PartnerStatus", value: "Error", dbType: DbType.String, direction: ParameterDirection.Input);
 				p.Add("@PartnerMessage", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
 			}
 			else
-            {
+			{
 				p.Add("@PartnerStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 			}
 
-			p.Add("@RFQTrackingNumber", value: mSPostResponse == null ?null:  mSPostResponse.rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
+			p.Add("@RFQTrackingNumber", value: mSPostResponse == null ? null : mSPostResponse.rfqTrackNum.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQID", value: mSPostResponse == null ? null : mSPostResponse.rfqId, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: mSPostResponse == null ? null : mSPostResponse.rfqNote, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@CallRemaining", value: mSPostResponse == null ? null : mSPostResponse.callRemaining, dbType: DbType.Int64, direction: ParameterDirection.Input);
@@ -129,9 +129,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID, int quoteLocationProductID, string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg = "")
 		{
-			if (partnerRequestID == 0 )
+			if (partnerRequestID == 0)
 			{
 				_logger.LogError($"Error in SaveAllQuoteDetailsPlusResponse, no request type present on ServiceAvailability submitted.");
 				return 0;
@@ -142,9 +142,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			p.Add("@PartnerRequestID", value: partnerRequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@RFQNumber", value: rfqNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@RFQNotes", value: "", dbType: DbType.String, direction: ParameterDirection.Input);
-			
+
 			if (string.IsNullOrEmpty(errorMsg))
-			{	
+			{
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
 				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber, productType);
 				if (sqlDataRecords.Count > 0)
@@ -153,12 +153,12 @@ namespace ServiceAvailabilityAPI.Repositories
 					return -99;
 			}
 			else
-            {
-				p.Add("@RFQStatus", value: errorMsg== "No quotes returned."?"Completed":"Error", dbType: DbType.String, direction: ParameterDirection.Input);
+			{
+				p.Add("@RFQStatus", value: errorMsg == "No quotes returned." ? "Completed" : "Error", dbType: DbType.String, direction: ParameterDirection.Input);
 				p.Add("@PartnerMessage", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
 			}
 			p.Add("@ResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
-			
+
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -181,62 +181,62 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber, string productType)
 		{
-            var dataTable = new List<SqlDataRecord>();
+			var dataTable = new List<SqlDataRecord>();
 
 			try
 			{
 
 
-                SqlMetaData[] metaData =
-                {
-                    new SqlMetaData("RowID", SqlDbType.Int),
+				SqlMetaData[] metaData =
+				{
+					new SqlMetaData("RowID", SqlDbType.Int),
 					new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
 					new SqlMetaData("RFQNumber", SqlDbType.VarChar,100),
 					new SqlMetaData("ProviderId", SqlDbType.Int),
 					new SqlMetaData("TermMonths", SqlDbType.Int),
 					new SqlMetaData("ProviderName", SqlDbType.VarChar,100),
-                    new SqlMetaData("ExternalQuoteLocationId", SqlDbType.VarChar,255),
-                    new SqlMetaData("ExternalQuoteId", SqlDbType.VarChar,255),
-                    
-					new SqlMetaData("LocationName", SqlDbType.VarChar,255),
-                    new SqlMetaData("Npanxx", SqlDbType.VarChar,10),
-                    new SqlMetaData("address", SqlDbType.VarChar,150),
-                    new SqlMetaData("City", SqlDbType.VarChar,50),
-                    new SqlMetaData("State", SqlDbType.VarChar,50),
-                    new SqlMetaData("Zip", SqlDbType.VarChar,15),
-                    new SqlMetaData("ReadFlag", SqlDbType.VarChar,1),
-                    new SqlMetaData("LocationServiceStatus", SqlDbType.VarChar,10),
-                    new SqlMetaData("LocationBecameReadyOn", SqlDbType.VarChar,200),
+					new SqlMetaData("ExternalQuoteLocationId", SqlDbType.VarChar,255),
+					new SqlMetaData("ExternalQuoteId", SqlDbType.VarChar,255),
 
-                    new SqlMetaData("ProductSku", SqlDbType.VarChar,255),
-                    new SqlMetaData("ProductName", SqlDbType.VarChar,255),
-                    new SqlMetaData("ProductClass", SqlDbType.VarChar,50),
+					new SqlMetaData("LocationName", SqlDbType.VarChar,255),
+					new SqlMetaData("Npanxx", SqlDbType.VarChar,10),
+					new SqlMetaData("address", SqlDbType.VarChar,150),
+					new SqlMetaData("City", SqlDbType.VarChar,50),
+					new SqlMetaData("State", SqlDbType.VarChar,50),
+					new SqlMetaData("Zip", SqlDbType.VarChar,15),
+					new SqlMetaData("ReadFlag", SqlDbType.VarChar,1),
+					new SqlMetaData("LocationServiceStatus", SqlDbType.VarChar,10),
+					new SqlMetaData("LocationBecameReadyOn", SqlDbType.VarChar,200),
+
+					new SqlMetaData("ProductSku", SqlDbType.VarChar,255),
+					new SqlMetaData("ProductName", SqlDbType.VarChar,255),
+					new SqlMetaData("ProductClass", SqlDbType.VarChar,50),
 					new SqlMetaData("ProductSubClass", SqlDbType.VarChar,50),
 					new SqlMetaData("ProductGroup", SqlDbType.VarChar,50),
-                    new SqlMetaData("ProductSubGroup", SqlDbType.VarChar,25),
-                    new SqlMetaData("ProductType", SqlDbType.VarChar,25),
-                    new SqlMetaData("ProductSubType", SqlDbType.VarChar,30),
-                    new SqlMetaData("Distance", SqlDbType.VarChar,30),
-                    new SqlMetaData("PerLocComments", SqlDbType.VarChar,100),
-                    new SqlMetaData("AmountType", SqlDbType.VarChar,10),
-                    new SqlMetaData("Instance", SqlDbType.VarChar,100),
-                    new SqlMetaData("Market", SqlDbType.VarChar,100),
-                    new SqlMetaData("SubMarket", SqlDbType.VarChar,100),
+					new SqlMetaData("ProductSubGroup", SqlDbType.VarChar,25),
+					new SqlMetaData("ProductType", SqlDbType.VarChar,25),
+					new SqlMetaData("ProductSubType", SqlDbType.VarChar,30),
+					new SqlMetaData("Distance", SqlDbType.VarChar,30),
+					new SqlMetaData("PerLocComments", SqlDbType.VarChar,100),
+					new SqlMetaData("AmountType", SqlDbType.VarChar,10),
+					new SqlMetaData("Instance", SqlDbType.VarChar,100),
+					new SqlMetaData("Market", SqlDbType.VarChar,100),
+					new SqlMetaData("SubMarket", SqlDbType.VarChar,100),
 
-                    new SqlMetaData("DistMin", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("DistMax", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("UnitMin", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("UnitMax", SqlDbType.Decimal,8,2),
+					new SqlMetaData("DistMin", SqlDbType.Decimal,8,2),
+					new SqlMetaData("DistMax", SqlDbType.Decimal,8,2),
+					new SqlMetaData("UnitMin", SqlDbType.Decimal,8,2),
+					new SqlMetaData("UnitMax", SqlDbType.Decimal,8,2),
 
 					new SqlMetaData("Quantity", SqlDbType.Int),
-                    new SqlMetaData("Amount", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("Cost", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("Markup", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("Discount", SqlDbType.Decimal,18,2),
-                    new SqlMetaData("Total", SqlDbType.Decimal,8,2),
-                    new SqlMetaData("PromotionGroup", SqlDbType.VarChar,100),
-                    new SqlMetaData("PromotionName", SqlDbType.VarChar,100),
-                    new SqlMetaData("PromotionCode", SqlDbType.VarChar,100),
+					new SqlMetaData("Amount", SqlDbType.Decimal,8,2),
+					new SqlMetaData("Cost", SqlDbType.Decimal,8,2),
+					new SqlMetaData("Markup", SqlDbType.Decimal,8,2),
+					new SqlMetaData("Discount", SqlDbType.Decimal,18,2),
+					new SqlMetaData("Total", SqlDbType.Decimal,8,2),
+					new SqlMetaData("PromotionGroup", SqlDbType.VarChar,100),
+					new SqlMetaData("PromotionName", SqlDbType.VarChar,100),
+					new SqlMetaData("PromotionCode", SqlDbType.VarChar,100),
 
 					//To Granite Transformation
 					new SqlMetaData("GraniteProductFamily", SqlDbType.VarChar,100),
@@ -250,16 +250,17 @@ namespace ServiceAvailabilityAPI.Repositories
 					new SqlMetaData("GraniteVendor", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
+					new SqlMetaData("GraniteNetworkStatus", SqlDbType.VarChar,100),
 
 				};
 
 				int Count = 0;
-                foreach (var qd in quoteDetail.quotes)
-				{	
+				foreach (var qd in quoteDetail.quotes)
+				{
 					foreach (var pd in qd.providers)
-					{	
+					{
 						foreach (var loc in pd.locations)
-						{	
+						{
 							foreach (Sku sku in loc.skus)
 							{
 								SqlDataRecord record = new SqlDataRecord(metaData);
@@ -308,8 +309,8 @@ namespace ServiceAvailabilityAPI.Repositories
 								record.SetValue(record.GetOrdinal("DistMax"), Convert.ToDecimal(sku.dist_max));
 								record.SetValue(record.GetOrdinal("UnitMin"), Convert.ToDecimal(sku.unit_min));
 								record.SetValue(record.GetOrdinal("UnitMax"), Convert.ToDecimal(sku.unit_max));
-								
-								record.SetValue(record.GetOrdinal("Quantity"), Convert.ToInt32( sku.qty));
+
+								record.SetValue(record.GetOrdinal("Quantity"), Convert.ToInt32(sku.qty));
 								record.SetValue(record.GetOrdinal("Amount"), Convert.ToDecimal(sku.amount));
 								record.SetValue(record.GetOrdinal("Cost"), Convert.ToDecimal(sku.cost));
 								record.SetValue(record.GetOrdinal("Markup"), Convert.ToDecimal(sku.markup));
@@ -337,7 +338,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 									strSpeed = strTransform[0].Replace("M", "");
 
-									
+
 								}
 								else if (sku.subgroup.Equals("DS-1")) //e.g "subgroup": "DS-1",
 								{
@@ -345,28 +346,21 @@ namespace ServiceAvailabilityAPI.Repositories
 									strSpeed = sku.type;
 								}
 								else
-								{ 
+								{
 									continue;  //skip todo : confirm with Boyan
-                                }
+								}
 
-								/* Pim Category - Doing at GetPIMSearchRecord_DIA()
-								record.SetValue(record.GetOrdinal("GraniteProductFamily"),"ACCESS" );
-								record.SetValue(record.GetOrdinal("GraniteProductType"), "SERVICE");
-								record.SetValue(record.GetOrdinal("GraniteProductDescription"), "DIA");
-								record.SetValue(record.GetOrdinal("GraniteProductGroup"),"LAYER 3" );
+								/* Pim Category: Granite* fields used in Pim inputs */
 
-								record.SetValue(record.GetOrdinal("GraniteProductDetail1"),(sku.amount_type=="MRC"? "MONTHLY SERVICE" : "STATIC"));
-								record.SetValue(record.GetOrdinal("GraniteProductDetail2"),null);
-								record.SetValue(record.GetOrdinal("GraniteProductDetail3"), null);
-								*/
-								
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
 								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name, productType));
-								
+
+								record.SetValue(record.GetOrdinal("GraniteNetworkStatus"), DoMapVendorToGrtNewtork(pd.provider_name));
+
 								string strConvertUnit = "KBPS";
 								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strConvertSpeed);
-								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"), strConvertUnit ); //e.g 100M
+								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"), strConvertUnit); //e.g 100M
 
 								dataTable.Add(record);
 							}
@@ -448,6 +442,26 @@ namespace ServiceAvailabilityAPI.Repositories
 					return providerName.ToUpper();
 			}
 		}
+		public string DoMapVendorToGrtNewtork(string providerName)
+		{
+			List<string> strOnNet = new List<string>() { "Alpheus", "Altice", "Arvig", "AT&T ASE", "AT&T Blitz", "AT&T Promo Tier", "Atlantic Broadband", "Bell Canada", "C Spire", "CenturyLink MOE", "CenturyLink+", "Cincinnati Bell", "Comcast Fiber", "Comcast HFC", "Consolidated Legacy", "Cox", "Cox HFC", "Crown Castle", "FairPoint", "FiberLight", "FirstLight", "Frontier - EPATH", "Hargray", "IndaTel", "Level 3 (TWT)", "Lightpath", "Mediacom", "MetroNet", "Midco", "Pilot Fiber", "Rogers", "Segra", "Sparklight", "Telus", "Uniti", "Verizon", "Verizon TLS", "Wave", "WOW HFC", "WOW!", "Zayo", "Ziply" };
+
+			List<string> strOffNet = new List<string>() { "AireSpring", "AT&T ADI", "Beyond Reach", "CenturyLink", "Centurylink Fiber+", "Cogent", "Dobson", "Frontier -EIA", "GeoLinks", "GTT", "Hawaii Telecom", "Level 3 (Legacy)", "LS Network", "McDonough Telco", "Nex-Tech", "Nitel", "Shaw", "Southern Light", "Spectrum", "Towerstream", "TPx", "Verizon IDE", "Windstream", "Windstream Fixed Wireless" };
+
+
+			if (strOnNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
+			{
+				return "OnNet";
+			}
+			else if (strOffNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
+			{
+				return "OffNet";
+			}
+
+			return "OffNet";
+
+
+		}
 
 		/// <summary>
 		/// Granite uses Kbps speed in PIM
@@ -456,7 +470,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <param name="unit"></param>
 		/// <returns></returns>
 		public string ConvertToKBPS(string strSpeed, out string unit)
-        {
+		{
 			unit = "KBPS";
 			if (Convert.ToDecimal(strSpeed) >= 1000)
 			{
@@ -484,11 +498,11 @@ namespace ServiceAvailabilityAPI.Repositories
 					from  [Serviceability].[PartnerResponseLocationProductDetail]
 					where PartnerResponseId = @RecordId
 				");
-                  
+
 
 				var productList = await cnn.QueryAsync<PimSearch>(query, parameters);
 
-				return 
+				return
 				(productList == null ? 0 : productList.Count(),
 				 productList == null ? null : productList.ToList()
 				);
@@ -499,7 +513,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// </summary>
 		/// <param name="partnerResponseID"></param>
 		/// <returns></returns>
-		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet )> GetServiceabilityResponse(int partnerResponseID)
+		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet)> GetServiceabilityResponse(int partnerResponseID)
 		{
 
 			var p = new DynamicParameters();
@@ -517,9 +531,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			var result1 = results.Read<dynamic>();
 			var result2 = results.Read<GraniteDefaultRateAndCost>();
 			return
-				results==null ? (0, null,null) : (2, result1, result2.ToList());
-               
-        }
+				results == null ? (0, null, null) : (2, result1, result2.ToList());
+
+		}
 
 
 
