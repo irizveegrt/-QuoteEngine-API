@@ -80,8 +80,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
 
                     // Checking whether the state and the carrier are null
-
-                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && !string.IsNullOrEmpty(returnEventData1.StateCode))
+                    //LEC is NOT NULL and State is null : take A3 send state
+                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && 
+                        (!string.IsNullOrEmpty(returnEventData1.StateCode) || (!string.IsNullOrEmpty(context.Message.QuoteLocationState)) )
+                       )
                     {
                         // Calling the Save Proc to save the Internal response
 
@@ -94,11 +96,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             GraniteProductGroup = context.Message.productGroup,
                             GraniteProductFamily = context.Message.productFamily,
                             GraniteVendor = returnEventData1.Carrier,
-                            State = returnEventData1.StateCode,
+                            State = string.IsNullOrEmpty(returnEventData1.StateCode) ? context.Message.QuoteLocationState : returnEventData1.StateCode,
                             UsageGroup = returnEventData1.UsageGroup,
                             RateGroup = returnEventData1.RateGroup,
                             GraniteProductType = context.Message.ProductType,
-                            //USOC = "ACCEL",
                             term = context.Message.term,
                             Vendor = context.Message.vendor
                         };
@@ -119,7 +120,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                      }
                     else
                     {
-                        _logger.LogError("POTSServiceEventConsumer Exception State and Carrier not Defined");
+                        _logger.LogError("POTSServiceEventConsumer Exception Carrier or State is not Defined");
                         await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
 
                     }
