@@ -695,7 +695,11 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("IpType", typeof(string));
 			dataTable.Columns.Add("ProductAccessSubType", typeof(string));
 
-			
+			dataTable.Columns.Add("ProductName", typeof(string));
+			dataTable.Columns.Add("ProductPartNumber", typeof(string));
+			dataTable.Columns.Add("MSRP", typeof(decimal));
+
+
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
 			
 			foreach (var cmsApiResponse in dto)
@@ -720,6 +724,10 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["Country"]				= cmsApiResponse.Country;
 				row["IpType"]			    = cmsApiResponse.IpType;
 				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
+
+				row["ProductName"] = cmsApiResponse.ProductName?.ToString();
+				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
+				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
