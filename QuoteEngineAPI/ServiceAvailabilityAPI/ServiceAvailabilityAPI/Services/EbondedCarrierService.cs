@@ -649,6 +649,8 @@ namespace EbondedCarrier.Services
 
                         OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
 
+                        //var test = Serializer.SerializeToXmlString(clRequest);
+
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
