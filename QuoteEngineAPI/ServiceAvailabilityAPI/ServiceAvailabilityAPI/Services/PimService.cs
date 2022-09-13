@@ -1093,7 +1093,7 @@ namespace ServiceAvailabilityAPI.Services
                     StateCode = item.State,
                     VendorName = item.GraniteVendor,
                     ContractTerm = _term,
-                    Market = null,
+                    Market = item.Market,
                     // Filter in response ProductAlias= item.GraniteProductAlias and Speed
                 });
 

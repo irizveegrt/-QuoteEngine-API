@@ -172,6 +172,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
 									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
 
+									//market needed for windstream tiers
 									Market = sqlDataReader.GetStringEx("GraniteMarket")
                                 });
 							}
