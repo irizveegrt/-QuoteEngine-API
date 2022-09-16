@@ -983,7 +983,7 @@ namespace ServiceAvailabilityAPI.Services
                         VendorName = itemGrtVendor,// item.GraniteVendor,
                         ContractTerm = _term,
 
-                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
+                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType,
                         CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
 
@@ -1093,7 +1093,7 @@ namespace ServiceAvailabilityAPI.Services
                     StateCode = item.State,
                     VendorName = item.GraniteVendor,
                     ContractTerm = _term,
-                    Market = item.Market,
+                    Market = null,
                     // Filter in response ProductAlias= item.GraniteProductAlias and Speed
                 });
 
