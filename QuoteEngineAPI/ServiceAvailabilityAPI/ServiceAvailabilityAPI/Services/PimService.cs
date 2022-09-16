@@ -901,7 +901,7 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes =null)
+        public async Task<List<PimSearch>> GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes =null)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -966,6 +966,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
                     }
+                    
 
                     //1.Circuit : Filter by Speed for response
                     listPimSearch.Add(
@@ -983,7 +984,7 @@ namespace ServiceAvailabilityAPI.Services
                         VendorName = itemGrtVendor,// item.GraniteVendor,
                         ContractTerm = _term,
 
-                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType,
+                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
                         CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
 
@@ -1065,7 +1066,7 @@ namespace ServiceAvailabilityAPI.Services
 
             return listPimSearch;
         }
-        protected async Task<List<PimSearch>> GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item)
+        public async Task<List<PimSearch>> GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
