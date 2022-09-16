@@ -983,7 +983,7 @@ namespace ServiceAvailabilityAPI.Services
                         VendorName = itemGrtVendor,// item.GraniteVendor,
                         ContractTerm = _term,
 
-                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? null : marketType.MarketType,
+                        Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
                         CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
 
