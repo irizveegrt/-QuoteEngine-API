@@ -30,7 +30,7 @@ namespace Domain.Model
         public string GraniteAccessType { get; set; }
         public string GraniteVendor { get; set; }
         public string GraniteProductAlias { get; set; }
-
+        public string Market { get; set; }
 
 
     }

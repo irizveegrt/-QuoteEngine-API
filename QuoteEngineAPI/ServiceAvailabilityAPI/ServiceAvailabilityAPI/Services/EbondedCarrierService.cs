@@ -649,6 +649,8 @@ namespace EbondedCarrier.Services
 
                         OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
 
+                        //var test = Serializer.SerializeToXmlString(clRequest);
+
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
@@ -911,7 +913,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = ZiplyResponse;
+                        dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
                 }
@@ -1017,7 +1019,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1181,7 +1183,7 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType == intStreetType)
+                            else if (prevStreetType == intStreetType || prevStreetType != intStreetType)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
                             }
@@ -2830,7 +2832,7 @@ namespace EbondedCarrier.Services
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
                         dr["ErrorMessage"] = "";
 
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath.Value;
+                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
@@ -3171,7 +3173,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
-                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString() : "";
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", "") : "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }
