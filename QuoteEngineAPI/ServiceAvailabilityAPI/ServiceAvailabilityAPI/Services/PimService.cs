@@ -966,6 +966,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
                     }
+                    
 
                     //1.Circuit : Filter by Speed for response
                     listPimSearch.Add(
