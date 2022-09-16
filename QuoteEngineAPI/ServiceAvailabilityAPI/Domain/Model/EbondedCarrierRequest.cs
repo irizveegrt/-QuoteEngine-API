@@ -100,7 +100,6 @@ namespace ServiceAvailabilityAPI.Models
                 [JsonProperty("address")]
                 public Address Address { get; set; }
 
-
                 [JsonProperty("options")]
                 public Options options { get; set; }
             }

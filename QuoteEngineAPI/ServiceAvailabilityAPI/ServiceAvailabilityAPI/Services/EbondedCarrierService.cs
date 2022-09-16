@@ -1023,7 +1023,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -3098,7 +3098,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.options.Modem_rental = "Y";
             //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
             windstreamRequest.options.Bandwidth_needed = "10 MB";
-            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
+            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" && RequestLocation.IPQty != null ? RequestLocation.IPQty : "0";
 
 
             return windstreamRequest;
