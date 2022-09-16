@@ -990,7 +990,7 @@ namespace EbondedCarrier.Services
                 string responseWS = string.Empty;
 
                 //used for debugging
-                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+                //_logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -1003,7 +1003,7 @@ namespace EbondedCarrier.Services
                 }
 
                 //used for debugging
-                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonresponse - " + responseWS);
+                //_logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonresponse - " + responseWS);
 
 
                 if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
@@ -3098,7 +3098,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.options.Modem_rental = "Y";
             //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
             windstreamRequest.options.Bandwidth_needed = "10 MB";
-            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" && RequestLocation.IPQty != null ? RequestLocation.IPQty : "0";
+            windstreamRequest.options.Static_ips = "0";
 
 
             return windstreamRequest;
