@@ -983,7 +983,7 @@ namespace ServiceAvailabilityAPI.Services
                         StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
                         VendorName = itemGrtVendor,// item.GraniteVendor,
                         ContractTerm = _term,
-
+                        //added market for Windstream pricing Tiers
                         Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
                         CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
