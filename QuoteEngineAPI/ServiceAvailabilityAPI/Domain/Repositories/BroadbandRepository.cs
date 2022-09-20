@@ -170,8 +170,10 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias")
-								});
+									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
+
+									Market = sqlDataReader.GetStringEx("GraniteMarket")
+                                });
 							}
 						}
 
