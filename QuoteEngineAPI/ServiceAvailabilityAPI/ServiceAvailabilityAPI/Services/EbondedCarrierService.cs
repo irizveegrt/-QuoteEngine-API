@@ -3128,7 +3128,7 @@ namespace EbondedCarrier.Services
                 {
                     dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
                     dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
-                    dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                    dr["streetNumber"] = Response.AddressInfo[0].Sano;
                     dr["streetName"] = Response.AddressInfo[0].Sasn;
                     dr["streeType"] = Response.AddressInfo[0].Sath;
                     dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
@@ -3163,13 +3163,13 @@ namespace EbondedCarrier.Services
                 dr["ResponseStatus"] = Response.Status;
                 dr["Message"] = Response.Message.ToString();
                 dr["IsQulaified"] = Response.Qualification.Qualified;
-                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth;
-                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth.ToString().Replace(" Range", "");
+                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth.ToString().Replace(" Range", "");
                 dr["Chipset"] = Response.Qualification.Chipset;
 
                 dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
                 dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
-                dr["StreetNumber"] = Response.AddressInfo[0].Sano;
+                dr["streetNumber"] = Response.AddressInfo[0].Sano;
                 dr["streetName"] = Response.AddressInfo[0].Sasn;
                 dr["streeType"] = Response.AddressInfo[0].Sath;
                 dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
