@@ -1187,9 +1187,13 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType == intStreetType || prevStreetType != intStreetType)
+                            else if (prevStreetType == intStreetType)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
+                            }
+                            else if (prevStreetType != -1 && prevStreetType != intStreetType)
+                            {
+                                sAddrLines[0] += char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + StreetTypeList[intStreetType].ToString().Substring(1).ToLower();
                             }
                             else
                             {
