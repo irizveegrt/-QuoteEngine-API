@@ -16,6 +16,8 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using static ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData;
+using static ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
 
@@ -141,6 +143,28 @@ namespace NetworkIntelligence.Services
                     {
                         throw new Exception("Fail response in QueryNetworkIntelligenceApi Message : " + dto.Message + "and status :" + dto.Status);
                     }
+
+
+                    // check for Cableco mapping (coax/hfc) exist in broadband results 
+                    var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
+                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
+
+                    if (isCableCo && isCoaxHFC == null)
+                    {
+                        var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
+                        NIResponseBrodbandResult.AccessMedia = "Coax/HFC";
+                        NIResponseBrodbandResult.MaxAdDown = 1000;
+                        NIResponseBrodbandResult.MaxAdUp = 35;
+                        NIResponseBrodbandResult.MaxCirDown = 0;
+                        NIResponseBrodbandResult.MaxCirUp = 0;
+                        NIResponseBrodbandResult.Tech = "Cable Modem - C DOCSIS 3.1";
+                        NIResponseBrodbandResult.ProviderName = dto.Body.Data.CableCo?.CableProvider;
+
+                        //Add Coax/HFC mapping in results collection to save into DB
+                        dto.Body.Data.Broadband.Result.ToList<NetworkIntelligenceResponseBroadbandResult>().Add(NIResponseBrodbandResult);
+                    }
+
+
 
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
