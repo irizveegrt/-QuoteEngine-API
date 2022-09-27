@@ -160,8 +160,11 @@ namespace NetworkIntelligence.Services
                         NIResponseBrodbandResult.Tech = "Cable Modem - C DOCSIS 3.1";
                         NIResponseBrodbandResult.ProviderName = dto.Body.Data.CableCo?.CableProvider;
 
+                        var result = dto.Body.Data.Broadband.Result;
                         //Add Coax/HFC mapping in results collection to save into DB
-                        dto.Body.Data.Broadband.Result.ToList<NetworkIntelligenceResponseBroadbandResult>().Add(NIResponseBrodbandResult);
+                        Array.Resize(ref result, result.Length + 1);
+                        result[result.Length - 1] = NIResponseBrodbandResult;
+                        dto.Body.Data.Broadband.Result = result;
                     }
 
 
