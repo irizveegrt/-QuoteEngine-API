@@ -47,9 +47,9 @@ namespace Domain.Model
         AttPrequal = 7,
         SpectrumPrequal = 8,
         LumenPrequal = 9,
-        Frontier = 10,
+        FrontierPrequal = 10,
         ZiplyPrequal = 11,
-        Windstream = 12
+        WindstreamPrequal = 12
     }
 
     public enum InternalSourceType

@@ -74,7 +74,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
+                var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10")? true : false;
 
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                 await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());

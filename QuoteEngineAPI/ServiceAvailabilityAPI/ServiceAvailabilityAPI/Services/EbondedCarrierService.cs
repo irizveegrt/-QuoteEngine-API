@@ -990,7 +990,7 @@ namespace EbondedCarrier.Services
                 string responseWS = string.Empty;
 
                 //used for debugging
-                //_logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+                // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -1001,10 +1001,6 @@ namespace EbondedCarrier.Services
                     var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
-
-                //used for debugging
-                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonresponse - " + responseWS);
-
 
                 if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
@@ -1023,7 +1019,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1190,10 +1186,6 @@ namespace EbondedCarrier.Services
                             else if (prevStreetType == intStreetType || prevStreetType != intStreetType)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
-                            }
-                            else if (prevStreetType != -1 && prevStreetType != intStreetType)
-                            {
-                                sAddrLines[0] += char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + StreetTypeList[intStreetType].ToString().Substring(1).ToLower();
                             }
                             else
                             {
@@ -2014,26 +2006,6 @@ namespace EbondedCarrier.Services
                                 upload = namestrs[3].ToString();
                             }
                         }
-                        {
-                            responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
-                        {
-                            responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
-                        }
-
-
-                    }
-                        {
-                            responseRow["AbfInterval"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "FIBERDASTQUALINDICATOR").value;
-                        }
-                        if (attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER") != null)
-                        {
-                            responseRow["insideWireRecommendedCode"] = attResponse.site[0].place.characteristic.FirstOrDefault(item => item.name.ToUpper() == "QUALIFICATIONTIER").value;
-                        }
-
-
-                    }
 
                         responseRow["ServiceType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("serviceCode")).FirstOrDefault().value;
                         responseRow["TransportType"] = attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].characteristic.Where(x => x.name.Contains("accessType")).FirstOrDefault().value;
@@ -2859,12 +2831,12 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
                         dr["ErrorMessage"] = "";
-
+                        
                         dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
+                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : ""; 
                         dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                         dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                         dr["State"] = FrontierPrequalReponse.location[0].state.Value;
@@ -3119,9 +3091,10 @@ namespace EbondedCarrier.Services
             windstreamRequest.Address.Zip = RequestLocation.Zip;
 
             windstreamRequest.options = new EbondedCarrierRequest.Windstream.Options();
-            windstreamRequest.options.Modem_rental = "Y";  
+            windstreamRequest.options.Modem_rental = "Y";
+            //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
             windstreamRequest.options.Bandwidth_needed = "10 MB";
-            windstreamRequest.options.Static_ips = "0";
+            windstreamRequest.options.Static_ips = RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
 
 
             return windstreamRequest;
@@ -3148,7 +3121,7 @@ namespace EbondedCarrier.Services
                 {
                     dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
                     dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
-                    dr["streetNumber"] = Response.AddressInfo[0].Sano;
+                    dr["StreetNumber"] = Response.AddressInfo[0].Sano;
                     dr["streetName"] = Response.AddressInfo[0].Sasn;
                     dr["streeType"] = Response.AddressInfo[0].Sath;
                     dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
@@ -3183,13 +3156,13 @@ namespace EbondedCarrier.Services
                 dr["ResponseStatus"] = Response.Status;
                 dr["Message"] = Response.Message.ToString();
                 dr["IsQulaified"] = Response.Qualification.Qualified;
-                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth.ToString().Replace(" Range", "");
-                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth.ToString().Replace(" Range", "");
+                dr["maximumDownloadSpeed"] = Response.Qualification.MaxBandwidth;
+                dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
                 dr["Chipset"] = Response.Qualification.Chipset;
 
                 dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
                 dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
-                dr["streetNumber"] = Response.AddressInfo[0].Sano;
+                dr["StreetNumber"] = Response.AddressInfo[0].Sano;
                 dr["streetName"] = Response.AddressInfo[0].Sasn;
                 dr["streeType"] = Response.AddressInfo[0].Sath;
                 dr["streetSuffix"] = Response.AddressInfo[0].Sass != null ? Response.AddressInfo[0].Sass.ToString() : "";
@@ -3200,7 +3173,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
-                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", "") : "";
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", ""): "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }

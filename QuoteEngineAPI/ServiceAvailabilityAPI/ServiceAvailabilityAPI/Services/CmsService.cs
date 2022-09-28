@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
-{
+{   
     public class CmsService
     {
         #region Fields
@@ -93,7 +93,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule : Main Service and IP
-                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                else if ( cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
                                 {
                                     cmsRequest.ElementQuantity = null;
                                     //if (cmsProductDetailsDto.VendorName == "ATT")
@@ -108,7 +108,7 @@ namespace ServiceAvailabilityAPI.Services
                                     _term = cmsProductDetailsDto.ContractTerm;
                                     cmsRequest.Term = null;
                                 }
-
+                                
                                 //Rule4: Equipment: Modem
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
@@ -137,13 +137,13 @@ namespace ServiceAvailabilityAPI.Services
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
-                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}" , quoteRequestLocationProductId);
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
-
+                            
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
-
+                            
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                             dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
@@ -168,19 +168,19 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule Main Service
-                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors==false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
                                 {
-
+                                   
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
                                         .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
                                         .FirstOrDefault();
-                                    if (item == null)
+                                    if(item == null)
                                     {
-                                        item = dto.Where(s => s.CallerQueryId == id &&
-                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
-                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
-                                        .FirstOrDefault();
+                                       item = dto.Where(s => s.CallerQueryId == id &&
+                                                   s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                       .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                       .FirstOrDefault();
                                     }
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
@@ -258,14 +258,6 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
 
-                                //Lastly again //Filter one if still exists more for same id - For ALL incase
-                                {
-                                    var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
-                                    if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
-                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
-                                }
-
-
                             }
                             #endregion
 
@@ -313,7 +305,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand " + ex.Message.ToString());
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand "+ ex.Message.ToString());
                 return false;
             }
 
@@ -331,7 +323,7 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
@@ -391,7 +383,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                     }
-
+                    
                     //No returned from CMS Api or save failed
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());

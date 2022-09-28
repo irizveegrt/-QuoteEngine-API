@@ -22,7 +22,7 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType = "Broadband")
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType="Broadband")
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -40,7 +40,7 @@ namespace NetworkIntelligence.Services
                                        : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
 
                 var restRequest = new RestRequest(responseString, Method.Post)
-                    .AddHeader("Authorization", "Bearer " + accessToken)
+                    .AddHeader("Authorization", "Bearer "+ accessToken)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
 
@@ -54,8 +54,8 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper.CheckError();
             }
-            catch (Exception ex)
-            {
+            catch (Exception ex) 
+            { 
                 _logger.LogError("CmsApiClient.Query Exception - {0} ", ex);
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);

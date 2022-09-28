@@ -18,12 +18,12 @@ namespace StandardAddressDataAccess
 	{
 		private DatabaseOptions _databaseOptions;
 		private ILogger _logger;
-
-		public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+		
+        public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
 		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<StandardAddressRepository>();
-		}
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<StandardAddressRepository>();
+        }
 
 		public async Task<int> SaveRequest(List<Address> addresses)
 		{
@@ -67,10 +67,10 @@ namespace StandardAddressDataAccess
 				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
 			}
 
-			return ((p.Get<dynamic>("@RequestID") == null) ?
-				-1 :
+			return ((p.Get<dynamic>("@RequestID") == null) ? 
+				-1 : 
 				p.Get<int>("@RequestID"));
-
+				
 		}
 		public DataTable GetAddressRequestDataTable(ref List<Address> addresses)
 		{
@@ -95,9 +95,9 @@ namespace StandardAddressDataAccess
 			DataTable dtTableType = GetAddressReponseDataTable(addresses);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
-
+			
 			p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@StandardizationRequestID", RequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@StandardizationRequestID",RequestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@AddressData", value: dtTableType.AsTableValuedParameter("[Addresses].[AddressResponse]"));
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -129,8 +129,8 @@ namespace StandardAddressDataAccess
 		{
 			DataTable dtTable = CreateAddressReponseDataTable("Addresses.AddressResponse");
 
-			foreach (var item in addresses)
-			{
+			foreach(var item in addresses)
+            {
 				DataRow drow = dtTable.NewRow();
 
 				drow["QuoteRequestLocationId"] = item.RecordID;
@@ -178,7 +178,7 @@ namespace StandardAddressDataAccess
 
 		public static Dictionary<string, string> GetResultCodeList()
 		{
-			var AddressCodeDesp = new Dictionary<string, string>() { };
+			var AddressCodeDesp = new Dictionary<string, string>(){};
 
 			//AE
 			AddressCodeDesp.Add("AE01", "Postal Code Error/General Error");
@@ -278,7 +278,7 @@ namespace StandardAddressDataAccess
 					}
 				}
 
-				return resultRtnCodeList.Aggregate((a, b) => a + ", " + b);
+				return  resultRtnCodeList.Aggregate((a, b) => a + ", " + b);
 			}
 
 
