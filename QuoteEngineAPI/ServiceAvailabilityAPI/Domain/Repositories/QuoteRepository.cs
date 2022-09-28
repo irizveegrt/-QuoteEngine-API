@@ -1,235 +1,183 @@
-﻿using Dapper;
-using DomainQE.Configuration;
-using DomainQE.Models;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Microsoft.SqlServer.Server;
-using QE.Business.Entities;
+﻿#region Using
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Dapper;
+using Domain.Configuration;
+using Domain.SARepositories.Extensions;
+using ServiceAvailabilityAPI.Models;
+using Microsoft.SqlServer.Server;
+using QE.Business.Entities;
+using Domain.Model;
+#endregion
 
-namespace DomainQE.Repositories
+namespace ServiceAvailabilityAPI.Repositories
 {
     public class QuoteRepository
     {
-        private DatabaseOptions _databaseOptions;
-        private ILogger _logger;
-
-        public QuoteRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
         {
-            _databaseOptions = databaseOptions.Value;
-            _logger = loggerFactory.CreateLogger<QuoteRepository>();
+            _logger = logger; _databaseOptions = databaseOptions.Value;
         }
-        public async Task UpdateQuoteStatus(int quoteid, string status)
+
+        public async Task<int> GetQuoteRequeatIdFromLocationId(int quoteRequestLocationId)
         {
-            if (quoteid <= 0 || string.IsNullOrEmpty(status))
+            int quoteRequestId = 0;
+
+            try
             {
-                _logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
-                return;
-            }
-
-
-            var p = new DynamicParameters();
-            p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteRequestStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-
-            if (p.Get<dynamic>("@ReturnCode") != null)
-            {
-                int errorCode = p.Get<int>("@ReturnCode");
-                string errorInfo = p.Get<string>("@ErrInfo");
-                if (errorCode != 0)
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (SqlCommand sqlCommand = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                 {
-                    _logger.LogError($"Error in Update Quote Status calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                    SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+                    await sqlConnection.OpenAsync();
+                    using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) quoteRequestId = reader.GetInt32("QuoteRequestID");
+                    }
+
+                    if (quoteRequestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                        throw new Exception(errInfoOut.Value.ToString());
                 }
             }
-            return;
+            catch (Exception ex) { _logger.LogError("GetQuoteProductIdFromLocationId [" + quoteRequestLocationId + "]", ex); }
+
+            return quoteRequestId;
         }
 
-        public async Task<List<QuoteRequestUI>> GetQuoteDetails()
+        public async Task<IEnumerable<QuoteRequestLocationProduct>> GetLocationProductsByLocationId(int quoteRequestLocationId)
         {
-            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            var dtos = new List<QuoteRequestLocationProduct>();
+            try
             {
-                //var parameters = new { RecordId = recordID };
-                var query = string.Format(@"SELECT qr.[QuoteRequestID]
-      ,qr.[QuoteRequestStatusID]
-	  ,rqs.QuoteRequestStatus
-	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
-      ,qr.[QuoteRequestSourceId]
-      ,qr.[QuoteCustomerName]
-      ,qr.[Notes]
-      ,qr.[CreatedBy]
-      ,qr.[CreatedDate]
-      ,qr.[UpdatedDate]
-      ,qr.[QuoteContactName]
-      ,qr.[QuoteContactNumber]
-      ,qr.[QuoteContactEmail]
-      ,qr.[ExternalQuoteID]
-      ,qr.[ExternalQuoteStatus]
-	  ,qrl.[QuoteRequestLocationID]
-      ,qrl.[LocationName]
-      ,qrl.[LocationAddress]
-      ,qrl.[City]
-      ,qrl.[State]
-      ,qrl.[ZipCode]
-      ,qrl.[PhoneNumber]
-      ,qrl.[Notes]
-      ,qrl.[CreatedBy]
-      ,qrl.[CreatedDate]
-      ,qrl.[UpdatedDate]
-	  [QuoteRequestLocationProductId]
-      ,[QuoteLocationProductStatusId]
-      ,[ProductFamily]
-      ,[ProductType]
-      ,[AccessType]
-      ,[DownloadCircuitSpeedinMbps]
-      ,[CircuitSpeedUnit]
-      ,[IpQuantity]
-      ,[IpType]
-      ,[Term]
-      ,qrlp.[CreatedBy]
-      ,qrlp.[CreatedDate]
-      ,qrlp.[UpdatedDate]
-      ,[ExternalQuoteLocationProductID]
-      ,[RouterRequested]
-      ,[RouterPartNumber]
-      ,[RouterModel]
-      ,[UploadCircuitSpeedinMbps]
-      ,[DisplaySpeed]
-      ,[AccessType2]
-  FROM [Quoting].[Quote].[QuoteRequest] qr
-  join [Quoting].[Quote].[QuoteRequestLocation] qrl
-  on qr.QuoteRequestID = qrl.QuoteRequestID
-  join [Quoting].[Quote].[QuoteRequestLocationProduct] qrlp
-  on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
-  join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
-   join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
-  where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
-  order by qr.QuoteRequestID desc");
-
-                var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
-
-                var quotesList = new List<QuoteRequestUI>();
-                var exists = false;
-                //map it back to heirarchy
-                foreach (var quote in quotes)
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
                 {
-                    //check if exists
-                    var qrui = quotesList.Find(f => f.quoteRequestID == quote.quoteRequestID.ToString());
+                    await sqlConnection.OpenAsync();
 
-                    if (qrui == null)
+                    using (SqlCommand sqlCommand = new SqlCommand("[Quote].[GetLocationProductsByLocation]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                     {
-                        qrui = new QuoteRequestUI()
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
                         {
-                            quoteRequestID = quote.quoteRequestID.ToString(),
-                            ContactName = quote.QuoteContactName,
-                            CustomerName = quote.QuoteCustomerName,
-                            Email = quote.QuoteContactEmail,
-                            ExternalQuoteId = quote.ExternalQuoteId,
-                            phone = quote.QuoteContactNumber,
-                            QuoteRequestSourceId = quote.QuoteRequestSourceId,
-                            QuoteRequestStatus = quote.QuoteRequestStatus,
-                            CreatedBy = quote.CreatedBy,
-                            UpdatedDate = quote.UpdatedDate,
-                            CreatedDate = quote.CreatedDate
-                        };
-                        exists = false;
-                    }
-                    else
-                    {
-                        exists = true;
-                    }
-                    //add locations
-                    //check if exists
-                    var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
-                    if (qrlui == null)
-                    {
-                        qrlui = new LocationUI()
-                        {
-                            QuoteRequestDetailStatus = quote.QuoteDetailStatus,
-                            Address = quote.LocationAddress,
-                            City = quote.City,
-                            QuoteLocationID = quote.QuoteRequestLocationID,
-                            Name = quote.LocationName,
-                            Notes = quote.Notes,
-                            State = quote.State,
-                            Status = quote.LocationStatus,
-                            Phone = quote.PhoneNumber,
-                            Zip = quote.ZipCode,
-                            CreatedBy = quote.LocationCreatedBy,
-                            UpdatedDate = quote.LocationUpdatedDate,
-                            CreatedDate = quote.LocationCreatedDate
-                        };
-                        qrui.Locations.Add(qrlui);
-                    }
-                    //add products
-                    //check if exists
-                    var qrlpui = qrlui.Products.Find(f => f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID);
-                    if (qrlpui == null)
-                    {
-                        qrlpui = new ProductUI()
-                        {
-                            Status = quote.ProductStatus,
-                            graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
-                            ProductFamily = quote.ProductFamily,
-                            ProductType = quote.ProductType,
-                            AccessType = quote.AccessType,
-                            AccessType2 = quote.AccessType2,
-                            IpBlock = quote.IpQuantity,
-                            IpType = quote.IpType,
-                            Term = quote.Term,
-                            RouterInfo = new RouterUI
+                            while (await sqlDataReader.ReadAsync())
                             {
-                                RouterModelNumber = quote.RouterModel,
-                                RouterPartNumber = quote.RouterPartNum
-                            },
-                            CreatedBy = quote.ProductLocationCreatedBy,
-                            UpdatedDate = quote.ProductLocationUpdatedDate,
-                            CreatedDate = quote.ProductLocationCreatedDate
-                        };
-                        qrlui.Products.Add(qrlpui);
-                    }
-                    if (!exists) quotesList.Add(qrui);
-                    // end of loop on each record.
-                }
-                return quotesList.ToList();
+                                dtos.Add(new QuoteRequestLocationProduct
+                                {
+                                    QuoteRequestId = sqlDataReader.GetInt32("QuoteRequestId"),
+                                    QuoteRequestLocationId = sqlDataReader.GetInt32("QuoteRequestLocationId"),
+                                    ExternalQuoteId = sqlDataReader.GetStringEx("ExternalQuoteId"),
+                                    ParentMacnum = sqlDataReader.GetStringEx("ParentMacnum"),
+                                    QuoteRequestStatusId = sqlDataReader.GetInt32("QuoteRequestStatusId"),
+                                    QuoteRequestStatus = sqlDataReader.GetStringEx("QuoteRequestStatus"),
+                                    QuoteCustomerName = sqlDataReader.GetStringEx("QuoteCustomerName"),
+                                    QuoteContactName = sqlDataReader.GetStringEx("QuoteContactName"),
+                                    QuoteContactNumber = sqlDataReader.GetStringEx("QuoteContactNumber"),
+                                    QuoteContactEmail = sqlDataReader.GetStringEx("QuoteContactEmail"),
+                                    LocationName = sqlDataReader.GetStringEx("LocationName"),
+                                    LocationAddress = sqlDataReader.GetStringEx("LocationAddress"),
+                                    City = sqlDataReader.GetStringEx("City"),
+                                    State = sqlDataReader.GetStringEx("State"),
+                                    ZipCode = sqlDataReader.GetStringEx("ZipCode"),
+                                    BuildingApt = sqlDataReader.GetStringEx("BuildingApt"),
+                                    FloorSuite = sqlDataReader.GetStringEx("FloorSuite"),
+                                    PhoneNumber = sqlDataReader.GetStringEx("PhoneNumber"),
+                                    StandardizedAddress1 = sqlDataReader.GetStringEx("StandardizedAddress1"),
+                                    StandardizedAddress2 = sqlDataReader.GetStringEx("StandardizedAddress2"),
+                                    StandardizedCity = sqlDataReader.GetStringEx("StandardizedCity"),
+                                    StandardizedState = sqlDataReader.GetStringEx("StandardizedState"),
+                                    StandardizedZipCode = sqlDataReader.GetStringEx("StandardizedZipCode"),
+                                    QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+                                    QuoteLocationProductStatusId = sqlDataReader.GetInt32("QuoteLocationProductStatusId"),
+                                    QuoteLocationProductStatus = sqlDataReader.GetStringEx("QuoteLocationProductStatus"),
+                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
+                                    ProductType = sqlDataReader.GetStringEx("ProductType"),
+                                    AccessType2 = sqlDataReader.GetStringEx("AccessType2"),
+                                    DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
+                                    CircuitSpeedUnit = sqlDataReader.GetStringEx("CircuitSpeedUnit"),
+                                    UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
+                                    DisplaySpeed = sqlDataReader.GetStringEx("DisplaySpeed"),
+                                    IpType = sqlDataReader.GetStringEx("IpType"),
+                                    IpQuantity = sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
+                                    Term = sqlDataReader.GetStringEx("Term")
+                                });
+                            }
+                        }
 
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
             }
+            catch (Exception ex) { _logger.LogError("GetLocationProductsByLocationId [" + quoteRequestLocationId + "]", ex); }
+
+            return dtos;
+        }
+
+        public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
+        {
+            var dtos = new List<ProviderMappingDto>();
+            try
+            {
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetConnectBaseMapping]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand);
+
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await sqlDataReader.ReadAsync())
+                            {
+                                dtos.Add(new ProviderMappingDto
+                                {
+                                    ProviderName = sqlDataReader.GetStringEx("ProviderName"),
+                                    ProductName = sqlDataReader.GetStringEx("ProductName"),
+                                    ProductTech = sqlDataReader.GetStringEx("ProductTech"),
+                                    GraniteProvider = sqlDataReader.GetStringEx("GraniteProvider"),
+                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
+                                    GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
+                                    CustomProducts = sqlDataReader.GetStringEx("CustomProducts")
+                                });
+                            }
+                        }
+
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            }
+            catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
+
+            return dtos;
         }
 
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
             if (quoteid <= 0 || string.IsNullOrEmpty(status))
             {
-                _logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
+                _logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
                 return;
             }
 
 
             var p = new DynamicParameters();
-            p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
-
-
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@QuoteRequestLocationProductID", value: quoteid);
+            p.Add("@QuoteRequestStatus", value: status);
+            p.Add("@AppCorrelationID", value: "");
+            p.Add("@MachineName", value: "");
             p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteLocationProductStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
             if (p.Get<dynamic>("@ReturnCode") != null)
@@ -238,575 +186,358 @@ namespace DomainQE.Repositories
                 string errorInfo = p.Get<string>("@ErrInfo");
                 if (errorCode != 0)
                 {
-                    _logger.LogError($"Error in Update Quote Detail Status calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                    _logger.LogError($"Error in Update Quote Detail for staus: {status} calling QuoteDB: {errorInfo} Return Code: {errorCode}");
                 }
             }
 
             return;
         }
 
-
-        public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
+        #region PIM Request-Response
+        public DataTable GetIDsDataTable(ref List<int> Ids)
         {
+            DataTable dtTable = new DataTable("dbo.IDs");
+            dtTable.Columns.Add("ID", typeof(int));
 
-            var dataTableLocation = new List<SqlDataRecord>();
-            var dataTableProduct = new List<SqlDataRecord>();
-            GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
 
-            var p = new DynamicParameters();
-            p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
-
-            p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
-            p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
-
-            p.Add("@businessUnit", value: newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@SalesRepName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@SolutionEngineerName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
-
-            p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@UserEmail", value: newQuote.UserEmail, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@OpportunityName", value: string.Empty, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@QuoteCustomerName", value: newQuote.CustomerName, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-            int errorCode = 0;
-            if (p.Get<dynamic>("@ReturnCode") != null)
+            foreach (var item in Ids)
             {
-                errorCode = p.Get<int>("@ReturnCode");
-                string errorInfo = p.Get<string>("@ErrInfo");
-                if (errorCode != 0 && errorCode != 7)
-                {
-                    _logger.LogError($"Error in SaveQuoteRequest calling QuoteDB: {errorInfo} Return Code: {errorCode}");
-                }
-                else if (errorCode == 7)
-                {
-                    _logger.LogError($"Duplicate SaveQuoteRequest calling QuoteDB: {errorInfo} Return Code: {errorCode}");
-                }
+                DataRow drow = dtTable.NewRow();
+
+                drow["ID"] = item;
+                dtTable.Rows.Add(drow);
             }
 
-            return (
-                (p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
-                (LocationList == null ? null : LocationList.ToList()),
-                (errorCode)
-                );
+            return dtTable;
         }
 
-        //public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
-        //      {
-        //	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-        //          {
-        //		var parameters = new { RecordId = recordID };
-        //		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
-        //		where QuoteRequestLocationId IN(
-        //		select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
-        //		QuoteRequestID in (
-        //		select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
-        //		join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-        //		where qlp.QuoteRequestLocationID = @RecordId
-        //		))");
-
-        //		var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
-
-        //		return (
-        //		(productList == null ? 0 : productList.Count(),
-        //		productList == null ? null : productList.ToList()
-        //		));
-        //	}
-        //}
-
-        private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        public async Task<int> SaveInternalServiceRequestDB(List<int> _Ids, int sourceType)
         {
-
-            dataTableLocation = new List<SqlDataRecord>();
-            dataTableProduct = new List<SqlDataRecord>();
-
-            decimal downloadSpeedInMBPS;
-            decimal uploadSpeedInMBPS;
-
-            int counter = 0;
-            SqlMetaData[] metaDataLocation =
-            {
-                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-                new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
-                new SqlMetaData("LocationName", SqlDbType.VarChar, 150),
-                new SqlMetaData("LocationAddress",SqlDbType.VarChar, 100),
-                new SqlMetaData("City", SqlDbType.VarChar, 30),
-                new SqlMetaData("State", SqlDbType.VarChar, 2),
-                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),
-                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),
-                new SqlMetaData("FloorSuite",SqlDbType.VarChar, 25),
-                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),
-                new SqlMetaData("GLCode", SqlDbType.VarChar, 25),
-                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
-                new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
-                new SqlMetaData("Notes",SqlDbType.VarChar, 255),
-            };
-            SqlMetaData[] metaDataProduct =
-            {
-                new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
-                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar,86),
-                new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
-                new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
-
-                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
-                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
-                new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
-
-                new SqlMetaData("IpQuantity", SqlDbType.Int),
-                new SqlMetaData("IpType", SqlDbType.VarChar, 20),
-                new SqlMetaData("Term",SqlDbType.VarChar, 10),
-                new SqlMetaData("IsRouterRequested",SqlDbType.Int),
-                new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
-                new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
-                new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
-                new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
-                new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
-                new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
-                new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
-                new SqlMetaData("IsSurcharge",SqlDbType.Bit),
-                new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
-            };
-
-            foreach (var location in req.quoteLocationProducts)
-            {
-                //Validate Location
-                try
-                {
-                    if (location.quoteTelephone != null)
-                    {
-
-                        location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    throw new ValidationException(ex.Message.ToString());
-                }
-
-                var record = new SqlDataRecord(metaDataLocation);
-
-                record.SetValue(0, ++counter); //QuoteLocationID
-
-                record.SetValue(2, location.quoteLocationName);
-                record.SetValue(3, location.quoteAddress1);
-                record.SetValue(4, location.quoteCity);
-                record.SetValue(5, location.quoteState);
-                record.SetValue(6, location.quoteZipCode);
-                record.SetValue(7, location.quoteAddress2); //apt/bldg,floor(fl),suite(ste),unit,rm, dept
-                record.SetValue(9, location.quoteTelephone);
-                record.SetValue(10, location.quoteGLCode);
-                record.SetValue(11, location.quoteLocationStoreNumber);
-                //record.SetValue(13, location.Notes);
-                dataTableLocation.Add(record);
-
-                foreach (var product in location.graniteQuoteLocationProducts)
-                {
-                    var recordP = new SqlDataRecord(metaDataProduct);
-                    var productSpeed = product.minSpeed;
-
-                    downloadSpeedInMBPS = 0;
-                    uploadSpeedInMBPS = 0;
-                    if (product.minSpeed != null)
-                    {
-                        try
-                        {
-
-
-                            var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
-                            if (productSpeed.Contains('/')) //e.g 3M/512K
-                            {
-                                var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
-
-                                var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-                                downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-
-                                speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-                                uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-
-                            }
-                            else //Single speed e.g 1000MBPS 0r 1000M
-                            {
-                                var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
-                                if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
-                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-                                else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
-                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-                            }
-                        }
-                        catch (Exception)
-                        {
-                            throw new ValidationException("Invalid Speed format ");
-                        }
-                    }
-
-                    recordP.SetValue(1, counter); //QuoteLocationID
-                    recordP.SetValue(2, product.graniteQuoteLocationProductID);
-                    recordP.SetValue(3, product.productFamily);
-                    recordP.SetValue(4, product.productType);
-                    recordP.SetValue(5, product.accessType);
-                    recordP.SetValue(6, product.accessType2);
-
-
-                    recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
-                    recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
-                    recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
-
-                    //else.g / 24 - 256 IP Addresses
-                    var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim();
-
-                    recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
-
-                    recordP.SetValue(11, product.ipType); //e.g static or dynamic
-
-                    if (product.term == null)
-                        recordP.SetValue(12, null);
-                    else if (product.term.ToLower().Contains("mtm"))
-                        recordP.SetValue(12, product.term.ToUpper());
-                    else
-                    {
-                        var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
-                        var _term1 = GetSpeedAndUnit(product.term.Trim());
-                        recordP.SetValue(12, _term);
-                    }
-
-                    if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
-                    {
-                        //recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
-                        recordP.SetValue(13, 1);
-                        recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
-                        recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
-                    }
-                    else
-                        recordP.SetValue(13, 0);
-
-                    recordP.SetValue(16, product.serviceLevelTier);
-                    recordP.SetValue(17, product.productDesc);
-
-                    recordP.SetValue(18, product.productVendor);
-                    recordP.SetValue(19, product.productBillingType);
-                    recordP.SetValue(20, product.ProductCodeDesc);
-
-                    recordP.SetValue(21, product.isSurcharge);
-
-                    recordP.SetValue(22, product.ProductDetail); //ProductDetail1
-
-                    dataTableProduct.Add(recordP);
-
-                }
-            }
-
-
-        }
-
-        Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
-        {
-            decimal num = 0;
-            string unit = "";
-            Regex reg = new Regex(@"([\d|\.]*)(\w*)");
-            MatchCollection matches = reg.Matches(valueNoSpace);
-            foreach (Match match in matches)
-            {
-                if (match.Success)
-                {
-                    GroupCollection groups = match.Groups;
-                    num = decimal.Parse(groups[1].Value);
-                    unit = groups[2].Value.ToString();
-                    break;
-                }
-            }
-            return Tuple.Create(num, unit);
-
-        }
-
-        decimal ConvertToMBPS(decimal speedValue, string unit)
-        {
-            if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
-            {
-                return (speedValue * 1024); //1000);
-            }
-            else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
-            {
-                return (speedValue / 1024); //1000
-            }
-            else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
-            {
-                return speedValue;
-            }
-        }
-
-        #region GetQuote
-        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
-        {
-
-            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
             var p = new DynamicParameters();
 
-            p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProducts", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-            if (results != null)
-            {
-                foreach (var item in results)
-                {
-                    var i = item.QuoteRequestID;
-
-                    QuoteServicableDB _msRequest = new QuoteServicableDB()
-                    {
-                        QuoteRequestID = item.QuoteRequestID,
-                        QuoteRequestStatus = item.QuoteRequestStatus,
-                        customerInfo = new customerInfo_DB()
-                        {
-                            company = item.QuoteCustomerName,
-                            contact = item.QuoteContactName,
-                            email = item.QuoteContactEmail,
-                            phone = item.QuoteContactNumber
-                        },
-
-
-                        location = new Models.Location_DB()
-                        {
-                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-                            location_name = item.LocationName,
-                            npanxx = item.PhoneNumber != null ? item.PhoneNumber.ToString() : "",
-                            street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-                            city = item.City,
-                            state = item.State,
-                            zip = item.ZipCode
-                        },
-                        product = new Models.Product_DB()
-                        {
-                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
-                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-                            ProductFamily = item.ProductFamily,
-                            ProductType = item.ProductType,
-                            AccessType = item.AccessType,
-                            //CircuitSpeed = item.CircuitSpeed.ToString(),
-                            Term = item.Term,
-                            IpQuantity = item.IpQuantity != null ? item.ToString() : "",
-                            IpType = item.IpType != null ? item.IpType.ToString() : ""
-                        }
-
-
-                    };
-
-
-                    //var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
-
-                    _listQuoteProducts.Add(_msRequest);
-                }
-
-                return _listQuoteProducts;
-            }
-
-            return null;
-
-        }
-
-        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
-        {
-
-            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
-            var p = new DynamicParameters();
-
-            p.Add("@QuoteRequestLocationID", value: quoteLocationId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProductsByLocation", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-            if (results != null)
-            {
-                foreach (var item in results)
-                {
-                    var i = item.QuoteRequestID;
-
-                    QuoteServicableDB _msRequest = new QuoteServicableDB()
-                    {
-                        QuoteRequestID = item.QuoteRequestID,
-                        QuoteRequestStatus = item.QuoteRequestStatus,
-                        customerInfo = new customerInfo_DB()
-                        {
-                            company = item.QuoteCustomerName,
-                            contact = item.QuoteContactName,
-                            email = item.QuoteContactEmail,
-                            phone = item.QuoteContactNumber
-                        },
-
-                        location = new Models.Location_DB()
-                        {
-                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-                            location_name = item.LocationName,
-                            npanxx = item.PhoneNumber?.ToString(),
-                            street = item.StandardizedAddress1, //string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-                            city = item.StandardizedCity, //City,
-                            state = item.StandardizedState, //State,
-                            zip = item.StandardizedZipCode //item.ZipCode
-                        },
-                        product = new Models.Product_DB()
-                        {
-                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
-                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-                            ProductFamily = item.ProductFamily,
-                            ProductType = item.ProductType,
-                            AccessType = item.AccessType,
-                            DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
-                            UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
-                            DisplaySpeed = item.DisplaySpeed,
-                            Term = item.Term,
-                            IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-                            IpType = item.IpType != null ? item.IpType?.ToString() : "",
-
-                            ProductDesc = item.ProductDesc,
-                            ProductBillingType = item.ProductBillingType,
-                            ProductVendor = item.ProductVendor,
-                            ProductCodeDesc = item.ProductCodeDesc,
-
-                            ProductDetail = item.ProductDetail1,
-                        }
-
-
-                    };
-
-
-                    _listQuoteProducts.Add(_msRequest);
-                }
-
-                return _listQuoteProducts;
-            }
-
-            return null;
-
-        }
-
-
-        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
-        {
-
-            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
-            var p = new DynamicParameters();
-
-            p.Add("@QuoteRequestLocationProductID", value: quoteLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetQuoteByLocationProductId", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-            if (results != null)
-            {
-                foreach (var item in results)
-                {
-                    var i = item.QuoteRequestID;
-
-                    QuoteServicableDB _msRequest = new QuoteServicableDB()
-                    {
-                        QuoteRequestID = item.QuoteRequestID,
-                        QuoteRequestStatus = item.QuoteRequestStatus,
-                        customerInfo = new customerInfo_DB()
-                        {
-                            company = item.QuoteCustomerName,
-                            contact = item.QuoteContactName,
-                            email = item.QuoteContactEmail,
-                            phone = item.QuoteContactNumber
-                        },
-
-                        location = new Models.Location_DB()
-                        {
-                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-                            location_name = item.LocationName,
-                            npanxx = item.PhoneNumber?.ToString(),
-                            street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-                            city = item.City,
-                            state = item.State,
-                            zip = item.ZipCode
-                        },
-                        product = new Models.Product_DB()
-                        {
-                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
-                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-                            ProductFamily = item.ProductFamily,
-                            ProductType = item.ProductType,
-                            AccessType = item.AccessType,
-                            DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
-                            UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
-                            Term = item.Term,
-                            IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-                            IpType = item.IpType != null ? item.IpType?.ToString() : ""
-                        }
-
-
-                    };
-
-
-                    _listQuoteProducts.Add(_msRequest);
-                }
-
-                return _listQuoteProducts;
-            }
-
-            return null;
-
-        }
-
-        public async Task<IEnumerable<dynamic>> GetQuoteOutput(Int32 quoteId)
-        {
             try
             {
-                var p = new DynamicParameters();
+                DataTable dtTableType = GetIDsDataTable(ref _Ids);
 
-                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+
+                p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
+                p.Add("@PartnerResponseLocationProductID", value: dtTableType.AsTableValuedParameter("[dbo].[IDs]"));
+                p.Add("@ServiceSourceID", sourceType, dbType: DbType.Int32, direction: ParameterDirection.Input);
+                p.Add("@RequestID", dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
+
+                p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+                p.Add("@AppCorrelationID", value: "SaveQuoteRequest", DbType.String, size: 100, direction: ParameterDirection.Input);
+                p.Add("@ApplicationName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+
+                p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                await cnn.ExecuteAsync("InternalService.SaveRequest", param: p, commandType: CommandType.StoredProcedure);
+
+                //if (!string.IsNullOrEmpty(p.Get<dynamic>("@ErrInfo").ToString()))
+                //	throw new Exception(p.Get<dynamic>("@ErrInfo").ToString());
+
+                if (p.Get<dynamic>("@ReturnCode") != null)
+                {
+                    var errInfo = p.Get<dynamic>("@ErrInfo");
+                    var errCode = p.Get<dynamic>("@ReturnCode");
+
+                    if (errInfo != null)
+                    {
+                        _logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
+                        return -1;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+            }
+
+            return ((p.Get<dynamic>("@RequestID") == null) ?
+                -1 :
+                p.Get<int>("@RequestID"));
+
+        }
+
+        public async Task<int> SaveInternalServiceResponseDB(int requestID, List<SqlDataRecord> pimProducts, string errorMsg = "")
+        {
+            var p = new DynamicParameters();
+            try
+            {
+
+                p.Add("@RequestID", value: requestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+
+
+                if (string.IsNullOrEmpty(errorMsg))
+                {
+                    p.Add("@ResponseStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
+                    p.Add("@PIMDetails", pimProducts.AsTableValuedParameter("[InternalService].[PIMDetails]"));
+                }
+                else
+                {
+                    p.Add("@ResponseStatus", value: "Error", dbType: DbType.String, direction: ParameterDirection.Input);
+                    p.Add("@ResponseError", value: errorMsg, dbType: DbType.String, direction: ParameterDirection.Input);
+                }
+                p.Add("@ResponseID", value: null, dbType: DbType.Int32, direction: ParameterDirection.Output);
+
                 p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
                 p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
                 p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-                var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-                return results;
+                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                await cnn.QueryAsync("InternalService.SavePIMResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+                if (p.Get<dynamic>("@ResponseID") == null)
+                {
+                    var errInfo = p.Get<dynamic>("@ErrInfo");
+                    var errCode = p.Get<dynamic>("@ReturnCode");
+
+                    if (errInfo != null)
+                    {
+                        _logger.LogError($"Error in InternalServuce.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
+                        return -1;
+                    }
+                }
+
             }
             catch (Exception ex)
             {
-                _logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex);
+                _logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
             }
 
-            return null;
+            return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
+
+        }
+        /*
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        {
+            var dataTable = new List<SqlDataRecord>();
+
+            try
+            {
+                SqlMetaData[] metaData =
+                {
+                    new SqlMetaData("HasError", SqlDbType.Bit),
+                        new SqlMetaData("RowError",  SqlDbType.VarChar,50),
+                        new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
+                        new SqlMetaData("Currency",  SqlDbType.VarChar,25),
+                        new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
+                        new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
+                        new SqlMetaData("ProductFamily",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductType",  SqlDbType.VarChar,256),
+                        new SqlMetaData("AccessType",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductGroup",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDesc",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail1",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail2",  SqlDbType.VarChar,256),
+                        new SqlMetaData("ProductDetail3",  SqlDbType.VarChar,256),
+                        new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
+                        new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
+                        new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
+                        new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
+                        new SqlMetaData("Country",  SqlDbType.VarChar,10),
+                        new SqlMetaData("IpQuantity",  SqlDbType.Int),
+                        new SqlMetaData("DownloadSpeedInKbps",  SqlDbType.Decimal,20,2),
+                        new SqlMetaData("UploadSpeedInKbps",  SqlDbType.Decimal,20,2),
+                        new SqlMetaData("ContractTerm",  SqlDbType.VarChar,50),
+                        new SqlMetaData("ServiceLevelTier",  SqlDbType.VarChar,50),
+                        new SqlMetaData("CostLevelTier",  SqlDbType.VarChar,100),
+                        new SqlMetaData("VolumeTier",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Market",  SqlDbType.VarChar,50),
+                        new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
+                        new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
+                        new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
+                        new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
+
+                        new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
+                        new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
+                };
+
+                foreach (PimProduct pp in pimProducts)
+                {
+                    SqlDataRecord record = new SqlDataRecord(metaData);
+
+                    record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
+                    record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
+
+                    record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
+                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
+
+                    record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
+                    record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
+                    record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
+                    record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
+                    record.SetValue(record.GetOrdinal("AccessType"), string.IsNullOrEmpty(pp.accessType) ? null : pp.accessType);
+                    record.SetValue(record.GetOrdinal("ProductGroup"), string.IsNullOrEmpty(pp.productGroup) ? null : pp.productGroup);
+                    record.SetValue(record.GetOrdinal("ProductDesc"), string.IsNullOrEmpty(pp.productDesc) ? null : pp.productDesc);
+                    record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1) ? null : pp.productDetail1.Equals("N/A") ? null : pp.productDetail1);
+                    record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
+                    record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
+                    record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null : pp.vendorName);
+                    record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A") ? null : pp.stateCode);
+                    record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
+                    record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
+                    record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
+                    record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
+                    record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
+                    record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
+                    record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
+                    record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
+                    record.SetValue(record.GetOrdinal("VolumeTier"), string.IsNullOrEmpty(pp.volumeTier) ? null : pp.volumeTier);
+                    record.SetValue(record.GetOrdinal("Market"), string.IsNullOrEmpty(pp.market) ? null : pp.market);
+                    record.SetValue(record.GetOrdinal("DataPlan"), string.IsNullOrEmpty(pp.dataPlan) ? null : pp.dataPlan);
+                    record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
+                    record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
+                    record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
+                    record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
+
+                    if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A")
+                        && pp.productDetail2.ToString().Equals("IP BLOCK")
+                        && graniteDefaultRateAndCost != null)
+                    {
+                        record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
+                        record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
+                    }
+
+                    dataTable.Add(record);
+                }
+            }
+
+            catch (Exception e)
+            {
+                _logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
+            }
+
+
+            return dataTable;
+        }
+        */
+        public async Task<int> SaveQueryRequest(int requestTypeId, int quoteRequestLocationId)
+        {
+            int requestId = -1;
+
+            try
+            {
+
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SavePartnerRequest]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendRequestParameters(sqlCommand, requestTypeId, quoteRequestLocationId);
+
+                        await sqlConnection.OpenAsync();
+                        await sqlCommand.ExecuteNonQueryAsync();
+                        requestId = Convert.ToInt32(sqlCommand.Parameters["PartnerRequestID"].Value.ToString());
+                        //using (SqlDataReader reader = await sqlCommand.ExecuteReaderAsync())
+                        //{
+                        //	if (await reader.ReadAsync()) requestId = reader.GetInt32("PartnerRequestID");
+                        //}
+
+                        if (requestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+
+                }
+            }
+            catch (Exception ex) { requestId = -1; _logger.LogError("SaveQueryRequest [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
+
+
+            return requestId;
         }
 
+        protected SqlParameter AppendRequestParameters(SqlCommand sqlCommand, int requestTypeId, int quoteRequestLocationId)
+        {
+            DataTable dataTable = new DataTable(); DataTable dts = new DataTable();
+            var row = dataTable.NewRow(); dataTable.Rows.Add(row);
+
+            dataTable.Columns.Add("ID", typeof(int));
+            row["ID"] = quoteRequestLocationId;
+
+            sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+            sqlCommand.Parameters.Add(new SqlParameter("RequestTypeID", value: requestTypeId) { SqlDbType = SqlDbType.Int });
+            sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationProductIDs", dataTable));
+
+            sqlCommand.Parameters.Add(new SqlParameter("RFQNumber", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ConfigString", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+
+            sqlCommand.Parameters.Add(new SqlParameter("PartnerRequestID", DBNull.Value) { SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+
+            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+            return errInfoOut;
+        }
+
+        public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(int quoteRequestLocationId)
+        {
+            var dtos = new List<VendorMappingDto>();
+            try
+            {
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseVendors]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
+
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await sqlDataReader.ReadAsync())
+                            {
+                                dtos.Add(new VendorMappingDto
+                                {
+                                    QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+                                    GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor")
+                                });
+                            }
+                        }
+
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            }
+            catch (Exception ex) { _logger.LogError("GetBroadbandVendorsByLocation", ex); }
+
+            return dtos;
+        }
+
+        #endregion
+
+        #region Helpers
+        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
+        {
+            sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+            if (quoteRequestLocationId > 0)
+                sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
+            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+            return errInfoOut;
+        }
+
+        #endregion
+
+        #region Fields
+        private ILogger _logger;
+        private DatabaseOptions _databaseOptions;
         #endregion
     }
 }
