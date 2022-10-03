@@ -123,12 +123,11 @@ namespace NetworkIntelligence.Services
                         throw new Exception("Fail response in QueryNetworkIntelligenceApi Message : " + dto.Message + "and status :" + dto.Status);
                     }
 
-
                     // check for Cableco mapping (coax/hfc) exist in broadband results 
                     var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
-                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
+                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").Count() > 0 ? true : false;
 
-                    if (isCableCo && isCoaxHFC == null)
+                    if (isCableCo && isCoaxHFC)
                     {
                         var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
                         NIResponseBrodbandResult.AccessMedia = "Coax/HFC";
