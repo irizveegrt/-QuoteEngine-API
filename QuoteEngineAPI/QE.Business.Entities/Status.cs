@@ -20,7 +20,8 @@ namespace QE.Business.Entities
         InitiatedFailed,
         SentToA3
     }
-    public enum QuoteDetailStatus { 
+    public enum QuoteDetailStatus
+    {
         Initiated = 9,
         AddressStdPending,
         AddressStdSuccess,

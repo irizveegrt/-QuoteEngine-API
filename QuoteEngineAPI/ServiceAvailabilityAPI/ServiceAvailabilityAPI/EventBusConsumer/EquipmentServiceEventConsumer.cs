@@ -52,12 +52,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                 QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-               
+
             };
 
             try
             {
-                QE.Business.Entities.PimResponse _pimResponse =null;
+                QE.Business.Entities.PimResponse _pimResponse = null;
 
                 if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                 {
@@ -72,7 +72,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                 else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
-                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
 
                 //publish the response.

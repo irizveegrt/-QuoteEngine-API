@@ -74,7 +74,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError("Error in Calling NPA/NXX ", ex);
+				_logger.LogError("Error in Calling NPA/NXX {0}", ex.Message.ToString());
 				return NPANXX;
 			}
 

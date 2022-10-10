@@ -39,34 +39,32 @@ namespace ServiceAvailabilityAPI.Services
             _pimService = pimService;
             _cmsService = cmsService;
             _networkIntelligenceService = networkIntelligenceService;
-            _publishEndpoint = publishEndpoint; 
+            _publishEndpoint = publishEndpoint;
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType=null)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
-            
+
             ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 
-             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
+            var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
             bool carrierSuccessfull = false;
 
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-                //carrierSuccessfull = false;
+               
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
-                {                
+                {
                     case "COMCAST":
                         var cc_result = await _ebondedCarrierService.QueryComcastPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Comcast call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
-
                         }
                         else
                         {
@@ -80,7 +78,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -94,7 +91,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -107,20 +103,19 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
                         }
                         break;
-                    case string carrier when carrier.Contains("LUMEN"): case string carrier2 when carrier2.Contains("CENTURYLINK"):
+                    case string carrier when carrier.Contains("LUMEN"):
+                    case string carrier2 when carrier2.Contains("CENTURYLINK"):
                         cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -128,13 +123,12 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
 
-                    case string carrier when carrier.Contains("FRONTIER"):                        
+                    case string carrier when carrier.Contains("FRONTIER"):
                         cc_result = await _ebondedCarrierService.QueryFrontierPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -147,7 +141,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -160,7 +153,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (cc_result != null)
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
-                            carrierSuccessfull = cc_result.IsSuccessful;
                         }
                         else
                         {
@@ -168,7 +160,6 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     default:
-                        carrierSuccessfull = true;
                         break;
                 }
 
@@ -179,7 +170,8 @@ namespace ServiceAvailabilityAPI.Services
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
-                await _networkIntelligenceService.FindCheapestProduct(productId);
+                if(_pimResponse != null)
+                    await _networkIntelligenceService.FindCheapestProduct(productId);
             }
 
 

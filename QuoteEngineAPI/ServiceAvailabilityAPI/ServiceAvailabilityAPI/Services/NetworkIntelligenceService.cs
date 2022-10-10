@@ -126,7 +126,7 @@ namespace NetworkIntelligence.Services
 
                     // check for Cableco mapping (coax/hfc) exist in broadband results 
                     var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
-                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
+                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
 
                     if (isCableCo && isCoaxHFC == null)
                     {
