@@ -139,7 +139,7 @@ namespace QE.Business.Entities
             public string amount { get; set; }
             public float cost { get; set; }
             public float markup { get; set; }
-            public int discount { get; set; }
+            public float discount { get; set; }
             public string total { get; set; }
             public string promotion_group { get; set; }
             public string promotion_name { get; set; }
