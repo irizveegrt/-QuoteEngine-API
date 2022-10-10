@@ -141,7 +141,7 @@ namespace StandardAddressDataAccess
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
 				drow["Notes"] = item.Results;
-
+				drow["ErrorMessage"] = GetResultCodeTranslated(item.Results);
 
 				if (item.Results.Split(',').Any(c => c.StartsWith("AS")) ||
 					item.Results.Split(',').Any(c => c.StartsWith("AE02")) ||
@@ -171,9 +171,118 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("ZipCode", typeof(string));
 			dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
-			
+			dt.Columns.Add("ErrorMessage", typeof(string));
+
 			return dt;
 		}
 
+		public static Dictionary<string, string> GetResultCodeList()
+		{
+			var AddressCodeDesp = new Dictionary<string, string>(){};
+
+			//AE
+			AddressCodeDesp.Add("AE01", "Postal Code Error/General Error");
+			AddressCodeDesp.Add("AE02", "Unknown Street");
+			AddressCodeDesp.Add("AE03", "Component Mismatch Error");
+			AddressCodeDesp.Add("AE04", "Non-Deliverable Address");
+			AddressCodeDesp.Add("AE05", "Multiple Match");
+			AddressCodeDesp.Add("AE06", "Early Warning System");
+			AddressCodeDesp.Add("AE07", "Missing Minimum Address");
+			AddressCodeDesp.Add("AE08", "Sub Premise Number Invalid");
+			AddressCodeDesp.Add("AE09", "Sub Premise Number Missing");
+			AddressCodeDesp.Add("AE10", "Premise Number Invalid");
+			AddressCodeDesp.Add("AE11", "Premise Number Missing");
+			AddressCodeDesp.Add("AE12", "Box Number Invalid");
+			AddressCodeDesp.Add("AE13", "Box Number Missing");
+			AddressCodeDesp.Add("AE14", "PMB Number Missing");
+			AddressCodeDesp.Add("AE15", "Demo Mode");
+			AddressCodeDesp.Add("AE16", "Expired Database");
+			AddressCodeDesp.Add("AE17", "Sub Premise Not Required (Deprecated - See AS23)");
+			AddressCodeDesp.Add("AE19", "Find Suggestion Timeout");
+			AddressCodeDesp.Add("AE20", "Find Suggestion Disabled");
+			AddressCodeDesp.Add("AE21", "MAK Not Found");
+
+
+			//AC
+			AddressCodeDesp.Add("AC01", "Postal Code Change");
+			AddressCodeDesp.Add("AC02", "Administrative Area Change");
+			AddressCodeDesp.Add("AC03", "Locality Change");
+			AddressCodeDesp.Add("AC04", "Alternate to Base Change");
+			AddressCodeDesp.Add("AC05", "Alias Name Change");
+			AddressCodeDesp.Add("AC06", "Address1/Address2 Swap");
+			AddressCodeDesp.Add("AC07", "Address1 & Company Swapped");
+			AddressCodeDesp.Add("AC08", "Plus4 Change");
+			AddressCodeDesp.Add("AC09", "Dependent Locality Change");
+			AddressCodeDesp.Add("AC10", "Thoroughfare Name Change");
+			AddressCodeDesp.Add("AC11", "Thoroughfare Type Change");
+			AddressCodeDesp.Add("AC12", "Thoroughfare Directional Change");
+			AddressCodeDesp.Add("AC13", "Sub Premise Type Change");
+			AddressCodeDesp.Add("AC14", "Sub Premise Number Change");
+			AddressCodeDesp.Add("AC15", "Double Dependent Locality Change");
+			AddressCodeDesp.Add("AC16", "SubAdministrative Area Change");
+			AddressCodeDesp.Add("AC17", "SubNational Area Change");
+			AddressCodeDesp.Add("AC18", "PO Box Change");
+			AddressCodeDesp.Add("AC19", "Premise Type Change");
+			AddressCodeDesp.Add("AC20", "House Number Change");
+			AddressCodeDesp.Add("AC22", "Organization Change");
+
+
+			//AS
+			AddressCodeDesp.Add("AS01", "Valid Address");
+			AddressCodeDesp.Add("AS02", "Street Only Match");
+			AddressCodeDesp.Add("AS03", "Non USPS Address Match");
+			AddressCodeDesp.Add("AS09", "Foreign Address");
+			AddressCodeDesp.Add("AS10", "CMRA Address");
+			AddressCodeDesp.Add("AS11", "PBSA Address");
+			AddressCodeDesp.Add("AS12", "Moved to New Address");
+			AddressCodeDesp.Add("AS13", "Address Updated By LACS");
+			AddressCodeDesp.Add("AS14", "Suite Appended");
+			AddressCodeDesp.Add("AS15", "Apartment Appended");
+			AddressCodeDesp.Add("AS16", "Vacant Address");
+			AddressCodeDesp.Add("AS17", "No USPS Mail Delivery");
+			AddressCodeDesp.Add("AS18", "DPV Locked Out");
+			AddressCodeDesp.Add("AS20", "Deliverable only by USPS");
+			AddressCodeDesp.Add("AS22", "No Alternate Address Suggestion Found");
+			AddressCodeDesp.Add("AS23", "Extraneous Information");
+			AddressCodeDesp.Add("AS24", "USPS Door Not Accessible");
+
+			//SP
+			AddressCodeDesp.Add("SP01", "No Action");
+
+			return AddressCodeDesp;
+		}
+		public static string GetResultCodeTranslated(string resultCode)
+		{
+
+			var AddressCodeDesp = GetResultCodeList();
+
+			string[] resultCodeList = resultCode.Split(',');
+			List<string> resultRtnCodeList = new();  // resultCode.Split(',');
+			if (resultCodeList.Length > 0)
+			{
+				foreach (string code in resultCodeList)
+				{
+					string value = "";
+
+					if (AddressCodeDesp.TryGetValue(code, out value))
+					{
+						//var codeUpdate = resultRtnCodeList.Where(s => s == code).FirstOrDefault();
+						var codeUpdate = string.Format("{0}- {1}", code, value);
+
+						resultRtnCodeList.Add(codeUpdate);
+
+					}
+					else
+					{
+						//do nothing
+					}
+				}
+
+				return  resultRtnCodeList.Aggregate((a, b) => a + ", " + b);
+			}
+
+
+			return string.Empty;
+		}
 	}
 }

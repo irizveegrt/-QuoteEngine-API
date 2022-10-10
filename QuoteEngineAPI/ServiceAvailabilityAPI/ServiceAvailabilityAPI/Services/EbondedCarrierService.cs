@@ -649,6 +649,8 @@ namespace EbondedCarrier.Services
 
                         OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
 
+                        //var test = Serializer.SerializeToXmlString(clRequest);
+
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
@@ -1181,7 +1183,7 @@ namespace EbondedCarrier.Services
                             {
                                 sAddrLines[0] = StreetAddress_Line1 + char.ToUpper(StreetTypeList[intStreetType].ToString().First()) + (StreetTypeList[intStreetType].ToString().Substring(1).ToLower());
                             }
-                            else if (prevStreetType == intStreetType)
+                            else if (prevStreetType == intStreetType || prevStreetType != intStreetType)
                             {
                                 sAddrLines[0] = StreetAddress_Line1;
                             }
@@ -3171,7 +3173,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
-                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString(): "";
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", ""): "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }
