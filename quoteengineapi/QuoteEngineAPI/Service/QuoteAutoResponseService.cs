@@ -121,10 +121,9 @@ namespace QuoteEngineAPI.Service
                     }
                     */
                     List<string> contentReturned = new();
-                    string environment;
-                    List<A3Request> a3RequestBatch = BuildQuoteResponseList(result, out environment);
+                    List<A3Request> a3RequestBatch = BuildQuoteResponseList(result);
 
-                    var access_token = GetA3Token(environment);
+                    var access_token = GetA3Token();
 
                     foreach(A3Request a3Request in a3RequestBatch)
                     if (!string.IsNullOrEmpty(access_token))
@@ -133,30 +132,14 @@ namespace QuoteEngineAPI.Service
                         _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                         using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
                         JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-                        var baseUrl = _config.BaseUrl;
-                            if (!String.IsNullOrEmpty(environment))
-                            {
-                                _logger.LogInformation("QE- A3 dynamic environment: base:{0} ", environment);
-                                if (environment.Contains(_config.Env1_Name))
-                                {
-                                    baseUrl = _config.Env1_BaseUrl;
-                                }
-                                else if (environment.Contains(_config.Env2_Name))
-                                {
-                                    baseUrl = _config.Env2_BaseUrl;
-                                }
-                                else if (environment.Contains(_config.Env3_Name))
-                                {
-                                    baseUrl = _config.Env3_BaseUrl;
-                                }
-                            }
-                        var client = new RestClient(baseUrl);
+
+                        var client = new RestClient(_config.BaseUrl);
                         var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
                             .AddHeader("Origin", _config.SFOrigin == null ? " ": _config.SFOrigin)
                             .AddJsonBody(_a3RequestBodyJsonElement);
-                        _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", baseUrl, _config.ServiceRoute);
+                        _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
                         //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                         var a3Response =await client.PostAsync(a3RestRequest);
 
@@ -180,54 +163,20 @@ namespace QuoteEngineAPI.Service
         }
 
         #region Additional
-        string GetA3Token(string environment = null)
+        string GetA3Token()
         {
             try
             {
-                // if dynamic env - then route to that config.
-                var cid = _config.ClientID;
-                var cs = _config.ClientSecret;
-                var un = _config.Username;
-                var pd = _config.Password;
-                var baseUrl = _config.BaseUrl;
 
-                if (!String.IsNullOrEmpty(environment) && (environment.Contains(_config.Env1_Name) || environment.Contains(_config.Env2_Name) || environment.Contains(_config.Env3_Name)))
-                {
-                    _logger.LogInformation("Dynamic Environment being used: {0} ", environment);
-                    if (environment.Contains(_config.Env1_Name)) { 
-                            cid = _config.Env1_ClientID;
-                            cs = _config.Env1_ClientSecret;
-                            un = _config.Env1_Username;
-                            pd = _config.Env1_Password;
-                        baseUrl = _config.Env1_BaseUrl;
-                    }
-                    else if(environment.Contains(_config.Env2_Name))
-                    {
-                        cid = _config.Env2_ClientID;
-                        cs = _config.Env2_ClientSecret;
-                        un = _config.Env2_Username;
-                        pd = _config.Env2_Password;
-                        baseUrl = _config.Env2_BaseUrl;
-                    }
-                    else if (environment.Contains(_config.Env3_Name))
-                    {
-                        cid = _config.Env3_ClientID;
-                        cs = _config.Env3_ClientSecret;
-                        un = _config.Env3_Username;
-                        pd = _config.Env3_Password;
-                        baseUrl = _config.Env3_BaseUrl;
-                    }
-                }
-               // _logger.LogInformation("A3 request base: {0} ", baseUrl);
-                var client = new RestClient(baseUrl);
-              //  _logger.LogInformation("A3 request Auth route: {0} ", _config.AuthRoute);
+                var client = new RestClient(_config.BaseUrl);
+                
                 var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
                     .AddParameter("grant_type", _config.GrantType)
-                    .AddParameter("client_id", cid)
-                    .AddParameter("client_secret", cs)
-                    .AddParameter("username", un)
-                    .AddParameter("password", pd);
-             //   _logger.LogInformation("A3 request rest request: {0} ", restRequest);
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
                 var restResponse = client.ExecuteAsync(restRequest);
                 var restResult = restResponse.Result;
 
@@ -247,14 +196,13 @@ namespace QuoteEngineAPI.Service
             return string.Empty;
         }
 
-        A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList, out string environment)
+        A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
             A3Request a3Request = new A3Request();
             List<A3Record> _request = new List<A3Record>();
-            environment = "";
+
             foreach (dynamic o in _quoteList)
             {
-                environment = o.Environment ?? "";
                 _request.Add(
                     new A3Record()
                     {
@@ -344,14 +292,13 @@ namespace QuoteEngineAPI.Service
 
         }
 
-        List<A3Request> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList, out string environment)
+        List<A3Request> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList)
         {
             List<A3Request> a3RequestBatch = new();
-            environment = "";
+
             List<A3Record> _request = new List<A3Record>();
             foreach (dynamic o in _quoteList)
             {
-                environment = o.Environment?? "";
                 _request.Add(
                     new A3Record()
                     {
