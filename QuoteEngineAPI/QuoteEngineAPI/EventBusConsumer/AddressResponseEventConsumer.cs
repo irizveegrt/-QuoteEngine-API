@@ -64,286 +64,295 @@ namespace QuoteEngineAPI.EventBusConsumer
 
             int quoteRequestID;
             var _list = context.Message.eventlist;
+            List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
 
             foreach (var e in _list)
             {
                 _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
 
-                //1. Get LocationQuotes
-                var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
-                quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
-                // get products for quote - 
-                // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
-                var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10")? true : false;
+                    //1. Get LocationQuotes
+                    var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
+                    quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
-                // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
-                await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
-
-                //Update all product with same location
-                foreach (var item in quoteServicableDbContext)
+                if (!e.PostalCode.Any(x => !char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Count() > 0)
                 {
-                    if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
+                    // get products for quote - 
+                    // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
+                    var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
+
+                    // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
+
+                    //Update all product with same location
+                    foreach (var item in quoteServicableDbContext)
                     {
-                        isSuccess = true;// : Always for mentioned products
+                        if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
+                             || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
+                        {
+                            isSuccess = true;// : Always for mentioned products
+                        }
+
+                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                        isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                     }
 
-                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
-                }
-
-                //Determine if High Priority
-                if (_list.Count < 25)
-                {
-                    highPriority = true;
-                }
-
-                //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
-                //    return NotFound();
-                if (!isSuccess)
-                {
-                    var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                    //Determine if High Priority
+                    if (_list.Count < 25)
                     {
-                        QuoteRequestId = quoteRequestID
-                    };
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
-                }
-                else if (isSuccess)
-                {
-                    
-                    //2.1 Add Filter to get DIA
-                    #region DIA Process
-                    var quoteServicableDbContext_DIA = quoteServicableDbContext
-                        .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE" || p.product.ProductType.ToUpper() == "PIP")
-                        .ToList<QuoteServicableDB>();
-
-                    foreach (var item_DIA in quoteServicableDbContext_DIA)
-                    {
-                        
-
-                        //3. Publish
-                        if (highPriority)
-                        {
-                            ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
-                            {
-                                QuoteRequesttId = item_DIA.QuoteRequestID,
-                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
-                                productFamily = item_DIA.product.ProductFamily,
-                                ProductType = item_DIA.product.ProductType,
-                                AccessType = item_DIA.product.AccessType,
-                                SpeedInMbps = item_DIA.product.DisplaySpeed,
-
-                                _msDiaRquest = new MSRequest()
-                                {
-                                    customerInfo = new customerInfo()
-                                    {
-                                        company = item_DIA.customerInfo.company,
-                                        contact = item_DIA.customerInfo.contact,
-                                        email = item_DIA.customerInfo.email,
-                                        phone = item_DIA.customerInfo.phone
-                                    },
-                                    locations = new List<LocationService> { new LocationService()
-                           {
-                               location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
-                               street=item_DIA.location.street,
-                               city= item_DIA.location.city,
-                               state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
-                           } },
-
-                                    terms = item_DIA.product.Term
-                                }
-                            };
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAHPQueue));
-                            await provider.Send<ServiceAvailabilityDIARequestHPEvent>(_objPublishDIA);
-                        }
-                        else
-                        {
-
-                            ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
-                            {
-                                QuoteRequesttId = item_DIA.QuoteRequestID,
-                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
-                                productFamily = item_DIA.product.ProductFamily,
-                                ProductType = item_DIA.product.ProductType,
-                                AccessType = item_DIA.product.AccessType,
-                                SpeedInMbps = item_DIA.product.DisplaySpeed,
-
-                                _msDiaRquest = new MSRequest()
-                                {
-                                    customerInfo = new customerInfo()
-                                    {
-                                        company = item_DIA.customerInfo.company,
-                                        contact = item_DIA.customerInfo.contact,
-                                        email = item_DIA.customerInfo.email,
-                                        phone = item_DIA.customerInfo.phone
-                                    },
-                                    locations = new List<LocationService> { new LocationService()
-                           {
-                               location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
-                               street=item_DIA.location.street,
-                               city= item_DIA.location.city,
-                               state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
-                           } },
-
-                                    terms = item_DIA.product.Term
-                                }
-                            };
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAQueue));
-                            await provider.Send<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
-                        }
-                        await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        highPriority = true;
                     }
-                    #endregion
 
-                    //2.2 Add Filter to get Broadband
-                    #region Broadband Process
-                    var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
-                        //.Select(l => new QuoteServicableDB
-                        //{
-                        //    QuoteRequestID = l.QuoteRequestID,
-                        //    customerInfo = l.customerInfo,
-                        //    location = l.location
-                        //}).Distinct()
-                        .ToList<QuoteServicableDB>();
-
-                    if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
+                    //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
+                    //    return NotFound();
+                    if (!isSuccess)
                     {
-                        var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
-
-                        
-
-                        //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
-                        if (highPriority)
+                        var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                         {
-                            var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
-                            {
-                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
-
-                                QuoteRequestId = item_BB.QuoteRequestID,
-
-                                QuoteRequestLocationProductIds = new List<int>(),
-                                Locations =
-                                        new NetworkIntelligenceApiV6Location()
-                                        {
-                                            City = item_BB.location.city,
-                                            State = item_BB.location.state,
-                                            Street = item_BB.location.street,
-                                            Zip = item_BB.location.zip,
-                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                            IPQty = item_BB.product.IpQuantity ?? ""
-                                        },
-                            };
-
-                            foreach (var item in quoteServicableDbContext_BB)
-                            {
-                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                            }
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
-                            await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
-                        }
-                        else
-                        {
-                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
-                            {
-                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
-
-                                QuoteRequestId = item_BB.QuoteRequestID,
-
-                                QuoteRequestLocationProductIds = new List<int>(),
-                                Locations =
-                                        new NetworkIntelligenceApiV6Location()
-                                        {
-                                            City = item_BB.location.city,
-                                            State = item_BB.location.state,
-                                            Street = item_BB.location.street,
-                                            Zip = item_BB.location.zip,
-                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                            IPQty = item_BB.product.IpQuantity ?? ""
-                                        }
-                            };
-
-                            foreach (var item in quoteServicableDbContext_BB)
-                            {
-                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                            }
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
-                            await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
-                        }
-
-                        
-                        await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
-                    }
-                    #endregion
-
-                    // Add Filter for Equipment and Grid
-                    #region Access Equipment
-
-                    var quoteServicableDbContext_Equp = quoteServicableDbContext
-                        .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
-                                    || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
-                        .ToList<QuoteServicableDB>();
-
-                    foreach (var item in quoteServicableDbContext_Equp)
-                    {
-                        ServiceAvailabilityEquipRequestEvent _objPublish_Equp = new()
-                        {
-                            QuoteRequestId = item.QuoteRequestID,
-                            QuoteRequestLocationId = item.location.QuoteRequestLocationID,
-                            QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
-
-                            Product = item.product
-
+                            QuoteRequestId = quoteRequestID
                         };
-                        //Now Publish
-                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
-                        await provider.Send<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
-                        await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                        await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
                     }
-
-                    #endregion
-
-
-                    #region POTS Process
-                    var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
-
-                        .ToList<QuoteServicableDB>();
-
-                    if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
+                    else if (isSuccess)
                     {
-                        foreach (var item_POTS in quoteServicableDbContext_POTS)
+
+                        //2.1 Add Filter to get DIA
+                        #region DIA Process
+                        var quoteServicableDbContext_DIA = quoteServicableDbContext
+                            .Where(p => p.product.ProductType.ToUpper() == "DIA" || p.product.ProductType.ToUpper() == "GSE" || p.product.ProductType.ToUpper() == "PIP")
+                            .ToList<QuoteServicableDB>();
+
+                        foreach (var item_DIA in quoteServicableDbContext_DIA)
                         {
 
-                            ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
-                            {
-                                QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
 
-                                QuoteRequestId = item_POTS.QuoteRequestID,
-                                QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
-                                QuoteLocationState = item_POTS.location.state,
-                                QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,
-                                productFamily = item_POTS.product.ProductFamily,
-                                ProductType = item_POTS.product.ProductType,
-                                productDescription = item_POTS.product.ProductDesc,
-                                term = item_POTS.product.Term,
-                                vendor = item_POTS.product.ProductVendor
-                            };
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServicePOTSQueue));
-                            await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
-                            await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                            //3. Publish
+                            if (highPriority)
+                            {
+                                ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
+                                {
+                                    QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+
+                                    productFamily = item_DIA.product.ProductFamily,
+                                    ProductType = item_DIA.product.ProductType,
+                                    AccessType = item_DIA.product.AccessType,
+                                    SpeedInMbps = item_DIA.product.DisplaySpeed,
+
+                                    _msDiaRquest = new MSRequest()
+                                    {
+                                        customerInfo = new customerInfo()
+                                        {
+                                            company = item_DIA.customerInfo.company,
+                                            contact = item_DIA.customerInfo.contact,
+                                            email = item_DIA.customerInfo.email,
+                                            phone = item_DIA.customerInfo.phone
+                                        },
+                                        locations = new List<LocationService> { new LocationService()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
+
+                                        terms = item_DIA.product.Term
+                                    }
+                                };
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAHPQueue));
+                                await provider.Send<ServiceAvailabilityDIARequestHPEvent>(_objPublishDIA);
+                            }
+                            else
+                            {
+
+                                ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
+                                {
+                                    QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+
+                                    productFamily = item_DIA.product.ProductFamily,
+                                    ProductType = item_DIA.product.ProductType,
+                                    AccessType = item_DIA.product.AccessType,
+                                    SpeedInMbps = item_DIA.product.DisplaySpeed,
+
+                                    _msDiaRquest = new MSRequest()
+                                    {
+                                        customerInfo = new customerInfo()
+                                        {
+                                            company = item_DIA.customerInfo.company,
+                                            contact = item_DIA.customerInfo.contact,
+                                            email = item_DIA.customerInfo.email,
+                                            phone = item_DIA.customerInfo.phone
+                                        },
+                                        locations = new List<LocationService> { new LocationService()
+                           {
+                               location_name=item_DIA.location.location_name,
+                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
+                               street=item_DIA.location.street,
+                               city= item_DIA.location.city,
+                               state=item_DIA.location.state,
+                               zip=item_DIA.location.zip
+                           } },
+
+                                        terms = item_DIA.product.Term
+                                    }
+                                };
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAQueue));
+                                await provider.Send<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                            }
+                            await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                         }
                         #endregion
 
-                    }
+                        //2.2 Add Filter to get Broadband
+                        #region Broadband Process
+                        var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
+                            //.Select(l => new QuoteServicableDB
+                            //{
+                            //    QuoteRequestID = l.QuoteRequestID,
+                            //    customerInfo = l.customerInfo,
+                            //    location = l.location
+                            //}).Distinct()
+                            .ToList<QuoteServicableDB>();
 
+                        if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
+                        {
+                            var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
+
+
+
+                            //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
+                            if (highPriority)
+                            {
+                                var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
+                                {
+                                    QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                    QuoteRequestId = item_BB.QuoteRequestID,
+
+                                    QuoteRequestLocationProductIds = new List<int>(),
+                                    Locations =
+                                            new NetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item_BB.location.city,
+                                                State = item_BB.location.state,
+                                                Street = item_BB.location.street,
+                                                Zip = item_BB.location.zip,
+                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                            },
+                                };
+
+                                foreach (var item in quoteServicableDbContext_BB)
+                                {
+                                    _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                }
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
+                                await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
+                            }
+                            else
+                            {
+                                var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                                {
+                                    QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                    QuoteRequestId = item_BB.QuoteRequestID,
+
+                                    QuoteRequestLocationProductIds = new List<int>(),
+                                    Locations =
+                                            new NetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item_BB.location.city,
+                                                State = item_BB.location.state,
+                                                Street = item_BB.location.street,
+                                                Zip = item_BB.location.zip,
+                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                            }
+                                };
+
+                                foreach (var item in quoteServicableDbContext_BB)
+                                {
+                                    _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                }
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
+                                await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                            }
+
+
+                            await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                        #endregion
+
+                        // Add Filter for Equipment and Grid
+                        #region Access Equipment
+
+                        var quoteServicableDbContext_Equp = quoteServicableDbContext
+                            .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
+                                        || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
+                            .ToList<QuoteServicableDB>();
+
+                        foreach (var item in quoteServicableDbContext_Equp)
+                        {
+                            ServiceAvailabilityEquipRequestEvent _objPublish_Equp = new()
+                            {
+                                QuoteRequestId = item.QuoteRequestID,
+                                QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                                Product = item.product
+
+                            };
+                            //Now Publish
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
+                            await provider.Send<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
+                            await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+
+                        #endregion
+
+
+                        #region POTS Process
+                        var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
+
+                            .ToList<QuoteServicableDB>();
+
+                        if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
+                        {
+                            foreach (var item_POTS in quoteServicableDbContext_POTS)
+                            {
+
+                                ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
+                                {
+                                    QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
+
+                                    QuoteRequestId = item_POTS.QuoteRequestID,
+                                    QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
+                                    QuoteLocationState = item_POTS.location.state,
+                                    QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,
+                                    productFamily = item_POTS.product.ProductFamily,
+                                    ProductType = item_POTS.product.ProductType,
+                                    productDescription = item_POTS.product.ProductDesc,
+                                    term = item_POTS.product.Term,
+                                    vendor = item_POTS.product.ProductVendor
+                                };
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServicePOTSQueue));
+                                await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
+                                await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                            }
+                            #endregion
+
+                        }
+
+                    }
+                }
+                else
+                {
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.LocationOutsideUSA.ToString());
                 }
             }
 
