@@ -9,35 +9,38 @@ namespace EventBus.Messages.Core
 	public static class EventBusConstants
 	{
 		public const string AddressQueue = "chai-local-queue";
+		public const string AddressQueue = "address-queue";
 
-		public const string ServiceDIAQueue = "chai-local2-queue";
+		public const string ServiceDIAQueue = "dia-queue";
 
-		public const string ServiceDIAHPQueue = "chai-local2-queue-high-priority";
+		public const string ServiceDIAHPQueue = "dia-queue-high-priority";
 
-		public const string AddressResponseQueue = "chai-local-queue-response";
+		public const string AddressResponseQueue = "address-queue-response";
 
-		public const string ServiceResponseDIAQueue = "chai-local2-queue-response";
+		public const string ServiceResponseDIAQueue = "dia-queue-response";
 
-		public const string ServiceBBQueue = "chai-local3-queue";
+		public const string ServiceBBQueue = "bb-queue";
 
-		public const string ServiceBBHPQueue = "chai-local3-queue-high-priority";
+		public const string ServiceBBHPQueue = "bb-queue-high-priority";
 
-		public const string ServiceResponseBBQueue = "chai-local3-queue-response";
+		public const string ServiceResponseBBQueue = "bb-queue-response";
 
-		public const string ServiceEqupimentQueue = "chai-local4-queue";
+		public const string ServiceEqupimentQueue = "equ-queue";
 
-		public const string ServiceGridQueue = "chai-local5-queue";
+		public const string ServiceGridQueue = "grid-queue";
+
+		//POTS Queue
+
+		public const string ServicePOTSQueue = "POTS-queue";
+
+		public const string ServiceResponsePOTSQueue = "POTS-queue-response";
+
+		//Resumability Queue
 
 		public const string ResumableQueue = "resumable-queue";
 
 		public const string ResumableResponseQueue = "resumable-response-queue";
 
-		public const string DIAResumableQueue = "dia-resumable-queue";
-
-		//POTS Queue
-
-		public const string ServicePOTSQueue = "chai-local6-queue";
-
-		public const string ServiceResponsePOTSQueue = "chai-local6-queue-response";
+		public const string DIAResumableQueue = "dia-resumable-queue";		
 	}
 }
