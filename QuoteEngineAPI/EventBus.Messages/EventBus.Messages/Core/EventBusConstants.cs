@@ -8,7 +8,6 @@ namespace EventBus.Messages.Core
 {
 	public static class EventBusConstants
 	{
-		public const string AddressQueue = "chai-local-queue";
 		public const string AddressQueue = "address-queue";
 
 		public const string ServiceDIAQueue = "dia-queue";
