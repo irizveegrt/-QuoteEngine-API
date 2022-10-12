@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -348,7 +349,7 @@ namespace ServiceAvailabilityAPI.Services
 
             var responseGetCall = await clientGetCall.ExecuteAsync(requestGetCall);
             var strGetContent = responseGetCall.Content;
-            _logger.LogInformation("DIAService.CallMSGetRfq Response: " + strGetContent);
+            _logger.LogInformation("DIAService.CallMSGetRfq Response: " + strGetContent);           
 
             returnPartnerResponseId = -1;
             if (string.IsNullOrEmpty(strGetContent) || strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
@@ -366,10 +367,14 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("After Re try complete. Invalid Response --> " + strGetContent);
 
                 //Update status
-                if (strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
+                if (responseGetCall.StatusCode == HttpStatusCode.Unauthorized || responseGetCall.StatusCode == HttpStatusCode.ServiceUnavailable || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("System Unavailable"))
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.RFQUnavailable.ToString());
+                }
                 else
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsTimeout.ToString());
+                }
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Response - null return ";
@@ -453,7 +458,7 @@ namespace ServiceAvailabilityAPI.Services
             return (returnEventData, returnPartnerResponseId);
         }
 
-          public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
+        public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
             PimResponse pimResponse = null;
 
@@ -477,8 +482,18 @@ namespace ServiceAvailabilityAPI.Services
             return returnEventData;
         }
 
+        public async Task<string> CallGetRfqTrackNum(int quoteRequestLocationProductID, string productType)
+        {
+            var partnerRequestId = await _diaRepository.GetPartnerRequestId(quoteRequestLocationProductID);
+            var RFQTrackingId = await _diaRepository.GetRFQTrackingNumber(quoteRequestLocationProductID, partnerRequestId, productType);
+             return RFQTrackingId;
+        }
 
+        public async Task UpdateQuoteStatus(int quoteId)
+        {
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
 
+        }
 
     }
 }
