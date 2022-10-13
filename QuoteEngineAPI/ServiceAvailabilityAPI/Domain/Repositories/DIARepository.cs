@@ -361,7 +361,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
 								record.SetValue(record.GetOrdinal("GraniteSpeed"), strConvertSpeed);
 								record.SetValue(record.GetOrdinal("GraniteSpeedUnit"), strConvertUnit ); //e.g 100M
-
+								// TODO network status?
 								dataTable.Add(record);
 							}
 						}
