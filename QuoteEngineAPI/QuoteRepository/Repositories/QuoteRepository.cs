@@ -209,6 +209,158 @@ namespace DomainQE.Repositories
 			}
 		}
 
+
+		public async Task<List<QuoteRequestUI>> GetQuoteDetails(string quoteId)
+		{
+			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+			{
+				//var parameters = new { RecordId = recordID };
+				var query = string.Format(@"SELECT qr.[QuoteRequestID]
+      ,qr.[QuoteRequestStatusID]
+	  ,rqs.QuoteRequestStatus
+	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
+      ,qr.[QuoteRequestSourceId]
+      ,qr.[QuoteCustomerName]
+      ,qr.[Notes]
+      ,qr.[CreatedBy]
+      ,qr.[CreatedDate]
+      ,qr.[UpdatedDate]
+      ,qr.[QuoteContactName]
+      ,qr.[QuoteContactNumber]
+      ,qr.[QuoteContactEmail]
+      ,qr.[ExternalQuoteID]
+      ,qr.[ExternalQuoteStatus]
+	  ,qrl.[QuoteRequestLocationID]
+      ,qrl.[LocationName]
+      ,qrl.[LocationAddress]
+      ,qrl.[City]
+      ,qrl.[State]
+      ,qrl.[ZipCode]
+      ,qrl.[PhoneNumber]
+      ,qrl.[Notes]
+      ,qrl.[CreatedBy]
+      ,qrl.[CreatedDate]
+      ,qrl.[UpdatedDate]
+	  [QuoteRequestLocationProductId]
+      ,[QuoteLocationProductStatusId]
+      ,[ProductFamily]
+      ,[ProductType]
+      ,[AccessType]
+      ,[DownloadCircuitSpeedinMbps]
+      ,[CircuitSpeedUnit]
+      ,[IpQuantity]
+      ,[IpType]
+      ,[Term]
+      ,qrlp.[CreatedBy]
+      ,qrlp.[CreatedDate]
+      ,qrlp.[UpdatedDate]
+      ,[ExternalQuoteLocationProductID]
+      ,[RouterRequested]
+      ,[RouterPartNumber]
+      ,[RouterModel]
+      ,[UploadCircuitSpeedinMbps]
+      ,[DisplaySpeed]
+      ,[AccessType2]
+  FROM [Quoting].[Quote].[QuoteRequest] qr
+  join [Quoting].[Quote].[QuoteRequestLocation] qrl
+  on qr.QuoteRequestID = qrl.QuoteRequestID
+  join [Quoting].[Quote].[QuoteRequestLocationProduct] qrlp
+  on qrl.QuoteRequestLocationID = qrlp.QuoteRequestLocationID
+  join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
+   join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
+  where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
+  order by qr.QuoteRequestID desc");
+
+				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
+
+				var quotesList = new List<QuoteRequestUI>();
+				var exists = false;
+				//map it back to heirarchy
+				foreach (var quote in quotes)
+				{
+					//check if exists
+					var qrui = quotesList.Find(f => f.quoteRequestID == quote.quoteRequestID.ToString());
+
+					if (qrui == null)
+					{
+						qrui = new QuoteRequestUI()
+						{
+							quoteRequestID = quote.quoteRequestID.ToString(),
+							ContactName = quote.QuoteContactName,
+							CustomerName = quote.QuoteCustomerName,
+							Email = quote.QuoteContactEmail,
+							ExternalQuoteId = quote.ExternalQuoteId,
+							phone = quote.QuoteContactNumber,
+							QuoteRequestSourceId = quote.QuoteRequestSourceId,
+							QuoteRequestStatus = quote.QuoteRequestStatus,
+							CreatedBy = quote.CreatedBy,
+							UpdatedDate = quote.UpdatedDate,
+							CreatedDate = quote.CreatedDate
+						};
+						exists = false;
+					}
+					else
+					{
+						exists = true;
+					}
+					//add locations
+					//check if exists
+					var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
+					if (qrlui == null)
+					{
+						qrlui = new LocationUI()
+						{
+							QuoteRequestDetailStatus = quote.QuoteDetailStatus,
+							Address = quote.LocationAddress,
+							City = quote.City,
+							QuoteLocationID = quote.QuoteRequestLocationID,
+							Name = quote.LocationName,
+							Notes = quote.Notes,
+							State = quote.State,
+							Status = quote.LocationStatus,
+							Phone = quote.PhoneNumber,
+							Zip = quote.ZipCode,
+							CreatedBy = quote.LocationCreatedBy,
+							UpdatedDate = quote.LocationUpdatedDate,
+							CreatedDate = quote.LocationCreatedDate
+						};
+						qrui.Locations.Add(qrlui);
+					}
+					//add products
+					//check if exists
+					var qrlpui = qrlui.Products.Find(f => f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID);
+					if (qrlpui == null)
+					{
+						qrlpui = new ProductUI()
+						{
+							Status = quote.ProductStatus,
+							graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
+							ProductFamily = quote.ProductFamily,
+							ProductType = quote.ProductType,
+							AccessType = quote.AccessType,
+							AccessType2 = quote.AccessType2,
+							IpBlock = quote.IpQuantity,
+							IpType = quote.IpType,
+							Term = quote.Term,
+							RouterInfo = new RouterUI
+							{
+								RouterModelNumber = quote.RouterModel,
+								RouterPartNumber = quote.RouterPartNum
+							},
+							CreatedBy = quote.ProductLocationCreatedBy,
+							UpdatedDate = quote.ProductLocationUpdatedDate,
+							CreatedDate = quote.ProductLocationCreatedDate
+						};
+						qrlui.Products.Add(qrlpui);
+					}
+					if (!exists) quotesList.Add(qrui);
+					// end of loop on each record.
+				}
+				return quotesList.ToList();
+
+			}
+		}
+
 		public async Task UpdateQuoteDetailStatus(int quoteid, string status)
 		{
 			if (quoteid <= 0 || string.IsNullOrEmpty(status))
@@ -803,6 +955,22 @@ namespace DomainQE.Repositories
 			return null;
 		}
 
+		public async Task<string> GetQuoteRequestId(Int32 quoteId)
+        {
+			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+			{
+				var p = new DynamicParameters();
+				p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+				var query = string.Format(@" SELECT [QuoteRequestID]
+					FROM [Quoting].[Quote].[QuoteRequest]
+					Where QuoteRequestID =  @QuoteRequestID
+				");
+				var QuoteId = await cnn.QueryAsync<int>(query, param: p, commandType: CommandType.Text, commandTimeout: 600);
+				var QuoteIds = QuoteId.Count() > 0 ? QuoteId.ToList().ToArray() : null;
+				return QuoteIds != null ? QuoteIds[0].ToString() : "";
+			}
+		}
 		#endregion
 	}
 }

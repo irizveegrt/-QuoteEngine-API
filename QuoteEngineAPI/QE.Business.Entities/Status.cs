@@ -58,7 +58,8 @@ namespace QE.Business.Entities
         SaveInternalPOTSResponse,
         PotsValidationError,
         FootprintFailedPots,
-        EbondedCarrierFailed       
+        EbondedCarrierFailed,
+        RFQUnavailable
     }
     public enum ProcessStatus
     {

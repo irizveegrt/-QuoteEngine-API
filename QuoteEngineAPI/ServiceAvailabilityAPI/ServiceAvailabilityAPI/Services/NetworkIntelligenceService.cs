@@ -128,6 +128,10 @@ namespace NetworkIntelligence.Services
                     var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
                     var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
 
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCableCo: " + isCableCo);
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: " + isCoaxHFC);
+
+
                     if (isCableCo && isCoaxHFC == null)
                     {
                         var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
@@ -139,11 +143,15 @@ namespace NetworkIntelligence.Services
                         NIResponseBrodbandResult.Tech = "Cable Modem - C DOCSIS 3.1";
                         NIResponseBrodbandResult.ProviderName = dto.Body.Data.CableCo?.CableProvider;
 
+                        _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
+
+                        
                         var result = dto.Body.Data.Broadband.Result;
                         //Add Coax/HFC mapping in results collection to save into DB
                         Array.Resize(ref result, result.Length + 1);
                         result[result.Length - 1] = NIResponseBrodbandResult;
                         dto.Body.Data.Broadband.Result = result;
+                        _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
 
 

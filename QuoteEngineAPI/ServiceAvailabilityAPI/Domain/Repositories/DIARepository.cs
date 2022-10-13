@@ -524,6 +524,47 @@ namespace ServiceAvailabilityAPI.Repositories
 				);
 			}
 		}
+
+		public async Task<string> GetRFQTrackingNumber(int quoteRequestLocationProductId, string partnerRequestId, string productType)
+		{
+			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
+			{
+				//var parameters = new { QuoteRequestLocationProductId = quoteRequestLocationProductId, PartnerRequestId = partnerRequestId };
+				int PartnerRequestId = string.IsNullOrEmpty(partnerRequestId)? 0:  Int32.Parse(partnerRequestId);
+				var p = new DynamicParameters();
+				p.Add("@PartnerRequestId", value: PartnerRequestId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@QuoteRequestLocationProductId", value: quoteRequestLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+				p.Add("@ProductType", value: productType, dbType: DbType.Int32, direction: ParameterDirection.Input);
+				var query = string.Format(@"select distinct r.RFQTrackingNumber from quote.QuoteRequestLocationProduct pr
+				join [Serviceability].PartnerRequestQuoteLocationProduct q ON pr.QuoteRequestLocationProductId = q.QuoteRequestLocationProductId
+				join [Serviceability].PartnerResponse r on q.PartnerRequestId = r.PartnerRequestId
+				where pr.ProductType = @ProductType
+				and pr.CreatedDate > '9/1/2022'	
+				and pr.QuoteRequestLocationProductId = @QuoteRequestLocationProductId
+				and q.PartnerRequestId = @PartnerRequestId
+				");
+				var rfqTrackNo = await cnn.QueryAsync<string>(query, param: p, commandType: CommandType.Text, commandTimeout: 600);
+				var rfqTrackNos = rfqTrackNo.Count() > 0 ? rfqTrackNo.ToList().ToArray() : null;
+				return rfqTrackNos != null ? rfqTrackNos[0].ToString() : ""; 
+			}
+		}
+
+		public async Task<string> GetPartnerRequestId(int quoteRequestLocationProductId)
+		{
+			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
+			{
+				var p = new DynamicParameters();
+				p.Add("@QuoteRequestLocationProductId", value: quoteRequestLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+
+				var query = string.Format(@"SELECT TOP (1)[PartnerRequestId]
+					FROM [Quoting].[Serviceability].[PartnerRequestQuoteLocationProduct]
+					Where QuoteRequestLocationProductId = @QuoteRequestLocationProductId
+				");
+				var PartnerId = await cnn.QueryAsync<int>(query, param:p, commandType: CommandType.Text, commandTimeout: 600);
+				var PartnerIds = PartnerId.Count() > 0 ? PartnerId.ToList().ToArray(): null;
+				return PartnerIds != null ? PartnerIds[0].ToString(): "";
+			}
+		}
 		/// <summary>
 		/// Get Serviceability Response for PIM process
 		/// </summary>
