@@ -30,7 +30,7 @@ namespace DomainQE.Models
             quoteLocationProducts = new List<Location>();
         }
     }
-   
+
     public class Location
     {
         public Location()
