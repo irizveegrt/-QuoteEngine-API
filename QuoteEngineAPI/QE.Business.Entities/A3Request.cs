@@ -39,6 +39,7 @@ namespace QE.Business.Entities
         public string Access_Type__c { get; set; }
         public string Product_Description__c { get; set; }
         public string Product_Group__c { get; set; }
+        public string Product_Location_GroupID__c { get; set; }
         public string Vendor__c { get; set; }
         public string Frequency__c { get; set; }
         public string QE_Cost__c { get; set; }
