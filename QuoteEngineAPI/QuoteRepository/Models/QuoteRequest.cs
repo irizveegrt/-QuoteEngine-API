@@ -24,7 +24,6 @@ namespace DomainQE.Models
         public string phone { get; set; }
         public string UserEmail { get; set; }
         public string Environment { get; set; }
-
         public string businessUnit { get; set; }
         public List<Location> quoteLocationProducts { get; set; }
         public QuoteRequest()
