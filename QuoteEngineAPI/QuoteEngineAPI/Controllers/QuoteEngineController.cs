@@ -456,7 +456,7 @@ namespace QuoteEngineAPI.Controllers
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
                         ProductRateType__c = o.ProductRateType,
-                        Product_Location_GroupID__c =o.ProductLocationGroupID,
+                        Product_Location_GroupID__c = o.ProductGroup,
                         Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
