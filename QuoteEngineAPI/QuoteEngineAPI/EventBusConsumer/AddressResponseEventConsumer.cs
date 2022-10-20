@@ -74,7 +74,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
                     quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
-                //if (!e.PostalCode.Any(x => !char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Count() > 0)
+                //if (!e.PostalCode.Any(x => !char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Count() = 0)
                 //{
                     // get products for quote - 
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
