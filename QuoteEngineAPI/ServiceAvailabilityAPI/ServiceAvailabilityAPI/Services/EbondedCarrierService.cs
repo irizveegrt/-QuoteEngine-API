@@ -574,7 +574,7 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region LumenPrequal
-        public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent, bool isBrightspeed)
         {
             EbondedCarrierResponse dto = null;
             int quoteRequestLocationProductId = 0;
@@ -599,7 +599,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId, isBrightspeed);
 
 
             }
@@ -609,7 +609,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
-        public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId)
+        public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId, bool isBrightspeed)
         {
             EbondedCarrierResponse dto = null;
 

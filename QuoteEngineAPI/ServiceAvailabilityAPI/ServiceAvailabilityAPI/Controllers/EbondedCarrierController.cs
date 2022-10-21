@@ -107,7 +107,18 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest, false);
+
+            _logger.LogInformation("EbondedCarrierController:Result", result);
+
+            return result;
+        }
+        [HttpPost("Brightspeed")]
+        public async Task<EbondedCarrierResponse> BrightspeedPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
+        {
+            _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest, true);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
