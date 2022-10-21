@@ -111,8 +111,19 @@ namespace ServiceAvailabilityAPI.Services
                         break;
                     case string carrier when carrier.Contains("LUMEN"):
                     case string carrier2 when carrier2.Contains("CENTURYLINK"):
+                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId, false);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                        }
+                        break;
                     case string carrier3 when carrier3.Contains("BRIGHTSPEED"):
-                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
+                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId, true);
 
                         if (cc_result != null)
                         {
