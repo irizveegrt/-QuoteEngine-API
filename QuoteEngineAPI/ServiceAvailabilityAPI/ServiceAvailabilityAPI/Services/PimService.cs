@@ -966,6 +966,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         marketType = marketTypes.Where(c => c.Carrier.ToUpper() == itemGrtVendor.ToUpper()).FirstOrDefault();
                     }
+                    
 
                     //1.Circuit : Filter by Speed for response
                     listPimSearch.Add(
@@ -982,7 +983,7 @@ namespace ServiceAvailabilityAPI.Services
                         StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
                         VendorName = itemGrtVendor,// item.GraniteVendor,
                         ContractTerm = _term,
-
+                        //added market for Windstream pricing Tiers
                         Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
                         CostLevelTier=itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
                     });
@@ -1093,7 +1094,7 @@ namespace ServiceAvailabilityAPI.Services
                     StateCode = item.State,
                     VendorName = item.GraniteVendor,
                     ContractTerm = _term,
-                    Market = null,
+                    Market = item.Market,
                     // Filter in response ProductAlias= item.GraniteProductAlias and Speed
                 });
 
@@ -1371,12 +1372,12 @@ namespace ServiceAvailabilityAPI.Services
             PimResponse _pimResponse = null;
 
             //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
             List<PimSearch> _pimSearchList = new();
 
-            var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+            var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null 
                         : string.Concat(product.Term.Trim(), " YR");
 
             if (product.ProductBillingType.ToUpper() == "MRC")
@@ -1386,7 +1387,7 @@ namespace ServiceAvailabilityAPI.Services
                     CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
                     ProductFamily = product.ProductFamily.ToUpper(),
                     ProductType = "EQUIPMENT",
-                    ProductGroup = _term == null ? "RENTAL" : "FINANCED",
+                    ProductGroup = _term == null ? "RENTAL" : "FINANCED", 
                     ProductDesc = product.ProductDesc.ToUpper(),
                     ProductDetail1 = product.ProductDetail.ToUpper(),
                     ProductCode = product.ProductCodeDesc, //: partnumber
@@ -1396,7 +1397,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (product.ProductBillingType.ToUpper() == "NRC")
             {
-
+            
                 _pimSearchList.Add(new PimSearch()
                 {
                     CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
@@ -1447,7 +1448,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //continue CMS invocation:
                 if (pimResponseData.FirstOrDefault().hasErrors == false)
-                {
+                {   
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                 }
                 else

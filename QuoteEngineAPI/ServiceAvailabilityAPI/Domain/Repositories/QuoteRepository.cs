@@ -94,18 +94,18 @@ namespace ServiceAvailabilityAPI.Repositories
                                     StandardizedState = sqlDataReader.GetStringEx("StandardizedState"),
                                     StandardizedZipCode = sqlDataReader.GetStringEx("StandardizedZipCode"),
                                     QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
-                                    QuoteLocationProductStatusId = sqlDataReader.GetInt32("QuoteLocationProductStatusId"),
-                                    QuoteLocationProductStatus = sqlDataReader.GetStringEx("QuoteLocationProductStatus"),
-                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
-                                    ProductType = sqlDataReader.GetStringEx("ProductType"),
-                                    AccessType2 = sqlDataReader.GetStringEx("AccessType2"),
-                                    DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
-                                    CircuitSpeedUnit = sqlDataReader.GetStringEx("CircuitSpeedUnit"),
-                                    UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
-                                    DisplaySpeed = sqlDataReader.GetStringEx("DisplaySpeed"),
-                                    IpType = sqlDataReader.GetStringEx("IpType"),
-                                    IpQuantity = sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
-                                    Term = sqlDataReader.GetStringEx("Term")
+                                    QuoteLocationProductStatusId  = sqlDataReader.GetInt32("QuoteLocationProductStatusId"),
+                                    QuoteLocationProductStatus    = sqlDataReader.GetStringEx("QuoteLocationProductStatus"),
+                                    ProductFamily                 = sqlDataReader.GetStringEx("ProductFamily"),
+                                    ProductType                   = sqlDataReader.GetStringEx("ProductType"),
+                                    AccessType2                   = sqlDataReader.GetStringEx("AccessType2"),
+                                    DownloadCircuitSpeedinMbps    = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
+                                    CircuitSpeedUnit              = sqlDataReader.GetStringEx("CircuitSpeedUnit"),
+                                    UploadCircuitSpeedinMbps      = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
+                                    DisplaySpeed                  = sqlDataReader.GetStringEx("DisplaySpeed"),
+                                    IpType                        = sqlDataReader.GetStringEx("IpType"),
+                                    IpQuantity                    = sqlDataReader.IsDBNull("IpQuantity") ? 0: sqlDataReader.GetInt32("IpQuantity"),
+                                    Term                          = sqlDataReader.GetStringEx("Term")
                                 });
                             }
                         }

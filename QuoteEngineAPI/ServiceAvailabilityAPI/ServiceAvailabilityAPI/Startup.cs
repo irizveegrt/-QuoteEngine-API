@@ -157,12 +157,16 @@ namespace ServiceAvailabilityAPI
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
-                config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
+                config.AddConsumer<DIAResumableQuoteConsumer>().Endpoint(e =>
                    {
                        e.ConcurrentMessageLimit = 8;
                        e.PrefetchCount = 8;
-                   }); 
-
+                   });
+                config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 config.AddConsumer<NetworkIntelligenceConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
@@ -189,6 +193,11 @@ namespace ServiceAvailabilityAPI
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                     cfg.UseHealthCheck(ctx);
 
+                    cfg.ReceiveEndpoint(EventBusConstants.DIAResumableQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<DIAResumableQuoteConsumer>(ctx);
+                    });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
@@ -238,6 +247,7 @@ namespace ServiceAvailabilityAPI
             services.AddMassTransitHostedService();
 
             // General Configuration
+            services.AddScoped<DIAResumableQuoteConsumer>();
             services.AddScoped<DIAServiceEventConsumer>();
             services.AddScoped<DIAService>();
             services.AddScoped<NetworkIntelligenceConsumer>();

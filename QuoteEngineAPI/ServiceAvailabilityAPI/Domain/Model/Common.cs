@@ -21,15 +21,18 @@ namespace Domain.Model
             decimal num = 0;
             string unit = "";
             Regex reg = new Regex(@"([\d|\.]*)(\w*)");
-            MatchCollection matches = reg.Matches(valueNoSpace);
-            foreach (Match match in matches)
+            if (valueNoSpace != null)
             {
-                if (match.Success)
+                MatchCollection matches = reg.Matches(valueNoSpace);
+                foreach (Match match in matches)
                 {
-                    GroupCollection groups = match.Groups;
-                    num = decimal.Parse(groups[1].Value);
-                    unit = groups[2].Value.ToString();
-                    break;
+                    if (match.Success)
+                    {
+                        GroupCollection groups = match.Groups;
+                        num = decimal.Parse(groups[1].Value);
+                        unit = groups[2].Value.ToString();
+                        break;
+                    }
                 }
             }
             return Tuple.Create(num, unit);
@@ -47,9 +50,9 @@ namespace Domain.Model
         AttPrequal = 7,
         SpectrumPrequal = 8,
         LumenPrequal = 9,
-        Frontier = 10,
+        FrontierPrequal = 10,
         ZiplyPrequal = 11,
-        Windstream = 12
+        WindstreamPrequal = 12
     }
 
     public enum InternalSourceType

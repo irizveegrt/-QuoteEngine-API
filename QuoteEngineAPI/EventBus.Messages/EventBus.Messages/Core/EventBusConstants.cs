@@ -33,5 +33,13 @@ namespace EventBus.Messages.Core
 		public const string ServicePOTSQueue = "POTS-queue";
 
 		public const string ServiceResponsePOTSQueue = "POTS-queue-response";
+
+		//Resumability Queue
+
+		public const string ResumableQueue = "resumable-queue";
+
+		public const string ResumableResponseQueue = "resumable-response-queue";
+
+		public const string DIAResumableQueue = "dia-resumable-queue";		
 	}
 }

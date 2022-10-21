@@ -22,7 +22,7 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType = "Broadband")
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType="Broadband")
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -36,11 +36,23 @@ namespace NetworkIntelligence.Services
                 var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
 
                 var restClient = new RestClient();
-                string responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
-                                       : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+
+                string responseString = string.Empty;
+
+                if (callType == "POTS")
+                {
+                    responseString = _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery";
+
+                }
+                else
+                {
+
+                    responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                                           : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+                }
 
                 var restRequest = new RestRequest(responseString, Method.Post)
-                    .AddHeader("Authorization", "Bearer " + accessToken)
+                    .AddHeader("Authorization", "Bearer "+ accessToken)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
 
@@ -54,8 +66,8 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper.CheckError();
             }
-            catch (Exception ex)
-            {
+            catch (Exception ex) 
+            { 
                 _logger.LogError("CmsApiClient.Query Exception - {0} ", ex);
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
@@ -63,7 +75,6 @@ namespace NetworkIntelligence.Services
 
             return cmsApiResponseWrapper;
         }
-
         protected async Task<string> GetAccessToken()
         {
             try
