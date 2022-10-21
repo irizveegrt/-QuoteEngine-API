@@ -16,6 +16,8 @@ namespace QE.Business.Entities
             public string StateCode { get; set; }
             public string RateGroup { get; set; }
             public string UsageGroup { get; set; }
+            public string DensityZone { get; set; }
+            public string  OCN { get; set; }
 
         public static implicit operator NPANXXResponse(Task<NPANXXResponse> v)
         {
