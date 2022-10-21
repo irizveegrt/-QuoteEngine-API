@@ -36,8 +36,20 @@ namespace NetworkIntelligence.Services
                 var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
 
                 var restClient = new RestClient();
-                string responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
-                                       : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+
+                string responseString = string.Empty;
+
+                if (callType == "POTS")
+                {
+                    responseString = _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery";
+
+                }
+                else
+                {
+
+                    responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                                           : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+                }
 
                 var restRequest = new RestRequest(responseString, Method.Post)
                     .AddHeader("Authorization", "Bearer "+ accessToken)
@@ -63,7 +75,6 @@ namespace NetworkIntelligence.Services
 
             return cmsApiResponseWrapper;
         }
-
         protected async Task<string> GetAccessToken()
         {
             try

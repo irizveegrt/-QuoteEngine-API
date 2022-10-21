@@ -56,6 +56,18 @@ namespace Domain.Model
         public decimal Cost        { get; set; }
         public string  Currency    { get; set; }
 
+        public  string Tier { get; set; }
+
+        public string City { get; set; }
+
+        public string OrderType { get; set; }
+
+        public string VolumeType { get; set; }
+
+        public int VolumeMin { get; set; }
+
+        public int VolumeMax { get; set; }
+
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public decimal? Msrp { get; set; }

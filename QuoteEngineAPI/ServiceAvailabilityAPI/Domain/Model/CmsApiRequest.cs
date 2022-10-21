@@ -59,6 +59,7 @@
         public string  State              { get; set; }
         public string  Country            { get; set; }
         public string ProductPartNumber { get; set; }
-
+        public string DensityZone { get; set; }
+        public string OCN { get; set; }
     }
 }
