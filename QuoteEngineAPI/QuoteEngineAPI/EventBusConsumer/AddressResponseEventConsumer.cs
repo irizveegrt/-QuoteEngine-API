@@ -74,8 +74,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
                     quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
-                //if (!e.PostalCode.Any(x => !char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Count() = 0)
-                //{
+                if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
+                {
                     // get products for quote - 
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
                     var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
@@ -349,11 +349,11 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
 
                     }
-                //}
-                //else
-                //{
-                //    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.LocationOutsideUSA.ToString());
-                //}
+                }
+                else
+                {
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.LocationOutsideUSA.ToString());
+                }
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
