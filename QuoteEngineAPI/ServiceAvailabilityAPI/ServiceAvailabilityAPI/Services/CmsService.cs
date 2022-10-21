@@ -66,7 +66,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (!await ValidateCarrierFound(quoteRequestLocationProductId))
                         continue; //validate next product
 
-                    cmsApiRequests = new List<CmsApiRequest>();
+                    cmsApiRequests = new List<CmsApiRequest>();  
                     try
                     {
 
@@ -288,8 +288,9 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                            //update status- Final 
+                            _logger.LogInformation("Carrier found But No PIM Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                            
+                            //Update status - Final : Already Default flag should be marked as 't'
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                         }
@@ -325,7 +326,7 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
@@ -385,7 +386,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                     }
-                    
+
                     //No returned from CMS Api or save failed
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());

@@ -74,7 +74,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
                     quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
-                if (!e.PostalCode.Any(x => !char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Count() > 0)
+                if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
                 {
                     // get products for quote - 
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
@@ -104,6 +104,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                     //    return NotFound();
+                    // IF THERE IS ERROR / NOTHING TO PROCESS WE PUSH TO A3 by creating a DIA response event that is "empty"
                     if (!isSuccess)
                     {
                         var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
@@ -134,7 +135,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
+                                    QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
                                     productFamily = item_DIA.product.ProductFamily,
                                     ProductType = item_DIA.product.ProductType,
                                     AccessType = item_DIA.product.AccessType,
@@ -173,7 +174,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
+                                    QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
                                     productFamily = item_DIA.product.ProductFamily,
                                     ProductType = item_DIA.product.ProductType,
                                     AccessType = item_DIA.product.AccessType,
@@ -286,12 +287,54 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                         }
-                        #endregion
+                    #endregion
 
-                        // Add Filter for Equipment and Grid
-                        #region Access Equipment
+                    //2.2 Add Filter to get GRID Standalone
+                    #region GRID standalone Process
+                    var quoteServicableDbContext_GRID = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "GRID")
+                        .ToList<QuoteServicableDB>();
 
-                        var quoteServicableDbContext_Equp = quoteServicableDbContext
+                    if (quoteServicableDbContext_GRID != null && quoteServicableDbContext_GRID.Count >= 1)
+                    {
+                        var item_GRID = quoteServicableDbContext_GRID.FirstOrDefault();
+
+
+
+                        //Now Publish to grid-Queue  : Single Location but contains quoteLocationProductId for later use
+                            var _objPublishGRID = new ConnectedToFiberBroadbandEvent()
+                            {
+                                QuoteRequestLocationId = item_GRID.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_GRID.QuoteRequestID,
+
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
+                                        new NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_GRID.location.city,
+                                            State = item_GRID.location.state,
+                                            Street = item_GRID.location.street,
+                                            Zip = item_GRID.location.zip,
+                                            Bandwidth_needed = item_GRID.product.UploadCircuitSpeedinMbps ?? "",
+                                            IPQty = item_GRID.product.IpQuantity ?? ""
+                                        }
+                            };
+
+                            foreach (var item in quoteServicableDbContext_GRID)
+                            {
+                            _objPublishGRID.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceGridQueue));
+                            await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishGRID);
+
+                        await _repository.UpdateQuoteStatus(item_GRID.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                    }
+                    #endregion
+
+                    // Add Filter for Equipment and Grid, GUARDIAN and EPIK
+                    #region Access Equipment
+
+                    var quoteServicableDbContext_Equp = quoteServicableDbContext
                             .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
                                         || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
                             .ToList<QuoteServicableDB>();
@@ -352,7 +395,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 else
                 {
-                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.LocationOutsideUSA.ToString());
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteDetailStatus.LocationOutsideUSA.ToString());
                 }
             }
 

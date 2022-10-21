@@ -410,7 +410,7 @@ namespace DomainQE.Repositories
 			p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
 			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
 
-            p.Add("@businessUnit", value: newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@QuoteBusinessUnit", value: newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
 
             p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -742,8 +742,8 @@ namespace DomainQE.Repositories
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-						
-						
+						QuoteBusinessUnit = item.QuoteBusinessUnit,
+
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
@@ -815,7 +815,7 @@ namespace DomainQE.Repositories
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-
+						QuoteBusinessUnit = item.QuoteBusinessUnit,
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),

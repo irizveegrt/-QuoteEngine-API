@@ -299,6 +299,10 @@ namespace NetworkIntelligence.Services
             PreferredProductDtos selectedItem= await FindPreferredProduct(quoteRequestLocationProductId);
             if (selectedItem != null)
                 await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+            else
+            {
+                await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
+            }
             return true;
         }
 

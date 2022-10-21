@@ -2170,6 +2170,7 @@ namespace EbondedCarrier.Services
                         addressRow["rangeSideType"] = "";
 
                         addressRow["City"] = address.city;
+                        addressRow["State"] = address.state;
                         addressRow["ZipCode"] = address.postalCode;
                         altAddress.Rows.Add(addressRow);
                     }
@@ -2385,7 +2386,7 @@ namespace EbondedCarrier.Services
                         if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
                         {
                             dr["QualifiedProduct"] = prevproduct;
-                            dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 49);
+                            dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 499);
 
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
                             int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
@@ -2468,7 +2469,7 @@ namespace EbondedCarrier.Services
                 dr["TXTYP"] = LumenPrequalReponse.HDR.TXNUM;
                 dr["ExactMatchAddressIndicator"] = 0;
                 dr["QualifiedProduct"] = "";
-                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, 49);
+                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, 499);
                 dr["maximumDownloadSpeed"] = "";
                 dr["maximumUploadSpeed"] = "";
                 dr["PrequalStatus"] = "Failed";
@@ -2515,6 +2516,7 @@ namespace EbondedCarrier.Services
                 addressRow["rangeSideType"] = "";
 
                 addressRow["City"] = address.SVC_ADDR_GRP[0].CITY.ToString();
+                addressRow["State"] = address.SVC_ADDR_GRP[0].STATE.ToString();
                 addressRow["ZipCode"] = address.SVC_ADDR_GRP[0].ZIP.ToString();
                 altAddress.Rows.Add(addressRow);
 
@@ -3002,6 +3004,7 @@ namespace EbondedCarrier.Services
                 addressRow["rangeSideType"] = "";
 
                 addressRow["City"] = Locations[i].city;
+                addressRow["State"] = Locations[i].state;
                 addressRow["ZipCode"] = Locations[i].zip;
                 altAddress.Rows.Add(addressRow);
             }

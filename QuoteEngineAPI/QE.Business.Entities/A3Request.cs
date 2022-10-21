@@ -47,6 +47,7 @@ namespace QE.Business.Entities
         public string Product_Detail2__c { get; set; }
         public string Product_Detail3__c { get; set; }
         public string ProductRateType__c { get; set; }
+        public string Product_Location_GroupID__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
         //public string Display_Download_Speed__c { get; set; }
