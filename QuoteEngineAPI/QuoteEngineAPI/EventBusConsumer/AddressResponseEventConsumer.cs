@@ -395,7 +395,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 else
                 {
-                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.LocationOutsideUSA.ToString());
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteDetailStatus.LocationOutsideUSA.ToString());
                 }
             }
 
