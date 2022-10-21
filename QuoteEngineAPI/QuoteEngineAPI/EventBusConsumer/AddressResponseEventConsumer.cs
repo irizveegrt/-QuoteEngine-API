@@ -134,7 +134,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
+                                    QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
                                     productFamily = item_DIA.product.ProductFamily,
                                     ProductType = item_DIA.product.ProductType,
                                     AccessType = item_DIA.product.AccessType,
@@ -173,7 +173,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-
+                                    QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
                                     productFamily = item_DIA.product.ProductFamily,
                                     ProductType = item_DIA.product.ProductType,
                                     AccessType = item_DIA.product.AccessType,

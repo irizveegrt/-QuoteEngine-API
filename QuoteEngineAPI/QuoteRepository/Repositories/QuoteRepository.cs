@@ -742,8 +742,8 @@ namespace DomainQE.Repositories
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-						
-						
+						QuoteBusinessUnit = item.QuoteBusinessUnit,
+
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
@@ -815,7 +815,7 @@ namespace DomainQE.Repositories
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-
+						QuoteBusinessUnit = item.QuoteBusinessUnit,
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),

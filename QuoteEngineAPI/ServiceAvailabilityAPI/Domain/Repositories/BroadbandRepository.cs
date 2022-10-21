@@ -253,8 +253,8 @@ namespace ServiceAvailabilityAPI.Repositories
 							});
 						}
 
-						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-							throw new Exception(errInfoOut.Value.ToString());
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}
 				}
@@ -342,6 +342,57 @@ namespace ServiceAvailabilityAPI.Repositories
 			return requestId;
 		}
 
+		/// <summary>
+		/// Update Default falg = t when No Pim product is found for none of carrier of the LocationProduct
+		/// </summary>
+		/// <param name="PartnerResponseLocationProductID"></param>
+		/// <returns></returns>
+		public async Task<int> UpdateDefaultFlagByDefaultAnyOneCarrier(int quoteRequestLocationProductID)
+		{
+			int requestId = -1;
+
+			try
+			{
+
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationProductID", quoteRequestLocationProductID));
+
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						SqlParameter returnCodeOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+						await sqlConnection.OpenAsync();
+						await sqlCommand.ExecuteNonQueryAsync();
+
+						var ret = returnCodeOut.Value;
+
+
+						if (requestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+
+				}
+			}
+			catch (Exception)
+			{
+				requestId = -1; _logger.LogError("QuoteRequestLocationProductID - UpdateA3DefaultShowFlagByLocationProduct : {0}", quoteRequestLocationProductID);
+
+
+				return requestId;
+			}
+
+			return requestId;
+		}
 		public async Task<IEnumerable<PreferredProductDtos>> GetBroadbandResponseProducts(int quoteRequestLocationProductID)
 		{
 			var dtos = new List<PreferredProductDtos>();
