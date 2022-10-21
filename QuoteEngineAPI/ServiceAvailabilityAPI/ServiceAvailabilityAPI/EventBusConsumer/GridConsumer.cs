@@ -23,13 +23,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
+        private readonly QuoteRepository _quoteRepository;
+
         public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService)
+            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository)
         {
             _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
+            _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -39,29 +42,63 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+            _logger.LogInformation("GridConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
             };
         
-            var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-            SAresponse._networkIntelligenceResponse = resultsNI;
+            //var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+            //SAresponse._networkIntelligenceResponse = resultsNI;
 
-            if (resultsNI.Status=="success")
-            {
+            //if (resultsNI.Status=="success")
+            //{
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
                 SAresponse._buildingSilverResponse = resultsBS;
-
-                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+            var isGrid = false;
+                if(resultsBS != null && resultsBS.Status == "success")
+            {
+                foreach(var resultData in resultsBS.Body.results)
                 {
-
-                    await _carrierService.QueryEbondedVendors(context.Message);
-
+                    if(resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                    {
+                        //success
+                        isGrid = true;
+                        break;
+                    }
                 }
             }
-            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+            // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+            //{
+
+            //    await _carrierService.QueryEbondedVendors(context.Message);
+
+            //}
+            //}
+            if (!isGrid)
+            {
+                var productQuoteLocationId = context.Message.QuoteRequestLocationProductIds[0];
+                await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            else
+            {
+                // call PIM
+
+            }
+            //if (isGrid)
+            //{
+
+            //    //PIM Call invocation: with Default Flag set with Cheapest product 
+            //    foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
+            //    {
+            //        var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
+            //        if (_pimResponse != null)
+            //            await _networkIntelligenceService.FindCheapestProduct(productId);
+            //    }
+            //}
+
+            _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
 
             // return data- but mostly for status changes.
