@@ -9,7 +9,7 @@ namespace EventBus.Messages.Events
         public int QuoteRequestLocationId { get; set; }
 
         public int QuoteRequestLocationProductId { get; set; }
-
+        public string QuoteBusinessUnit { get; set; }
         public string productFamily { get; set; }
         public string ProductType { get; set; }
         public string AccessType { get; set; }
@@ -25,7 +25,7 @@ namespace EventBus.Messages.Events
         public int QuoteRequestLocationId { get; set; }
 
         public int QuoteRequestLocationProductId { get; set; }
-
+        public string QuoteBusinessUnit { get; set; }
         public string productFamily { get; set; }
         public string ProductType { get; set; }
         public string AccessType { get; set; }
