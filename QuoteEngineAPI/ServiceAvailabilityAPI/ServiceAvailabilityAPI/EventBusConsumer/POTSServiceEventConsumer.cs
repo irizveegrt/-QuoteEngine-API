@@ -28,6 +28,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private Stopwatch operationStopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        private readonly CmsService _cmsService;
         #endregion
 
 
@@ -36,12 +37,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             ISendEndpointProvider sendEndpointProvider,
             ILogger<POTSServiceEventConsumer> logger,
             POTSService potsService,
-            QuoteRepository quoteRepository)
+            QuoteRepository quoteRepository,
+            CmsService cmsService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _potsService = potsService;
             _quoteRepository = quoteRepository;
+            _cmsService = cmsService;
+
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
@@ -58,7 +62,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             operationStopWatch = new Stopwatch();
             operationStopWatch.Start();
 
-
+         
 
             _logger.LogInformation("POTSServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
@@ -67,12 +71,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestLocationProductId = context.Message.QuoteRequestLocationProductId,
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber
+                QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
+                QuoteLocationState = context.Message.QuoteLocationState
             };
 
             try
-            {
-                var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
+                {
+                    var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
                 if (isTelephoneNum)
                 {
                     NPANXXResponse returnEventData1 = new NPANXXResponse();
@@ -81,8 +86,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     // Checking whether the state and the carrier are null
                     //LEC is NOT NULL and State is null : take A3 send state
-                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) &&
-                        (!string.IsNullOrEmpty(returnEventData1.StateCode) || (!string.IsNullOrEmpty(context.Message.QuoteLocationState)))
+                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && 
+                        (!string.IsNullOrEmpty(returnEventData1.StateCode) || (!string.IsNullOrEmpty(context.Message.QuoteLocationState)) )
                        )
                     {
                         // Calling the Save Proc to save the Internal response
@@ -117,6 +122,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             #endregion
                         }
+
+                        //CMS POTS
+                        // CMS API invocation :
+                        if (returnEventData != null)
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, true);
+                        }
                     }
                     else
                     {
@@ -124,8 +136,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
 
                     }
-
-                }
+                   
+                 }
                 else
                 {
                     _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
@@ -145,15 +157,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 });
 
             }
-            catch (Exception ex)
-            {
-                _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
-            }
-            finally
-            {
-                _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-            }
-
+                catch (Exception ex)
+                {
+                    _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
+                }
+                finally
+                {
+                    _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
+            
 
         }
 

@@ -172,6 +172,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
 									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
 
+									//market needed for windstream tiers
 									Market = sqlDataReader.GetStringEx("GraniteMarket")
                                 });
 							}
@@ -252,8 +253,8 @@ namespace ServiceAvailabilityAPI.Repositories
 							});
 						}
 
-						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-							throw new Exception(errInfoOut.Value.ToString());
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}
 				}
@@ -341,6 +342,57 @@ namespace ServiceAvailabilityAPI.Repositories
 			return requestId;
 		}
 
+		/// <summary>
+		/// Update Default falg = t when No Pim product is found for none of carrier of the LocationProduct
+		/// </summary>
+		/// <param name="PartnerResponseLocationProductID"></param>
+		/// <returns></returns>
+		public async Task<int> UpdateDefaultFlagByDefaultAnyOneCarrier(int quoteRequestLocationProductID)
+		{
+			int requestId = -1;
+
+			try
+			{
+
+				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+				{
+
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					{
+
+						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+						sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationProductID", quoteRequestLocationProductID));
+
+						sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+						sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+						SqlParameter errInfoOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+						SqlParameter returnCodeOut =
+						sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+						await sqlConnection.OpenAsync();
+						await sqlCommand.ExecuteNonQueryAsync();
+
+						var ret = returnCodeOut.Value;
+
+
+						if (requestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+
+				}
+			}
+			catch (Exception)
+			{
+				requestId = -1; _logger.LogError("QuoteRequestLocationProductID - UpdateA3DefaultShowFlagByLocationProduct : {0}", quoteRequestLocationProductID);
+
+
+				return requestId;
+			}
+
+			return requestId;
+		}
 		public async Task<IEnumerable<PreferredProductDtos>> GetBroadbandResponseProducts(int quoteRequestLocationProductID)
 		{
 			var dtos = new List<PreferredProductDtos>();
@@ -666,7 +718,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return errInfoOut;
 		}
-
+		
 		/// <summary>
 		/// AddParameter: Add CMS response 
 		/// </summary>
@@ -702,29 +754,29 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("MSRP", typeof(decimal));
 
 
-			List<CmsApiResponse> dto = Responsedto.Data.ToList();
-
+			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
+			
 			foreach (var cmsApiResponse in dto)
 			{
 				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
-				row["HasError"] = cmsApiResponse.HasErrors;
-				row["RowError"] = cmsApiResponse.HasErrors ? String.Join(",", cmsApiResponse.Errors.Select(x => x.ToString()).ToArray()) : null;
-				row["PIMResponseId"] = cmsApiResponse.CallerQueryId;
-				row["CostItemID"] = cmsApiResponse.CostItemId;
-				row["Currency"] = cmsApiResponse.Currency;
-				row["Cost"] = cmsApiResponse.Cost;
-				row["ProductLayer"] = cmsApiResponse.ProductLayer;
-				row["ProductType"] = cmsApiResponse.ProductType;
-				row["ProductAccessType"] = cmsApiResponse.ProductAccessType;
-				row["ProductElementType"] = cmsApiResponse.ProductElementType;
-				row["VendorName"] = cmsApiResponse.VendorName;
-				row["Term"] = cmsApiResponse.Term;
-				row["DownloadSpeedInKbps"] = cmsApiResponse.DownloadSpeedInKb == null ? 0.00 : cmsApiResponse.DownloadSpeedInKb;
-				row["UploadSpeedInKbps"] = cmsApiResponse.UploadSpeedInKb == null ? 0.00 : cmsApiResponse.UploadSpeedInKb;
-				row["ElementQuantity"] = cmsApiResponse.ElementQuantity == null ? 0 : cmsApiResponse.ElementQuantity;
-				row["State"] = cmsApiResponse.State;
-				row["Country"] = cmsApiResponse.Country;
-				row["IpType"] = cmsApiResponse.IpType;
+				row["HasError"]				= cmsApiResponse.HasErrors;
+				row["RowError"]				= cmsApiResponse.HasErrors? String.Join(",", cmsApiResponse.Errors.Select(x => x.ToString()).ToArray()): null;
+				row["PIMResponseId"]		= cmsApiResponse.CallerQueryId;
+				row["CostItemID"]			= cmsApiResponse.CostItemId;
+				row["Currency"]				= cmsApiResponse.Currency;
+				row["Cost"]					= cmsApiResponse.Cost;
+				row["ProductLayer"]         = cmsApiResponse.ProductLayer;
+				row["ProductType"]		    = cmsApiResponse.ProductType;
+				row["ProductAccessType"]    = cmsApiResponse.ProductAccessType;
+				row["ProductElementType"]   = cmsApiResponse.ProductElementType;
+				row["VendorName"]           = cmsApiResponse.VendorName;
+				row["Term"]					= cmsApiResponse.Term;
+				row["DownloadSpeedInKbps"]  = cmsApiResponse.DownloadSpeedInKb == null ? 0.00 : cmsApiResponse.DownloadSpeedInKb;
+				row["UploadSpeedInKbps"]    = cmsApiResponse.UploadSpeedInKb == null ? 0.00 : cmsApiResponse.UploadSpeedInKb;
+				row["ElementQuantity"]      = cmsApiResponse.ElementQuantity == null ? 0 : cmsApiResponse.ElementQuantity;
+				row["State"]				= cmsApiResponse.State;
+				row["Country"]				= cmsApiResponse.Country;
+				row["IpType"]			    = cmsApiResponse.IpType;
 				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 
 				row["ProductName"] = cmsApiResponse.ProductName?.ToString();
@@ -737,12 +789,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseStatus", Responsedto.Status));
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseError", Responsedto.Error));
 			sqlCommand.Parameters.Add(new SqlParameter("CMSDetails", dataTable));
-			sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ResponseID", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ResponseID", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
 			SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-			sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+			sqlCommand.Parameters.Add(new SqlParameter{ ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 
 			return errInfoOut;
 		}

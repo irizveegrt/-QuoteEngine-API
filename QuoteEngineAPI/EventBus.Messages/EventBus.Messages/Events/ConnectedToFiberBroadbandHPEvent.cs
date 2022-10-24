@@ -32,5 +32,6 @@ namespace EventBus.Messages.Events
         public string Zip { get; set; }
         public string Bandwidth_needed { get; set; }
         public string IPQty { get; set; }
+
     }
 }

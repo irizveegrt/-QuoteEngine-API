@@ -28,7 +28,7 @@ namespace NetworkIntelligence.Services
         public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, PimService pimService)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _broadbandRepository = broadbandRepository;
-            _cmsApiClient = cmsApiClient; _pimService = pimService;
+             _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
@@ -59,12 +59,12 @@ namespace NetworkIntelligence.Services
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations;
             {
-                dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                 dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
                 try
                 {
                     var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
-
-                    _logger.LogDebug("QueryNetworkIntelligenceApi URL [" + requestUrl + "]");
+                            
+                    _logger.LogDebug("QueryNetworkIntelligenceApi URL ["+ requestUrl +"]");
 
                     var client = new RestClient();
                     client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.NetworkIntelligenceApiV6Config.PrimaryKey);
@@ -79,10 +79,10 @@ namespace NetworkIntelligence.Services
                     var restResponse = client.ExecuteAsync(request);
                     var restResult = restResponse.Result;
                     var responseJson = restResult.Content;
-                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi "+ connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
 
                     if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
-                    {
+                    {   
                         if ((int)restResult.StatusCode == 504)  //>=400
                         {
                             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
@@ -102,9 +102,9 @@ namespace NetworkIntelligence.Services
                             throw new Exception("Fail response in QueryNetworkIntelligenceApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + "statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
                     }
 
+                    
 
-
-                    if (responseJson == null) throw new Exception("Failed API call [" + requestUrl + "]");
+                    if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
 
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
@@ -118,16 +118,21 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
 
-                    if (dto.Status == "fail")
+                    if(dto.Status == "fail")
                     {
-                        throw new Exception("Fail response in QueryNetworkIntelligenceApi Message : " + dto.Message + "and status :" + dto.Status);
+                        throw new Exception("Fail response in QueryNetworkIntelligenceApi Message : " + dto.Message + "and status :"+ dto.Status);
                     }
+
 
                     // check for Cableco mapping (coax/hfc) exist in broadband results 
                     var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
-                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").Count() > 0 ? false : true;
+                    var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
 
-                    if (isCableCo && isCoaxHFC)
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCableCo: " + isCableCo);
+                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: " + isCoaxHFC);
+
+
+                    if (isCableCo && isCoaxHFC == null)
                     {
                         var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
                         NIResponseBrodbandResult.AccessMedia = "Coax/HFC";
@@ -138,34 +143,36 @@ namespace NetworkIntelligence.Services
                         NIResponseBrodbandResult.Tech = "Cable Modem - C DOCSIS 3.1";
                         NIResponseBrodbandResult.ProviderName = dto.Body.Data.CableCo?.CableProvider;
 
+                        _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
+
+                        
                         var result = dto.Body.Data.Broadband.Result;
                         //Add Coax/HFC mapping in results collection to save into DB
                         Array.Resize(ref result, result.Length + 1);
                         result[result.Length - 1] = NIResponseBrodbandResult;
                         dto.Body.Data.Broadband.Result = result;
+                        _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
-
-
 
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
 
                     dto.Status = "success";
-                }
-                catch (TimeoutException ex)
+                } 
+                catch(TimeoutException ex)
                 {
                     await NetworkIntelligenceTimeOut();
                     dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
                 }
-                catch (Exception ex)
+                catch (Exception ex) 
                 {
                     await FailedNetworkIntelligence();
 
-                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
+                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception"+ ex.Message.ToString());
                 }
             }
 
-            return dto;
+            return dto; 
         }
 
         public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
@@ -193,7 +200,7 @@ namespace NetworkIntelligence.Services
             //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
             {
                 Location location = connectedToFiberBroadbandEvent.Locations;
-                dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+                 dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
                 try
                 {
@@ -211,7 +218,7 @@ namespace NetworkIntelligence.Services
 
                     gotoExecute:
                     //string responseJson = (await client.ExecuteAsync(request)).Content;
-                    var restResponse = client.ExecuteAsync(request);
+                    var restResponse =  client.ExecuteAsync(request);
                     var restResult = restResponse.Result;
                     string responseJson = restResult.Content;
                     _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
@@ -244,7 +251,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1;
+                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1; 
                     if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";
@@ -254,24 +261,23 @@ namespace NetworkIntelligence.Services
                             await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoProviderMappingFound.ToString());
 
                     }
-                    else if (iblnRtn == 2)
+                    else if (iblnRtn==2)
                         dto.Status = "success";
                     else
                     {
                         throw new Exception("Save Failed SaveApiQueryResponse BS");
                     }
-
+                
                 }
                 catch (TimeoutException ex)
                 {
                     await BuildingSilverTimeOut();
                     dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryNetworkIntelligenceApi Exception" + ex.Message.ToString());
                 }
-                catch (Exception ex)
-                {
+                catch (Exception ex) {
                     await FailedBuildingSilver();
 
-                    dto.Message = ex.Message; dto.Status = "Fail"; _logger.LogError("QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Exception :" + ex.Message.ToString());
+                    dto.Message = ex.Message;dto.Status = "Fail";  _logger.LogError("QueryBuildingSilverApi "+ connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Exception :"+ ex.Message.ToString());
                 }
             }
 
@@ -288,9 +294,13 @@ namespace NetworkIntelligence.Services
 
         public async Task<bool> FindCheapestProduct(int quoteRequestLocationProductId)
         {
-            PreferredProductDtos selectedItem = await FindPreferredProduct(quoteRequestLocationProductId);
+            PreferredProductDtos selectedItem= await FindPreferredProduct(quoteRequestLocationProductId);
             if (selectedItem != null)
                 await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+            else
+            {
+                await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
+            }
             return true;
         }
 
@@ -428,10 +438,10 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + Location.Street + "," + Location.City + "," + Location.State + "," + Location.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
 
         protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
-
+        
         #endregion
 
         #region Fields

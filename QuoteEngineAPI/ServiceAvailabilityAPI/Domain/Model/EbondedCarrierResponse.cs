@@ -241,7 +241,7 @@ namespace ServiceAvailabilityAPI.Models
             public string city { get; set; }
             public string state { get; set; }
             public string postalCode { get; set; }
-
+          
         }
 
 

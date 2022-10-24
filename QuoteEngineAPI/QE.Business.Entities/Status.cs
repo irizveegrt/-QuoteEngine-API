@@ -18,7 +18,7 @@ namespace QE.Business.Entities
         CompletedPricing,
         ManualReviewNeeded,
         InitiatedFailed,
-        SentToA3
+        SentToA3        
     }
     public enum QuoteDetailStatus
     {
@@ -57,9 +57,9 @@ namespace QE.Business.Entities
         SaveInternalPOTSResponse,
         PotsValidationError,
         FootprintFailedPots,
-        EbondedCarrierFailed
-
-
+        EbondedCarrierFailed,
+        RFQUnavailable,
+        LocationOutsideUSA
     }
     public enum ProcessStatus
     {

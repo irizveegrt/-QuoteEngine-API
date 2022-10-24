@@ -173,7 +173,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace );
             }
             finally
             {

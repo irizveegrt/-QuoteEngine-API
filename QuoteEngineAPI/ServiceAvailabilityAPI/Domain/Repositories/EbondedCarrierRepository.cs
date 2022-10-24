@@ -58,7 +58,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 
-
+	
 		#endregion
 		#region Verizon
 		public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
@@ -403,7 +403,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("AbfIntervalTypeDescription", typeof(string));
 			dt.Columns.Add("AbfInterval", typeof(string));
 			dt.Columns.Add("siteName", typeof(string));
-			dt.Columns.Add("insideWireRecommendedCode", typeof(string));
+			dt.Columns.Add("insideWireRecommendedCode", typeof(string));		
 			dt.Columns.Add("GraniteProductFamily", typeof(string));
 			dt.Columns.Add("GraniteProductType", typeof(string));
 			dt.Columns.Add("GraniteProductDescription", typeof(string));
@@ -461,7 +461,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("ErrorMessage", typeof(string));
 			dt.Columns.Add("Address", typeof(string));
-			dt.Columns.Add("streetPrefix", typeof(string));
+			dt.Columns.Add("streetPrefix", typeof(string));			
 			dt.Columns.Add("StreetNumber", typeof(string));
 			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("streeType", typeof(string));
@@ -594,7 +594,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("Chipset", typeof(string));
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("streetPrefix", typeof(string));
-			dt.Columns.Add("streetNumber", typeof(string));
+			dt.Columns.Add("StreetNumber", typeof(string));
 			dt.Columns.Add("streetName", typeof(string));
 			dt.Columns.Add("streeType", typeof(string));
 			dt.Columns.Add("streetSuffix", typeof(string));
@@ -626,7 +626,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
+			dt.Columns.Add("QuoteLocationProductID", typeof(int));		
 			dt.Columns.Add("Address", typeof(string));
 			dt.Columns.Add("houseNumber", typeof(string));
 			dt.Columns.Add("houseNumberSuffix", typeof(string));
