@@ -109,19 +109,20 @@ namespace QuoteEngineAPI.EventBusConsumer
                     highPriority = true;
                 }
 
-                //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
-                //    return NotFound();
-                if (!isSuccess)
-                {
-                    var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                    //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
+                    //    return NotFound();
+                    // IF THERE IS ERROR / NOTHING TO PROCESS WE PUSH TO A3 by creating a DIA response event that is "empty"
+                    if (!isSuccess)
                     {
-                        QuoteRequestId = quoteRequestID
-                    };
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
-                }
-                else if (isSuccess)
-                {
+                        var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                        {
+                            QuoteRequestId = quoteRequestID
+                        };
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                        await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
+                    }
+                    else if (isSuccess)
+                    {
 
                     //2.1 Add Filter to get DIA
                     #region DIA Process
@@ -133,19 +134,19 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
 
 
-                        //3. Publish
-                        if (highPriority)
-                        {
-                            ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
+                            //3. Publish
+                            if (highPriority)
                             {
-                                QuoteRequesttId = item_DIA.QuoteRequestID,
-                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+                                ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
+                                {
+                                    QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
 
-                                productFamily = item_DIA.product.ProductFamily,
-                                ProductType = item_DIA.product.ProductType,
-                                AccessType = item_DIA.product.AccessType,
-                                SpeedInMbps = item_DIA.product.DisplaySpeed,
+                                    productFamily = item_DIA.product.ProductFamily,
+                                    ProductType = item_DIA.product.ProductType,
+                                    AccessType = item_DIA.product.AccessType,
+                                    SpeedInMbps = item_DIA.product.DisplaySpeed,
 
                                 _msDiaRquest = new MSRequest()
                                 {
@@ -175,16 +176,16 @@ namespace QuoteEngineAPI.EventBusConsumer
                         else
                         {
 
-                            ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
-                            {
-                                QuoteRequesttId = item_DIA.QuoteRequestID,
-                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                                QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
+                                ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
+                                {
+                                    QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
 
-                                productFamily = item_DIA.product.ProductFamily,
-                                ProductType = item_DIA.product.ProductType,
-                                AccessType = item_DIA.product.AccessType,
-                                SpeedInMbps = item_DIA.product.DisplaySpeed,
+                                    productFamily = item_DIA.product.ProductFamily,
+                                    ProductType = item_DIA.product.ProductType,
+                                    AccessType = item_DIA.product.AccessType,
+                                    SpeedInMbps = item_DIA.product.DisplaySpeed,
 
                                 _msDiaRquest = new MSRequest()
                                 {
@@ -291,17 +292,17 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
 
 
-                        await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
-                    }
-                    #endregion
+                            await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                        #endregion
 
-                    // Add Filter for Equipment and Grid
-                    #region Access Equipment
+                        // Add Filter for Equipment and Grid
+                        #region Access Equipment
 
-                    var quoteServicableDbContext_Equp = quoteServicableDbContext
-                        .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
-                                    || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
-                        .ToList<QuoteServicableDB>();
+                        var quoteServicableDbContext_Equp = quoteServicableDbContext
+                            .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
+                                        || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
+                            .ToList<QuoteServicableDB>();
 
                     foreach (var item in quoteServicableDbContext_Equp)
                     {

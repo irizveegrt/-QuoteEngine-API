@@ -22,13 +22,15 @@ namespace ServiceAvailabilityAPI.Services
         private readonly ServerConfiguration _config;
         private readonly QuoteRepository _quoteRepository;
         private readonly BroadbandRepository _broadbandRepository;
+        private readonly POTSRepository _potsRepository;
         private readonly CmsApiClient _cmsApiClient;
         #endregion
 
-        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient)
+        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
         {
             _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
+            _potsRepository = potsRepository;
         }
 
         public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
@@ -64,7 +66,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (!await ValidateCarrierFound(quoteRequestLocationProductId))
                         continue; //validate next product
 
-                    cmsApiRequests = new List<CmsApiRequest>();
+                    cmsApiRequests = new List<CmsApiRequest>();  
                     try
                     {
 
@@ -286,8 +288,9 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                            //update status- Final 
+                            _logger.LogInformation("Carrier found But No PIM Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                            
+                            //Update status - Final : Already Default flag should be marked as 't'
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                         }
@@ -323,7 +326,7 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
@@ -383,7 +386,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                     }
-                    
+
                     //No returned from CMS Api or save failed
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -407,6 +410,96 @@ namespace ServiceAvailabilityAPI.Services
             }
 
             return true;
+        }
+
+        public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+
+            cmsProductDetailsDtos = await _potsRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+
+            var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
+
+            var cmsApiRequests = new List<CmsApiRequest>();
+
+
+            if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+            {
+                //POTS
+                foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                {
+                    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                    #region Apply Request Filter: update from above db resultset
+
+                    //RuleE1 : Equipment : Always only one
+                    if (cmsProductDetailsDto.ProductType.ToUpper() == "POTS")
+                    {
+                        cmsRequest = new CmsApiRequest()
+                        {
+                            CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
+                            ProductLayer = cmsProductDetailsDto.CMSProductLayer,
+                            ProductType = cmsProductDetailsDto.CMSProductType,
+                            ProductAccessType = null,
+                            ProductElementType = null,
+                            State = getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
+                            DensityZone = getStateIlecByTN.DensityZone,
+                            OCN = getStateIlecByTN.OCN
+                        };
+                    }
+                    #endregion
+
+                    cmsApiRequests.Add(cmsRequest);
+                }
+
+                //RequestID
+                List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                //Response
+                _logger.LogDebug("CmsService.QueryCmsApiForPOTS Query Request for Product {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+                cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "POTS");
+
+                if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                {
+
+                    #region Response Filter
+
+                    List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                    //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                    dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+
+                    //Lastly again //Filter one if still exists more for same id - For ALL incase
+                    {
+                        var item = dto.OrderBy(c => c.Cost).FirstOrDefault();
+                        dto.RemoveAll(s => s.Index != item.Index);
+                    }
+
+                    #endregion
+
+                    if (await _potsRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                        return true;
+                    }
+                    else //saved failed
+                    {
+
+                    }
+
+                }
+
+                //No returned from CMS Api or save failed
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                }
+
+            }
+            return false;
         }
 
     }

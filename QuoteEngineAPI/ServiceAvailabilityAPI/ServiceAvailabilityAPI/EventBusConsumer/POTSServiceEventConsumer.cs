@@ -28,6 +28,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private Stopwatch operationStopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        private readonly CmsService _cmsService;
         #endregion
 
 
@@ -36,12 +37,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             ISendEndpointProvider sendEndpointProvider,
             ILogger<POTSServiceEventConsumer> logger,
             POTSService potsService,
-            QuoteRepository quoteRepository)
+            QuoteRepository quoteRepository,
+            CmsService cmsService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _potsService = potsService;
             _quoteRepository = quoteRepository;
+            _cmsService = cmsService;
+
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
@@ -67,7 +71,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestLocationProductId = context.Message.QuoteRequestLocationProductId,
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber
+                QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
+                QuoteLocationState = context.Message.QuoteLocationState
             };
 
             try
@@ -117,7 +122,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             #endregion
                         }
-                     }
+
+                        //CMS POTS
+                        // CMS API invocation :
+                        if (returnEventData != null)
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, true);
+                        }
+                    }
                     else
                     {
                         _logger.LogError("POTSServiceEventConsumer Exception Carrier or State is not Defined");

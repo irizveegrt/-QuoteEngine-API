@@ -60,7 +60,7 @@ namespace ServiceAvailabilityAPI.Services
 
             msRequest.productType = MSProductType(context.ProductType);
 
-            msRequest.config = ConfigString(context.productFamily, context.ProductType, context.AccessType, context.SpeedInMbps);
+            msRequest.config = ConfigString(context.productFamily, context.ProductType, context.AccessType, context.SpeedInMbps, context.QuoteBusinessUnit);
 
             ServiceAvailabilityRequest _serviceRequest = new ServiceAvailabilityRequest()
             {
@@ -237,7 +237,7 @@ namespace ServiceAvailabilityAPI.Services
         /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
         /// </summary>
         /// <returns></returns>
-        protected string ConfigString(string productFamily, string productType, string productAccess, string speed)
+        protected string ConfigString(string productFamily, string productType, string productAccess, string speed, string businessUnit)
         {
             //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
             var speedAndUnit = HelperClass.GetSpeedAndUnit(speed);
@@ -245,8 +245,10 @@ namespace ServiceAvailabilityAPI.Services
 
             if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
             {
-                string config = "FPA/INT/{0}/{1}/N/N";
-                
+                string config = businessUnit.Equals("wholesale",StringComparison.InvariantCultureIgnoreCase) ? "PLT/INT/{0}/{1}/N/N"
+                            : "FPA/INT/{0}/{1}/N/N";
+
+
                 config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
                     : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "EOC") ? string.Format(config, "EOC", ispeed)
