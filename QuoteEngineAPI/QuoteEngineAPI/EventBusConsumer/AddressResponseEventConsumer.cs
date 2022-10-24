@@ -74,8 +74,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
                     quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
-                if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
-                {
+           
                     // get products for quote - 
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
                     var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
@@ -92,9 +91,17 @@ namespace QuoteEngineAPI.EventBusConsumer
                             isSuccess = true;// : Always for mentioned products
                         }
 
+                    if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
+                    {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                         isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                     }
+                    else
+                    {
+                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
+                        isSuccess = false;
+                    }
+                    
 
                     //Determine if High Priority
                     if (_list.Count < 25)
@@ -392,11 +399,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
 
                     }
-                }
-                else
-                {
-                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteDetailStatus.LocationOutsideUSA.ToString());
-                }
+                }                
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
