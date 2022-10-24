@@ -91,17 +91,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                         isSuccess = true;// : Always for mentioned products
                     }
 
-                    if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
-                    {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                         isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                     }
-                    else
-                    {
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
-                        isSuccess = false;
-                    }
-                }
 
                 //Determine if High Priority
                 if (_list.Count < 25)
