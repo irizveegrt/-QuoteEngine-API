@@ -223,7 +223,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
 				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
 				row["DensityZone"] = cmsApiResponse.DensityZone;
-				row["OCN"] = cmsApiResponse.OCN;
+				row["OCN"] = cmsApiResponse.OperatingCompanyNumber;
 				row["Tier"] = cmsApiResponse.Tier;
 				row["City"] = cmsApiResponse.City;
 				row["OrderType"] = cmsApiResponse.OrderType;
