@@ -752,6 +752,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("ProductName", typeof(string));
 			dataTable.Columns.Add("ProductPartNumber", typeof(string));
 			dataTable.Columns.Add("MSRP", typeof(decimal));
+			dataTable.Columns.Add("DensityZone", typeof(string));
+			dataTable.Columns.Add("OCN", typeof(string));
+			dataTable.Columns.Add("Tier", typeof(string));
+			dataTable.Columns.Add("City", typeof(string));
+			dataTable.Columns.Add("OrderType", typeof(string));
+			dataTable.Columns.Add("VolumeType", typeof(string));
+			dataTable.Columns.Add("VolumeMin", typeof(int));
+			dataTable.Columns.Add("VolumeMax", typeof(int));
 
 
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
@@ -782,6 +790,14 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ProductName"] = cmsApiResponse.ProductName?.ToString();
 				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
 				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
+				row["DensityZone"] = DBNull.Value;
+				row["OCN"] = DBNull.Value;
+				row["Tier"] = DBNull.Value;
+				row["City"] = DBNull.Value;
+				row["OrderType"] = DBNull.Value;
+				row["VolumeType"] = DBNull.Value;
+				row["VolumeMin"] = DBNull.Value;
+				row["VolumeMax"] = DBNull.Value;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
