@@ -434,7 +434,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Apply Request Filter: update from above db resultset
 
-                    //RuleE1 : Equipment : Always only one
                     if (cmsProductDetailsDto.CMSProductType.ToUpper() == "POTS")
                     {
                         cmsRequest = new CmsApiRequest()
