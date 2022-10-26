@@ -374,6 +374,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #endregion
 
+                        cmsApiResponseWrapper.Data = dto;
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
@@ -480,6 +481,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    cmsApiResponseWrapper.Data = dto;
                     if (await _potsRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());

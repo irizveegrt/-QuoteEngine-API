@@ -81,6 +81,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                
             };
 
             var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
