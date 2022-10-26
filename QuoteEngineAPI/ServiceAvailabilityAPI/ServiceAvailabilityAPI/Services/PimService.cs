@@ -1676,7 +1676,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
                 {
-                    pimResponseData.RemoveAll(s => s.productCode.ToUpper() == "PICC");
+                    pimResponseData.RemoveAll(s => s.productCode!=null && s.productCode.ToUpper() == "PICC");
                 }
 
                 #endregion

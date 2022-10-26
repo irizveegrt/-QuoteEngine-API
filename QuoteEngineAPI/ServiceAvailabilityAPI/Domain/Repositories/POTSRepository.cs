@@ -419,7 +419,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								});
 							}
 
-							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != null && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}
