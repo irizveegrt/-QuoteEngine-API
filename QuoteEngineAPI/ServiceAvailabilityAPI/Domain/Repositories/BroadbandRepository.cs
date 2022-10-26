@@ -674,7 +674,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
 				row["Provider"] = bsResult.provider;
-				row["CustomField"] = providerMap.CustomProducts;
+				row["CustomProduct"] = providerMap.CustomProducts;
 
 				row["NPA"] = bsResult.npa;
 				row["NXX"] = bsResult.nxx;
