@@ -661,7 +661,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				row["Address"] = bsResult.street;
 				row["City"] = bsResult.city;
-				row["State"] = GetStateByName(bsResult.state);
+				row["State"] = GetStateByName(bsResult.state.Trim());
 				row["ZipCode"] = bsResult.postal;
 				row["MsaName"] = bsResult.msaname;
 				row["Latitude"] = bsResult.latitude;
@@ -842,6 +842,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		
 		protected string GetStateByName(string StateName)
         {
+			if (!string.IsNullOrWhiteSpace(StateName) && StateName.Length == 2)
+				return StateName;
+
 			switch (StateName.ToUpper())
 			{
 				case "ALABAMA":
@@ -1020,6 +1023,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case "WYOMING":
 					return "WY";
+					
 			}
 
 			throw new Exception("Not Available");
