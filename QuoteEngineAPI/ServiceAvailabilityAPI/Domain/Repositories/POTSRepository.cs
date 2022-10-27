@@ -223,7 +223,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
 				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
 				row["DensityZone"] = cmsApiResponse.DensityZone;
-				row["OCN"] = cmsApiResponse.OCN;
+				row["OCN"] = cmsApiResponse.OperatingCompanyNumber;
 				row["Tier"] = cmsApiResponse.Tier;
 				row["City"] = cmsApiResponse.City;
 				row["OrderType"] = cmsApiResponse.OrderType;
@@ -419,7 +419,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								});
 							}
 
-							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != null && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}

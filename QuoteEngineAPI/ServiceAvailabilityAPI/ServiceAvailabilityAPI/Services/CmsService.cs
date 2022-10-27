@@ -430,12 +430,12 @@ namespace ServiceAvailabilityAPI.Services
                 //POTS
                 foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                 {
-                    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+                    CmsApiRequest cmsRequest = new CmsApiRequest();
 
                     #region Apply Request Filter: update from above db resultset
 
                     //RuleE1 : Equipment : Always only one
-                    if (cmsProductDetailsDto.ProductType.ToUpper() == "POTS")
+                    if (cmsProductDetailsDto.CMSProductType.ToUpper() == "POTS")
                     {
                         cmsRequest = new CmsApiRequest()
                         {
@@ -446,7 +446,9 @@ namespace ServiceAvailabilityAPI.Services
                             ProductElementType = null,
                             State = getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
                             DensityZone = getStateIlecByTN.DensityZone,
-                            OCN = getStateIlecByTN.OCN
+                            OperatingCompanyNumber = getStateIlecByTN.OCN,
+                            Country = cmsProductDetailsDto.Country,
+                            ElementQuantity = cmsProductDetailsDto.IpQuantity
                         };
                     }
                     #endregion
