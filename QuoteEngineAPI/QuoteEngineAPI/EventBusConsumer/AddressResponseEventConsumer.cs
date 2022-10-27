@@ -99,7 +99,6 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     else
                     {
-
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                         isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                         isCanada = false;
@@ -400,6 +399,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                         #endregion
 
                     }
+                }
+                else if (isCanada) 
+                {
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                 }
             }
 
