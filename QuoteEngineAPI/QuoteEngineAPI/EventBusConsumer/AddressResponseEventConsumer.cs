@@ -90,13 +90,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
-
              
                     if (e.PostalCode.Any(x => char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Any())
                     {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
-                        isCanada = true;
                         isSuccess = false;
+                        isCanada = true;                      
                     }
                     else
                     {
