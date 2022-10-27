@@ -63,6 +63,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             AwakeDownstreamAPIs(_logger);
 
             int quoteRequestID;
+            bool isCanada = false;
             var _list = context.Message.eventlist;
             List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
 
@@ -82,6 +83,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                 await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
 
+
                 //Update all product with same location
                 foreach (var item in quoteServicableDbContext)
                 {
@@ -90,15 +92,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
+                    await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
+                    isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
 
-                    if (!e.PostalCode.Any(x => !char.IsLetter(x)) || !canadaStates.Where(x => x.Contains(e.State)).Any())
-                    {
-                        await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
-                        isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
-                    }
-                    else
+                    if (e.PostalCode.Any(x => char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Any())
                     {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
+                        isCanada = true;
                         isSuccess = false;
                     }
                 }
@@ -113,7 +113,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
                 // IF THERE IS ERROR / NOTHING TO PROCESS WE PUSH TO A3 by creating a DIA response event that is "empty"
-                if (!isSuccess)
+                if (!isSuccess && !isCanada)
                 {
                     var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                     {
@@ -415,8 +415,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                     #endregion
 
                 }
-            }
 
+            }
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
