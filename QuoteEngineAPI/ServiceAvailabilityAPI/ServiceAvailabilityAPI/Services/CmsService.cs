@@ -444,11 +444,9 @@ namespace ServiceAvailabilityAPI.Services
                             ProductType = cmsProductDetailsDto.CMSProductType,
                             ProductAccessType = null,
                             ProductElementType = null,
-                            State = getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
-                            DensityZone = getStateIlecByTN.DensityZone,
-                            OperatingCompanyNumber = getStateIlecByTN.OCN,
-                            Country = cmsProductDetailsDto.Country,
-                            ElementQuantity = cmsProductDetailsDto.IpQuantity
+                            State = null, //commented, in future might need getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
+                            DensityZone = null, //getStateIlecByTN.DensityZone,
+                            OperatingCompanyNumber = getStateIlecByTN.OCN
                         };
                     }
                     #endregion
