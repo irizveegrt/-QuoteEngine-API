@@ -99,6 +99,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     else
                     {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
+                        isSuccess = false;
                     }
                 }
 
