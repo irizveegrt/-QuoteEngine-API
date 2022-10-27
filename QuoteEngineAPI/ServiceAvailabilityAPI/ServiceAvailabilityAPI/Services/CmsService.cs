@@ -374,6 +374,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #endregion
 
+                        cmsApiResponseWrapper.Data = dto;
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
@@ -444,11 +445,9 @@ namespace ServiceAvailabilityAPI.Services
                             ProductType = cmsProductDetailsDto.CMSProductType,
                             ProductAccessType = null,
                             ProductElementType = null,
-                            State = getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
-                            DensityZone = getStateIlecByTN.DensityZone,
-                            OperatingCompanyNumber = getStateIlecByTN.OCN,
-                            Country = cmsProductDetailsDto.Country,
-                            ElementQuantity = cmsProductDetailsDto.IpQuantity
+                            State = null, //commented, in future might need getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
+                            DensityZone = null, //getStateIlecByTN.DensityZone,
+                            OperatingCompanyNumber = getStateIlecByTN.OCN
                         };
                     }
                     #endregion
@@ -482,6 +481,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    cmsApiResponseWrapper.Data = dto;
                     if (await _potsRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
