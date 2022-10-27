@@ -419,7 +419,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
+                    }
                 }
+                else if(isCanada)
+                {
+                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                }
+            }
 
             }
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
