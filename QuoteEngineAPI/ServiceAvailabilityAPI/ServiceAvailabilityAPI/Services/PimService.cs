@@ -608,7 +608,7 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
 
                     record.SetValue(record.GetOrdinal("Price"),
-                        quoteBusinessUnit.Equals("wholesale",StringComparison.InvariantCultureIgnoreCase)? Convert.ToDecimal(pp.price) //todo wholesale
+                        quoteBusinessUnit.Equals("wholesale",StringComparison.InvariantCultureIgnoreCase)? Convert.ToDecimal(pp.price_wholesale) 
                         :Convert.ToDecimal(pp.price));
 
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
