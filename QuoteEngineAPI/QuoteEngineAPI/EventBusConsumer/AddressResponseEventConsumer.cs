@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using RestSharp;
+using QuoteEngineAPI.Service;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -23,6 +24,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly IMapper _mapper;
         private readonly ILogger<AddressResponseEventConsumer> _logger;
         private readonly QuoteRepository _repository;
+        private readonly QuoteAutoResponseService _quoteAutoResponseService;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private bool highPriority = false;
         // private readonly ServerConfiguration _config;
@@ -33,7 +35,8 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public AddressResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<AddressResponseEventConsumer> logger,
             QuoteRepository repository,
-            ISendEndpointProvider sendEndpointProvider
+            ISendEndpointProvider sendEndpointProvider,
+            QuoteAutoResponseService quoteAutoResponseService
             // IOptionsMonitor<ServerConfiguration> config
             )
         {
@@ -403,6 +406,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 else if (isCanada) 
                 {
                     await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                    var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(quoteRequestID);
                 }
             }
 
