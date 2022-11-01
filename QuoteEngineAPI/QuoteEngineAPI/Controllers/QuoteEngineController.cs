@@ -130,7 +130,7 @@ namespace QuoteEngineAPI.Controllers
                     // duplicate request - skip it.
                     resultMessage.QuoteRequestId = result.Item1;
                     resultMessage.Status = "error";
-                    resultMessage.ErrorMessage = "Resubmit Attempt - try after 5 mins";
+                    resultMessage.ErrorMessage = "You must wait at least 5 minutes between submissions. Please try again shortly.";
                     return Ok(resultMessage);
                 }
 
