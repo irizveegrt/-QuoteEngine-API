@@ -117,8 +117,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
                 //    return NotFound();
                 // IF THERE IS ERROR / NOTHING TO PROCESS WE PUSH TO A3 by creating a DIA response event that is "empty"
-                if (!isSuccess && !isCanada)
+                if (!isSuccess || isCanada)
                 {
+                    if (isCanada) await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                     var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                     {
                         QuoteRequestId = quoteRequestID
@@ -402,12 +403,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         #endregion
 
                     }
-                }
-                else if (isCanada) 
-                {
-                    await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
-                    var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(quoteRequestID);
-                }
+                }        
             }
 
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
