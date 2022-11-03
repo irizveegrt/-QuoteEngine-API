@@ -1286,6 +1286,13 @@ namespace ServiceAvailabilityAPI.Services
                             .OrderByDescending(or => or.ipQuantity)
                             .FirstOrDefault();
 
+                        if (_recordFilteredByIpQty == null)                        
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                          .Where(i => i.productAlias == graniteProductAlias && i.ipQuantity >= A3ipQuantity)
+                          .OrderByDescending(or => or.ipQuantity)
+                          .FirstOrDefault();
+
+
                         if (_recordFilteredByIpQty != null)
                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
