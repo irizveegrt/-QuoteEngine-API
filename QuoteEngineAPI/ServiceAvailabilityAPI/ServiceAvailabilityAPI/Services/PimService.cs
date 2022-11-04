@@ -1289,7 +1289,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (_recordFilteredByIpQty == null)                        
                             _recordFilteredByIpQty = _multipleRecordsIPqty
                           .Where(i => i.productAlias == graniteProductAlias && i.ipQuantity >= A3ipQuantity)
-                          .OrderByDescending(or => or.ipQuantity)
+                          .OrderBy(or => or.ipQuantity)
                           .FirstOrDefault();
 
 
