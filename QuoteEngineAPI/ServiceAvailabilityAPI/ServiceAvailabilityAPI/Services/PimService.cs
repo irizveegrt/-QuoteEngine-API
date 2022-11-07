@@ -1372,6 +1372,46 @@ namespace ServiceAvailabilityAPI.Services
             return pimResponse;
         }
 
+        public async Task<PimResponse> QueryPIMApiForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        {
+            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                int i = 0;
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                {
+                    ++i;
+
+                    if (dto.GraniteVendor.ToUpper() == "ATT")
+                    {
+                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB_ATT(dto);
+                        _pimResponse = await QueryPIMApi_ByBBVendor_ATT(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                    else
+                    {
+                        List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await QueryPIMApi_ByBBVendor(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                }
+            }
+            else
+            {
+                //Update status: NoCarrierFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+
+            }
+            return _pimResponse;
+        }
+
+
         #endregion
 
         #region Direct Products

@@ -59,7 +59,8 @@ namespace QE.Business.Entities
         FootprintFailedPots,
         EbondedCarrierFailed,
         RFQUnavailable,
-        LocationOutsideUSA
+        LocationOutsideUSA,
+        NotGridEligibleLocation,
     }
     public enum ProcessStatus
     {
