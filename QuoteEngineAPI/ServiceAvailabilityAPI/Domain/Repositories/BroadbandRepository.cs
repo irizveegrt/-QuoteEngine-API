@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Repositories
 							});
 						}
 
-							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != null && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}
@@ -331,7 +331,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				requestId = -1; _logger.LogError("UpdateA3DefaultShowFlag");// [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
 
