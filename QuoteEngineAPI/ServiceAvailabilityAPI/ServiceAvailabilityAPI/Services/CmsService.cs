@@ -177,12 +177,22 @@ namespace ServiceAvailabilityAPI.Services
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
                                         .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
                                         .FirstOrDefault();
-                                    if(item == null)
+                                    if (item == null)
                                     {
-                                       item = dto.Where(s => s.CallerQueryId == id &&
-                                                   s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
-                                       .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
-                                       .FirstOrDefault();
+                                        item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                        .FirstOrDefault();
+
+                                        //if No greater than or Equal found pick lowest closet rule : Worst Case
+                                        if (item == null)
+                                        {
+                                            item = dto
+                                            .Where(r => r.DownloadSpeedInKb < _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                            .OrderByDescending(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                            .GroupBy(data => data.CallerQueryId)
+                                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                                        }
                                     }
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
