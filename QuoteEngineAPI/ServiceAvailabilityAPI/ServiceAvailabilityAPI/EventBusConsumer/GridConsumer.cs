@@ -24,11 +24,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
         private readonly QuoteRepository _quoteRepository;
-
+        private readonly PimService _pimService;
         public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository)
+            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService;
+            _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService; _pimService = pimService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -64,7 +64,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     if(resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
                     {
                         //success
-                        isGrid = true;
+                        _logger.LogInformation("GRID found");
+                       isGrid = true;
                         break;
                     }
                 }
@@ -78,13 +79,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             //}
             if (!isGrid)
             {
+                // SET footprint failed status
+                _logger.LogInformation("GRID not found");
                 var productQuoteLocationId = context.Message.QuoteRequestLocationProductIds[0];
-                await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.NotGridEligibleLocation.ToString());
             }
             else
             {
                 // call PIM
-
+                // PIM Call invocation: with Default Flag set with Cheapest product
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    _logger.LogInformation("calling PIM");
+                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId);
+                    // 
+                    //if (_pimResponse != null)
+                    //    await _networkIntelligenceService.FindCheapestProduct(productId);
+                }
             }
             //if (isGrid)
             //{
