@@ -181,7 +181,7 @@ namespace ServiceAvailabilityAPI.Services
             //PIM Call invocation: with Default Flag set with Cheapest product 
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
-                var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
                 if(_pimResponse != null)
                     await _networkIntelligenceService.FindCheapestProduct(productId);
             }

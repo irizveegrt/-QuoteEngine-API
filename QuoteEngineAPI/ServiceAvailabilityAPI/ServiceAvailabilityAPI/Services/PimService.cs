@@ -199,7 +199,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), _graniteDefaultRateAndCost)
+                                            GetPIMDetailResponseParameter(quoteRequestLocationProductId,pimResponseData.ToList(), _graniteDefaultRateAndCost)
                                             );
 
                     //Update status
@@ -546,7 +546,7 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(string quoteBusinessUnit, int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -606,11 +606,7 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteRequestLocationProductId);
 
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
-
-                    record.SetValue(record.GetOrdinal("Price"),
-                        quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? Convert.ToDecimal(pp.price_wholesale)
-                        : Convert.ToDecimal(pp.price));
-
+                    record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
                     record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
                     record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
@@ -645,7 +641,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A")
                         && pp.productDetail2.ToString().Equals("IP BLOCK")
-                        && graniteDefaultRateAndCost != null) //: For DIA
+                        && graniteDefaultRateAndCost != null)
                     {
                         record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
                         record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
@@ -667,7 +663,7 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region BroadBand
-        public async Task<PimResponse> QueryPIMApi_ByBBVendor(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryPIMApi_ByBBVendor(int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -834,7 +830,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
@@ -865,7 +861,7 @@ namespace ServiceAvailabilityAPI.Services
             return pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType =null)
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType =null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
@@ -886,12 +882,12 @@ namespace ServiceAvailabilityAPI.Services
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await QueryPIMApi_ByBBVendor_ATT(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await QueryPIMApi_ByBBVendor(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                 }
             }
@@ -1166,7 +1162,7 @@ namespace ServiceAvailabilityAPI.Services
             return listPimSearch;
         }
 
-        public async Task<PimResponse> QueryPIMApi_ByBBVendor_ATT(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryPIMApi_ByBBVendor_ATT(int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -1342,7 +1338,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
@@ -1451,7 +1447,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status : CMS Call to made
@@ -1548,7 +1544,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
@@ -1617,7 +1613,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
@@ -1705,7 +1701,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(),null)
+                                        GetPIMDetailResponseParameter(quoteRequestLocationProductId,pimResponseData.ToList(),null)
                                         );
 
                 //Update status

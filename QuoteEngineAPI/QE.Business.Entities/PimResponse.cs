@@ -21,7 +21,6 @@ namespace QE.Business.Entities
         public string frequency { get; set; }
         public int? pricingId { get; set; }
         public float? price { get; set; }
-        public float? price_wholesale { get; set; }
         public object[] errors { get; set; }
         public bool hasErrors { get; set; }
         public string callerQueryId { get; set; }
