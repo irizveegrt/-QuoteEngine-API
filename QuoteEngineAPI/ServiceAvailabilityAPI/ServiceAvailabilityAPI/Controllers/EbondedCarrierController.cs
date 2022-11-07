@@ -162,7 +162,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("BB Pim Call")]
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        public async Task<PimResponse> QueryPIMApiForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
@@ -183,12 +183,12 @@ namespace ServiceAvailabilityAPI.Controllers
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                 }
             }
