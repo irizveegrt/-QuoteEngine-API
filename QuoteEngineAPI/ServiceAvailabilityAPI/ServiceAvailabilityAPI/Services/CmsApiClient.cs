@@ -19,10 +19,10 @@ namespace NetworkIntelligence.Services
     {
         public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
         {
-            _logger = logger; _config = config.CurrentValue; 
+            _logger = logger; _config = config.CurrentValue;
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType="Broadband")
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType = "Broadband")
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -39,7 +39,7 @@ namespace NetworkIntelligence.Services
 
                 string responseString = string.Empty;
 
-                responseString = 
+                responseString =
                       callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
@@ -94,15 +94,16 @@ namespace NetworkIntelligence.Services
 
                             if (!string.IsNullOrEmpty(jsonResult))
                             {
-                                var authResults        = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+                                var authResults = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
                                 _accessTokenExpiration = DateTime.Now.AddSeconds(Convert.ToInt32((authResults?.Expires)));
-                                _accessToken           = authResults?.AccessToken;
+                                _accessToken = authResults?.AccessToken;
                             }
                         }
 
                     }
                 }
-            } catch (Exception ex) { _logger.LogError("GetAccessToken", ex); }
+            }
+            catch (Exception ex) { _logger.LogError("GetAccessToken", ex); }
 
             return _accessToken;
         }
@@ -113,17 +114,17 @@ namespace NetworkIntelligence.Services
         #region Fields
         protected readonly ILogger _logger;
         protected readonly ServerConfiguration _config;
-        protected static   DateTime _accessTokenExpiration = DateTime.MinValue;
-        protected static   string   _accessToken;
+        protected static DateTime _accessTokenExpiration = DateTime.MinValue;
+        protected static string _accessToken;
         #endregion
 
         #region Internal Type
         record TokenResponse
         {
-            [JsonProperty(PropertyName = "Token_Type")]   public string TokenType   { get; init; }
+            [JsonProperty(PropertyName = "Token_Type")] public string TokenType { get; init; }
             [JsonProperty(PropertyName = "Access_token")] public string AccessToken { get; init; }
-            [JsonProperty(PropertyName = "expires_in")]   public string Expires     { get; init; }
-            [JsonProperty(PropertyName = "status")]       public string Status      { get; init; }
+            [JsonProperty(PropertyName = "expires_in")] public string Expires { get; init; }
+            [JsonProperty(PropertyName = "status")] public string Status { get; init; }
         }
         #endregion
     }

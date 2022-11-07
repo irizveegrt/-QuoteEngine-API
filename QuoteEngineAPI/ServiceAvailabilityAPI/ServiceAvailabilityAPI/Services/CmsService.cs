@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
-{   
+{
     public class CmsService
     {
         #region Fields
@@ -66,7 +66,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (!await ValidateCarrierFound(quoteRequestLocationProductId))
                         continue; //validate next product
 
-                    cmsApiRequests = new List<CmsApiRequest>();  
+                    cmsApiRequests = new List<CmsApiRequest>();
                     try
                     {
 
@@ -95,7 +95,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule : Main Service and IP
-                                else if ( cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
                                 {
                                     cmsRequest.ElementQuantity = null;
                                     //if (cmsProductDetailsDto.VendorName == "ATT")
@@ -110,7 +110,7 @@ namespace ServiceAvailabilityAPI.Services
                                     _term = cmsProductDetailsDto.ContractTerm;
                                     cmsRequest.Term = null;
                                 }
-                                
+
                                 //Rule4: Equipment: Modem
                                 else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                                 {
@@ -139,13 +139,13 @@ namespace ServiceAvailabilityAPI.Services
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
-                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}" , quoteRequestLocationProductId);
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
                             cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
 
                             #region Response Filter
-                            
+
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
-                            
+
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                             dto.RemoveAll(s => s.ProductName == "TELEWORKER");
 
@@ -170,9 +170,9 @@ namespace ServiceAvailabilityAPI.Services
                                 }
 
                                 //Rule Main Service
-                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors==false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
                                 {
-                                   
+
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
                                         .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
@@ -196,6 +196,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
+
                                 //Rule:RuleATT_IP : Filter by quantity + other carriers too
                                 else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType == "IP"))
                                 {
@@ -261,7 +262,7 @@ namespace ServiceAvailabilityAPI.Services
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                     }
                                 }
-                                
+
                                 //Lastly again //Filter one if still exists more for same id - For ALL incase
                                 {
                                     var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
@@ -299,7 +300,7 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             _logger.LogInformation("Carrier found But No PIM Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
-                            
+
                             //Update status - Final : Already Default flag should be marked as 't'
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
@@ -318,7 +319,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand "+ ex.Message.ToString());
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand " + ex.Message.ToString());
                 return false;
             }
 
@@ -486,13 +487,13 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Filter by DensityZone, if not found use DensityNull = null
                         var item = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).OrderBy(c => c.Cost).FirstOrDefault();
-                        if(item == null)
+                        if (item == null)
                         {
                             item = dto.Where(s => s.DensityZone == null).OrderBy(c => c.Cost).FirstOrDefault();
-                        } 
-                            
+                        }
+
                         dto.RemoveAll(s => s.Index != item.Index);
-                        
+
 
                         #endregion
 
