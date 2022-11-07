@@ -75,12 +75,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                 var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
                 quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
 
+
                 // get products for quote - 
                 // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
                 var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
 
                 // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                 await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
+
 
                 //Update all product with same location
                 foreach (var item in quoteServicableDbContext)
@@ -90,18 +92,19 @@ namespace QuoteEngineAPI.EventBusConsumer
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
-             
+
                     if (e.PostalCode.Any(x => char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Any())
                     {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.LocationOutsideUSA.ToString());
+                        isCanada = true;
                         isSuccess = false;
-                        isCanada = true;                      
                     }
                     else
                     {
                         await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                         isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                         isCanada = false;
+
                     }
                 }
 
@@ -109,6 +112,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 if (_list.Count < 25)
                 {
                     highPriority = true;
+
                 }
 
                 //if (quoteServicableDbContext == null || quoteServicableDbContext.Count() == 0)
@@ -116,11 +120,11 @@ namespace QuoteEngineAPI.EventBusConsumer
                 // IF THERE IS ERROR / NOTHING TO PROCESS WE PUSH TO A3 by creating a DIA response event that is "empty"
                 if (!isSuccess || isCanada)
                 {
-                    if (isCanada) await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                     var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                     {
                         QuoteRequestId = quoteRequestID
                     };
+                    if (isCanada) await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
                     await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
                 }
@@ -152,6 +156,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 SpeedInMbps = item_DIA.product.DisplaySpeed,
 
                                 _msDiaRquest = new MSRequest()
+
+
                                 {
                                     customerInfo = new customerInfo()
                                     {
@@ -191,6 +197,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 SpeedInMbps = item_DIA.product.DisplaySpeed,
 
                                 _msDiaRquest = new MSRequest()
+
+
                                 {
                                     customerInfo = new customerInfo()
                                     {
@@ -217,6 +225,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
+
+
                     #endregion
 
                     //2.2 Add Filter to get Broadband
@@ -238,6 +248,8 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
                         if (highPriority)
+
+
                         {
                             var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
                             {
@@ -337,6 +349,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                         var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceGridQueue));
                         await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishGRID);
 
+
+
                         await _repository.UpdateQuoteStatus(item_GRID.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
                     #endregion
@@ -350,6 +364,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                             .ToList<QuoteServicableDB>();
 
                     foreach (var item in quoteServicableDbContext_Equp)
+
+
                     {
                         ServiceAvailabilityEquipRequestEvent _objPublish_Equp = new()
                         {
@@ -375,9 +391,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                         .ToList<QuoteServicableDB>();
 
                     if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
+
+
                     {
                         foreach (var item_POTS in quoteServicableDbContext_POTS)
+
                         {
+
 
                             ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
                             {
@@ -397,12 +417,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                             await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
                             await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                         }
-                        #endregion
-
                     }
-                }        
-            }
+                    #endregion
 
+
+                }
+            }
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }
 
