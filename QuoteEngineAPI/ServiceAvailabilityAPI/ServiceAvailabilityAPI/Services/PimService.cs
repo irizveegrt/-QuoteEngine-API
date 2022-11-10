@@ -1736,11 +1736,17 @@ namespace ServiceAvailabilityAPI.Services
                 /*var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
                 pimResponseData.RemoveAll(s => s.index != distinctPim.index); */
 
-                var selectedDistinctByPC = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
-                    .SelectMany(r => r.Where(p => p.price == r.Min(c => c.price)))
-                    .ToList<PimProduct>();
+                var selectedDistinctByProductCode = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
+                    .Select(r => r.Where(p => p.price == r.Min(c => c.price))).ToList();
+                    //.ToList<PimProduct>();
 
-                pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item));
+                foreach(var itemgroup in selectedDistinctByProductCode)
+                {
+                    var item = itemgroup.OrderBy(p => p.price).FirstOrDefault();
+                    pimResponseData.RemoveAll(i => i.productCode == item.productCode && i.index != item.index);
+                }
+
+               // pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item));
                 #endregion
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
