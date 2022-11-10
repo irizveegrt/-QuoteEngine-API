@@ -130,7 +130,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                 }
                                 #endregion
-
+                                
                                 cmsApiRequests.Add(cmsRequest);
                             }
 
@@ -175,13 +175,14 @@ namespace ServiceAvailabilityAPI.Services
 
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
-                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy( c =>c.Cost)
                                         .FirstOrDefault();
+
                                     if (item == null)
                                     {
                                         item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
-                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
                                         .FirstOrDefault();
 
                                         //if No greater than or Equal found pick lowest closet rule : Worst Case
@@ -189,7 +190,7 @@ namespace ServiceAvailabilityAPI.Services
                                         {
                                             item = dto
                                             .Where(r => r.DownloadSpeedInKb < _cmsProductDetailsDto.DownloadSpeedInKbps)
-                                            .OrderByDescending(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb)
+                                            .OrderByDescending(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
                                             .GroupBy(data => data.CallerQueryId)
                                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
                                         }
