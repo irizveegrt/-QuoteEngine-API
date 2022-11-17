@@ -118,7 +118,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             #region PIM Call
 
 
-                            returnEventData = await _potsService.CallPIMAPI(returnEventData, postPOTSdata);
+                            returnEventData = await _potsService.CallPIMAPI(context.Message.QuoteBusinessUnit, returnEventData, postPOTSdata);
 
                             #endregion
                         }
