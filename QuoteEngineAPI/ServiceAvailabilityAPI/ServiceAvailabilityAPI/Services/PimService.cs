@@ -655,9 +655,11 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
 
+                    //Note: Currently Wholesale rate for BB only, Channel rate for Pots only and price- i.e std_rate is for All
                     record.SetValue(record.GetOrdinal("Price"),
                         quoteBusinessUnit.Equals("wholesale",StringComparison.InvariantCultureIgnoreCase)? Convert.ToDecimal(pp.price_wholesale) 
-                        :Convert.ToDecimal(pp.price));
+                        : quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase) && pp.productGroup.ToUpper() == "POTS" ? Convert.ToDecimal(pp.price_Channel_Rate)
+                        : Convert.ToDecimal(pp.price));
 
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
                     record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
@@ -2003,7 +2005,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #region POTS
 
-        public async Task<PimResponse> QueryPIMApiForPOTS(int quoteRequestLocationProductId, PotsResponse pots)
+        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, int quoteRequestLocationProductId, PotsResponse pots)
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
@@ -2050,9 +2052,21 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
                     {
-                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
                     }
 
+                    #endregion
+
+                    #region Exclude  "productCode": "ACCEL" when Business unit is Channel. "productCode": "ACCEL-CHANNEL" was setup for channel rate only.
+                    // Use channel rate only for product group pots not for Regulatroy Charge
+                    if(quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "ACCEL");
+                    }
+                    else
+                    {
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "ACCEL-CHANNEL");
+                    }
                     #endregion
 
                     #region Response Filter 
@@ -2074,7 +2088,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                             );
 
                     //Update status

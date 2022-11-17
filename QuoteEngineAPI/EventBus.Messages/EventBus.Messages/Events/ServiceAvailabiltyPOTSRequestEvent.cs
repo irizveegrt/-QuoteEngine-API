@@ -7,7 +7,7 @@ namespace EventBus.Messages.Events
     {
         public int QuoteRequestId { get; set; }
         public int QuoteRequestLocationId { get; set; }
-
+        public string QuoteBusinessUnit { get; set; }
         public int QuoteRequestLocationProductId { get; set; }
         public string QuoteRequestLocationPhoneNumber { get; set; }
         public string QuoteLocationState { get; set; }
