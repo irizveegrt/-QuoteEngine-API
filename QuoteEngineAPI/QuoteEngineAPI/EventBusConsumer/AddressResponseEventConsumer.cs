@@ -88,7 +88,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 foreach (var item in quoteServicableDbContext)
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS")
+                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" || item.product.ProductFamily.ToUpper() == "VOIP")
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
@@ -367,7 +367,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
 
                     {
-                        ServiceAvailabilityEquipRequestEvent _objPublish_Equp = new()
+                        ServiceAvailabilityRequestEvent _objPublish = new()
                         {
                             QuoteRequestId = item.QuoteRequestID,
                             QuoteRequestLocationId = item.location.QuoteRequestLocationID,
@@ -378,7 +378,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         };
                         //Now Publish
                         var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
-                        await provider.Send<ServiceAvailabilityEquipRequestEvent>(_objPublish_Equp);
+                        await provider.Send<ServiceAvailabilityRequestEvent>(_objPublish);
                         await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                     }
 
@@ -387,7 +387,6 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     #region POTS Process
                     var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
-
                         .ToList<QuoteServicableDB>();
 
                     if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
@@ -421,8 +420,32 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
-                    
-                }  
+                    #region VOIP - ePOTS Process
+                    var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "VOIP")
+                        .ToList<QuoteServicableDB>();
+
+                    if (quoteServicableDbContext_voip != null && quoteServicableDbContext_voip.Count >= 1)
+                    {
+                        foreach (var item in quoteServicableDbContext_voip)
+                        {
+                            ServiceAvailabilityRequestEvent _objPublishVOIP = new()
+                            {
+                                QuoteRequestId = item.QuoteRequestID,
+                                QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                                Product = item.product
+
+                            };
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceVoipQueue));
+                            await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishVOIP);
+                            await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                    }
+                    #endregion
+
+
+                }
             }
             _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
         }

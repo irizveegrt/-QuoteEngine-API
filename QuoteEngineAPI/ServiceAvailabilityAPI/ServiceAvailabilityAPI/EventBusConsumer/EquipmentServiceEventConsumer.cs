@@ -15,7 +15,7 @@ using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityEquipRequestEvent>
+    public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
         private readonly ILogger<EquipmentServiceEventConsumer> _logger;
@@ -43,7 +43,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
            
         }
 
-        public async Task Consume(ConsumeContext<ServiceAvailabilityEquipRequestEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 

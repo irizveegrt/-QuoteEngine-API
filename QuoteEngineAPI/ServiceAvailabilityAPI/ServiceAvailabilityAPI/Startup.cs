@@ -154,7 +154,7 @@ namespace ServiceAvailabilityAPI
             //    options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
             //});
 
-            // MassTransit-RabbitMQ Configuration
+            #region Add MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
 
                 config.AddConsumer<DIAResumableQuoteConsumer>().Endpoint(e =>
@@ -189,6 +189,15 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<VoipServiceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
+                #endregion
+
+
+                #region Configure Mass Transit to use RabbitMq
                 config.UsingRabbitMq((ctx, cfg) => {
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);
                     cfg.UseHealthCheck(ctx);
@@ -240,9 +249,16 @@ namespace ServiceAvailabilityAPI
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<POTSServiceEventConsumer>(ctx);
                     });
-                    
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceVoipQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<VoipServiceConsumer>(ctx);
+                    });
 
                 });
+                
+                #endregion
             });
             services.AddMassTransitHostedService();
 
