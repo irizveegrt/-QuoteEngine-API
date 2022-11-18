@@ -61,6 +61,8 @@ namespace QE.Business.Entities
         RFQUnavailable,
         LocationOutsideUSA,
         NotGridEligibleLocation,
+        MasterStreamInvalidInput,
+        MasterStreamAPICallsExhausted
     }
     public enum ProcessStatus
     {
