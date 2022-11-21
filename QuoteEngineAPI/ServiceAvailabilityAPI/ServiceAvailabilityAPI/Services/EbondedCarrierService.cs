@@ -573,8 +573,123 @@ namespace EbondedCarrier.Services
             return dto;
         }
         #endregion
+        #region BrightspeedPrequal
+        public async Task<EbondedCarrierResponse> QueryBrightspeedPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
+        {
+            EbondedCarrierResponse dto = null;
+            int quoteRequestLocationProductId = 0;
+            try
+            {
+                _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal", ebondedCarrierEvent);
+                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal - IS NULL");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.Locations == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
+                    return dto;
+                }
+                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
+                {
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    return dto;
+                }
+
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
+
+                dto = await QueryBrightspeedPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryBrightspeedPrequal", ex.Message);
+            }
+            return dto;
+        }
+        public async Task<EbondedCarrierResponse> QueryBrightspeedPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal -", quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.LumenPrequal),
+                    quoteRequestLocationProductId);
+
+
+                //get Access Token     
+                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.LumenAPIConfig.TokenUrl, _config.LumenAPIConfig.ClientId, _config.LumenAPIConfig.ClientSecret, "", _config.LumenAPIConfig.GrantType);
+
+                if (access_token != null)
+                {
+                    LSR_PO_REQ clRequest = new LSR_PO_REQ();
+                    clRequest = LumenRequestMapper(location, quoteRequestLocationProductId);
+                    ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader = LumenHeaderMapper();
+
+                    var binding = new BasicHttpsBinding();
+                    var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                    dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
+                    var serviceClient = channelFactory.CreateChannel();
+                    LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+
+                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    {
+                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+
+                        MessageHeader tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", _tmlHeader);
+                        OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
+                        request.Headers["Authorization"] = string.Format("Bearer {0}", access_token);
+
+                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = request;
+
+                        //var test = Serializer.SerializeToXmlString(clRequest);
+
+                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
+                        LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                    }
+
+                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    {
+                        DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                        alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
+                    }
+
+                    //Save Lumen Response                           
+                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(BrightspeedResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                        dto.Status = "success";
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("EbondedCarrierService Brightspeed Token failed");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("EbondedCarrierService Failed QueryBrightspeedPrequal" + ex.Message.ToString());
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+            }
+            return dto;
+        }
+        #endregion
         #region LumenPrequal
-        public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent, bool isBrightspeed)
+        public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
             int quoteRequestLocationProductId = 0;
@@ -599,7 +714,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId, isBrightspeed);
+                dto = await QueryLumenPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
 
 
             }
@@ -609,7 +724,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
-        public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId, bool isBrightspeed)
+        public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
 
@@ -2262,6 +2377,161 @@ namespace EbondedCarrier.Services
             };
         }
         #endregion
+        #region Brightspeed
+        public DataTable BrightspeedResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.LumenResponse();
+            DataRow dr = dt.NewRow();
+            string prevproduct = "";
+            string currProduct = "";
+            string copperFastestDownload = "0";
+            string currentDownload = "";
+
+            if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
+            {
+
+                int resultsCount = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP.Count();
+                for (int j = 0; j < resultsCount; j++)
+                {
+
+                    bool test = dt.AsEnumerable().Any(row => currProduct == row.Field<string>("QualifiedProduct"));
+                    currProduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
+                    if (prevproduct != currProduct && !test)
+                    {
+                        prevproduct = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(" ")[1];
+                        dr = dt.NewRow();
+                        dr["RequestID"] = RequestID;
+                        dr["QuoteLocationProductID"] = QuoteLocationProductID;
+
+                        dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                        dr["streetPrefix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASD : "";
+                        dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
+                        dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
+                        dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                        dr["streetSuffix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS : "";
+                        dr["City"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.CITY;
+                        dr["State"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.STATE;
+                        dr["ZipCode"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.ZIP;
+                        dr["MessageID"] = LumenPrequalReponse.HDR.MESSAGE_ID != null ? LumenPrequalReponse.HDR.MESSAGE_ID : "";
+                        dr["InteractionDate"] = DateTime.Now;
+                        dr["CompanyCode"] = LumenPrequalReponse.HDR.CC;
+                        dr["TXNUM"] = LumenPrequalReponse.HDR.TXNUM;
+                        dr["TXTYP"] = LumenPrequalReponse.HDR.TXNUM;
+                        if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null)
+                            dr["ExactMatchAddressIndicator"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD == "Exact Address Match Found" ? 1 : 0;
+
+
+                        if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
+                        {
+                            dr["QualifiedProduct"] = prevproduct;
+
+                            if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Length > 499)
+                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 499);
+                            else
+                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString();
+
+                            string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
+                            int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
+
+                            if ((prevproduct == "VDSL2" || prevproduct == "ADSL2" || prevproduct == "ATM" || prevproduct == "ADSL2+"))
+                            {
+                                currentDownload = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                currentDownload = currentDownload.Substring(0, currentDownload.Length - 1);
+
+                                if (Convert.ToDecimal(currentDownload) > Convert.ToDecimal(copperFastestDownload))
+                                {
+                                    dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                    dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";")); ;
+                                    dr["PrequalStatus"] = "Passed";
+                                    dr["GraniteProductFamily"] = "Broadband";
+                                    dr["GraniteProductType"] = "";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductGroup"] = "Copper";
+                                    dr["GraniteProductDetail1"] = "";
+                                    dr["GraniteProductDetail2"] = "";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "Dry Loop";
+                                    dr["GraniteVendor"] = "Brightspeed";
+                                    dr["GraniteSpeed"] = "";
+                                    dr["GraniteSpeedUnit"] = "";
+                                    copperFastestDownload = currentDownload;
+
+                                    dt.Rows.Cast<DataRow>().Where(r => r.ItemArray[0].ToString() == "GraniteProductGroup").ToList().ForEach(r => r.Delete());
+                                    dt.Rows.Add(dr);
+                                }
+                            }
+                            else
+                            {
+                                if (indexOfDownSpeed != -1)
+                                {
+                                    dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
+                                    dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";"));
+                                }
+                                else
+                                {
+                                    dr["maximumDownloadSpeed"] = "";
+                                    dr["maximumUploadSpeed"] = "";
+
+                                }
+                                dr["PrequalStatus"] = "Passed";
+                                dr["GraniteProductFamily"] = "Broadband";
+                                dr["GraniteProductType"] = "";
+                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                dr["GraniteProductGroup"] = "Fiber";
+                                dr["GraniteProductDetail1"] = "";
+                                dr["GraniteProductDetail2"] = "";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "Dry Loop";
+                                dr["GraniteVendor"] = "Brightspeed";
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+                                dt.Rows.Add(dr);
+                            }
+                        }
+
+                    }
+                }
+            }
+            else
+            {
+                dr["RequestID"] = RequestID;
+                dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                dr["Address"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN + " " + LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                dr["StreetNumber"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SANO.ToString();
+                dr["streetName"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASN;
+                dr["streeType"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SATH;
+                dr["streetSuffix"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS != null ? LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.SASS : "";
+                dr["City"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.CITY;
+                dr["State"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.STATE;
+                dr["ZipCode"] = LumenPrequalReponse.LOOP_QUAL_RESP.SVC_ADDR_GRP.ZIP;
+                dr["MessageID"] = LumenPrequalReponse.HDR.MESSAGE_ID != null ? LumenPrequalReponse.HDR.MESSAGE_ID : "";
+                dr["InteractionDate"] = DateTime.Now;
+                dr["CompanyCode"] = LumenPrequalReponse.HDR.CC;
+                dr["TXNUM"] = LumenPrequalReponse.HDR.TXNUM;
+                dr["TXTYP"] = LumenPrequalReponse.HDR.TXNUM;
+                dr["ExactMatchAddressIndicator"] = 0;
+                dr["QualifiedProduct"] = "";
+                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, 499);
+                dr["maximumDownloadSpeed"] = "";
+                dr["maximumUploadSpeed"] = "";
+                dr["PrequalStatus"] = "Failed";
+                dr["GraniteProductFamily"] = "Broadband";
+                dr["GraniteProductType"] = "";
+                dr["GraniteProductDescription"] = "";
+                dr["GraniteProductGroup"] = "";
+                dr["GraniteProductDetail1"] = "";
+                dr["GraniteProductDetail2"] = "";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "";
+                dr["GraniteVendor"] = "Brightspeed";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+                dt.Rows.Add(dr);
+            }
+
+            return dt;
+        }
+        #endregion
         #region Lumen
         public ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader LumenHeaderMapper()
         {
@@ -2386,7 +2656,12 @@ namespace EbondedCarrier.Services
                         if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT != null)
                         {
                             dr["QualifiedProduct"] = prevproduct;
-                            dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 499);
+
+                            if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Length > 499)
+                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 499);
+                            else
+                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString();
+
 
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
                             int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
