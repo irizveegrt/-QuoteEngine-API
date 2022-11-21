@@ -50,7 +50,6 @@ namespace ServiceAvailabilityAPI.Services
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-            bool carrierSuccessfull = false;
 
             foreach (var vendor in VendorMapping)
             {
@@ -181,7 +180,7 @@ namespace ServiceAvailabilityAPI.Services
             //PIM Call invocation: with Default Flag set with Cheapest product 
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
-                var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
+                var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
                 if(_pimResponse != null)
                     await _networkIntelligenceService.FindCheapestProduct(productId);
             }

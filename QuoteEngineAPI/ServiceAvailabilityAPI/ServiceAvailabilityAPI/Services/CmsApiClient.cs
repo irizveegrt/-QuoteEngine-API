@@ -22,7 +22,7 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType="Broadband")
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType = "Broadband")
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -39,24 +39,18 @@ namespace NetworkIntelligence.Services
 
                 string responseString = string.Empty;
 
-                if (callType == "POTS")
-                {
-                    responseString = _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery";
+                responseString =
+                      callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                    : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
+                    : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
 
-                }
-                else
-                {
-
-                    responseString = callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
-                                           : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
-                }
 
                 var restRequest = new RestRequest(responseString, Method.Post)
-                    .AddHeader("Authorization", "Bearer "+ accessToken)
+                    .AddHeader("Authorization", "Bearer " + accessToken)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
 
-                _logger.LogInformation("Pim Request JSON  {0}", jsonElement.ToString());
+                _logger.LogInformation("CMS Request JSON  {0}", jsonElement.ToString());
 
                 var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 
@@ -66,8 +60,8 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper.CheckError();
             }
-            catch (Exception ex) 
-            { 
+            catch (Exception ex)
+            {
                 _logger.LogError("CmsApiClient.Query Exception - {0} ", ex);
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);

@@ -256,7 +256,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
                                 QuoteRequestId = item_BB.QuoteRequestID,
-
+                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
                                         new NetworkIntelligenceApiV6Location()
@@ -284,7 +284,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
                                 QuoteRequestId = item_BB.QuoteRequestID,
-
+                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
                                         new NetworkIntelligenceApiV6Location()
@@ -404,6 +404,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
 
                                 QuoteRequestId = item_POTS.QuoteRequestID,
+                                QuoteBusinessUnit = item_POTS.QuoteBusinessUnit,
                                 QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
                                 QuoteLocationState = item_POTS.location.state,
                                 QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,

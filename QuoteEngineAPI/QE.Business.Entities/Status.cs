@@ -59,7 +59,10 @@ namespace QE.Business.Entities
         FootprintFailedPots,
         EbondedCarrierFailed,
         RFQUnavailable,
-        LocationOutsideUSA
+        LocationOutsideUSA,
+        NotGridEligibleLocation,
+        MasterStreamInvalidInput,
+        MasterStreamAPICallsExhausted
     }
     public enum ProcessStatus
     {

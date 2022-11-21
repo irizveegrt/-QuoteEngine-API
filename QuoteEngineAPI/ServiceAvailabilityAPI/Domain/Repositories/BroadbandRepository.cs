@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Repositories
 							});
 						}
 
-							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != null && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
 								throw new Exception(errInfoOut.Value.ToString());
 						}
 					}
@@ -331,7 +331,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				requestId = -1; _logger.LogError("UpdateA3DefaultShowFlag");// [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
 
@@ -661,7 +661,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				row["Address"] = bsResult.street;
 				row["City"] = bsResult.city;
-				row["State"] = GetStateByName(bsResult.state);
+				row["State"] = GetStateByName(bsResult.state.Trim());
 				row["ZipCode"] = bsResult.postal;
 				row["MsaName"] = bsResult.msaname;
 				row["Latitude"] = bsResult.latitude;
@@ -674,7 +674,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
 				row["Provider"] = bsResult.provider;
-				row["CustomField"] = providerMap.CustomProducts;
+				row["CustomProduct"] = providerMap.CustomProducts;
 
 				row["NPA"] = bsResult.npa;
 				row["NXX"] = bsResult.nxx;
@@ -752,6 +752,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("ProductName", typeof(string));
 			dataTable.Columns.Add("ProductPartNumber", typeof(string));
 			dataTable.Columns.Add("MSRP", typeof(decimal));
+			dataTable.Columns.Add("DensityZone", typeof(string));
+			dataTable.Columns.Add("OCN", typeof(string));
+			dataTable.Columns.Add("Tier", typeof(string));
+			dataTable.Columns.Add("City", typeof(string));
+			dataTable.Columns.Add("OrderType", typeof(string));
+			dataTable.Columns.Add("VolumeType", typeof(string));
+			dataTable.Columns.Add("VolumeMin", typeof(int));
+			dataTable.Columns.Add("VolumeMax", typeof(int));
 
 
 			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
@@ -782,6 +790,14 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ProductName"] = cmsApiResponse.ProductName?.ToString();
 				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
 				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
+				row["DensityZone"] = DBNull.Value;
+				row["OCN"] = DBNull.Value;
+				row["Tier"] = DBNull.Value;
+				row["City"] = DBNull.Value;
+				row["OrderType"] = DBNull.Value;
+				row["VolumeType"] = DBNull.Value;
+				row["VolumeMin"] = DBNull.Value;
+				row["VolumeMax"] = DBNull.Value;
 			}
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
@@ -828,6 +844,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		
 		protected string GetStateByName(string StateName)
         {
+			if (!string.IsNullOrWhiteSpace(StateName) && StateName.Length == 2)
+				return StateName;
+
 			switch (StateName.ToUpper())
 			{
 				case "ALABAMA":
