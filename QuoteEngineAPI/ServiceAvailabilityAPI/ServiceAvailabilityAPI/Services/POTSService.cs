@@ -76,7 +76,7 @@ namespace ServiceAvailabilityAPI.Services
             return result;
         }
 
-        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots)
+        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots)
         {
             PimResponse pimResponse = null;
 
@@ -84,7 +84,7 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForPOTS(returnEventData.QuoteRequestLocationProductId, pots);
+                pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, returnEventData.QuoteRequestLocationProductId, pots);
 
             }
             catch (Exception e)
