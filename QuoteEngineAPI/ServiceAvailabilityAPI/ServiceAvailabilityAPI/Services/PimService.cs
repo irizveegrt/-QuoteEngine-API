@@ -607,8 +607,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
 
+                    //Note: Currently Wholesale rate for BB only, Channel rate for Pots only and price- i.e std_rate is for All
                     record.SetValue(record.GetOrdinal("Price"),
                         quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? Convert.ToDecimal(pp.price_wholesale)
+                        : quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase) && pp.productGroup.ToUpper() == "POTS" ? Convert.ToDecimal(pp.price_Channel_Rate)
                         : Convert.ToDecimal(pp.price));
 
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
@@ -1683,93 +1685,116 @@ namespace ServiceAvailabilityAPI.Services
 
         #region POTS
 
-        public async Task<PimResponse> QueryPIMApiForPOTS(int quoteRequestLocationProductId, PotsResponse pots)
+        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, int quoteRequestLocationProductId, PotsResponse pots)
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            List<PimSearch> _pimSearchList = new();
-
-            _pimSearchList.Add(new PimSearch()
+            try
             {
-                CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
-                ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
-                //ProductCode = pots.USOC, //: ACCEL
-                RateGroup = pots.RateGroup,
-                UsageGroup = pots.UsageGroup,
-                VendorName = pots.GraniteVendor,
-                StateCode = pots.State
 
-            });
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            #region Get RequestID
-            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                List<PimSearch> _pimSearchList = new();
 
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-            #endregion
-
-            _logger.LogInformation("Pim Request JSON of POTS QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
-
-            _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response Pots ");
-
-            #region Process For Response
-
-            if (_pimResponse.status == "success")
-            {
-                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
-
-                if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
+                _pimSearchList.Add(new PimSearch()
                 {
-                    pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");
-                }
+                    CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
+                    ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
+                                                                         //ProductCode = pots.USOC, //: ACCEL
+                    RateGroup = pots.RateGroup,
+                    UsageGroup = pots.UsageGroup,
+                    VendorName = pots.GraniteVendor,
+                    StateCode = pots.State
 
+                });
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                #region Response Filter 
-                /*var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
-                pimResponseData.RemoveAll(s => s.index != distinctPim.index); */
+                _logger.LogInformation("Pim Request JSON of POTS QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
 
-                var selectedDistinctByProductCode = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
-                    .Select(r => r.Where(p => p.price == r.Min(c => c.price))).ToList();
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response Pots ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
+
+                    if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
+                    {
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
+                    }
+
+                    #endregion
+
+                    #region Exclude  "productCode": "ACCEL" when Business unit is Channel. "productCode": "ACCEL-CHANNEL" was setup for channel rate only.
+                    // Use channel rate only for product group pots not for Regulatroy Charge
+                    if (quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "ACCEL");
+                    }
+                    else
+                    {
+                        pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "ACCEL-CHANNEL");
+                    }
+                    #endregion
+
+                    #region Response Filter 
+                    /*var distinctPim = pimResponseData.OrderBy(s => s.price).FirstOrDefault();
+                    pimResponseData.RemoveAll(s => s.index != distinctPim.index); */
+
+                    var selectedDistinctByProductCode = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
+                        .Select(r => r.Where(p => p.price == r.Min(c => c.price))).ToList();
                     //.ToList<PimProduct>();
 
-                foreach(var itemgroup in selectedDistinctByProductCode)
-                {
-                    var item = itemgroup.OrderBy(p => p.price).FirstOrDefault();
-                    pimResponseData.RemoveAll(i => i.productCode == item.productCode && i.index != item.index);
-                }
+                    foreach (var itemgroup in selectedDistinctByProductCode)
+                    {
+                        var item = itemgroup.OrderBy(p => p.price).FirstOrDefault();
+                        pimResponseData.RemoveAll(i => i.productCode == item.productCode && i.index != item.index);
+                    }
 
-               // pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item));
+                    // pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item));
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
                 #endregion
 
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                        RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
-                                        );
-
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
             }
-            else
+            catch (Exception e)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-
-                _pimResponse = null;
-                //comment = "PIM " + "Failed";
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                _logger.LogError("Exception thrown POTS- PIM API call " + e.Message.ToString());
 
             }
-            #endregion
-
             return _pimResponse;
         }
 
