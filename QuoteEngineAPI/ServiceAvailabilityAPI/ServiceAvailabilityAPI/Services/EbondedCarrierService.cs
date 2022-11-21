@@ -293,8 +293,8 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    //dto.PrequalResponse = verizonResponse;                  
-                    dto.PrequalResponse = true;
+                    dto.PrequalResponse = verizonResponse;                  
+                    //dto.PrequalResponse = true;
                     dto.Status = "success";
                 }
             }
@@ -440,8 +440,8 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        //dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
-                        dto.PrequalResponse = true;
+                        dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
+                        //dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
                 }
@@ -1028,7 +1028,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = true;
+                        dto.PrequalResponse = JsonConvert.SerializeObject(objResponseItem);
                         dto.Status = "success";
                     }
                 }
