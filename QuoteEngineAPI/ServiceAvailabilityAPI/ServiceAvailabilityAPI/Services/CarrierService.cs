@@ -110,7 +110,7 @@ namespace ServiceAvailabilityAPI.Services
                         break;
                     case string carrier when carrier.Contains("LUMEN"):
                     case string carrier2 when carrier2.Contains("CENTURYLINK"):
-                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId, false);
+                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
@@ -122,7 +122,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         break;
                     case string carrier3 when carrier3.Contains("BRIGHTSPEED"):
-                        cc_result = await _ebondedCarrierService.QueryLumenPrequal(ebondedCarrierEvent.Locations, productId, true);
+                        cc_result = await _ebondedCarrierService.QueryBrightspeedPrequal(ebondedCarrierEvent.Locations, productId);
 
                         if (cc_result != null)
                         {
