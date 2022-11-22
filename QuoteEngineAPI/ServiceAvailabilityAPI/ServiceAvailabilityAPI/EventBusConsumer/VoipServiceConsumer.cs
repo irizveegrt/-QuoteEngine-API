@@ -1,8 +1,10 @@
 ﻿using Domain.Configuration;
+using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 using System;
@@ -39,11 +41,36 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
-        public Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
-            throw new NotImplementedException();
+            _logger.LogInformation("VoIPConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+            {
+                QuoteRequestId = context.Message.QuoteRequestId,
+                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+            };
+
+            _logger.LogInformation("calling PIM");
+            var _pimResponse = await _pimService.QueryPIMApiForVoip(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+
+            #region 
+            //publish the response.
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+            await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+            await context.RespondAsync<MessageAccepted>(new
+            {
+                Value = $"Received: {context.Message.Id}"
+            });
+            #endregion
         }
 
 
