@@ -535,7 +535,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
-				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
+				new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
 				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
 				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),

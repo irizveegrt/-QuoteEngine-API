@@ -2140,7 +2140,7 @@ namespace ServiceAvailabilityAPI.Services
                             : product.Term.ToLower().Contains("mtm")
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
-                List<string> productCode = product.ProductCodeDesc.Split(",").ToList();
+                List<string> productCode = product.ProductDesc.Split(",").ToList();
                 
                 #region Add PimSearch
                 
