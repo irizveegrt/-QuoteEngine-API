@@ -794,7 +794,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["OCN"] = DBNull.Value;
 				row["Tier"] = DBNull.Value;
 				row["City"] = DBNull.Value;
-				row["OrderType"] = DBNull.Value;
+				row["OrderType"] = cmsApiResponse.OrderType == null ? DBNull.Value : cmsApiResponse.OrderType;
 				row["VolumeType"] = DBNull.Value;
 				row["VolumeMin"] = DBNull.Value;
 				row["VolumeMax"] = DBNull.Value;
