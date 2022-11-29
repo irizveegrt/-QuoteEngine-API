@@ -2156,8 +2156,8 @@ namespace ServiceAvailabilityAPI.Services
                     ContractTerm = _term
                 });
 
-                //2.Feature: Local Usage Package
-                if (productCode.Contains("Local Usage Package", StringComparer.InvariantCultureIgnoreCase ))
+                //2.Feature: Local Usage Package: Merged Voice- Local Unlimited Usage
+                if (productCode.Contains("Merged Voice- Local Unlimited Usage", StringComparer.InvariantCultureIgnoreCase ))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2170,8 +2170,8 @@ namespace ServiceAvailabilityAPI.Services
                         ContractTerm = _term
                     });
 
-                //3.Feature: LD Usage Package
-                if (productCode.Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase))
+                //3.Feature: LD Usage Package: Merged Voice- LD Unlimited Usage
+                if (productCode.Contains("Merged Voice- LD Unlimited Usage", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2184,8 +2184,8 @@ namespace ServiceAvailabilityAPI.Services
                         ContractTerm = _term
                     });
 
-                //4.Feature: All Usage Package
-                if (productCode.Contains("All Usage Package", StringComparer.InvariantCultureIgnoreCase))
+                //4.Feature: All Usage Package : Merged Voice- Domestic Unlimited Usage
+                if (productCode.Contains("Merged Voice- Domestic Unlimited Usage", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2214,7 +2214,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 //6.Enhanced Feature: Easy Auto Attendant
-                if (productCode.Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("Easy Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2229,7 +2229,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
 
                 //7.Enhanced Feature: Premium Auto Attendant
-                if (productCode.Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("Premium Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2244,7 +2244,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
 
                 //Router
-                if (true) //Convert.ToBoolean(product.RouterRequested))
+                if (Convert.ToBoolean(product.RouterRequested))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2253,7 +2253,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductGroup = "RENTAL",
                         //ProductDesc = "ATA",
                         ProductDetail1 = "DEVICE",
-                        ProductCode = "HT812" //product.RouterPartNumber //A3 Input(HT812 or HT814 or HT818)
+                        ProductCode = product.RouterPartNumber //A3 Input(HT812 or HT814 or HT818)
                     }); 
                 #endregion
 

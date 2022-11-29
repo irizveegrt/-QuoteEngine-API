@@ -846,6 +846,9 @@ namespace DomainQE.Repositories
 							ProductCodeDesc = item.ProductCodeDesc,
 							
 							ProductDetail = item.ProductDetail1,
+							RouterRequested = item.RouterRequested,
+							RouterPartNumber = item.RouterPartNumber,
+							RouterModel = item.RouterModel
 						}
 
 						
