@@ -311,7 +311,72 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
-                    //2.2 Add Filter to get GRID Standalone
+                    //2.3 Add Filter for Equipment and Grid, GUARDIAN and EPIK
+                    #region Access Equipment
+
+                    var quoteServicableDbContext_Equp = quoteServicableDbContext
+                            .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
+                                        || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
+                            .ToList<QuoteServicableDB>();
+
+                    foreach (var item in quoteServicableDbContext_Equp)
+
+
+                    {
+                        ServiceAvailabilityRequestEvent _objPublish = new()
+                        {
+                            QuoteRequestId = item.QuoteRequestID,
+                            QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                            QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+                            QuoteBusinessUnit = item.QuoteBusinessUnit,
+                            Product = item.product
+
+                        };
+                        //Now Publish
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
+                        await provider.Send<ServiceAvailabilityRequestEvent>(_objPublish);
+                        await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                    }
+
+                    #endregion
+
+                    //2.4 Add Filter to get GRID Standalone
+                    #region POTS Process
+                    var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
+                        .ToList<QuoteServicableDB>();
+
+                    if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
+
+
+                    {
+                        foreach (var item_POTS in quoteServicableDbContext_POTS)
+
+                        {
+
+
+                            ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
+                            {
+                                QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_POTS.QuoteRequestID,
+                                QuoteBusinessUnit = item_POTS.QuoteBusinessUnit,
+                                QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
+                                QuoteLocationState = item_POTS.location.state,
+                                QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,
+                                productFamily = item_POTS.product.ProductFamily,
+                                ProductType = item_POTS.product.ProductType,
+                                productDescription = item_POTS.product.ProductDesc,
+                                term = item_POTS.product.Term,
+                                vendor = item_POTS.product.ProductVendor
+                            };
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServicePOTSQueue));
+                            await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
+                            await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                    }
+                    #endregion
+
+                    //2.5 Add Filter to get GRID Standalone
                     #region GRID standalone Process
                     var quoteServicableDbContext_GRID = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "GRID")
                         .ToList<QuoteServicableDB>();
@@ -355,71 +420,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
-                    // Add Filter for Equipment and Grid, GUARDIAN and EPIK
-                    #region Access Equipment
-
-                    var quoteServicableDbContext_Equp = quoteServicableDbContext
-                            .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
-                                        || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
-                            .ToList<QuoteServicableDB>();
-
-                    foreach (var item in quoteServicableDbContext_Equp)
-
-
-                    {
-                        ServiceAvailabilityRequestEvent _objPublish = new()
-                        {
-                            QuoteRequestId = item.QuoteRequestID,
-                            QuoteRequestLocationId = item.location.QuoteRequestLocationID,
-                            QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
-
-                            Product = item.product
-
-                        };
-                        //Now Publish
-                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceEqupimentQueue));
-                        await provider.Send<ServiceAvailabilityRequestEvent>(_objPublish);
-                        await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
-                    }
-
-                    #endregion
-
-
-                    #region POTS Process
-                    var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
-                        .ToList<QuoteServicableDB>();
-
-                    if (quoteServicableDbContext_POTS != null && quoteServicableDbContext_POTS.Count >= 1)
-
-
-                    {
-                        foreach (var item_POTS in quoteServicableDbContext_POTS)
-
-                        {
-
-
-                            ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
-                            {
-                                QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
-
-                                QuoteRequestId = item_POTS.QuoteRequestID,
-                                QuoteBusinessUnit = item_POTS.QuoteBusinessUnit,
-                                QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
-                                QuoteLocationState = item_POTS.location.state,
-                                QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,
-                                productFamily = item_POTS.product.ProductFamily,
-                                ProductType = item_POTS.product.ProductType,
-                                productDescription = item_POTS.product.ProductDesc,
-                                term = item_POTS.product.Term,
-                                vendor = item_POTS.product.ProductVendor
-                            };
-                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServicePOTSQueue));
-                            await provider.Send<ServiceAvailabilityPOTSRequestEvent>(_objPublishPOTS);
-                            await _repository.UpdateQuoteStatus(item_POTS.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
-                        }
-                    }
-                    #endregion
-
+                    //2.6 Add Filter to get Voip - Epots
                     #region VOIP - ePOTS Process
                     var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "VOIP")
                         .ToList<QuoteServicableDB>();
