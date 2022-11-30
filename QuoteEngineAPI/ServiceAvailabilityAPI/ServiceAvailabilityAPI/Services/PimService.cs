@@ -610,7 +610,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Note: Currently Wholesale rate for BB only, Channel rate for Pots only and price- i.e std_rate is for All
                     record.SetValue(record.GetOrdinal("Price"),
                         quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? Convert.ToDecimal(pp.price_wholesale)
-                        : quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase) && pp.productGroup.ToUpper() == "POTS" ? Convert.ToDecimal(pp.price_Channel_Rate)
+                        : quoteBusinessUnit.Equals("channels", StringComparison.InvariantCultureIgnoreCase) && pp.productGroup.ToUpper() == "POTS" ? Convert.ToDecimal(pp.price_Channel_Rate)
                         : Convert.ToDecimal(pp.price));
 
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
@@ -1742,7 +1742,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Exclude  "productCode": "ACCEL" when Business unit is Channel. "productCode": "ACCEL-CHANNEL" was setup for channel rate only.
                     // Use channel rate only for product group pots not for Regulatroy Charge
-                    if (quoteBusinessUnit.Equals("channel", StringComparison.InvariantCultureIgnoreCase))
+                    if (quoteBusinessUnit.Equals("channels", StringComparison.InvariantCultureIgnoreCase))
                     {
                         pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "ACCEL");
                     }
