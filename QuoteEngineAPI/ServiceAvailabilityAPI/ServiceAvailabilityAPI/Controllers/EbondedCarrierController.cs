@@ -107,7 +107,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest, false);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
@@ -118,7 +118,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest, true);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryBrightspeedPrequal(LumenPrequalRequest);
 
             _logger.LogInformation("EbondedCarrierController:Result", result);
 
