@@ -372,7 +372,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             QuoteRequestId = item.QuoteRequestID,
                             QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                             QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
-
+                            QuoteBusinessUnit = item.QuoteBusinessUnit,
                             Product = item.product
 
                         };

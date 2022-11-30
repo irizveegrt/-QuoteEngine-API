@@ -1615,7 +1615,7 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForEpik(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForEpik(int quoteRequestLocationProductId, Product_DB product, string quoteBusinessUnit)
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
@@ -1662,7 +1662,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                         RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                         );
 
                 //Update status
