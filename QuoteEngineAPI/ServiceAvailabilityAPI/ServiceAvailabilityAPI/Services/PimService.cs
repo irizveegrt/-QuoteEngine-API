@@ -1337,6 +1337,9 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
                                 && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 );
+
+                        //Zero outIP block price if less then 16
+                        if (A3ipQuantity <= 16) { pimResponseData.Where(w => w.productDetail2 == "IP BLOCK").ToList().ForEach(w => w.price = 0); }
                     }
 
 
