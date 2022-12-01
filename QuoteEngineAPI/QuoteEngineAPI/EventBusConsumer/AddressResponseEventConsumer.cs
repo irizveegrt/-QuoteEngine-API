@@ -340,7 +340,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     #endregion
 
-                    //2.4 Add Filter to get GRID Standalone
+                    //2.4 Add Filter to get POTS Standalone
                     #region POTS Process
                     var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
                         .ToList<QuoteServicableDB>();

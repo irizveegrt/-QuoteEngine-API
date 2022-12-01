@@ -620,6 +620,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
                         new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
                         new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
+                        new SqlMetaData("ProductCodeDesc",  SqlDbType.VarChar,150),
                         new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
                         new SqlMetaData("Country",  SqlDbType.VarChar,10),
                         new SqlMetaData("IpQuantity",  SqlDbType.Int),
@@ -673,6 +674,7 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null : pp.vendorName);
                     record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A") ? null : pp.stateCode);
                     record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
+                    record.SetValue(record.GetOrdinal("ProductCodeDesc"), string.IsNullOrEmpty(pp.productCodeDesc) ? null : pp.productCodeDesc);
                     record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
                     record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
                     record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
