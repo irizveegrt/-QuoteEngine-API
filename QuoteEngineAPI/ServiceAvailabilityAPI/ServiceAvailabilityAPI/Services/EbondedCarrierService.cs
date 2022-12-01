@@ -593,7 +593,7 @@ namespace EbondedCarrier.Services
                 }
                 if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
-                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - a quoteRequestLocationProductId IS REQUIRED");
                     return dto;
                 }
 
@@ -637,7 +637,7 @@ namespace EbondedCarrier.Services
                     var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
                     dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
                     var serviceClient = channelFactory.CreateChannel();
-                    LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+                    LSR_PO_RESP BrightspeedResponse = new LSR_PO_RESP();
 
                     using (new OperationContextScope((IClientChannel)serviceClient))
                     {
@@ -652,23 +652,23 @@ namespace EbondedCarrier.Services
                         //var test = Serializer.SerializeToXmlString(clRequest);
 
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
-                        LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                        BrightspeedResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
 
-                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    if (BrightspeedResponse.ADDR_VAL_RESP != null && BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
                     {
                         DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                        alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
+                        alternateAddress = LumenAltAddressMapper(BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
                     }
 
                     //Save Lumen Response                           
-                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(BrightspeedResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(BrightspeedResponseMapper(BrightspeedResponse, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                        dto.PrequalResponse = Serializer.SerializeToXmlString(BrightspeedResponse);
                         dto.Status = "success";
                     }
                 }

@@ -127,11 +127,11 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ", cc_result.Status);
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Brightspeed Failed");
                         }
                         break;
 
