@@ -17,6 +17,7 @@ using System.Diagnostics;
 using System;
 using RestSharp;
 using EventBus.Messages.Core;
+using DomainQE.Models;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -80,7 +81,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
                     _logger.LogInformation("calling PIM");
-                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId);
+
+                    QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                    Product_DB product_grid = quoteProduct.product;
+                    
+                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
                 }
             }
 
