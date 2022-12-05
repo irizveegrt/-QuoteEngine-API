@@ -649,11 +649,10 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
             dataTable.Columns.Add("BuildingName", typeof(string));
+            dataTable.Columns.Add("ReadFlag", typeof(string));
 
 
             #endregion
-
-            string readflag = null;
 
             void AddDataRow(ProviderMappingDto providerMap, BuildingSilverApiResponseResult bsResult)
             {
@@ -693,8 +692,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") 
                 {
                     row["BuildingName"] = bsResult.buildingname;
-                    
-                    readflag = "t";
+					row["ReadFlag"] = "t";                    
                 }
 
             }
@@ -721,7 +719,6 @@ namespace ServiceAvailabilityAPI.Repositories
                 
 
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
-            sqlCommand.Parameters.Add(new SqlParameter("ReadFlag", readflag) { SqlDbType = SqlDbType.VarChar });
             sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
