@@ -918,9 +918,20 @@ namespace DomainQE.Repositories
 							AccessType = item.AccessType,
 							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+							DisplaySpeed = item.DisplaySpeed,
 							Term = item.Term,
 							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-							IpType = item.IpType != null ? item.IpType?.ToString() : ""
+							IpType = item.IpType != null ? item.IpType?.ToString() : "",
+
+							ProductDesc = item.ProductDesc,
+							ProductBillingType = item.ProductBillingType,
+							ProductVendor = item.ProductVendor,
+							ProductCodeDesc = item.ProductCodeDesc,
+
+							ProductDetail = item.ProductDetail1,
+							RouterRequested = item.RouterRequested.ToString(),
+							RouterPartNumber = item.RouterPartNumber,
+							RouterModel = item.RouterModel,
 						}
 
 
