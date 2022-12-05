@@ -1491,7 +1491,13 @@ namespace ServiceAvailabilityAPI.Services
                 };
         }
 
-        public async Task<List<PimSearch>> GetPIMSearchRecord_Grid(Connected2FiberResponseDto item)
+        /// <summary>
+        /// Returns Pim Search records in list
+        /// </summary>
+        /// <param name="item"></param>
+        /// <param name="product"></param>
+        /// <returns></returns>
+        public async Task<List<PimSearch>> GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1509,7 +1515,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     
 
-                        //1. Installation
+                    //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
@@ -1533,14 +1539,28 @@ namespace ServiceAvailabilityAPI.Services
                                         countPimCallId: ++countPimCall)
                                     );
 
-                        //3.IP Block
+                    //3.IP Block
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: item.GraniteAccessType,
                                         countPimCallId: ++countPimCall)
                                     );
-                        continue; //That's it for Granite Grid
+                    
+
+                    //4. More Look for A3 ProductDesc
+                    List<string> _productCode = product.ProductDesc.Split(",").ToList();
+                    //Epots: GRID Hosted Voice  - ePOTs
+                    if (_productCode.Contains("Premium Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
+                    {
+
+                    }
+
+                    //Router: GRID Voice Package - DEVICE
+                    if (Convert.ToBoolean(product.RouterRequested))
+                    {
+
+                    }
                     
                     #endregion
 
@@ -1552,7 +1572,7 @@ namespace ServiceAvailabilityAPI.Services
         }
         #endregion
 
-        public async Task<PimResponse> QueryPIMApiForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId)
+        public async Task<PimResponse> QueryPIMApiForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
@@ -1565,10 +1585,10 @@ namespace ServiceAvailabilityAPI.Services
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //could be not needed for look
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
                 {
 
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_Grid(dto);
+                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_Grid(dto, product);
                     _pimResponse = await QueryPIMApiForGRID(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
 
                 }
