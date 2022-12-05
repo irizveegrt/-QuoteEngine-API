@@ -1514,7 +1514,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     
 
-                        //1. Installation
+                    //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
@@ -1545,7 +1545,7 @@ namespace ServiceAvailabilityAPI.Services
                                         _A3AccessType: item.GraniteAccessType,
                                         countPimCallId: ++countPimCall)
                                     );
-                    ///continue; //That's it for Granite Grid
+                    
 
                     //4. More Look for A3 ProductDesc
                     List<string> _productCode = product.ProductDesc.Split(",").ToList();
