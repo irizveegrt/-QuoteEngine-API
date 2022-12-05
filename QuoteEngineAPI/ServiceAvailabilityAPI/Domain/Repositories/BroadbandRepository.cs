@@ -648,11 +648,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("GraniteVendor", typeof(string));
 			dataTable.Columns.Add("GraniteSpeed", typeof(string));
 			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
-			
+            dataTable.Columns.Add("BuildingName", typeof(string));
 
-			#endregion
 
-			void AddDataRow(ProviderMappingDto providerMap, BuildingSilverApiResponseResult bsResult)
+            #endregion
+
+            string readflag = null;
+
+            void AddDataRow(ProviderMappingDto providerMap, BuildingSilverApiResponseResult bsResult)
             {
 				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 
@@ -684,9 +687,17 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["GraniteAccessType"] = providerMap.GraniteAccessType;
 				row["GraniteVendor"] = providerMap.GraniteProvider;
 				row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
-				
-			}
 
+                // GRID Proper    ~ !bsResult.buildingname.StartsWith("CMTU")
+                // GRID Expansion ~ bsResult.buildingname.StartsWith("CMTU")) 
+                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") 
+                {
+                    row["BuildingName"] = bsResult.buildingname;
+                    
+                    readflag = "t";
+                }
+
+            }
 
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
 			{
@@ -710,7 +721,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 
 
 			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
-			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ReadFlag", readflag) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
 			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
 			SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
