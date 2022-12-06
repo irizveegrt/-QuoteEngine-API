@@ -55,7 +55,7 @@ namespace Domain.Model
         public int     Index       { get; set; } 
         public decimal Cost        { get; set; }
         public string  Currency    { get; set; }
-
+        
         public  string Tier { get; set; }
 
         public string City { get; set; }
@@ -73,6 +73,7 @@ namespace Domain.Model
         public decimal? Msrp { get; set; }
         public string SubscriptionLength { get; set; }
         public string ProductName { get; set; }
+        public string CostUnit { get; set; }
 
         public bool    HasErrors   { get { return Errors.Count > 0; } }
         public List<string> Errors { get; set; } = new List<string>();

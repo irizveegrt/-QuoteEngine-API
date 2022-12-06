@@ -1918,9 +1918,18 @@ namespace ServiceAvailabilityAPI.Services
                                             GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                             );
 
-                    //Update status
+                    //Update status : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
