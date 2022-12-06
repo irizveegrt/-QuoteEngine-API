@@ -88,7 +88,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                 foreach (var item in quoteServicableDbContext)
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" || item.product.ProductFamily.ToUpper() == "VOIP")
+                         || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" || 
+                         (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") )
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
