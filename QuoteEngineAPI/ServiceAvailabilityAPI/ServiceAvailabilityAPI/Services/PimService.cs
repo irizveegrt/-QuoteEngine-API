@@ -301,7 +301,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                     _A3AccessType: item.GraniteAccessType.ToString(),
-                                    _A3SpeedInKbps: Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps
+                                    _A3SpeedInKbps: Convert.ToDecimal(item?.GraniteSpeed),// : is in Kbps
                                     countPimCallId: ++countMrc)
                                 );
 
@@ -322,7 +322,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                         _A3AccessType: item.GraniteAccessType.ToString(),
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps
+                                        _A3SpeedInKbps: Convert.ToDecimal(item?.GraniteSpeed),// : is in Kbps
                                         countPimCallId: ++countMrc)
                                     );
                     }
@@ -1575,10 +1575,8 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
                     string strConvertSpeedDownload = ConvertToKBPS(item.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-                    //string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
                     decimal? A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
-                    //decimal? A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
 
                     //1. Installation
                     listPimSearch.Add(
