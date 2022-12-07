@@ -147,7 +147,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
 
                             var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
@@ -376,7 +376,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
                         //Lastly again //Filter one if still exists more for same id - For ALL incase
                         {
@@ -484,15 +484,35 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName== "CTWI - TELEWORKER");
 
-                        //Filter by DensityZone, if not found use DensityNull = null
-                        var item = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).OrderBy(c => c.Cost).FirstOrDefault();
-                        if (item == null)
+                        //Rule: ProductElementType should be only Port, Loop or Loop & port 
+                        dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port");
+
+                        if(dto.Count == 0)
                         {
-                            item = dto.Where(s => s.DensityZone == null).OrderBy(c => c.Cost).FirstOrDefault();
+                            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId + " NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
                         }
 
+                        //Rule: Filter by DensityZone, if not found use DensityNull = null
+                        var items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode).ToList();
+                        if (items == null || items.Count == 0)
+                        {
+                            items = dto.Where(s => s.DensityZone == null).ToList();
+                        }
+                        dto = dto.Intersect(items).ToList();  // Hold only that are filtered from above.
+
+                        //Rule: Order by Date: StartDate and EndDate
+                        dto.Where(d=>d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);//Update endDate = null to max Date
+
+                        var item = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
+                            .OrderByDescending(sd => sd.StartDate)//.ThenBy(ed => ed.EndDate)
+                                               //         .OrderBy(c => c.Cost)
+                                                        .FirstOrDefault();
+                            
+                        //Final item:
                         dto.RemoveAll(s => s.Index != item.Index);
 
 
