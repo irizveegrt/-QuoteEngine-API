@@ -301,6 +301,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                     _A3AccessType: item.GraniteAccessType.ToString(),
+                                    _A3SpeedInKbps: Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps
                                     countPimCallId: ++countMrc)
                                 );
 
@@ -321,6 +322,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                         _A3AccessType: item.GraniteAccessType.ToString(),
+                                        _A3SpeedInKbps: Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps
                                         countPimCallId: ++countMrc)
                                     );
                     }
@@ -985,6 +987,7 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
                                 _A3AccessType: "FE TAIL",
+                                _A3SpeedInKbps: Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1002,6 +1005,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: "FE TAIL",
+                                        _A3SpeedInKbps: Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                         countPimCallId: ++countPimCall)
                                     );
                         continue; //That's it for Granite Grid
@@ -1422,7 +1426,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="A3AccessType"></param>
         /// <param name="countPimCallId"></param>
         /// <returns></returns>
-        public PimSearch GetPIMSearchRecord_GridActivation(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0 )
+        public PimSearch GetPIMSearchRecord_GridActivation(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0 )
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             string GraniteVendor = "Granite";
@@ -1441,6 +1445,8 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCodeDesc = "ACTIVATION",
                         VendorName = GraniteVendor,
                         ContractTerm = _A3Term,
+                        DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
+                        UploadSpeedInKbps = _A3SpeedInKbps
                     };
         }
         public PimSearch GetPIMSearchRecord_GridMonthlyService(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
@@ -1457,7 +1463,7 @@ namespace ServiceAvailabilityAPI.Services
                      ProductType = "SERVICE",
                      ProductGroup = "LAYER 3",
                      AccessType = _A3AccessType,
-
+                     ProductDesc = "DIA",
                      ProductDetail1 = "MONTHLY SERVICE",
                      VendorName = GraniteVendor,
                      ContractTerm = _A3Term,
@@ -1466,7 +1472,7 @@ namespace ServiceAvailabilityAPI.Services
 
                  };
         }
-        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             string GraniteVendor = "Granite";
@@ -1481,14 +1487,68 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "FEATURE",
                     ProductGroup = "LAYER 3",
                     AccessType = _A3AccessType,
-
+                    ProductDesc = "DIA",
+                    ProductCodeDesc = "Activation",
                     ProductDetail1 = "STATIC",
                     ProductDetail2 = "IP BLOCK",
 
                     VendorName = GraniteVendor,
-                    ContractTerm = _A3Term
+                    ContractTerm = _A3Term,
                     //IPQuantity : item.A3IpQuantity or lower than this
+                    DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
+                    UploadSpeedInKbps = _A3SpeedInKbps
                 };
+        }
+
+        public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            //4 Grid Hosted Voice - ePOTS
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductDesc = "Emulated POTS",
+                    ProductCodeDesc = "Merged Voice - Emulated POTS",
+                    ProductDetail1 = "Subscriber",
+                    ProductCode = "VP-BG-EPOTS-001",
+                    ContractTerm = _A3Term,
+                    //IPQuantity : item.A3IpQuantity or lower than this
+                    DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
+                    UploadSpeedInKbps = _A3SpeedInKbps
+                };
+        }
+
+        public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, string routerModelNumber, int countPimCallId = 0)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            if (routerModelNumber == "HT812" || routerModelNumber == "HT814" || routerModelNumber == "HT818")
+            {
+                return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductGroup = "RENTAL",
+                    ProductFamily = "VOIP",
+                    ProductDetail1 = "DEVICE"
+
+                };
+            } else if (routerModelNumber == "4243908F1 + 1800001L1" || routerModelNumber == "4243916F1 + 1800001L1")
+            {
+                return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductGroup = "RENTAL",
+                    ProductFamily = "ACCESS",
+                    ProductDetail1 = "DEVICE"
+
+                };
+            } else return null;
+            
         }
 
         /// <summary>
@@ -1513,23 +1573,24 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (var itemGrtVendor in grtVendors)
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
-                    
-
-                    //1. Installation
-                        listPimSearch.Add(
-                            GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
-                                _A3Term: _term,
-                                _A3AccessType: item.GraniteAccessType,
-                                countPimCallId: ++countPimCall)
-                            );
-
-                    //2. MRC 
                     string strConvertUnit = string.Empty;
                     string strConvertSpeedDownload = ConvertToKBPS(item.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
                     //string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
 
                     decimal? A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
                     //decimal? A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
+
+                    //1. Installation
+                    listPimSearch.Add(
+                            GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
+                                countPimCallId: ++countPimCall)
+                            );
+
+                    //2. MRC 
+                    
 
                     listPimSearch.Add(
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
@@ -1544,6 +1605,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: item.GraniteAccessType,
+                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
                     
@@ -1553,13 +1615,19 @@ namespace ServiceAvailabilityAPI.Services
                     //Epots: GRID Hosted Voice  - ePOTs
                     if (_productCode.Contains("Premium Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
                     {
-
+                        listPimSearch.Add(
+                                    GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
+                                        _A3Term: _term,
+                                        _A3AccessType: item.GraniteAccessType,
+                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
+                                        countPimCallId: ++countPimCall)
+                                    );
                     }
 
                     //Router: GRID Voice Package - DEVICE
                     if (Convert.ToBoolean(product.RouterRequested))
                     {
-
+                        listPimSearch.Add(GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), product.RouterModel));
                     }
                     
                     #endregion
