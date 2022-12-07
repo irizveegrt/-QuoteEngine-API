@@ -508,9 +508,8 @@ namespace ServiceAvailabilityAPI.Services
                         dto.Where(d=>d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);//Update endDate = null to max Date
 
                         var item = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
-                            .OrderByDescending(sd => sd.StartDate)//.ThenBy(ed => ed.EndDate)
-                                               //         .OrderBy(c => c.Cost)
-                                                        .FirstOrDefault();
+                            .OrderByDescending(sd => sd.StartDate)
+                            .FirstOrDefault();
                             
                         //Final item:
                         dto.RemoveAll(s => s.Index != item.Index);
