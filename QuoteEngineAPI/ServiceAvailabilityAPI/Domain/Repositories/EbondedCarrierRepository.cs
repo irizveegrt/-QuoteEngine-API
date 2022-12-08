@@ -428,7 +428,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("QuoteLocationProductID", typeof(int));
 			dt.Columns.Add("ResponseCode", typeof(int));
 			dt.Columns.Add("ResponseMessage", typeof(string));
-			dt.Columns.Add("AddressStatusCode", typeof(int));
+			dt.Columns.Add("AddressStatusCode", typeof(string));
 			dt.Columns.Add("AddressStatusMessage", typeof(string));
 			dt.Columns.Add("Address1", typeof(string));
 			dt.Columns.Add("Address2", typeof(string));

@@ -556,7 +556,7 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    dto.PrequalResponse = true;
+                    dto.PrequalResponse = Serializer.SerializeToXmlString(result);
                     dto.Status = "success";
                 }
 
@@ -2327,7 +2327,7 @@ namespace EbondedCarrier.Services
 
             dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1 : 0;
             dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToInt32(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToString(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
             dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
             dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
             dr["Address2"] = "";
