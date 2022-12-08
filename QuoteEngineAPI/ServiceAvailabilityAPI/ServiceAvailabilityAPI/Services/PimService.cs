@@ -301,7 +301,6 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                     _A3AccessType: item.GraniteAccessType.ToString(),
-                                    _A3SpeedInKbps: Convert.ToDecimal(item?.GraniteSpeed),// : is in Kbps
                                     countPimCallId: ++countMrc)
                                 );
 
@@ -322,7 +321,6 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                         _A3AccessType: item.GraniteAccessType.ToString(),
-                                        _A3SpeedInKbps: Convert.ToDecimal(item?.GraniteSpeed),// : is in Kbps
                                         countPimCallId: ++countMrc)
                                     );
                     }
@@ -987,7 +985,6 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
                                 _A3AccessType: "FE TAIL",
-                                _A3SpeedInKbps: Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1005,7 +1002,6 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: "FE TAIL",
-                                        _A3SpeedInKbps: Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                         countPimCallId: ++countPimCall)
                                     );
                         continue; //That's it for Granite Grid
@@ -1426,7 +1422,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="A3AccessType"></param>
         /// <param name="countPimCallId"></param>
         /// <returns></returns>
-        public PimSearch GetPIMSearchRecord_GridActivation(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0 )
+        public PimSearch GetPIMSearchRecord_GridActivation(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0 )
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             string GraniteVendor = "Granite";
@@ -1444,9 +1440,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "SERVICE ACTIVATION",
                         ProductCodeDesc = "ACTIVATION",
                         VendorName = GraniteVendor,
-                        ContractTerm = _A3Term,
-                        DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
-                        UploadSpeedInKbps = _A3SpeedInKbps
+                        ContractTerm = _A3Term
                     };
         }
         public PimSearch GetPIMSearchRecord_GridMonthlyService(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
@@ -1472,7 +1466,7 @@ namespace ServiceAvailabilityAPI.Services
 
                  };
         }
-        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             string GraniteVendor = "Granite";
@@ -1495,8 +1489,6 @@ namespace ServiceAvailabilityAPI.Services
                     VendorName = GraniteVendor,
                     ContractTerm = _A3Term,
                     //IPQuantity : item.A3IpQuantity or lower than this
-                    DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
-                    UploadSpeedInKbps = _A3SpeedInKbps
                 };
         }
 
@@ -1578,12 +1570,19 @@ namespace ServiceAvailabilityAPI.Services
 
                     decimal? A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
 
+                    if (item?.DownloadCircuitSpeedinMbps <= 100.0M)
+                    {
+                        item.GraniteAccessType = "FE TAIL";
+                    } else
+                    {
+                        item.GraniteAccessType = "GE TAIL";
+                    }
+
                     //1. Installation
                     listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
                                 _A3AccessType: item.GraniteAccessType,
-                                _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1603,7 +1602,6 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: item.GraniteAccessType,
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
                     
