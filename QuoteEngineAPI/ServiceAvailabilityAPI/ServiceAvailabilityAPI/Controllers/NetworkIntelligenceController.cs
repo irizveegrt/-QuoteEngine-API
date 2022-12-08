@@ -70,11 +70,11 @@ namespace ServiceAvailabilityAPI.Controllers
 
 
         [HttpPost("cmsapiquery")]
-        public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests)
+        public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests, string ProductType)
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery", cmsApiRequests);
 
-            var result = await _cmsApiClient.Query(cmsApiRequests);
+            var result = await _cmsApiClient.Query(cmsApiRequests, callType: ProductType);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 

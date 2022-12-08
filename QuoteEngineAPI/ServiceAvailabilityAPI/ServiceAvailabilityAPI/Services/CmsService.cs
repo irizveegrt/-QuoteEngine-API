@@ -140,14 +140,14 @@ namespace ServiceAvailabilityAPI.Services
 
                             //Response
                             _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
-                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests);
+                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, callType: "Broadband");
 
                             #region Response Filter
 
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType.ToUpper() != "NEW");
@@ -334,7 +334,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForEquipment(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi ProductLocationID - ", quoteRequestLocationProductId);
+            _logger.LogInformation("CMSService:QueryCmsApi Equipment ProductLocationID - ", quoteRequestLocationProductId);
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -428,6 +428,110 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - ", quoteRequestLocationProductId);
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
+            {
+             
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    //foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    //{
+                    //    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                    //    #region Apply Request Filter: update from above db resultset
+
+                    //    //RuleE1 : Equipment : Always only one
+                    //    if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                    //    {
+                    //        //todo : Review
+                    //        cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode;
+                    //        cmsRequest.ProductLayer = "Equipment";
+                    //        cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
+                    //        cmsRequest.IpType = null;
+                    //    }
+                    //    #endregion
+
+                    //    cmsApiRequests.Add(cmsRequest);
+                    //}
+
+                    CmsApiRequest _cmsRequest = new CmsApiRequest()
+                    {
+                        ProductLayer = "Guardian",
+                        ProductElementType = "ACCESS",
+                        VendorName = "guardianvendor"
+
+                    };
+                    cmsApiRequests.Add(_cmsRequest);
+                    //RequestID
+                    List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Guardian");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+
+                        #region Response Filter
+
+                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                        //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+
+                        //Lastly again //Filter one if still exists more for same id - For ALL incase
+                        {
+                            var item = dto.OrderBy(c => c.Cost).FirstOrDefault();
+                            dto.RemoveAll(s => s.Index != item.Index);
+                        }
+
+                        //Calculate Cost = Pim rate * cms cost percent 
+                        //todo
+                        #endregion
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+
+                        }
+
+                    }
+
+                    //No returned from CMS Api or save failed
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+
+            return true;
+        }
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
@@ -487,15 +591,34 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "TELEWORKER");
+                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
-                        //Filter by DensityZone, if not found use DensityNull = null
-                        var item = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).OrderBy(c => c.Cost).FirstOrDefault();
-                        if (item == null)
+                        //Rule: ProductElementType should be only Port, Loop or Loop & port 
+                        dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port");
+
+                        if (dto.Count == 0)
                         {
-                            item = dto.Where(s => s.DensityZone == null).OrderBy(c => c.Cost).FirstOrDefault();
+                            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId + " NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
                         }
 
+                        //Rule: Filter by DensityZone, if not found use DensityNull = null
+                        var items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode).ToList();
+                        if (items == null || items.Count == 0)
+                        {
+                            items = dto.Where(s => s.DensityZone == null).ToList();
+                        }
+                        dto = dto.Intersect(items).ToList();  // Hold only that are filtered from above.
+
+                        //Rule: Order by Date: StartDate and EndDate
+                        dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);//Update endDate = null to max Date
+
+                        var item = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
+                            .OrderByDescending(sd => sd.StartDate)
+                            .FirstOrDefault();
+
+                        //Final item:
                         dto.RemoveAll(s => s.Index != item.Index);
 
 

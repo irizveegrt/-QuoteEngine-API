@@ -1984,9 +1984,18 @@ namespace ServiceAvailabilityAPI.Services
                                             GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                             );
 
-                    //Update status
+                    //Update status : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                       //todo GND await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
@@ -2246,7 +2255,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 //2.Feature: Local Usage Package: Merged Voice- Local Unlimited Usage
-                if (productCode.Contains("Merged Voice- Local Unlimited Usage", StringComparer.InvariantCultureIgnoreCase ))
+                if (productCode.Contains("Local Usage Package", StringComparer.InvariantCultureIgnoreCase ))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2260,7 +2269,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
 
                 //3.Feature: LD Usage Package: Merged Voice- LD Unlimited Usage
-                if (productCode.Contains("Merged Voice- LD Unlimited Usage", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2274,7 +2283,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
 
                 //4.Feature: All Usage Package : Merged Voice- Domestic Unlimited Usage
-                if (productCode.Contains("Merged Voice- Domestic Unlimited Usage", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("All Usage Package", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2303,7 +2312,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 //6.Enhanced Feature: Easy Auto Attendant
-                if (productCode.Contains("Easy Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2318,7 +2327,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
 
                 //7.Enhanced Feature: Premium Auto Attendant
-                if (productCode.Contains("Premium Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
+                if (productCode.Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),

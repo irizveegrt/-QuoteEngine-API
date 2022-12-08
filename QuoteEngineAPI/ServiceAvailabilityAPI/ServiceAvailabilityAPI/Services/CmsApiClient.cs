@@ -22,7 +22,7 @@ namespace NetworkIntelligence.Services
             _logger = logger; _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType = "Broadband")
+        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
@@ -41,7 +41,8 @@ namespace NetworkIntelligence.Services
 
                 responseString =
                       callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
-                    : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
+                    : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                    : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
 
 
