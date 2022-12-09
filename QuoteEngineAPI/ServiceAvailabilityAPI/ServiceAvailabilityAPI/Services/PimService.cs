@@ -1508,8 +1508,6 @@ namespace ServiceAvailabilityAPI.Services
                     ProductCode = "VP-BG-EPOTS-001",
                     ContractTerm = _A3Term,
                     //IPQuantity : item.A3IpQuantity or lower than this
-                    DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
-                    UploadSpeedInKbps = _A3SpeedInKbps
                 };
         }
 
@@ -1523,6 +1521,7 @@ namespace ServiceAvailabilityAPI.Services
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductCode = routerModelNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "VOIP",
                     ProductDetail1 = "DEVICE"
@@ -1534,6 +1533,7 @@ namespace ServiceAvailabilityAPI.Services
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductCode = routerModelNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "ACCESS",
                     ProductDetail1 = "DEVICE"
@@ -1609,7 +1609,7 @@ namespace ServiceAvailabilityAPI.Services
                     //4. More Look for A3 ProductDesc
                     List<string> _productCode = product.ProductDesc.Split(",").ToList();
                     //Epots: GRID Hosted Voice  - ePOTs
-                    if (_productCode.Contains("Premium Auto Attendant", StringComparer.InvariantCultureIgnoreCase))
+                    if (_productCode.Contains("EMULATED POTS", StringComparer.InvariantCultureIgnoreCase))
                     {
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
