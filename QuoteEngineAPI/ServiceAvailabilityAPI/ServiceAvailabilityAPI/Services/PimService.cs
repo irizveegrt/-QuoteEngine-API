@@ -1607,7 +1607,7 @@ namespace ServiceAvailabilityAPI.Services
                     
 
                     //4. More Look for A3 ProductDesc
-                    List<string> _productCode = product.ProductDesc.Split(",").ToList();
+                    List<string> _productCode = product.ProductDesc.Split(",", StringSplitOptions.TrimEntries).ToList();
                     //Epots: GRID Hosted Voice  - ePOTs
                     if (_productCode.Contains("EMULATED POTS", StringComparer.InvariantCultureIgnoreCase))
                     {
@@ -1990,7 +1990,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (pimResponseData.FirstOrDefault().hasErrors == false)
                     {
-                       //todo GND await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                       await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
                     else
                     {
@@ -2238,7 +2238,7 @@ namespace ServiceAvailabilityAPI.Services
                             : product.Term.ToLower().Contains("mtm")
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
-                List<string> productCode = product.ProductDesc.Split(",").ToList();
+                List<string> productCode = product.ProductDesc.Split(",",StringSplitOptions.TrimEntries).ToList();
                 
                 #region Add PimSearch
                 

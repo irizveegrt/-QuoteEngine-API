@@ -72,11 +72,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                 {
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                    // CMS API invocation : //todo GND
-                    //if (_pimResponse != null)
-                    //{
-                    //    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
-                    //}
+                    // CMS API invocation : 
+                    if (_pimResponse != null)
+                    {
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
+                    }
                 }
                 else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
                     _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);

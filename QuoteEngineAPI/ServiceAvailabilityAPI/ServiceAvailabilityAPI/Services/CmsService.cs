@@ -437,37 +437,20 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-             
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    //foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
-                    //{
-                    //    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+                    var cmsProductDetailsDto = cmsProductDetailsDtos.FirstOrDefault();
 
-                    //    #region Apply Request Filter: update from above db resultset
-
-                    //    //RuleE1 : Equipment : Always only one
-                    //    if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
-                    //    {
-                    //        //todo : Review
-                    //        cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode;
-                    //        cmsRequest.ProductLayer = "Equipment";
-                    //        cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
-                    //        cmsRequest.IpType = null;
-                    //    }
-                    //    #endregion
-
-                    //    cmsApiRequests.Add(cmsRequest);
-                    //}
-
-                    CmsApiRequest _cmsRequest = new CmsApiRequest()
+                    CmsApiRequest cmsRequest = new()
                     {
-                        ProductLayer = "Guardian",
-                        ProductElementType = "ACCESS",
-                        VendorName = "guardianvendor"
-
+                        ProductLayer =cmsProductDetailsDto.CMSProductLayer,
+                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                        VendorName = cmsProductDetailsDto.VendorName
                     };
-                    cmsApiRequests.Add(_cmsRequest);
+
+                    cmsApiRequests.Add(cmsRequest);
+                    
                     //RequestID
                     List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
@@ -485,13 +468,18 @@ namespace ServiceAvailabilityAPI.Services
                         dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
                         //Lastly again //Filter one if still exists more for same id - For ALL incase
+                        var item = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
+                        .OrderByDescending(sd => sd.StartDate)
+                        .FirstOrDefault();
+
+                        dto.RemoveAll(s => s.Index != item.Index);
+
+                        //Calculate Cost = Pim rate * cms cost which is in percent for Guardian
+                        if (item.Cost > 0)
                         {
-                            var item = dto.OrderBy(c => c.Cost).FirstOrDefault();
-                            dto.RemoveAll(s => s.Index != item.Index);
+                            item.Cost = cmsProductDetailsDto.Price * (item.Cost/100);
                         }
 
-                        //Calculate Cost = Pim rate * cms cost percent 
-                        //todo
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
