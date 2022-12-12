@@ -1623,7 +1623,9 @@ namespace ServiceAvailabilityAPI.Services
                     //Router: GRID Voice Package - DEVICE
                     if (Convert.ToBoolean(product.RouterRequested))
                     {
-                        listPimSearch.Add(GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), product.RouterModel));
+                        listPimSearch.Add(GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), 
+                                                                                    product.RouterModel,
+                                                                                    countPimCallId: ++countPimCall));
                     }
                     
                     #endregion
