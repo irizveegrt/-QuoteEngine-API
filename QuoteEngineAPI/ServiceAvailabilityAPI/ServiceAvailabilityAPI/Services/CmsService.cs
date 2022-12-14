@@ -149,6 +149,8 @@ namespace ServiceAvailabilityAPI.Services
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                             dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
+                            //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
+                            dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType.ToUpper() != "NEW");
 
                             var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
                             foreach (var id in distinctPimResponseId)
