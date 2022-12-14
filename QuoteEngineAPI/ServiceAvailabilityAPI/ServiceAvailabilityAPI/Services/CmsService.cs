@@ -445,7 +445,7 @@ namespace ServiceAvailabilityAPI.Services
                     CmsApiRequest cmsRequest = new()
                     {
                         ProductLayer =cmsProductDetailsDto.CMSProductLayer,
-                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                        ProductElementType = cmsProductDetailsDto.CMSProductLayer,
                         VendorName = cmsProductDetailsDto.VendorName
                     };
 

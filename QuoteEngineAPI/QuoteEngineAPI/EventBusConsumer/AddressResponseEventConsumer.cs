@@ -423,7 +423,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                     //2.6 Add Filter to get Voip - Epots
                     #region VOIP - ePOTS Process
-                    var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => p.product.ProductFamily.ToUpper() == "VOIP")
+                    var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => !string.IsNullOrEmpty(p.product.ProductFamily) &&  p.product.ProductFamily.ToUpper() == "VOIP")
                         .ToList<QuoteServicableDB>();
 
                     if (quoteServicableDbContext_voip != null && quoteServicableDbContext_voip.Count >= 1)
