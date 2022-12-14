@@ -1427,103 +1427,113 @@ namespace ServiceAvailabilityAPI.Services
 
             PimResponse _pimResponse = null;
 
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = new();
-
-            var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
-                        : string.Concat(product.Term.Trim(), " YR");
-
-            if (product.ProductBillingType.ToUpper() == "MRC")
+            try
             {
-                _pimSearchList.Add(new PimSearch()
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                List<PimSearch> _pimSearchList = new();
+
+                var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                            : string.Concat(product.Term.Trim(), " YR");
+
+                if (product.ProductBillingType.ToUpper() == "MRC")
                 {
-                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                    ProductFamily = product.ProductFamily.ToUpper(),
-                    ProductType = "EQUIPMENT",
-                    ProductGroup = _term == null ? "RENTAL" : "FINANCED",
-                    ProductDesc = product.ProductDesc.ToUpper(),
-                    ProductDetail1 = product.ProductDetail.ToUpper(),
-                    ProductCode = product.ProductCodeDesc, //: partnumber
-                    VendorName = product.ProductVendor,
-                    ContractTerm = _term
-                });
-            }
-            else if (product.ProductBillingType.ToUpper() == "NRC")
-            {
-
-                _pimSearchList.Add(new PimSearch()
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                        ProductFamily = product.ProductFamily.ToUpper(),
+                        ProductType = "EQUIPMENT",
+                        ProductGroup = _term == null ? "RENTAL" : "FINANCED",
+                        ProductDesc = product.ProductDesc.ToUpper(),
+                        ProductDetail1 = product.ProductDetail.ToUpper(),
+                        ProductCode = product.ProductCodeDesc, //: partnumber
+                        VendorName = product.ProductVendor,
+                        ContractTerm = _term
+                    });
+                }
+                else if (product.ProductBillingType.ToUpper() == "NRC")
                 {
-                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                    ProductFamily = product.ProductFamily.ToUpper(),
-                    ProductType = "EQUIPMENT",
-                    ProductGroup = "PURCHASED",
-                    ProductDesc = product.ProductDesc.ToUpper(),
-                    ProductDetail1 = product.ProductDetail.ToUpper(),
-                    ProductCode = product.ProductCodeDesc, //: partnumber
-                    VendorName = product.ProductVendor,
-                    ContractTerm = null
-                });
-            }
 
-            #region Get RequestID
-            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                        ProductFamily = product.ProductFamily.ToUpper(),
+                        ProductType = "EQUIPMENT",
+                        ProductGroup = "PURCHASED",
+                        ProductDesc = product.ProductDesc.ToUpper(),
+                        ProductDetail1 = product.ProductDetail.ToUpper(),
+                        ProductCode = product.ProductCodeDesc, //: partnumber
+                        VendorName = product.ProductVendor,
+                        ContractTerm = null
+                    });
+                }
 
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-            #endregion
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
-            _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
-
-            _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response Equipment");
-
-            #region Process For Response
-
-            if (_pimResponse.status == "success")
-            {
-                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                //Default to one selection by cheapeast price
-                var item = pimResponseData.OrderBy(p => p.price).FirstOrDefault();
-                if (pimResponseData.Count() > 1)
-                    pimResponseData.RemoveAll(s => s.index != item.index);
-
-                #region Response Filter 
-                //N/A
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                        RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
-                                        );
+                _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
 
-                //Update status : CMS Call to made
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response Equipment");
 
-                //continue CMS invocation:
-                if (pimResponseData.FirstOrDefault().hasErrors == false)
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
                 {
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    //Default to one selection by cheapeast price
+                    var item = pimResponseData.OrderBy(p => p.price).FirstOrDefault();
+                    if (pimResponseData.Count() > 1)
+                        pimResponseData.RemoveAll(s => s.index != item.index);
+
+                    #region Response Filter 
+                    //N/A
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status : CMS Call to made
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
-                    _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
                 }
+                #endregion
+
             }
-            else
+            catch (Exception e)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-
-                _pimResponse = null;
-                //comment = "PIM " + "Failed";
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                _logger.LogError("Exception thrown Equipment - PIM API call " + e.Message.ToString());
 
             }
-            #endregion
-
             return _pimResponse;
         }
 
@@ -1532,86 +1542,95 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = new();
-
-            var _term = product.Term == null ? null
-                        : product.Term.ToLower().Contains("mtm")
-                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
-
-            List<string> ProductFamilies = new List<string>() { "ACCESS", "BROADBAND", "VoIP", "Wireless Mobility" };
-            int count = 10;
-            foreach (var pf in ProductFamilies)
+            try
             {
-                _pimSearchList.Add(new PimSearch()
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                List<PimSearch> _pimSearchList = new();
+
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                List<string> ProductFamilies = new List<string>() { "ACCESS", "BROADBAND", "VoIP", "Wireless Mobility" };
+                int count = 10;
+                foreach (var pf in ProductFamilies)
                 {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
-                    ProductFamily = pf,  //default "ACCESS",
-                    AccessType = product.AccessType,
-                    ProductCodeDesc = product.ProductCodeDesc,
-                    ContractTerm = _term
-                });
-            }
-
-            #region Get RequestID
-            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-            #endregion
-
-            _logger.LogInformation("PimService.QueryPIMApiForGuardian JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
-
-            _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response Guardian ");
-
-            #region Process For Response
-
-            if (_pimResponse.status == "success")
-            {
-                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                #region Response Filter 
-                var itemSelect = pimResponseData.Where(p => p.hasErrors == false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
-                if (itemSelect == null)
-                {
-                    itemSelect = pimResponseData.Where(h => h.hasErrors == false).OrderBy(pf => pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                        ProductFamily = pf,  //default "ACCESS",
+                        AccessType = product.AccessType,
+                        ProductCodeDesc = product.ProductCodeDesc,
+                        ContractTerm = _term
+                    });
                 }
-                if (itemSelect != null)
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _logger.LogInformation("PimService.QueryPIMApiForGuardian JSON QuoteRequestLocationProductID {0}", quoteRequestLocationProductId.ToString());
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response Guardian ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
                 {
-                    pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+                    var itemSelect = pimResponseData.Where(p => p.hasErrors == false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
+                    if (itemSelect == null)
+                    {
+                        itemSelect = pimResponseData.Where(h => h.hasErrors == false).OrderBy(pf => pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
+                    }
+                    if (itemSelect != null)
+                    {
+                        pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
+                    }
+                    else
+                    {
+                        pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
+                    }
+
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
                 }
                 else
                 {
-                    pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
-                }
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
 
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
                 #endregion
 
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                        RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
-                                        );
-
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
             }
-            else
+            catch (Exception e)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-
-                _pimResponse = null;
-                //comment = "PIM " + "Failed";
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                _logger.LogError("Exception thrown Guardian - PIM API call " + e.Message.ToString());
 
             }
-            #endregion
-
             return _pimResponse;
         }
 
@@ -1620,67 +1639,75 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            List<PimSearch> _pimSearchList = new();
-
-            var _term = product.Term == null ? null
-                        : product.Term.ToLower().Contains("mtm")
-                        ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
-
-            _pimSearchList.Add(new PimSearch()
+            try
             {
-                CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
-                ProductFamily = "WIRELESS MOBILITY",
-                ProductDesc = "EPIK EDGE",
-                ProductCodeDesc = "EPIK 4 PORT - FIRE ALARM BUNDLE",
-                VendorName = "EPIK"
-                // ContractTerm = _term
-            });
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            #region Get RequestID
-            List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                List<PimSearch> _pimSearchList = new();
 
-            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-            #endregion
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
-            _pimResponse = await ConnectPIMApi(_pimSearchList);
-            _logger.LogInformation("Received PIM Response Epik ");
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                    ProductFamily = "WIRELESS MOBILITY",
+                    ProductDesc = "EPIK EDGE",
+                    ProductCodeDesc = "EPIK 4 PORT - FIRE ALARM BUNDLE",
+                    VendorName = "EPIK"
+                    // ContractTerm = _term
+                });
 
-            #region Process For Response
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
 
-            if (_pimResponse.status == "success")
-            {
-                List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                #region Response Filter 
-                //N/A
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                        RequestDbId,
-                                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
-                                        );
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response Epik ");
 
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                #region Process For Response
 
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+                    //N/A
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
             }
-            else
+            catch (Exception e)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-
-                _pimResponse = null;
-                //comment = "PIM " + "Failed";
-                int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                _logger.LogError("Exception thrown Epik - PIM API call " + e.Message.ToString());
 
             }
-            #endregion
-
             return _pimResponse;
         }
 
