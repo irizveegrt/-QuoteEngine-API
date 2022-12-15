@@ -79,6 +79,7 @@ namespace QE.Business.Entities
         public string Range_Start_Number__c { get; set; }
         public string Range_End_Number__c { get; set; }
         public string Range_Side_Type__c { get; set; }
+        public string PropertyName__c { get; set; }
 
         public decimal? Surcharge_Percentage__c { get; set; }
         public decimal? Surcharge__c { get; set; }
