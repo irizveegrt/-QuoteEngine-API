@@ -453,6 +453,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("Everstream", StringComparison.InvariantCultureIgnoreCase):
 					return "EVER STREAM";
 
+				case string s when s.StartsWith("C Spire", StringComparison.InvariantCultureIgnoreCase):
+					return "CSPIRE";
+
 				default:
 					return providerName.ToUpper();
 			}
