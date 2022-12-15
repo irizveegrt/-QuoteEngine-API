@@ -445,7 +445,7 @@ namespace ServiceAvailabilityAPI.Services
                     CmsApiRequest cmsRequest = new()
                     {
                         ProductLayer =cmsProductDetailsDto.CMSProductLayer,
-                        ProductElementType = cmsProductDetailsDto.CMSProductLayer,
+                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
                         VendorName = cmsProductDetailsDto.VendorName
                     };
 
@@ -467,10 +467,21 @@ namespace ServiceAvailabilityAPI.Services
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                         dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
+                        //Rule: //Update endDate = null to max Date
+                        dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);
+
                         //Lastly again //Filter one if still exists more for same id - For ALL incase
-                        var item = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
-                        .OrderByDescending(sd => sd.StartDate)
-                        .FirstOrDefault();
+                        var item1 = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
+                            .OrderByDescending(sd => sd.StartDate);
+
+                        CmsApiResponse item = null;
+                        if (item1!=null)
+                        {
+                            item = item1.FirstOrDefault();
+                        }
+                        else
+                            item= dto.OrderByDescending(sd => sd.StartDate).FirstOrDefault();
+
 
                         dto.RemoveAll(s => s.Index != item.Index);
 
