@@ -59,6 +59,10 @@ namespace DomainQE.Models
 
         public string ProductDetail { get; set; }
 
+        //Router Info
+        public string RouterRequested { get; set; }
+        public string RouterPartNumber { get; set; }
+        public string RouterModel { get; set; }
     }
 
 }

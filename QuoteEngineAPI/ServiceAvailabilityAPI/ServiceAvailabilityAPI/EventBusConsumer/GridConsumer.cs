@@ -17,6 +17,7 @@ using System.Diagnostics;
 using System;
 using RestSharp;
 using EventBus.Messages.Core;
+using DomainQE.Models;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -48,35 +49,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
             };
-        
-            //var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-            //SAresponse._networkIntelligenceResponse = resultsNI;
 
-            //if (resultsNI.Status=="success")
-            //{
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
-                SAresponse._buildingSilverResponse = resultsBS;
+
+            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+            SAresponse._buildingSilverResponse = resultsBS;
             var isGrid = false;
-                if(resultsBS != null && resultsBS.Status == "success")
+            if (resultsBS != null && resultsBS.Status == "success")
             {
-                foreach(var resultData in resultsBS.Body.results)
+                foreach (var resultData in resultsBS.Body.results)
                 {
-                    if(resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                    if (resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
                     {
                         //success
                         _logger.LogInformation("GRID found");
-                       isGrid = true;
+                        isGrid = true;
                         break;
                     }
                 }
             }
-            // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
-            //{
 
-            //    await _carrierService.QueryEbondedVendors(context.Message);
-
-            //}
-            //}
             if (!isGrid)
             {
                 // SET footprint failed status
@@ -86,28 +77,18 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             else
             {
-                // call PIM
-                // PIM Call invocation: with Default Flag set with Cheapest product
+                // PIM Call invocation: Granite Grid
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
                     _logger.LogInformation("calling PIM");
-                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId);
-                    // 
-                    //if (_pimResponse != null)
-                    //    await _networkIntelligenceService.FindCheapestProduct(productId);
+
+                    QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                    Product_DB product_grid = quoteProduct.product;
+                    
+                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
                 }
             }
-            //if (isGrid)
-            //{
 
-            //    //PIM Call invocation: with Default Flag set with Cheapest product 
-            //    foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-            //    {
-            //        var _pimResponse = await _pimService.QueryPIMApiForBB(productId, marketType);
-            //        if (_pimResponse != null)
-            //            await _networkIntelligenceService.FindCheapestProduct(productId);
-            //    }
-            //}
 
             _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
@@ -116,7 +97,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
             await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
-            await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
+            await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
         }
 
         #region Fields
@@ -124,7 +105,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly CarriersService _carrierService;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();

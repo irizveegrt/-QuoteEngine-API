@@ -535,7 +535,7 @@ namespace DomainQE.Repositories
 				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
 				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
-				new SqlMetaData("ProductDesc",SqlDbType.VarChar, 150),
+				new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
 				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
 				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
 				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
@@ -846,6 +846,9 @@ namespace DomainQE.Repositories
 							ProductCodeDesc = item.ProductCodeDesc,
 							
 							ProductDetail = item.ProductDetail1,
+							RouterRequested = item.RouterRequested.ToString(),
+							RouterPartNumber = item.RouterPartNumber,
+							RouterModel = item.RouterModel
 						}
 
 						
@@ -915,9 +918,20 @@ namespace DomainQE.Repositories
 							AccessType = item.AccessType,
 							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+							DisplaySpeed = item.DisplaySpeed,
 							Term = item.Term,
 							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-							IpType = item.IpType != null ? item.IpType?.ToString() : ""
+							IpType = item.IpType != null ? item.IpType?.ToString() : "",
+
+							ProductDesc = item.ProductDesc,
+							ProductBillingType = item.ProductBillingType,
+							ProductVendor = item.ProductVendor,
+							ProductCodeDesc = item.ProductCodeDesc,
+
+							ProductDetail = item.ProductDetail1,
+							RouterRequested = item.RouterRequested.ToString(),
+							RouterPartNumber = item.RouterPartNumber,
+							RouterModel = item.RouterModel,
 						}
 
 
