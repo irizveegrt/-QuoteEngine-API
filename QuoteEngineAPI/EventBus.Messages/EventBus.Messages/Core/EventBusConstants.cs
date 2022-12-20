@@ -34,6 +34,8 @@ namespace EventBus.Messages.Core
 
 		public const string ServiceResponsePOTSQueue = "POTS-queue-response";
 
+		public const string ServiceVoipQueue = "VOIP-queue";
+
 		//Resumability Queue
 
 		public const string ResumableQueue = "resumable-queue";

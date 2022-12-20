@@ -15,7 +15,7 @@ using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityEquipRequestEvent>
+    public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
         private readonly ILogger<EquipmentServiceEventConsumer> _logger;
@@ -43,7 +43,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
            
         }
 
-        public async Task Consume(ConsumeContext<ServiceAvailabilityEquipRequestEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
@@ -70,7 +70,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
                 else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                {
                     _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    // CMS API invocation : 
+                    if (_pimResponse != null)
+                    {
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
+                    }
+                }
                 else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
                     _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
 

@@ -247,7 +247,7 @@ namespace QuoteEngineAPI.Service
                         Product_Detail1__c = o.ProductDetail1,
                         Product_Detail2__c = o.ProductDetail2,
                         Product_Detail3__c = o.ProductDetail3,
-                        ProductRateType__c = o.ProductRateType,
+                        ProductRateType__c=o.ProductRateType,
                         Product_Location_GroupID__c = o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
                         Download_Speed__c = o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps=="N/A" ? null : o.DownloadSpeedInKbps.ToString(),
                         Upload_Speed__c = o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A" ? null :  o.UploadSpeedInKbps.ToString(),
@@ -377,7 +377,8 @@ namespace QuoteEngineAPI.Service
                         Surcharge_Percentage__c = o.SurchargePercentage,
                         Surcharge__c = o.SurchargeValue,
                         Carrier_Max_Download_Speed__c = o.CarrierMaxDownloadSpeed,
-                        Carrier_Max_Upload_Speed__c = o.CarrierMaxUploadSpeed
+                        Carrier_Max_Upload_Speed__c = o.CarrierMaxUploadSpeed,
+                        PropertyName__c = o.BuildingName
 
                     }
                 );

@@ -31,6 +31,7 @@ namespace QE.Business.Entities
         public string accessType { get; set; }
         public string productGroup { get; set; }
         public string productDesc { get; set; }
+        public string productCodeDesc { get; set; }
         public string productDetail1 { get; set; }
         public string productDetail2 { get; set; }
         public string productDetail3 { get; set; }

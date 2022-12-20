@@ -39,7 +39,6 @@ namespace QE.Business.Entities
         public string Access_Type__c { get; set; }
         public string Product_Description__c { get; set; }
         public string Product_Group__c { get; set; }
-        public string Product_Location_GroupID__c { get; set; }
         public string Vendor__c { get; set; }
         public string Frequency__c { get; set; }
         public string QE_Cost__c { get; set; }
@@ -48,6 +47,7 @@ namespace QE.Business.Entities
         public string Product_Detail2__c { get; set; }
         public string Product_Detail3__c { get; set; }
         public string ProductRateType__c { get; set; }
+        public string Product_Location_GroupID__c { get; set; }
         public string Download_Speed__c { get; set; }
         public string Upload_Speed__c { get; set; }
         //public string Display_Download_Speed__c { get; set; }
@@ -79,6 +79,7 @@ namespace QE.Business.Entities
         public string Range_Start_Number__c { get; set; }
         public string Range_End_Number__c { get; set; }
         public string Range_Side_Type__c { get; set; }
+        public string PropertyName__c { get; set; }
 
         public decimal? Surcharge_Percentage__c { get; set; }
         public decimal? Surcharge__c { get; set; }

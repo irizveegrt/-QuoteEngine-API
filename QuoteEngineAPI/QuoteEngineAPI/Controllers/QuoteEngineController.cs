@@ -488,7 +488,8 @@ namespace QuoteEngineAPI.Controllers
                         Surcharge_Percentage__c = o.SurchargePercentage,
                         Surcharge__c = o.SurchargeValue,
                         Carrier_Max_Download_Speed__c = o.CarrierMaxDownloadSpeed,
-                        Carrier_Max_Upload_Speed__c = o.CarrierMaxUploadSpeed
+                        Carrier_Max_Upload_Speed__c = o.CarrierMaxUploadSpeed,
+                        PropertyName__c = o.BuildingName
                         
                     }
                 );
