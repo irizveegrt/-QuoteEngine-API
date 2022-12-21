@@ -2348,16 +2348,24 @@ namespace ServiceAvailabilityAPI.Services
 
                 //Router
                 if (Convert.ToBoolean(product.RouterRequested))
-                    _pimSearchList.Add(new PimSearch()
+                {
+                    List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
+
+                    foreach (var equipmentCode in EquipmentCode)
                     {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "EQUIPMENT",
-                        ProductGroup = "RENTAL",
-                        //ProductDesc = "ATA",
-                        ProductDetail1 = "DEVICE",
-                        ProductCode = product.RouterPartNumber //A3 Input(HT812 or HT814 or HT818)
-                    }); 
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "RENTAL",
+                            //ProductDesc = "ATA",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = equipmentCode // product.RouterPartNumber : A3 Input(HT812 or HT814 or HT818)
+                        });
+                    }
+                }
+
                 #endregion
 
                 #region Get RequestID
