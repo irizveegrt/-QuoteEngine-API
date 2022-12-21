@@ -55,6 +55,9 @@ namespace QE.Business.Entities
         public string usageGroup { get; set; }
         public string Fixed { get; set; }
 
-
+        /// <summary>
+        /// Purpose: Add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots
+        /// </summary>
+        public string externalQuoteLocationProductID { get; set; }
     }
 }
