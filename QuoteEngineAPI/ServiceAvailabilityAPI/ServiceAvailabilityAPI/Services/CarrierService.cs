@@ -50,11 +50,12 @@ namespace ServiceAvailabilityAPI.Services
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
+            bool carrierSuccessfull = false;
 
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-               
+
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
                 {
@@ -126,11 +127,11 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cc_result != null)
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ", cc_result.Status);
                         }
                         else
                         {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Brightspeed Failed");
                         }
                         break;
 
@@ -181,14 +182,14 @@ namespace ServiceAvailabilityAPI.Services
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
-                if(_pimResponse != null)
+                if (_pimResponse != null)
                     await _networkIntelligenceService.FindCheapestProduct(productId);
             }
 
 
             // CMS API invocation : product Loop is inside QuerycmsApi
-             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand( ebondedCarrierEvent, true);
-            
+            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
+
             return true;
         }
     }

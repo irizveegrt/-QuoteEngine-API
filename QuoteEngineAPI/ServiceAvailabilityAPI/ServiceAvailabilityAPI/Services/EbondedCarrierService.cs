@@ -293,7 +293,7 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    dto.PrequalResponse = verizonResponse;                  
+                    dto.PrequalResponse = verizonResponse;
                     //dto.PrequalResponse = true;
                     dto.Status = "success";
                 }
@@ -556,7 +556,7 @@ namespace EbondedCarrier.Services
                     //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    dto.PrequalResponse = Serializer.SerializeToXmlString(result);
+                    dto.PrequalResponse = true;
                     dto.Status = "success";
                 }
 
@@ -593,7 +593,7 @@ namespace EbondedCarrier.Services
                 }
                 if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
-                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
+                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - a quoteRequestLocationProductId IS REQUIRED");
                     return dto;
                 }
 
@@ -637,7 +637,7 @@ namespace EbondedCarrier.Services
                     var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
                     dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(binding, endpoint);
                     var serviceClient = channelFactory.CreateChannel();
-                    LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+                    LSR_PO_RESP BrightspeedResponse = new LSR_PO_RESP();
 
                     using (new OperationContextScope((IClientChannel)serviceClient))
                     {
@@ -652,23 +652,23 @@ namespace EbondedCarrier.Services
                         //var test = Serializer.SerializeToXmlString(clRequest);
 
                         var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(clRequest));
-                        LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                        BrightspeedResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
 
-                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    if (BrightspeedResponse.ADDR_VAL_RESP != null && BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
                     {
                         DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                        alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
+                        alternateAddress = LumenAltAddressMapper(BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
                     }
 
                     //Save Lumen Response                           
-                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(BrightspeedResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(BrightspeedResponseMapper(BrightspeedResponse, requestId, quoteRequestLocationProductId)))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                        dto.PrequalResponse = Serializer.SerializeToXmlString(BrightspeedResponse);
                         dto.Status = "success";
                     }
                 }
@@ -2327,7 +2327,7 @@ namespace EbondedCarrier.Services
 
             dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1 : 0;
             dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToString(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode : string.Empty;
             dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
             dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
             dr["Address2"] = "";
@@ -3108,12 +3108,12 @@ namespace EbondedCarrier.Services
                         dr["RequestID"] = RequestID;
                         dr["QuoteLocationProductID"] = QuoteLocationProductID;
                         dr["ErrorMessage"] = "";
-                        
+
                         dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
                         dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
                         dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                         dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : ""; 
+                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
                         dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
                         dr["City"] = FrontierPrequalReponse.location[0].city.Value;
                         dr["State"] = FrontierPrequalReponse.location[0].state.Value;
@@ -3451,7 +3451,7 @@ namespace EbondedCarrier.Services
                 if (Response.Price != null)
                 {
                     dr["PriceDescription"] = Response.Price.Description;
-                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", ""): "";
+                    dr["PriceTier"] = Response.Price.Description.Contains("-") ? Response.Price.Description.Split("-")[1].ToString().Replace(" ", "") : "";
                     dr["MRC"] = Response.Price.Mrc;
                     dr["NRC"] = Response.Price.Nrc;
                 }
