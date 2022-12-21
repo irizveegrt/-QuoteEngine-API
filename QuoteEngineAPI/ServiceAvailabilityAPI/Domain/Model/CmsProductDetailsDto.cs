@@ -26,6 +26,7 @@ namespace Domain.Model
         public string  VendorName                       { get; set; }
         public string  StateCode                        { get; set; }
         public string  ProductCode                      { get; set; }
+        public string ProductCodeDesc { get; set; }
         public string  ProductAlias                     { get; set; }
         public string  Country                          { get; set; }
         public int     IpQuantity                       { get; set; }
