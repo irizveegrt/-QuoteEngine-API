@@ -59,7 +59,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             };
 
             _logger.LogInformation("calling PIM");
-            var _pimResponse = await _pimService.QueryPIMApiForVoip(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+            
+            var _pimResponse = context.Message.Product.ProductType.Equals("ePots",StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                : null;
 
             #region 
             //publish the response.

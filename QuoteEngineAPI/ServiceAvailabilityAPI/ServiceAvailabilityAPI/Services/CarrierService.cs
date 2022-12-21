@@ -55,7 +55,7 @@ namespace ServiceAvailabilityAPI.Services
             foreach (var vendor in VendorMapping)
             {
                 int productId = vendor.QuoteRequestLocationProductId;
-               
+
                 //Ebonded Carrier Call
                 switch (vendor.GraniteVendor.ToUpper())
                 {
@@ -182,14 +182,14 @@ namespace ServiceAvailabilityAPI.Services
             foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
             {
                 var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
-                if(_pimResponse != null)
+                if (_pimResponse != null)
                     await _networkIntelligenceService.FindCheapestProduct(productId);
             }
 
 
             // CMS API invocation : product Loop is inside QuerycmsApi
-             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand( ebondedCarrierEvent, true);
-            
+            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
+
             return true;
         }
     }

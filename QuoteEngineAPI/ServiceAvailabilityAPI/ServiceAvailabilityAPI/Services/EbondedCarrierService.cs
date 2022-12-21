@@ -2327,7 +2327,7 @@ namespace EbondedCarrier.Services
 
             dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1 : 0;
             dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? Convert.ToInt32(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode) : 0;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode : string.Empty;
             dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
             dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
             dr["Address2"] = "";
