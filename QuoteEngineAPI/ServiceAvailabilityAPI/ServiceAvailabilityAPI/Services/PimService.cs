@@ -980,7 +980,7 @@ namespace ServiceAvailabilityAPI.Services
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
-                    #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
+                    #region If Granite Grid : Do as Acces Type = FE TAIL
                     if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
                     {
                         
@@ -992,12 +992,28 @@ namespace ServiceAvailabilityAPI.Services
                                 countPimCallId: ++countPimCall)
                             );
 
-                        //2. MRC 
+                        //2. MRC : Do as Acces Type = FE TAIL And Speed divide by 10 , when less then 5M; It is taken as first Preferred Product
+                        decimal BBGridSpeedInKbps = Convert.ToDecimal(10 * 1024); //:Speed = 10M / 10M to Kbps
+                        try
+                        {
+
+                            var result = (int)(item.DownloadCircuitSpeedinMbps / 10);
+                            
+                            if (result <= 5) // : Least is 5Mbps
+                                BBGridSpeedInKbps = 5 * 1024;
+                            else
+                                BBGridSpeedInKbps = result * 1024;
+
+                        }
+                        catch (Exception)
+                        {
+                            //do nothing
+                        }
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: "FE TAIL",
-                                        _A3SpeedInKbps: Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
+                                        _A3SpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -1485,8 +1501,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "FEATURE",
                     ProductGroup = "LAYER 3",
                     AccessType = _A3AccessType,
-                    ProductDesc = "DIA",
-                    ProductCodeDesc = "Activation",
+                    
                     ProductDetail1 = "STATIC",
                     ProductDetail2 = "IP BLOCK",
 
