@@ -430,7 +430,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - ", quoteRequestLocationProductId);
+            _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - ", quoteRequestLocationProductId.ToString());
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -442,12 +442,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     var cmsProductDetailsDto = cmsProductDetailsDtos.FirstOrDefault();
 
-                    CmsApiRequest cmsRequest = new()
-                    {
-                        ProductLayer =cmsProductDetailsDto.CMSProductLayer,
-                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
-                        VendorName = cmsProductDetailsDto.VendorName
-                    };
+                    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto); // ProductLayer,ProductElementType, VendorName
 
                     cmsApiRequests.Add(cmsRequest);
                     
@@ -467,12 +462,17 @@ namespace ServiceAvailabilityAPI.Services
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
                         dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
-                        //Rule: //Update endDate = null to max Date
-                        dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);
+                        //Consider only "costUnit": "Percentage"
+                        dto.RemoveAll(s => s.CostUnit != "Percentage");
 
-                        //Lastly again //Filter one if still exists more for same id - For ALL incase
-                        var item1 = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
-                            .OrderByDescending(sd => sd.StartDate);
+                        dto.RemoveAll(s => s.ProductName != cmsProductDetailsDto.ProductCodeDesc);
+
+                        /* COMMENTED FOR DATE //Rule: //Update endDate = null to max Date
+                         dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);
+
+                         //Lastly again //Filter one if still exists more for same id - For ALL incase
+                         var item1 = dto.Where(s => DateTime.Now >= s.StartDate && DateTime.Now <= s.EndDate)
+                             .OrderByDescending(sd => sd.StartDate);
 
                         CmsApiResponse item = null;
                         if (item1!=null)
@@ -480,12 +480,13 @@ namespace ServiceAvailabilityAPI.Services
                             item = item1.FirstOrDefault();
                         }
                         else
-                            item= dto.OrderByDescending(sd => sd.StartDate).FirstOrDefault();
+                            item= dto.OrderByDescending(sd => sd.StartDate).FirstOrDefault();*/
 
+                        var item = dto.FirstOrDefault();
 
                         dto.RemoveAll(s => s.Index != item.Index);
 
-                        //Calculate Cost = Pim rate * cms cost which is in percent for Guardian
+                        //Calculate Cost = Pim rate * ("costUnit": "Percentage") for Guardian
                         if (item.Cost > 0)
                         {
                             item.Cost = cmsProductDetailsDto.Price * (item.Cost/100);

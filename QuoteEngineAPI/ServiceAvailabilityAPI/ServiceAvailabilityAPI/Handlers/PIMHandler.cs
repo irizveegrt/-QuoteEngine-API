@@ -17,7 +17,7 @@ namespace ServiceAvailabilityAPI
 
         public static string GetToken(string authUrl, string clientID, string clientSecret)
         {
-
+            
             if (DateTime.Compare(DateTime.Now, expiration) >= 0)
             {
                 using (var client = new HttpClient())

@@ -183,7 +183,7 @@ namespace ServiceAvailabilityAPI.Controllers
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(string.Empty, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(string.Empty,quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {

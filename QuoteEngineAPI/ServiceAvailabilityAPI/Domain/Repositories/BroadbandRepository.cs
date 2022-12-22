@@ -236,6 +236,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									VendorName                       = sqlDataReader.GetStringEx("VendorName"),
 									StateCode						 = sqlDataReader.GetStringEx("StateCode"),
 									ProductCode						 = sqlDataReader.GetStringEx("ProductCode"),
+									ProductCodeDesc					 = sqlDataReader.GetStringEx("ProductCodeDesc"),
 									ProductAlias					 = sqlDataReader.GetStringEx("ProductAlias"),
 									Country							 = sqlDataReader.GetStringEx("Country"),
 									IpQuantity						 = sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
