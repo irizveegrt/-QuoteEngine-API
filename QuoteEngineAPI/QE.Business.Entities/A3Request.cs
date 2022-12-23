@@ -15,6 +15,7 @@ namespace QE.Business.Entities
     {
         public A3Attributes attributes { get; set; }
         public string Quote_Location_Option__c { get; set; }
+        public string Quote_Option_Item__c { get; set; }
         public string Quote_Request_ID__c { get; set; }
         public string Quote_Request_Status__c { get; set; }
         public string Quote_ID__c { get; set; }

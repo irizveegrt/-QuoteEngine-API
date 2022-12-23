@@ -2217,7 +2217,7 @@ namespace EbondedCarrier.Services
                 responseRow["qualTimestamp"] = DateTime.UtcNow;
                 responseRow["addressValid"] = "";
 
-                if (attResponse.site[0].place != null)
+                if (attResponse.site?[0].place != null)
                 {
                     responseRow["qualTimestamp"] = DateTime.UtcNow;
                     responseRow["addressValid"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
