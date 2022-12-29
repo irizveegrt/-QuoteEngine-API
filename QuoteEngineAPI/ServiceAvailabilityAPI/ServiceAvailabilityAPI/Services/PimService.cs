@@ -2534,128 +2534,300 @@ namespace ServiceAvailabilityAPI.Services
                 List<string> productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
 
                 #region Add PimSearch
-
-                //1.Monthly Service
-                _pimSearchList.Add(new PimSearch()
+                if (productCode != null)
                 {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                    ProductFamily = "VoIP",
-                    ProductType = "SERVICE",
-                    ProductDesc = "EMULATED POTS",
-                    ProductDetail1 = "SUBSCRIBER",
-                    ProductCode = "VP-BG-EPOTS-001",
-                    ContractTerm = _term
-                });
 
-                //2.Feature: Local Usage Package: Merged Voice- Local Unlimited Usage
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Local Usage Package", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "FEATURE",
-                        ProductDesc = "EMULATED POTS",
-                        ProductCodeDesc = "Merged Voice- Local Unlimited Usage",
-                        ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UL-001",
-                        ContractTerm = _term
-                    });
+                    #region HOSTED PBX
 
-                //3.Feature: LD Usage Package: Merged Voice- LD Unlimited Usage
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase)))
-                    //if (productCode.Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "FEATURE",
-                        ProductDesc = "EMULATED POTS",
-                        ProductCodeDesc = "Merged Voice- LD Unlimited Usage",
-                        ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-ULD-001",
-                        ContractTerm = _term
-                    });
-
-                //4.Feature: All Usage Package : Merged Voice- Domestic Unlimited Usage
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("All Usage Package", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "FEATURE",
-                        ProductDesc = "EMULATED POTS",
-                        ProductCodeDesc = "Merged Voice- Domestic Unlimited Usage",
-                        ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UD-001",
-                        ContractTerm = _term
-                    });
-
-                //5.Enhanced Feature: VOICEMAIL
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "ENHANCED FEATURE",
-                        ProductGroup = "INDIVIDUAL",
-                        ProductDesc = "VOICEMAIL",
-                        ProductCodeDesc = "Standalone Voicemail",
-                        ProductDetail1 = "BOX",
-                        ProductDetail2 = "MONTHLY SERVICE",
-                        ProductCode = "VP-IND-VMB-001"
-                    });
-
-                //6.Enhanced Feature: Easy Auto Attendant
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "ENHANCED FEATURE",
-                        ProductGroup = "INDIVIDUAL",
-                        ProductDesc = "AUTO ATTENDANT",
-                        ProductCodeDesc = "Easy Auto Attendant",
-                        ProductDetail1 = "SUBSCRIBER",
-                        ProductDetail2 = "MONTHLY SERVICE",
-                        ProductCode = "VP-IND-EAA-001"
-                    });
-
-                //7.Enhanced Feature: Premium Auto Attendant
-                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "ENHANCED FEATURE",
-                        ProductGroup = "INDIVIDUAL",
-                        ProductDesc = "AUTO ATTENDANT",
-                        ProductCodeDesc = "Premium Auto Attendant",
-                        ProductDetail1 = "SUBSCRIBER",
-                        ProductDetail2 = "MONTHLY SERVICE",
-                        ProductCode = "VP-IND-PAA-001"
-                    });
-
-                //Router
-                if (Convert.ToBoolean(product.RouterRequested))
-                {
-                    List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
-
-                    foreach (var equipmentCode in EquipmentCode)
-                    {
-                        var equipmentCodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
+                    //1.Base Seat
+                    if ( productCode.Contains("Base Seat", StringComparer.InvariantCultureIgnoreCase))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
-                            ProductType = "EQUIPMENT",
-                            ProductGroup = "RENTAL",
-                            //ProductDesc = "ATA",
-                            ProductDetail1 = "DEVICE",
-                            ProductCode = equipmentCodeItem // product.RouterPartNumber||OptionItemID : A3 Input(HT812 or HT814 or HT818)
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc= "Merged Voice - Base Seat",
+                            ContractTerm = _term
                         });
-                    }
+
+                    //2.Executive Seat
+                    if (productCode.Contains("Executive Seat", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Merged Voice - Executive Seat",
+                            ContractTerm = _term
+                        });
+
+                    //3.Business Seat
+                    if (productCode.Contains("Business Seat", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Merged Voice - Business Seat",
+                            ContractTerm = _term
+                        });
+
+                    //4.Meeting Size Upgrade (25 participants)
+                    if (productCode.Contains("Meeting Size Upgrade (25 participants)", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
+                            ContractTerm = _term
+                        });
+
+                    //5.Meeting Size Upgrade (100 participants)
+                    if (productCode.Contains("Meeting Size Upgrade (100 participants)", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
+                            ContractTerm = _term
+                        });
+
+                    //6.Feature: Voice Operator Panel
+                    if (productCode.Contains("Voice Operator Panel", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Voice Operator Panel",
+                            ContractTerm = _term
+                        });
+
+                    //7.Additional Call Path
+                    if (productCode.Contains("Additional Call Path", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "CALL PATH",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Call Path",
+                            ContractTerm = _term
+                        });
+                    #endregion
+
+                    #region Granite Connector
+
+                    //1.Feature: Granite Connector
+                    if (productCode.Contains("Granite Connector", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Granite Connector",
+                            ContractTerm = _term
+                        });
+
+                    //2.FEATURE: Click to Dial
+                    if (productCode.Contains("Click to Dial", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Click to Dial",
+                            ContractTerm = _term
+                        });
+
+                    //3.Feature: Embedded Connector
+                    if (productCode.Contains("Embedded Connector", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Embedded Connector",
+                            ContractTerm = _term
+                        });
+                    #endregion
+
+                    #region Call Recording
+
+                    //1.Feature: Live Monitoring
+                    if (productCode.Contains("Live Monitoring", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Live Monitoring",
+                            ContractTerm = _term
+                        });
+
+                   //2.Feature: Call Recording
+                    if (productCode.Contains("Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Call Recording",
+                            ContractTerm = _term
+                        });
+                    
+                    //3.Feature: Monitored Call Recording
+                    if (productCode.Contains("Monitored Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Monitored Call Recording",
+                            ContractTerm = _term
+                        });
+
+                    //4.Feature: Compliance Call Recording
+                    if (productCode.Contains("Compliance Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Compliance Call Recordingr",
+                            ContractTerm = _term
+                        });
+                    #endregion
+
+                    #region Cloud contact Center
+
+                    //1. ACD Steering
+                    if (productCode.Contains("Live Monitoring", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SOFTWARE",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "ACD",
+                            ProductDetail1 = "STEERING NUMBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "ACD Steering Number",
+                            ContractTerm = _term
+                        });
+
+                    //2. GOLD
+                    if (productCode.Contains("GOLD", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SOFTWARE",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "ACD",
+                            ProductDetail1 = "LICENSE",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Cloud Contact Center",
+                            ServiceLevelTier= "GOLD",
+                            ContractTerm = _term
+                        });
+
+                    //3. SILVER
+                    if (productCode.Contains("SILVER", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SOFTWARE",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "ACD",
+                            ProductDetail1 = "LICENSE",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Cloud Contact Center",
+                            ServiceLevelTier = "SILVER",
+                            ContractTerm = _term
+                        });
+
+                    //4. PLATINUM
+                    if (productCode.Contains("PLATINUM", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SOFTWARE",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "ACD",
+                            ProductDetail1 = "LICENSE",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Cloud Contact Center",
+                            ServiceLevelTier = "PLATINUM",
+                            ContractTerm = _term
+                        });
+
+                    //4. TELAGENT
+                    if (productCode.Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SOFTWARE",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "ACD",
+                            ProductDetail1 = "LICENSE",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Cloud Contact Center",
+                            ServiceLevelTier = "TELAGENT",
+                            ContractTerm = _term
+                        });
+                    #endregion
                 }
 
+
+
+               
                 #endregion
 
                 #region Get RequestID
