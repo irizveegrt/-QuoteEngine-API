@@ -2825,9 +2825,6 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
                 }
 
-
-
-               
                 #endregion
 
                 #region Get RequestID
@@ -2837,7 +2834,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response ePots ");
+                _logger.LogInformation("Received PIM Response HPBX ");
 
                 #region Process For Response
 
@@ -2858,74 +2855,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
                     #endregion
-
-                    #region Load ProductOptionID belonging to ProductCode in externalQuoteLocationProductID
-
-                    if (productCode != null)
-                    {
-                        var pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Local Usage Package", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice- Local Unlimited Usage").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice- LD Unlimited Usage").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("All Usage Package", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice- Domestic Unlimited Usage").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Easy Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-                    }
-                    #endregion
-
-                    #region Load ProductOptionID belonging to Router ProductCode in externalQuoteLocationProductID
-
-                    if (Convert.ToBoolean(product.RouterRequested))
-                    {
-                        List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
-
-                        foreach (var equipmentCode in EquipmentCode)
-                        {
-                            var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
-                            if (_CodeItem.Length == 2)
-                            {
-                                pimResponseData.Where(c => c.productCode == _CodeItem.FirstOrDefault()).ToList().ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
-                            }
-
-                        }
-
-                    }
-                    #endregion
-
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
