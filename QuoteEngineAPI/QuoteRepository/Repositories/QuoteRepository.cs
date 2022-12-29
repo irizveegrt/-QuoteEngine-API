@@ -615,6 +615,16 @@ namespace DomainQE.Repositories
 						}
 					}
 
+					//Included Voip in ProductFamily
+					if(!String.IsNullOrEmpty(product.productType))
+                    {
+						List<string> VoipProductType = new List<string>() { "ePots", "Business SIP", "HPBX" };
+						if (VoipProductType.Contains(product.productType,StringComparer.InvariantCultureIgnoreCase))
+                        {
+							product.productFamily = "VOIP";
+                        }
+                    }
+
 					recordP.SetValue(1, counter); //QuoteLocationID
 					recordP.SetValue(2, product.graniteQuoteLocationProductID);
 					recordP.SetValue(3, product.productFamily);
