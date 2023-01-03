@@ -2662,7 +2662,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
                             ProductDesc = "HOSTED PBX",
-                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Click to Dial",
                             ContractTerm = _term
@@ -2745,7 +2745,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region Cloud contact Center
 
                     //1. ACD Steering
-                    if (productCode.Contains("Live Monitoring", StringComparer.InvariantCultureIgnoreCase))
+                    if (productCode.Contains("ACD Steering", StringComparer.InvariantCultureIgnoreCase))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
