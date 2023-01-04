@@ -162,11 +162,13 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("BB Pim Call")]
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
+
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(zipcode);
 
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());

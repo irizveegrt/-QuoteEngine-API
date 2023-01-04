@@ -82,7 +82,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
 
-        [HttpPost("querycmsapi")]
+        [HttpPost("querycmsapiBB")]
         //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
             public async Task<bool> QueryCmsApiForBroadband(int quoteRequestLocationId)
         {
@@ -91,6 +91,21 @@ namespace ServiceAvailabilityAPI.Controllers
             var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
 
             var result = await _cmsService.QueryCmsApiForBroadBand(connectedToFiberBroadbandEvent);
+
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+
+            return result;
+        }
+
+        [HttpPost("querycmsapiGuardian")]
+        //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId)
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery [" + quoteRequestLocationProductId + "]");
+
+           // var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
+
+            var result = await _cmsService.QueryCmsApiForGuardian(quoteRequestLocationProductId);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
 
