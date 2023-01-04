@@ -150,7 +150,7 @@ namespace ServiceAvailabilityAPI.Services
                             dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
-                            dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType.ToUpper() != "NEW");
+                            dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
 
 
                             var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
@@ -466,6 +466,14 @@ namespace ServiceAvailabilityAPI.Services
                         dto.RemoveAll(s => s.CostUnit != "Percentage");
 
                         dto.RemoveAll(s => s.ProductName != cmsProductDetailsDto.ProductCodeDesc);
+
+
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation("CMSService:QueryCmsApiForGuardian ProductLocationID - ", quoteRequestLocationProductId + " NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
 
                         /* COMMENTED FOR DATE //Rule: //Update endDate = null to max Date
                          dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);
