@@ -1530,29 +1530,29 @@ namespace ServiceAvailabilityAPI.Services
                 };
         }
 
-        public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, string routerModelNumber, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, string routerPartNumber, int countPimCallId = 0)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
-            if (routerModelNumber == "HT812" || routerModelNumber == "HT814" || routerModelNumber == "HT818")
+            if (routerPartNumber == "HT812" || routerPartNumber == "HT814" || routerPartNumber == "HT818")
             {
                 return
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                    ProductCode = routerModelNumber,
+                    ProductCode = routerPartNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "VOIP",
                     ProductDetail1 = "DEVICE"
 
                 };
-            } else if (routerModelNumber == "4243908F1 + 1800001L1" || routerModelNumber == "4243916F1 + 1800001L1")
+            } else if (routerPartNumber == "4243908F1 + 1800001L1" || routerPartNumber == "4243916F1 + 1800001L1")
             {
                 return
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                    ProductCode = routerModelNumber,
+                    ProductCode = routerPartNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "ACCESS",
                     ProductDetail1 = "DEVICE"
@@ -1626,9 +1626,9 @@ namespace ServiceAvailabilityAPI.Services
                     
 
                     //4. More Look for A3 ProductDesc
-                    List<string> _productCode = product.ProductDesc.Split(",", StringSplitOptions.TrimEntries).ToList();
+                    List<string> _productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
                     //Epots: GRID Hosted Voice  - ePOTs
-                    if (_productCode.Contains("EMULATED POTS", StringComparer.InvariantCultureIgnoreCase))
+                    if (_productCode!=null && _productCode.Contains("EMULATED POTS", StringComparer.InvariantCultureIgnoreCase))
                     {
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
@@ -1642,9 +1642,10 @@ namespace ServiceAvailabilityAPI.Services
                     //Router: GRID Voice Package - DEVICE
                     if (Convert.ToBoolean(product.RouterRequested))
                     {
-                        listPimSearch.Add(GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), 
-                                                                                    product.RouterModel,
-                                                                                    countPimCallId: ++countPimCall));
+                        PimSearch router=GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), 
+                                                                                    product.RouterPartNumber,
+                                                                                    countPimCallId: ++countPimCall);
+                        if(router != null) listPimSearch.Add(router);
                     }
                     
                     #endregion
