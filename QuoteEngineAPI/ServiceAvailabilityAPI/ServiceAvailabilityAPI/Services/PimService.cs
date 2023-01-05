@@ -2890,5 +2890,137 @@ namespace ServiceAvailabilityAPI.Services
         }
         #endregion
 
+        #region VoIP - Business SIP
+
+        public async Task<PimResponse> QueryPIMApiForBusinessSIP(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForBusinessSIP QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                List<string> productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();//e.g [0]:Local Usage Package|a9K760000004I62EAE
+
+                #region Add PimSearch
+
+                //1.Monthly Service - Standard Call Path
+                if (productCode != null && productCode.Contains("Business SIP", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "SERVICE",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductCodeDesc = "Business SIP Trunking",
+                        ProductDetail1 = "CALL PATH",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });
+
+
+                //2.Monthly Service - Direct Routing Call Path
+                if (productCode != null && productCode.Contains("Direct Routing Call Path", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "Service",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductCodeDesc = "SIP TRUNK Direct ROUTING",
+                        ProductDetail1 = "CALL PATH",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });
+
+
+                //3.Monthly Service - DID
+                if (productCode != null && productCode.Contains("DID", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "Service",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductCodeDesc = "Direct Inward Dialing",
+                        ProductDetail1 = "DID NEW",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });             
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response for Business SIP ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+                    // Duplicate remove
+                    //Lastly again if still exists more for same id - For ALL incase
+                    {
+                        var listCallerQueryID = pimResponseData.GroupBy(s => s.callerQueryId).ToList();
+                        foreach (var itemgroup in listCallerQueryID)
+                        {
+                            var item = itemgroup.OrderBy(s => s.price).FirstOrDefault();
+                            pimResponseData.RemoveAll(i => i.callerQueryId == item.callerQueryId && i.index != item.index);
+                        }
+
+                    }
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
+
+            }
+            catch (Exception e)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError("Exception thrown Business SIP - PIM API call " + e.Message.ToString());
+
+            }
+            return _pimResponse;
+        }
+        #endregion
+
     }
 }

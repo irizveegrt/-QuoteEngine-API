@@ -62,6 +62,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             
             var _pimResponse = context.Message.Product.ProductType.Equals("ePots",StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                 : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                 : null;
 
             #region 
