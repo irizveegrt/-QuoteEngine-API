@@ -2952,7 +2952,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "VoIP",
                         ProductType = "Service",
                         ProductDesc = "BUSINESS SIP TRUNK",
-                        ProductCodeDesc = "Direct Inward Dialling",
+                        ProductCodeDesc = "Direct Inward Dialing",
                         ProductDetail1 = "DID NEW",
                         ProductDetail2 = "MONTHLY SERVICE",
                         ContractTerm = _term
