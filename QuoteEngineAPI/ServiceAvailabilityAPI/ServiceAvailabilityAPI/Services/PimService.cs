@@ -1997,8 +1997,6 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
                     }
 
-                    #endregion
-
                     if (pimResponseData.Count > 1) //: If multiple result exists, take by price order or by 1Device for Managed -wifi only.
                     {
                        var itemByFinalSelect = pimResponseData.OrderByDescending(s=>s.price).FirstOrDefault();
@@ -2008,6 +2006,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.RemoveAll(s => s.index != itemByFinalSelect.index);
                     }
+                    #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
