@@ -1999,6 +1999,16 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    if (pimResponseData.Count > 1) //: If multiple result exists, take by price order or by 1Device for Managed -wifi only.
+                    {
+                       var itemByFinalSelect = pimResponseData.OrderByDescending(s=>s.price).FirstOrDefault();
+
+                        if (pimResponseData.Any(s => s.productCodeDesc == "Managed - WiFi"))
+                            itemByFinalSelect = pimResponseData.Where(s => s.volumeTier == "1 DEVICE").FirstOrDefault();
+
+                        pimResponseData.RemoveAll(s => s.index != itemByFinalSelect.index);
+                    }
+
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
                                             GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
