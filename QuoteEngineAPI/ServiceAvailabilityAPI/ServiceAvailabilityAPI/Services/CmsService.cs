@@ -612,12 +612,17 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //Rule: Filter by DensityZone, if not found use DensityNull = null
-                        var items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode).ToList();
+                        var items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
+                            || (s.DensityZone == getStateIlecByTN.DensityZone && s.State == null))
+                            .ToList();
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();
                         }
-                        dto = dto.Intersect(items).ToList();  // Hold only that are filtered from above.
+                        if (items != null)
+                        {
+                            dto = dto.Intersect(items).ToList();  // Hold only that are filtered from above.
+                        }
 
                         //Rule: Order by Date: StartDate and EndDate
                         dto.Where(d => d.EndDate == null).ToList().ForEach(s => s.EndDate = DateTime.MaxValue);//Update endDate = null to max Date

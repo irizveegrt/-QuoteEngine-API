@@ -74,8 +74,8 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Body", string.Empty);
                     request.Timeout = 120000;
 
-                    gotoExecute:
-                    // var responseJson = (await client.ExecuteAsync(request)).Content;
+                gotoExecute:
+                   // var responseJson = (await client.ExecuteAsync(request)).Content;
                     var restResponse = client.ExecuteAsync(request);
                     var restResult = restResponse.Result;
                     var responseJson = restResult.Content;
@@ -154,6 +154,8 @@ namespace NetworkIntelligence.Services
                         _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
 
+
+
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
 
@@ -175,7 +177,7 @@ namespace NetworkIntelligence.Services
             return dto; 
         }
 
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent, string productType)
         {
             async Task FailedBuildingSilver()
             {
@@ -216,7 +218,7 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Body", string.Empty);
                     request.Timeout = 120000;
 
-                    gotoExecute:
+         gotoExecute:               
                     //string responseJson = (await client.ExecuteAsync(request)).Content;
                     var restResponse =  client.ExecuteAsync(request);
                     var restResult = restResponse.Result;
@@ -251,7 +253,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1; 
+                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : 1; 
                     if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";
