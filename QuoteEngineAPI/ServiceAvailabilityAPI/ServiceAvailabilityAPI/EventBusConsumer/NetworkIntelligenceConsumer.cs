@@ -54,7 +54,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             if (resultsNI.Status=="success")
             {
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
                 SAresponse._buildingSilverResponse = resultsBS;
 
                 // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
@@ -81,6 +81,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                
             };
 
             var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
@@ -91,7 +92,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             if (resultsNI.Status == "success")
             {
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
                 SAresponse._buildingSilverResponse = resultsBS;
 
                 // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
