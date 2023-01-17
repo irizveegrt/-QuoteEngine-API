@@ -1546,20 +1546,21 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDetail1 = "DEVICE"
 
                 };
-            } else if (routerPartNumber == "4243908F1 + 1800001L1" || routerPartNumber == "4243916F1 + 1800001L1")
+            } 
+            else //if (routerPartNumber == "4243908F1 + 1800001L1" || routerPartNumber == "4243916F1 + 1800001L1")
             {
                 return
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                    ProductCode = routerPartNumber,
+                    ProductCodeDesc = routerPartNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "ACCESS",
                     ProductDetail1 = "DEVICE"
 
                 };
-            } else return null;
-            
+            }
+           
         }
 
         /// <summary>
@@ -1606,13 +1607,11 @@ namespace ServiceAvailabilityAPI.Services
                             );
 
                     //2. MRC 
-                    
-
                     listPimSearch.Add(
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: item.GraniteAccessType,
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps)*1024, //GraniteSpeed
+                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -1623,13 +1622,15 @@ namespace ServiceAvailabilityAPI.Services
                                         _A3AccessType: item.GraniteAccessType,
                                         countPimCallId: ++countPimCall)
                                     );
-                    
 
-                    //4. More Look for A3 ProductDesc
-                    List<string> _productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
-                    //Epots: GRID Hosted Voice  - ePOTs
-                    if (_productCode!=null && _productCode.Contains("EMULATED POTS", StringComparer.InvariantCultureIgnoreCase))
+
+                    //4. and 5:  More Look for A3 ProductDesc : e.g: "Grid Voice Package B - Netvanta 3140 - HT814"
+                    List<string> _productCode = product.ProductDesc?.Split("-", StringSplitOptions.TrimEntries).ToList();
+                    //Epots: GRID Hosted Voice  - ePOTs And GRID Voice Package - DEVICE
+                    if (_productCode!=null)
                     {
+                        string _routerPartNumer = _productCode.LastOrDefault();
+
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
@@ -1637,17 +1638,14 @@ namespace ServiceAvailabilityAPI.Services
                                         _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
-                    }
 
-                    //Router: GRID Voice Package - DEVICE
-                    if (Convert.ToBoolean(product.RouterRequested))
-                    {
-                        PimSearch router=GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(), 
-                                                                                    product.RouterPartNumber,
-                                                                                    countPimCallId: ++countPimCall);
-                        if(router != null) listPimSearch.Add(router);
+                        listPimSearch.Add(
+                                GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
+                                _routerPartNumer,                                      
+                                countPimCallId: ++countPimCall)
+                            );
+                        
                     }
-                    
                     #endregion
 
                 } //end for loop
