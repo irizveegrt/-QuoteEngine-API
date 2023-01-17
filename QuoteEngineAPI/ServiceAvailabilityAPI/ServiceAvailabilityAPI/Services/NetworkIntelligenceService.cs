@@ -177,7 +177,7 @@ namespace NetworkIntelligence.Services
             return dto; 
         }
 
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent, string productType)
         {
             async Task FailedBuildingSilver()
             {
@@ -253,7 +253,7 @@ namespace NetworkIntelligence.Services
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
                     dto.Body = responseDto;
 
-                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto) : 1; 
+                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : 1; 
                     if (iblnRtn == 1)
                     {
                         dto.Status = "NoProviderMappingFound";

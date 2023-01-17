@@ -91,7 +91,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return requestId;
 		}
 
-		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto)
+		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto, string productType )
 		{
 			int isSuccessful = 1;
 
@@ -107,7 +107,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveBuildingSilverResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
 						{
-							SqlParameter errInfoOut = AppendParameters_BuildingSilver(sqlCommand, dto, providerMapping);
+							SqlParameter errInfoOut = AppendParameters_BuildingSilver(sqlCommand, dto, providerMapping, productType);
 
 							await sqlCommand.ExecuteNonQueryAsync();
 
@@ -611,7 +611,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
-		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping )
+		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping, string productType )
 		{
 			#region Create dataTable
             DataTable dataTable = new DataTable();
@@ -714,7 +714,14 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				_logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
 					+ (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
-				
+
+                //Skip Adding Provider other than Granite Tel for Grid
+                if ( productType == "GRID" && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
+				{
+                    _logger.LogWarning("Provider already accounted for BS [\" + bsResult.provider + \"] is not Grid eligible");
+                    continue; 
+				}
+    
 				AddDataRow(providerMap, bsResult);
 			}
                 

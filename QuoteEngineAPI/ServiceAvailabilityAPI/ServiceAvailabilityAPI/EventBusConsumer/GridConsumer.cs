@@ -51,7 +51,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             };
 
 
-            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message);
+            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID");
             SAresponse._buildingSilverResponse = resultsBS;
             var isGrid = false;
             if (resultsBS != null && resultsBS.Status == "success")
