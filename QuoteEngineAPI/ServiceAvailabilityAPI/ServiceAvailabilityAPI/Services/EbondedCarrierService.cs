@@ -2097,6 +2097,7 @@ namespace EbondedCarrier.Services
                         responseRow["siteInvalidityReason"] = "";
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
+                        responseRow["LocationServiceStatus"] = attResponse.site[0].place.characteristic.Where(x => x.name.Contains("Light Green Status")).FirstOrDefault().value;
                     }
 
                     if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
