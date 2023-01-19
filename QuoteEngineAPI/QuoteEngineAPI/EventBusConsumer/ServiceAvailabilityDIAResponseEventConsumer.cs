@@ -23,7 +23,6 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<ServiceAvailabilityDIAResponseEventConsumer> _logger;
 
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
-        // private readonly ServerConfiguration _config;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
@@ -37,11 +36,12 @@ namespace QuoteEngineAPI.EventBusConsumer
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _quoteAutoResponseService = quoteAutoResponseService;
             _config = config.CurrentValue;
-            // _config = config.CurrentValue;
+
             Dependencies = new Dictionary<string, string>(){
                 { "Address_Service", _config.AddressUrl},
             { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
             };
+
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
