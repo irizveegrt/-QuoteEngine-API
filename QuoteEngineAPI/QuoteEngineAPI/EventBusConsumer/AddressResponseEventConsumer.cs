@@ -89,7 +89,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
                          || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" || 
-                         (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") )
+                         (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") 
+                         || item.product.ProductType.ToUpper() == "MOBILITY" )
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
@@ -446,6 +447,32 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
+                    //2.7 Add Filter to get Mobility Standalone
+                    #region Mobility Process
+                    var quoteServicableDbContext_Mobility = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "MOBILITY")
+                        .ToList<QuoteServicableDB>();
+
+                    if (quoteServicableDbContext_Mobility != null && quoteServicableDbContext_Mobility.Count >= 1)
+                    {
+                        foreach (var item in quoteServicableDbContext_Mobility)
+                        {
+
+                            ServiceAvailabilityRequestEvent _objPublishMobility = new()
+                            {
+                                QuoteRequestId = item.QuoteRequestID,
+                                QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                                Product = item.product
+
+                            };
+
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceMobilityQueue));
+                            await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishMobility);
+                            await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                    }
+                    #endregion
 
                 }
             }
