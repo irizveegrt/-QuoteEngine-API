@@ -89,7 +89,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
                          || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" || 
-                         (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") )
+                         (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") 
+                         || item.product.ProductType.ToUpper() == "MOBILITY" )
                     {
                         isSuccess = true;// : Always for mentioned products
                     }
@@ -446,14 +447,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
-                    //2.7 Add Filter to get POTS Standalone
+                    //2.7 Add Filter to get Mobility Standalone
                     #region Mobility Process
-                    var quoteServicableDbContext_Mobility = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "Mobility")
+                    var quoteServicableDbContext_Mobility = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "MOBILITY")
                         .ToList<QuoteServicableDB>();
 
                     if (quoteServicableDbContext_Mobility != null && quoteServicableDbContext_Mobility.Count >= 1)
-
-
                     {
                         foreach (var item in quoteServicableDbContext_Mobility)
                         {
