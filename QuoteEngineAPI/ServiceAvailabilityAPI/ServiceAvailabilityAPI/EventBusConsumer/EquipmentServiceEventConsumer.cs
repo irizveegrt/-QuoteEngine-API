@@ -24,7 +24,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly PimService _pimService;
         private readonly CmsService _cmsService;
 
-        private static Stopwatch stopWatch;
+        private static Stopwatch stopWatch = null;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
@@ -40,14 +40,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _pimService = pimService;
             _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
-           
+
+            if (stopWatch == null)
+            {
+                stopWatch = new Stopwatch();
+                stopWatch.Start();
+            }
         }
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+            var returnEventData = new ServiceAvailabilityResponseEvent()
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
@@ -83,8 +88,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                 //publish the response.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
                 await context.RespondAsync<MessageAccepted>(new
                 {

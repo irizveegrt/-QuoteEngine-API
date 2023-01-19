@@ -1322,7 +1322,7 @@ namespace EbondedCarrier.Services
                         address.houseNumber = sAddrParts[0];
                         bool IsExists = false;
                         bool stTypefound = false;
-                        bool firstnumCheck = false;
+                        
                         //Evaluate the remaining parts and determine what they mean
                         for (int iAddParts = sAddrParts.Length - 1; iAddParts >= 1; iAddParts--)
                         {
@@ -1342,7 +1342,7 @@ namespace EbondedCarrier.Services
                             //}
                             //if street type found please stop checking further for street type
                             //already checked for first number
-                            firstnumCheck = true;
+                            
                             if (!stTypefound)
                                 IsExists = StreetTypeList.Contains(sAddrParts[iAddParts].Trim().ToUpper());
                             //Consider it a street number until a non-numeric value is found

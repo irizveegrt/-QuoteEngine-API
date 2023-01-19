@@ -51,7 +51,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             _logger.LogInformation("VoIPConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
-            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+            var returnEventData = new ServiceAvailabilityResponseEvent()
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
@@ -67,8 +67,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             #region 
             //publish the response.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-            await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+            await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
             await context.RespondAsync<MessageAccepted>(new
             {

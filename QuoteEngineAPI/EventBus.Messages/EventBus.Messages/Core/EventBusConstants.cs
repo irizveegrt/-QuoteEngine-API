@@ -24,21 +24,25 @@ namespace EventBus.Messages.Core
 
 		public const string ServiceResponseBBQueue = "bb-queue-response";
 
-		public const string ServiceEqupimentQueue = "equ-queue";
+        public const string ServicePOTSQueue = "POTS-queue";
+
+        public const string ServiceResponsePOTSQueue = "POTS-queue-response";
+
+        //Other queue and response queues
+        public const string ServiceResponseQueue = "Consolidated-queue-response";
+
+        public const string ServiceEqupimentQueue = "equ-queue";
 
 		public const string ServiceGridQueue = "grid-queue";
 
-		//POTS Queue
-
-		public const string ServicePOTSQueue = "POTS-queue";
-
-		public const string ServiceResponsePOTSQueue = "POTS-queue-response";
-
 		public const string ServiceVoipQueue = "VOIP-queue";
 
-		//Resumability Queue
+        public const string ServiceMobilityQueue = "Mobility-queue";
 
-		public const string ResumableQueue = "resumable-queue";
+
+        //Resumability Queue
+
+        public const string ResumableQueue = "resumable-queue";
 
 		public const string ResumableResponseQueue = "resumable-response-queue";
 

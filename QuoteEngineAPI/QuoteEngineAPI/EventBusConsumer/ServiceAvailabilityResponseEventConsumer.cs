@@ -16,7 +16,7 @@ using RestSharp;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
-    public class ServiceAvailabilityResponseEventConsumer : IConsumer<ServiceAvailabilityDIAResponseEvent>
+    public class ServiceAvailabilityResponseEventConsumer : IConsumer<ServiceAvailabilityResponseEvent>
     {
         //private readonly IMediator _mediator;
         private readonly IMapper _mapper;
@@ -49,7 +49,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
-        public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
+        public async Task Consume(ConsumeContext<ServiceAvailabilityResponseEvent> context)
         {
             //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
             AwakeDownstreamAPIs(_logger);
@@ -71,20 +71,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                 
                 var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
 
-                if (context.Message != null && context.Message._msResponse != null)
-                {
-                    _logger.LogInformation("Service Availability Response Event consumed successfully. ms response:{0}", context.Message._msResponse);
-
-                    if (context.Message != null && context.Message._msResponse != null && context.Message._msResponse.rfqNotes != null && context.Message._msResponse.rfqStatus != null)
-                    {
-                        _logger.LogInformation("Service Availability Response Event consumed successfully. notes:{0}, status:{1}", context.Message._msResponse.rfqNotes, context.Message._msResponse.rfqStatus);
-                    }
-                }
-                else
-                {
-                    _logger.LogInformation("Service Availability Response Event consumed successfully. MS response is null ");
-                }
-
+                _logger.LogInformation("Service Availability Response Event consumed successfully :{0}",
+                                    context.Message.QuoteRequestId);
+                
             });
         }
 

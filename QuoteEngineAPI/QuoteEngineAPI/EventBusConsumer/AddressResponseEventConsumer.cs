@@ -446,6 +446,34 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     #endregion
 
+                    //2.7 Add Filter to get POTS Standalone
+                    #region Mobility Process
+                    var quoteServicableDbContext_Mobility = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "Mobility")
+                        .ToList<QuoteServicableDB>();
+
+                    if (quoteServicableDbContext_Mobility != null && quoteServicableDbContext_Mobility.Count >= 1)
+
+
+                    {
+                        foreach (var item in quoteServicableDbContext_Mobility)
+                        {
+
+                            ServiceAvailabilityRequestEvent _objPublishMobility = new()
+                            {
+                                QuoteRequestId = item.QuoteRequestID,
+                                QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                                Product = item.product
+
+                            };
+
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceMobilityQueue));
+                            await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishMobility);
+                            await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                    }
+                    #endregion
 
                 }
             }
