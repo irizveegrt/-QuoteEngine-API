@@ -416,9 +416,10 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeed", typeof(string));
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 			dt.Columns.Add("GraniteProductAlias", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
 
 
-			return dt;
+            return dt;
 
 		}
 		public DataTable SpectrumResponse()
