@@ -1456,7 +1456,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "SERVICE",
                         ProductGroup = "LAYER 3",
                         AccessType = _A3AccessType,
-
+                        ProductDesc = "DIA",
                         ProductDetail1 = "SERVICE ACTIVATION",
                         ProductCodeDesc = "ACTIVATION",
                         VendorName = GraniteVendor,
