@@ -1543,7 +1543,7 @@ namespace ServiceAvailabilityAPI.Services
                     new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                        ProductCode = "1700341F1",
+                        ProductCode = _routerPartNumber,
                         ProductGroup = "RENTAL",
                         ProductFamily = "ACCESS",
                         ProductDetail1 = "DEVICE",
