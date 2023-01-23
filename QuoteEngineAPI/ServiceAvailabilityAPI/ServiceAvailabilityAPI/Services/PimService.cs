@@ -1561,13 +1561,13 @@ namespace ServiceAvailabilityAPI.Services
             }
         }
 
-        public PimSearch GetPIMSearchRecord_GridNetvantaVoicePackageDevice(string PartnerResponseLocationProductID, string routerPartNumber, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridNetvantaVoicePackageDevice(string PartnerResponseLocationProductID, int countPimCallId = 0)
         {
             return
             new PimSearch()
             {
                 CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                ProductCode = routerPartNumber,
+                ProductCode = "1700341F1",
                 ProductGroup = "RENTAL",
                 ProductFamily = "ACCESS",
                 ProductDetail1 = "DEVICE",
@@ -1664,7 +1664,6 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             listPimSearch.Add(
                                 GetPIMSearchRecord_GridNetvantaVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
-                                _routerPartNumber,
                                 countPimCallId: ++countPimCall)
                             );
                         }
