@@ -1530,39 +1530,21 @@ namespace ServiceAvailabilityAPI.Services
                 };
         }
 
-        public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, List<string> productCode, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, string routerPartNumber, int countPimCallId = 0)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
-            string _routerPartNumber = productCode.LastOrDefault();
 
-            if (_routerPartNumber == "HT812" || _routerPartNumber == "HT814" || _routerPartNumber == "HT818")
+            if (routerPartNumber == "HT812" || routerPartNumber == "HT814" || routerPartNumber == "HT818")
             {
-                if (productCode.FindIndex(x => x.Contains("NETVANTA", StringComparison.OrdinalIgnoreCase)) != -1)
+                return
+                new PimSearch()
                 {
-                    return
-                    new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                        ProductCode = _routerPartNumber,
-                        ProductGroup = "RENTAL",
-                        ProductFamily = "ACCESS",
-                        ProductDetail1 = "DEVICE",
-                        ProductDesc = "ROUTER",
-                        ProductType = "EQUIPMENT"
-                    };
-
-                } else
-                {
-                    return
-                    new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                        ProductCode = _routerPartNumber,
-                        ProductGroup = "RENTAL",
-                        ProductFamily = "VOIP",
-                        ProductDetail1 = "DEVICE"
-                    };
-                }
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductCode = routerPartNumber,
+                    ProductGroup = "RENTAL",
+                    ProductFamily = "VOIP",
+                    ProductDetail1 = "DEVICE"
+                };
             } 
             else //if (routerPartNumber == "4243908F1 + 1800001L1" || routerPartNumber == "4243916F1 + 1800001L1")
             {
@@ -1570,14 +1552,29 @@ namespace ServiceAvailabilityAPI.Services
                 new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                    ProductCodeDesc = _routerPartNumber,
+                    ProductCodeDesc = routerPartNumber,
                     ProductGroup = "RENTAL",
                     ProductFamily = "ACCESS",
                     ProductDetail1 = "DEVICE"
 
                 };
             }
-           
+        }
+
+        public PimSearch GetPIMSearchRecord_GridNetvantaVoicePackageDevice(string PartnerResponseLocationProductID, string routerPartNumber, int countPimCallId = 0)
+        {
+            return
+            new PimSearch()
+            {
+                CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                ProductCode = routerPartNumber,
+                ProductGroup = "RENTAL",
+                ProductFamily = "ACCESS",
+                ProductDetail1 = "DEVICE",
+                ProductDesc = "ROUTER",
+                ProductType = "EQUIPMENT"
+            };
+
         }
 
         /// <summary>
@@ -1647,6 +1644,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_productCode!=null)
                     {
 
+                        string _routerPartNumber = _productCode.LastOrDefault();
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
@@ -1657,9 +1655,19 @@ namespace ServiceAvailabilityAPI.Services
 
                         listPimSearch.Add(
                                 GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
-                                _productCode,                                      
+                                _routerPartNumber,                                      
                                 countPimCallId: ++countPimCall)
                             );
+                        if ((_productCode.FindIndex(x => x.Contains("NETVANTA", StringComparison.OrdinalIgnoreCase)) != -1) &&
+                            (_routerPartNumber == "HT812" || _routerPartNumber == "HT814" || _routerPartNumber == "HT818")
+                            )
+                        {
+                            listPimSearch.Add(
+                                GetPIMSearchRecord_GridNetvantaVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
+                                _routerPartNumber,
+                                countPimCallId: ++countPimCall)
+                            );
+                        }
                         
                     }
                     #endregion
