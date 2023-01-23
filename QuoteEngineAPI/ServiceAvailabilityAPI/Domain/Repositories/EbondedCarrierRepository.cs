@@ -491,8 +491,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("CompanyCode", typeof(string));
 			dt.Columns.Add("TXNUM", typeof(string));
 			dt.Columns.Add("TXTYP", typeof(string));
-			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
-			dt.Columns.Add("QualifiedProduct", typeof(string));
+            dt.Columns.Add("ExactMatchAddressIndicator", typeof(bool));
+            dt.Columns.Add("QualifiedProduct", typeof(string));
 			dt.Columns.Add("QualMessage", typeof(string));
 			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
