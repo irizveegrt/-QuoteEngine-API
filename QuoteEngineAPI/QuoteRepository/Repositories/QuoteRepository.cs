@@ -545,25 +545,22 @@ namespace DomainQE.Repositories
 
 			foreach (var location in req.quoteLocationProducts)
 			{
-				//Validate Location: Telephone
-				try
-				{
-                    //Validate Location
-                    try
+                //Validate Location
+                try
+                {
+                    if (location.quoteTelephone != null)
                     {
-                        if (location.quoteTelephone != null)
-                        {
 
-                            location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
-                            var npanxx = location.quoteTelephone.Substring(0, 6);
-                        }
+                        location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
+                        var npanxx = location.quoteTelephone.Substring(0, 6);
                     }
-                    catch (Exception ex)
-                    {
-                        throw new ValidationException("Invalid Telephone number (npanxx length):" + location.quoteTelephone.ToString());
-                    }
+                }
+                catch (Exception ex)
+                {
+                    throw new ValidationException("Invalid Telephone number (npanxx length):" + location.quoteTelephone.ToString());
+                }
 
-                    var record = new SqlDataRecord(metaDataLocation);
+                var record = new SqlDataRecord(metaDataLocation);
 
 				record.SetValue(0, ++counter); //QuoteLocationID
 
