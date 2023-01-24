@@ -1501,7 +1501,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "FEATURE",
                     ProductGroup = "LAYER 3",
                     AccessType = _A3AccessType,
-                    
+                    ProductDesc = "DIA",
                     ProductDetail1 = "STATIC",
                     ProductDetail2 = "IP BLOCK",
 
