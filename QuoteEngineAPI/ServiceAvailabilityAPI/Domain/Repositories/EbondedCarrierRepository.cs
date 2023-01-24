@@ -52,6 +52,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveComcastPrequalResponse when calling Stored Procedure: Serviceability.SaveComcastPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -87,6 +89,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveVerizonReponse when calling Stored Procedure: Serviceability.SaveVerizonPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -119,6 +123,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveAttRepsonse when calling Stored Procedure: Serviceability.SaveATTPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -150,6 +156,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveSpetrumRepsonse when calling Stored Procedure: Serviceability.SaveSpectrumPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -181,6 +189,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveLumenRepsonse when calling Stored Procedure: Serviceability.SaveLumenPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -212,6 +222,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveFrontierResponse when calling Stored Procedure: Serviceability.SaveFrontierPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -243,7 +255,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-			}
+                _logger.LogError($"Error in SaveZiplyResponse when calling Stored Procedure: Serviceability.SaveZiplyFiberPrequalResponse");
+				return false;
+            }
 
 			return true;
 		}
@@ -274,6 +288,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in SaveWindstreamResponse when calling Stored Procedure: Serviceability.SaveWindstreamPrequalResponse");
+                return false;
 			}
 
 			return true;
@@ -475,8 +491,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("CompanyCode", typeof(string));
 			dt.Columns.Add("TXNUM", typeof(string));
 			dt.Columns.Add("TXTYP", typeof(string));
-			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
-			dt.Columns.Add("QualifiedProduct", typeof(string));
+            dt.Columns.Add("ExactMatchAddressIndicator", typeof(bool));
+            dt.Columns.Add("QualifiedProduct", typeof(string));
 			dt.Columns.Add("QualMessage", typeof(string));
 			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
 			dt.Columns.Add("maximumUploadSpeed", typeof(string));
