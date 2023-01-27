@@ -43,61 +43,69 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("GridConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
-            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+            try
             {
-                QuoteRequestId = context.Message.QuoteRequestId,
-                QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-            };
-
-
-            var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID");
-            SAresponse._buildingSilverResponse = resultsBS;
-            var isGrid = false;
-            if (resultsBS != null && resultsBS.Status == "success")
-            {
-                foreach (var resultData in resultsBS.Body.results)
+                _logger.LogInformation("GridConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
                 {
-                    if (resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                };
+
+
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID");
+                SAresponse._buildingSilverResponse = resultsBS;
+                var isGrid = false;
+                if (resultsBS != null && resultsBS.Status == "success")
+                {
+                    foreach (var resultData in resultsBS.Body.results)
                     {
-                        //success
-                        _logger.LogInformation("GRID found");
-                        isGrid = true;
-                        break;
+                        if (resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                        {
+                            //success
+                            _logger.LogInformation("GRID found");
+                            isGrid = true;
+                            break;
+                        }
                     }
                 }
-            }
 
-            if (!isGrid)
-            {
-                // SET footprint failed status
-                _logger.LogInformation("GRID not found");
-                var productQuoteLocationId = context.Message.QuoteRequestLocationProductIds[0];
-                await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.NotGridEligibleLocation.ToString());
-            }
-            else
-            {
-                // PIM Call invocation: Granite Grid
-                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                if (!isGrid)
                 {
-                    _logger.LogInformation("calling PIM");
-
-                    QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
-                    Product_DB product_grid = quoteProduct.product;
-                    
-                    var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
+                    // SET footprint failed status
+                    _logger.LogInformation("GRID not found");
+                    var productQuoteLocationId = context.Message.QuoteRequestLocationProductIds[0];
+                    await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.NotGridEligibleLocation.ToString());
                 }
+                else
+                {
+                    // PIM Call invocation: Granite Grid
+                    foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                    {
+                        _logger.LogInformation("calling PIM");
+
+                        QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                        Product_DB product_grid = quoteProduct.product;
+
+                        var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
+                    }
+                }
+
+
+                _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+
+
+                // return data- but mostly for status changes.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
-
-
-            _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
-
-            // return data- but mostly for status changes.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-            await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
         }
 
         #region Fields
@@ -157,7 +165,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

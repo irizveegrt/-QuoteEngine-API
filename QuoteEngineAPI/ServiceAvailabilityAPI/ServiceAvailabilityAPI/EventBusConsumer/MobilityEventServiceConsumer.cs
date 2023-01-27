@@ -50,31 +50,39 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
-            _logger.LogInformation("MobilityConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
-            var returnEventData = new ServiceAvailabilityResponseEvent()
+            try
             {
-                QuoteRequestId = context.Message.QuoteRequestId,
-                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-            };
+                _logger.LogInformation("MobilityConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                var returnEventData = new ServiceAvailabilityResponseEvent()
+                {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                };
 
-            _logger.LogInformation("calling PIM");
-            
-            var _pimResponse = context.Message.Product.ProductType.Equals("ePots",StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                : null;
+                _logger.LogInformation("calling PIM");
 
-            #region 
-            //publish the response.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-            await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+                var _pimResponse = context.Message.Product.ProductType.Equals("ePots", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : null;
 
-            await context.RespondAsync<MessageAccepted>(new
+                #region 
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
+                #endregion
+            }
+            catch (Exception ex)
             {
-                Value = $"Received: {context.Message.Id}"
-            });
-            #endregion
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
         }
 
 
@@ -125,7 +133,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }
