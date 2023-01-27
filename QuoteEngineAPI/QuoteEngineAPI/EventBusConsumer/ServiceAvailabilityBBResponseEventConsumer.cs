@@ -52,6 +52,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandResponseEvent> context)
         {
+            try { 
             //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
             AwakeDownstreamAPIs(_logger);
 
@@ -79,6 +80,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                 
 
             });
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
         }
 
         public static void AwakeDownstreamAPIs(ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger)
@@ -128,7 +135,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

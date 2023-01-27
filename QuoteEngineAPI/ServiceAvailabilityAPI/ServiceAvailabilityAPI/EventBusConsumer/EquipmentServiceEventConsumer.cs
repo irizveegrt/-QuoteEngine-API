@@ -50,6 +50,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
+            try { 
             _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
             var returnEventData = new ServiceAvailabilityResponseEvent()
@@ -60,51 +61,56 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             };
 
-            try
-            {
-                QE.Business.Entities.PimResponse _pimResponse = null;
-
-                if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
+                try
                 {
-                    _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    QE.Business.Entities.PimResponse _pimResponse = null;
 
-                    // CMS API invocation :
-                    if (_pimResponse != null)
+                    if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                     {
-                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
+                        _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+
+                        // CMS API invocation :
+                        if (_pimResponse != null)
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
+                        }
                     }
-                }
-                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
-                {
-                    _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                    // CMS API invocation : 
-                    if (_pimResponse != null)
+                    else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     {
-                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
+                        _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        // CMS API invocation : 
+                        if (_pimResponse != null)
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
+                        }
                     }
+                    else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
+                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
+
+
+                    //publish the response.
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                    await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
                 }
-                else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
-                    _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
-
-
-                //publish the response.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
-
-                await context.RespondAsync<MessageAccepted>(new
+                catch (Exception ex)
                 {
-                    Value = $"Received: {context.Message.Id}"
-                });
+                    _logger.LogError("EquipmentServiceEventConsumer.Consume Exception {0} ", ex.Message);
+                }
+                finally
+                {
+                    _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError("EquipmentServiceEventConsumer.Consume Exception {0} ", ex.Message);
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
             }
-            finally
-            {
-                _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-            }
-
         }
 
         public static void AwakeDownstreamAPIs(ILogger<EquipmentServiceEventConsumer> _logger)
@@ -154,7 +160,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

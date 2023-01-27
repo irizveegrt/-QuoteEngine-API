@@ -57,6 +57,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ResumableQuoteEventList> context)
         {
+            try { 
             _logger.LogInformation("Resumable Quote Event RESPONSE consume started. {0}", context.Message);
             
             //check and wake up downstream APIs if not already awake. - this is case where Queue for addresses is backlogged for 20+ min address API will fall asleep.
@@ -123,7 +124,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 #endregion
             }
- }
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
+        }
 
         public static void AwakeDownstreamAPIs(ILogger<ResumableQuoteEventConsumer> _logger)
         {
@@ -172,7 +179,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }
