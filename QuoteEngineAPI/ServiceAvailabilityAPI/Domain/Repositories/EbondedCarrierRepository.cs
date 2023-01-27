@@ -416,9 +416,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeed", typeof(string));
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 			dt.Columns.Add("GraniteProductAlias", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
 
-
-			return dt;
+            return dt;
 
 		}
 		public DataTable SpectrumResponse()
@@ -474,7 +474,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("CompanyCode", typeof(string));
 			dt.Columns.Add("TXNUM", typeof(string));
 			dt.Columns.Add("TXTYP", typeof(string));
-			dt.Columns.Add("ExactMatchAddressIndicator", typeof(string));
+			dt.Columns.Add("ExactMatchAddressIndicator", typeof(bool));
 			dt.Columns.Add("QualifiedProduct", typeof(string));
 			dt.Columns.Add("QualMessage", typeof(string));
 			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
