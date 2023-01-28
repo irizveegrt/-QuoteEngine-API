@@ -55,6 +55,16 @@ namespace QE.Business.Entities
         public string usageGroup { get; set; }
         public string Fixed { get; set; }
 
+        public string packageDetail { get; set; }
+        public string simCarrierName { get; set; }
+        public string multiSimCompatible { get; set; }
+        public string compatibleServiceProviderName { get; set; }
+
+        /// <summary>
+        /// Used for MobilityWireless to distinct secondary DataPlan [Smartphone]
+        /// </summary>
+        public bool secondarySimiIndicator { get; set; }
+
         /// <summary>
         /// Purpose: Add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots
         /// </summary>

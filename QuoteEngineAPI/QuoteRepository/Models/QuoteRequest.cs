@@ -31,7 +31,7 @@ namespace DomainQE.Models
             quoteLocationProducts = new List<Location>();
         }
     }
-   
+
     public class Location
     {
         public Location()
@@ -77,9 +77,9 @@ namespace DomainQE.Models
 
         public Router RouterInfo { get; set; }
 
-        
-        
-       
+        public MobilityProduct MobilityProduct { get; set; }
+
+
     }
 
     public class Router
@@ -88,13 +88,40 @@ namespace DomainQE.Models
         public string RouterModelNumber { get; set; }
     }
 
+    public class MobilityProduct
+    {
+        public string MobilityDevice { get; set; }
+        public List<MobilityPlan> mobilityPlan { get; set; }
+
+        //public string SimCarrierName { get; set; }
+         public string ConversionType { get; set; }
+        //public string MobilityPlan { get; set; }
+        
+        //public string SecondarySIM { get; set; }
+        //public string SecondarySIMCarrierName { get; set; }
+        //public string CompatibleServiceProviderName { get; set; }
+
+        public List<MobilityOptionService> MobilityOptionServices { get; set; }
+    }
+    public class MobilityPlan
+    {   public string DataPlan { get; set; }
+        public string SimCarrierName { get; set; }
+        public bool IsSecondary { get; set; }
+    }
+    public class MobilityOptionService
+    {
+        public string quoteOptionId { get; set; }
+        public string serviceDesc { get; set; }
+    }
+
+    
 
     public class QuoteRequestUI
     {
 
         public string quoteRequestID { get; set; }
         public string QuoteRequestStatus { get; set; }
-        
+
         public QuoteRequestUI()
         {
             Locations = new List<LocationUI>();
