@@ -3061,9 +3061,9 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region Mobility
-        public async Task<PimResponse> QueryPIMApiForMobility(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForMobility_SmartPhone(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForMobility QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForMobility SmartPhone QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -3161,7 +3161,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response ePots ");
+                _logger.LogInformation("Received PIM Response SmartPhone ");
 
                 #region Process For Response
 
@@ -3263,7 +3263,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     _pimResponse = null;
                     //comment = "PIM " + "Failed";
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : SmartPhone");
 
                 }
                 #endregion
