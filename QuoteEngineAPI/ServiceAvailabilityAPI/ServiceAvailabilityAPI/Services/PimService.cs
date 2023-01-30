@@ -3061,11 +3061,20 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region Mobility
-        public async Task<PimResponse> QueryPIMApiForMobility_SmartPhone(int quoteRequestLocationProductId, Product_DB product)
+        /// <summary>
+        /// Used for SmartPhone and Basic Phone
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <param name="product"></param>
+        /// <returns></returns>
+        public async Task<PimResponse> QueryPIMApiForMobility_Phone(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForMobility SmartPhone QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
+            string _ProductDesc = product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
+                ? "Basic Cell Phone" : "Smart Phone";
+            
 
             try
             {
@@ -3075,11 +3084,10 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimSearch> _pimSearchList = new();
                 int countPimCall = 0;
 
-                var _term = product.Term == null ? null
-                            : product.Term.ToLower().Contains("mtm")
-                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+                var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                        : string.Concat(product.Term.Trim(), " YR");
 
-                 List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
+                List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
                 //string _MobilityPlan1 = product.MobilityPlan.ToString(); // "Granite Wireless - VzW - 3GB Pooled Smartphone (Plan B)";
                 //string _MobilityPlan2 = product.SecondarySIM?.ToString();
                 #region Add PimSearch
@@ -3091,7 +3099,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductFamily = "Wireless Mobility",
                     ProductType = "Equipment",
                     ProductGroup = "PURCHASED",
-                    ProductDesc = "SIM CARD",
+                    ProductDesc = "SIM CARD", 
                     ProductDetail1 = "ACCESSORY",
                     ProductDetail2 = "GENERAL",
                     Country ="US"
@@ -3104,8 +3112,8 @@ namespace ServiceAvailabilityAPI.Services
                     CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                     ProductFamily = "Wireless Mobility",
                     ProductType = "Equipment",
-                    ProductGroup= "Financed",
-                    ProductDesc = "Smart Phone",
+                    ProductGroup= _term == null ? "PURCHASED" : "Financed",
+                    ProductDesc = _ProductDesc, 
                     ProductDetail1 = "Device",
                     ProductCode = product.MobilityDevice, // e.g Smart Phone
                     ContractTerm = _term
