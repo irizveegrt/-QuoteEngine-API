@@ -644,6 +644,10 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("DisplayUploadSpeed",  SqlDbType.VarChar,50),
 
                         new SqlMetaData("ExternalQuoteLocationProductID",  SqlDbType.VarChar,100),
+
+                        new SqlMetaData("multiSimCompatible",  SqlDbType.VarChar,1),
+                        new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
+                        new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -706,6 +710,10 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     record.SetValue(record.GetOrdinal("ExternalQuoteLocationProductID"), string.IsNullOrEmpty(pp.externalQuoteLocationProductID) ? null : pp.externalQuoteLocationProductID);
+
+                    record.SetValue(record.GetOrdinal("multiSimCompatible"), pp.multiSimCompatible);
+                    record.SetValue(record.GetOrdinal("compatibleServiceProviderName"), pp.compatibleServiceProviderName);
+                    record.SetValue(record.GetOrdinal("secondarySimIndicator"), pp.secondarySimiIndicator);
 
                     dataTable.Add(record);
                 }
@@ -2268,7 +2276,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #endregion
 
-        #region VOIP - ePots
+        #region VOIP - ePots, HPBX
 
         public async Task<PimResponse> QueryPIMApiForEPots(int quoteRequestLocationProductId, Product_DB product)
         {
@@ -3046,6 +3054,226 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError("Exception thrown Business SIP - PIM API call " + e.Message.ToString());
+
+            }
+            return _pimResponse;
+        }
+        #endregion
+
+        #region Mobility
+        public async Task<PimResponse> QueryPIMApiForMobility_SmartPhone(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForMobility SmartPhone QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                 List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
+                //string _MobilityPlan1 = product.MobilityPlan.ToString(); // "Granite Wireless - VzW - 3GB Pooled Smartphone (Plan B)";
+                //string _MobilityPlan2 = product.SecondarySIM?.ToString();
+                #region Add PimSearch
+
+                //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Equipment",
+                    ProductGroup = "PURCHASED",
+                    ProductDesc = "SIM CARD",
+                    ProductDetail1 = "ACCESSORY",
+                    ProductDetail2 = "GENERAL",
+                    Country ="US"
+                    // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
+                });
+
+                //1.Equipment
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Equipment",
+                    ProductGroup= "Financed",
+                    ProductDesc = "Smart Phone",
+                    ProductDetail1 = "Device",
+                    ProductCode = product.MobilityDevice, // e.g Smart Phone
+                    ContractTerm = _term
+                });
+
+
+                //3.Data Plan : MobilityPlan and SecondarySim
+                void AddMobilityPlan(string _MobilityPlan)
+                {
+                    string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED" : String.Empty;
+
+                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase));
+                    if (indexGB1 > 0)
+                    {
+
+                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                        _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Service",
+                            AccessType = "Cellular",
+                            ProductDesc = "Data",
+                            ProductDetail1 = _MobilityPlan.Contains("Pooled") ? "Pooled Connection" : "Individual Connection",
+                            ProductDetail2 = "Monthly Service",
+
+                            DataPlan = _dataPlan,
+                            ContractTerm = _term,
+                            //sim_Carrier_Name = //Filter in Response
+                        });
+                    }
+                }
+
+                if (product.MobilityPlan != null)
+                {
+                    AddMobilityPlan(product.MobilityPlan);
+                }
+
+                if (product.SecondarySIM != null)
+                {
+                    AddMobilityPlan(product.SecondarySIM);
+                }
+                
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response SmartPhone ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+
+                    //SmartPhone
+                    PimProduct _SmartPhone = new();
+                    var _SmartPhoneList = pimResponseData.Where(p => p.productDesc == "Smart Phone" && p.hasErrors == false).ToList();
+                    if(_SmartPhoneList?.Count > 0)
+                    {
+                        _SmartPhone = _SmartPhoneList.FirstOrDefault();
+                    }
+
+
+                    //Sim Card [Max 2] : filter by productCode and compatibleServiceProviderName
+                    //With PackageDetail: which can be multiple
+                    List<string> packageDetails = _SmartPhone.packageDetail.Split(",",StringSplitOptions.TrimEntries).ToList();
+                    List<PimProduct> _simCarrierSelected = new();
+
+                    var _SIMCardList = pimResponseData.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).ToList();
+                    if(_SIMCardList?.Count > 0 )
+                    {
+                        //var _SimCardGroupList = _SIMCardList.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).GroupBy(p => p.callerQueryId).ToList();
+                        //if(_SimCardGroupList)
+
+                        var filteredSimCard = _SIMCardList.Where(s => packageDetails.Contains(s.productCode, StringComparer.InvariantCultureIgnoreCase)).ToList();
+                        
+                        if (product.MobilityPlan != null)
+                        {
+                            var _simCarrier1 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SimCarrierName, StringComparison.InvariantCultureIgnoreCase))
+                                .FirstOrDefault();
+                            _simCarrierSelected.Add(_simCarrier1);
+                        }
+
+                        if (product.SecondarySIM != null)
+                        {
+                            var _simCarrier2 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SecondarySIM, StringComparison.InvariantCultureIgnoreCase))
+                                .FirstOrDefault();
+                            _simCarrierSelected.Add(_simCarrier2);
+                        }
+                        //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
+                        var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(_simCarrierSelected);
+
+                        foreach(var item in _SimCarrierSelectedWithNoMatchVendor)
+                            pimResponseData.Remove(item);
+                    }
+
+                    //Data Plans
+                    var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).GroupBy(s=>s.callerQueryId).ToList();
+                    List<PimProduct> selectedDataPlan = new();
+
+                    if (_DataPlansGroupList?.Count>0)
+                    {
+                        
+                        for (int i = 0; i < _DataPlansGroupList.Count; i++)
+                        {
+                            bool secondaryDataPlanIndicatorFlag = false;
+
+                            if (i > 0) secondaryDataPlanIndicatorFlag = true;
+
+
+                            var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
+                                 .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
+                            
+                            DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
+                            selectedDataPlan.Add(DataPlanGroupInd);
+                        }
+
+                        //Remove none filtered ones
+                        var _DataPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).Except(selectedDataPlan);
+
+                        foreach (var item in _DataPlanSelectedWithNoMatch)
+                            pimResponseData.Remove(item);
+
+                    }
+
+
+                    
+                #endregion
+
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : SmartPhone");
+
+                }
+                #endregion
+
+            }
+            catch (Exception e)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError("Exception thrown ePots - PIM API call " + e.Message.ToString());
 
             }
             return _pimResponse;
