@@ -91,16 +91,16 @@ namespace DomainQE.Models
     public class MobilityProduct
     {
         public string MobilityDevice { get; set; }
-        public List<MobilityPlan> mobilityPlan { get; set; }
-
+        public string MobilityPlan { get; set; }
+        public string SimCarrierName { get; set; }
+        public string SecondarySIM { get; set; }
+        public string SecondarySIMCarrierName { get; set; }
+       
          public string ConversionType { get; set; }
 
         public List<MobilityOptionService> MobilityOptionServices { get; set; }
     }
-    public class MobilityPlan
-    {   public string DataPlan { get; set; }
-        public string SimCarrierName { get; set; }
-    }
+
     public class MobilityOptionService
     {
         public string quoteOptionId { get; set; }
