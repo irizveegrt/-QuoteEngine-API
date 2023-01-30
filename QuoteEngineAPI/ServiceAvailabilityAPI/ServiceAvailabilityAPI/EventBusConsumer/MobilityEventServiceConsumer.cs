@@ -62,10 +62,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("calling PIM");
 
-                var _pimResponse = 
-                    context.Message.Product.ProductDesc.Replace(" ", "").Equals("SmartPhone", StringComparison.InvariantCultureIgnoreCase) 
-                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
-                     ? await _pimService.QueryPIMApiForMobility_Phone(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                var _pimResponse =
+                    ( context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Equals("WIRELESS ROUTER", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Equals("MODEM", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase) )
+                     ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : null;
 
                 #region 

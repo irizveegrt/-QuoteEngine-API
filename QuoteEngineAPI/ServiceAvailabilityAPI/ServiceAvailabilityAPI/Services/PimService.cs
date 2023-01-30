@@ -3067,29 +3067,44 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<PimResponse> QueryPIMApiForMobility_Phone(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForMobility(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-            string _ProductDesc = product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
-                ? "Basic Cell Phone" : "Smart Phone";
-            
 
             try
             {
+                string _ProductDescription =
+                product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Smart Phone"
+                : product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Basic Cell Phone" 
+                : product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase) ? "DATA"
+                : product.ProductDesc.Contains("Router",StringComparison.InvariantCultureIgnoreCase) ? "Wireless Router"
+                : product.ProductDesc.ToUpper();
+
+                string _ProductAccessType =
+                product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
+                ? "Cellular" : "M2M/Iot";
+
+                var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                        : string.Concat(product.Term.Trim(), " YR");
+
+                string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
+                //In US but not avaiable in Pim: if (_ProductDescription != "SMARTPHONE" || _ProductDescription != "BASICPHONE") _ProductGroup = "RENTAL";
+
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 List<PimSearch> _pimSearchList = new();
                 int countPimCall = 0;
 
-                var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
-                        : string.Concat(product.Term.Trim(), " YR");
+                
 
                 List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
+                //e.g 
                 //string _MobilityPlan1 = product.MobilityPlan.ToString(); // "Granite Wireless - VzW - 3GB Pooled Smartphone (Plan B)";
                 //string _MobilityPlan2 = product.SecondarySIM?.ToString();
+
                 #region Add PimSearch
 
                 //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
@@ -3111,9 +3126,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                     ProductFamily = "Wireless Mobility",
-                    ProductType = "Equipment",
+                    ProductType = _ProductDescription == "DATA" ? "Service" : "Equipment" ,
                     ProductGroup= _term == null ? "PURCHASED" : "Financed",
-                    ProductDesc = _ProductDesc, 
+                    ProductDesc = _ProductDescription, 
                     ProductDetail1 = "Device",
                     ProductCode = product.MobilityDevice, // e.g Smart Phone
                     ContractTerm = _term
@@ -3131,13 +3146,14 @@ namespace ServiceAvailabilityAPI.Services
 
                         Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
                         _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
-
-                        _pimSearchList.Add(new PimSearch()
+                    }
+                       
+                    _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "Wireless Mobility",
                             ProductType = "Service",
-                            AccessType = "Cellular",
+                            AccessType = _ProductAccessType,
                             ProductDesc = "Data",
                             ProductDetail1 = _MobilityPlan.Contains("Pooled") ? "Pooled Connection" : "Individual Connection",
                             ProductDetail2 = "Monthly Service",
@@ -3146,7 +3162,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term,
                             //sim_Carrier_Name = //Filter in Response
                         });
-                    }
+                    
                 }
 
                 if (product.MobilityPlan != null)
@@ -3271,7 +3287,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     _pimResponse = null;
                     //comment = "PIM " + "Failed";
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : SmartPhone");
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : "+ product.ProductDesc);
 
                 }
                 #endregion
@@ -3286,6 +3302,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             return _pimResponse;
         }
+
         #endregion
 
     }
