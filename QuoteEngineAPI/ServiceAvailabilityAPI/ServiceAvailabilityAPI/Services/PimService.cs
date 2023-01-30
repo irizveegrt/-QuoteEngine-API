@@ -3072,8 +3072,8 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-            string ProductDesc = product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)? "Basic Cell Phone".ToUpper()
-                : product.ProductDesc.ToString().ToUpper();
+            string _ProductDesc = product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
+                ? "Basic Cell Phone" : "Smart Phone";
             
 
             try
@@ -3099,7 +3099,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductFamily = "Wireless Mobility",
                     ProductType = "Equipment",
                     ProductGroup = "PURCHASED",
-                    ProductDesc = ProductDesc, 
+                    ProductDesc = "SIM CARD", 
                     ProductDetail1 = "ACCESSORY",
                     ProductDetail2 = "GENERAL",
                     Country ="US"
@@ -3113,7 +3113,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductFamily = "Wireless Mobility",
                     ProductType = "Equipment",
                     ProductGroup= _term == null ? "PURCHASED" : "Financed",
-                    ProductDesc = ProductDesc, 
+                    ProductDesc = _ProductDesc, 
                     ProductDetail1 = "Device",
                     ProductCode = product.MobilityDevice, // e.g Smart Phone
                     ContractTerm = _term
