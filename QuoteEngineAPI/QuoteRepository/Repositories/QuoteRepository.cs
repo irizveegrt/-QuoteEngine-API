@@ -688,33 +688,17 @@ namespace DomainQE.Repositories
 					//MobilityData Info
 					if (product.MobilityProduct != null)
 					{
-						
-						if(product.MobilityProduct.mobilityPlan !=null)
-						{
-							
-							recordP.SetValue(24, product.MobilityProduct.ConversionType);
-							
-							recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
+                        recordP.SetValue(24, product.MobilityProduct.ConversionType);
 
-							//SIM info
-							for(int i=0; i < product.MobilityProduct.mobilityPlan.Count; i++)
-							{
-								var _mobilityPlan = product.MobilityProduct.mobilityPlan[i];
+                        recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
 
-                                if (i == 0)
-								{
-									recordP.SetValue(23, _mobilityPlan.SimCarrierName); //: product.MobilityProduct.SimCarrierName 
-									recordP.SetValue(25, _mobilityPlan.DataPlan);        // : product.MobilityProduct.MobilityPlan);
-								}
-								else
-								{
-									recordP.SetValue(27, _mobilityPlan.DataPlan);            // : SecondarySIM);
-									recordP.SetValue(28, _mobilityPlan.SimCarrierName); //:SecondarySIMCarrierName);
-									break;
-								}
-							}
 
-						}
+                        recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
+                        recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
+
+                        recordP.SetValue(27, product.MobilityProduct.SecondarySIM);
+                        recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
+
 
                         if (product.MobilityProduct.MobilityOptionServices != null)
 						{
