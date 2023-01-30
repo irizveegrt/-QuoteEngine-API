@@ -106,7 +106,7 @@ namespace DomainQE.Models
     public class MobilityPlan
     {   public string DataPlan { get; set; }
         public string SimCarrierName { get; set; }
-        public bool IsSecondary { get; set; }
+        //public bool IsSecondary { get; set; }
     }
     public class MobilityOptionService
     {
