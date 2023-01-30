@@ -3303,6 +3303,127 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
+        public async Task<PimResponse> QueryPIMApiForMobility_Accessory(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                string _ProductDescription =
+                product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Smart Phone"
+                : product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Basic Cell Phone"
+                : product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase) ? "DATA"
+                : product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase) ? "Wireless Router"
+                : product.ProductDesc.ToUpper();
+
+                string _ProductAccessType =
+                product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
+                ? "Cellular" : "M2M/Iot";
+
+                var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                        : string.Concat(product.Term.Trim(), " YR");
+
+                string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
+                //In US but not avaiable in Pim: if (_ProductDescription != "SMARTPHONE" || _ProductDescription != "BASICPHONE") _ProductGroup = "RENTAL";
+
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+
+
+                List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
+                //e.g 
+                //string _MobilityPlan1 = product.MobilityPlan.ToString(); // "Granite Wireless - VzW - 3GB Pooled Smartphone (Plan B)";
+                //string _MobilityPlan2 = product.SecondarySIM?.ToString();
+
+                #region Add PimSearch
+
+                //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Equipment",
+                    ProductGroup = "PURCHASED",
+                    ProductDesc = "SIM CARD",
+                    ProductDetail1 = "ACCESSORY",
+                    ProductDetail2 = "GENERAL",
+                    Country = "US"
+                    // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
+                });
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response SmartPhone ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+
+
+                    PimProduct _SIMCardSelected = null;
+
+                    if (product.SimCarrierName != null)
+                        _SIMCardSelected = pimResponseData.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false && p.compatibleServiceProviderName.Equals(product.SimCarrierName)).FirstOrDefault();
+                    if (_SIMCardSelected !=null)
+                    {
+                        _SIMCardSelected = pimResponseData.FirstOrDefault();
+                    }
+
+                    pimResponseData.RemoveAll(p => p.index != _SIMCardSelected.index);
+
+
+                    #endregion
+
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : " + product.ProductDesc);
+
+                }
+                #endregion
+
+            }
+            catch (Exception e)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError("Exception thrown ePots - PIM API call " + e.Message.ToString());
+
+            }
+            return _pimResponse;
+        }
+
         #endregion
 
     }
