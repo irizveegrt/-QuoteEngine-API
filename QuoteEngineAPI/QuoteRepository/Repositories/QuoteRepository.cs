@@ -688,6 +688,11 @@ namespace DomainQE.Repositories
 					//MobilityData Info
 					if (product.MobilityProduct != null)
 					{
+                        recordP.SetValue(24, product.MobilityProduct.ConversionType);
+
+                        recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
+
+
                         recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
                         recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
 
