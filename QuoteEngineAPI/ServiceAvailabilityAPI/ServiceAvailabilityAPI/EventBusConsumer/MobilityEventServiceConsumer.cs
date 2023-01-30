@@ -60,8 +60,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             _logger.LogInformation("calling PIM");
             
-            var _pimResponse = context.Message.Product.ProductType.Equals("Mobility",StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-               : null;
+            var _pimResponse = context.Message.Product.ProductDesc.Replace(" ", "").Equals("SmartPhone", StringComparison.InvariantCultureIgnoreCase)
+                ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                : null;
 
             #region 
             //publish the response.
