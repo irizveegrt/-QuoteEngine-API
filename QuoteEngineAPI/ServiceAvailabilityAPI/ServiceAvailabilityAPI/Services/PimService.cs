@@ -3147,7 +3147,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED" : String.Empty;
 
-                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase));
+                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                     if (indexGB1 > -1)
                     {
 
@@ -3204,14 +3204,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     //SmartPhone
                     PimProduct _SmartPhone = new();
-                    var _SmartPhoneList = pimResponseData.Where(p => p.productDesc == _ProductDescription && p.hasErrors == false).ToList();
+                    var _SmartPhoneList = pimResponseData.Where(p => p.productDesc.Equals(_ProductDescription,StringComparison.InvariantCultureIgnoreCase) && p.hasErrors == false).ToList();
                     if(_SmartPhoneList?.Count > 0)
                     {
                         _SmartPhone = _SmartPhoneList.FirstOrDefault();
                     }
                     else if(_SmartPhoneList?.Count == 0) //No Equipement Found
                     {
-                        var itemNoMatchEquipment = pimResponseData.Where( p=>p.productDesc == _ProductDescription).FirstOrDefault();
+                        var itemNoMatchEquipment = pimResponseData.Where( p=>p.productDesc.ToUpper() == _ProductDescription.ToUpper()).FirstOrDefault();
                         pimResponseData.RemoveAll(s => s.callerQueryId != itemNoMatchEquipment.callerQueryId);
 
                     }
@@ -3312,7 +3312,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown ePots - PIM API call " + e.Message.ToString());
+                _logger.LogError("Exception thrown Mobility - PIM API call " + e.Message.ToString());
 
             }
             return _pimResponse;
@@ -3381,7 +3381,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response SmartPhone ");
+                _logger.LogInformation("Received PIM Response Mobility Accessory ");
 
                 #region Process For Response
 
@@ -3433,7 +3433,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown ePots - PIM API call " + e.Message.ToString());
+                _logger.LogError("Exception thrown Mobility Accessory - PIM API call " + e.Message.ToString());
 
             }
             return _pimResponse;
