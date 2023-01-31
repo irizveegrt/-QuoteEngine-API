@@ -68,7 +68,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Get PIM Token");
             var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
 
-            _logger.LogInformation("Received PIM Token And Do Batch productlocations");
+            _logger.LogInformation("Received PIM Token And Do Batch");
             var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
             using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
             JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
@@ -3083,8 +3083,14 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
                 string _ProductAccessType =
-                product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
+                product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase) 
                 ? "Cellular" : "M2M/Iot";
+
+                //Mapping of AT&T with ATT
+               if( !string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
+                product.SimCarrierName = "ATT";
+                if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
+                    product.SecondarySIMCarrierName = "ATT";
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
                         : string.Concat(product.Term.Trim(), " YR");
@@ -3141,7 +3147,7 @@ namespace ServiceAvailabilityAPI.Services
                     string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED" : String.Empty;
 
                     int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase));
-                    if (indexGB1 > 0)
+                    if (indexGB1 > -1)
                     {
 
                         Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
@@ -3197,76 +3203,84 @@ namespace ServiceAvailabilityAPI.Services
 
                     //SmartPhone
                     PimProduct _SmartPhone = new();
-                    var _SmartPhoneList = pimResponseData.Where(p => p.productDesc == "Smart Phone" && p.hasErrors == false).ToList();
+                    var _SmartPhoneList = pimResponseData.Where(p => p.productDesc == _ProductDescription && p.hasErrors == false).ToList();
                     if(_SmartPhoneList?.Count > 0)
                     {
                         _SmartPhone = _SmartPhoneList.FirstOrDefault();
                     }
-
-
-                    //Sim Card [Max 2] : filter by productCode and compatibleServiceProviderName
-                    //With PackageDetail: which can be multiple
-                    List<string> packageDetails = _SmartPhone.packageDetail.Split(",",StringSplitOptions.TrimEntries).ToList();
-                    List<PimProduct> _simCarrierSelected = new();
-
-                    var _SIMCardList = pimResponseData.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).ToList();
-                    if(_SIMCardList?.Count > 0 )
+                    else if(_SmartPhoneList?.Count == 0) //No Equipement Found
                     {
-                        //var _SimCardGroupList = _SIMCardList.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).GroupBy(p => p.callerQueryId).ToList();
-                        //if(_SimCardGroupList)
-
-                        var filteredSimCard = _SIMCardList.Where(s => packageDetails.Contains(s.productCode, StringComparer.InvariantCultureIgnoreCase)).ToList();
-                        
-                        if (product.MobilityPlan != null)
-                        {
-                            var _simCarrier1 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SimCarrierName, StringComparison.InvariantCultureIgnoreCase))
-                                .FirstOrDefault();
-                            _simCarrierSelected.Add(_simCarrier1);
-                        }
-
-                        if (product.SecondarySIM != null)
-                        {
-                            var _simCarrier2 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SecondarySIM, StringComparison.InvariantCultureIgnoreCase))
-                                .FirstOrDefault();
-                            _simCarrierSelected.Add(_simCarrier2);
-                        }
-                        //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
-                        var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(_simCarrierSelected);
-
-                        foreach(var item in _SimCarrierSelectedWithNoMatchVendor)
-                            pimResponseData.Remove(item);
-                    }
-
-                    //Data Plans
-                    var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).GroupBy(s=>s.callerQueryId).ToList();
-                    List<PimProduct> selectedDataPlan = new();
-
-                    if (_DataPlansGroupList?.Count>0)
-                    {
-                        
-                        for (int i = 0; i < _DataPlansGroupList.Count; i++)
-                        {
-                            bool secondaryDataPlanIndicatorFlag = false;
-
-                            if (i > 0) secondaryDataPlanIndicatorFlag = true;
-
-
-                            var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                 .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
-                            
-                            DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
-                            selectedDataPlan.Add(DataPlanGroupInd);
-                        }
-
-                        //Remove none filtered ones
-                        var _DataPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).Except(selectedDataPlan);
-
-                        foreach (var item in _DataPlanSelectedWithNoMatch)
-                            pimResponseData.Remove(item);
+                        var itemNoMatchEquipment = pimResponseData.Where( p=>p.productDesc == _ProductDescription).FirstOrDefault();
+                        pimResponseData.RemoveAll(s => s.callerQueryId != itemNoMatchEquipment.callerQueryId);
 
                     }
 
+                    if (!string.IsNullOrEmpty(_SmartPhone.packageDetail))
+                    {
 
+                        //Sim Card [Max 2] : filter by productCode and compatibleServiceProviderName
+                        //With PackageDetail: which can be multiple
+                        List<string> packageDetails = _SmartPhone.packageDetail.Split(",", StringSplitOptions.TrimEntries).ToList();
+                        List<PimProduct> _simCarrierSelected = new();
+
+                        var _SIMCardList = pimResponseData.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).ToList();
+                        if (_SIMCardList?.Count > 0)
+                        {
+                            //var _SimCardGroupList = _SIMCardList.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).GroupBy(p => p.callerQueryId).ToList();
+                            //if(_SimCardGroupList)
+
+                            var filteredSimCard = _SIMCardList.Where(s => packageDetails.Contains(s.productCode, StringComparer.InvariantCultureIgnoreCase)).ToList();
+
+                            if (product.MobilityPlan != null && !string.IsNullOrEmpty(product.SimCarrierName))
+                            {
+                                var _simCarrier1 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SimCarrierName, StringComparison.InvariantCultureIgnoreCase))
+                                    .FirstOrDefault();
+                                _simCarrierSelected.Add(_simCarrier1);
+                            }
+
+                            if (product.SecondarySIM != null && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
+                            {
+                                var _simCarrier2 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SecondarySIMCarrierName, StringComparison.InvariantCultureIgnoreCase))
+                                    .FirstOrDefault();
+                                _simCarrierSelected.Add(_simCarrier2);
+                            }
+                            //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
+                            var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(_simCarrierSelected);
+
+                            foreach (var item in _SimCarrierSelectedWithNoMatchVendor)
+                                pimResponseData.Remove(item);
+                        }
+
+                        //Data Plans
+                        var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
+                        List<PimProduct> selectedDataPlan = new();
+
+                        if (_DataPlansGroupList?.Count > 0)
+                        {
+
+                            for (int i = 0; i < _DataPlansGroupList.Count; i++)
+                            {
+                                bool secondaryDataPlanIndicatorFlag = false;
+
+                                if (i > 0) secondaryDataPlanIndicatorFlag = true;
+
+
+                                var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
+                                     .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
+
+                                DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
+                                selectedDataPlan.Add(DataPlanGroupInd);
+                            }
+
+                            //Remove none filtered ones
+                            var _DataPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "Data" && p.hasErrors == false).Except(selectedDataPlan).ToList();
+
+                            foreach (var item in _DataPlanSelectedWithNoMatch)
+                                pimResponseData.Remove(item);
+
+                        }
+
+                    }
                     
                 #endregion
 

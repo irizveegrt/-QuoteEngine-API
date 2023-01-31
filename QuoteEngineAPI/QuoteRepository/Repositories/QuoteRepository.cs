@@ -907,7 +907,7 @@ namespace DomainQE.Repositories
                             MobilityPlan = item.MobilityPlan,
                             MobilityDevice = item.MobilityDevice,
                             SecondarySIM = item.SecondarySIM,
-                            SecondarySIMCarrierName = item.SecondarySIMCarrierName,
+                            SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
                         }
 
