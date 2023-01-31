@@ -3079,7 +3079,8 @@ namespace ServiceAvailabilityAPI.Services
                 product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Smart Phone"
                 : product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase) ? "Basic Cell Phone" 
                 : product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase) ? "DATA"
-                : product.ProductDesc.Contains("Router",StringComparison.InvariantCultureIgnoreCase) ? "Wireless Router"
+                : product.ProductDesc.Contains("ROUTER",StringComparison.InvariantCultureIgnoreCase) ? "WIRELESS ROUTER"
+                 : product.ProductDesc.Equals("HOT SPOT", StringComparison.InvariantCultureIgnoreCase) ? "HOTSPOT"
                 : product.ProductDesc.ToUpper();
 
                 string _ProductAccessType =
