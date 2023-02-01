@@ -336,7 +336,7 @@ namespace QuoteEngineAPI.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

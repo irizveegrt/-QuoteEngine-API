@@ -541,26 +541,34 @@ namespace DomainQE.Repositories
 				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
 				new SqlMetaData("IsSurcharge",SqlDbType.Bit),
 				new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
-			};
+
+                new SqlMetaData("SimCarrierName",SqlDbType.VarChar, 255),
+                new SqlMetaData("ConversionType",SqlDbType.VarChar, 255),
+                new SqlMetaData("MobilityPlan",SqlDbType.VarChar, 255),
+                new SqlMetaData("MobilityDevice",SqlDbType.VarChar, 255),
+                new SqlMetaData("SecondarySIM",SqlDbType.VarChar, 255),
+                new SqlMetaData("secondarySIMCarrierName",SqlDbType.VarChar, 255),
+                new SqlMetaData("OptionalServices",SqlDbType.VarChar, 500),
+            };
 
 			foreach (var location in req.quoteLocationProducts)
 			{
-				//Validate Location
-				try
-				{
-					if (location.quoteTelephone != null)
-					{
+                //Validate Location
+                try
+                {
+                    if (location.quoteTelephone != null)
+                    {
 
-						location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
+                        location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
                         var npanxx = location.quoteTelephone.Substring(0, 6);
                     }
-				}
-				catch (Exception ex)
-				{
+                }
+                catch (Exception ex)
+                {
                     throw new ValidationException("Invalid Telephone number (npanxx length):" + location.quoteTelephone.ToString());
                 }
 
-				var record = new SqlDataRecord(metaDataLocation);
+                var record = new SqlDataRecord(metaDataLocation);
 
 				record.SetValue(0, ++counter); //QuoteLocationID
 
@@ -677,7 +685,39 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(22, product.ProductDetail); //ProductDetail1
 
-					dataTableProduct.Add(recordP);
+					//MobilityData Info
+					if (product.MobilityProduct != null)
+					{
+                        recordP.SetValue(24, product.MobilityProduct.ConversionType);
+
+                        recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
+
+
+                        recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
+                        recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
+
+                        recordP.SetValue(27, product.MobilityProduct.SecondarySIM);
+                        recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
+
+
+                        if (product.MobilityProduct.MobilityOptionServices != null)
+						{
+							var options = product.MobilityProduct.MobilityOptionServices;
+							string strOptionalServices = string.Empty;
+							List<string> optionsAndID = new();
+							foreach ( var option in options)
+							{
+								optionsAndID.Add( string.Format("{0}|{1}",option.serviceDesc.ToString(),option.quoteOptionId?.ToString()) );
+							}
+
+                            strOptionalServices = string.Join(",", optionsAndID);
+
+							recordP.SetValue(29, strOptionalServices);
+						}
+						
+					}
+
+                    dataTableProduct.Add(recordP);
 
 				}
 			}
@@ -859,8 +899,17 @@ namespace DomainQE.Repositories
 							ProductDetail = item.ProductDetail1,
 							RouterRequested = item.RouterRequested.ToString(),
 							RouterPartNumber = item.RouterPartNumber,
-							RouterModel = item.RouterModel
-						}
+							RouterModel = item.RouterModel,
+
+                            //MobilityInfo
+                            SimCarrierName = item.SimCarrierName,
+                            ConversionType = item.ConversionType,
+                            MobilityPlan = item.MobilityPlan,
+                            MobilityDevice = item.MobilityDevice,
+                            SecondarySIM = item.SecondarySIM,
+                            SecondarySIMCarrierName = item.SecondarySimCarrierName,
+                            OptionalServices = item.OptionalServices,
+                        }
 
 						
 					};

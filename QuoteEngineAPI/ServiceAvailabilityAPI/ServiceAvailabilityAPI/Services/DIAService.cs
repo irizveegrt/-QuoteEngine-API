@@ -162,10 +162,20 @@ namespace ServiceAvailabilityAPI.Services
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
                 //3 Save Response Error
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
-
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
-
+                if (_error.Contains("Could not match request inputs to easy quote translations."))
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
+                }else
+                if (_error.Contains("exceeded your allowed API"))
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamAPICallsExhausted.ToString());
+                }
+                else {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+                }
 
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + _error;

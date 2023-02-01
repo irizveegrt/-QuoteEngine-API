@@ -63,6 +63,15 @@ namespace DomainQE.Models
         public string RouterRequested { get; set; }
         public string RouterPartNumber { get; set; }
         public string RouterModel { get; set; }
+
+        //MobilityInfo
+        public string SimCarrierName { get; set; }
+        public string ConversionType { get; set; }
+        public string MobilityPlan { get; set; }
+        public string MobilityDevice { get; set; }
+        public string SecondarySIM { get; set; }
+        public string SecondarySIMCarrierName { get; set; }
+        public string OptionalServices { get; set; }
     }
 
 }

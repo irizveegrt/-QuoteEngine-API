@@ -65,84 +65,92 @@ namespace QuoteEngineAPI.Controllers
         [HttpPost("{resumableQuoteId}")]
         async public Task<IActionResult> ResumableQuote(string resumableQuoteId)
         {
-           
             var resultMessage = new QuoteRequestResult();
             try
             {
-                _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(resumableQuoteId));
-                // int qId = -1;
-                if (resumableQuoteId == null)
-                {
-                    _logger.LogError($"Error in Resumable Quote");
-                    throw new Exception("Empty Resumable Quote Id");
-                }
-                //Queuing
                 try
                 {
-                   var quoteId = await _quoteRepository.GetQuoteRequestId(Int32.Parse(resumableQuoteId));
-                    if (!string.IsNullOrEmpty(quoteId))
+                    _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(resumableQuoteId));
+                    // int qId = -1;
+                    if (resumableQuoteId == null)
                     {
-                        // SEND a request to process address to rabbit mq
-                        ResumableQuoteEventList _objPublish = new ResumableQuoteEventList()
-                        {
-                            eventlist = new List<ResumableQuoteEvent>()
-                        };
-                        ResumableQuoteEvent _obj = new ResumableQuoteEvent();
-                        _obj.QuoteID = quoteId;
-
-                        _objPublish.eventlist.Add(_obj);
-                        // Todo: push into queue
-                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ResumableQueue));
-                        await provider.Send<ResumableQuoteEventList>(_objPublish);
-
-                        resultMessage.Status = "success";
-                        return Ok(resultMessage);
+                        _logger.LogError($"Error in Resumable Quote");
+                        throw new Exception("Empty Resumable Quote Id");
                     }
-                    else
+                    //Queuing
+                    try
+                    {
+                        var quoteId = await _quoteRepository.GetQuoteRequestId(Int32.Parse(resumableQuoteId));
+                        if (!string.IsNullOrEmpty(quoteId))
+                        {
+                            // SEND a request to process address to rabbit mq
+                            ResumableQuoteEventList _objPublish = new ResumableQuoteEventList()
+                            {
+                                eventlist = new List<ResumableQuoteEvent>()
+                            };
+                            ResumableQuoteEvent _obj = new ResumableQuoteEvent();
+                            _obj.QuoteID = quoteId;
+
+                            _objPublish.eventlist.Add(_obj);
+                            // Todo: push into queue
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ResumableQueue));
+                            await provider.Send<ResumableQuoteEventList>(_objPublish);
+
+                            resultMessage.Status = "success";
+                            return Ok(resultMessage);
+                        }
+                        else
+                        {
+                            resultMessage.Status = "error";
+                            resultMessage.ErrorMessage = "No quote request details found";
+                            return Ok(resultMessage);
+                        }
+                    }
+                    catch (Exception ex)
                     {
                         resultMessage.Status = "error";
-                        resultMessage.ErrorMessage = "No quote request details found";
+                        resultMessage.ErrorMessage = ex.Message;
                         return Ok(resultMessage);
                     }
                 }
-                catch (Exception ex)
+                catch (AggregateException aex)
                 {
-                    resultMessage.Status = "error";
-                    resultMessage.ErrorMessage = ex.Message;
-                    return Ok(resultMessage);
-                }
-            }
-            catch (AggregateException aex)
-            {
-                foreach (var inner in aex.InnerExceptions)
-                {
-                    if (inner is ValidationException)
+                    foreach (var inner in aex.InnerExceptions)
                     {
-                        resultMessage.Status = "errorValidation";
+                        if (inner is ValidationException)
+                        {
+                            resultMessage.Status = "errorValidation";
+                            resultMessage.ErrorMessage = inner.Message;
+                            return Ok(resultMessage);
+                        }
+                        resultMessage.Status = "error";
                         resultMessage.ErrorMessage = inner.Message;
                         return Ok(resultMessage);
                     }
                     resultMessage.Status = "error";
-                    resultMessage.ErrorMessage = inner.Message;
+                    resultMessage.ErrorMessage = aex.Message;
                     return Ok(resultMessage);
                 }
-                resultMessage.Status = "error";
-                resultMessage.ErrorMessage = aex.Message;
-                return Ok(resultMessage);
+                catch (ValidationException vex)
+                {
+                    resultMessage.Status = "errorValidation";
+                    resultMessage.ErrorMessage = vex.Message;
+                    return Ok(resultMessage);
+                }
+                catch (Exception ex)
+                {
+                    resultMessage.ErrorMessage = ex.Message;
+                    resultMessage.Status = "error";
+                    return Ok(resultMessage);
+                }
             }
-            catch (ValidationException vex)
+            catch(Exception ex)
             {
-                resultMessage.Status = "errorValidation";
-                resultMessage.ErrorMessage = vex.Message;
-                return Ok(resultMessage);
-            }
-            catch (Exception ex)
-            {
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
                 resultMessage.ErrorMessage = ex.Message;
                 resultMessage.Status = "error";
                 return Ok(resultMessage);
             }
-
         }
     }
 }

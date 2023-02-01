@@ -94,8 +94,9 @@ namespace QuoteEngineAPI
             {
                 config.AddConsumer<AddressResponseEventConsumer>();
                 config.AddConsumer<ResumableQuoteEventConsumer>();
-                config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityDIAResponseEventConsumer>();
                 config.AddConsumer<ServiceAvailabilityBBResponseEventConsumer>();
+                config.AddConsumer<ServiceAvailabilityResponseEventConsumer>();
                 config.AddConsumer<ServiceAvailabilityPOTSResponseEventConsumer>();
 
                 config.UsingRabbitMq((ctx, cfg) =>
@@ -111,11 +112,15 @@ namespace QuoteEngineAPI
                     });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseDIAQueue, c =>
                     {
-                        c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
+                        c.ConfigureConsumer<ServiceAvailabilityDIAResponseEventConsumer>(ctx);
                     });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseBBQueue, c =>
                     {
                         c.ConfigureConsumer<ServiceAvailabilityBBResponseEventConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceResponseQueue, c =>
+                    {
+                        c.ConfigureConsumer<ServiceAvailabilityResponseEventConsumer>(ctx);
                     });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceResponsePOTSQueue, c =>
                     {
@@ -127,8 +132,9 @@ namespace QuoteEngineAPI
             // General Configuration
             services.AddScoped<AddressResponseEventConsumer>();
             services.AddScoped<ResumableQuoteEventConsumer>();
-            services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityDIAResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityBBResponseEventConsumer>();
+            services.AddScoped<ServiceAvailabilityResponseEventConsumer>();
             services.AddScoped<ServiceAvailabilityPOTSResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<QuoteAutoResponseService>();
