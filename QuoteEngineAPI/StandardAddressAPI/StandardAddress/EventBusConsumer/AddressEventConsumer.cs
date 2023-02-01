@@ -57,101 +57,113 @@ namespace StandardAddressAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
-            
-            
-            // var command = _mapper.Map<command>(context.Message);
-            //  var result = await _mediator.Send(command);
-            var _list = context.Message.eventlist;
-
-            RequestAddress requestAddress = new RequestAddress();
-          
-            var _address = _mapper.Map<List<AddressStandardizeEvent>,List<Address>>(_list);
-          
-            requestAddress.Addresses = _address;
-            #region Get RequestID
-            int requestID;
             try
             {
-                requestID = await _repository.SaveRequest(_address);
-                requestAddress.requestRefernce = requestID.ToString();
+
+                // var command = _mapper.Map<command>(context.Message);
+                //  var result = await _mediator.Send(command);
+                var _list = context.Message.eventlist;
+
+                RequestAddress requestAddress = new RequestAddress();
+
+                var _address = _mapper.Map<List<AddressStandardizeEvent>, List<Address>>(_list);
+
+                requestAddress.Addresses = _address;
+                #region Get RequestID
+                int requestID;
+                try
+                {
+                    requestID = await _repository.SaveRequest(_address);
+                    requestAddress.requestRefernce = requestID.ToString();
+                }
+                catch (Exception)
+                {
+                    _logger.LogInformation("Failed to get RequestID", context);
+                    throw;
+                }
+
+                #endregion
+
+                #region Process to get StandardAddress - MD Client
+                ////RequestAddress requestAddress= new RequestAddress();
+                //var client = new RestClient(_config.MelissaDataClientBaseUrl);
+                //var request = new RestRequest()
+                //    .AddJsonBody(requestAddress);
+
+                //var response = client.PostAsync<object>(request);
+                //var result = response.Result;
+
+                //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+
+                //var items = (resultObj["Records"]);
+                //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+
+                ////Write to database
+                //var returned = await _repository.SaveResponse(lstResponse, requestID);
+                #endregion
+
+                #region Process to get StandardAddress- Direct MD 
+                MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
+                melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
+                melissaDataRequest.Records = requestAddress.Addresses.ToArray();
+
+                var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
+
+                using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
+                JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+
+                var client = new RestClient(_config.MelissaDataClientBaseUrl);
+                var request = new RestRequest();
+                request.AddJsonBody(requestBodyJsonElement);
+
+                var response = client.PostAsync<object>(request);
+                var result = response.Result;
+
+                _logger.LogInformation("Request : " + requestBodyJsonElement.ToString());
+                _logger.LogInformation("Response : " + result.ToString());
+
+
+                if (result == null || string.IsNullOrEmpty(result.ToString()))
+                {
+                    _logger.LogInformation("Response Invalid: " + result);
+                }
+
+                JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
+
+                var items = (resultObj["Records"]);
+                var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+
+                //Write to database
+                var returned = await _repository.SaveResponse(lstResponse, requestID);
+                #endregion
+
+                //send response back to Queue to QuoteEngineAPI
+                // SEND a request to process response to rabbit mq
+                AddressStandardizeResponseEventList addressResponses = new AddressStandardizeResponseEventList();
+
+                foreach (var add in lstResponse)
+                {
+                    var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
+                    addressResponses.eventlist.Add(addressEvent);
+                }
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressResponseQueue));
+                await provider.Send<AddressStandardizeResponseEventList>(addressResponses);
+
+                _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
             }
-            catch(Exception)
+            catch (Exception ex)
             {
-                _logger.LogInformation("Failed to get RequestID", context);
-                throw ;
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
             }
-
-            #endregion
-
-            #region Process to get StandardAddress - MD Client
-            ////RequestAddress requestAddress= new RequestAddress();
-            //var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            //var request = new RestRequest()
-            //    .AddJsonBody(requestAddress);
-
-            //var response = client.PostAsync<object>(request);
-            //var result = response.Result;
-
-            //JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-
-            //var items = (resultObj["Records"]);
-            //var lstResponse = items.ToObject<List<StandardAddressResponse>>();
-
-            ////Write to database
-            //var returned = await _repository.SaveResponse(lstResponse, requestID);
-            #endregion
-
-            #region Process to get StandardAddress- Direct MD 
-            MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
-            melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
-            melissaDataRequest.Records = requestAddress.Addresses.ToArray();
-
-            var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
-
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-
-            var client = new RestClient(_config.MelissaDataClientBaseUrl);
-            var request = new RestRequest();
-            request.AddJsonBody(requestBodyJsonElement);
-
-            var response = client.PostAsync<object>(request);
-            var result = response.Result;
-            
-            _logger.LogInformation("Request : " + requestBodyJsonElement.ToString());
-            _logger.LogInformation("Response : " + result.ToString());
-
-
-            if(result == null || string.IsNullOrEmpty(result.ToString()))
+            finally
             {
-                _logger.LogInformation("Response Invalid: " + result);
+
             }
 
-            JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-
-            var items = (resultObj["Records"]);
-            var lstResponse = items.ToObject<List<StandardAddressResponse>>();
-
-            //Write to database
-            var returned = await _repository.SaveResponse(lstResponse, requestID);
-            #endregion
-
-            //send response back to Queue to QuoteEngineAPI
-            // SEND a request to process response to rabbit mq
-            AddressStandardizeResponseEventList addressResponses = new AddressStandardizeResponseEventList();
-            
-            foreach(var add in lstResponse)
-            {
-                var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
-                addressResponses.eventlist.Add(addressEvent);
-            }
-            //check and wake up downstream APIs if not already awake.
-            AwakeDownstreamAPIs(_logger);
-
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressResponseQueue));
-            await provider.Send<AddressStandardizeResponseEventList>(addressResponses);
-
-            _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
         }
 
        
@@ -203,7 +215,7 @@ namespace StandardAddressAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

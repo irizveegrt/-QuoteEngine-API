@@ -194,6 +194,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<MobilityEventServiceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 #endregion
 
 
@@ -254,6 +259,12 @@ namespace ServiceAvailabilityAPI
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<VoipServiceConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceMobilityQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
                     });
 
                 });

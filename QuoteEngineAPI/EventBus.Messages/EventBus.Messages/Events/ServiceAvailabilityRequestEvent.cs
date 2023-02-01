@@ -11,6 +11,7 @@ namespace EventBus.Messages.Events
         public int QuoteRequestLocationId { get; set; }
         public int QuoteRequestLocationProductId { get; set; }
         public string QuoteBusinessUnit { get; set; }
+
         public Product_DB Product = new Product_DB();
     }
 }

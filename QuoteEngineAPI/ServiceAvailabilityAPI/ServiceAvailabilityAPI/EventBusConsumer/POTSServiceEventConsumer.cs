@@ -59,104 +59,106 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityPOTSRequestEvent> context)
         {
-            operationStopWatch = new Stopwatch();
-            operationStopWatch.Start();
-
-         
-
-            _logger.LogInformation("POTSServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-            var returnEventData = new ServiceAvailabilityPOTSResponseEvent()
-            {
-                QuoteRequestLocationProductId = context.Message.QuoteRequestLocationProductId,
-                QuoteRequestId = context.Message.QuoteRequestId,
-                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
-                QuoteLocationState = context.Message.QuoteLocationState
-            };
-
             try
+            {
+                operationStopWatch = new Stopwatch();
+                operationStopWatch.Start();
+
+
+
+                _logger.LogInformation("POTSServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                var returnEventData = new ServiceAvailabilityPOTSResponseEvent()
+                {
+                    QuoteRequestLocationProductId = context.Message.QuoteRequestLocationProductId,
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                    QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
+                    QuoteLocationState = context.Message.QuoteLocationState
+                };
+
+                try
                 {
                     var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
-                if (isTelephoneNum)
-                {
-                    NPANXXResponse returnEventData1 = new NPANXXResponse();
-                    returnEventData1 =
-                        await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
-
-                    // Checking whether the state and the carrier are null
-                    //LEC is NOT NULL and State is null : take A3 send state
-                    if (!string.IsNullOrEmpty(returnEventData1.Carrier) && 
-                        (!string.IsNullOrEmpty(returnEventData1.StateCode) || (!string.IsNullOrEmpty(context.Message.QuoteLocationState)) )
-                       )
+                    if (isTelephoneNum)
                     {
-                        // Calling the Save Proc to save the Internal response
+                        NPANXXResponse returnEventData1 = new NPANXXResponse();
+                        returnEventData1 =
+                            await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
 
-                        PotsResponse pots = new PotsResponse();
-
-                        var postPOTSdata = new PotsResponse()
+                        // Checking whether the state and the carrier are null
+                        //LEC is NOT NULL and State is null : take A3 send state
+                        if (!string.IsNullOrEmpty(returnEventData1.Carrier) &&
+                            (!string.IsNullOrEmpty(returnEventData1.StateCode) || (!string.IsNullOrEmpty(context.Message.QuoteLocationState)))
+                           )
                         {
-                            QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
-                            GraniteProductDescription = context.Message.productDescription,
-                            GraniteProductGroup = context.Message.productGroup,
-                            GraniteProductFamily = context.Message.productFamily,
-                            GraniteVendor = returnEventData1.Carrier,
-                            State = string.IsNullOrEmpty(returnEventData1.StateCode) ? context.Message.QuoteLocationState : returnEventData1.StateCode,
-                            UsageGroup = returnEventData1.UsageGroup,
-                            RateGroup = returnEventData1.RateGroup,
-                            GraniteProductType = context.Message.ProductType,
-                            term = context.Message.term,
-                            Vendor = context.Message.vendor
-                        };
+                            // Calling the Save Proc to save the Internal response
 
-                        int result;
+                            PotsResponse pots = new PotsResponse();
 
-                        result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+                            var postPOTSdata = new PotsResponse()
+                            {
+                                QuoteRequestLocationProductID = returnEventData1.QuotelocationProductId,
+                                GraniteProductDescription = context.Message.productDescription,
+                                GraniteProductGroup = context.Message.productGroup,
+                                GraniteProductFamily = context.Message.productFamily,
+                                GraniteVendor = returnEventData1.Carrier,
+                                State = string.IsNullOrEmpty(returnEventData1.StateCode) ? context.Message.QuoteLocationState : returnEventData1.StateCode,
+                                UsageGroup = returnEventData1.UsageGroup,
+                                RateGroup = returnEventData1.RateGroup,
+                                GraniteProductType = context.Message.ProductType,
+                                term = context.Message.term,
+                                Vendor = context.Message.vendor
+                            };
 
-                        if (result == 0)
+                            int result;
+
+                            result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+
+                            if (result == 0)
+                            {
+                                #region PIM Call
+
+
+                                returnEventData = await _potsService.CallPIMAPI(context.Message.QuoteBusinessUnit, returnEventData, postPOTSdata);
+
+                                #endregion
+                            }
+
+                            //CMS POTS
+                            // CMS API invocation :
+                            if (returnEventData != null)
+                            {
+                                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, true);
+                            }
+                        }
+                        else
                         {
-                            #region PIM Call
+                            _logger.LogError("POTSServiceEventConsumer Exception Carrier or State is not Defined");
+                            await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
 
-
-                            returnEventData = await _potsService.CallPIMAPI(context.Message.QuoteBusinessUnit, returnEventData, postPOTSdata);
-
-                            #endregion
                         }
 
-                        //CMS POTS
-                        // CMS API invocation :
-                        if (returnEventData != null)
-                        {
-                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, true);
-                        }
                     }
                     else
                     {
-                        _logger.LogError("POTSServiceEventConsumer Exception Carrier or State is not Defined");
-                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
-
+                        _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
+                        await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
                     }
-                   
-                 }
-                else
-                {
-                    _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
-                    await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
+
+                    //check and wake up downstream APIs if not already awake.
+                    AwakeDownstreamAPIs(_logger);
+
+                    //publish the response.
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponsePOTSQueue));
+                    await provider.Send<ServiceAvailabilityPOTSResponseEvent>(returnEventData);
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
+
                 }
-
-                //check and wake up downstream APIs if not already awake.
-                AwakeDownstreamAPIs(_logger);
-
-                //publish the response.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponsePOTSQueue));
-                await provider.Send<ServiceAvailabilityPOTSResponseEvent>(returnEventData);
-
-                await context.RespondAsync<MessageAccepted>(new
-                {
-                    Value = $"Received: {context.Message.Id}"
-                });
-
-            }
                 catch (Exception ex)
                 {
                     _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
@@ -165,7 +167,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
-            
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
 
         }
 
@@ -227,7 +234,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

@@ -150,6 +150,14 @@ namespace EbondedCarrier.Services
                         dto.Status = "failed Carrier";
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                     }
+                } else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
             }
             catch (Exception ex)
@@ -296,6 +304,14 @@ namespace EbondedCarrier.Services
                     dto.PrequalResponse = verizonResponse;
                     //dto.PrequalResponse = true;
                     dto.Status = "success";
+                } else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
             }
             catch (Exception ex)
@@ -443,6 +459,14 @@ namespace EbondedCarrier.Services
                         dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
                         //dto.PrequalResponse = true;
                         dto.Status = "success";
+                    } else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
                     }
                 }
                 else
@@ -558,6 +582,14 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = true;
                     dto.Status = "success";
+                } else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
 
@@ -670,6 +702,14 @@ namespace EbondedCarrier.Services
                         dto.RequestId = requestId;
                         dto.PrequalResponse = Serializer.SerializeToXmlString(BrightspeedResponse);
                         dto.Status = "success";
+                    } else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
                     }
                 }
                 else
@@ -785,6 +825,14 @@ namespace EbondedCarrier.Services
                         dto.RequestId = requestId;
                         dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
                         dto.Status = "success";
+                    } else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
                     }
                 }
                 else
@@ -908,6 +956,14 @@ namespace EbondedCarrier.Services
                         dto.RequestId = requestId;
                         dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
                         dto.Status = "success";
+                    } else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
                     }
                 }
                 else
@@ -1030,6 +1086,14 @@ namespace EbondedCarrier.Services
                         dto.RequestId = requestId;
                         dto.PrequalResponse = JsonConvert.SerializeObject(objResponseItem);
                         dto.Status = "success";
+                    } else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
                     }
                 }
                 else
@@ -1129,6 +1193,14 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = responseWS;
                     dto.Status = "success";
+                } else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
             }
@@ -1322,7 +1394,7 @@ namespace EbondedCarrier.Services
                         address.houseNumber = sAddrParts[0];
                         bool IsExists = false;
                         bool stTypefound = false;
-                        bool firstnumCheck = false;
+                        
                         //Evaluate the remaining parts and determine what they mean
                         for (int iAddParts = sAddrParts.Length - 1; iAddParts >= 1; iAddParts--)
                         {
@@ -1342,7 +1414,7 @@ namespace EbondedCarrier.Services
                             //}
                             //if street type found please stop checking further for street type
                             //already checked for first number
-                            firstnumCheck = true;
+                            
                             if (!stTypefound)
                                 IsExists = StreetTypeList.Contains(sAddrParts[iAddParts].Trim().ToUpper());
                             //Consider it a street number until a non-numeric value is found
@@ -2748,7 +2820,7 @@ namespace EbondedCarrier.Services
                 dr["TXTYP"] = LumenPrequalReponse.HDR.TXNUM;
                 dr["ExactMatchAddressIndicator"] = 0;
                 dr["QualifiedProduct"] = "";
-                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, 499);
+                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Length < 500 ? LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Length : 499);
                 dr["maximumDownloadSpeed"] = "";
                 dr["maximumUploadSpeed"] = "";
                 dr["PrequalStatus"] = "Failed";

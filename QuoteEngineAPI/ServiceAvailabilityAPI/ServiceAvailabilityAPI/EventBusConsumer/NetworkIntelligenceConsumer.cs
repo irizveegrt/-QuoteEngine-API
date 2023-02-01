@@ -40,77 +40,93 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context)
         {
-            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
-            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+            try
             {
-                QuoteRequestId = context.Message.QuoteRequestId,
-                QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-            };
-        
-            var resultsNI =await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-            SAresponse._networkIntelligenceResponse = resultsNI;
-
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
-
-            if (resultsNI.Status=="success")
-            {
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
-                SAresponse._buildingSilverResponse = resultsBS;
-
-                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
                 {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                };
 
-                    await _carrierService.QueryEbondedVendors(context.Message, marketType);
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+                SAresponse._networkIntelligenceResponse = resultsNI;
 
-                } 
+                var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
+
+                if (resultsNI.Status == "success")
+                {
+                    var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
+                    SAresponse._buildingSilverResponse = resultsBS;
+
+                    // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                    {
+
+                        await _carrierService.QueryEbondedVendors(context.Message, marketType);
+
+                    }
+                }
+                _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+
+
+                // return data- but mostly for status changes.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
-            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
-
-            // return data- but mostly for status changes.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-            await context.RespondAsync<MessageAccepted>( new { Value = $"Received: {context.Message.Id}" } );
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
         }
 
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
-            _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
-            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+            try
             {
-                QuoteRequestId = context.Message.QuoteRequestId,
-                QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                
-            };
-
-            var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-            SAresponse._networkIntelligenceResponse = resultsNI;
-
-
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
-
-            if (resultsNI.Status == "success")
-            {
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
-                SAresponse._buildingSilverResponse = resultsBS;
-
-                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
                 {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
 
-                    await _carrierService.QueryEbondedVendors(context.Message,marketType);
+                };
 
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+                SAresponse._networkIntelligenceResponse = resultsNI;
+
+
+                var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
+
+                if (resultsNI.Status == "success")
+                {
+                    var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
+                    SAresponse._buildingSilverResponse = resultsBS;
+
+                    // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                    {
+
+                        await _carrierService.QueryEbondedVendors(context.Message, marketType);
+
+                    }
                 }
+                _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+
+
+                // return data- but mostly for status changes.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
-            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
-
-            // return data- but mostly for status changes.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-
-            await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
         }
 
 
@@ -172,7 +188,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }

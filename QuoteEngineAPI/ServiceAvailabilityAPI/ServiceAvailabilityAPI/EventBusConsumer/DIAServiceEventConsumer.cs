@@ -53,131 +53,146 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
-            operationStopWatch = new Stopwatch();
-            operationStopWatch.Start();
-
-            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
-            {
-                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                QuoteRequestId = context.Message.QuoteRequesttId,
-                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-            };
-
-
             try
             {
-                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) = 
-                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                operationStopWatch = new Stopwatch();
+                operationStopWatch.Start();
 
-                returnEventData = returnEventData1;
+                _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                if (responseMSPost != null)
+                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
                 {
-                    //Get MS Calll
-                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                        await _diaService.CallMSGetRfq(returnEventData, context.Message,responseMSPost.rfqTrackNum, operationStopWatch);
+                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                    QuoteRequestId = context.Message.QuoteRequesttId,
+                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                };
 
-                    returnEventData = returnEventData2;
 
-                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                try
+                {
+                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                    returnEventData = returnEventData1;
+
+                    if (responseMSPost != null)
                     {
-                        #region PIM Call
+                        //Get MS Calll
+                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
 
-                        
-                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+                        returnEventData = returnEventData2;
 
-                        #endregion
+                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                        {
+                            #region PIM Call
+
+
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+
+                            #endregion
+                        }
                     }
+
+                    //check and wake up downstream APIs if not already awake.
+                    AwakeDownstreamAPIs(_logger);
+
+                    //publish the response.
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
+
                 }
-
-                //check and wake up downstream APIs if not already awake.
-                AwakeDownstreamAPIs(_logger);
-
-                //publish the response.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
-
-                await context.RespondAsync<MessageAccepted>(new
+                catch (Exception ex)
                 {
-                    Value = $"Received: {context.Message.Id}"
-                });
-
+                    _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                }
+                finally
+                {
+                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
             }
-            finally
-            {
-                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-            }
-
         }
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
-            operationStopWatch = new Stopwatch();
-            operationStopWatch.Start();
-
-            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-            var returnEventData = new ServiceAvailabilityDIAResponseEvent()
-            {
-                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                QuoteRequestId = context.Message.QuoteRequesttId,
-                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-            };
-
-
             try
             {
-                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                operationStopWatch = new Stopwatch();
+                operationStopWatch.Start();
 
-                returnEventData = returnEventData1;
+                _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                if (responseMSPost != null)
+                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
                 {
-                    //Get MS Calll
-                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                        await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                    QuoteRequestId = context.Message.QuoteRequesttId,
+                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                };
 
-                    returnEventData = returnEventData2;
 
-                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                try
+                {
+                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                    returnEventData = returnEventData1;
+
+                    if (responseMSPost != null)
                     {
-                        #region PIM Call
+                        //Get MS Calll
+                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+
+                        returnEventData = returnEventData2;
+
+                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                        {
+                            #region PIM Call
 
 
-                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                        #endregion
+                            #endregion
+                        }
                     }
+
+                    //check and wake up downstream APIs if not already awake.
+                    AwakeDownstreamAPIs(_logger);
+
+                    //publish the response.
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
+
                 }
-
-                //check and wake up downstream APIs if not already awake.
-                AwakeDownstreamAPIs(_logger);
-
-                //publish the response.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
-
-
-                await context.RespondAsync<MessageAccepted>(new
+                catch (Exception ex)
                 {
-                    Value = $"Received: {context.Message.Id}"
-                });
-
+                    _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                }
+                finally
+                {
+                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace );
-            }
-            finally
-            {
-                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                // unhandled exception.
+                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
             }
 
         }
@@ -230,7 +245,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Error with awaken call ", e.Message.ToString());
+               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
 
             }
         }
