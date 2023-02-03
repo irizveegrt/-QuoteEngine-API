@@ -555,13 +555,30 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["OcnName"]		   = // niResponse.IsSuccessful? telco.OcnName: null;
 				row["NPA"]			   = // niResponse.IsSuccessful? telco.Npa: null;
 				row["NXX"]			   = null; // niResponse.IsSuccessful? telco.Nxx: null;
-				row["AccessMedia"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.AccessMedia: null;
-				row["Tech"]			   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.Tech: null;
-				row["MaxDownload"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.MaxAdDown: 0;
-				row["MaxUpload"]	   = niResponse.IsSuccessful && broadbandResult != null? broadbandResult.MaxAdDown: 0;
-
-				// Granite, @#$%^& sigh...
-				row["GraniteProductFamily"]	     = "Broadband";
+                if (niResponse.IsSuccessful && broadbandResult != null)
+                {
+                    row["AccessMedia"] = broadbandResult.AccessMedia;
+                    row["Tech"] = broadbandResult.Tech;
+                    if (broadbandResult.ProviderName.Contains("Verizon", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        row["MaxDownload"] = broadbandResult.MaxAdDown == 0 && broadbandResult.MaxCirDown != 0 ? broadbandResult.MaxCirDown : broadbandResult.MaxAdDown;
+                        row["MaxUpload"] = broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirUp != 0 ? broadbandResult.MaxCirUp : broadbandResult.MaxAdUp;
+                    }
+                    else
+                    {
+                        row["MaxDownload"] = broadbandResult.MaxAdDown;
+                        row["MaxUpload"] = broadbandResult.MaxAdUp;
+                    }
+                }
+                else
+                {
+                    row["AccessMedia"] = null;
+                    row["Tech"] = null;
+                    row["MaxDownload"] = 0;
+                    row["MaxUpload"] = 0;
+                }
+                // Granite
+                row["GraniteProductFamily"]	     = "Broadband";
 				//row["GraniteProductType"]		 = "SERVICE";
 				row["GraniteProductDescription"] = "INTERNET ACCESS";
 				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
