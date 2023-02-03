@@ -696,7 +696,7 @@ namespace DomainQE.Repositories
                         recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
                         recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
 
-                        recordP.SetValue(27, product.MobilityProduct.SecondarySIM);
+                        recordP.SetValue(27, product.MobilityProduct.MobilityPlan2);
                         recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
 
 
