@@ -1804,7 +1804,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
