@@ -93,7 +93,7 @@ namespace DomainQE.Models
         public string MobilityDevice { get; set; }
         public string MobilityPlan { get; set; }
         public string SimCarrierName { get; set; }
-        public string SecondarySIM { get; set; }
+        public string MobilityPlan2 { get; set; }
         public string SecondarySIMCarrierName { get; set; }
        
          public string ConversionType { get; set; }
