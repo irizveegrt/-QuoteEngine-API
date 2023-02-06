@@ -707,7 +707,7 @@ namespace DomainQE.Repositories
 							List<string> optionsAndID = new();
 							foreach ( var option in options)
 							{
-								optionsAndID.Add( string.Format("{0}|{1}",option.serviceDesc.ToString(),option.quoteOptionId?.ToString()) );
+								optionsAndID.Add( string.Format("{0}||{1}",option.serviceDesc.ToString(),option.quoteOptionId?.ToString()) );
 							}
 
                             strOptionalServices = string.Join(",", optionsAndID);
