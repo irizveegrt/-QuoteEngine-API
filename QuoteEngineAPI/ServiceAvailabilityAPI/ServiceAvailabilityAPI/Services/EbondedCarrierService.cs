@@ -94,6 +94,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal: " + ex.Message.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -166,6 +171,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -203,6 +213,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryVerizonPrequal: " + ex.Message.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -320,6 +335,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -357,6 +377,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryATTPrequal" + ex.Message.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -473,6 +498,11 @@ namespace EbondedCarrier.Services
                 {
 
                     _logger.LogError("EbondedCarrierService Failed QueryATTPrequal: No Token received.");
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
             }
             catch (Exception ex)
@@ -481,6 +511,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -518,6 +553,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal" + ex.Message.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -601,6 +641,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -638,6 +683,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryBrightspeedPrequal", ex.Message);
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -715,6 +765,11 @@ namespace EbondedCarrier.Services
                 else
                 {
                     _logger.LogInformation("EbondedCarrierService Brightspeed Token failed");
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
             }
@@ -724,6 +779,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -761,6 +821,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -838,6 +903,11 @@ namespace EbondedCarrier.Services
                 else
                 {
                     _logger.LogInformation("EbondedCarrierService Lumen Token failed");
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
             }
@@ -847,6 +917,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -884,6 +959,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal", ex.Message);
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -969,6 +1049,11 @@ namespace EbondedCarrier.Services
                 else
                 {
                     _logger.LogInformation("EbondedCarrierService Failed QueryFrontierPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
             }
@@ -978,6 +1063,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -1015,6 +1105,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal", ex.Message);
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -1099,6 +1194,11 @@ namespace EbondedCarrier.Services
                 else
                 {
                     _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
                 }
 
             }
@@ -1108,6 +1208,11 @@ namespace EbondedCarrier.Services
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -1145,6 +1250,11 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal", ex.Message);
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
@@ -1169,7 +1279,7 @@ namespace EbondedCarrier.Services
                 string responseWS = string.Empty;
 
                 //used for debugging
-                // _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
+                _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId + "; jsonRequest - " + jsonRequest);
 
                 using (var httpClient = new HttpClient())
                 {
@@ -1181,7 +1291,7 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[],", "{},");
+                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[]", "{}").Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
                 WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
 
                 //Save frontier Response                              
@@ -1206,10 +1316,15 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
             }
             return dto;
         }
