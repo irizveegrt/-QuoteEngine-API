@@ -1811,7 +1811,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
@@ -3094,6 +3094,8 @@ namespace ServiceAvailabilityAPI.Services
                     product.SecondarySIMCarrierName = "ATT";
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                        : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
+                        : product.Term.Trim().Contains("MO", StringComparison.InvariantCultureIgnoreCase) ? HelperClass.GetSpeedAndUnit(product.Term.Replace(" ", "")).Item1.ToString() + " MO"
                         : string.Concat(product.Term.Trim(), " YR");
 
                 string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
@@ -3187,7 +3189,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (!string.IsNullOrEmpty(product.OptionalServices))
                 {
-                    if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Data Overage", StringComparer.InvariantCultureIgnoreCase)))
+                    if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Noverage - Overage Protection Plan", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3290,14 +3292,14 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 var _simCarrier1 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SimCarrierName, StringComparison.InvariantCultureIgnoreCase))
                                     .FirstOrDefault();
-                                _simCarrierSelected.Add(_simCarrier1);
+                                if (!string.IsNullOrEmpty(_simCarrier1?.vendorName)) _simCarrierSelected.Add(_simCarrier1);
                             }
 
                             if (product.SecondarySIM != null && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
                             {
                                 var _simCarrier2 = filteredSimCard.Where(s1 => s1.compatibleServiceProviderName.Equals(product.SecondarySIMCarrierName, StringComparison.InvariantCultureIgnoreCase))
                                     .FirstOrDefault();
-                                _simCarrierSelected.Add(_simCarrier2);
+                                if (!string.IsNullOrEmpty(_simCarrier2?.vendorName)) _simCarrierSelected.Add(_simCarrier2);
                             }
                             //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
                             var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(_simCarrierSelected);
@@ -3310,7 +3312,7 @@ namespace ServiceAvailabilityAPI.Services
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType =="Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                         List<PimProduct> selectedDataPlan = new();
 
-                        if (_DataPlansGroupList?.Count > 0)
+                        if (_DataPlansGroupList?.Count > 0 && _simCarrierSelected?.Count > 0)
                         {
 
                             for (int i = 0; i < _DataPlansGroupList.Count; i++)
@@ -3319,6 +3321,15 @@ namespace ServiceAvailabilityAPI.Services
 
                                 if (i > 0) secondaryDataPlanIndicatorFlag = true;
 
+                                try
+                                {
+                                    var simcarrierItem = _simCarrierSelected.ElementAt(i);
+                                    if (simcarrierItem == null) break;
+                                }
+                                catch (Exception e)
+                                {
+                                    break;
+                                }
 
                                 var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
                                      .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
@@ -3333,6 +3344,10 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var item in _DataPlanSelectedWithNoMatch)
                                 pimResponseData.Remove(item);
 
+                        }
+                        else
+                        {
+                            pimResponseData.RemoveAll(p => p.productDesc == "Data" && p.productType == "Service");
                         }
 
                     }
@@ -3350,7 +3365,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
-                        FilterResponse_OptionalService("Data Overage","Data Overage");
+                        FilterResponse_OptionalService("Noverage - Overage Protection Plan", "Data Overage");
                         FilterResponse_OptionalService("Static IP", "Static IP");
                         FilterResponse_OptionalService("Dynamic IP","Dynamic IP");
                         FilterResponse_OptionalService("Security Compliance", "MOBILE SECURITY/COMPLIANCE");
