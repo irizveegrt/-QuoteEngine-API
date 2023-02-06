@@ -400,7 +400,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteRequestLocationId = item_GRID.location.QuoteRequestLocationID,
 
                                 QuoteRequestId = item_GRID.QuoteRequestID,
-
+                                QuoteBusinessUnit = item_GRID.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
                                         new NetworkIntelligenceApiV6Location()
@@ -439,6 +439,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityRequestEvent _objPublishVOIP = new()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
+                                    QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
 
@@ -465,6 +466,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityRequestEvent _objPublishMobility = new()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
+                                    QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
 
