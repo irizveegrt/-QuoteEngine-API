@@ -90,8 +90,21 @@ namespace QuoteEngineAPI.Controllers
                 var referer = Request.Headers["Referer"];
                 if(!String.IsNullOrEmpty(referer))
                 {
-                        request.Environment = referer;
-                        _logger.LogInformation("Header: {Key}: {Value}", "Referer", referer);
+                    _logger.LogInformation("***Logging Headers*** SIT:{0}",_config.AddressUrl);
+                    var headers = Request.Headers;
+                    var headerData = string.Join(", ", headers.Select(header => $"{header.Key}: {header.Value}"));
+                    _logger.LogInformation("Logging Headers Headers: {0}", headerData);
+
+                    string environmentReferrer = Request.Headers["X-Envoy-Original-Url"];
+                    if (!string.IsNullOrEmpty(environmentReferrer))
+                    {
+                        _logger.LogInformation("Referrer: {0}", environmentReferrer);
+                        request.Environment = environmentReferrer;
+                    }
+                    else
+                    {
+                        _logger.LogInformation("Empty X-Envoy-Original-Url");
+                    }
                 }
                 int qId = -1;
                 if (request == null)
