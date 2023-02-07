@@ -2092,18 +2092,70 @@ namespace ServiceAvailabilityAPI.Services
                 //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
                 List<PimSearch> _pimSearchList = new();
 
+                int countPimCall = 0;
+
                 var _term = product.Term == null ? null
                             : product.Term.ToLower().Contains("mtm")
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 _pimSearchList.Add(new PimSearch()
                 {
-                    CallerQueryId = product.QuoteRequestLocationProductId.ToString(),
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)),
                     ProductFamily = "WIRELESS MOBILITY",
                     ProductDesc = "EPIK EDGE",
                     ProductCodeDesc = "EPIK 4 PORT - FIRE ALARM BUNDLE",
                     VendorName = "EPIK"
                     // ContractTerm = _term
+                });
+
+                // DID Bundle
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Software",
+                    ProductDesc = "EPIK EDGE",
+                    ProductDetail1 = "DID - DATA BUNDLE",
+                    ProductCode = "EPIK-4-FIRE-0001",
+                    ContractTerm = _term
+                });
+
+                // Equipment
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Equipment",
+                    ProductDesc = "EPIK EDGE",
+                    ProductDetail1 = "DEVICE",
+                    ProductCodeDesc = "EPIK - 4 Port",
+                    ContractTerm = _term
+                });
+
+                // Data Plans
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Service",
+                    ProductDesc = "EPIK EDGE",
+                    ProductDetail1 = "INDIVIDUAL CONNECTION",
+                    AccessType = "M2M/Iot",
+                    ProductCodeDesc = "EPIK Edge - Non-Pooled VzW",
+                    ContractTerm = _term
+                });
+
+                // Static IPs
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Feature",
+                    ProductDesc = "EPIK EDGE",
+                    ProductDetail1 = "STATIC IP",
+                    AccessType = "M2M/Iot",
+                    ProductCodeDesc = "EPIK Edge - Static-Verizon",
+                    ContractTerm = _term
                 });
 
                 #region Get RequestID
