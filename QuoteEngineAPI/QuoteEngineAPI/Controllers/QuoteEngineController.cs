@@ -87,8 +87,9 @@ namespace QuoteEngineAPI.Controllers
             try
             {
                 _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
-                var referer = Request.Headers["Referer"];
-                if(!String.IsNullOrEmpty(referer))
+                
+                // only in SIT.
+                if (_config?.AddressUrl == "https://qeadsvsit.granitenet.com")
                 {
                     _logger.LogInformation("***Logging Headers*** SIT:{0}",_config.AddressUrl);
                     var headers = Request.Headers;
