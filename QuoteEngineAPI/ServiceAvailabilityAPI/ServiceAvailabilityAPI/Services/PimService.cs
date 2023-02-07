@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
+using System.Reflection.Metadata;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -2913,6 +2914,39 @@ namespace ServiceAvailabilityAPI.Services
                             ServiceLevelTier = "TELAGENT",
                             ContractTerm = _term
                         });
+                    #endregion
+
+                    #region Equipement
+                    //Router : As told Only one equipment will be sending
+                    if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
+                    {
+                        string equipmentCode = null;
+                        string equipmentAlias = null;
+                        List<string> HTCode = new List<string>(new string[] { "HT812", "HT814", "HT818" });
+                        if (HTCode.Contains(product.RouterPartNumber, StringComparer.InvariantCultureIgnoreCase))
+                        {
+                            equipmentCode = product.RouterPartNumber.Trim();
+                            equipmentAlias = null;
+                        }
+                        else
+                        {
+                            equipmentAlias= product.RouterPartNumber.Trim();
+                            equipmentCode = null;
+                        }
+
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "RENTAL",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
+                            ProductAlias = equipmentAlias  //Other RouterPartNumber
+                        });
+
+                    }
+
                     #endregion
                 }
 
