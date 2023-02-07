@@ -22,7 +22,6 @@ using System.Text.Json;
 using System.Timers;
 using System.Diagnostics;
 using EventBus.Messages.Core;
-using Microsoft.Extensions.Configuration;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -92,21 +91,22 @@ namespace QuoteEngineAPI.Controllers
                 // only in SIT.
                 if (_config?.AddressUrl == "https://qeadsvsit.granitenet.com")
                 {
+                    _logger.LogInformation("***Logging Headers*** SIT:{0}",_config.AddressUrl);
                     var headers = Request.Headers;
-                    foreach (var header in headers)
+                    var headerData = string.Join(", ", headers.Select(header => $"{header.Key}: {header.Value}"));
+                    _logger.LogInformation("Logging Headers Headers: {0}", headerData);
+
+                    string environmentReferrer = Request.Headers["X-Envoy-Original-Url"];
+                    if (!string.IsNullOrEmpty(environmentReferrer))
                     {
-                        _logger.LogInformation("Header: {Key}: {Value}", header.Key, header.Value);
+                        _logger.LogInformation("Referrer: {0}", environmentReferrer);
+                        request.Environment = environmentReferrer;
+                    }
+                    else
+                    {
+                        _logger.LogInformation("Empty X-Envoy-Original-Url");
                     }
                 }
-
-                // TODO: refactor this to use envoy header for routing.
-                // var referer = Request.Headers["Referer"];
-                // if(!String.IsNullOrEmpty(referer))
-                // {
-                //        request.Environment = referer;
-                //        _logger.LogInformation("Header: {Key}: {Value}", "Referer", referer);
-                //}
-
                 int qId = -1;
                 if (request == null)
                 {
