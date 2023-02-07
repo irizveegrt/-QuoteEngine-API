@@ -22,6 +22,7 @@ using System.Text.Json;
 using System.Timers;
 using System.Diagnostics;
 using EventBus.Messages.Core;
+using Microsoft.Extensions.Configuration;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -87,12 +88,25 @@ namespace QuoteEngineAPI.Controllers
             try
             {
                 _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
-                var referer = Request.Headers["Referer"];
-                if(!String.IsNullOrEmpty(referer))
+                
+                // only in SIT.
+                if (_config?.AddressUrl == "https://qeadsvsit.granitenet.com")
                 {
-                        request.Environment = referer;
-                        _logger.LogInformation("Header: {Key}: {Value}", "Referer", referer);
+                    var headers = Request.Headers;
+                    foreach (var header in headers)
+                    {
+                        _logger.LogInformation("Header: {Key}: {Value}", header.Key, header.Value);
+                    }
                 }
+
+                // TODO: refactor this to use envoy header for routing.
+                // var referer = Request.Headers["Referer"];
+                // if(!String.IsNullOrEmpty(referer))
+                // {
+                //        request.Environment = referer;
+                //        _logger.LogInformation("Header: {Key}: {Value}", "Referer", referer);
+                //}
+
                 int qId = -1;
                 if (request == null)
                 {
