@@ -2141,7 +2141,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "EPIK EDGE",
                     ProductDetail1 = "INDIVIDUAL CONNECTION",
                     AccessType = "M2M/Iot",
-                    ProductCodeDesc = "EPIK Edge - Pooled Verizon"
+                    ProductCodeDesc = "EPIK Edge - Non-Pooled VzW",
                     ContractTerm = _term
                 });
 
