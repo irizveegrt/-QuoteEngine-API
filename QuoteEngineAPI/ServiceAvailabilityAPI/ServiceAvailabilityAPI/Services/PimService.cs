@@ -3080,30 +3080,39 @@ namespace ServiceAvailabilityAPI.Services
                  : product.ProductDesc.Equals("HOT SPOT", StringComparison.InvariantCultureIgnoreCase) ? "HOTSPOT"
                 : product.ProductDesc.ToUpper();
 
+
                 string _ProductAccessType =
                 product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
                 ? "Cellular" : "M2M/Iot";
 
-                //Mapping of AT&T with ATT
+                //Mapping of AT&T with ATT, T-Mobile with TMobile
                 if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
                     product.SimCarrierName = "ATT";
                 if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
                     product.SecondarySIMCarrierName = "ATT";
+
+                if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("T-Mobile", StringComparison.InvariantCultureIgnoreCase))
+                    product.SimCarrierName = "TMOBILE";
+                if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("T-Mobile", StringComparison.InvariantCultureIgnoreCase))
+                    product.SecondarySIMCarrierName = "TMOBILE";
+
+
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
                         : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
                         : product.Term.Trim().Contains("MO", StringComparison.InvariantCultureIgnoreCase) ? HelperClass.GetSpeedAndUnit(product.Term.Replace(" ", "")).Item1.ToString() + " MO"
                         : string.Concat(product.Term.Trim(), " YR");
 
+
                 string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
                 //In US but not avaiable in Pim: if (_ProductDescription != "SMARTPHONE" || _ProductDescription != "BASICPHONE") _ProductGroup = "RENTAL";
+
 
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 List<PimSearch> _pimSearchList = new();
                 int countPimCall = 0;
-
 
 
                 List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
