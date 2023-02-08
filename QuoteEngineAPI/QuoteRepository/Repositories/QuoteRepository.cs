@@ -58,8 +58,36 @@ namespace DomainQE.Repositories
 			}
 			return;
 		}
+        public async Task<QuoteRequest> GetQuoteRequest(string quoteId)
+		{
+            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+                var query = string.Format(@"SELECT top 1 qr.[QuoteRequestID]
+      ,qr.[QuoteRequestStatusID]
+	  ,qr.[QuoteRequestSourceId]
+      ,qr.[QuoteCustomerName]
+      ,qr.[Notes]
+      ,qr.[CreatedBy]
+      ,qr.[CreatedDate]
+      ,qr.[UpdatedDate]
+      ,qr.[QuoteContactName]
+      ,qr.[QuoteContactNumber]
+      ,qr.[QuoteContactEmail]
+      ,qr.[ExternalQuoteID]
+      ,qr.[ExternalQuoteStatus]
+	  ,qr.[Environment]
+  FROM [Quoting].[Quote].[QuoteRequest]
+  where qr.QuoteRequestID = @QuoteRequestID");
 
-		public async Task<List<QuoteRequestUI>> GetQuoteDetails()
+                var parameters = new { QuoteRequestID = quoteId };
+                var quote = await cnn.QueryAsync<QuoteRequest>(query, parameters);
+
+				return quote.FirstOrDefault();
+            }
+        }
+
+
+        public async Task<List<QuoteRequestUI>> GetQuoteDetails()
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{
