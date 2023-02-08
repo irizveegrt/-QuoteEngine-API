@@ -67,9 +67,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     //Standalone
                     : ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
-                       || context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
-                       || context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
-                        )   ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        )   ? await _pimService.QueryPIMApiForVoip_Standalones(context.Message.QuoteRequestLocationProductId, context.Message.Product)
 
                     : null;
 
