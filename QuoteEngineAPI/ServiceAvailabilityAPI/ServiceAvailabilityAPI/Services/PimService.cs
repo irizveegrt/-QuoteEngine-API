@@ -1065,37 +1065,29 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     //2. BB IP Block
-                    if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
                     {
-                        //nothing : IP BLOCK
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "BROADBAND", //item.ProductFamily,
+                                ProductType = "FEATURE",
+                                ProductGroup = item.GraniteProductGroup,
+                                AccessType = item.GraniteAccessType,
+                                ProductDesc = "INTERNET ACCESS",
+                                ProductDetail1 = item.IpType,
+                                ProductDetail2 = "IP BLOCK",
+
+                                VendorName = itemGrtVendor, //item.GraniteVendor,
+                                ContractTerm = _term,
+                                //Get IpQuantity = item.A3IpQuantity or lower than this
+
+                                StateCode = item.State
+                                //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
+
+                            });
                     }
-                    else
-                    {
-                        if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
-                        {
-                            listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "BROADBAND", //item.ProductFamily,
-                                    ProductType = "FEATURE",
-                                    ProductGroup = item.GraniteProductGroup,
-                                    AccessType = item.GraniteAccessType,
-                                    ProductDesc = "INTERNET ACCESS",
-                                    ProductDetail1 = item.IpType,
-                                    ProductDetail2 = "IP BLOCK",
-
-                                    VendorName = itemGrtVendor, //item.GraniteVendor,
-                                    ContractTerm = _term,
-                                    //Get IpQuantity = item.A3IpQuantity or lower than this
-
-                                    StateCode = item.State
-                                    //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
-
-                                });
-                        }
-                    }
-
 
                     //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
