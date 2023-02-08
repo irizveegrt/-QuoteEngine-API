@@ -2410,48 +2410,21 @@ namespace ServiceAvailabilityAPI.Services
 
                 //5.Enhanced Feature: VOICEMAIL
                 if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                    ProductFamily = "VoIP",
-                    ProductType = "ENHANCED FEATURE",
-                    ProductGroup = "INDIVIDUAL",
-                    ProductDesc = "VOICEMAIL",
-                    ProductCodeDesc = "Standalone Voicemail",
-                    ProductDetail1 = "BOX",
-                    ProductDetail2= "MONTHLY SERVICE",
-                    ProductCode = "VP-IND-VMB-001"
-                });
-
+                    _pimSearchList.Add(
+                         GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                         );
+                
                 //6.Enhanced Feature: Easy Auto Attendant
                 if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "ENHANCED FEATURE",
-                        ProductGroup= "INDIVIDUAL",
-                        ProductDesc = "AUTO ATTENDANT",
-                        ProductCodeDesc = "Easy Auto Attendant",
-                        ProductDetail1 = "SUBSCRIBER",
-                        ProductDetail2 = "MONTHLY SERVICE",
-                        ProductCode = "VP-IND-EAA-001"
-                    });
-
+                    _pimSearchList.Add(
+                        GetPIMSearchRecordForVoip_EAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                        );
+                   
                 //7.Enhanced Feature: Premium Auto Attendant
                 if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "ENHANCED FEATURE",
-                        ProductGroup = "INDIVIDUAL",
-                        ProductDesc = "AUTO ATTENDANT",
-                        ProductCodeDesc = "Premium Auto Attendant",
-                        ProductDetail1 = "SUBSCRIBER",
-                        ProductDetail2 = "MONTHLY SERVICE",
-                        ProductCode = "VP-IND-PAA-001"
-                    });
+                    _pimSearchList.Add(
+                        GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                        );
 
                 //Router
                 if (Convert.ToBoolean(product.RouterRequested))
@@ -2916,6 +2889,19 @@ namespace ServiceAvailabilityAPI.Services
                         });
                     #endregion
 
+                    #region Other: Premium AA, Easy AA
+                    if (productCode.Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)))
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_EAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                            );
+
+                    //7.Enhanced Feature: Premium Auto Attendant
+                    if (productCode.Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)))
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                            );
+                    #endregion
+
                     #region Equipement
                     //Router : As told Only one equipment will be sending
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
@@ -3011,6 +2997,236 @@ namespace ServiceAvailabilityAPI.Services
 
             }
             return _pimResponse;
+        }
+
+        public async Task<PimResponse> QueryPIMApiForVoip_Standalones(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                List<string> productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();//e.g [0]:Local Usage Package|a9K760000004I62EAE
+
+                #region Add PimSearch
+
+                //5.Enhanced Feature: VOICEMAIL
+                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "ENHANCED FEATURE",
+                        ProductGroup = "INDIVIDUAL",
+                        ProductDesc = "VOICEMAIL",
+                        ProductCodeDesc = "Standalone Voicemail",
+                        ProductDetail1 = "BOX",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ProductCode = "VP-IND-VMB-001"
+                    });
+
+                //6.Enhanced Feature: Easy Auto Attendant
+                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)))
+                    _pimSearchList.Add(
+                        GetPIMSearchRecordForVoip_EAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                        );
+
+                //7.Enhanced Feature: Premium Auto Attendant
+                if (productCode != null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)))
+                    _pimSearchList.Add(
+                        GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                        );
+
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response ePots ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+                    // Duplicate remove
+                    //Lastly again if still exists more for same id - For ALL incase
+                    {
+                        var listCallerQueryID = pimResponseData.GroupBy(s => s.callerQueryId).ToList();
+                        foreach (var itemgroup in listCallerQueryID)
+                        {
+                            var item = itemgroup.OrderBy(s => s.price).FirstOrDefault();
+                            pimResponseData.RemoveAll(i => i.callerQueryId == item.callerQueryId && i.index != item.index);
+                        }
+
+                    }
+                    #endregion
+
+                    #region Load ProductOptionID belonging to ProductCode in externalQuoteLocationProductID
+
+                    if (productCode != null)
+                    {
+                        string pc = string.Empty;
+
+                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pc != null)
+                        {
+                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                        }
+
+                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pc != null)
+                        {
+                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            pimResponseData.Where(c => c.productCodeDesc == "Easy Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                        }
+
+                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pc != null)
+                        {
+                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                        }
+                    }
+                    #endregion
+
+                    #region Load ProductOptionID belonging to Router ProductCode in externalQuoteLocationProductID
+
+                    if (Convert.ToBoolean(product.RouterRequested))
+                    {
+                        List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
+
+                        foreach (var equipmentCode in EquipmentCode)
+                        {
+                            var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
+                            if (_CodeItem.Length == 2)
+                            {
+                                pimResponseData.Where(c => c.productCode == _CodeItem.FirstOrDefault()).ToList().ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
+                            }
+
+                        }
+
+                    }
+                    #endregion
+
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
+
+            }
+            catch (Exception e)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError("Exception thrown Voip Standalone - PIM API call " + e.Message.ToString());
+
+            }
+            return _pimResponse;
+        }
+
+        public PimSearch GetPIMSearchRecordForVoip_VoiceMail(string PartnerResponseLocationProductID, int countPimCallId)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "ENHANCED FEATURE",
+                    ProductGroup = "INDIVIDUAL",
+                    ProductDesc = "VOICEMAIL",
+                    ProductCodeDesc = "Standalone Voicemail",
+                    ProductDetail1 = "BOX",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCode = "VP-IND-VMB-001"
+                };
+        }
+
+        /// <summary>
+        /// For Premium Auto Attendant
+        /// </summary>
+        /// <param name="PartnerResponseLocationProductID"></param>
+        /// <param name="countPimCallId"></param>
+        /// <returns></returns>
+        public PimSearch GetPIMSearchRecordForVoip_PAA(string PartnerResponseLocationProductID, int countPimCallId)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "ENHANCED FEATURE",
+                    ProductGroup = "INDIVIDUAL",
+                    ProductDesc = "AUTO ATTENDANT",
+                    ProductCodeDesc = "Premium Auto Attendant",
+                    ProductDetail1 = "SUBSCRIBER",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCode = "VP-IND-PAA-001"
+                };
+        }
+        /// <summary>
+        /// For Easy Auto Attendanto
+        /// </summary>
+        /// <param name="PartnerResponseLocationProductID"></param>
+        /// <param name="countPimCallId"></param>
+        /// <returns></returns>
+        public PimSearch GetPIMSearchRecordForVoip_EAA(string PartnerResponseLocationProductID, int countPimCallId)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "ENHANCED FEATURE",
+                    ProductGroup = "INDIVIDUAL",
+                    ProductDesc = "AUTO ATTENDANT",
+                    ProductCodeDesc = "Easy Auto Attendant",
+                    ProductDetail1 = "SUBSCRIBER",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCode = "VP-IND-EAA-001"
+                };
         }
         #endregion
 
