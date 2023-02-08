@@ -39,7 +39,7 @@ namespace QuoteEngineAPI.Controllers
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
-
+        private static readonly bool logHeaders = false;
 
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , ISendEndpointProvider sendEndpointProvider, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
@@ -87,25 +87,28 @@ namespace QuoteEngineAPI.Controllers
             try
             {
                 _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
-                
+
                 // only in SIT.
                 if (_config?.AddressUrl == "https://qeadsvsit.granitenet.com")
                 {
-                    _logger.LogInformation("***Logging Headers*** SIT:{0}",_config.AddressUrl);
-                    var headers = Request.Headers;
-                    var headerData = string.Join(", ", headers.Select(header => $"{header.Key}: {header.Value}"));
-                    _logger.LogInformation("Logging Headers Headers: {0}", headerData);
-
-                    string environmentReferrer = Request.Headers["X-Envoy-Original-Url"];
+                    if (logHeaders)
+                    {
+                        _logger.LogInformation("***Logging Headers*** SIT:{0}", _config.AddressUrl);
+                        var headers = Request.Headers;
+                        var headerData = string.Join(", ", headers.Select(header => $"{header.Key}: {header.Value}"));
+                        _logger.LogInformation("Logging Headers Headers: {0}", headerData);
+                    }
+                    string environmentReferrer = Request.Headers["origin"];
                     if (!string.IsNullOrEmpty(environmentReferrer))
                     {
-                        _logger.LogInformation("Referrer: {0}", environmentReferrer);
+                        _logger.LogInformation("Origin: {0}", environmentReferrer);
                         request.Environment = environmentReferrer;
                     }
                     else
                     {
-                        _logger.LogInformation("Empty X-Envoy-Original-Url");
+                        _logger.LogInformation("Empty orgin header");
                     }
+
                 }
                 int qId = -1;
                 if (request == null)
