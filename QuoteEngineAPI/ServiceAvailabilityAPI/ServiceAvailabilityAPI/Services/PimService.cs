@@ -2142,6 +2142,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDetail1 = "INDIVIDUAL CONNECTION",
                     AccessType = "M2M/Iot",
                     ProductCodeDesc = "EPIK Edge - Non-Pooled VzW",
+                    DataPlan = "500 MB",
                     ContractTerm = _term
                 });
 
