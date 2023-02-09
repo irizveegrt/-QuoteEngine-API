@@ -3363,19 +3363,19 @@ namespace ServiceAvailabilityAPI.Services
                     #region Optional Services : Updated externalQuoteLocationProductID
                     if (!string.IsNullOrEmpty(product.OptionalServices))
                     {
-                        void FilterResponse_OptionalService_AddExternalID(string optionService, string detail1)
+                        bool FilterResponse_OptionalService_AddExternalID(string optionService, string detail1)
                         {
                             var pc = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(optionService, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                             if (pc != null)
                             {
                                 string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                                 pimResponseData.Where(c => c.productDetail1 == detail1).ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                                return true;
                             }
+                            return false;
                         }
 
-                        FilterResponse_OptionalService_AddExternalID("Noverage - Overage Protection Plan", "Data Overage");
-                        var pcOverage = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Noverage - Overage Protection Plan", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pcOverage != null)
+                        if (FilterResponse_OptionalService_AddExternalID("Noverage - Overage Protection Plan", "Data Overage"))
                         {
                             //now filter vendor with primary simcarrier vendor
                             var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Data Overage").FirstOrDefault();
@@ -3386,9 +3386,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
 
-                        FilterResponse_OptionalService_AddExternalID("Static IP", "Static IP");
-                        var pcStaticIP = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Static IP", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pcStaticIP != null)
+                        if (FilterResponse_OptionalService_AddExternalID("Static IP", "Static IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
                             var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed =="YES").FirstOrDefault();
@@ -3398,9 +3396,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
-                        FilterResponse_OptionalService_AddExternalID("Dynamic IP", "Dynamic IP");
-                        var pcDynamicIP = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Dynamic IP", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pcDynamicIP != null)
+                        if (FilterResponse_OptionalService_AddExternalID("Dynamic IP", "Dynamic IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
                             var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed == "YES").FirstOrDefault();
@@ -3410,9 +3406,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
-                        FilterResponse_OptionalService_AddExternalID("Security Compliance", "MOBILE SECURITY/COMPLIANCE");
-                        var pcSecurity = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Security Compliance", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pcSecurity != null)
+                        if (FilterResponse_OptionalService_AddExternalID("Security Compliance", "MOBILE SECURITY/COMPLIANCE"))
                         {
                             //now filter vendor with primary simcarrier vendor
                             var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "MOBILE SECURITY/COMPLIANCE" && c.Fixed == "YES").FirstOrDefault();
