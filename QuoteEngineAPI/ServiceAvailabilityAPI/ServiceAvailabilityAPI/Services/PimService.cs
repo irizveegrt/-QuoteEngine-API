@@ -3077,7 +3077,7 @@ namespace ServiceAvailabilityAPI.Services
                 product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
                 ? "Cellular" : "M2M/Iot";
 
-                //Mapping of AT&T with ATT, T-Mobile with TMobile
+                #region product.SimCarrierName/product.SecondarySIMCarrierName:     Mapping of AT&T with ATT, T-Mobile with TMobile, and Verizon to Verizon Wireless
                 if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
                     product.SimCarrierName = "ATT";
                 if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
@@ -3088,7 +3088,11 @@ namespace ServiceAvailabilityAPI.Services
                 if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("T-Mobile", StringComparison.InvariantCultureIgnoreCase))
                     product.SecondarySIMCarrierName = "TMOBILE";
 
-
+                if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("Verizon", StringComparison.InvariantCultureIgnoreCase))
+                    product.SimCarrierName = "VERIZON WIRELESS";
+                if (!string.IsNullOrEmpty(product.SecondarySIMCarrierName) && product.SecondarySIMCarrierName.StartsWith("Verizon", StringComparison.InvariantCultureIgnoreCase))
+                    product.SecondarySIMCarrierName = "VERIZON WIRELESS";
+                #endregion
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
                         : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
@@ -3193,10 +3197,10 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "Wireless Mobility",
                             ProductType = "Feature",
-                            AccessType = _ProductAccessType, //Cellular
+                            AccessType = _ProductAccessType, //Cellular or M2M/IOT
                             ProductDesc = "Data",
                             ProductDetail1 = "Data Overage",
-                            DataPlan = "1GB"
+                            DataPlan = "1 GB"
                         });
                     if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Static IP", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
@@ -3207,7 +3211,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = _ProductAccessType,
                             ProductDesc = "Data",
                             ProductDetail1 = "Static IP",
-                            Fixed = "Y"
+                            //Fixed = "Y"
                         });
                     if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Dynamic IP", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
@@ -3218,7 +3222,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = _ProductAccessType,
                             ProductDesc = "Data",
                             ProductDetail1 = "Dynamic IP",
-                            Fixed = "Y"
+                            //Fixed = "Y"
                         });
                     if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Security Compliance", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
@@ -3226,10 +3230,10 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "Wireless Mobility",
                             ProductType = "Enhanced Feature",
-                            AccessType = _ProductAccessType, //Cellular
+                            AccessType = _ProductAccessType, 
                             ProductDesc = "Data",
                             ProductDetail1 = "MOBILE SECURITY/COMPLIANCE",
-                            Fixed = "Y"
+                            //Fixed = "Y"
                         });
                     // todo : CyberReef|a9M76000000GtcBEAS, Motus Management License | a9M76000000GtcCEAS,AT & T International Services| a9M76000000GtcDEAS
 
@@ -3254,6 +3258,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
+                    List<PimProduct> _simCarrierSelected = new();
                     #region Response Filter 
 
                     //Step1: Find Equipment like Smartphone
@@ -3269,6 +3274,8 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(s => s.callerQueryId != itemNoMatchEquipment.callerQueryId);
 
                     }
+
+                    
                     //Step1: Find Right SimCard from equipment PackageDetail and by SimCarrierName/SecondarySimCarrierName
                     if (!string.IsNullOrEmpty(_SmartPhone.packageDetail))
                     {
@@ -3276,7 +3283,7 @@ namespace ServiceAvailabilityAPI.Services
                         //Sim Card [Max 2] : filter by productCode and compatibleServiceProviderName
                         //With PackageDetail: which can be multiple
                         List<string> packageDetails = _SmartPhone.packageDetail.Split(",", StringSplitOptions.TrimEntries).ToList();
-                        List<PimProduct> _simCarrierSelected = new();
+                        
 
                         var _SIMCardList = pimResponseData.Where(p => p.productDesc == "SIM CARD" && p.hasErrors == false).ToList();
                         if (_SIMCardList?.Count > 0)
@@ -3324,7 +3331,7 @@ namespace ServiceAvailabilityAPI.Services
                                     var simcarrierItem = _simCarrierSelected.ElementAt(i);
                                     if (simcarrierItem == null) break;
                                 }
-                                catch (Exception e)
+                                catch (Exception)
                                 {
                                     break;
                                 }
@@ -3332,8 +3339,11 @@ namespace ServiceAvailabilityAPI.Services
                                 var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
                                      .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
 
-                                DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
-                                selectedDataPlan.Add(DataPlanGroupInd);
+                                if (DataPlanGroupInd != null)
+                                {
+                                    DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
+                                    selectedDataPlan.Add(DataPlanGroupInd);
+                                }
                             }
 
                             //Remove none filtered ones
@@ -3353,9 +3363,9 @@ namespace ServiceAvailabilityAPI.Services
                     #region Optional Services : Updated externalQuoteLocationProductID
                     if (!string.IsNullOrEmpty(product.OptionalServices))
                     {
-                        void FilterResponse_OptionalService(string optionService, string detail1)
+                        void FilterResponse_OptionalService_AddExternalID(string optionService, string detail1)
                         {
-                            var pc = OptionalServices.Where(p => p.Split("|", StringSplitOptions.TrimEntries).Contains(optionService, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var pc = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(optionService, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                             if (pc != null)
                             {
                                 string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3363,10 +3373,54 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
-                        FilterResponse_OptionalService("Noverage - Overage Protection Plan", "Data Overage");
-                        FilterResponse_OptionalService("Static IP", "Static IP");
-                        FilterResponse_OptionalService("Dynamic IP", "Dynamic IP");
-                        FilterResponse_OptionalService("Security Compliance", "MOBILE SECURITY/COMPLIANCE");
+                        FilterResponse_OptionalService_AddExternalID("Noverage - Overage Protection Plan", "Data Overage");
+                        var pcOverage = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Noverage - Overage Protection Plan", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pcOverage != null)
+                        {
+                            //now filter vendor with primary simcarrier vendor
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Data Overage").FirstOrDefault();
+                            if (selectedIndex != null)
+                            {
+                                pimResponseData.RemoveAll(p => p.productDetail1 == "Data Overage" && p.index != selectedIndex.index);
+                            }
+                        }
+
+
+                        FilterResponse_OptionalService_AddExternalID("Static IP", "Static IP");
+                        var pcStaticIP = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Static IP", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pcStaticIP != null)
+                        {
+                            //now filter vendor with primary simcarrier vendor
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed =="YES").FirstOrDefault();
+                            if (selectedIndex != null)
+                            {
+                                pimResponseData.RemoveAll(p => p.productDetail1 == "Static IP" && p.index != selectedIndex.index);
+                            }
+                        }
+
+                        FilterResponse_OptionalService_AddExternalID("Dynamic IP", "Dynamic IP");
+                        var pcDynamicIP = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Dynamic IP", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pcDynamicIP != null)
+                        {
+                            //now filter vendor with primary simcarrier vendor
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed == "YES").FirstOrDefault();
+                            if (selectedIndex != null)
+                            {
+                                pimResponseData.RemoveAll(p => p.productDetail1 == "Dynamic IP" && p.index != selectedIndex.index);
+                            }
+                        }
+
+                        FilterResponse_OptionalService_AddExternalID("Security Compliance", "MOBILE SECURITY/COMPLIANCE");
+                        var pcSecurity = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Security Compliance", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        if (pcSecurity != null)
+                        {
+                            //now filter vendor with primary simcarrier vendor
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "MOBILE SECURITY/COMPLIANCE" && c.Fixed == "YES").FirstOrDefault();
+                            if (selectedIndex != null)
+                            {
+                                pimResponseData.RemoveAll(p => p.productDetail1 == "MOBILE SECURITY/COMPLIANCE" && p.index != selectedIndex.index);
+                            }
+                        }
                         // todo : CyberReef|a9M76000000GtcBEAS, Motus Management License | a9M76000000GtcCEAS,AT & T International Services| a9M76000000GtcDEAS
 
                     }
