@@ -3166,7 +3166,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "Service",
                         AccessType = _ProductAccessType,
                         ProductDesc = "Data",
-                        ProductDetail1 = _MobilityPlan.Contains("Pooled") ? "Pooled Connection" : "Individual Connection",
+                        ProductDetail1 = _MobilityPlan.Contains("Pooled") || _MobilityPlan.Contains("M2M") ? "Pooled Connection" : "Individual Connection",
                         ProductDetail2 = "Monthly Service",
 
                         DataPlan = _dataPlan,
