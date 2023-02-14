@@ -2096,16 +2096,6 @@ namespace ServiceAvailabilityAPI.Services
                             : product.Term.ToLower().Contains("mtm")
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
-                _pimSearchList.Add(new PimSearch()
-                {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)),
-                    ProductFamily = "WIRELESS MOBILITY",
-                    ProductDesc = "EPIK EDGE",
-                    ProductCodeDesc = "EPIK 4 PORT - FIRE ALARM BUNDLE",
-                    VendorName = "EPIK"
-                    // ContractTerm = _term
-                });
-
                 // DID Bundle
                 _pimSearchList.Add(new PimSearch()
                 {
