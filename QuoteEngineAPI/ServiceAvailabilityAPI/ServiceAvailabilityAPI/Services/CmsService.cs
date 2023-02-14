@@ -540,6 +540,127 @@ namespace ServiceAvailabilityAPI.Services
 
             return true;
         }
+
+        public async Task<bool> QueryCmsApiForEpik(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - ", quoteRequestLocationProductId);
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    int numTerm = 0;
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    {
+                        CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                        #region Apply Request Filter: update from above db resultset
+                        if (numTerm == 0)
+                        {
+                            string[] split = cmsProductDetailsDto.ContractTerm.Split(' ');
+                            if (split.Length > 0)
+                            {
+                                Int32.TryParse(split[0], out numTerm);
+                            }
+                        }
+                        cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                        cmsRequest.ProductLayer = "Voice";
+                        cmsRequest.ProductType = "Epik Edge";
+                        cmsRequest.ProductAccessType = "Cellular";
+                        cmsRequest.VendorName = "GRANITE";
+                        if (cmsProductDetailsDto.ProductType.Contains("Software", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            cmsRequest.ProductElementType = "Per Line";
+                        }
+                        else
+                        {
+                            cmsRequest.ProductElementType = "Per Box";
+                        } 
+                        #endregion
+
+                        cmsApiRequests.Add(cmsRequest);
+                    }
+
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "EPIK");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+
+                        #region Response Filter
+
+                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                        foreach (var cmsResponse in dto)
+                        {
+                            if (!string.IsNullOrEmpty(cmsResponse.ProductName))
+                            {
+                                if (cmsResponse.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    cmsResponse.Cost /= 36;
+                                }
+                                else if (cmsResponse.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    if (numTerm != 0)
+                                    {
+                                        cmsResponse.Cost = cmsResponse.Cost / (numTerm * 12);
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                    }
+                                }
+                            }                            
+                        }
+                        #endregion
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            return false;
+                        }
+
+                    }
+
+                    //No returned from CMS Api or save failed
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+
+            return true;
+        }
+
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);

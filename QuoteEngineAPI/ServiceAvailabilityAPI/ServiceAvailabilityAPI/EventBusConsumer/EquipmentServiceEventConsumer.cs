@@ -85,7 +85,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         }
                     }
                     else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
+                    {
                         _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
+
+                        if (_pimResponse != null)
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(context.Message.QuoteRequestLocationProductId, true);
+                        }
+                    }
+                        
 
 
                     //publish the response.
