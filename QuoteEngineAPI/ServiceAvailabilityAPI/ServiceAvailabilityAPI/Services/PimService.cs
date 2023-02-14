@@ -2695,17 +2695,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //1.Feature: Granite Connector
                     if (productCode.Contains("Granite Connector", StringComparer.InvariantCultureIgnoreCase))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "FEATURE",
-                            ProductDesc = "HOSTED PBX",
-                            ProductDetail1 = "SWITCH FEATURES",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Granite Connector",
-                            ContractTerm = _term
-                        });
+                        _pimSearchList.Add(GetPIMSearchRecordForVoip_GraniteConnector(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
 
                     //2.FEATURE: Click to Dial
                     if (productCode.Contains("Click to Dial", StringComparer.InvariantCultureIgnoreCase))
@@ -2768,17 +2758,7 @@ namespace ServiceAvailabilityAPI.Services
                     
                     //3.Feature: Monitored Call Recording
                     if (productCode.Contains("Monitored Call Recording", StringComparer.InvariantCultureIgnoreCase))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "FEATURE",
-                            ProductDesc = "HOSTED PBX",
-                            ProductDetail1 = "SWITCH FEATURES",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Monitored Call Recording",
-                            ContractTerm = _term
-                        });
+                        _pimSearchList.Add(GetPIMSearchRecordForVoip_CallRecording(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
 
                     //4.Feature: Compliance Call Recording
                     if (productCode.Contains("Compliance Call Recording", StringComparer.InvariantCultureIgnoreCase))
@@ -2799,19 +2779,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     //1. ACD Steering
                     if (productCode.Contains("ACD Steering", StringComparer.InvariantCultureIgnoreCase))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "SOFTWARE",
-                            ProductGroup = "PBX OBJECT",
-                            ProductDesc = "ACD",
-                            ProductDetail1 = "STEERING NUMBER",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "ACD Steering Number",
-                            ContractTerm = _term
-                        });
-
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_ACD(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term)
+                            );
+                    
                     //2. GOLD
                     if (productCode.Contains("GOLD", StringComparer.InvariantCultureIgnoreCase))
                         _pimSearchList.Add(new PimSearch()
@@ -2860,7 +2831,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //4. TELAGENT
+                    //4. REATAIL IVR: TELAGENT
                     if (productCode.Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -2890,7 +2861,7 @@ namespace ServiceAvailabilityAPI.Services
                             );
                     #endregion
 
-                    #region Equipement
+                    #region Equipment
                     //Router : As told Only one equipment will be sending
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
@@ -3028,6 +2999,21 @@ namespace ServiceAvailabilityAPI.Services
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                             );
+
+                    //Cloud Contact
+                    if (productCode.Contains("ACD", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_ACD(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term)
+                            );
+
+                    //Granite Connector
+                    if (productCode.Contains("Granite Connector", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(GetPIMSearchRecordForVoip_GraniteConnector(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
+
+                    //Call Recording
+                    if (productCode.Contains("Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(GetPIMSearchRecordForVoip_CallRecording(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
+
                 }
 
                 #endregion
@@ -3062,32 +3048,47 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     #region Load ProductOptionID belonging to ProductCode in externalQuoteLocationProductID
+                    
+                    //if (productCode != null)
+                    //{
+                    //    string pc = string.Empty;
 
-                    if (productCode != null)
-                    {
-                        string pc = string.Empty;
+                    //    pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    //    if (pc != null)
+                    //    {
+                    //        string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                    //        pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                    //    }
 
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
+                    //    pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    //    if (pc != null)
+                    //    {
+                    //        string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                    //        pimResponseData.Where(c => c.productCodeDesc == "Easy Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                    //    }
 
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Easy Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
+                    //    pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    //    if (pc != null)
+                    //    {
+                    //        string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                    //        pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                    //    }
 
-                        pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
-                        if (pc != null)
-                        {
-                            string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                        }
-                    }
+                    //    pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("ACD", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    //    if (pc != null)
+                    //    {
+                    //        string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                    //        pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                    //    }
+
+                    //    pc = productCode.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Granite Connector", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    //    if (pc != null)
+                    //    {
+                    //        string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                    //        pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                    //    }
+                    //}
+                    
                     #endregion
 
                     
@@ -3196,6 +3197,79 @@ namespace ServiceAvailabilityAPI.Services
                     ProductCode = "VP-IND-EAA-001"
                 };
         }
+
+        /// <summary>
+        /// Cloud Contact
+        /// </summary>
+        /// <param name="PartnerResponseLocationProductID"></param>
+        /// <param name="countPimCallId"></param>
+        /// <param name="_term"></param>
+        /// <returns></returns>
+        public PimSearch GetPIMSearchRecordForVoip_ACD(string PartnerResponseLocationProductID, int countPimCallId, string _term)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "SOFTWARE",
+                    ProductGroup = "PBX OBJECT",
+                    ProductDesc = "ACD",
+                    ProductDetail1 = "STEERING NUMBER",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCodeDesc = "ACD Steering Number",
+                    ContractTerm = _term
+                };
+        }
+
+        /// <summary>
+        /// Granite Connector: Feature
+        /// </summary>
+        /// <param name="PartnerResponseLocationProductID"></param>
+        /// <param name="countPimCallId"></param>
+        /// <param name="_term"></param>
+        /// <returns></returns>
+        public PimSearch GetPIMSearchRecordForVoip_GraniteConnector(string PartnerResponseLocationProductID, int countPimCallId, string _term)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "FEATURE",
+                    ProductDesc = "HOSTED PBX",
+                    ProductDetail1 = "SWITCH FEATURES",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCodeDesc = "Granite Connector",
+                    ContractTerm = _term
+                };
+        }
+
+        /// <summary>
+        /// Call Recording : feature
+        /// </summary>
+        public PimSearch GetPIMSearchRecordForVoip_CallRecording(string PartnerResponseLocationProductID, int countPimCallId, string _term)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "FEATURE",
+                    ProductDesc = "HOSTED PBX",
+                    ProductDetail1 = "SWITCH FEATURES",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    ProductCodeDesc = "Monitored Call Recording",
+                    ContractTerm = _term
+                };
+        }
+
         #endregion
 
         #region VoIP - Business SIP
@@ -3765,9 +3839,6 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 List<PimSearch> _pimSearchList = new();
-                int countPimCall = 0;
-
-
 
                 List<string> _optionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
                 //e.g 
