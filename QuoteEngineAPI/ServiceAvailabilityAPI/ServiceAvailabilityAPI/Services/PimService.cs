@@ -1068,7 +1068,20 @@ namespace ServiceAvailabilityAPI.Services
                     //2. BB IP Block
                     if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
                     {
-                        //nothing : IP BLOCK
+                        listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "BROADBAND", //item.ProductFamily,
+                                    ProductType = "FEATURE",
+                                    ProductGroup = item.GraniteProductGroup,
+                                    AccessType = item.GraniteAccessType,
+                                    ProductDesc = "INTERNET ACCESS",
+                                    ProductDetail1 = item.IpType,
+                                    ProductDetail2 = "IP BLOCK",
+                                    VendorName = itemGrtVendor,
+                                    ContractTerm = _term,
+                                });
                     }
                     else
                     {
