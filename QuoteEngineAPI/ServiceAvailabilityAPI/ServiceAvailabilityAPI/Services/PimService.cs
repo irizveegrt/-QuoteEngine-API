@@ -1066,9 +1066,11 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     //2. BB IP Block
-                    if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                    if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
                     {
-                        listPimSearch.Add(
+                        if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
+                        {
+                            listPimSearch.Add(
                                 new PimSearch()
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
@@ -1082,10 +1084,7 @@ namespace ServiceAvailabilityAPI.Services
                                     VendorName = itemGrtVendor,
                                     ContractTerm = _term,
                                 });
-                    }
-                    else
-                    {
-                        if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
+                        } else
                         {
                             listPimSearch.Add(
                                 new PimSearch()
@@ -1109,7 +1108,6 @@ namespace ServiceAvailabilityAPI.Services
                                 });
                         }
                     }
-
 
                     //3. Installation: 
                     if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
