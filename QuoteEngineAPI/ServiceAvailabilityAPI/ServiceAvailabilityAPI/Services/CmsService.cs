@@ -620,14 +620,6 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }                            
                         }
-
-
-                        //Lastly again //Filter one if still exists more for same id - For ALL incase
-/*                        {
-                            var item = dto.OrderBy(c => c.Cost).FirstOrDefault();
-                            dto.RemoveAll(s => s.Index != item.Index);
-                        }*/
-
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
