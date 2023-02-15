@@ -43,6 +43,7 @@ namespace NetworkIntelligence.Services
                       callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
                     : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
+                    : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
 
 
