@@ -601,6 +601,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         // Filtering result set to have only unique product names
                         dto = dto.GroupBy(z => z.ProductName).Select(z => z.First()).ToList();
+                        dto.RemoveAll(s => s.ProductName == "8PTL0/A");
 
                         foreach (var cmsResponse in dto)
                         {
