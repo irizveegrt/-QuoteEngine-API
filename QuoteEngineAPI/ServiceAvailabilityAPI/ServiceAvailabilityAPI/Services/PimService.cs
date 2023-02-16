@@ -17,6 +17,12 @@ using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Reflection.Metadata;
+using static ServiceAvailabilityAPI.Models.VerizonResponse;
+using System.Text;
+using static ServiceAvailabilityAPI.Models.WindstreamResponse;
+using MassTransit;
+using static MassTransit.Util.ChartTable;
+using System.Text.RegularExpressions;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -2365,7 +2371,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
                 
                 //2.Feature: Local Usage Package: Merged Voice- Local Unlimited Usage
-                if (productCode!=null && productCode.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Local Usage Package", StringComparer.InvariantCultureIgnoreCase)))
+                if (productCode!=null && IsProductCodeAvailable(productCode, "Local Usage Package"))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2577,6 +2583,10 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
+        protected bool IsProductCodeAvailable(List<string> productDesc, string searchCode) =>
+            productDesc.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(searchCode, StringComparer.InvariantCultureIgnoreCase));
+            
+
         public async Task<PimResponse> QueryPIMApiForHPBX(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForHPBX QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
@@ -2604,7 +2614,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region HOSTED PBX
 
                     //1.Base Seat
-                    if ( productCode.Contains("Base Seat", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Base Seat"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2618,7 +2628,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //2.Executive Seat
-                    if (productCode.Contains("Executive Seat", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Executive Seat"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2632,7 +2642,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //3.Business Seat
-                    if (productCode.Contains("Business Seat", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Business Seat"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2646,7 +2656,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4.Meeting Size Upgrade (25 participants)
-                    if (productCode.Contains("Meeting Size Upgrade (25 participants)", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Meeting Size Upgrade (25 participants)"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2660,7 +2670,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //5.Meeting Size Upgrade (100 participants)
-                    if (productCode.Contains("Meeting Size Upgrade (100 participants)", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Meeting Size Upgrade (100 participants)"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2674,7 +2684,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //6.Feature: Voice Operator Panel
-                    if (productCode.Contains("Voice Operator Panel", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Voice Operator Panel"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2688,7 +2698,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //7.Additional Call Path
-                    if (productCode.Contains("Additional Call Path", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Additional Call Path"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2705,11 +2715,11 @@ namespace ServiceAvailabilityAPI.Services
                     #region Granite Connector
 
                     //1.Feature: Granite Connector
-                    if (productCode.Contains("Granite Connector", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Granite Connector"))
                         _pimSearchList.Add(GetPIMSearchRecordForVoip_GraniteConnector(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
 
                     //2.FEATURE: Click to Dial
-                    if (productCode.Contains("Click to Dial", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Click to Dial"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2723,7 +2733,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //3.Feature: Embedded Connector
-                    if (productCode.Contains("Embedded Connector", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Embedded Connector"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2740,7 +2750,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region Call Recording
 
                     //1.Feature: Live Monitoring
-                    if (productCode.Contains("Live Monitoring", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Live Monitoring"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2754,7 +2764,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                    //2.Feature: Call Recording
-                    if (productCode.Contains("Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Call Recording"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2768,11 +2778,11 @@ namespace ServiceAvailabilityAPI.Services
                         });
                     
                     //3.Feature: Monitored Call Recording
-                    if (productCode.Contains("Monitored Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Monitored Call Recording"))
                         _pimSearchList.Add(GetPIMSearchRecordForVoip_CallRecording(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
 
                     //4.Feature: Compliance Call Recording
-                    if (productCode.Contains("Compliance Call Recording", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Compliance Call Recording"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2789,13 +2799,13 @@ namespace ServiceAvailabilityAPI.Services
                     #region Cloud contact Center
 
                     //1. ACD Steering
-                    if (productCode.Contains("ACD Steering", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "ACD Steering"))
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_ACD(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term)
                             );
                     
                     //2. GOLD
-                    if (productCode.Contains("GOLD", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "GOLD"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2811,7 +2821,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //3. SILVER
-                    if (productCode.Contains("SILVER", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "SILVER"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2827,7 +2837,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. PLATINUM
-                    if (productCode.Contains("PLATINUM", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "PLATINUM"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2843,7 +2853,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. REATAIL IVR: TELAGENT
-                    if (productCode.Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "TELAGENT"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2860,13 +2870,13 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     #region Other: Premium AA, Easy AA
-                    if (productCode.Contains("Easy AA", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Easy AA"))
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_EAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                             );
 
                     //7.Enhanced Feature: Premium Auto Attendant
-                    if (productCode.Contains("Premium AA", StringComparer.InvariantCultureIgnoreCase))
+                    if (IsProductCodeAvailable(productCode, "Premium AA"))
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                             );
@@ -3024,6 +3034,10 @@ namespace ServiceAvailabilityAPI.Services
                     //Call Recording
                     if (productCode.Contains("Call Recording", StringComparer.InvariantCultureIgnoreCase))
                         _pimSearchList.Add(GetPIMSearchRecordForVoip_CallRecording(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term));
+
+                    //Multiline Hunt Group
+                    if (productCode.Contains("Multiline Hunt Group", StringComparer.InvariantCultureIgnoreCase))
+                        _pimSearchList.Add(GetPIMSearchRecordForVoip_MultiHunt(product.QuoteRequestLocationProductId.ToString(), ++countPimCall));
 
                 }
 
@@ -3281,6 +3295,23 @@ namespace ServiceAvailabilityAPI.Services
                 };
         }
 
+        public PimSearch GetPIMSearchRecordForVoip_MultiHunt(string PartnerResponseLocationProductID, int countPimCallId)
+        {
+            List<PimSearch> listPimSearch = new List<PimSearch>();
+        
+            return
+                new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                    ProductFamily = "VoIP",
+                    ProductType = "FEATURE",
+                    ProductGroup = "BUSINESS GROUP",
+                    ProductDesc = "HOSTED PBX",
+                    ProductCodeDesc = "Multi - Line Hunt Group Pilot",
+                    ProductDetail1 = "MLHG",
+                    ProductCode = "VP-BG-HPBX-MLHG-001"
+                };
+        }
         #endregion
 
         #region VoIP - Business SIP
@@ -3349,7 +3380,100 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "DID NEW",
                         ProductDetail2 = "MONTHLY SERVICE",
                         ContractTerm = _term
-                    });             
+                    });
+
+                //4 e911 Registration
+                if (productCode != null && productCode.Contains("e911", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "ENHANCED FEATURE",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductCodeDesc = "Business SIP Trunking",
+                        ProductDetail1 = "E911",
+                        ProductDetail2 = "E911 ADDITIONAL REGISTRATION",
+                        ContractTerm = _term
+                    });
+
+                //5 SIP COMM PORTAL:
+                if (productCode != null && productCode.Contains("SIP COMM PORTAL", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "SOFTWARE",
+                        AccessType = "BUSINESS SIP TRUNK",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductGroup = "PBX OBJECT",
+                        //ProductCodeDesc = "Business SIP Trunking",
+                        ProductDetail1 = "PORTAL",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });
+
+                //6 Direct TRUNK Overflow
+                if (productCode != null && productCode.Contains("Direct TRUNK Overflow", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "FEATURE",
+                        AccessType = "BUSINESS SIP TRUNK",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductGroup = "PBX OBJECT",
+                        ProductDetail1 = "ROUTING",
+                        ProductDetail2 = "OVERFLOW",
+                        ContractTerm = _term
+                    });
+
+                //7 Toll Free Number
+                if (productCode != null && productCode.Contains("Toll Free Number", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "FEATURE",
+                        AccessType = "BUSINESS SIP TRUNK",
+                        ProductDesc = "TOLL - FREE NUMBER",
+                        ProductGroup = "PBX OBJECT",
+                        ProductDetail1 = "SUBSCRIBER",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });
+
+                //8 LD Usage Package
+                if (productCode != null && productCode.Contains("LD Usage Package", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "FEATURE",
+                        AccessType = "BUSINESS SIP TRUNK",
+                        ProductDesc = "Emulated POTS",
+                        ProductGroup = "PBX OBJECT",
+                        ProductCodeDesc = "Merged Voice - LD Unlimited Usage",
+                        ProductDetail1 = "USAGE",
+                        //ProductDetail2 = "MONTHLY SERVICE",
+                        ProductCode = "VP-BG-EP-ULD-001",
+                        ContractTerm = _term
+                    });
+
+                //9 Bursting SIP Call Path
+                    if (productCode != null && productCode.Contains("Bursting SIP Call Path", StringComparer.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "FEATURE",
+                        ProductDesc = "BUSINESS SIP TRUNK",
+                        ProductGroup = "PBX OBJECT",
+                        ProductCodeDesc = "SIP Bursting",
+                        ProductDetail1 = "USAGE",
+                        ProductDetail2 = "BURSTING",
+                        ProductCode = "VP-PBX-BST-BUR-001",
+                        ContractTerm = _term
+                    });
 
                 #endregion
 
