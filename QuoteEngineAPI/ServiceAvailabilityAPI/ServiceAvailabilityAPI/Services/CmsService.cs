@@ -570,7 +570,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                         cmsRequest.ProductLayer = "Voice";
-                        cmsRequest.ProductType = cmsProductDetailsDto.ProductType.ToString();
+                        cmsRequest.ProductType = "Epik Edge";
                         cmsRequest.ProductAccessType = "Cellular";
                         cmsRequest.VendorName = "GRANITE";
                         if (cmsProductDetailsDto.ProductType.Contains("Software", StringComparison.InvariantCultureIgnoreCase))
@@ -598,6 +598,9 @@ namespace ServiceAvailabilityAPI.Services
                         #region Response Filter
 
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                        // Filtering result set to have only unique product names
+                        dto = dto.GroupBy(z => z.ProductName).Select(z => z.First()).ToList();
 
                         foreach (var cmsResponse in dto)
                         {
