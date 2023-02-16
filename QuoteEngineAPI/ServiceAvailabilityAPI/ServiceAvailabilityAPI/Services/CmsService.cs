@@ -570,7 +570,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                         cmsRequest.ProductLayer = "Voice";
-                        cmsRequest.ProductType = "Epik Edge";
+                        cmsRequest.ProductType = cmsProductDetailsDto.ProductType.ToString();
                         cmsRequest.ProductAccessType = "Cellular";
                         cmsRequest.VendorName = "GRANITE";
                         if (cmsProductDetailsDto.ProductType.Contains("Software", StringComparison.InvariantCultureIgnoreCase))
