@@ -23,11 +23,29 @@ namespace QuoteEngineAPI.Service
         private readonly ILogger<QuoteAutoResponseService> _logger;
         private readonly QuoteRepository _quoteRepository;
         private readonly ServerConfiguration _config;
+        private string _environment;
+        private bool _isSIT = false;
+        private bool _useCustomEnv = false;
+        private string Env_BaseUrl = "";
+        private string Env_Username = "";
+        private string Env_Password = "";
+        private string Env_ClientID = "";
+        private string Env_ClientSecret = "";
+
+
+
+
+
+
+
+
         public QuoteAutoResponseService(ILogger<QuoteAutoResponseService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository)
         {
             _logger = logger; 
             _config = config.CurrentValue; 
-            _quoteRepository = quoteRepository; 
+            _quoteRepository = quoteRepository;
+            _isSIT = _config?.AddressUrl == "https://qeadsvsit.granitenet.com";
+            _useCustomEnv = false;
         }
 
 
@@ -61,14 +79,59 @@ namespace QuoteEngineAPI.Service
             {
                  bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
                 if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
-                try
-                {
-                    if (IsAllPimCallDone)
-                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
-                    else
-                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                    try
+                    {
+                        if (IsAllPimCallDone)
+                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                        else
+                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
 
-                    #region Auto Push to A3
+                        #region Auto Push to A3
+                        try {
+                            if (_isSIT)  // if SIT env
+                            {
+                                //get environment
+                                var quoteRequest = await _quoteRepository.GetQuoteRequest(quoteId.ToString());
+                                _environment = quoteRequest.Environment;
+                                if (!string.IsNullOrEmpty(_environment)) {
+                                    if (_config.Env1_BaseUrl == _environment)
+                                    {
+                                        _useCustomEnv = true;
+                                        Env_BaseUrl = _config.Env1_BaseUrl;
+                                        Env_ClientID = _config.Env1_ClientID;
+                                        Env_ClientSecret = _config.Env1_ClientSecret;
+                                        Env_Username = _config.Env1_Username;
+                                        Env_Password = _config.Env1_Password;
+                                    }
+                                    else if (_config.Env2_BaseUrl == _environment)
+                                    {
+                                        _useCustomEnv = true;
+                                        Env_BaseUrl = _config.Env2_BaseUrl;
+                                        Env_ClientID = _config.Env2_ClientID;
+                                        Env_ClientSecret = _config.Env2_ClientSecret;
+                                        Env_Username = _config.Env2_Username;
+                                        Env_Password = _config.Env2_Password;
+                                    }
+                                    else if (_config.Env3_BaseUrl == _environment)
+                                    {
+                                        _useCustomEnv = true;
+                                        Env_BaseUrl = _config.Env3_BaseUrl;
+                                        Env_ClientID = _config.Env3_ClientID;
+                                        Env_ClientSecret = _config.Env3_ClientSecret;
+                                        Env_Username = _config.Env3_Username;
+                                        Env_Password = _config.Env3_Password;
+                                    }
+                                    else
+                                    {
+                                        _useCustomEnv = false;
+                                    }
+                                }
+                            }
+                        }
+                        catch(Exception ex)
+                        {
+                            _logger.LogInformation("QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} ", quoteId,ex.Message);
+                        }
                     var result = await GetQuoteA3Response(quoteId);
                     if (result != null)
                     {
@@ -105,25 +168,50 @@ namespace QuoteEngineAPI.Service
                     foreach(A3Request a3Request in a3RequestBatch)
                     if (!string.IsNullOrEmpty(access_token))
                     {
-                        var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                        _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
-                        using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                        JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                            if (_isSIT && _useCustomEnv)
+                            {
+                                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                                _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
+                                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
-                        var client = new RestClient(_config.BaseUrl);
-                        var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                            .AddHeader("Authorization", "Bearer " + access_token)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddHeader("Origin", _config.SFOrigin == null ? " ": _config.SFOrigin)
-                            .AddJsonBody(_a3RequestBodyJsonElement);
-                        _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
-                        //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
-                        var a3Response =await client.PostAsync(a3RestRequest);
+                                var client = new RestClient(Env_BaseUrl);
+                                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                                    .AddHeader("Authorization", "Bearer " + access_token)
+                                    .AddHeader("Content-Type", "application/json")
+                                    .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                                    .AddJsonBody(_a3RequestBodyJsonElement);
+                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", Env_BaseUrl, _config.ServiceRoute);
+                                //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
+                                var a3Response = await client.PostAsync(a3RestRequest);
 
-                        var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                        _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+                                _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
 
-                        contentReturned.Add(a3Response.Content);
+                                contentReturned.Add(a3Response.Content);
+                            }
+                            else
+                            {
+                                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                                _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
+                                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+
+                                var client = new RestClient(_config.BaseUrl);
+                                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                                    .AddHeader("Authorization", "Bearer " + access_token)
+                                    .AddHeader("Content-Type", "application/json")
+                                    .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                                    .AddJsonBody(_a3RequestBodyJsonElement);
+                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
+                                //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
+                                var a3Response = await client.PostAsync(a3RestRequest);
+
+                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+                                _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+
+                                contentReturned.Add(a3Response.Content);
+                            }
                     }
                     return contentReturned;
                 }
@@ -144,25 +232,49 @@ namespace QuoteEngineAPI.Service
         {
             try
             {
-
-                var client = new RestClient(_config.BaseUrl);
-                
-                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                    .AddParameter("grant_type", _config.GrantType)
-                    .AddParameter("client_id", _config.ClientID)
-                    .AddParameter("client_secret", _config.ClientSecret)
-                    .AddParameter("username", _config.Username)
-                    .AddParameter("password", _config.Password);
-
-                var restResponse = client.ExecuteAsync(restRequest);
-                var restResult = restResponse.Result;
-
-                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                if (_isSIT && _useCustomEnv)
                 {
-                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
-                    var token = tokenResponse["access_token"].ToString();
-                    return token;// tokenResponse["access_token"].toString();
+                    var client = new RestClient(Env_BaseUrl);
 
+                    var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                        .AddParameter("grant_type", _config.GrantType)
+                        .AddParameter("client_id", Env_ClientID)
+                        .AddParameter("client_secret", Env_ClientSecret)
+                        .AddParameter("username", Env_Username)
+                        .AddParameter("password", Env_Password);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                        var token = tokenResponse["access_token"].ToString();
+                        return token;// tokenResponse["access_token"].toString();
+
+                    }
+                }
+                else
+                {
+                    var client = new RestClient(_config.BaseUrl);
+
+                    var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                        .AddParameter("grant_type", _config.GrantType)
+                        .AddParameter("client_id", _config.ClientID)
+                        .AddParameter("client_secret", _config.ClientSecret)
+                        .AddParameter("username", _config.Username)
+                        .AddParameter("password", _config.Password);
+
+                    var restResponse = client.ExecuteAsync(restRequest);
+                    var restResult = restResponse.Result;
+
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                        var token = tokenResponse["access_token"].ToString();
+                        return token;// tokenResponse["access_token"].toString();
+
+                    }
                 }
             }
             catch (Exception e)
