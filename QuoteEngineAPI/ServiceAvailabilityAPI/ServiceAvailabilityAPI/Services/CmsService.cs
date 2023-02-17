@@ -552,6 +552,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     int numTerm = 0;
+                    var pimIdCMSProductType = new List<(string pimId, string cmsProductType)>();
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
@@ -579,6 +580,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
                         cmsApiRequests.Add(cmsRequest);
+                        pimIdCMSProductType.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.CMSProductType.ToString()));
                     }
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -587,31 +589,33 @@ namespace ServiceAvailabilityAPI.Services
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         #region Response Filter
-                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                        List<CmsApiResponse> dto = new();
 
-                        // Filtering result set to have only unique product names
-                        dto = dto.GroupBy(z => z.ProductName).Select(z => z.First()).ToList();
-                        dto.RemoveAll(s => s.ProductName == "8PTL0/A");
-
-                        foreach (var cmsResponse in dto)
+                        foreach (var item in pimIdCMSProductType)
                         {
-                            if (!string.IsNullOrEmpty(cmsResponse.ProductName))
+
+                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType))
                             {
-                                if (cmsResponse.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
+                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType).FirstOrDefault();
+                                if (!string.IsNullOrEmpty(response.ProductName))
                                 {
-                                    cmsResponse.Cost /= 36;
-                                }
-                                else if (cmsResponse.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
-                                {
-                                    if (numTerm != 0)
+                                    if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        cmsResponse.Cost = cmsResponse.Cost / (numTerm * 12);
+                                        response.Cost /= 36;
                                     }
-                                    else
+                                    else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        if (numTerm != 0)
+                                        {
+                                            response.Cost = response.Cost / (numTerm * 12);
+                                        }
+                                        else
+                                        {
+                                            _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        }
                                     }
                                 }
+                                dto.Add(response);
                             }
                         }
                         #endregion
