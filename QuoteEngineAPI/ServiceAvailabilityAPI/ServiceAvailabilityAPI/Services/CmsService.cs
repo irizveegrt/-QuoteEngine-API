@@ -544,21 +544,18 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForEpik(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - ", quoteRequestLocationProductId);
-
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
-
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
-
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     int numTerm = 0;
+                    var pimIdCMSProductType = new List<(string pimId, string cmsProductType)>();
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
-
                         #region Apply Request Filter: update from above db resultset
                         if (numTerm == 0)
                         {
@@ -580,52 +577,49 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             cmsRequest.ProductElementType = "Per Box";
-                        } 
+                        }
                         #endregion
-
                         cmsApiRequests.Add(cmsRequest);
+                        pimIdCMSProductType.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.CMSProductType.ToString()));
                     }
-
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-
                     cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "EPIK");
-
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
-
                         #region Response Filter
+                        List<CmsApiResponse> dto = new();
 
-                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
-                        // Filtering result set to have only unique product names
-                        dto = dto.GroupBy(z => z.ProductName).Select(z => z.First()).ToList();
-                        dto.RemoveAll(s => s.ProductName == "8PTL0/A");
-
-                        foreach (var cmsResponse in dto)
+                        foreach (var item in pimIdCMSProductType)
                         {
-                            if (!string.IsNullOrEmpty(cmsResponse.ProductName))
+
+                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType))
                             {
-                                if (cmsResponse.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
+                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType).FirstOrDefault();
+                                if (!string.IsNullOrEmpty(response.ProductName))
                                 {
-                                    cmsResponse.Cost /= 36;
-                                }
-                                else if (cmsResponse.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
-                                {
-                                    if (numTerm != 0)
+                                    if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        cmsResponse.Cost = cmsResponse.Cost / (numTerm * 12);
+                                        response.Cost /= 36;
                                     }
-                                    else
+                                    else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        if (numTerm != 0)
+                                        {
+                                            response.Cost = response.Cost / (numTerm * 12);
+                                        }
+                                        else
+                                        {
+                                            _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        }
                                     }
                                 }
-                            }                            
+                                dto.Add(response);
+                            }
                         }
                         #endregion
-
                         cmsApiResponseWrapper.Data = dto;
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
@@ -637,23 +631,18 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             return false;
                         }
-
                     }
-
                     //No returned from CMS Api or save failed
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
                 }
                 else
                 {
                     _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
                     //update status- Final 
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
-
                 }
-
             }
             catch (Exception ex)
             {
@@ -661,9 +650,9 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
-
             return true;
         }
+
 
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
         {
