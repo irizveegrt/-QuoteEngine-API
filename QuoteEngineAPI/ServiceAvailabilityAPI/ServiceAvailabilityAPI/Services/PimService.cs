@@ -16,13 +16,7 @@ using System.Threading.Tasks;
 using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
-using System.Reflection.Metadata;
-using static ServiceAvailabilityAPI.Models.VerizonResponse;
-using System.Text;
-using static ServiceAvailabilityAPI.Models.WindstreamResponse;
 using MassTransit;
-using static MassTransit.Util.ChartTable;
-using System.Text.RegularExpressions;
 
 namespace ServiceAvailabilityAPI.Services
 {
