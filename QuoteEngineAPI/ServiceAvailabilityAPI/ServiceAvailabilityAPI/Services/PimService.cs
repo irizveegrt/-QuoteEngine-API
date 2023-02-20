@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
-using MassTransit;
 
 namespace ServiceAvailabilityAPI.Services
 {
