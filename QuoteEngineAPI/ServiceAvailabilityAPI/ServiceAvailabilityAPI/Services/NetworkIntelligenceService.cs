@@ -202,7 +202,10 @@ namespace NetworkIntelligence.Services
             //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
             {
                 Location location = connectedToFiberBroadbandEvent.Locations;
-                 dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+                if (!string.IsNullOrEmpty(location?.Street) && productType.Contains("Broadband", StringComparison.InvariantCultureIgnoreCase)) {
+                    location.Street = HelperClass.cleanStringToAlphaNumeric(location.Street);
+                }
+                dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
                 try
                 {
