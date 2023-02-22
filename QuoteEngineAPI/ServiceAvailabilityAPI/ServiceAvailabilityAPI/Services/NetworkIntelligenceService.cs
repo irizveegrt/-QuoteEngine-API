@@ -59,7 +59,8 @@ namespace NetworkIntelligence.Services
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations;
             {
-                 dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+
                 try
                 {
                     var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
@@ -202,7 +203,7 @@ namespace NetworkIntelligence.Services
             //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
             {
                 Location location = connectedToFiberBroadbandEvent.Locations;
-                 dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+                dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
                 try
                 {
@@ -440,9 +441,9 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
 
-        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
+        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
         
         #endregion
 
