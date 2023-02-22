@@ -59,10 +59,6 @@ namespace NetworkIntelligence.Services
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations;
             {
-                if (!string.IsNullOrEmpty(location?.Street))
-                {
-                    location.Street = HelperClass.cleanStringToAlphaNumeric(location.Street);
-                }
                 dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
 
                 try
@@ -207,9 +203,6 @@ namespace NetworkIntelligence.Services
             //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
             {
                 Location location = connectedToFiberBroadbandEvent.Locations;
-                if (!string.IsNullOrEmpty(location?.Street) && productType.Contains("Broadband", StringComparison.InvariantCultureIgnoreCase)) {
-                    location.Street = HelperClass.cleanStringToAlphaNumeric(location.Street);
-                }
                 dto = new BuildingSilverResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
                 try
@@ -448,9 +441,9 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
 
-        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
+        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
         
         #endregion
 
