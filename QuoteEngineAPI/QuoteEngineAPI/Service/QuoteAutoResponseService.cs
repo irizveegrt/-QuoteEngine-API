@@ -125,7 +125,7 @@ namespace QuoteEngineAPI.Service
 
                         contentReturned.Add(a3Response.Content);
                     }
-                    return contentReturned;
+                    return contentReturned.Count > 0 ? contentReturned : null;
                 }
 
             }
