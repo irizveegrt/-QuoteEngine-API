@@ -59,7 +59,12 @@ namespace NetworkIntelligence.Services
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations;
             {
-                 dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                if (!string.IsNullOrEmpty(location?.Street))
+                {
+                    location.Street = HelperClass.cleanStringToAlphaNumeric(location.Street);
+                }
+                dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+
                 try
                 {
                     var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
