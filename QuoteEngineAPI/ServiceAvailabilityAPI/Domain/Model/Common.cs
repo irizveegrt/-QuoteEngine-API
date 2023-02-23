@@ -38,6 +38,19 @@ namespace Domain.Model
             return Tuple.Create(num, unit);
 
         }
+
+        public static string cleanStringToAlphaNumeric(string value)
+        {
+            string pattern = @"[^a-zA-Z0-9\s]+";
+            string replacement = "";
+            Regex rgx = new Regex(pattern);
+            string result = rgx.Replace(value, replacement);
+            return Regex.Replace(result, @"\s{2,}", " ").Trim(); // Removes double spaces
+        }
+        public static string cleanStringToNumeric(string value)
+        {
+            return Regex.Replace(value, @"\D", "");
+        }
     }
     public enum ServiceRequestType
     {
