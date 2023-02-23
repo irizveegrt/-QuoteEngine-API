@@ -3997,7 +3997,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (FilterResponse_OptionalService_AddExternalID("Static IP", "Static IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
-                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed == "YES").FirstOrDefault();
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == product.SimCarrierName && c.Fixed == "YES").FirstOrDefault();
                             if (selectedIndex != null)
                             {
                                 pimResponseData.RemoveAll(p => p.productDetail1 == "Static IP" && p.index != selectedIndex.index);
@@ -4007,7 +4007,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (FilterResponse_OptionalService_AddExternalID("Dynamic IP", "Dynamic IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
-                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == _simCarrierSelected[0].vendorName && c.Fixed == "YES").FirstOrDefault();
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == product.SimCarrierName && c.Fixed == "YES").FirstOrDefault();
                             if (selectedIndex != null)
                             {
                                 pimResponseData.RemoveAll(p => p.productDetail1 == "Dynamic IP" && p.index != selectedIndex.index);

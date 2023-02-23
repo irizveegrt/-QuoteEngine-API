@@ -165,9 +165,10 @@ namespace QuoteEngineAPI.Service
 
                     var access_token = GetA3Token();
 
-                    foreach(A3Request a3Request in a3RequestBatch)
                     if (!string.IsNullOrEmpty(access_token))
                     {
+                        foreach (A3Request a3Request in a3RequestBatch)
+                        {
                             if (_isSIT && _useCustomEnv)
                             {
                                 var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
@@ -212,8 +213,10 @@ namespace QuoteEngineAPI.Service
 
                                 contentReturned.Add(a3Response.Content);
                             }
+                        }
+                        return contentReturned.Count>0 ? contentReturned : null;
                     }
-                    return contentReturned;
+                    
                 }
 
             }

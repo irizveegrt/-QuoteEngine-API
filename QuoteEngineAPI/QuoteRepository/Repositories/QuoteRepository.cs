@@ -588,7 +588,7 @@ namespace DomainQE.Repositories
                     {
 
                         location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
-                        var npanxx = location.quoteTelephone.Substring(0, 6);
+                        var npanxx = location.quoteTelephone?.Substring(0, 6);
                     }
                 }
                 catch (Exception ex)
