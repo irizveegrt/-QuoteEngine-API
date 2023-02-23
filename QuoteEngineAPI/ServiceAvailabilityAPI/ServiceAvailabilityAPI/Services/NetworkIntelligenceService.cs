@@ -440,10 +440,10 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ Location.Street +","+ Location.City +","+ Location.State +","+ Location.Country;
+        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl + "&address=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "," + Location.City + "," + Location.State + "," + Location.Country;
 
-        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + Location.Street + "&city=" + Location.City + "&state=" + Location.State;
-        
+        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
+
         #endregion
 
         #region Fields
