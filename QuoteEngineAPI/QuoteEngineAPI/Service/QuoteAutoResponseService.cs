@@ -96,7 +96,7 @@ namespace QuoteEngineAPI.Service
                 var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
                 if (result != null)
                 {
-                  
+
                     List<string> contentReturned = new();
                     List<A3Request> a3RequestBatch = BuildQuoteResponseList(result);
 
@@ -131,9 +131,9 @@ namespace QuoteEngineAPI.Service
                 }
 
             }
-            catch (Exception e )
+            catch (Exception e)
             {
-                _logger.LogError("Error Submitting Quote to A3 :" + quoteId + " Exception - "+  e.Message.ToString());
+                _logger.LogError("Error Submitting Quote to A3 :" + quoteId + " Exception - " + e.Message.ToString());
             }
 
 

@@ -532,8 +532,8 @@ namespace DomainQE.Repositories
 				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
 				new SqlMetaData("Term",SqlDbType.VarChar, 10),
 				new SqlMetaData("IsRouterRequested",SqlDbType.Int),
-				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 50),
-				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 50),
+				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, 100),
+				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 100),
 				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
 				new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
 				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
@@ -560,7 +560,7 @@ namespace DomainQE.Repositories
                     {
 
                         location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
-                        var npanxx = location.quoteTelephone.Substring(0, 6);
+                        var npanxx = location.quoteTelephone?.Substring(0, 6);
                     }
                 }
                 catch (Exception ex)
