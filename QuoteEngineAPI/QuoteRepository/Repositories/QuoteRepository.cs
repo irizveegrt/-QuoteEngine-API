@@ -76,7 +76,7 @@ namespace DomainQE.Repositories
       ,qr.[ExternalQuoteID]
       ,qr.[ExternalQuoteStatus]
 	  ,qr.[Environment]
-  FROM [Quoting].[Quote].[QuoteRequest]
+  FROM [Quoting].[Quote].[QuoteRequest] qr
   where qr.QuoteRequestID = @QuoteRequestID");
 
                 var parameters = new { QuoteRequestID = quoteId };
@@ -269,7 +269,7 @@ namespace DomainQE.Repositories
       ,qrl.[CreatedBy]
       ,qrl.[CreatedDate]
       ,qrl.[UpdatedDate]
-	  [QuoteRequestLocationProductId]
+	  ,[QuoteRequestLocationProductId]
       ,[QuoteLocationProductStatusId]
       ,[ProductFamily]
       ,[ProductType]
