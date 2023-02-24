@@ -2539,7 +2539,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.cableprovider.ToString();
+            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.cableprovider?.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
 
