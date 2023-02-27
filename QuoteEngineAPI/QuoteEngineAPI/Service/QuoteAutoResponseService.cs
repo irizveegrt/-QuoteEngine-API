@@ -96,6 +96,7 @@ namespace QuoteEngineAPI.Service
                                 if (!string.IsNullOrEmpty(_environment)) {
                                     if (_config.Env1_BaseUrl == _environment)
                                     {
+                                        _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} error:{1} ", quoteId, _environment);
                                         _useCustomEnv = true;
                                         Env_BaseUrl = _config.Env1_BaseUrl;
                                         Env_ClientID = _config.Env1_ClientID;
@@ -105,6 +106,8 @@ namespace QuoteEngineAPI.Service
                                     }
                                     else if (_config.Env2_BaseUrl == _environment)
                                     {
+                                        _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} error:{1} ", quoteId, _environment);
+
                                         _useCustomEnv = true;
                                         Env_BaseUrl = _config.Env2_BaseUrl;
                                         Env_ClientID = _config.Env2_ClientID;
@@ -114,6 +117,8 @@ namespace QuoteEngineAPI.Service
                                     }
                                     else if (_config.Env3_BaseUrl == _environment)
                                     {
+                                        _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} error:{1} ", quoteId, _environment);
+
                                         _useCustomEnv = true;
                                         Env_BaseUrl = _config.Env3_BaseUrl;
                                         Env_ClientID = _config.Env3_ClientID;
@@ -123,6 +128,8 @@ namespace QuoteEngineAPI.Service
                                     }
                                     else
                                     {
+                                        _logger.LogInformation("QE- A3 Data Submission invalid env  quoteId:{0} error:{1} ", quoteId, _environment);
+
                                         _useCustomEnv = false;
                                     }
                                 }
@@ -171,6 +178,8 @@ namespace QuoteEngineAPI.Service
                         {
                             if (_isSIT && _useCustomEnv)
                             {
+                                _logger.LogInformation("QE- A3 Data Submission using dyn env quoteId:{0} env:{1} baseUrl:{2}", quoteId, _environment, Env_BaseUrl);
+
                                 var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
                                 _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                                 using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
