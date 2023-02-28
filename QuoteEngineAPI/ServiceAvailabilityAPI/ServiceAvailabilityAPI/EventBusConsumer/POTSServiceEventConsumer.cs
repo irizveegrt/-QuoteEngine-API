@@ -1,4 +1,5 @@
 ﻿using Domain.Configuration;
+using Domain.Model;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -134,15 +135,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         }
                         else
                         {
-                            _logger.LogError("POTSServiceEventConsumer Exception Carrier or State is not Defined");
+                            _logger.LogError($"{LoggingUtils.GetCallerName()} (899e0b45-4eea-481f-a1b2-6cb91a181ab5) Exception: Carrier or State is not Defined");
                             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.FootprintFailedPots.ToString());
-
                         }
-
                     }
                     else
                     {
-                        _logger.LogError("POTSServiceEventConsumer Exception TelephoneNum for Location is Null");
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (f9bbb10b-543b-4c9a-8d97-31817502ded0) Exception: TelephoneNum for Location is Null");
                         await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
                     }
 
@@ -161,7 +160,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError("POTSServiceEventConsumer.Consume Exception {0} ", ex.Message);
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (760de35d-bae0-42d9-9536-967e5e495fb8) Exception: {ex.Message}");
                 }
                 finally
                 {
@@ -171,7 +170,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1cc09544-11ec-4bc5-a21d-8fa615b236d8) Unhandled Exception: {ex.Message}");
             }
 
         }
@@ -211,7 +210,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -226,16 +225,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
 
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (70aec7cc-a93f-4119-9198-7d4d77acf2cd) Awaken Call Exception: {ex.Message}");
             }
         }
 

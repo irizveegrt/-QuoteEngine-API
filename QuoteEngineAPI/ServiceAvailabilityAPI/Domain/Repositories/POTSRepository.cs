@@ -75,8 +75,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError("Error in Calling NPA/NXX {0}", ex.Message.ToString());
-				return NPANXX;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (33bafd66-5b1c-496b-9299-f6fef3c9312d) Exception: {ex.Message}");
+                return NPANXX;
 			}
 
 
@@ -129,7 +129,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError("Error in Calling NPA/NXX {0}", ex.Message.ToString());
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (a6667ee6-1534-43a8-a4e0-749254d9b471) Exception: {ex.Message}");
 				return NPANXX;
 			}
 
@@ -155,7 +155,10 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse [" + quoteRequestId + " (" + dto.Status + ")] - {0}", ex.Message.ToString()); }
+			catch (Exception ex) {
+				isSuccessful = false;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (bbfd0842-7acb-468d-82dd-4226a55c99cf) [{quoteRequestId} ( {dto.Status} )], Exception: {ex.Message}");
+			}
 
 			return isSuccessful;
 		}
@@ -274,15 +277,15 @@ namespace ServiceAvailabilityAPI.Repositories
 					string errorInfo = p.Get<string>("@ErrInfo");
 					if (errorCode != 0)
 					{
-						_logger.LogError($"Error in SavePOTSResponse calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+						_logger.LogError($"Error in SavePOTSResponse calling QuoteDB: {errorInfo} Return Code: {errorCode}");
 						isSuccess = -1;
 					}
 				}
 			}
 			catch(Exception ex)
             {
-				_logger.LogError($"Error in SavePOTSResponse calling QuoteDB:" + ex.ToString());
-				isSuccess = -1;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (70fc4508-cebe-44f4-83ef-513f199de5f6) Exception: {ex.Message}");
+                isSuccess = -1;
 			}
 
 			return isSuccess;
@@ -425,7 +428,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto [" + quoteRequestLocationProductId + "] - {0}", ex.Message.ToString()); }
+			catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (c8fa0206-a62f-4135-891d-85f2343c2df3) [{quoteRequestLocationProductId}], Exception: {ex.Message}");
+			}
 
 			return dtos;
 		}

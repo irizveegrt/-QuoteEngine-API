@@ -26,7 +26,12 @@ namespace ServiceAvailabilityAPI.Controllers
     {
         public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CmsApiClient cmsApiClient, CmsService cmsService)
         {
-            _logger = logger; _config = config.CurrentValue; _networkIntelligenceService = networkIntelligenceService; _quoteRepository = quoteRepository; _cmsApiClient = cmsApiClient; _cmsService = cmsService;
+            _logger = logger; 
+            _config = config.CurrentValue; 
+            _networkIntelligenceService = networkIntelligenceService; 
+            _quoteRepository = quoteRepository;
+            _cmsApiClient = cmsApiClient; 
+            _cmsService = cmsService;
         }
 
         [HttpPost("callconnectedbaseviaproxy")]
@@ -57,13 +62,13 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("networkintelligencequery")]
         public async Task<NetworkIntelligenceResponseDto> NetworkIntelligenceQuery(NetworkIntelligenceRequest networkIntelligenceRequest)
         {
-            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery", networkIntelligenceRequest);
+            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", networkIntelligenceRequest);
 
             ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
 
             var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), false);
 
-            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery", result);
+            _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", result);
 
             return result;
         }
@@ -72,11 +77,11 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("cmsapiquery")]
         public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests, string ProductType)
         {
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery", cmsApiRequests);
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ", cmsApiRequests);
 
             var result = await _cmsApiClient.Query(cmsApiRequests, callType: ProductType);
 
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
 
             return result;
         }
@@ -89,10 +94,10 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ["+ quoteRequestLocationId +"]");
 
             var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
-
+                
             var result = await _cmsService.QueryCmsApiForBroadBand(connectedToFiberBroadbandEvent);
 
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
 
             return result;
         }
@@ -107,7 +112,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var result = await _cmsService.QueryCmsApiForGuardian(quoteRequestLocationProductId);
 
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery", result);
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
 
             return result;
         }

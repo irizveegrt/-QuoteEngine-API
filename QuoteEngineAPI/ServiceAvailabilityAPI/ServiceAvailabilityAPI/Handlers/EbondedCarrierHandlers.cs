@@ -10,6 +10,7 @@ using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
 using Microsoft.Extensions.Logging;
+using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
@@ -50,7 +51,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed GenerateOAuth2TokenAsync", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (de68d10a-a3b3-41cc-b45f-dab1ce0d0d19) Exception: {ex.Message}");
             }
             return returnToken;
         }
@@ -84,7 +85,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed GenerateOAuth2TokenAsync", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3b915eab-6a0e-4a54-9344-5ea6f38255c0) Exception: {ex.Message}");
             }
             return returnToken;
         }
@@ -117,7 +118,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3a21da77-b558-44ff-9d4a-7cf86db84b1d) Exception: {ex.Message}");
             }
             return verizonToken;
         }
