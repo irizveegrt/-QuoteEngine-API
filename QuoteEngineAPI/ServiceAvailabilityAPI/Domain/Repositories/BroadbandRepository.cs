@@ -24,9 +24,10 @@ namespace ServiceAvailabilityAPI.Repositories
 	{
 		public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository, BroadbandRepositoryExtCaching broadbandExt)
 		{
-			_logger = logger;  _databaseOptions = databaseOptions.Value; _quoteRepository = quoteRepository;
-			_broadbandExt = broadbandExt;
-
+			_logger = logger;  
+			_databaseOptions = databaseOptions.Value; 
+			_quoteRepository = quoteRepository;
+            _broadbandExt = broadbandExt;
         }
 
 		public async Task<bool> SaveNetworkIntelligenceApiResponse(NetworkIntelligenceResponseDto dto)
@@ -37,7 +38,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			
 			try
             {
-                //var providerMapping  = await _quoteRepository.GetProviderMapping();
                 var providerMapping = await _broadbandExt.GetProviderMapping();
 
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -56,7 +56,10 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveNetworkIntelligenceApiResponse ["+ (dto != null? dto.QuoteRequestLocationId.ToString(): "n/a") +"] - {0}", ex.ToString()); }
+			catch (Exception ex) {
+				isSuccessful = false;
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (04cc0a4e-ba02-442b-b6df-9c646ba1cce5) [{(dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a")}], Exception: {ex.Message}");
+            }
 
 			return isSuccessful;
 		}
@@ -89,7 +92,10 @@ namespace ServiceAvailabilityAPI.Repositories
 					
 				}
 			}
-			catch (Exception ex) { requestId = -1; _logger.LogError("SaveQueryRequest [" + quoteRequestLocationId.ToString()+ "], RequestTypeID :"+ requestTypeId, ex); }
+			catch (Exception ex) { 
+				requestId = -1;
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (d70f94d1-7c7a-47c1-9b8a-54316d0d9f52) [{quoteRequestLocationId}], RequestTypeID: {requestTypeId}, Exception: ${ex.Message}");
+            }
 
 
 			return requestId;
@@ -103,7 +109,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-                //var providerMapping = await _quoteRepository.GetProviderMapping();
                 var providerMapping = await _broadbandExt.GetProviderMapping();
 
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -125,7 +130,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				}
 			}
 			catch (Exception ex) { 
-				isSuccessful = -1; _logger.LogError("SaveBuildingApiQueryResponse [" + (dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a") + "]", ex); }
+				isSuccessful = -1;
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (6dcedebc-e24f-4af8-bd77-ac2e400a429c) [{(dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a")}], Exception: {ex.Message}");
+            }
 
 			return isSuccessful;
 		}
@@ -188,7 +195,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetConnected2FiberResponse ["+ quoteRequestLocationProductId +"]", ex); }
+			catch (Exception ex) {
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (ac9276f3-3033-49a9-88bc-fab7470d6e1d) [{quoteRequestLocationProductId}], Exception: ${ex.Message}");
+            }
 
 			return dtos;
 		}
@@ -265,7 +274,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetCmsProductDetailsDto ["+ quoteRequestLocationProductId +"] - {0}", ex.Message.ToString() ); }
+			catch (Exception ex) {
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (419bc71f-33e9-49f4-b698-543faa096810) [{quoteRequestLocationProductId}], Exception: {ex.Message}");
+            }
 
 			return dtos;
 		}
@@ -289,7 +300,10 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			} 
-			catch (Exception ex) { isSuccessful = false; _logger.LogError("SaveCmsApiResponse ["+ quoteRequestId +" ("+ dto.Status +")] - {0}", ex.Message.ToString()); }
+			catch (Exception ex) { 
+				isSuccessful = false;
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (a5feda6c-b6b9-4813-a03c-a83c0588ef77) [{quoteRequestId} : ({dto?.Status})], Exception: ${ex.Message}");
+			}
 
 			return isSuccessful;
 		}
@@ -337,12 +351,12 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
-				requestId = -1; _logger.LogError("UpdateA3DefaultShowFlag");// [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
+				requestId = -1;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (197344ea-3f5f-437c-8469-4cf3a9674a30) Exception: {ex.Message}");
 
-
-				return requestId;
+                return requestId;
 			}
 
 			return requestId;
@@ -389,12 +403,12 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
-				requestId = -1; _logger.LogError("QuoteRequestLocationProductID - UpdateA3DefaultShowFlagByLocationProduct : {0}", quoteRequestLocationProductID);
+				requestId = -1;
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (063f86ce-b7e4-436d-b192-bf2e15e3cb50) [{quoteRequestLocationProductID}], Exception: {ex.Message}");
 
-
-				return requestId;
+                return requestId;
 			}
 
 			return requestId;
@@ -448,7 +462,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("Serviceability.GetBroadbandResponseProducts [" + quoteRequestLocationProductID + "]", ex); }
+			catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (9078b977-cf35-4118-96fa-2c0acf19cbfc) [{quoteRequestLocationProductID}], Exception: {ex.Message}");
+            }
 
 			return dtos;
 		}
@@ -486,7 +502,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("[dbo].[GetCarrierMarketTypeByZip] [" + zipcode + "]", ex); }
+			catch (Exception ex) {
+				_logger.LogError($"{LoggingUtils.GetCallerName()} (fe313d1d-847c-4549-9b59-2ee2da7def17) [{zipcode}], Exception: {ex.Message}");
+            }
 
 			return dtos;
 		}

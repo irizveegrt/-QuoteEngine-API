@@ -369,10 +369,10 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception e)
+			catch (Exception ex)
 			{
-				_logger.LogError($"Error in SaveAllQuoteDetailsPlusResponse " + e.Message);
-			}
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (882e3d75-4085-41d9-90a1-7f044b98ae7c) Exception: {ex.Message}");
+            }
 
 
 			return dataTable;

@@ -18,6 +18,7 @@ using System;
 using RestSharp;
 using EventBus.Messages.Core;
 using DomainQE.Models;
+using Domain.Model;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -45,7 +46,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             try
             {
-                _logger.LogInformation("GridConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation("GridConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
                 var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
                 {
                     QuoteRequestId = context.Message.QuoteRequestId,
@@ -104,7 +105,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
             }
         }
 
@@ -142,7 +143,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -157,15 +158,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
 
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (54864e41-5e43-4a37-91f7-f5de5a372e4f) Awaken Call Exception: {ex.Message}");
 
             }
         }

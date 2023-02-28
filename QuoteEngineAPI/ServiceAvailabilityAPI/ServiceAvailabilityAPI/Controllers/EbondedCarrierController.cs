@@ -50,30 +50,37 @@ namespace ServiceAvailabilityAPI.Controllers
             EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers,
             NetworkIntelligenceService networkIntelligenceService, BroadbandRepository broadbandRepository)
         {
-            _logger = logger; _config = config.CurrentValue; _ebondedCarrierService = ebondedCarrierService; _quoteRepository = quoteRepository;
-            _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers; _pimService = pimService;
-            _networkIntelligenceService = networkIntelligenceService; _broadbandRepository = broadbandRepository;
+            _logger = logger; 
+            _config = config.CurrentValue;
+            _ebondedCarrierService = ebondedCarrierService; 
+            _quoteRepository = quoteRepository;
+            _ebondedCarrierRepository = ebondedCarrierRepository; 
+            _napServicePort = napServicePort; 
+            _EbondedCarrierHandlers = ebondedCarrierHandlers; 
+            _pimService = pimService;
+            _networkIntelligenceService = networkIntelligenceService; 
+            _broadbandRepository = broadbandRepository;
         }
 
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
         {
-            _logger.LogInformation("EbondedCarrierController:Frontier", request.QuoteRequestLocationProductIds.ToString());
+            _logger.LogInformation("EbondedCarrierController:Frontier ", request.QuoteRequestLocationProductIds.ToString());
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(request);
 
-            _logger.LogInformation("EbondedCarrierController:Frontier", result);
+            _logger.LogInformation("EbondedCarrierController:Frontier ", result);
 
             return result;
         }
         [HttpPost("Verizon")]
         public async Task<EbondedCarrierResponse> VerizonPrequalQuery(ConnectedToFiberBroadbandEvent VerizonPrequal)
         {
-            _logger.LogInformation("EbondedCarrierController:Verizon", VerizonPrequal);
+            _logger.LogInformation("EbondedCarrierController:Verizon ", VerizonPrequal);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerzionPrequal(VerizonPrequal);
 
-            _logger.LogInformation("EbondedCarrierController:Frontier", result);
+            _logger.LogInformation("EbondedCarrierController:Frontier ", result);
 
 
             return result;
@@ -82,11 +89,11 @@ namespace ServiceAvailabilityAPI.Controllers
         public async Task<EbondedCarrierResponse> ATTPrequalQuery(ConnectedToFiberBroadbandEvent AttPrequalRequest)
         {
             {
-                _logger.LogInformation("EbondedCarrierController:Att", AttPrequalRequest);
+                _logger.LogInformation("EbondedCarrierController:Att ", AttPrequalRequest);
 
                 EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(AttPrequalRequest);
 
-                _logger.LogInformation("EbondedCarrierController:Att:Result", result);
+                _logger.LogInformation("EbondedCarrierController:Att:Result ", result);
 
                 return result;
             }
@@ -94,33 +101,33 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("Spectrum")]
         public async Task<EbondedCarrierResponse> SpectrumPrequalQuery(ConnectedToFiberBroadbandEvent SpectrumPrequalRequest)
         {
-            _logger.LogInformation("EbondedCarrierController:Spectrum", SpectrumPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Spectrum ", SpectrumPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QuerySpectrumPrequal(SpectrumPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Result", result);
+            _logger.LogInformation("EbondedCarrierController:Result ", result);
 
             return result;
         }
         [HttpPost("Lumen")]
         public async Task<EbondedCarrierResponse> lumenPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
         {
-            _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Lumen ", LumenPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryLumenPrequal(LumenPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Result", result);
+            _logger.LogInformation("EbondedCarrierController:Result ", result);
 
             return result;
         }
         [HttpPost("Brightspeed")]
         public async Task<EbondedCarrierResponse> BrightspeedPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
         {
-            _logger.LogInformation("EbondedCarrierController:Lumen", LumenPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Lumen ", LumenPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryBrightspeedPrequal(LumenPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Result", result);
+            _logger.LogInformation("EbondedCarrierController:Result ", result);
 
             return result;
         }
@@ -128,11 +135,11 @@ namespace ServiceAvailabilityAPI.Controllers
         public async Task<EbondedCarrierResponse> FrontierPrequalQuery(ConnectedToFiberBroadbandEvent FrontierPrequalRequest)
         {
 
-            _logger.LogInformation("EbondedCarrierController:Frontier", FrontierPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Frontier ", FrontierPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryFrontierPrequal(FrontierPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Frontier", result);
+            _logger.LogInformation("EbondedCarrierController:Frontier ", result);
 
             return result;
         }
@@ -140,11 +147,11 @@ namespace ServiceAvailabilityAPI.Controllers
         public async Task<EbondedCarrierResponse> ZiplyPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
         {
 
-            _logger.LogInformation("EbondedCarrierController:Ziply", ZiplyPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Ziply ", ZiplyPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryZiplyPrequal(ZiplyPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Ziply", result);
+            _logger.LogInformation("EbondedCarrierController:Ziply ", result);
 
             return result;
         }
@@ -152,11 +159,11 @@ namespace ServiceAvailabilityAPI.Controllers
         public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(ConnectedToFiberBroadbandEvent WindstreamPrequalRequest)
         {
 
-            _logger.LogInformation("EbondedCarrierController:Windstream", WindstreamPrequalRequest);
+            _logger.LogInformation("EbondedCarrierController:Windstream ", WindstreamPrequalRequest);
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryWindstreamPrequal(WindstreamPrequalRequest);
 
-            _logger.LogInformation("EbondedCarrierController:Windstream", result);
+            _logger.LogInformation("EbondedCarrierController:Windstream ", result);
 
             return result;
         }
@@ -164,7 +171,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("BB Pim Call")]
         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode)
         {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 

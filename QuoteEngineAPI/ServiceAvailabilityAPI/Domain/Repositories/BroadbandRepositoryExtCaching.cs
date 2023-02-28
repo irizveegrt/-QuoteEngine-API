@@ -12,6 +12,7 @@ using Domain.Configuration;
 using Domain.SARepositories.Extensions;
 using System.Runtime.Caching;
 using Microsoft.Extensions.Caching.Memory;
+using Domain.Model;
 
 namespace Domain.Repositories
 {
@@ -40,7 +41,7 @@ namespace Domain.Repositories
 
                  // Set the cache options
                  var cacheOptions = new MemoryCacheEntryOptions()
-                        .SetSlidingExpiration(TimeSpan.FromHours(10));
+                        .SetSlidingExpiration(TimeSpan.FromMinutes(10));
 
                 // Cache the data
                 _memoryCache.Set("ProviderMapping", dtos, cacheOptions);
@@ -87,7 +88,10 @@ namespace Domain.Repositories
                     }
                 }
             }
-            catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
+            catch (Exception ex) 
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (77ab1c59-081f-4516-9eb6-1b136984b947) Exception: {ex.Message}");
+            }
 
 
             return dtos;

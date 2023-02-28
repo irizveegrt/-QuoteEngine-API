@@ -21,10 +21,11 @@ namespace ServiceAvailabilityAPI.Repositories
 {
     public class QuoteRepository
     {
-        public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
-        {
-            _logger = logger; _databaseOptions = databaseOptions.Value;
-        }
+		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+		{
+			_logger = logger;
+            _databaseOptions = databaseOptions.Value;
+		}
 
         public async Task<int> GetQuoteRequeatIdFromLocationId(int quoteRequestLocationId)
         {
@@ -46,8 +47,10 @@ namespace ServiceAvailabilityAPI.Repositories
                     if (quoteRequestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
                         throw new Exception(errInfoOut.Value.ToString());
                 }
+            } 
+            catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1c928c6d-ba91-4326-a610-de7caeab5ad6) [{quoteRequestLocationId}], Exception: {ex.Message}");
             }
-            catch (Exception ex) { _logger.LogError("GetQuoteProductIdFromLocationId [" + quoteRequestLocationId + "]", ex); }
 
             return quoteRequestId;
         }
@@ -116,8 +119,10 @@ namespace ServiceAvailabilityAPI.Repositories
                             throw new Exception(errInfoOut.Value.ToString());
                     }
                 }
+            } 
+            catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (7d67ee21-a443-410d-b7b8-5b802b65b026) [{quoteRequestLocationId}], Exception: {ex.Message}");
             }
-            catch (Exception ex) { _logger.LogError("GetLocationProductsByLocationId [" + quoteRequestLocationId + "]", ex); }
 
             return dtos;
         }
@@ -205,65 +210,11 @@ namespace ServiceAvailabilityAPI.Repositories
 
         }
        
-        public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
-        {
-
-           //if( GraniteProvider.GetProviderMappingStatic ==null)
-           // {
-           //     //get from db
-           // }
-           //else
-           // {
-           //     return GraniteProvider.GetProviderMappingStatic;
-           // }
-
-           var dtos = new List<ProviderMappingDto>();
-            try
-            {
-                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
-                {
-                    await sqlConnection.OpenAsync();
-
-                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetConnectBaseMapping]", sqlConnection) { CommandType = CommandType.StoredProcedure })
-                    {
-                        SqlParameter errInfoOut = AppendParameters(sqlCommand);
-
-                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
-                        {
-                            while (await sqlDataReader.ReadAsync())
-                            {
-                                dtos.Add(new ProviderMappingDto
-                                {
-                                    ProviderName = sqlDataReader.GetStringEx("ProviderName"),
-                                    ProductName = sqlDataReader.GetStringEx("ProductName"),
-                                    ProductTech = sqlDataReader.GetStringEx("ProductTech"),
-                                    GraniteProvider = sqlDataReader.GetStringEx("GraniteProvider"),
-                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
-                                    GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
-                                    CustomProducts = sqlDataReader.GetStringEx("CustomProducts")
-                                });
-                            }
-                        }
-
-                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-                            throw new Exception(errInfoOut.Value.ToString());
-                    }
-                }
-            }
-            catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
-
-
-           // GraniteProvider.GetProviderMappingStatic = dtos;
-
-            return dtos;
-        }
-
-
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
             if (quoteid <= 0 || string.IsNullOrEmpty(status))
             {
-                _logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2b449831-3ac1-473d-8b9d-e9403ff8252a) Error: Invalid QuoteRequestLocationProductID or Status.");
                 return;
             }
 
@@ -343,16 +294,16 @@ namespace ServiceAvailabilityAPI.Repositories
                     var errInfo = p.Get<dynamic>("@ErrInfo");
                     var errCode = p.Get<dynamic>("@ReturnCode");
 
-                    if (errInfo != null)
-                    {
-                        _logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
-                        return -1;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+					if (errInfo != null)
+					{
+						_logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
+						return -1;
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (20564725-477b-4bf9-9abf-6ea1595dac12) Exception: {ex.Message}");
             }
 
             return ((p.Get<dynamic>("@RequestID") == null) ?
@@ -397,17 +348,17 @@ namespace ServiceAvailabilityAPI.Repositories
                     var errInfo = p.Get<dynamic>("@ErrInfo");
                     var errCode = p.Get<dynamic>("@ReturnCode");
 
-                    if (errInfo != null)
-                    {
-                        _logger.LogError($"Error in InternalServuce.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
-                        return -1;
-                    }
-                }
+					if (errInfo != null)
+					{
+						_logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
+						return -1;
+					}
+				}
 
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
+			}
+			catch (Exception ex)
+			{
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a45cc6aa-4336-4e64-bda2-c4edab322fe8) Exception: {ex.Message}");
             }
 
             return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
@@ -545,9 +496,12 @@ namespace ServiceAvailabilityAPI.Repositories
                             throw new Exception(errInfoOut.Value.ToString());
                     }
 
-                }
+				}
+			}
+			catch (Exception ex) { 
+                requestId = -1;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6009f444-fc82-4470-a7ff-52811fad497e) [{quoteRequestLocationId}], RequestTypeID: {requestTypeId}, Exception: {ex.Message}");
             }
-            catch (Exception ex) { requestId = -1; _logger.LogError("SaveQueryRequest [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
 
 
             return requestId;
@@ -605,12 +559,14 @@ namespace ServiceAvailabilityAPI.Repositories
                             }
                         }
 
-                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-                            throw new Exception(errInfoOut.Value.ToString());
-                    }
-                }
+						if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+							throw new Exception(errInfoOut.Value.ToString());
+					}
+				}
+			}
+			catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d2e0ba73-1a23-4188-824e-d5f14ad42fd5) Exception: {ex.Message}");
             }
-            catch (Exception ex) { _logger.LogError("GetBroadbandVendorsByLocation", ex); }
 
             return dtos;
         }
@@ -640,9 +596,4 @@ namespace ServiceAvailabilityAPI.Repositories
         #endregion
     }
 
-    public static class GraniteProvider
-    {
-
-        public static List<ProviderMappingDto> GetProviderMappingStatic;
-    }
 }
