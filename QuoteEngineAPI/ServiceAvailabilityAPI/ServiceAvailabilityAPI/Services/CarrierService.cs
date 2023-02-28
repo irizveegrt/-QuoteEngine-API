@@ -33,7 +33,8 @@ namespace ServiceAvailabilityAPI.Services
             QuoteRepository quoteRepository, CmsService cmsService,
             IPublishEndpoint publishEndpoint)
         {
-            _logger = logger; _config = config.CurrentValue;
+            _logger = logger; 
+            _config = config.CurrentValue;
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _pimService = pimService;
@@ -44,7 +45,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
         {
-            _logger.LogInformation("EbondedCarrierService for QuoteLocationID: ", ebondedCarrierEvent.QuoteRequestLocationId);
+            _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", ebondedCarrierEvent.QuoteRequestLocationId);
 
             ebondedCarrierEvent.Locations.Zip = ebondedCarrierEvent.Locations.Zip.Split('-')[0]; //StandardZipcode truncate
 

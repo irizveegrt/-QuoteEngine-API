@@ -23,7 +23,8 @@ namespace ServiceAvailabilityAPI.Repositories
     {
 		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
 		{
-			_logger = logger;  _databaseOptions = databaseOptions.Value;
+			_logger = logger;
+            _databaseOptions = databaseOptions.Value;
 		}
 
         public async Task<int> GetQuoteRequeatIdFromLocationId(int quoteRequestLocationId)
@@ -47,7 +48,9 @@ namespace ServiceAvailabilityAPI.Repositories
                         throw new Exception(errInfoOut.Value.ToString());
                 }
             } 
-            catch (Exception ex) { _logger.LogError("GetQuoteProductIdFromLocationId ["+ quoteRequestLocationId +"]", ex); }
+            catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1c928c6d-ba91-4326-a610-de7caeab5ad6) [{quoteRequestLocationId}], Exception: {ex.Message}");
+            }
 
             return quoteRequestId;
         }
@@ -117,7 +120,9 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
                 }
             } 
-            catch (Exception ex) { _logger.LogError("GetLocationProductsByLocationId ["+ quoteRequestLocationId +"]", ex); }
+            catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (7d67ee21-a443-410d-b7b8-5b802b65b026) [{quoteRequestLocationId}], Exception: {ex.Message}");
+            }
 
             return dtos;
         }
@@ -238,7 +243,9 @@ namespace ServiceAvailabilityAPI.Repositories
                             throw new Exception(errInfoOut.Value.ToString());
                     }
                 }
-            }  catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
+            }  catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (77ab1c59-081f-4516-9eb6-1b136984b947) Exception: {ex.Message}");
+            }
 
             return dtos;
         }
@@ -247,7 +254,7 @@ namespace ServiceAvailabilityAPI.Repositories
         {
             if (quoteid <= 0 || string.IsNullOrEmpty(status))
             {
-                _logger.LogError($"Error in UpdateQuoteDetailStatus, invalid QuoteRequestLocationProductID  or status.");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2b449831-3ac1-473d-8b9d-e9403ff8252a) Error: Invalid QuoteRequestLocationProductID or Status.");
                 return;
             }
 
@@ -269,7 +276,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 string errorInfo = p.Get<string>("@ErrInfo");
                 if (errorCode != 0)
                 {
-                    _logger.LogError($"Error in Update Quote Detail for staus: {status} calling QuoteDB: {errorInfo } Return Code: {errorCode}");
+                    _logger.LogError($"Error in Update Quote Detail for staus: {status} calling QuoteDB: {errorInfo} Return Code: {errorCode}");
                 }
             }
 
@@ -336,8 +343,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
-			}
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (20564725-477b-4bf9-9abf-6ea1595dac12) Exception: {ex.Message}");
+            }
 
 			return ((p.Get<dynamic>("@RequestID") == null) ?
 				-1 :
@@ -383,7 +390,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 					if (errInfo != null)
 					{
-						_logger.LogError($"Error in InternalServuce.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
+						_logger.LogError($"Error in InternalService.SaveRequest, Return Code {errCode} Return Info: {errInfo}");
 						return -1;
 					}
 				}
@@ -391,8 +398,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError($"Error in Addresses.SaveStandardizationRequest, Exception: {ex.Message}");
-			}
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a45cc6aa-4336-4e64-bda2-c4edab322fe8) Exception: {ex.Message}");
+            }
 
 			return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
 
@@ -531,7 +538,10 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception ex) { requestId = -1; _logger.LogError("SaveQueryRequest [" + quoteRequestLocationId.ToString() + "], RequestTypeID :" + requestTypeId, ex); }
+			catch (Exception ex) { 
+                requestId = -1;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6009f444-fc82-4470-a7ff-52811fad497e) [{quoteRequestLocationId}], RequestTypeID: {requestTypeId}, Exception: {ex.Message}");
+            }
 
 
 			return requestId;
@@ -594,7 +604,9 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) { _logger.LogError("GetBroadbandVendorsByLocation", ex); }
+			catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d2e0ba73-1a23-4188-824e-d5f14ad42fd5) Exception: {ex.Message}");
+            }
 
 			return dtos;
 		}

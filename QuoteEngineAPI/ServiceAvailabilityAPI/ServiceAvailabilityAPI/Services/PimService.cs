@@ -54,7 +54,8 @@ namespace ServiceAvailabilityAPI.Services
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
             QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
         {
-            _logger = logger; _config = config.CurrentValue; 
+            _logger = logger; 
+            _config = config.CurrentValue; 
             _quoteRepository = quoteRepository;
             _diaRepository = diaRepository;
             _broadbandRepository = broadbandRepository;
@@ -91,7 +92,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController=false)
         {
-            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
             string status = string.Empty;
@@ -239,9 +240,9 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogError("Error in Pim Service {0}", e.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (7a3426b4-abec-4dae-9090-bbde91e7b8ca) Exception: {ex.Message}");
 
                 status = "error";
             }
@@ -719,9 +720,9 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (807e8d7d-a025-4517-982f-dc7742fcd793) Exception: {ex.Message}");
             }
 
 
@@ -917,11 +918,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (34131a7c-ad67-4630-8893-3a11b3bda9c5) Exception: {ex.Message}");
 
             }
 
@@ -931,7 +932,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType =null)
         {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1013,9 +1014,9 @@ namespace ServiceAvailabilityAPI.Services
                                 BBGridSpeedInKbps = result * 1024;
 
                         }
-                        catch (Exception)
+                        catch (Exception ex)
                         {
-                            //do nothing
+                            _logger.LogError($"{LoggingUtils.GetCallerName()} (a99a7bfd-ef51-4ea7-a00d-0a58b15917dc) Exception: {ex.Message}");
                         }
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
@@ -1282,7 +1283,7 @@ namespace ServiceAvailabilityAPI.Services
                 RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
                 #endregion
 
-                _logger.LogInformation("Pim Request JSON of BB ATT{0}", quoteRequestLocationProductID.ToString());
+                _logger.LogInformation("Pim Request JSON of BB ATT {0}", quoteRequestLocationProductID.ToString());
                 pimResponse = await ConnectPIMApi(_pimSearchList);
 
                 //4 PIM API Response
@@ -1438,11 +1439,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (78fb3d06-ae45-4fb1-94c9-83402b1fab35) Exception: {ex.Message}");
             }
 
 
@@ -1697,7 +1698,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1838,11 +1839,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Grid - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (eaae2c83-dff3-4df9-8b5a-a90664479ec6) Exception: {ex.Message}");
 
             }
 
@@ -1855,7 +1856,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId- ", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1959,11 +1960,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Equipment - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (11990d2d-2377-4a9d-9625-b890fe22c4dc) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -1971,7 +1972,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForGuardian(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2076,11 +2077,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Guardian - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (40ad5589-b29a-4b01-8a35-ad5a6a94f4e3) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -2088,7 +2089,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEpik(int quoteRequestLocationProductId, Product_DB product, string quoteBusinessUnit)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2207,11 +2208,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Epik - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a5c79b44-cbbd-4f5c-adbc-bea61518961d) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -2223,7 +2224,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, int quoteRequestLocationProductId, PotsResponse pots)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2324,11 +2325,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown POTS- PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (51121b94-b432-4cdb-ace3-48f035dc800e) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -2340,7 +2341,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForEPots(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2575,11 +2576,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown ePots - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (953bf30c-1046-4ada-a4e3-074a035a4ec4) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -2602,7 +2603,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForHPBX(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForHPBX QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForHPBX QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -3087,11 +3088,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown HBPX - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (95208253-7e4e-4390-b9c4-7ff50fc7aecf) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -3099,7 +3100,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForVoip_Standalones(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -3257,11 +3258,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Voip Standalone - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (9e248ee5-9b97-422a-9d92-c04036d30d79) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -3436,7 +3437,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForBusinessSIP(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForBusinessSIP QuoteRequestLocationProductId - {0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForBusinessSIP QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -3646,11 +3647,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Business SIP - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6b126057-4b08-45d7-9931-038de949760f) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -3666,7 +3667,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns></returns>
         public async Task<PimResponse> QueryPIMApiForMobility(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -4053,11 +4054,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Mobility - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (fa7cf2e8-a56a-4657-9667-ec49af6a586f) Exception: {ex.Message}");
 
             }
             return _pimResponse;
@@ -4065,7 +4066,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<PimResponse> QueryPIMApiForMobility_Accessory(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1} ", product.ProductDesc, quoteRequestLocationProductId);
+            _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -4171,11 +4172,11 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                _logger.LogError("Exception thrown Mobility Accessory - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e8e895de-2513-4996-98ab-04752e90359f) Exception: {ex.Message}");
 
             }
             return _pimResponse;

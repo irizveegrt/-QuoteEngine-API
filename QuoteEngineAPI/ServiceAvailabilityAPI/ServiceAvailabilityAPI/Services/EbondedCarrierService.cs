@@ -29,6 +29,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.IO;
 using System.Text.RegularExpressions;
 using SpectrumSVC;
+using Domain.Model;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -46,7 +47,12 @@ namespace EbondedCarrier.Services
 
         public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
         {
-            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _ebondedCarrierRepository = ebondedCarrierRepository; _napServicePort = napServicePort; _EbondedCarrierHandlers = ebondedCarrierHandlers;
+            _logger = logger;
+            _config = config.CurrentValue; 
+            _quoteRepository = quoteRepository; 
+            _ebondedCarrierRepository = ebondedCarrierRepository; 
+            _napServicePort = napServicePort; 
+            _EbondedCarrierHandlers = ebondedCarrierHandlers;
         }
 
         public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
@@ -68,7 +74,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - IS NULL");
@@ -93,7 +99,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal: " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0ba3706d-9516-4ce2-abf2-4228e76f775c) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -167,7 +173,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryComcastPrequal " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (97e75520-eef0-484a-9d54-fbe075072996) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -187,7 +193,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal - IS NULL");
@@ -212,7 +218,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryVerizonPrequal: " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (c042c56e-df12-4e35-afa7-610938f687c1) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -229,7 +235,7 @@ namespace EbondedCarrier.Services
             DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
-            _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -331,7 +337,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryVerzionPrequal " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (eb97ba59-d7e5-4e4f-8a53-55b3496ed5a6) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -351,7 +357,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryATTPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryATTPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryATTPrequal - IS NULL");
@@ -376,7 +382,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryATTPrequal" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (b78a0b4a-4b1f-498d-be37-5116d4c9d3ad) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -496,8 +502,7 @@ namespace EbondedCarrier.Services
                 }
                 else
                 {
-
-                    _logger.LogError("EbondedCarrierService Failed QueryATTPrequal: No Token received.");
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (777b6377-3a42-40b0-aad3-3e7b9709e63c) Failed: No Token Received");
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.PrequalResponse = false;
@@ -507,7 +512,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryATTPrequal" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4a9ce180-05c8-4db1-ab67-c844e5eda285) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -527,7 +532,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - IS NULL");
@@ -552,7 +557,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (bd9beb7e-2a88-418b-9eee-0bd0e7019777) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -565,7 +570,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -637,7 +642,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal:" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (b685d0c3-f543-4ccd-ae1a-377aab1debd1) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -657,7 +662,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal - IS NULL");
@@ -682,7 +687,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryBrightspeedPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (16d27461-53af-4f1d-9f23-78095f7956f8) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -695,7 +700,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -775,7 +780,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryBrightspeedPrequal" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (ac9945f7-96ac-4204-b3e8-166b1d4e663b) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -795,7 +800,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - IS NULL");
@@ -820,7 +825,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (06465fb2-2d5c-4864-ae9c-42187b82c71a) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -833,7 +838,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryLumenPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryLumenPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -913,7 +918,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryLumenPrequal" + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (690b5c43-68c4-4f7d-bcae-b49a924af144) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -933,7 +938,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal - IS NULL");
@@ -958,7 +963,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (f7d6f057-f9f6-4e37-9de8-6c65532db1a7) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1048,7 +1053,7 @@ namespace EbondedCarrier.Services
                 }
                 else
                 {
-                    _logger.LogInformation("EbondedCarrierService Failed QueryFrontierPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                    _logger.LogInformation("EbondedCarrierService Failed QueryFrontierPrequal: No Certificate Found " + _config.FrontierAPIConfig.CertName);
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.PrequalResponse = false;
@@ -1059,7 +1064,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryFrontierPrequal " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1079,7 +1084,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal - IS NULL");
@@ -1104,7 +1109,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (c2d827a8-1496-4ab0-85db-9a63b26df58c) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1117,7 +1122,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierService:QueryZipleyPrequal -", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryZipleyPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -1193,7 +1198,7 @@ namespace EbondedCarrier.Services
                 }
                 else
                 {
-                    _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found" + _config.FrontierAPIConfig.CertName);
+                    _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found " + _config.FrontierAPIConfig.CertName);
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.PrequalResponse = false;
@@ -1204,7 +1209,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryZiplyPrequal " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (ed5b5882-172f-420e-a094-9bcb061f4a9d) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1224,7 +1229,7 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId = 0;
             try
             {
-                _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal", ebondedCarrierEvent);
+                _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal {0}", ebondedCarrierEvent);
                 if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
                 {
                     _logger.LogInformation("EbondedCarrierService:QueryWindstream Prequal - IS NULL");
@@ -1249,7 +1254,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d66b51b8-0d84-44ee-9f9a-c2711e3c5682) Exception: {ex.Message}");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1316,7 +1321,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QueryWindstreamPrequal " + ex.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e3f9225b-c687-4746-870e-3f1583f3b230) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
@@ -1720,7 +1725,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (501cbb6a-f31d-4d22-8b56-4a207ed71cd2) Exception: {ex.Message}");
             }
             finally
             {
@@ -2201,7 +2206,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                throw ex;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (f729a8d4-23e7-45e8-8b46-8a05791826d2) Exception: {ex.Message}");
             }
 
             return verizonResponseTable;

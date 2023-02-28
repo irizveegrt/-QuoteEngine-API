@@ -9,6 +9,7 @@ using System.Data.SqlClient;
 using ServiceAvailabilityAPI.Models;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
@@ -30,7 +31,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (comcastPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveComcastPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -52,7 +53,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveComcastPrequalResponse when calling Stored Procedure: Serviceability.SaveComcastPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveComcastPrequalResponse");
                 return false;
 			}
 
@@ -67,7 +68,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (verizonPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveVerizonPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -89,7 +90,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveVerizonReponse when calling Stored Procedure: Serviceability.SaveVerizonPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveVerizonPrequalResponse: {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -101,7 +102,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (attPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveAttPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -123,7 +124,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveAttRepsonse when calling Stored Procedure: Serviceability.SaveATTPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveATTPrequalResponse:  {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -135,7 +136,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (spectrumPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveSpectrumPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -156,7 +157,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveSpetrumRepsonse when calling Stored Procedure: Serviceability.SaveSpectrumPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveSpectrumPrequalResponse: {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -168,7 +169,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (LumenPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveLumenPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -189,7 +190,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveLumenRepsonse when calling Stored Procedure: Serviceability.SaveLumenPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveLumenPrequalResponse:  {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -201,7 +202,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (frontierPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -222,7 +223,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveFrontierResponse when calling Stored Procedure: Serviceability.SaveFrontierPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveFrontierPrequalResponse:  {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -234,7 +235,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (ZiplyPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -255,7 +256,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveZiplyResponse when calling Stored Procedure: Serviceability.SaveZiplyFiberPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveZiplyFiberPrequalResponse:  {errCode} | {errInfo}");
 				return false;
             }
 
@@ -267,7 +268,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		{
 			if (WindstreamPrequalResponse == null)
 			{
-				_logger.LogError($"Error in SaveFrontierPrequalResponse, no request type present on ServiceAvailability submitted.");
+				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
 				return false;
 			}
 			var p = new DynamicParameters();
@@ -288,7 +289,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
 				var errInfo = p.Get<dynamic>("@ErrInfo");
 				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in SaveWindstreamResponse when calling Stored Procedure: Serviceability.SaveWindstreamPrequalResponse");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveWindstreamPrequalResponse:  {errCode} | {errInfo}");
                 return false;
 			}
 
@@ -699,8 +700,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError("EbondedCarrierService Failed QuerySpectrumPrequal", ex.Message);
-			}
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3b700cbb-1896-44c7-8ee3-5b7b69084842) Exception: {ex.Message}");
+            }
 
 			return stList;
 		}
