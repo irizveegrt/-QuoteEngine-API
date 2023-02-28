@@ -15,18 +15,20 @@ using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceRespo
 using Domain.SARepositories.Extensions;
 using Domain.Model;
 using ServiceAvailabilityAPI.Model;
+using Domain.Repositories;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
 {
     public class BroadbandRepository
 	{
-		public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository)
+		public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository, BroadbandRepositoryExtCaching broadbandExt)
 		{
 			_logger = logger;  
-			_databaseOptions = databaseOptions.Value;
+			_databaseOptions = databaseOptions.Value; 
 			_quoteRepository = quoteRepository;
-		}
+            _broadbandExt = broadbandExt;
+        }
 
 		public async Task<bool> SaveNetworkIntelligenceApiResponse(NetworkIntelligenceResponseDto dto)
 		{
@@ -36,9 +38,9 @@ namespace ServiceAvailabilityAPI.Repositories
 			
 			try
             {
-				var providerMapping  = await _quoteRepository.GetProviderMapping();
+                var providerMapping = await _broadbandExt.GetProviderMapping();
 
-				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
 					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
@@ -107,9 +109,9 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-				var providerMapping = await _quoteRepository.GetProviderMapping();
+                var providerMapping = await _broadbandExt.GetProviderMapping();
 
-				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 					await sqlConnection.OpenAsync();
 
@@ -1090,6 +1092,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		private ILogger _logger;
 		private DatabaseOptions _databaseOptions;
 		private QuoteRepository _quoteRepository;
-		#endregion
-	}
+		private BroadbandRepositoryExtCaching _broadbandExt;
+        #endregion
+    }
 }

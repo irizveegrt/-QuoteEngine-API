@@ -111,7 +111,7 @@ namespace ServiceAvailabilityAPI.Services
                             || responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
                             responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
-                _logger.LogInformation("Re-Trying MasterStream Post Call : {0}", responseMSPost.Content.ToString());
+                _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
                 Thread.Sleep(10000);
 
                 cntRetry++;

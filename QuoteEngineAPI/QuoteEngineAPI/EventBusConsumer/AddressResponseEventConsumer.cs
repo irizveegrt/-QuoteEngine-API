@@ -25,7 +25,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         private readonly ILogger<AddressResponseEventConsumer> _logger;
         private readonly QuoteRepository _repository;
         private readonly ISendEndpointProvider _sendEndpointProvider;
-        private bool highPriority = false;
+        private static bool highPriority = false;
         // private readonly ServerConfiguration _config;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -116,9 +116,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
 
                     //Determine if High Priority
-                    if (_list.Count < 25)
+                    //if (_list.Count < 25)
                     {
-                        highPriority = true;
+                        //highPriority = true;
 
                     }
 
@@ -146,11 +146,12 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         foreach (var item_DIA in quoteServicableDbContext_DIA)
                         {
-
+                            highPriority = !highPriority;
 
                             //3. Publish
                             if (highPriority)
                             {
+
                                 ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
                                 {
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
@@ -163,8 +164,6 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     SpeedInMbps = item_DIA.product.DisplaySpeed,
 
                                     _msDiaRquest = new MSRequest()
-
-
                                     {
                                         customerInfo = new customerInfo()
                                         {
@@ -279,6 +278,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                                 foreach (var item in quoteServicableDbContext_BB)
                                 {
+                                    highPriority = !highPriority;
                                     _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                                 }
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
@@ -307,6 +307,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                                 foreach (var item in quoteServicableDbContext_BB)
                                 {
+                                    highPriority = !highPriority;
                                     _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                                 }
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
