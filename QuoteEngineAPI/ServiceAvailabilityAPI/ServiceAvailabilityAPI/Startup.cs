@@ -22,6 +22,9 @@ using ServiceAvailabilityAPI.Services;
 using NAPService;
 using ServiceAvailabilityAPI.Handlers;
 using RabbitMQ.Client;
+using Microsoft.Extensions.Caching.Memory;
+using Domain.Repositories;
+
 #endregion
 
 namespace ServiceAvailabilityAPI
@@ -46,7 +49,7 @@ namespace ServiceAvailabilityAPI
                 options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
                 options.CornerstoneServerConnectionString = Configuration.GetConnectionString("CornerstoneServerConnectionString");
             });
-
+            services.AddMemoryCache();
             services.Configure<ServerConfiguration>(options =>
             {
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
@@ -294,6 +297,9 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<EbondedCarrierHandlers>();
             services.AddScoped<POTSService>();
             services.AddScoped<POTSRepository>();
+
+            services.AddScoped<BroadbandRepositoryExtCaching>();
+
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {

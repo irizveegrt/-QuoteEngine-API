@@ -208,14 +208,14 @@ namespace ServiceAvailabilityAPI.Repositories
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
         {
 
-           if( GraniteProvider.GetProviderMappingStatic ==null)
-            {
-                //get from db
-            }
-           else
-            {
-                return GraniteProvider.GetProviderMappingStatic;
-            }
+           //if( GraniteProvider.GetProviderMappingStatic ==null)
+           // {
+           //     //get from db
+           // }
+           //else
+           // {
+           //     return GraniteProvider.GetProviderMappingStatic;
+           // }
 
            var dtos = new List<ProviderMappingDto>();
             try
@@ -253,10 +253,11 @@ namespace ServiceAvailabilityAPI.Repositories
             catch (Exception ex) { _logger.LogError("GetProviderMapping", ex); }
 
 
-            GraniteProvider.GetProviderMappingStatic = dtos;
+           // GraniteProvider.GetProviderMappingStatic = dtos;
 
             return dtos;
         }
+
 
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
