@@ -19,7 +19,8 @@ namespace NetworkIntelligence.Services
     {
         public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
         {
-            _logger = logger; _config = config.CurrentValue; 
+            _logger = logger;
+            _config = config.CurrentValue; 
         }
 
         public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
@@ -27,7 +28,7 @@ namespace NetworkIntelligence.Services
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
             {
-                _logger.LogDebug("CmsApiClient.Query", cmsApiRequests);
+                _logger.LogDebug("CmsApiClient.Query {0}", cmsApiRequests);
 
                 var accessToken = await GetAccessToken();
 
@@ -52,7 +53,7 @@ namespace NetworkIntelligence.Services
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
 
-                _logger.LogInformation("CMS Request JSON  {0}", jsonElement.ToString());
+                _logger.LogInformation("CMS Request JSON {0}", jsonElement.ToString());
 
                 var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 
@@ -64,7 +65,7 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("CmsApiClient.Query Exception - {0} ", ex);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
@@ -104,7 +105,9 @@ namespace NetworkIntelligence.Services
 
                     }
                 }
-            } catch (Exception ex) { _logger.LogError("GetAccessToken", ex); }
+            } catch (Exception ex) {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6d000b5c-186b-470f-95a4-f777723025b7) Exception: {ex.Message}");
+            }
 
             return _accessToken;
         }

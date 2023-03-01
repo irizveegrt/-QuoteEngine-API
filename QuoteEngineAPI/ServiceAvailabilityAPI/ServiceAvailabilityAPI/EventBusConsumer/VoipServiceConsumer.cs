@@ -1,4 +1,5 @@
 ﻿using Domain.Configuration;
+using Domain.Model;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -52,7 +53,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             try
             {
-                _logger.LogInformation("VoIPConsumer.Consume ENTER { 0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation("VoIPConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
                 var returnEventData = new ServiceAvailabilityResponseEvent()
                 {
                     QuoteRequestId = context.Message.QuoteRequestId,
@@ -60,7 +61,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                 };
 
-                _logger.LogInformation("calling PIM");
+                _logger.LogInformation("Calling PIM");
 
                 if (!string.IsNullOrEmpty(context.Message.Product.ProductType))
                 {
@@ -87,7 +88,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhanlded Exception: . message:{0}", ex.Message);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6a365449-611a-4c86-a9e4-d422964119a1) Unhandled Exception: {ex.Message}");
             }
         }
 
@@ -116,7 +117,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -131,16 +132,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
 
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (282041d1-f228-4947-b0fe-07d75c015e79) Awaken Call Exception: {ex.Message}");
             }
         }
 

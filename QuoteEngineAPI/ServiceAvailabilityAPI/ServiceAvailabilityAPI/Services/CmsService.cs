@@ -28,7 +28,10 @@ namespace ServiceAvailabilityAPI.Services
 
         public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
         {
-            _logger = logger; _config = config.CurrentValue; _quoteRepository = quoteRepository; _broadbandRepository = broadbandRepository;
+            _logger = logger; 
+            _config = config.CurrentValue;
+            _quoteRepository = quoteRepository; 
+            _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
             _potsRepository = potsRepository;
         }
@@ -312,7 +315,8 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     catch (Exception ex)
                     {
-                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand - Exception -" + ex.Message.ToString());
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
 
@@ -323,7 +327,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("CMSService: QueryCmsApiForBroadBand " + ex.Message.ToString());
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8e023fc8-cf70-442f-b64f-cb8f02ea3793) Exception: {ex.Message}");
                 return false;
             }
 
@@ -334,7 +339,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForEquipment(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi Equipment ProductLocationID - ", quoteRequestLocationProductId);
+            _logger.LogInformation("CMSService:QueryCmsApi Equipment ProductLocationID - {0}", quoteRequestLocationProductId);
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -398,7 +403,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else //saved failed
                         {
-
+                            return false;
                         }
 
                     }
@@ -420,7 +425,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
@@ -430,7 +436,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - ", quoteRequestLocationProductId.ToString());
+            _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -470,7 +476,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (dto.Count == 0)
                         {
-                            _logger.LogInformation("CMSService:QueryCmsApiForGuardian ProductLocationID - ", quoteRequestLocationProductId + " NoCMSCostFound ");
+                            _logger.LogInformation($"CMSService:QueryCmsApiForGuardian ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                             return false;
                         }
@@ -511,7 +517,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else //saved failed
                         {
-
+                            return false;
                         }
 
                     }
@@ -533,7 +539,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (9fd9ed38-c4f9-4f78-8d9f-37c92bee71be) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
@@ -543,7 +550,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForEpik(int quoteRequestLocationProductId, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - ", quoteRequestLocationProductId);
+            _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
             try
@@ -590,6 +597,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter
                         List<CmsApiResponse> dto = new();
+
 
                         foreach (var item in pimIdCMSProductType)
                         {
@@ -645,7 +653,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (dbca6c8c-625f-40c9-8e25-d2ab37750239) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
@@ -655,7 +664,7 @@ namespace ServiceAvailabilityAPI.Services
 
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
         {
-            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -719,7 +728,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (dto.Count == 0)
                         {
-                            _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - ", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId + " NoCMSCostFound ");
+                            _logger.LogInformation($"CMSService:QueryCmsApiForPOTS ProductLocationID - {serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId} NoCMSCostFound ");
                             await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                             return false;
                         }
@@ -759,7 +768,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else //saved failed
                         {
-
+                            return false;
                         }
 
                     }
@@ -773,7 +782,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message); _logger.LogError("NetworkIntelligenceService:QueryCmsApi", ex);
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1bd866dc-d9a1-4188-ab47-7375deb749fd) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }

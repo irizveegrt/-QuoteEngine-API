@@ -36,8 +36,10 @@ namespace ServiceAvailabilityAPI.Services
         public POTSService(ILogger<POTSService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
             POTSRepository potsRepository, PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue;
-            _quoteRepository = quoteRepository; _potsRepository = potsRepository;
+            _logger = logger; 
+            _config = config.CurrentValue;
+            _quoteRepository = quoteRepository;
+            _potsRepository = potsRepository;
             _pimService = pimService;
             _stopCurrentProcess = false;
         }
@@ -87,9 +89,9 @@ namespace ServiceAvailabilityAPI.Services
                 pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, returnEventData.QuoteRequestLocationProductId, pots);
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0d8c3edc-96cf-46bd-8c83-ce0bcfad53e0) Exception: {ex.Message}");
                 returnEventData.comment = "PIM " + "Failed";
             }
             finally

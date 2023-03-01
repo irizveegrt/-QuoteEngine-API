@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -47,10 +48,12 @@ namespace Domain.Model
             string result = rgx.Replace(value, replacement);
             return Regex.Replace(result, @"\s{2,}", " ").Trim(); // Removes double spaces
         }
+
         public static string cleanStringToNumeric(string value)
         {
             return Regex.Replace(value, @"\D", "");
         }
+
     }
     public enum ServiceRequestType
     {
@@ -79,5 +82,13 @@ namespace Domain.Model
         DIA,
         GSE,
         PIP
+    }
+
+    public static class LoggingUtils
+    {
+        public static string GetCallerName([CallerMemberName] string callerName = "")
+        {
+            return callerName;
+        }
     }
 }
