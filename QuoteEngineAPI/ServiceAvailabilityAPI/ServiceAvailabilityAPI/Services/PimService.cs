@@ -2897,35 +2897,45 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     #region Equipment
-                    //Router : As told Only one equipment will be sending
+                    //Router : As told Only one/multiple equipment will be sending
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
-                        string equipmentCode = null;
-                        string equipmentAlias = null;
+                       
                         List<string> HTCode = new List<string>(new string[] { "HT812", "HT814", "HT818" });
-                        var equipmentCodeItem = product.RouterPartNumber.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
+                        //var equipmentCodeItem = product.RouterPartNumber.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
+                        List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
 
-                        if (HTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                        foreach (var equipmentCode in EquipmentCode)
                         {
-                            equipmentCode = equipmentCodeItem.Trim();
-                            equipmentAlias = null;
-                        }
-                        else
-                        {
-                            equipmentAlias= equipmentCodeItem.Trim();
-                            equipmentCode = null;
-                        }
+                            string _equipmentCode = null;
+                            string _equipmentAlias = null;
 
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "EQUIPMENT",
-                            ProductGroup = "RENTAL",
-                            ProductDetail1 = "DEVICE",
-                            ProductCode = equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
-                            ProductAlias = equipmentAlias  //Other RouterPartNumber
-                        });
+                            var equipmentCodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
+
+                            if (HTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                            {
+                                _equipmentCode = equipmentCodeItem.Trim();
+                                _equipmentAlias = null;
+                            }
+                            else
+                            {
+                                _equipmentAlias = equipmentCodeItem.Trim();
+                                _equipmentCode = null;
+                            }
+
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                ProductFamily = "VoIP",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                ProductDetail1 = "DEVICE",
+                                ProductCode = _equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
+                                ProductAlias = _equipmentAlias  //Other RouterPartNumber
+                            });
+
+                        }
+                           
 
                     }
 
@@ -3039,16 +3049,22 @@ namespace ServiceAvailabilityAPI.Services
                         
                         #endregion
 
-                        #region Load ProductOptionID belonging to Router ProductCode in externalQuoteLocationProductID - single occurance
+                        #region Load ProductOptionID belonging to Router ProductCode in externalQuoteLocationProductID - multiple occurance
 
                         if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                         {
-                            var equipmentCodeItemID = product.RouterPartNumber.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
 
-                            pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE").ToList()
-                                .ForEach(i => i.externalQuoteLocationProductID = equipmentCodeItemID);
+                            foreach (var equipmentCode in EquipmentCode)
+                            {
+                                var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
+                                if (_CodeItem.Length == 2)
+                                {
+                                    pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE").ToList()
+                                        .ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
+                                }
 
-
+                            }
                         }
                         #endregion
 
