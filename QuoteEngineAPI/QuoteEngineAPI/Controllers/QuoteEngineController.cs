@@ -110,7 +110,7 @@ namespace QuoteEngineAPI.Controllers
                     }
 
                 }
-                request.Environment = "https://granitenet--vishnubox.sandbox.my.salesforce.com";
+                
                 int qId = -1;
                 if (request == null)
                 {
