@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -52,6 +54,20 @@ namespace Domain.Model
         public static string cleanStringToNumeric(string value)
         {
             return Regex.Replace(value, @"\D", "");
+        }
+
+        public static bool IsValidJson(string json)
+        {
+            try
+            {
+                JToken.Parse(json);
+                return true;
+            }
+            catch (JsonReaderException ex)
+            {
+                // Exception thrown when JSON is not valid
+                throw new JsonReaderException($"Error Parsing JSON: {ex.Message} | Data: ${json}");
+            }
         }
 
     }
