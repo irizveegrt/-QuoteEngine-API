@@ -110,6 +110,7 @@ namespace QuoteEngineAPI.Controllers
                     }
 
                 }
+                
                 int qId = -1;
                 if (request == null)
                 {
