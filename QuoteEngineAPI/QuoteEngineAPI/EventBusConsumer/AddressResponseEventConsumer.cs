@@ -270,8 +270,6 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
                             if (highPriority)
-
-
                             {
                                 var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
                                 {

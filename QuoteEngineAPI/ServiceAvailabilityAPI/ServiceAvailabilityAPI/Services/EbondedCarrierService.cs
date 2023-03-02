@@ -2462,6 +2462,8 @@ namespace EbondedCarrier.Services
                     {
                         DataRow addressRow = altAddress.NewRow();
 
+                        addressRow["RequestID"] = RequestID;
+                        addressRow["QuoteLocationProductID"] = QuoteLocationProductID;
                         addressRow["Address"] = address.addressLine;
                         addressRow["houseNumber"] = "";
                         addressRow["houseNumberSuffix"] = "";
