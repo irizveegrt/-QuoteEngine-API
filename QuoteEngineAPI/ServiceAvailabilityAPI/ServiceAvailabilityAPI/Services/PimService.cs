@@ -2894,6 +2894,20 @@ namespace ServiceAvailabilityAPI.Services
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_PAA(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                             );
+                    //Multiline Hunt Group
+                    if (IsProductCodeAvailable(A3productDescpList, "Multi Line Hunt Group"))
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_MultiHunt(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                            );
+
+                    //Voicemail
+                    if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
+                        _pimSearchList.Add(
+                            GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                            );
+
+                    //soft seat
+
                     #endregion
 
                     #region Equipment
@@ -3043,14 +3057,21 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.Where(c => c.serviceLevelTier == "TELAGENT").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
                         }
 
-                        #region Other: Premium AA, Easy AA
+                        #region Other: Premium AA, Easy AA, multi line, voicemail
 
                         pimResponseData.Where(c => c.productCodeDesc == "Easy Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Easy AA"));
                         
                         pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Premium AA"));
-                        
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Multi - Line Hunt Group Pilot").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Multi Line Hunt Group"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voicemail"));
+                       
+                        //softseat
                         #endregion
 
                         #region Load ProductOptionID belonging to Router ProductCode in externalQuoteLocationProductID - multiple occurance
@@ -3447,7 +3468,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "FEATURE",
                     ProductGroup = "BUSINESS GROUP",
                     ProductDesc = "HOSTED PBX",
-                    ProductCodeDesc = "Multi - Line Hunt Group Pilot",
+                    ProductCodeDesc = "Multi-Line Hunt Group Pilot",
                     ProductDetail1 = "MLHG",
                     ProductCode = "VP-BG-HPBX-MLHG-001"
                 };
