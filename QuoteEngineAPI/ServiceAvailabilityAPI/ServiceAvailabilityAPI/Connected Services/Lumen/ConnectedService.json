@@ -4,18 +4,18 @@
   "GettingStartedDocument": {
     "Uri": "https://go.microsoft.com/fwlink/?linkid=858517"
   },
-  "ExtendedData": {
-    "inputs": [
-      "../../../../../../../../Desktop/CarrierDocs/Centurylink_Lumen/LSOGReceiveWebServiceWsdls/LSRRequest-Receive.wsdl"
-    ],
-    "collectionTypes": [
-      "System.Array",
-      "System.Collections.Generic.Dictionary`2"
-    ],
-    "namespaceMappings": [
-      "*, CenturyLinkService"
-    ],
-    "targetFramework": "net6.0",
-    "typeReuseMode": "None"
-  }
+    "ExtendedData": {
+        "inputs": [
+            "../../../../../../../../Desktop/CarrierDocs/Centurylink_Lumen/LSOGReceiveWebServiceWsdls/LSRRequest-Receive.wsdl"
+        ],
+        "collectionTypes": [
+            "System.Array",
+            "System.Collections.Generic.Dictionary`2"
+        ],
+        "namespaceMappings": [
+            "*, CenturyLinkService"
+        ],
+        "targetFramework": "net6.0",
+        "typeReuseMode": "None"
+    }
 }

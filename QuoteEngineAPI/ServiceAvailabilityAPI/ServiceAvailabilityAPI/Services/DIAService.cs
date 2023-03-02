@@ -37,8 +37,10 @@ namespace ServiceAvailabilityAPI.Services
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
             DIARepository diaRepository,PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue; 
-            _quoteRepository = quoteRepository;_diaRepository = diaRepository;
+            _logger = logger; 
+            _config = config.CurrentValue; 
+            _quoteRepository = quoteRepository;
+            _diaRepository = diaRepository;
             _pimService = pimService;
             _stopCurrentProcess = false;
         }
@@ -98,18 +100,18 @@ namespace ServiceAvailabilityAPI.Services
                 return (returnEventData, null);
             }
 
-            _logger.LogInformation("Response MasterStream Post Call : {0} " , responseMSPost.Content?.ToString());
+            _logger.LogInformation("Response MasterStream Post Call : {0}", responseMSPost.Content?.ToString());
 
             if (responseMSPost.Content == null || string.IsNullOrEmpty(responseMSPost.Content))
             {
-                _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0} " + responseMSPost.ErrorMessage);
+                _logger.LogInformation("Response MasterStream Post Call ERROR null content : {0}", responseMSPost.ErrorMessage);
             }
 
             if (responseMSPost.Content == null || string.IsNullOrEmpty(responseMSPost.Content)
                             || responseMSPost.Content.ToString().Contains("Unauthorized use.") ||
                             responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
-                _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content.ToString());
+                _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
                 Thread.Sleep(10000);
 
                 cntRetry++;
@@ -145,8 +147,8 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch(Exception ex)
             {
-                _logger.LogError("DIAService.CallMSGetPost CallMSPost Parsing Exception {0} ", ex.Message);
-                
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (cb4148f4-6bf4-4f59-8541-f9ccc40ee901) Exception: {ex.Message}");
+
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
 
@@ -162,12 +164,12 @@ namespace ServiceAvailabilityAPI.Services
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
                 //3 Save Response Error
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
-                if (_error.Contains("Could not match request inputs to easy quote translations."))
+                if (_error.ToLower().Contains("request inputs"))
                 {
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
                 }else
-                if (_error.Contains("exceeded your allowed API"))
+                if (_error.ToLower().Contains("exceeded your allowed"))
                 {
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamAPICallsExhausted.ToString());
@@ -402,7 +404,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("DIAService.CallMSGetRfq CallMSGet Parsing Exception {0} ", ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (445fbca6-1d66-4ec1-9c9a-def4f0096fe9) Exception: {ex.Message}");
 
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
@@ -481,9 +483,9 @@ namespace ServiceAvailabilityAPI.Services
                 pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogError("Exception thrown - PIM API call " + e.Message.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (86c2dd84-cf76-46ee-b3a3-5b93106b5998) Exception: {ex.Message}");
                 returnEventData.comment = "PIM " + "Failed";
             }
             finally

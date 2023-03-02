@@ -198,7 +198,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError("DIAResumableQuoteServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (c7fb74fb-a91f-49df-b91c-5d30cff89d98) Exception: {ex.Message}");
                     //Update Status as Manual Review Needed for MS API call failed
                     await _diaService.UpdateQuoteStatus(returnEventData.QuoteRequestId);
                 }
@@ -210,7 +210,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1a38458b-38bc-4b3d-888c-f8008ef05c21) Unhandled Exception: {ex.Message}");
             }
         }
 
@@ -272,7 +272,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError("DIAServiceEventConsumer.Consume Exception {0} ", ex.Message + " -- StackTrace -- " + ex.StackTrace);
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (8c9f90ed-1786-4536-b6d3-42e9e4d51d24) Exception: {ex.Message}");
                 }
                 finally
                 {
@@ -282,7 +282,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (9821d00c-cb1f-48ae-a96e-f9ac3b2bb678) Unhandled Exception: {ex.Message}");
             }
         }
 
@@ -311,7 +311,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -326,15 +326,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
 
 
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d42097e4-738f-46d8-8596-3a7ceddcd6d9) Awaken Call Exception: {ex.Message}");
 
             }
         }

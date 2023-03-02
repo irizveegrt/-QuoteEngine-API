@@ -96,7 +96,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpGet("ServiceAvailabilityEquipment/{partnerResponseId}")]
         public async Task<PimResponse> CallEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("get Equipment request - received");
+            _logger.LogInformation("Get Equipment request - received");
 
             PimResponse pimResponse = await  _pimService.QueryPIMApiForEquipment(quoteRequestLocationProductId, product);
             return pimResponse;
@@ -106,7 +106,7 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
         public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
         {
-            _logger.LogInformation("get ServiceAvailability request - received", partnerResponseId);
+            _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
 
             PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
 
