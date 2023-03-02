@@ -2670,7 +2670,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4.Meeting Size Upgrade (25 participants)
-                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade (25 participants)"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2684,7 +2684,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //5.Meeting Size Upgrade (100 participants)
-                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade (100 participants)"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2901,7 +2901,10 @@ namespace ServiceAvailabilityAPI.Services
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
                        
-                        List<string> HTCode = new List<string>(new string[] { "HT812", "HT814", "HT818" });
+                        //List<string> HTCode = new List<string>(new string[] { "HT812", "HT814", "HT818" });
+
+                        List<string> PTCode = new List<string>(new string[] { "GRP2614", "GRP2615", "GRP2616" });
+
                         //var equipmentCodeItem = product.RouterPartNumber.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
                         List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
 
@@ -2912,7 +2915,8 @@ namespace ServiceAvailabilityAPI.Services
 
                             var equipmentCodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
 
-                            if (HTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                            
+                            if (PTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
                             {
                                 _equipmentCode = equipmentCodeItem.Trim();
                                 _equipmentAlias = null;
@@ -2972,10 +2976,10 @@ namespace ServiceAvailabilityAPI.Services
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Business Seat"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade (25 participants)"));
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade (100 participants)"));
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Voice Operator Panel").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voice Operator Panel"));
@@ -3060,7 +3064,8 @@ namespace ServiceAvailabilityAPI.Services
                                 var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
                                 if (_CodeItem.Length == 2)
                                 {
-                                    pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE").ToList()
+                                    pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE" 
+                                    && (c.productCode == _CodeItem.FirstOrDefault() ||  c.productAlias == _CodeItem.FirstOrDefault()) ).ToList()
                                         .ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
                                 }
 
