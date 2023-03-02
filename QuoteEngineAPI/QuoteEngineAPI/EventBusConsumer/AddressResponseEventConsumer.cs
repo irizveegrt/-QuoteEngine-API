@@ -147,6 +147,22 @@ namespace QuoteEngineAPI.EventBusConsumer
                         foreach (var item_DIA in quoteServicableDbContext_DIA)
                         {
                             highPriority = !highPriority;
+                            if (item_DIA.product.AccessType.ToUpper() == "GE")
+                            {
+                                double currentSpeed;
+                                double limitSpeed = 100;
+                                var invalid_speed = false;
+                                if (double.TryParse(item_DIA.product.DownloadCircuitSpeedinMbps, out currentSpeed))
+                                {
+                                    invalid_speed = currentSpeed < limitSpeed;
+                                }
+                                if (invalid_speed)
+                                {
+                                    // set status to invalid input and SKIP this item
+                                    await _repository.UpdateQuoteDetailStatus(item_DIA.product.QuoteRequestLocationProductId, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
+                                    continue;
+                                }
+                            }
 
                             //3. Publish
                             if (highPriority)
