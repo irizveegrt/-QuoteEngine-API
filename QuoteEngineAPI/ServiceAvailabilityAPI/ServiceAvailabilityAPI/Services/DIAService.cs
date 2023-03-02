@@ -164,12 +164,12 @@ namespace ServiceAvailabilityAPI.Services
                 var _error = ((Newtonsoft.Json.Linq.JValue)resultObj["error"]).Value.ToString();
                 //3 Save Response Error
                 var responseErrorPartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, null, _error);
-                if (_error.Contains("Could not match request inputs to easy quote translations."))
+                if (_error.ToLower().Contains("request inputs"))
                 {
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
                 }else
-                if (_error.Contains("exceeded your allowed API"))
+                if (_error.ToLower().Contains("exceeded your allowed"))
                 {
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.MasterStreamAPICallsExhausted.ToString());
