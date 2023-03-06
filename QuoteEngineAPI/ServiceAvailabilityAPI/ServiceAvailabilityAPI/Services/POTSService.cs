@@ -50,19 +50,14 @@ namespace ServiceAvailabilityAPI.Services
             setupObservability();
 
             NPANXXResponse NPANXX = new NPANXXResponse();
-            int _quoteRequestLocationProductID = returnEventData.QuoteRequestLocationProductId;
 
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PendingNPANXX.ToString());
 
             var result = await _potsRepository.GetNPANXXInfo(returnEventData);
-
             NPANXX = result;
 
             return NPANXX;
-
-         
-
         }
 
         public async Task<int> SaveInternalPOTSResponse(PotsResponse potsResponse, Stopwatch operationStopWatch)

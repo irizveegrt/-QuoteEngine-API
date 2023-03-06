@@ -281,58 +281,63 @@ namespace EbondedCarrier.Services
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
 
-                VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
-                verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
-
-                if (result.exactMatchAddressIndicator == "No")
+                if (HelperClass.IsValidJson(verizonResponse))
                 {
-                    System.Threading.Thread.Sleep(10000);
-                    access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
-                    verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
-                    client = new HttpClient();
-                    verizonRequest = new HttpRequestMessage
+                    VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
+                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+
+                    if (result.exactMatchAddressIndicator == "No")
                     {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
-                        Headers =
+                        System.Threading.Thread.Sleep(10000);
+                        access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                        verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
+                        client = new HttpClient();
+                        verizonRequest = new HttpRequestMessage
+                        {
+                            Method = HttpMethod.Post,
+                            RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                            Headers =
                         {
                             {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
                             {  "authType", "OAUTH" },
                             {   "CC", "GIM" }
                         },
-                        Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
-                    };
+                            Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
+                        };
 
-                    //var testContent = JsonConvert.SerializeObject(verizonPrequalRequest);
+                        ServicePointManager.Expect100Continue = true;
+                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                        verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
 
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
-                    result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
-                    alternateAddressIn.Merge(alternateAddressOut);
-                    verzionResponse = _ebondedCarrierRepository.VerizonReponse();
-                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
-                }
+                        if (HelperClass.IsValidJson(verizonResponse))
+                        {
+                            result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
+                            alternateAddressIn.Merge(alternateAddressOut);
+                            verzionResponse = _ebondedCarrierRepository.VerizonReponse();
+                            verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+                        }                        
+                    }
 
-
-                //Save Verizon Response      
-                if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddressOut))
-                {
-                    dto = new();
-                    //dto.QuoteRequestId = requestId;
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = verizonResponse;
-                    //dto.PrequalResponse = true;
-                    dto.Status = "success";
-                } else
-                {
-                    dto = new();
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = false;
-                    dto.Status = "failed";
-                    return dto;
+                    //Save Verizon Response      
+                    if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddressOut))
+                    {
+                        dto = new();
+                        //dto.QuoteRequestId = requestId;
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = verizonResponse;
+                        //dto.PrequalResponse = true;
+                        dto.Status = "success";
+                    }
+                    else
+                    {
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.RequestId = requestId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
+                    }
                 }
             }
             catch (Exception ex)
@@ -465,13 +470,16 @@ namespace EbondedCarrier.Services
 
                     }
 
-                    if (responseAtt.Contains("alternateAddresses"))
+                    if (HelperClass.IsValidJson(responseAtt))
                     {
-                        altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(responseAtt);
-                    }
-                    else
-                    {
-                        attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+                        if (responseAtt.Contains("alternateAddresses"))
+                        {
+                            altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(responseAtt);
+                        }
+                        else
+                        {
+                            attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(responseAtt);
+                        }
                     }
 
 
@@ -580,33 +588,12 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
-                //var client = new ServiceAvailabilityAPI.Handlers.Token.TokenClient(_config.SpectrumAPIConfig.TokenUrl, _config.SpectrumAPIConfig.ClientId, _config.SpectrumAPIConfig.ClientPwd);
-
-                //get Access Token     
-                //var fields = new Dictionary<string, string>();
-                //fields.Add("scope", _config.SpectrumAPIConfig.Scope);
-                //fields.Add("grant_type", _config.SpectrumAPIConfig.GrantType);
-                //ServiceAvailabilityAPI.Handlers.Token.TokenResponse tokenResponse = client.RequestAsync(fields).Result;
-                ////var access_token = tokenResponse.AccessToken;
-                //string requestAddressquery = "trackingId={0}&address={1}&city={2}&state={3}&zip={4}&clientAddressKey={5}";
-                //requestAddressquery = string.Format(requestAddressquery, quoteRequestLocationProductId, location.Street, location.City, location.State, location.Zip, "Granite");
-                //string charterUrl = _config.SpectrumAPIConfig.APIUrl;
-                //string requesturi = string.Concat(charterUrl, "?", requestAddressquery);
-                //SpectrumResponse.SpectrumPrequalReponse parsedObject = new SpectrumResponse.SpectrumPrequalReponse();
-                //using (var httpClient = new HttpClient())
-                //    {
-                //        httpClient.DefaultRequestHeaders.Accept.Clear();
-                //        httpClient.DefaultRequestHeaders.Accept.Add(
-                //            new MediaTypeWithQualityHeaderValue("application/json"));
-                //        //To set token as bearer token
-                //       // httpClient.SetBearerToken(access_token);
-                //        ServicePointManager.Expect100Continue = true;
-                //        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                //        var prequalResponse = httpClient.GetStringAsync(_config.SpectrumAPIConfig.APIUrl).Result;
-                //        parsedObject = JsonConvert.DeserializeObject<SpectrumResponse.SpectrumPrequalReponse>(prequalResponse);
-                //    }
-
                 PartnerCoaxCheckRequest SpectrumRequest = new PartnerCoaxCheckRequest();
+                if (location == null)
+                {
+                    throw new ArgumentNullException(nameof(location));
+                }
+
                 SpectrumRequest = SpectrumRequestMapper(location);
 
                 var binding = new BasicHttpsBinding();
@@ -614,9 +601,10 @@ namespace EbondedCarrier.Services
                 dynamic channelFactory = new ChannelFactory<CPPServiceabilitySoap>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
                 PartnerCoaxCheckResponse result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
-
-
-
+                if (result == null)
+                {
+                    throw new NullReferenceException(nameof(result));
+                }
 
                 //Save Spectrum Response               
                 if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(result, requestId, quoteRequestLocationProductId)))
@@ -636,9 +624,6 @@ namespace EbondedCarrier.Services
                     dto.Status = "failed";
                     return dto;
                 }
-
-
-
             }
             catch (Exception ex)
             {
@@ -652,6 +637,7 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
                 return dto;
             }
+
             return dto;
         }
         #endregion
@@ -742,7 +728,7 @@ namespace EbondedCarrier.Services
                         BrightspeedResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
 
-                    if (BrightspeedResponse.ADDR_VAL_RESP != null && BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    if (BrightspeedResponse?.ADDR_VAL_RESP != null && BrightspeedResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0)
                     {
                         DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
                         alternateAddress = LumenAltAddressMapper(BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
@@ -880,7 +866,7 @@ namespace EbondedCarrier.Services
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
                     }
 
-                    if (LumenResponse.ADDR_VAL_RESP != null && LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE.Length > 0)
+                    if (LumenResponse?.ADDR_VAL_RESP != null && LumenResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0)
                     {
                         DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
                         alternateAddress = LumenAltAddressMapper(LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE);
@@ -1296,8 +1282,11 @@ namespace EbondedCarrier.Services
                     responseWS = httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content).Result.Content.ReadAsStringAsync().Result;
                 }
 
-                if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[]", "{}").Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
-                WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
+                if (HelperClass.IsValidJson(responseWS))
+                {
+                    if (responseWS.Contains("error") || responseWS.Contains("ERROR")) responseWS = responseWS.Replace("[]", "{}").Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
+                    WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
+                }
 
                 //Save frontier Response                              
                 if (await _ebondedCarrierRepository.SaveWindstreamResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
