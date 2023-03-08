@@ -212,7 +212,7 @@ namespace NetworkIntelligence.Services
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
             BuildingSilverResponseDto dto;
-            int cntRetry = 0;
+
             //Update status: PendingBuildingSilver
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingBuildingSilver.ToString());
@@ -238,29 +238,30 @@ namespace NetworkIntelligence.Services
                     request.AddHeader("Body", string.Empty);
                     request.Timeout = 120000;
 
-         gotoExecute:               
-                    //string responseJson = (await client.ExecuteAsync(request)).Content;
-                    var restResponse =  client.ExecuteAsync(request);
-                    var restResult = restResponse.Result;
-                    string responseJson = restResult.Content;
-                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
-
-                    if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
+                    int cntRetry = 0;
+                    bool isSuccessful = false;
+                    string responseJson = string.Empty;
+                    string responseCode = string.Empty;
+                    string responseDescription = string.Empty;
+                    while (!isSuccessful && cntRetry < 5)
                     {
-                        if ((int)restResult.StatusCode == 504)  //>=400
+                        var restResponse = client.ExecuteAsync(request);
+                        var restResult = restResponse.Result;
+                        responseJson = restResult.Content;
+                        responseCode = restResult.StatusCode.ToString();
+                        responseDescription = restResult.StatusDescription;
+
+                        _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
+
+                        if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            isSuccessful = true;
+                        }
+                        else if ((int)restResult.StatusCode == 504) //>=400
                         {
                             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " Response: " + responseJson);
 
-                            #region retry logic
                             cntRetry++;
-
-                            if (cntRetry < 5)
-                            {
-                                goto gotoExecute;
-                            }
-
-                            throw new TimeoutException("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + "description:" + restResult.StatusDescription);
-                            #endregion
                         }
                         else
                         {
@@ -277,33 +278,40 @@ namespace NetworkIntelligence.Services
                             {
                                 throw new Exception(bldingSilverResponseMessage);
                             }
-                        }                            
+                        }
                     }
 
-                    var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-
-                    dto.RequestId = requestId;
-                    dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
-                    dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
-                    dto.Body = responseDto;
-
-                    int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : 1; 
-                    if (iblnRtn == 1)
+                    if (!isSuccessful)
                     {
-                        dto.Status = "NoProviderMappingFound";
-
-                        //Update status: NoRecordFound
-                        foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                            await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoProviderMappingFound.ToString());
-
+                        throw new TimeoutException("Fail Retry attempt in QueryBuildingSilverApi" + connectedToFiberBroadbandEvent.QuoteRequestLocationId + " statusCode: " + responseCode + "description:" + responseDescription);
                     }
-                    else if (iblnRtn==2)
-                        dto.Status = "success";
-                    else
+
+                    if (HelperClass.IsValidJson(responseJson))
                     {
-                        throw new Exception("Save Failed SaveApiQueryResponse BS");
+                        var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+
+                        dto.RequestId = requestId;
+                        dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
+                        dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
+                        dto.Body = responseDto;
+
+                        int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : 1;
+                        if (iblnRtn == 1)
+                        {
+                            dto.Status = "NoProviderMappingFound";
+
+                            //Update status: NoRecordFound
+                            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoProviderMappingFound.ToString());
+
+                        }
+                        else if (iblnRtn == 2)
+                            dto.Status = "success";
+                        else
+                        {
+                            throw new Exception("Save Failed SaveApiQueryResponse BS");
+                        }
                     }
-                
                 }
                 catch (TimeoutException ex)
                 {

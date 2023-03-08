@@ -143,7 +143,10 @@ namespace ServiceAvailabilityAPI.Services
             JObject resultObj = null;
             try
             {
-                 resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+                if (HelperClass.IsValidJson(responseMSPost.Content))
+                {
+                    resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
+                }
             }
             catch(Exception ex)
             {
@@ -400,7 +403,10 @@ namespace ServiceAvailabilityAPI.Services
             dynamic dobj = null;
             try
             {
-                dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
+                if (HelperClass.IsValidJson(strGetContent))
+                {
+                    dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
+                }
             }
             catch (Exception ex)
             {

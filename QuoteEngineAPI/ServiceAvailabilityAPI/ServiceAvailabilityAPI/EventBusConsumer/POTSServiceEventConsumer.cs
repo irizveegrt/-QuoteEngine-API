@@ -65,8 +65,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 operationStopWatch = new Stopwatch();
                 operationStopWatch.Start();
 
-
-
                 _logger.LogInformation("POTSServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 var returnEventData = new ServiceAvailabilityPOTSResponseEvent()
