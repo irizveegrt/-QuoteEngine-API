@@ -75,8 +75,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     // SET footprint failed status
                     _logger.LogInformation("GRID not found");
-                    var productQuoteLocationId = context.Message.QuoteRequestLocationProductIds[0];
-                    await _quoteRepository.UpdateQuoteDetailStatus(productQuoteLocationId, QuoteDetailStatus.NotGridEligibleLocation.ToString());
+                    
+                    foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotGridEligibleLocation.ToString());
                 }
                 else
                 {
