@@ -3065,7 +3065,7 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Premium Auto Attendant").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Premium AA"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Multi - Line Hunt Group Pilot").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                        pimResponseData.Where(c => c.productCodeDesc == "Multi-Line Hunt Group Pilot").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Multi Line Hunt Group"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID =
@@ -3566,9 +3566,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SOFTWARE",
                             AccessType = "BUSINESS SIP TRUNK",
-                            ProductDesc = "BUSINESS SIP TRUNK",
+                            //ProductDesc = "ROUTING" or "BUSINESS SIP TRUNK" ?
                             ProductGroup = "PBX OBJECT",
-                            //ProductCodeDesc = "Business SIP Trunking",
                             ProductDetail1 = "PORTAL",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ContractTerm = _term
@@ -3582,10 +3581,9 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
                             AccessType = "BUSINESS SIP TRUNK",
-                            ProductDesc = "BUSINESS SIP TRUNK",
+                            ProductDesc = "ROUTING",
                             ProductGroup = "PBX OBJECT",
-                            ProductDetail1 = "ROUTING",
-                            ProductDetail2 = "OVERFLOW",
+                            ProductDetail1 = "OVERFLOW",
                             ContractTerm = _term
                         });
 
@@ -3597,7 +3595,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
                             AccessType = "BUSINESS SIP TRUNK",
-                            ProductDesc = "TOLL - FREE NUMBER",
+                            ProductDesc = "TOLL-FREE NUMBER",
                             ProductGroup = "PBX OBJECT",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -3744,10 +3742,10 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productDetail1 == "PORTAL").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "SIP COMM PORTAL"));
 
-                        pimResponseData.Where(c => c.productDetail1 == "ROUTING").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                        pimResponseData.Where(c => c.productDetail1 == "OVERFLOW").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Direct Trunk Failover"));
 
-                        pimResponseData.Where(c => c.productDesc == "TOLL - FREE NUMBER").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                        pimResponseData.Where(c => c.productDesc == "TOLL-FREE NUMBER").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Toll Free Number"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - LD Unlimited Usage").ToList().ForEach(i => i.externalQuoteLocationProductID =
@@ -3939,7 +3937,9 @@ namespace ServiceAvailabilityAPI.Services
                 //3.Data Plan : MobilityPlan and SecondarySim
                 void AddMobilityPlan(string _MobilityPlan)
                 {
-                    string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED" : String.Empty;
+                    string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED"
+                        : _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "STANDBY"
+                        : String.Empty;
 
                     int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                     if (indexGB1 > -1)
@@ -3948,6 +3948,9 @@ namespace ServiceAvailabilityAPI.Services
                         Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
                         _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
                     }
+                    #region DataPlan StandBy 
+                    // ProductDetail1: Individual Connection,  term = MTM datPlan = STANDBY
+                    #endregion
 
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -3960,7 +3963,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail2 = "Monthly Service",
 
                         DataPlan = _dataPlan,
-                        ContractTerm = _term,
+                        ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "MTM" : _term,
                         //sim_Carrier_Name = //Filter in Response
                     });
 
