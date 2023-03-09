@@ -3538,7 +3538,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
 
-                    //2.Monthly Service - Direct Routing Call Path
+                    //2. Monthly Service - Direct Routing Call Path
                     if (IsProductCodeAvailable(A3productDescpList, "Teams Direct Routing Call Path"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3552,8 +3552,22 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
+                    //3. Monthly Service - Standard Call Path
+                    if (IsProductCodeAvailable(A3productDescpList, "Standard Call Path"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "Service",
+                            ProductDesc = "BUSINESS SIP TRUNK",
+                            ProductCodeDesc = "Business SIP Trunking",
+                            ProductDetail1 = "CALL PATH",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ContractTerm = _term
+                        });
 
-                    //3.Monthly Service - DID
+
+                    //4. Monthly Service - DID
                     if (IsProductCodeAvailable(A3productDescpList, "DID"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3567,7 +3581,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //4 e911 Registration
+                    //5. e911 Registration
                     if (IsProductCodeAvailable(A3productDescpList, "Additional e911 Registration"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3581,7 +3595,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //5 SIP COMM PORTAL:
+                    //6. SIP COMM PORTAL:
                     if (IsProductCodeAvailable(A3productDescpList, "SIP COMM PORTAL"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3596,7 +3610,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //6 Direct TRUNK Overflow
+                    //7. Direct TRUNK Overflow
                     if (IsProductCodeAvailable(A3productDescpList, "Direct Trunk Failover"))//Direct TRUNK Overflow
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3610,7 +3624,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //7 Toll Free Number
+                    //8. Toll Free Number
                     if (IsProductCodeAvailable(A3productDescpList, "Toll Free Number"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3625,7 +3639,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //8 LD Usage Package
+                    //9. LD Usage Package
                     if (IsProductCodeAvailable(A3productDescpList, "LD Usage Package"))
                         _pimSearchList.Add(new PimSearch()
                         {
@@ -3755,6 +3769,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.Where(c => c.productCodeDesc == "SIP Trunk Direct Routing").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Teams Direct Routing Call Path"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Business SIP Trunking").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Standard Call Path"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Direct Inward Dialing").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "DID"));
