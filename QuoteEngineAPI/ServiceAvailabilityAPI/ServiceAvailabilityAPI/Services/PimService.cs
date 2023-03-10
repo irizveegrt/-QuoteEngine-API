@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
+using ServiceAvailabilityAPI.Handlers.Lumen;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -2636,6 +2637,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2671,6 +2673,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
+                    /*
                     //4.Meeting Size Upgrade (25 participants)
                     if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
                         _pimSearchList.Add(new PimSearch()
@@ -2698,6 +2701,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
                             ContractTerm = _term
                         });
+                    */
 
                     //6.Feature: Voice Operator Panel
                     if (IsProductCodeAvailable(A3productDescpList, "Voice Operator Panel"))
@@ -2706,6 +2710,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2713,19 +2718,31 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //7.Additional Call Path
-                    if (IsProductCodeAvailable(A3productDescpList, "Additional Call Path"))
-                        _pimSearchList.Add(new PimSearch()
+                    //7.Additional Call Path :multiple can occur Additional Call Path~Base Seat||a9M8N000000CcyAUAS,Additional Call Path~Business Seat||a9M8N000000CcyDUAS
+                    if (A3productDescpList.Exists(s => s.StartsWith("Additional Call Path")))//if (IsProductCodeAvailable(A3productDescpList, "Additional Call Path"))
+                    {
+                        string strSeatType = string.Empty;
+                        List<string> A3ProductDecpList_ForAdditionalCallPath = A3productDescpList.Where(s => s.Contains("Additional Call Path", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForAdditionalCallPath)
                         {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "SERVICE",
-                            ProductDesc = "HOSTED PBX",
-                            ProductDetail1 = "CALL PATH",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Call Path",
-                            ContractTerm = _term
-                        });
+                            strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)) + " - " + strSeatType,
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                AccessType = "HOSTED PBX",
+                                ProductDesc = "HOSTED PBX",
+                                ProductDetail1 = "CALL PATH",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Call Path",
+                                ContractTerm = _term
+                            });
+                        }
+                    }
                     #endregion
 
                     #region Granite Connector
@@ -3017,8 +3034,21 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Voice Operator Panel").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voice Operator Panel"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Call Path").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Additional Call Path"));
+                        #region Addition Call Path
+
+                        List<string> A3ProductDecpList_ForAdditionalCallPath = A3productDescpList.Where(s => s.Contains("Additional Call Path", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForAdditionalCallPath)
+                        {
+                            string strSearchCode = item.Split("||").FirstOrDefault();
+                            string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType) ).ToList()
+                                .ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
+                        }
+                        #endregion
+
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
@@ -3519,7 +3549,7 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
-
+                A3productDescpList.Contains("LD Usage Package");
                 #region Add PimSearch
                 if (A3productDescpList != null)
                 {
@@ -3628,7 +3658,19 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //8 LD Usage Package
-                    if (IsProductCodeAvailable(A3productDescpList, "LD Usage Package"))
+                    if (A3productDescpList.Exists(s => s.StartsWith("LD Usage Package"))) //(IsProductCodeAvailable(A3productDescpList, "LD Usage Package"))
+                    {
+                        var strLDPkg = A3productDescpList.Where(s => s.StartsWith("LD Usage Package")).FirstOrDefault();
+                        var strID = strLDPkg.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        
+                        var strVolume = string.Empty; // strLDPkg.Substring(strLDPkg.IndexOf("~") + 1);
+                        if (strLDPkg.Split("~").LastOrDefault().Replace("||" + strID, string.Empty).Contains("Min",StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            string strVol = strLDPkg.Split("~").LastOrDefault().Trim().Replace(" ", "");
+                            Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(strVol);
+                            strVolume = speedAndUnit.Item1.ToString() + " MINUTES";
+                        }
+
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3640,9 +3682,15 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "LD Usage Package",
                             ProductDetail1 = "USAGE",
                             ProductDetail2 = "INTERSTATE PACKAGE",
-                            ProductCode = "VP-BG-EP-ULD-001",
-                            ContractTerm = _term
+                            ProductCode = "VP-PBX-UP-002",
+                            ContractTerm = _term,
+                            VolumeTier = strVolume
                         });
+
+                        //Here  Update text with "LD Usage package" without volumn minutes
+                        int indx = A3productDescpList.FindIndex(s => s.StartsWith("LD Usage Package"));
+                        A3productDescpList[indx] = "LD Usage Package" + "||" + strID;
+                    }
 
                     if (IsProductCodeAvailable(A3productDescpList, "Bursting SIP Call Path"))
                         _pimSearchList.Add(new PimSearch()
@@ -3661,8 +3709,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Cloud contact Center
 
-                    //1. ACD Steering : A3 as Cloud Contact Center
-                    if (IsProductCodeAvailable(A3productDescpList, "Cloud Contact Center"))
+                    //1. ACD Steering
+                    if (IsProductCodeAvailable(A3productDescpList, "ACD Steering"))
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_ACD(product.QuoteRequestLocationProductId.ToString(), ++countPimCall, _term)
                             );
@@ -3745,7 +3793,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region Process For Response
 
-                if (_pimResponse.status == "success")
+               if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
@@ -3782,7 +3830,7 @@ namespace ServiceAvailabilityAPI.Services
                         #region Cloud contact center
                         //Cloud contact center
                         pimResponseData.Where(c => c.productCodeDesc == "ACD Steering Number").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Cloud Contact Center"));
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "ACD Steering"));
 
                         //Gold: serviceLevelTier
                         var pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("GOLD", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
