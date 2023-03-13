@@ -178,7 +178,6 @@ namespace ServiceAvailabilityAPI.Services
                                 //Rule Main Service
                                 if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
                                 {
-
                                     var item = dto.Where(s => s.CallerQueryId == id &&
                                                     s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
                                         .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
@@ -203,7 +202,6 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                     dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
                                 }
-
                                 //Rule:RuleATT_IP : Filter by quantity + other carriers too
                                 else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType == "IP"))
                                 {
@@ -226,7 +224,6 @@ namespace ServiceAvailabilityAPI.Services
                                         _itemFiltered = listFilteredInstall.FirstOrDefault();
                                     else
                                     {
-
                                         _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
                                         if (_itemFiltered == null)
                                             _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty(_cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm)
@@ -237,7 +234,6 @@ namespace ServiceAvailabilityAPI.Services
                                     if (_itemFiltered != null)
                                         dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
                                 }
-
                                 //Rule4: Equipment - Modem
                                 else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "MODEM"))
                                 {
@@ -666,16 +662,15 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-
-
                 cmsProductDetailsDtos = await _potsRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
                 var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
-
+                var vendorName = string.Empty;
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
@@ -701,6 +696,11 @@ namespace ServiceAvailabilityAPI.Services
                             };
                         }
                         #endregion
+
+                        if (string.IsNullOrEmpty(vendorName))
+                        {
+                            vendorName = cmsProductDetailsDto.VendorName ?? string.Empty;
+                        }
 
                         cmsApiRequests.Add(cmsRequest);
                     }
@@ -733,10 +733,23 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
 
+                        
+                        List<CmsApiResponse> items = new();
+                        // Rule: For listed carriers, do not filter by state
+                        if (!string.IsNullOrEmpty(vendorName) && 
+                                (vendorName.Contains("Windstream", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("METRONET", StringComparison.InvariantCultureIgnoreCase) ||
+                                vendorName.Contains("BRIGHTSPEED", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("ALASKA COMMUNICATIONS", StringComparison.InvariantCultureIgnoreCase) ||
+                                vendorName.Contains("Shentel", StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).ToList();
+                        }
                         //Rule: Filter by DensityZone, if not found use DensityNull = null
-                        var items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
+                        else
+                        {
+                            items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
                             || (s.DensityZone == getStateIlecByTN.DensityZone && s.State == null))
                             .ToList();
+                        }
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();
