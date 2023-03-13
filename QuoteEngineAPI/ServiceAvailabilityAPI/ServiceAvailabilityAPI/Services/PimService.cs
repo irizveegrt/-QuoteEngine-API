@@ -2893,7 +2893,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. REATAIL IVR: TELAGENT
-                    if (IsProductCodeAvailable(A3productDescpList, "TELAGENT"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Retail IVR"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3110,7 +3110,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //TELAGENT: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Retail IVR", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3737,7 +3737,7 @@ namespace ServiceAvailabilityAPI.Services
                             );
 
                     //2. GOLD
-                    if (IsProductCodeAvailable(A3productDescpList, "GOLD"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Gold License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3753,7 +3753,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //3. SILVER
-                    if (IsProductCodeAvailable(A3productDescpList, "SILVER"))
+                    if (IsProductCodeAvailable(A3productDescpList, "SILVER License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3769,7 +3769,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. PLATINUM
-                    if (IsProductCodeAvailable(A3productDescpList, "PLATINUM"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Platinum License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3785,7 +3785,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. REATAIL IVR: TELAGENT
-                    if (IsProductCodeAvailable(A3productDescpList, "TELAGENT"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Retail IVR"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3854,14 +3854,14 @@ namespace ServiceAvailabilityAPI.Services
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "ACD Steering"));
 
                         //Gold: serviceLevelTier
-                        var pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("GOLD", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        var pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Gold License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                             pimResponseData.Where(c => c.serviceLevelTier == "GOLD").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
                         }
                         //Silver: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("SILVER", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("SILVER License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3869,7 +3869,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //Platinum: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("PLATINUM", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Platinum License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3877,7 +3877,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //TELAGENT: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Retail IVR", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
