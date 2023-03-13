@@ -2653,6 +2653,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
                             ProductDesc = "HOSTED PBX",
+                            AccessType = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Merged Voice - Executive Seat",
@@ -2666,6 +2667,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2758,6 +2760,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2772,6 +2775,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2789,6 +2793,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2803,6 +2808,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
@@ -2821,10 +2827,11 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
                             ProductDesc = "HOSTED PBX",
                             ProductDetail1 = "SWITCH FEATURES",
                             ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Compliance Call Recordingr",
+                            ProductCodeDesc = "Compliance Call Recording",
                             ContractTerm = _term
                         });
                     #endregion
@@ -2886,7 +2893,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. REATAIL IVR: TELAGENT
-                    if (IsProductCodeAvailable(A3productDescpList, "TELAGENT"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Retail IVR"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -2921,10 +2928,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Voicemail
                     if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
-                        _pimSearchList.Add(
-                            GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
-                            );
-
+                    {
+                        var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
+                        
+                        foreach(var item in pcVMList)
+                            _pimSearchList.Add(
+                                GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
+                                );
+                    }
                     //soft seat
                     if (IsProductCodeAvailable(A3productDescpList, "Soft Seat"))
                         _pimSearchList.Add(new PimSearch()
@@ -3099,7 +3110,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //TELAGENT: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Retail IVR", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3117,8 +3128,18 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Multi-Line Hunt Group Pilot").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Multi Line Hunt Group"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voicemail"));
+                        #region Voicemail : multiple voicemail exists
+
+                        var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
+                        var _responseData = pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").GroupBy(c => c.callerQueryId).ToList();
+
+                        for(int i=0;i<pcVMList.Count;i++)
+                        {
+                            var id = pcVMList[i].Split("||").LastOrDefault();
+                            pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail" && c.callerQueryId == _responseData[i].Key).ToList()
+                            .ForEach(i => i.externalQuoteLocationProductID =id );
+                        }
+                        #endregion
 
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Soft Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Soft Seat"));
@@ -3549,7 +3570,7 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
-                A3productDescpList.Contains("LD Usage Package");
+                
                 #region Add PimSearch
                 if (A3productDescpList != null)
                 {
@@ -3716,7 +3737,7 @@ namespace ServiceAvailabilityAPI.Services
                             );
 
                     //2. GOLD
-                    if (IsProductCodeAvailable(A3productDescpList, "GOLD"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Gold License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3732,7 +3753,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //3. SILVER
-                    if (IsProductCodeAvailable(A3productDescpList, "SILVER"))
+                    if (IsProductCodeAvailable(A3productDescpList, "SILVER License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3748,7 +3769,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. PLATINUM
-                    if (IsProductCodeAvailable(A3productDescpList, "PLATINUM"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Platinum License"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3764,7 +3785,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //4. REATAIL IVR: TELAGENT
-                    if (IsProductCodeAvailable(A3productDescpList, "TELAGENT"))
+                    if (IsProductCodeAvailable(A3productDescpList, "Retail IVR"))
                         _pimSearchList.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -3833,14 +3854,14 @@ namespace ServiceAvailabilityAPI.Services
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "ACD Steering"));
 
                         //Gold: serviceLevelTier
-                        var pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("GOLD", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        var pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Gold License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                             pimResponseData.Where(c => c.serviceLevelTier == "GOLD").ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
                         }
                         //Silver: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("SILVER", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("SILVER License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3848,7 +3869,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //Platinum: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("PLATINUM", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Platinum License", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
@@ -3856,7 +3877,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //TELAGENT: serviceLevelTier
-                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("TELAGENT", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        pc = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Retail IVR", StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                         if (pc != null)
                         {
                             string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
