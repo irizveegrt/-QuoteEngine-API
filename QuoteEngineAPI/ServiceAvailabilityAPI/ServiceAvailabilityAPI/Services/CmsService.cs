@@ -694,13 +694,13 @@ namespace ServiceAvailabilityAPI.Services
                                 DensityZone = null, //getStateIlecByTN.DensityZone,
                                 OperatingCompanyNumber = getStateIlecByTN.OCN
                             };
+
+                            if (string.IsNullOrEmpty(vendorName))
+                            {
+                                vendorName = cmsProductDetailsDto.VendorName ?? string.Empty;
+                            }
                         }
                         #endregion
-
-                        if (string.IsNullOrEmpty(vendorName))
-                        {
-                            vendorName = cmsProductDetailsDto.VendorName ?? string.Empty;
-                        }
 
                         cmsApiRequests.Add(cmsRequest);
                     }
