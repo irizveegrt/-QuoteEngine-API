@@ -75,8 +75,8 @@ namespace ServiceAvailabilityAPI.Repositories
 			catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (33bafd66-5b1c-496b-9299-f6fef3c9312d) Exception: {ex.Message}");
-				throw new Exception(ex.Message);
-			}
+                return NPANXX;
+            }
 		}
 
 		public async Task<NPANXXResponse> GetStateIlecByTN(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability)
