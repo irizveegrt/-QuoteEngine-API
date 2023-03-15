@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
-using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
+
 
 
 namespace ServiceAvailabilityAPI.Services
