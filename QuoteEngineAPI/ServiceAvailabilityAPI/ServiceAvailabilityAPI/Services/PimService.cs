@@ -3945,7 +3945,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-            bool IsDeviceAvailable = (product.MobilityDevice == null || product.MobilityDevice.ToUpper().Equals("NONE")) ? false : true;
+            bool IsDeviceAvailable = (product.ProductDesc == null || product.ProductDesc.ToUpper().Equals("NONE")) ? false : true;
 
             try
             {
@@ -3958,9 +3958,9 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
 
-                string _ProductAccessType =
-                product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
-                ? "Cellular" : "M2M/Iot";
+                string _ProductAccessType = product.AccessType.ToString();
+                //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
+                //? "Cellular" : "M2M/Iot";
 
                 #region product.SimCarrierName/product.SecondarySIMCarrierName:     Mapping of AT&T with ATT, T-Mobile with TMobile, and Verizon to Verizon Wireless
                 if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
