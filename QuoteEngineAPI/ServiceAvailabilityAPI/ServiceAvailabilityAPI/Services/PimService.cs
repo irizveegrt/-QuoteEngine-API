@@ -2983,7 +2983,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 string _product_alias = equipmentCodeItem.Trim();
 
-                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : equipmentCodeItem.Trim();
+                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : _product_alias == "D230 Kit" ? "D230 IP Base Kit" : equipmentCodeItem.Trim();
 
                                 _equipmentAlias = _product_alias;
                                 _equipmentCode = null;
@@ -3158,7 +3158,7 @@ namespace ServiceAvailabilityAPI.Services
                                 var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
                                 if (_CodeItem.Length == 2)
                                 {
-                                    string _product_alias_or_code = _CodeItem.FirstOrDefault() == "Trio 8500" ? "IP 8500" : _CodeItem.FirstOrDefault() == "Trio 8080" ? "IP 8800" : _CodeItem.FirstOrDefault();
+                                    string _product_alias_or_code = _CodeItem.FirstOrDefault() == "Trio 8500" ? "IP 8500" : _CodeItem.FirstOrDefault() == "Trio 8080" ? "IP 8800" : _CodeItem.FirstOrDefault() == "D230 Kit" ? "D230 IP Base Kit" : _CodeItem.FirstOrDefault();
 
                                     pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE"
                                     && (c.productCode == _product_alias_or_code || c.productAlias == _product_alias_or_code)).ToList()
@@ -3945,7 +3945,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
-            bool IsDeviceAvailable = (product.MobilityDevice == null || product.MobilityDevice.ToUpper().Equals("NONE")) ? false : true;
+            bool IsDeviceAvailable = (product.ProductDesc == null || product.ProductDesc.ToUpper().Equals("NONE")) ? false : true;
 
             try
             {
@@ -3958,9 +3958,9 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
 
-                string _ProductAccessType =
-                product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
-                ? "Cellular" : "M2M/Iot";
+                string _ProductAccessType = product.AccessType.ToString();
+                //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
+                //? "Cellular" : "M2M/Iot";
 
                 #region product.SimCarrierName/product.SecondarySIMCarrierName:     Mapping of AT&T with ATT, T-Mobile with TMobile, and Verizon to Verizon Wireless
                 if (!string.IsNullOrEmpty(product.SimCarrierName) && product.SimCarrierName.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase))
