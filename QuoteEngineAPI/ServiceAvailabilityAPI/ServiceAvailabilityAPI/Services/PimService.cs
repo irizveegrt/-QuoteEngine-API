@@ -2982,7 +2982,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 string _product_alias = equipmentCodeItem.Trim();
 
-                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : equipmentCodeItem.Trim();
+                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : _product_alias == "D230 Kit" ? "D230 IP Base Kit" : equipmentCodeItem.Trim();
 
                                 _equipmentAlias = _product_alias;
                                 _equipmentCode = null;
