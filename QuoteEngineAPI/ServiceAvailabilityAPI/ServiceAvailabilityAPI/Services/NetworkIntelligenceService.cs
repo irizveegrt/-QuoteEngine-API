@@ -111,7 +111,7 @@ namespace NetworkIntelligence.Services
                                 _logger.LogInformation(niResponseMessage);
                                 dto.Message = niResponseMessage;
                                 dto.Status = "Fail";
-                                return dto;
+
                             }
                             else
                             {
