@@ -4111,6 +4111,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "WIRELESS BROADBAND",
                         ProductDetail1 = "INDIVIDUAL CONNECTION",
                         AccessType = "M2M/Iot",
+                        ProductType = "Service",
                         DataPlan = _dataPlan,
                         DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
                         UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps
