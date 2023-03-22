@@ -3959,7 +3959,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 string _ProductAccessType = 
                     product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular"
-                    : product.AccessType.Replace(" ", "").Equals("Data", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty; 
+                    : product.AccessType.Replace(" ", "").Equals("Data", StringComparison.InvariantCultureIgnoreCase) || product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty; 
                 //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
                 //? "Cellular" : "M2M/Iot";
 
@@ -4088,7 +4088,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    string pattern = @"(\d+)\sMbps/(\d+)\sMbps";
+                    string pattern = @"(\d+)\s?M/(\d+)\s?M";
 
                     Match match = Regex.Match(_MobilityPlan, pattern);
 
@@ -4110,7 +4110,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         ProductDesc = "WIRELESS BROADBAND",
                         ProductDetail1 = "INDIVIDUAL CONNECTION",
-                        AccessType = "M2M/Iot",
+                        AccessType = _ProductAccessType,
                         ProductType = "Service",
                         DataPlan = _dataPlan,
                         DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
