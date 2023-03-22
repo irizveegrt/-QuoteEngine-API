@@ -4108,7 +4108,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         ProductDesc = "WIRELESS BROADBAND",
                         ProductDetail1 = "INDIVIDUAL CONNECTION",
-                        AccessType = _ProductAccessType,
+                        AccessType = "M2M/Iot",
                         DataPlan = _dataPlan,
                         DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
                         UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps
@@ -4116,16 +4116,6 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 #endregion
-
-                if (product.MobilityPlan != null)
-                {
-                    AddMobilityPlan(product.MobilityPlan);
-                }
-
-                if (product.SecondarySIM != null)
-                {
-                    AddMobilityPlan(product.SecondarySIM);
-                }
 
                 if (_ProductDescription.Equals("WIRELESS ROUTER") && product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                 {
@@ -4136,6 +4126,17 @@ namespace ServiceAvailabilityAPI.Services
                     if (product.SecondarySIM != null)
                     {
                         AddWirelessBBPlan(product.SecondarySIM);
+                    }
+                } else
+                {
+                    if (product.MobilityPlan != null)
+                    {
+                        AddMobilityPlan(product.MobilityPlan);
+                    }
+
+                    if (product.SecondarySIM != null)
+                    {
+                        AddMobilityPlan(product.SecondarySIM);
                     }
                 }
                 
@@ -4383,38 +4384,66 @@ namespace ServiceAvailabilityAPI.Services
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
 
-                            if (_DataPlansGroupList?.Count > 0)
-                            {
+                        if (_DataPlansGroupList?.Count > 0)
+                        {
 
-                                for (int i = 0; i < _DataPlansGroupList.Count; i++)
+                            for (int i = 0; i < _DataPlansGroupList.Count; i++)
+                            {
+                                bool secondaryDataPlanIndicatorFlag = false;
+
+                                if (i > 0) secondaryDataPlanIndicatorFlag = true;
+
+                                var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
+                                        .Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
+
+                                if (DataPlanGroupInd != null)
                                 {
-                                    bool secondaryDataPlanIndicatorFlag = false;
-
-                                    if (i > 0) secondaryDataPlanIndicatorFlag = true;
-
-                                    var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
-
-                                    if (DataPlanGroupInd != null)
-                                    {
-                                        DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
-                                        selectedDataPlan.Add(DataPlanGroupInd);
-                                    }
+                                    DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
+                                    selectedDataPlan.Add(DataPlanGroupInd);
                                 }
-
-                                //Remove none filtered ones
-                                var _DataPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).Except(selectedDataPlan).ToList();
-
-                                foreach (var item in _DataPlanSelectedWithNoMatch)
-                                    pimResponseData.Remove(item);
-
                             }
-                            else
+
+                            //Remove none filtered ones
+                            var _DataPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).Except(selectedDataPlan).ToList();
+
+                            foreach (var item in _DataPlanSelectedWithNoMatch)
+                                pimResponseData.Remove(item);
+
+                        }
+                        else
+                        {
+                            pimResponseData.RemoveAll(p => p.productDesc == "Data" && p.productType == "Service");
+                        }
+
+                        #region Wireless BB Filter
+
+                        var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
+                        List<PimProduct> selectedWirelessBroadbandPlan = new();
+
+                        if (_WirelessBroadbandList?.Count > 0 && _simCarrierVendorList?.Count > 0)
+                        {
+                            for (int i = 0; i < _WirelessBroadbandList.Count; i++)
                             {
-                                pimResponseData.RemoveAll(p => p.productDesc == "Data" && p.productType == "Service");
+                                string selectedSimCarrierVendor = _simCarrierVendorList[i].ToString()  == "EOD" ? "ATT" : _simCarrierVendorList[i].ToString() == "VPP" ? "Verizon Wireless" : _simCarrierVendorList[i].ToString();
+                                var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
+                                     .Where(s => s.productCodeDesc.Contains(selectedSimCarrierVendor, StringComparison.InvariantCultureIgnoreCase) && s.contractTerm == _term).FirstOrDefault();
+
+                                if (WirelessBroadbandPlanGroupInd != null)
+                                {
+                                    selectedWirelessBroadbandPlan.Add(WirelessBroadbandPlanGroupInd);
+                                }
                             }
 
-                        
+                            //Remove none filtered ones
+                            var _WirelessBroadbandPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).Except(selectedWirelessBroadbandPlan).ToList();
+
+                            foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
+                                pimResponseData.Remove(item);
+                        }
+
+                        #endregion
+
+
 
                         #endregion
                     }
