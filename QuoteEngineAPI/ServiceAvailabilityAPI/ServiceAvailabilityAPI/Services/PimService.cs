@@ -3957,7 +3957,9 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
 
-                string _ProductAccessType = product.AccessType.ToString();
+                string _ProductAccessType = 
+                    product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular"
+                    : product.AccessType.Replace(" ", "").Equals("Data", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty; 
                 //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
                 //? "Cellular" : "M2M/Iot";
 
