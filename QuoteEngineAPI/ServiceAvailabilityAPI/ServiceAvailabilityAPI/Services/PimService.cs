@@ -3959,7 +3959,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 string _ProductAccessType = 
                     product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular"
-                    : product.AccessType.Replace(" ", "").Equals("Data", StringComparison.InvariantCultureIgnoreCase) || product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty; 
+                    : product.AccessType.Replace(" ", "").Contains("Data", StringComparison.InvariantCultureIgnoreCase) || product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty; 
                 //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
                 //? "Cellular" : "M2M/Iot";
 
