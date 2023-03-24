@@ -4120,7 +4120,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 #endregion
 
-                if (_ProductDescription.Equals("WIRELESS ROUTER") && product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
+                if (product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                 {
                     if (product.MobilityPlan != null)
                     {
