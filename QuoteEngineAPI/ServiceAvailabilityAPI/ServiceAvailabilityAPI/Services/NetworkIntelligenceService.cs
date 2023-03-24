@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
@@ -45,6 +46,11 @@ namespace NetworkIntelligence.Services
             {
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
+            }
+            async Task NoAddressNetworkIntelligence()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
             }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
@@ -96,6 +102,7 @@ namespace NetworkIntelligence.Services
 
                             if (cntRetry < 5)
                             {
+                                Thread.Sleep(10000);
                                 goto gotoExecute;
                             }
 
@@ -111,7 +118,9 @@ namespace NetworkIntelligence.Services
                                 _logger.LogInformation(niResponseMessage);
                                 dto.Message = niResponseMessage;
                                 dto.Status = "Fail";
-                                
+
+                                await NoAddressNetworkIntelligence();
+                                return dto;
                             }
                             else
                             {
