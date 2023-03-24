@@ -147,6 +147,22 @@ namespace QuoteEngineAPI.EventBusConsumer
                         foreach (var item_DIA in quoteServicableDbContext_DIA)
                         {
                             highPriority = !highPriority;
+                            if (item_DIA.product.AccessType.ToUpper() == "GE")
+                            {
+                                double currentSpeed;
+                                double limitSpeed = 100;
+                                var invalid_speed = false;
+                                if (double.TryParse(item_DIA.product.DownloadCircuitSpeedinMbps, out currentSpeed))
+                                {
+                                    invalid_speed = currentSpeed < limitSpeed;
+                                }
+                                if (invalid_speed)
+                                {
+                                    // set status to invalid input and SKIP this item
+                                    await _repository.UpdateQuoteDetailStatus(item_DIA.product.QuoteRequestLocationProductId, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
+                                    continue;
+                                }
+                            }
 
                             //3. Publish
                             if (highPriority)
@@ -238,60 +254,39 @@ namespace QuoteEngineAPI.EventBusConsumer
                         //2.2 Add Filter to get Broadband
                         #region Broadband Process
                         var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
-                            //.Select(l => new QuoteServicableDB
-                            //{
-                            //    QuoteRequestID = l.QuoteRequestID,
-                            //    customerInfo = l.customerInfo,
-                            //    location = l.location
-                            //}).Distinct()
                             .ToList<QuoteServicableDB>();
 
                         if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
                         {
                             var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
 
-
-
-                            //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId for later use
-                            if (highPriority)
+                            //Creating both hp and non hp object
+                            var _objPublishBBHP = new ConnectedToFiberBroadbandHPEvent()
                             {
-                                var _objPublishBB = new ConnectedToFiberBroadbandHPEvent()
-                                {
-                                    QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                                    QuoteRequestId = item_BB.QuoteRequestID,
-                                    QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
-                                    QuoteRequestLocationProductIds = new List<int>(),
-                                    Locations =
-                                            new NetworkIntelligenceApiV6Location()
-                                            {
-                                                City = item_BB.location.city,
-                                                State = item_BB.location.state,
-                                                Street = item_BB.location.street,
-                                                Zip = item_BB.location.zip,
-                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                IPQty = item_BB.product.IpQuantity ?? ""
-                                            },
-                                };
-
-                                foreach (var item in quoteServicableDbContext_BB)
-                                {
-                                    highPriority = !highPriority;
-                                    _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                                }
-                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
-                                await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
-                            }
-                            else
+                                QuoteRequestId = item_BB.QuoteRequestID,
+                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
+                                           new NetworkIntelligenceApiV6Location()
+                                           {
+                                               City = item_BB.location.city,
+                                               State = item_BB.location.state,
+                                               Street = item_BB.location.street,
+                                               Zip = item_BB.location.zip,
+                                               Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                               IPQty = item_BB.product.IpQuantity ?? ""
+                                           },
+                            };
+                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
                             {
-                                var _objPublishBB = new ConnectedToFiberBroadbandEvent()
-                                {
-                                    QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                                    QuoteRequestId = item_BB.QuoteRequestID,
-                                    QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
-                                    QuoteRequestLocationProductIds = new List<int>(),
-                                    Locations =
+                                QuoteRequestId = item_BB.QuoteRequestID,
+                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
                                             new NetworkIntelligenceApiV6Location()
                                             {
                                                 City = item_BB.location.city,
@@ -301,13 +296,23 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                 IPQty = item_BB.product.IpQuantity ?? ""
                                             }
-                                };
+                            };
+                            //Add BB products to lovation
+                            foreach (var item in quoteServicableDbContext_BB)
+                            {
+                                _objPublishBBHP.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
 
-                                foreach (var item in quoteServicableDbContext_BB)
-                                {
-                                    highPriority = !highPriority;
-                                    _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                                }
+                            //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId(s) for later use
+                            highPriority = !highPriority;
+                            if (highPriority)
+                            {
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
+                                await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBB);
+                            }
+                            else
+                            {
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
                                 await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                             }
@@ -484,7 +489,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
