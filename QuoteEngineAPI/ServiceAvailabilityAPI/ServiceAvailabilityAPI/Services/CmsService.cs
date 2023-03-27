@@ -907,16 +907,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
                             cmsRequest.ProductAccessType = "Metaswitch License";
                         }
-                        //else if (cmsProductDetailsDto.ProductType == "SERVICE" && cmsProductDetailsDto.ProductDesc == "EMULATED POTS")
-                        //{
-                        //    cmsRequest = new();
-                        //    cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
 
-                        //    cmsRequest.BundleProductType = "VOIP";
-                        //    cmsRequest.BundleProductDescription = "EMULATED POTS";
-                        //    cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
-                        //    cmsRequest.ProductAccessType = "Additional Services";
-                        //}
+                        // Todo for Equipments
 
 
                         #endregion
