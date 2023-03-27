@@ -666,16 +666,15 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-
-
                 cmsProductDetailsDtos = await _potsRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
                 var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
-
+                var vendorName = string.Empty;
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
@@ -699,6 +698,11 @@ namespace ServiceAvailabilityAPI.Services
                                 DensityZone = null, //getStateIlecByTN.DensityZone,
                                 OperatingCompanyNumber = getStateIlecByTN.OCN
                             };
+
+                            if (string.IsNullOrEmpty(vendorName))
+                            {
+                                vendorName = cmsProductDetailsDto.VendorName ?? string.Empty;
+                            }
                         }
                         #endregion
 
@@ -733,10 +737,23 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
 
+
+                        List<CmsApiResponse> items = new();
+                        // Rule: For listed carriers, do not filter by state
+                        if (!string.IsNullOrEmpty(vendorName) &&
+                                (vendorName.Contains("Windstream", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("METRONET", StringComparison.InvariantCultureIgnoreCase) ||
+                                vendorName.Contains("BRIGHTSPEED", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("ALASKA COMMUNICATIONS", StringComparison.InvariantCultureIgnoreCase) ||
+                                vendorName.Contains("Shentel", StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).ToList();
+                        }
                         //Rule: Filter by DensityZone, if not found use DensityNull = null
-                        var items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
+                        else
+                        {
+                            items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
                             || (s.DensityZone == getStateIlecByTN.DensityZone && s.State == null))
                             .ToList();
+                        }
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();

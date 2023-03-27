@@ -61,14 +61,13 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					foreach (var item in results)
 					{
-						NPANXX.Carrier = item.Carrier;
-						NPANXX.CarrierId = item.carrier_id;
-						NPANXX.QuotelocationProductId = item.QuoteLocationProductID;
-						NPANXX.StateCode = item.StateCode;
-						NPANXX.RateGroup = item.RATE_GROUP;
-						NPANXX.UsageGroup = item.USAGE_GROUP;
-
-					}
+                        NPANXX.Carrier = item.Carrier ?? string.Empty;
+                        NPANXX.CarrierId = item.carrier_id ?? 0;
+                        NPANXX.QuotelocationProductId = item.QuoteLocationProductID ?? 0;
+                        NPANXX.StateCode = item.StateCode ?? string.Empty;
+                        NPANXX.RateGroup = item.RATE_GROUP ?? string.Empty;
+                        NPANXX.UsageGroup = item.USAGE_GROUP ?? string.Empty;
+                    }
 				}
 
 				return NPANXX;
@@ -77,9 +76,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (33bafd66-5b1c-496b-9299-f6fef3c9312d) Exception: {ex.Message}");
                 return NPANXX;
-			}
-
-
+            }
 		}
 
 		public async Task<NPANXXResponse> GetStateIlecByTN(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability)
