@@ -51,6 +51,7 @@ namespace QE.Business.Entities
         NoQuoteFound,
         FailedNetworkIntelligence,
         FailedBuildingSilver,
+        FailedNoAddressNetworkIntelligence,
         NoRecordFound, // used :  BS
         NoEbondedCarrierFound,
         PendingNPANXX,

@@ -65,17 +65,30 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (!string.IsNullOrEmpty(context.Message.Product.ProductType))
                 {
-                    var _pimResponse = context.Message.Product.ProductType.Equals("ePots", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                    : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                    : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    var _pimResponse = context.Message.Product.ProductType.Equals("ePots", StringComparison.InvariantCultureIgnoreCase) 
+                        ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) 
+                        ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) 
+                        ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     //Standalone
                     //: ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
                     //    )   ? 
                     : await _pimService.QueryPIMApiForVoip_Standalones(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+
+
+
+                    //CMS INVOCATION
+                    if (_pimResponse != null)
+                    {
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForAllVOIPs(context.Message.QuoteRequestLocationProductId, true);
+                    }
+
+
                 }
 
-                #region 
-                //publish the response.
+                #region publish the response
+
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 

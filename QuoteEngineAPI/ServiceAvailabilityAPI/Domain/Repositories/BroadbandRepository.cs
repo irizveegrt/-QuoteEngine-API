@@ -818,8 +818,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			dataTable.Columns.Add("VolumeMin", typeof(int));
 			dataTable.Columns.Add("VolumeMax", typeof(int));
 
+            dataTable.Columns.Add("BundleProductType", typeof(string));
+            dataTable.Columns.Add("BundleProductDescription", typeof(string));
+            dataTable.Columns.Add("BundleProductCodeDescription", typeof(string));
+            dataTable.Columns.Add("BundleName", typeof(string));
 
-			List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
+            List<CmsApiResponse> dto = Responsedto.Data.ToList(); 
 			
 			foreach (var cmsApiResponse in dto)
 			{
@@ -855,7 +859,12 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["VolumeType"] = DBNull.Value;
 				row["VolumeMin"] = DBNull.Value;
 				row["VolumeMax"] = DBNull.Value;
-			}
+
+                row["BundleProductType"] = cmsApiResponse.BundleProductType?.ToString();
+                row["BundleProductDescription"] = cmsApiResponse.BundleProductDescription?.ToString();
+                row["BundleProductCodeDescription"] = cmsApiResponse.BundleProductCodeDescription?.ToString();
+                row["BundleName"] = cmsApiResponse.BundleVendorName?.ToString();
+            }
 
 			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 			sqlCommand.Parameters.Add(new SqlParameter("RequestID", quoteRequestId));
