@@ -3627,10 +3627,12 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                             ProductFamily = "VoIP",
                             ProductType = "ENHANCED FEATURE",
-                            ProductDesc = "BUSINESS SIP TRUNK",
-                            ProductCodeDesc = "Business SIP Trunking",
-                            ProductDetail1 = "E911",
-                            ProductDetail2 = "E911 ADDITIONAL REGISTRATION",
+                            AccessType = "BUSINESS SIP TRUNK",
+                            ProductGroup = "PBX OBJECT",
+                            ProductDesc = "E911",
+                            ProductCodeDesc = "Additional e911 Registration",
+                            ProductDetail1 = "REGISTRATION",
+                            ProductDetail2 = null,
                             ContractTerm = _term
                         });
 
@@ -3830,7 +3832,7 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Direct Inward Dialing").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "DID"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Business SIP Trunking" && c.productDetail1 == "E911").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                        pimResponseData.Where(c => c.productCodeDesc == "Additional e911 Registration" && c.productDetail1 == "REGISTRATION").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Additional e911 Registration"));
 
                         pimResponseData.Where(c => c.productDetail1 == "PORTAL").ToList().ForEach(i => i.externalQuoteLocationProductID =
