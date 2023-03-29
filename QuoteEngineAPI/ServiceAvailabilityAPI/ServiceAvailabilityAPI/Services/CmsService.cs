@@ -820,7 +820,7 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter
 
                         //1.HPBX
-                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType == "Service") //: Includes Base seat, business seat, executive seat, seat seat 
+                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE") //: Includes Base seat, business seat, executive seat, seat seat 
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -850,7 +850,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
                             cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
                         }
-                        else if (cmsProductDetailsDto.ProductDesc == "Standalone Voicemail") 
+                        else if (cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL") 
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -861,7 +861,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
                         }
                         //2. Business SIP
-                        else if (cmsProductDetailsDto.ProductType == "Service" && cmsProductDetailsDto.ProductCodeDesc == "Business SIP Trunking" 
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc == "Business SIP Trunking" 
                             && cmsProductDetailsDto.ProductDetail1 == "CALL PATH")
                         {
                             cmsRequest = new();
@@ -883,7 +883,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = "Additional Services";
                             cmsRequest.ProductElementType = "E911";
                         }
-                        else if (cmsProductDetailsDto.ProductType == "Service" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
                             &&  cmsProductDetailsDto.ProductCodeDesc == "Direct Inward Dialing")
                         {
                             cmsRequest = new();
@@ -897,7 +897,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         //3. Epots
-                        else if (cmsProductDetailsDto.ProductType == "SERVICE" && cmsProductDetailsDto.ProductDesc == "EMULATED POTS")
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "EMULATED POTS")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
