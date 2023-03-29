@@ -4109,9 +4109,17 @@ namespace ServiceAvailabilityAPI.Services
                         int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                         if (indexGB1 > -1)
                         {
-
-                            Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
-                            _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+                            //e.g : 50M/50M - 300 GB (5G) or 50M/50M - 300GB (5G)
+                            if (_MobilityPlan.Split(' ')[indexGB1].ToString().ToUpper() == "GB")
+                            {
+                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1 - 1] + _MobilityPlan.Split(' ')[indexGB1].ToString()); // 300 GB :converts to 3 GB
+                                _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+                            }
+                            else
+                            {
+                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                                _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+                            }
                         }
                     }
 
@@ -4246,6 +4254,36 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> _simCarrierSelected = new();
 
                     #region Response Filter
+
+                    string TranslateVendor(string _simCarrierName)
+                    {
+                        string _vendor = string.Empty;
+
+                        if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
+                        {
+                            _vendor = _simCarrierName == "ATT" ? "APEX"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "GRANITE WIRELESS - VZW"
+                                : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
+                                : _simCarrierName;
+                        }
+                        else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
+                        {
+                            _vendor = _simCarrierName == "ATT" ? "EOD"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                                : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                                : _simCarrierName;
+                        }
+                        else if (product.AccessType == "Wireless Broadband")
+                        {
+                            _vendor = _simCarrierName == "ATT" ? "APEX"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                                //no TMobile for Wirless BB
+                                : _simCarrierName;
+                        }
+
+                        return _vendor;
+                    }
+
                     if (IsDeviceAvailable)
                     {
                         #region Response Filter : IsDeviceAvailable
@@ -4373,7 +4411,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
+                                         .Where(s => s.vendorName.ToUpper() == TranslateVendor(_simCarrierSelected[i].compatibleServiceProviderName)).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
@@ -4400,34 +4438,6 @@ namespace ServiceAvailabilityAPI.Services
                     else if (!IsDeviceAvailable)
                     {
                         #region Response Filter: IsDeviceAvailable =false
-
-                        string TranslateVendor(string _simCarrierName) {
-                            string _vendor = string.Empty;
-
-                            if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
-                            {
-                                _vendor = _simCarrierName == "ATT" ? "APEX"
-                                    : _simCarrierName == "VERIZON WIRELESS" ? "GRANITE WIRELESS - VZW"
-                                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
-                                    : _simCarrierName;
-                            }
-                            else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
-                            {
-                                _vendor = _simCarrierName == "ATT" ? "EOD"
-                                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
-                                    : _simCarrierName;
-                            }
-                            else if (product.AccessType == "Wireless Broadband")
-                            {
-                                _vendor = _simCarrierName == "ATT" ? "APEX"
-                                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                                    //no TMobile for Wirless BB
-                                    : _simCarrierName;
-                            }
-
-                            return _vendor;
-                        }
 
                         //First Collect simCarrier(s) from A3 SimCarrierName and SecondarSIMCarrierName
                         List<string> _simCarrierVendorList = new();
