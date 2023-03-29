@@ -17,6 +17,7 @@ using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
+using static ServiceAvailabilityAPI.Models.WindstreamResponse;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -4062,9 +4063,7 @@ namespace ServiceAvailabilityAPI.Services
                     ContractTerm = _term
                 });
 
-                #region MobilityPlan, SecondarySim, Wireless BB Add Functions
-
-                //3.Data Plan : MobilityPlan and SecondarySim
+                #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
                 void AddMobilityPlan(string _MobilityPlan)
                 {
                     string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED"
@@ -4143,11 +4142,10 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "Service",
                         DataPlan = _dataPlan,
                         DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
-                        UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps
+                        UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps,
+                        ContractTerm = _term
                     });
                 }
-
-                #endregion
 
                 if (product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                 {
@@ -4172,7 +4170,8 @@ namespace ServiceAvailabilityAPI.Services
                         AddMobilityPlan(product.SecondarySIM);
                     }
                 }
-                
+                #endregion
+
                 #region Optional Services
                 List<string> OptionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
 
@@ -4267,7 +4266,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
 
-                        //Step2: Find Right SimCard from equipment PackageDetail and by SimCarrierName/SecondarySimCarrierName
+                        //Step2 and Step 3: Find Right SimCard from equipment PackageDetail and by SimCarrierName/SecondarySimCarrierName
                         if (!string.IsNullOrEmpty(_MobilityDevice.packageDetail))
                         {
 
@@ -4305,6 +4304,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
+                            #region DataPlan Filter Mobility Devices
                             var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
 
@@ -4348,8 +4348,9 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 pimResponseData.RemoveAll(p => p.productDesc == "Data" && p.productType == "Service");
                             }
+                            #endregion
 
-                            #region Wireless BB Filter
+                            #region Data Plan Filter : Wireless BB
 
                             var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedWirelessBroadbandPlan = new();
@@ -4369,7 +4370,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.productCodeDesc.Contains(_simCarrierSelected[i].compatibleServiceProviderName, StringComparison.InvariantCultureIgnoreCase) && s.contractTerm == _term).FirstOrDefault();
+                                         .Where(s => s.productCodeDesc.Contains(_simCarrierSelected[i].compatibleServiceProviderName, StringComparison.InvariantCultureIgnoreCase) ).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
@@ -4383,7 +4384,10 @@ namespace ServiceAvailabilityAPI.Services
                                 foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
                                     pimResponseData.Remove(item);
                             }
-
+                            else
+                            {
+                                pimResponseData.RemoveAll(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service");
+                            }
                             #endregion
                         }
 
@@ -4393,27 +4397,51 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter: IsDeviceAvailable =false
 
-                        //Collect simCarriers from A3 SimCarrierName and SecondarSIMCarrierName
+                        string TranslateVendor(string _simCarrierName) {
+                            string _vendor = string.Empty;
+
+                            if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
+                            {
+                                _vendor = _simCarrierName == "ATT" ? "APEX"
+                                    : _simCarrierName == "VERIZON WIRELESS" ? "GRANITE WIRELESS - VZW"
+                                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
+                                    : _simCarrierName;
+                            }
+                            else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
+                            {
+                                _vendor = _simCarrierName == "ATT" ? "EOD"
+                                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                                    : _simCarrierName;
+                            }
+                            else if (product.AccessType == "Wireless Broadband")
+                            {
+                                _vendor = _simCarrierName == "ATT" ? "APEX"
+                                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                                    //no TMobile for Wirless BB
+                                    : _simCarrierName;
+                            }
+
+                            return _vendor;
+                        }
+
+                        //First Collect simCarrier(s) from A3 SimCarrierName and SecondarSIMCarrierName
                         List<string> _simCarrierVendorList = new();
                         if (product.MobilityPlan != null && !string.IsNullOrEmpty(product.SimCarrierName))
                         {
-                            string _carrierVendor = product.SimCarrierName == "ATT" ? "EOD"
-                                : product.SimCarrierName == "VERIZON WIRELESS" ? "VPP"
-                                : product.SimCarrierName;
-                                //: product.SimCarrierName == "TMOBILE" ? "TMOBILE"
-
+                            string _carrierVendor = TranslateVendor(product.SimCarrierName);
                              _simCarrierVendorList.Add(_carrierVendor);
                         }
 
                         if (product.SecondarySIM != null && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
                         {
-                            string _carrierVendor = product.SecondarySIMCarrierName == "ATT" ? "EOD"
-                                : product.SecondarySIMCarrierName == "VERIZON WIRELESS" ? "VPP"
-                                : product.SecondarySIMCarrierName;
+                            string _carrierVendor = TranslateVendor(product.SecondarySIMCarrierName);
                             _simCarrierVendorList.Add(_carrierVendor);
                         }
 
+
                         //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
+                        #region DataPlan Filter Mobility Devices - No Device
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
 
@@ -4447,8 +4475,9 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             pimResponseData.RemoveAll(p => p.productDesc == "Data" && p.productType == "Service");
                         }
+                        #endregion
 
-                        #region Wireless BB Filter
+                        #region Data Plan Filter : Wireless BB - No Device
 
                         var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                         List<PimProduct> selectedWirelessBroadbandPlan = new();
@@ -4473,9 +4502,11 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
                                 pimResponseData.Remove(item);
                         }
-
+                        else
+                        {
+                            pimResponseData.RemoveAll(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service");
+                        }
                         #endregion
-
 
 
                         #endregion
