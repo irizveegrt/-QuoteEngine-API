@@ -17,7 +17,6 @@ using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
-using static ServiceAvailabilityAPI.Models.WindstreamResponse;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -4359,6 +4358,10 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 for (int i = 0; i < _WirelessBroadbandList.Count; i++)
                                 {
+                                    bool secondaryDataPlanIndicatorFlag = false;
+
+                                    if (i > 0) secondaryDataPlanIndicatorFlag = true;
+
                                     try
                                     {
                                         var simcarrierItem = _simCarrierSelected.ElementAt(i);
@@ -4370,11 +4373,12 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.productCodeDesc.Contains(_simCarrierSelected[i].compatibleServiceProviderName, StringComparison.InvariantCultureIgnoreCase) ).FirstOrDefault();
+                                         .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
                                         selectedWirelessBroadbandPlan.Add(WirelessBroadbandPlanGroupInd);
+                                        WirelessBroadbandPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
                                     }
                                 }
 
@@ -4486,12 +4490,17 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             for (int i = 0; i < _WirelessBroadbandList.Count; i++)
                             {
-                                string selectedSimCarrierVendor = _simCarrierVendorList[i].ToString()  == "EOD" ? "ATT" : _simCarrierVendorList[i].ToString() == "VPP" ? "Verizon Wireless" : _simCarrierVendorList[i].ToString();
+                                bool secondaryDataPlanIndicatorFlag = false;
+
+                                if (i > 0) secondaryDataPlanIndicatorFlag = true;
+
+                                
                                 var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
-                                     .Where(s => s.productCodeDesc.Contains(selectedSimCarrierVendor, StringComparison.InvariantCultureIgnoreCase) && s.contractTerm == _term).FirstOrDefault();
+                                     .Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
 
                                 if (WirelessBroadbandPlanGroupInd != null)
                                 {
+                                    WirelessBroadbandPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
                                     selectedWirelessBroadbandPlan.Add(WirelessBroadbandPlanGroupInd);
                                 }
                             }
