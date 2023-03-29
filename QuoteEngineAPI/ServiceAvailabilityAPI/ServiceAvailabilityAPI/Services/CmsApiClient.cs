@@ -45,6 +45,7 @@ namespace NetworkIntelligence.Services
                     : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
                     : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
+                    : callType == "VOIP" ? _config.CmsApiConfig.CmsBaseUrl + "/VoipQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
 
 

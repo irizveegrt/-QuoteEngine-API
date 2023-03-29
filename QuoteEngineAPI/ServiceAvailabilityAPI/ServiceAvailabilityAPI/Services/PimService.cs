@@ -2565,6 +2565,15 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
@@ -2930,8 +2939,8 @@ namespace ServiceAvailabilityAPI.Services
                     if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
                     {
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
-
-                        foreach (var item in pcVMList)
+                        
+                        foreach(var item in pcVMList)
                             _pimSearchList.Add(
                                 GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                                 );
@@ -3054,7 +3063,7 @@ namespace ServiceAvailabilityAPI.Services
                             string strSearchCode = item.Split("||").FirstOrDefault();
                             string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
 
-                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType)).ToList()
+                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType) ).ToList()
                                 .ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
                         }
@@ -3133,11 +3142,11 @@ namespace ServiceAvailabilityAPI.Services
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
                         var _responseData = pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").GroupBy(c => c.callerQueryId).ToList();
 
-                        for (int i = 0; i < pcVMList.Count; i++)
+                        for(int i=0;i<pcVMList.Count;i++)
                         {
                             var id = pcVMList[i].Split("||").LastOrDefault();
                             pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail" && c.callerQueryId == _responseData[i].Key).ToList()
-                            .ForEach(i => i.externalQuoteLocationProductID = id);
+                            .ForEach(i => i.externalQuoteLocationProductID =id );
                         }
                         #endregion
 
@@ -3190,6 +3199,15 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
@@ -3570,7 +3588,7 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
-
+                
                 #region Add PimSearch
                 if (A3productDescpList != null)
                 {
@@ -3685,9 +3703,9 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         var strLDPkg = A3productDescpList.Where(s => s.StartsWith("LD Usage Package")).FirstOrDefault();
                         var strID = strLDPkg.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-
+                        
                         var strVolume = string.Empty; // strLDPkg.Substring(strLDPkg.IndexOf("~") + 1);
-                        if (strLDPkg.Split("~").LastOrDefault().Replace("||" + strID, string.Empty).Contains("Min", StringComparison.InvariantCultureIgnoreCase))
+                        if (strLDPkg.Split("~").LastOrDefault().Replace("||" + strID, string.Empty).Contains("Min",StringComparison.InvariantCultureIgnoreCase))
                         {
                             string strVol = strLDPkg.Split("~").LastOrDefault().Trim().Replace(" ", "");
                             Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(strVol);
@@ -3816,7 +3834,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region Process For Response
 
-                if (_pimResponse.status == "success")
+               if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
@@ -3908,6 +3926,15 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
+                    //continue CMS invocation:
+                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
+                    else
+                    {
+                        _pimResponse = null; // No PimProductID found so no CMS invocation required
+                    }
                 }
                 else
                 {
@@ -3934,6 +3961,7 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region Mobility
+
         /// <summary>
         /// Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
         /// </summary>
@@ -3958,7 +3986,7 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
 
-                string _ProductAccessType =
+                string _ProductAccessType = 
                     product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular"
                     : product.AccessType.Replace(" ", "").Contains("Data", StringComparison.InvariantCultureIgnoreCase) || product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty;
                 //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
@@ -4004,35 +4032,35 @@ namespace ServiceAvailabilityAPI.Services
                 //string _MobilityPlan2 = product.SecondarySIM?.ToString();
 
                 #region Add PimSearch
-
+                
                 //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
-                if (IsDeviceAvailable)
+                if(IsDeviceAvailable)
                     _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
-                        ProductFamily = "Wireless Mobility",
-                        ProductType = "Equipment",
-                        ProductGroup = "PURCHASED",
-                        ProductDesc = "SIM CARD",
-                        ProductDetail1 = "ACCESSORY",
-                        ProductDetail2 = "GENERAL",
-                        Country = "US"
-                        // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
-                    });
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = "Equipment",
+                    ProductGroup = "PURCHASED",
+                    ProductDesc = "SIM CARD",
+                    ProductDetail1 = "ACCESSORY",
+                    ProductDetail2 = "GENERAL",
+                    Country = "US"
+                    // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
+                });
 
                 //1.Equipment
-                if (IsDeviceAvailable)
+                if (IsDeviceAvailable) 
                     _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Wireless Mobility",
-                        ProductType = _ProductDescription == "DATA" ? "Service" : "Equipment",
-                        ProductGroup = _term == null ? "PURCHASED" : "Financed",
-                        ProductDesc = _ProductDescription,
-                        ProductDetail1 = "Device",
-                        ProductCode = product.MobilityDevice, // e.g Smart Phone
-                        ContractTerm = _term
-                    });
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Wireless Mobility",
+                    ProductType = _ProductDescription == "DATA" ? "Service" : "Equipment",
+                    ProductGroup = _term == null ? "PURCHASED" : "Financed",
+                    ProductDesc = _ProductDescription,
+                    ProductDetail1 = "Device",
+                    ProductCode = product.MobilityDevice, // e.g Smart Phone
+                    ContractTerm = _term
+                });
 
                 #region MobilityPlan, SecondarySim, Wireless BB Add Functions
 
@@ -4144,7 +4172,7 @@ namespace ServiceAvailabilityAPI.Services
                         AddMobilityPlan(product.SecondarySIM);
                     }
                 }
-
+                
                 #region Optional Services
                 List<string> OptionalServices = product.OptionalServices?.Split(",", StringSplitOptions.TrimEntries).ToList();
 
@@ -4372,9 +4400,9 @@ namespace ServiceAvailabilityAPI.Services
                             string _carrierVendor = product.SimCarrierName == "ATT" ? "EOD"
                                 : product.SimCarrierName == "VERIZON WIRELESS" ? "VPP"
                                 : product.SimCarrierName;
-                            //: product.SimCarrierName == "TMOBILE" ? "TMOBILE"
+                                //: product.SimCarrierName == "TMOBILE" ? "TMOBILE"
 
-                            _simCarrierVendorList.Add(_carrierVendor);
+                             _simCarrierVendorList.Add(_carrierVendor);
                         }
 
                         if (product.SecondarySIM != null && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
@@ -4387,7 +4415,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
-                        List<PimProduct> selectedDataPlan = new();
+                            List<PimProduct> selectedDataPlan = new();
 
                         if (_DataPlansGroupList?.Count > 0)
                         {
@@ -4429,7 +4457,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             for (int i = 0; i < _WirelessBroadbandList.Count; i++)
                             {
-                                string selectedSimCarrierVendor = _simCarrierVendorList[i].ToString() == "EOD" ? "ATT" : _simCarrierVendorList[i].ToString() == "VPP" ? "Verizon Wireless" : _simCarrierVendorList[i].ToString();
+                                string selectedSimCarrierVendor = _simCarrierVendorList[i].ToString()  == "EOD" ? "ATT" : _simCarrierVendorList[i].ToString() == "VPP" ? "Verizon Wireless" : _simCarrierVendorList[i].ToString();
                                 var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
                                      .Where(s => s.productCodeDesc.Contains(selectedSimCarrierVendor, StringComparison.InvariantCultureIgnoreCase) && s.contractTerm == _term).FirstOrDefault();
 
@@ -4542,7 +4570,7 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (fa7cf2e8-a56a-4657-9667-ec49af6a586f) Exception: {ex.Message}");
-
+                
             }
             return _pimResponse;
         }
