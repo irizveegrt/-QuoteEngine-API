@@ -827,7 +827,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
-                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCode;
+                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
                             cmsRequest.ProductAccessType = "Metaswitch License";
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc == "Multi-Line Hunt Group Pilot")
@@ -847,7 +847,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "AUTO ATTENDANT";
-                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCode;
+                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
                             cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
                         }
                         else if (cmsProductDetailsDto.ProductDesc == "Standalone Voicemail") 
