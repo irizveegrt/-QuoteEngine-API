@@ -924,11 +924,11 @@ namespace ServiceAvailabilityAPI.Services
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         #region Response Filter
-                        List<CmsApiResponse> dto = new();
+                        //List<CmsApiResponse> dto = new();
                             
                         
                         #endregion
-                        cmsApiResponseWrapper.Data = dto;
+                        //cmsApiResponseWrapper.Data = dto;
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
