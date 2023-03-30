@@ -4109,17 +4109,9 @@ namespace ServiceAvailabilityAPI.Services
                         int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                         if (indexGB1 > -1)
                         {
-                            //e.g : 50M/50M - 300 GB (5G) or 50M/50M - 300GB (5G)
-                            if (_MobilityPlan.Split(' ')[indexGB1].ToString().ToUpper() == "GB")
-                            {
-                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1 - 1] + _MobilityPlan.Split(' ')[indexGB1].ToString()); // 300 GB :converts to 3 GB
-                                _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
-                            }
-                            else
-                            {
-                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
-                                _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
-                            }
+                            //e.g : 50M/50M - 300GB (5G)
+                            Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                            _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
                         }
                     }
 
