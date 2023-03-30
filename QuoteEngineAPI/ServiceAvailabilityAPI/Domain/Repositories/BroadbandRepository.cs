@@ -848,17 +848,18 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["IpType"]			    = cmsApiResponse.IpType;
 				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 
-				row["ProductName"] = cmsApiResponse.ProductName?.ToString();
-				row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
-				row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
-				row["DensityZone"] = DBNull.Value;
-				row["OCN"] = DBNull.Value;
-				row["Tier"] = DBNull.Value;
-				row["City"] = DBNull.Value;
-				row["OrderType"] = cmsApiResponse.OrderType == null ? DBNull.Value : cmsApiResponse.OrderType;
-				row["VolumeType"] = DBNull.Value;
-				row["VolumeMin"] = DBNull.Value;
-				row["VolumeMax"] = DBNull.Value;
+                row["ProductName"] = cmsApiResponse.ProductName?.ToString();
+                row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
+                row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
+
+                row["DensityZone"] = cmsApiResponse.DensityZone?.ToString();
+                row["OCN"] = cmsApiResponse.OperatingCompanyNumber?.ToString();
+                row["Tier"] = cmsApiResponse.Tier?.ToString();
+                row["City"] = cmsApiResponse.City?.ToString();
+                row["OrderType"] = cmsApiResponse.OrderType?.ToString();
+                row["VolumeType"] = cmsApiResponse.VolumeType?.ToString();
+                row["VolumeMin"] = cmsApiResponse.VolumeMin == null ? DBNull.Value : cmsApiResponse.VolumeMin;
+                row["VolumeMax"] = cmsApiResponse.VolumeMax == null ? DBNull.Value : cmsApiResponse.VolumeMax;
 
                 row["BundleProductType"] = cmsApiResponse.BundleProductType?.ToString();
                 row["BundleProductDescription"] = cmsApiResponse.BundleProductDescription?.ToString();
