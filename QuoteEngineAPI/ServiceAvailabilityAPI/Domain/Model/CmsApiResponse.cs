@@ -64,9 +64,9 @@ namespace Domain.Model
 
         public string VolumeType { get; set; }
 
-        public int VolumeMin { get; set; }
+        public int? VolumeMin { get; set; }
 
-        public int VolumeMax { get; set; }
+        public int? VolumeMax { get; set; }
 
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
