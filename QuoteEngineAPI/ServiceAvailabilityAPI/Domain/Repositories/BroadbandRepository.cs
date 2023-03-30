@@ -848,6 +848,10 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["IpType"]			    = cmsApiResponse.IpType;
 				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
 
+                row["ProductName"] = cmsApiResponse.ProductName?.ToString();
+                row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
+                row["MSRP"] = cmsApiResponse.Msrp == null ? DBNull.Value : cmsApiResponse.Msrp;
+
                 row["DensityZone"] = cmsApiResponse.DensityZone?.ToString();
                 row["OCN"] = cmsApiResponse.OperatingCompanyNumber?.ToString();
                 row["Tier"] = cmsApiResponse.Tier?.ToString();
