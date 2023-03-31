@@ -896,6 +896,19 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductElementType = "DID";
 
                         }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
+                            && cmsProductDetailsDto.ProductCodeDesc == "SIP TRUNK Direct ROUTING")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
+                            cmsRequest.BundleProductCodeDescription = "Business SIP Trunking";
+                            cmsRequest.ProductAccessType = "Additional Services";
+                            cmsRequest.ProductElementType = "Microsoft Teams License";
+
+                        }
                         //3. Epots
                         else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "EMULATED POTS")
                         {
