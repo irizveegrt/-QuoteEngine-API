@@ -694,7 +694,7 @@ namespace ServiceAvailabilityAPI.Services
             var cmsApiRequests = new List<CmsApiRequest>();
             try
             {
-                cmsProductDetailsDtos = await _potsRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
                 var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
                 var vendorName = string.Empty;
@@ -800,7 +800,7 @@ namespace ServiceAvailabilityAPI.Services
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
-                        if (await _potsRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                             await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
