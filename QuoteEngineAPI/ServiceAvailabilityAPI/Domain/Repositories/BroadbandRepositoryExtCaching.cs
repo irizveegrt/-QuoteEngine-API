@@ -88,11 +88,14 @@ namespace Domain.Repositories
                     }
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (65330f61-9f59-4ca3-aa25-1355c566f677) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex) 
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (77ab1c59-081f-4516-9eb6-1b136984b947) Exception: {ex.Message}");
             }
-
 
             return dtos;
         }

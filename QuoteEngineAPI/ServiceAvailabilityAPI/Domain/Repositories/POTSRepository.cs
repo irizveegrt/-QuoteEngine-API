@@ -72,7 +72,12 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				return NPANXX;
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (420000b7-efeb-4e4c-98fc-8fd542b0a5b3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return NPANXX;
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (33bafd66-5b1c-496b-9299-f6fef3c9312d) Exception: {ex.Message}");
                 return NPANXX;
@@ -124,13 +129,16 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				return NPANXX;
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (c54523ab-c158-47bc-bf6d-cbdb96852eb3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return NPANXX;
+            }
+            catch (Exception ex)
 			{
 				_logger.LogError($"{LoggingUtils.GetCallerName()} (a6667ee6-1534-43a8-a4e0-749254d9b471) Exception: {ex.Message}");
 				return NPANXX;
 			}
-
-
 		}
 
 		public async Task<bool> SaveCmsApiResponse(int quoteRequestId, CmsApiResponseWrapper dto)
@@ -152,7 +160,13 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) {
+            catch (NullReferenceException ex)
+            {
+                isSuccessful = false;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8294ab6c-2104-4837-9bc0-d8b01aa5b231) [{quoteRequestId} ( {dto.Status} )], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex) 
+			{
 				isSuccessful = false;
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (bbfd0842-7acb-468d-82dd-4226a55c99cf) [{quoteRequestId} ( {dto.Status} )], Exception: {ex.Message}");
 			}
@@ -279,7 +293,12 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch(Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (95ac9b3a-6ce0-452b-9a0c-46c932532099) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                isSuccess = -1;
+            }
+            catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (70fc4508-cebe-44f4-83ef-513f199de5f6) Exception: {ex.Message}");
                 isSuccess = -1;
@@ -425,7 +444,12 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) {
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (92299192-dbe3-4688-be94-fb80d0a1072f) [{quoteRequestLocationProductId}], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex) 
+			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (c8fa0206-a62f-4135-891d-85f2343c2df3) [{quoteRequestLocationProductId}], Exception: {ex.Message}");
 			}
 

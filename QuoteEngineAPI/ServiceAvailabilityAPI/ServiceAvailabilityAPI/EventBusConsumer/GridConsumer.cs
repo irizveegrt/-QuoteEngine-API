@@ -103,6 +103,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
@@ -165,10 +170,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86dfdfdd-9fd9-4b17-a296-bd1e73d60fa1) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (54864e41-5e43-4a37-91f7-f5de5a372e4f) Awaken Call Exception: {ex.Message}");
-
             }
         }
     }

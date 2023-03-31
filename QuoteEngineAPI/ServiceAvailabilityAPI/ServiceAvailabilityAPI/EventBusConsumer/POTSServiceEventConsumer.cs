@@ -156,6 +156,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     });
 
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (0a493734-5f42-47e2-b32f-12c800d2ecde) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (760de35d-bae0-42d9-9536-967e5e495fb8) Exception: {ex.Message}");
@@ -165,12 +169,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (606287e7-1451-4209-97d8-6c98360f590c) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1cc09544-11ec-4bc5-a21d-8fa615b236d8) Unhandled Exception: {ex.Message}");
             }
-
         }
 
         public bool CheckTelephone(string telephoneNum)
@@ -226,8 +234,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a6205b9d-9121-4da3-a6ad-7727e9cfb035) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {

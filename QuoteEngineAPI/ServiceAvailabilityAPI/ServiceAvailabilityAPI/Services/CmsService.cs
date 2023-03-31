@@ -309,17 +309,25 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                     }
+                    catch (NullReferenceException ex)
+                    {
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (cd171afb-99b3-4652-afa8-1ae6d765e0dd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
                     catch (Exception ex)
                     {
                         cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                         _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
                 }//end for loop
-
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d7802d5f-9f6b-4d4d-975a-88ab02adb197) Null Reference Exception: {ex.Message}");
+                return false;
             }
             catch (Exception ex)
             {
@@ -418,6 +426,13 @@ namespace ServiceAvailabilityAPI.Services
 
                 }
 
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -531,7 +546,13 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                 }
-
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2b39eb1a-07a8-4b6d-b75e-43943fc013b9) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -646,6 +667,13 @@ namespace ServiceAvailabilityAPI.Services
                     //update status- Final 
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6d6b742e-4317-4001-836c-73cf2a206d24) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -789,8 +817,14 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (db9b9d3b-d195-4808-8ac9-d7ecec0d8f63) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -951,6 +985,13 @@ namespace ServiceAvailabilityAPI.Services
                     //update status- Final 
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0080027d-8685-4468-96c2-043f3f1730b8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {

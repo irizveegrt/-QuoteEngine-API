@@ -185,8 +185,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-
-
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
@@ -366,14 +364,16 @@ namespace ServiceAvailabilityAPI.Repositories
 							}
 						}
 					}
-
 				}
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a9023e40-c18d-4d96-932f-3c25b33ea2d5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (882e3d75-4085-41d9-90a1-7f044b98ae7c) Exception: {ex.Message}");
             }
-
 
 			return dataTable;
 		}
@@ -575,7 +575,6 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <returns></returns>
 		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet )> GetServiceabilityResponse(int partnerResponseID)
 		{
-
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerResponseID", value: partnerResponseID, dbType: DbType.Int32, direction: ParameterDirection.Input);
@@ -591,12 +590,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			var result1 = results.Read<dynamic>();
 			var result2 = results.Read<GraniteDefaultRateAndCost>();
 			return
-				results==null ? (0, null,null) : (2, result1, result2.ToList());
-               
+				results==null ? (0, null,null) : (2, result1, result2.ToList());               
         }
-
-
-
-
 	}
 }
