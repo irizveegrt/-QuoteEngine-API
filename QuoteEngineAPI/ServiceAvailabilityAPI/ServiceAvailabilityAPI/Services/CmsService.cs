@@ -904,7 +904,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
-                            cmsRequest.BundleProductCodeDescription = "Business SIP Trunking";
+                            cmsRequest.BundleProductCodeDescription = "SIP Trunk Direct Routing";
                             cmsRequest.ProductAccessType = "Additional Services";
                             cmsRequest.ProductElementType = "Microsoft Teams License";
 
