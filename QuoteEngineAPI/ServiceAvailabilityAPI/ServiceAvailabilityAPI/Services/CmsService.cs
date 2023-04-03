@@ -897,7 +897,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
-                            && cmsProductDetailsDto.ProductCodeDesc == "SIP TRUNK Direct ROUTING")
+                            && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "SIP TRUNK Direct ROUTING".ToUpper())
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
