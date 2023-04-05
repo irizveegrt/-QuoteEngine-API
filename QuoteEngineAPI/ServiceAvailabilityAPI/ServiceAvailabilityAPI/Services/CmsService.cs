@@ -697,7 +697,9 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.VendorName = cmsProductDetailsDto.SimCarrierName ?? null;
                         }
 
-                        if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase))
+                        if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && 
+                            !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
+                            !!cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
                         {
                             pimIdDataPlan.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.DataPlan));
                         }
