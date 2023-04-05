@@ -4063,7 +4063,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
-                void AddMobilityPlan(string _MobilityPlan)
+                void AddMobilityPlan(string _MobilityPlan, bool IsCellularWithGraniteWirelessVZW)
                 {
                     string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED"
                         : _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "STANDBY"
@@ -4080,6 +4080,10 @@ namespace ServiceAvailabilityAPI.Services
                     // ProductDetail1: Individual Connection,  term = MTM datPlan = STANDBY
                     #endregion
 
+                    #region _term rule for Cellular plan when vendor is GRANITE WIRELESS - VZW
+                    //IsCellularWithGraniteWirelessVZW = true : term= MTM
+                    #endregion
+
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -4091,7 +4095,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail2 = "Monthly Service",
 
                         DataPlan = _dataPlan,
-                        ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "MTM" : _term,
+                        ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) || IsCellularWithGraniteWirelessVZW ? "MTM" : _term,
                         //sim_Carrier_Name = //Filter in Response
                     });
 
@@ -4161,12 +4165,18 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     if (product.MobilityPlan != null)
                     {
-                        AddMobilityPlan(product.MobilityPlan);
+                        bool IsCellularWithGraniteWirelessVZW =
+                        _ProductAccessType == "Cellular" && product.SimCarrierName.ToUpper() == "GRANITE WIRELESS - VZW" ? true : false;
+
+                        AddMobilityPlan(product.MobilityPlan, IsCellularWithGraniteWirelessVZW);
                     }
 
                     if (product.SecondarySIM != null)
                     {
-                        AddMobilityPlan(product.SecondarySIM);
+                        bool IsCellularWithGraniteWirelessVZW =
+                        _ProductAccessType == "Cellular" && product.SimCarrierName.ToUpper() == "GRANITE WIRELESS - VZW" ? true : false;
+
+                        AddMobilityPlan(product.SecondarySIM, IsCellularWithGraniteWirelessVZW);
                     }
                 }
                 #endregion
