@@ -77,6 +77,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : null;
 
+                if (_pimResponse != null && (context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Contains("WIRELESS ROUTER", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.AccessType.Contains("WIRELESS BROADBAND", StringComparison.InvariantCultureIgnoreCase)
+                         || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
+                         ))
+                {
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId);
+                }
+
                 #region 
                 //publish the response.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
