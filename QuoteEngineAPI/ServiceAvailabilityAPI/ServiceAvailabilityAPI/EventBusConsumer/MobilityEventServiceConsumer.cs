@@ -79,7 +79,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (_pimResponse != null && (context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
                          || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
                          || context.Message.Product.ProductDesc.Contains("WIRELESS ROUTER", StringComparison.InvariantCultureIgnoreCase)
                          || context.Message.Product.AccessType.Contains("WIRELESS BROADBAND", StringComparison.InvariantCultureIgnoreCase)
                          || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
