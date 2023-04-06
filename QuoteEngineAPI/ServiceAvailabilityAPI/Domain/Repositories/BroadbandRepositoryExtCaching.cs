@@ -37,6 +37,8 @@ namespace Domain.Repositories
 
             IEnumerable<ProviderMappingDto> dtos;
 
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache");
+
             await _cacheSemaphore.WaitAsync();
 
             try
@@ -56,6 +58,7 @@ namespace Domain.Repositories
                 _cacheSemaphore.Release();
             }
 
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Collected {dtos.Count()} Items from the cache");
             return dtos;
         }
 
