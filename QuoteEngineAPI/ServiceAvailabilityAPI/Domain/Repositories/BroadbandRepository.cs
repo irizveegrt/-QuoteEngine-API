@@ -265,7 +265,6 @@ namespace ServiceAvailabilityAPI.Repositories
 									RateGroup													= sqlDataReader.GetStringEx("RateGroup"),
 									UsageGroup												= sqlDataReader.GetStringEx("UsageGroup"),
 									Fixed															= sqlDataReader.GetStringEx("Fixed"),
-                                    SimCarrierName										= sqlDataReader.GetStringEx("SimCarrierName"),
 							});
 						}
 
