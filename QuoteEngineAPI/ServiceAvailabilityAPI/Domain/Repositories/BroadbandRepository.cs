@@ -611,12 +611,12 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["GraniteProductDetail3"]	 = null;
 				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
 				row["GraniteVendor"]			 = providerMap.GraniteProvider;
-				row["GraniteSpeed"]				 = 
+				row["GraniteSpeed"] = null;
 				row["GraniteSpeedUnit"]			 = null;
 			}
 
 			// Save Teleco.lec provider, if mapped.
-			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec.ToLower()).FirstOrDefault();
+			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec?.ToLower()).FirstOrDefault();
 			if (providerMap != null) AddDataRow(providerMap);
 
 			var foundProviders = new List<ProviderMappingDto>();
