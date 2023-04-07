@@ -13,6 +13,7 @@ using Domain.SARepositories.Extensions;
 using System.Runtime.Caching;
 using Microsoft.Extensions.Caching.Memory;
 using Domain.Model;
+using System.Threading;
 
 namespace Domain.Repositories
 {
@@ -21,6 +22,7 @@ namespace Domain.Repositories
         #region Fields
         private ILogger _logger;
         private DatabaseOptions _databaseOptions;
+        private static SemaphoreSlim _cacheSemaphore = new SemaphoreSlim(1, 1);
         private readonly IMemoryCache _memoryCache;
         #endregion
 
@@ -35,20 +37,30 @@ namespace Domain.Repositories
 
             IEnumerable<ProviderMappingDto> dtos;
 
-            if (!_memoryCache.TryGetValue("ProviderMapping", out dtos))
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache");
+
+            await _cacheSemaphore.WaitAsync();
+
+            try
             {
-                 dtos = await GetProviderMappingsFromStoredProc();
+                if (!_memoryCache.TryGetValue("ProviderMapping", out dtos))
+                {
+                    dtos = await GetProviderMappingsFromStoredProc();
 
-                 // Set the cache options
-                 var cacheOptions = new MemoryCacheEntryOptions()
-                        .SetSlidingExpiration(TimeSpan.FromMinutes(10));
+                    // Set the cache options
+                    var cacheOptions = new MemoryCacheEntryOptions()
+                           .SetSlidingExpiration(TimeSpan.FromMinutes(10));
 
-                // Cache the data
-                _memoryCache.Set("ProviderMapping", dtos, cacheOptions);
+                    // Cache the data
+                    _memoryCache.Set("ProviderMapping", dtos, cacheOptions);
+                }
+            }
+            finally
+            {
+                _cacheSemaphore.Release();
             }
 
-
-
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Collected {dtos.Count()} Items from the cache");
             return dtos;
         }
 
