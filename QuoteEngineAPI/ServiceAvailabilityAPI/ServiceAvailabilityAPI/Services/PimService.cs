@@ -2965,7 +2965,7 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     #region Equipment
-                    //Router : As told Only one/multiple equipment will be sending
+                    //Router : As told Only one/multiple equipment will be sending e.g "routerModelNumber": "ProductCode||optionitemid||SubBillingType"
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
 
@@ -2979,35 +2979,38 @@ namespace ServiceAvailabilityAPI.Services
                             string _equipmentCode = null;
                             string _equipmentAlias = null;
 
-                            var equipmentCodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
-
-
-                            if (PTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                            var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
+                            if (_CodeItem.Length == 3)
                             {
-                                _equipmentCode = equipmentCodeItem.Trim();
-                                _equipmentAlias = null;
+                                var equipmentCodeItem = _CodeItem.FirstOrDefault();
+
+
+                                if (PTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                                {
+                                    _equipmentCode = equipmentCodeItem.Trim();
+                                    _equipmentAlias = null;
+                                }
+                                else
+                                {
+                                    string _product_alias = equipmentCodeItem.Trim();
+
+                                    _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : _product_alias == "D230 Kit" ? "D230 IP Base Kit" : equipmentCodeItem.Trim();
+
+                                    _equipmentAlias = _product_alias;
+                                    _equipmentCode = null;
+                                }
+
+                                _pimSearchList.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                    ProductFamily = "VoIP",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = _CodeItem[2].ToString().ToUpper(),  //Take from SubBillingType: "RENTAL" or Purchase,
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCode = _equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
+                                    ProductAlias = _equipmentAlias  //Other RouterPartNumber
+                                });
                             }
-                            else
-                            {
-                                string _product_alias = equipmentCodeItem.Trim();
-
-                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : _product_alias == "D230 Kit" ? "D230 IP Base Kit" : equipmentCodeItem.Trim();
-
-                                _equipmentAlias = _product_alias;
-                                _equipmentCode = null;
-                            }
-
-                            _pimSearchList.Add(new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                                ProductFamily = "VoIP",
-                                ProductType = "EQUIPMENT",
-                                ProductGroup = "RENTAL",
-                                ProductDetail1 = "DEVICE",
-                                ProductCode = _equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
-                                ProductAlias = _equipmentAlias  //Other RouterPartNumber
-                            });
-
                         }
 
 
@@ -3164,13 +3167,13 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var equipmentCode in EquipmentCode)
                             {
                                 var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
-                                if (_CodeItem.Length == 2)
+                                if (_CodeItem.Length == 3)
                                 {
                                     string _product_alias_or_code = _CodeItem.FirstOrDefault() == "Trio 8500" ? "IP 8500" : _CodeItem.FirstOrDefault() == "Trio 8080" ? "IP 8800" : _CodeItem.FirstOrDefault() == "D230 Kit" ? "D230 IP Base Kit" : _CodeItem.FirstOrDefault();
 
                                     pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE"
                                     && (c.productCode == _product_alias_or_code || c.productAlias == _product_alias_or_code)).ToList()
-                                        .ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
+                                        .ForEach(i => i.externalQuoteLocationProductID = _CodeItem[1].ToString());
                                 }
 
                             }
