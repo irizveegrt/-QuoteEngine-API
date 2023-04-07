@@ -616,7 +616,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 
 			// Save Teleco.lec provider, if mapped.
-			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec.ToLower()).FirstOrDefault();
+			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec?.ToLower()).FirstOrDefault();
 			if (providerMap != null) AddDataRow(providerMap);
 
 			var foundProviders = new List<ProviderMappingDto>();
