@@ -1038,7 +1038,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
-                            && cmsProductDetailsDto.ProductCodeDesc == "SIP TRUNK Direct ROUTING")
+                            && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "SIP TRUNK Direct ROUTING".ToUpper())
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1062,8 +1062,17 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = "Metaswitch License";
                         }
 
-                        // Todo for Equipments
-
+                        // For Equipments
+                        if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            
+                            cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode; //equipment code
+                            cmsRequest.ProductLayer = "Equipment";
+                            cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
+                            cmsRequest.IpType = null;
+                        }
 
                         #endregion
 
@@ -1074,16 +1083,49 @@ namespace ServiceAvailabilityAPI.Services
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "VOIP");
-                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    
+                    //First Call - VOIP
+                    CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
+                    //Second Call - Equipmenet only
+                    CmsApiResponseWrapper cmsApiResponseWrapper2 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() == "EQUIPMENT").ToList()), "Equipment");
+
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper1 != null || cmsApiResponseWrapper2 != null)
                     {
                         #region Response Filter
                         //List<CmsApiResponse> dto = new();
-                            
-                        
+
+                        #region Response Filter - Equipment
+                        //Rule: Remove Product Name logic - filter out teleworker 
+                        if (cmsApiResponseWrapper2 != null)
+                        {
+                            List<CmsApiResponse> dto2 = cmsApiResponseWrapper2.Data.ToList();
+                            dto2.RemoveAll(s => s.ProductName == "TELEWORKER");
+
+                            //Remove duplicate by callerId and order by cost
+                            {
+                                var listCallerQueryID = dto2.GroupBy(s => s.CallerQueryId).ToList();
+                                foreach (var itemgroup in listCallerQueryID)
+                                {
+                                    var item = itemgroup.OrderBy(s => s.Cost).FirstOrDefault();
+                                    dto2.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
+                                }
+                            }
+                            cmsApiResponseWrapper2.Data = dto2;
+                        }
+                        #endregion
+
+                        #region Integrate both cmsApiResponseWrapper into 1.
+
+                        cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
+
+
+                        #endregion
+
                         #endregion
                         //cmsApiResponseWrapper.Data = dto;
-                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper1)
+                            && await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper2))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
