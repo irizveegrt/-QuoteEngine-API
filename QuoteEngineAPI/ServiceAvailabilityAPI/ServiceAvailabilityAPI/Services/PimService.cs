@@ -1986,7 +1986,7 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 bool isOptionalServices = !string.IsNullOrEmpty(product.ProductDesc);
-                var callerIdOptionalDesc = new List<(string callerId, string optionalDesc)>();
+                var callerIdOptionalDesc = new List<(string callerId, string optionalDesc, string optionalId)>();
 
                 //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
                 List<PimSearch> _pimSearchList = new();
@@ -2007,39 +2007,41 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCodeDesc = product.ProductCodeDesc,
                         ContractTerm = _term
                     });
+                }
 
-                    if (isOptionalServices && pf == "ACCESS")
+                #region Optional Service Requests
+                if (isOptionalServices)
+                {
+                    List<(string optionalDesc, string optionalId)> ParseGuardianOptionalServices(string input)
                     {
-                        List<string> ParseGuardianOptionalServices(string input)
+                        List<(string optionalDesc, string optionalId)> values = new List<(string optionalDesc, string optionalId)>();
+
+                        string[] splitInput = input.Split(',');
+
+                        foreach (string item in splitInput)
                         {
-                            List<string> values = new List<string>();
-
-                            string[] splitInput = input.Split(',');
-
-                            foreach (string item in splitInput)
-                            {
-                                string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.TrimEntries);
-                                values.Add(keyValue[0]);
-                            }
-
-                            return values;
+                            string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                            values.Add((keyValue[0], keyValue[1]));
                         }
 
-                        List<string> parsedOptionalServices = ParseGuardianOptionalServices(product.ProductDesc);
+                        return values;
+                    }
 
-                        foreach (string optionalService in parsedOptionalServices)
+                    List<(string optionalDesc, string optionalId)> parsedOptionalServices = ParseGuardianOptionalServices(product.ProductDesc);
+
+                    foreach (var optionalService in parsedOptionalServices)
+                    {
+                        var callerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count));
+                        _pimSearchList.Add(new PimSearch()
                         {
-                            var callerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count));
-                            _pimSearchList.Add(new PimSearch()
-                            {
-                                CallerQueryId = callerQueryId,
-                                ProductFamily = pf,
-                                ProductCodeDesc = optionalService
-                            });
-                            callerIdOptionalDesc.Add((callerQueryId, optionalService));
-                        }
+                            CallerQueryId = callerQueryId,
+                            ProductFamily = "ACCESS",
+                            ProductCodeDesc = optionalService.optionalDesc
+                        });
+                        callerIdOptionalDesc.Add((callerQueryId, optionalService.optionalDesc, optionalService.optionalId));
                     }
                 }
+                #endregion
 
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -2081,6 +2083,7 @@ namespace ServiceAvailabilityAPI.Services
                                     var optionalItemSelected = optionalItemList.Where(o => o.contractTerm == _term).FirstOrDefault();
                                     if (optionalItemSelected != null)
                                     {
+                                        optionalItemSelected.externalQuoteLocationProductID = optionalRequest.optionalId;
                                         optionalServices.Add(optionalItemSelected);
                                     }
                                     pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
@@ -2091,6 +2094,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     if (optionalItemSelectedNullTerm != null)
                                     {
+                                        optionalItemSelectedNullTerm.externalQuoteLocationProductID = optionalRequest.optionalId;
                                         optionalServices.Add(optionalItemSelectedNullTerm);
                                     }
                                     pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
@@ -2130,7 +2134,10 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     // Adding Optional Services to PIM Data
-                    pimResponseData.AddRange(optionalServices);
+                    if (pimResponseData.Count() > 0)
+                    {
+                        pimResponseData.AddRange(optionalServices);
+                    }                    
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
