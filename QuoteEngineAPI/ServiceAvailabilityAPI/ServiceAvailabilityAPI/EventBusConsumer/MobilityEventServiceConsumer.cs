@@ -6,6 +6,7 @@ using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 using System;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using DomainQE.Repositories;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -24,7 +26,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
         private readonly CmsService _cmsService;
-
+        private readonly QuoteRepository _quoteRepository;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
@@ -85,6 +87,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                          ))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId);
+                }
+                else if (_pimResponse != null)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
                 }
 
                 #region 
