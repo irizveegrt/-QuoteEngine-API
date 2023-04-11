@@ -668,10 +668,32 @@ namespace ServiceAvailabilityAPI.Services
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     var pimIdDataPlan = new List<(string pimId, string dataPlan)>();
+
+                    #region Helper functions
+                    string TranslateVendor(string _simCarrierName)
+                    {
+                        string response = string.Empty;
+                        if (_simCarrierName.Contains("AT&T", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("ATT", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            response = "APEX";
+                        }
+                        else if (_simCarrierName.Contains("Verizon", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            response = "VPP";
+                        }
+                        else
+                        {
+                            response = _simCarrierName ?? null;
+                        }
+                        return response;
+                    }
+                    #endregion
+
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
                         #region Apply Request Filter: update from above db resultset
+                        cmsProductDetailsDto.SimCarrierName = TranslateVendor(cmsProductDetailsDto.SimCarrierName);
                         if (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase) || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase))
                         {
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -682,6 +704,13 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = "Cellular";
                             cmsRequest.BundleVendorName = cmsProductDetailsDto.SimCarrierName ?? null;
                             cmsRequest.VendorName = cmsProductDetailsDto.SimCarrierName ?? null;
+
+                            if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
+                            !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
+                            !cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                pimIdDataPlan.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.DataPlan));
+                            }
                         }
                         else if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Router", StringComparison.InvariantCultureIgnoreCase) ||
                                     cmsProductDetailsDto.ProductDesc.Contains("Tablet", StringComparison.InvariantCultureIgnoreCase) ||
@@ -695,13 +724,15 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = "M2M/Iot";
                             cmsRequest.BundleVendorName = cmsProductDetailsDto.SimCarrierName ?? null;
                             cmsRequest.VendorName = cmsProductDetailsDto.SimCarrierName ?? null;
-                        }
-                        if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
+
+                            if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
                             !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
                             !cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            pimIdDataPlan.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.DataPlan));
+                            {
+                                pimIdDataPlan.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.DataPlan));
+                            }
                         }
+                        
                         #endregion
                         cmsApiRequests.Add(cmsRequest);
                     }
