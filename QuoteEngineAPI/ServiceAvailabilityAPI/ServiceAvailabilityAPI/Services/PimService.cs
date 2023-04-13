@@ -3022,8 +3022,8 @@ namespace ServiceAvailabilityAPI.Services
                     if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
                     {
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
-                        
-                        foreach(var item in pcVMList)
+
+                        foreach (var item in pcVMList)
                             _pimSearchList.Add(
                                 GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                                 );
@@ -3047,50 +3047,33 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
-                    #region Equipment
-                    //Router : As told Only one/multiple equipment will be sending
+                    #region Equipment : RouterInfo
+                    //Router : As told Only one/multiple equipment will be sending e.g "routerModelNumber": "ProductCode||optionitemid||SubBillingType"
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
 
-                        List<string> PTCode = new List<string>(new string[] { "GRP2614", "GRP2615", "GRP2616", "HT812", "HT814", "HT818" });
-
-                        //var equipmentCodeItem = product.RouterPartNumber.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
                         List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
 
                         foreach (var equipmentCode in EquipmentCode)
                         {
-                            string _equipmentCode = null;
-                            string _equipmentAlias = null;
 
-                            var equipmentCodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries).FirstOrDefault();
-
-
-                            if (PTCode.Contains(equipmentCodeItem, StringComparer.InvariantCultureIgnoreCase))
+                            var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
+                            if (_CodeItem.Length == 3)
                             {
-                                _equipmentCode = equipmentCodeItem.Trim();
-                                _equipmentAlias = null;
+                                var _equipmentCodeItem = _CodeItem.FirstOrDefault();
+                                var _billingType = _CodeItem[2].ToString().ToUpper();
+
+                                _pimSearchList.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                    ProductFamily = "VoIP",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = _billingType,  //Take from SubBillingType: "RENTAL" or Purchase,
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCode = _equipmentCodeItem
+
+                                });
                             }
-                            else
-                            {
-                                string _product_alias = equipmentCodeItem.Trim();
-
-                                _product_alias = _product_alias == "Trio 8500" ? "IP 8500" : _product_alias == "Trio 8080" ? "IP 8800" : _product_alias == "D230 Kit" ? "D230 IP Base Kit" : equipmentCodeItem.Trim();
-
-                                _equipmentAlias = _product_alias;
-                                _equipmentCode = null;
-                            }
-
-                            _pimSearchList.Add(new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                                ProductFamily = "VoIP",
-                                ProductType = "EQUIPMENT",
-                                ProductGroup = "RENTAL",
-                                ProductDetail1 = "DEVICE",
-                                ProductCode = _equipmentCode, //: A3 Input(HT812 or HT814 or HT818) here ProductDesc = "ATA",
-                                ProductAlias = _equipmentAlias  //Other RouterPartNumber
-                            });
-
                         }
 
 
@@ -3146,7 +3129,7 @@ namespace ServiceAvailabilityAPI.Services
                             string strSearchCode = item.Split("||").FirstOrDefault();
                             string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
 
-                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType) ).ToList()
+                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType)).ToList()
                                 .ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
                         }
@@ -3225,11 +3208,11 @@ namespace ServiceAvailabilityAPI.Services
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
                         var _responseData = pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").GroupBy(c => c.callerQueryId).ToList();
 
-                        for(int i=0;i<pcVMList.Count;i++)
+                        for (int i = 0; i < pcVMList.Count; i++)
                         {
                             var id = pcVMList[i].Split("||").LastOrDefault();
                             pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail" && c.callerQueryId == _responseData[i].Key).ToList()
-                            .ForEach(i => i.externalQuoteLocationProductID =id );
+                            .ForEach(i => i.externalQuoteLocationProductID = id);
                         }
                         #endregion
 
@@ -3247,13 +3230,11 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var equipmentCode in EquipmentCode)
                             {
                                 var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
-                                if (_CodeItem.Length == 2)
+                                if (_CodeItem.Length == 3)
                                 {
-                                    string _product_alias_or_code = _CodeItem.FirstOrDefault() == "Trio 8500" ? "IP 8500" : _CodeItem.FirstOrDefault() == "Trio 8080" ? "IP 8800" : _CodeItem.FirstOrDefault() == "D230 Kit" ? "D230 IP Base Kit" : _CodeItem.FirstOrDefault();
-
                                     pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE"
-                                    && (c.productCode == _product_alias_or_code || c.productAlias == _product_alias_or_code)).ToList()
-                                        .ForEach(i => i.externalQuoteLocationProductID = _CodeItem.LastOrDefault());
+                                    && (c.productCode.ToUpper() == _CodeItem.FirstOrDefault().ToUpper())).ToList()
+                                        .ForEach(i => i.externalQuoteLocationProductID = _CodeItem[1].ToString());
                                 }
 
                             }
