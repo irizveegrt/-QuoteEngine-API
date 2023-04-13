@@ -41,5 +41,6 @@ namespace Domain.Model
         public string  RateGroup                        { get; set; }
         public string  UsageGroup                       { get; set; }
         public string  Fixed                            { get; set; }
+        public string SimCarrierName { get; set; }
     }
 }
