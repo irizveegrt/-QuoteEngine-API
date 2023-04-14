@@ -46,7 +46,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand, dto /*, broadbandResult*/, providerMapping);
-
+                        sqlCommand.CommandTimeout = 600;
                         await sqlCommand.ExecuteNonQueryAsync();
 
                         if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
