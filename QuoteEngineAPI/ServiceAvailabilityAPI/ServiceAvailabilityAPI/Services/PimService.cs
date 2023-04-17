@@ -3240,8 +3240,6 @@ namespace ServiceAvailabilityAPI.Services
                                 var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
                                 if (_CodeItem.Length == 3)
                                 {
-                                    //string _product_alias_or_code = _CodeItem.FirstOrDefault() == "Trio 8500" ? "IP 8500" : _CodeItem.FirstOrDefault() == "Trio 8080" ? "IP 8800" : _CodeItem.FirstOrDefault() == "D230 Kit" ? "D230 IP Base Kit" : _CodeItem.FirstOrDefault();
-
                                     pimResponseData.Where(c => c.productType.ToUpper() == "Equipment".ToUpper() && c.productDetail1.ToUpper() == "DEVICE"
                                     && (c.productCode.ToUpper() == _CodeItem.FirstOrDefault().ToUpper())).ToList()
                                         .ForEach(i => i.externalQuoteLocationProductID = _CodeItem[1].ToString());
