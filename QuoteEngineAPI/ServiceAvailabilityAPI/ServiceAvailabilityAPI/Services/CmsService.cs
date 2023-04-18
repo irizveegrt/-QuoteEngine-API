@@ -692,7 +692,7 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    var cmsRequestsDataIsBundle = new List<(string pimId, string dataPlanUnit, decimal dataPlanValue, bool isBundle)>();
+                    var cmsRequestsDataIsBundle = new List<(string pimId, bool isBundle)>();
 
                     #region Helper functions
                     bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue)
@@ -715,32 +715,38 @@ namespace ServiceAvailabilityAPI.Services
                             }                            
                         }
                     }
+
+                    #region Data plan calculation
+                    var dataPlanItem = cmsProductDetailsDtos.Where(s => !s.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+
+                    var dataPlanStringValues = new List<string>();
+                    if (dataPlanItem != null)
+                    {
+                        dataPlanStringValues = dataPlanItem.DataPlan.Split(" ").ToList();
+                    }
+                    var dataPlanUnit = string.Empty;
+                    decimal dataPlanValue = 0;
+                    if (dataPlanStringValues.Count == 2)
+                    {
+                        dataPlanUnit = dataPlanStringValues[1];
+                        decimal tempDataPlanValue;
+                        if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
+                        {
+                            dataPlanValue = tempDataPlanValue;
+                            if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                dataPlanValue /= 1024; // Convert MB to GB
+                            }
+                        }
+                    }
+                    #endregion
                     #endregion
 
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
                         #region Apply Request Filter: update from above db resultset
-                        #region Data plan calculation
-                        var dataPlanStringValues = (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
-                            !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
-                            !cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase)) ? cmsProductDetailsDto.DataPlan.Split(" ").ToList() : new List<string>();
-                        var dataPlanUnit = string.Empty;
-                        decimal dataPlanValue = 0;
-                        if (dataPlanStringValues.Count == 2)
-                        {
-                            dataPlanUnit = dataPlanStringValues[1];
-                            decimal tempDataPlanValue;
-                            if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
-                            {
-                                dataPlanValue = tempDataPlanValue;
-                                if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
-                                {
-                                    dataPlanValue /= 1024; // Convert MB to GB
-                                }
-                            }
-                        }
-                        #endregion
+                        
                         if (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase) || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase))
                         {
                             bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Voice", dataPlanValue);
@@ -766,7 +772,7 @@ namespace ServiceAvailabilityAPI.Services
                                     cmsRequest.DataPlanValue = dataPlanValue;
                                 }                                    
                             }
-                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), dataPlanUnit, dataPlanValue, isBundle));
+                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
                             cmsApiRequests.Add(cmsRequest);
                         }
                         else if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Router", StringComparison.InvariantCultureIgnoreCase) ||
@@ -788,7 +794,7 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
                             }
 
-                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), dataPlanUnit, dataPlanValue, isBundle));
+                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
                             cmsApiRequests.Add(cmsRequest);
                         }                        
 
@@ -818,7 +824,6 @@ namespace ServiceAvailabilityAPI.Services
                                 foreach (var group in groupedResponse)
                                 {
                                     var callerQueryId = group.CallerQueryId;
-                                    var dataPlanValue = item.dataPlanValue;
 
                                     // Loop through the bundles in the group
                                     foreach (List<CmsApiResponse> bundleGroup in group.Responses)
@@ -847,10 +852,10 @@ namespace ServiceAvailabilityAPI.Services
                                 if (singleItem != null)
                                 {
                                     if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
-                                        item.dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
-                                        item.dataPlanValue >= 20)
+                                        dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                        dataPlanValue >= 20)
                                     {
-                                        singleItem.Cost = item.dataPlanValue * singleItem.Cost;
+                                        singleItem.Cost = dataPlanValue * singleItem.Cost;
                                     }
                                     dto.Add(singleItem);
                                 }
