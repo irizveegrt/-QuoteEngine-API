@@ -831,7 +831,7 @@ namespace ServiceAvailabilityAPI.Services
                                         decimal totalCost = 0;
                                         foreach (CmsApiResponse cmsResponse in bundleGroup)
                                         {
-                                            if (cmsResponse.CostUnit == "GB" && dataPlanValue != 0)
+                                            if (cmsResponse.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) && dataPlanValue != 0)
                                             {
                                                 cmsResponse.Cost = dataPlanValue * cmsResponse.Cost;
                                             }
@@ -852,7 +852,7 @@ namespace ServiceAvailabilityAPI.Services
                                 if (singleItem != null)
                                 {
                                     if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
-                                        dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                        singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
                                         dataPlanValue >= 20)
                                     {
                                         singleItem.Cost = dataPlanValue * singleItem.Cost;
