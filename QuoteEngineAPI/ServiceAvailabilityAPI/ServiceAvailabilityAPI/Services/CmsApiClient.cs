@@ -23,60 +23,6 @@ namespace NetworkIntelligence.Services
             _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> QueryProductCost(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
-        {
-            CmsApiResponseWrapper cmsApiResponseWrapper = null;
-            try
-            {
-                _logger.LogDebug("CmsApiClient.QueryProductCost {0}", cmsApiRequests);
-
-                var accessToken = await GetAccessToken();
-
-                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
-
-                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
-
-                var restClient = new RestClient();
-
-                string responseString = string.Empty;
-
-                responseString =
-                      callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/EquipmentAndSoftwareQuery"
-                    : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/GuardianQuery"
-                    : callType == "POTS" ?      _config.CmsApiConfig.CmsBaseUrl + "/productcost/PotsQuery"
-                    : callType == "EPIK" ?      _config.CmsApiConfig.CmsBaseUrl + "/productcost/EpikQuery"
-                    : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/MobilityQuery"
-                    : callType == "VOIP" ?  _config.CmsApiConfig.CmsBaseUrl + "/productcost/VoipQuery"
-                    :                       _config.CmsApiConfig.CmsBaseUrl + "/productcost/broadbandquery";
-
-
-                var restRequest = new RestRequest(responseString, Method.Post)
-                    .AddHeader("Authorization", "Bearer " + accessToken)
-                    .AddHeader("Content-Type", "application/json")
-                    .AddJsonBody(jsonElement);
-
-                _logger.LogInformation("CMS Request JSON {0}", jsonElement.ToString());
-
-                var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
-
-                if (HelperClass.IsValidJson(responseJson))
-                {
-                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-                }
-
-                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
-
-                cmsApiResponseWrapper.CheckError();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
-
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
-            }
-
-            return cmsApiResponseWrapper;
-        }
         protected async Task<string> GetAccessToken()
         {
             try
@@ -116,6 +62,113 @@ namespace NetworkIntelligence.Services
 
             return _accessToken;
         }
+
+        public async Task<CmsApiResponseWrapper> QueryProductCost(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
+        {
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            try
+            {
+                _logger.LogDebug("CmsApiClient.QueryProductCost {0}", cmsApiRequests);
+
+                var accessToken = await GetAccessToken();
+
+                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
+
+                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
+
+                var restClient = new RestClient();
+
+                string responseString = _config.CmsApiConfig.CmsBaseUrl + "/api/productcost/";
+
+                responseString +=
+                      callType == "Equipment" ? "EquipmentAndSoftwareQuery"
+                    : callType == "Guardian" ? "GuardianQuery"
+                    : callType == "POTS" ? "PotsQuery"
+                    : callType == "EPIK" ? "EpikQuery"
+                    : callType == "MOBILITY" ? "MobilityQuery"
+                    : callType == "VOIP" ? "VoipQuery"
+                    : "broadbandquery";
+
+
+                var restRequest = new RestRequest(responseString, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + accessToken)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(jsonElement);
+
+                _logger.LogInformation("CMS Request JSON {0}", jsonElement.ToString());
+
+                var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
+
+                if (HelperClass.IsValidJson(responseJson))
+                {
+                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                }
+
+                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
+
+                cmsApiResponseWrapper.CheckError();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
+
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+            }
+
+            return cmsApiResponseWrapper;
+        }
+
+        public async Task<CmsApiResponseWrapper> QueryVendorMap()
+        {
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            List<CmsApiRequest> cmsApiRequests =new();
+            cmsApiRequests.Add(new CmsApiRequest { VendorStreamName = "Masterstream" });
+
+            try
+            {
+                _logger.LogDebug("CmsApiClient.QueryVendorMap");
+
+                var accessToken = await GetAccessToken();
+
+                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
+
+                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
+
+                var restClient = new RestClient();
+
+                string responseString = string.Empty;
+
+                responseString = _config.CmsApiConfig.CmsBaseUrl + "/api/vendormap/CmsVendorQuery";
+
+
+                var restRequest = new RestRequest(responseString, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + accessToken)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(jsonElement);
+
+                _logger.LogInformation("CMS Request JSON {0}", jsonElement.ToString());
+
+                var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
+
+                if (HelperClass.IsValidJson(responseJson))
+                {
+                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                }
+
+                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
+
+                cmsApiResponseWrapper.CheckError();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
+
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+            }
+
+            return cmsApiResponseWrapper;
+        }
+        
 
         #region Helpers
         #endregion

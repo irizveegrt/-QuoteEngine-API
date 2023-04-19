@@ -74,18 +74,29 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
 
-        [HttpPost("cmsapiquery")]
+        [HttpPost("cmsapiqueryProductCost")]
         public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests, string ProductType)
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ", cmsApiRequests);
 
             var result = await _cmsApiClient.QueryProductCost(cmsApiRequests, callType: ProductType);
 
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
+            _logger.LogInformation("NetworkIntelligenceController:QueryProductCost ", result);
 
             return result;
         }
 
+        [HttpPost("cmsapiqueryVendorMap")]
+        public async Task<CmsApiResponseWrapper> CmsApiQuery()
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ");
+
+            var result = await _cmsApiClient.QueryVendorMap();
+
+            _logger.LogInformation("NetworkIntelligenceController:QueryVendorMap ", result);
+
+            return result;
+        }
 
         [HttpPost("querycmsapiBB")]
         //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)

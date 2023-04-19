@@ -75,6 +75,15 @@ namespace Domain.Model
         public string ProductName { get; set; }
         public string CostUnit { get; set; }
 
+
+        #region vendorMap
+        public string externalProviderName { get; set; }
+        public string cmsVendorName { get; set; }
+        public string graniteNetwork { get; set; }
+        
+        #endregion
+
+
         public bool    HasErrors   { get { return Errors.Count > 0; } }
         public List<string> Errors { get; set; } = new List<string>();
     }
