@@ -118,11 +118,11 @@ namespace NetworkIntelligence.Services
             return cmsApiResponseWrapper;
         }
 
-        public async Task<CmsApiResponseWrapper> QueryVendorMap()
+        public async Task<CmsApiResponseWrapperVendorMap> QueryVendorMap()
         {
-            CmsApiResponseWrapper cmsApiResponseWrapper = null;
-            List<CmsApiRequest> cmsApiRequests =new();
-            cmsApiRequests.Add(new CmsApiRequest { VendorStreamName = "Masterstream" });
+            CmsApiResponseWrapperVendorMap cmsApiResponseWrapper = null;
+            List<CmsApiRequestVendorMap> cmsApiRequests =new();
+            cmsApiRequests.Add(new CmsApiRequestVendorMap { VendorStreamName = "Masterstream" });
 
             try
             {
@@ -152,7 +152,7 @@ namespace NetworkIntelligence.Services
 
                 if (HelperClass.IsValidJson(responseJson))
                 {
-                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapperVendorMap>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
                 }
 
                 if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
@@ -163,7 +163,7 @@ namespace NetworkIntelligence.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
 
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                cmsApiResponseWrapper = new CmsApiResponseWrapperVendorMap(cmsApiRequests, ex.Message);
             }
 
             return cmsApiResponseWrapper;

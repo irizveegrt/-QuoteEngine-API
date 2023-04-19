@@ -87,7 +87,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("cmsapiqueryVendorMap")]
-        public async Task<CmsApiResponseWrapper> CmsApiQuery()
+        public async Task<CmsApiResponseWrapperVendorMap> CmsApiQuery()
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ");
 

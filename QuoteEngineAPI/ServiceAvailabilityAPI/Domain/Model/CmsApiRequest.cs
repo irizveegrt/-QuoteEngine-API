@@ -42,11 +42,6 @@
             
         }
 
-        public CmsApiRequest(string vendorStreamName)
-        {
-            VendorStreamName = vendorStreamName;
-        }
-
         public string NaToNull(string s) => s == "N/A" ? null : s;
 
         public string  CallerQueryId      { get; set; }
@@ -75,8 +70,18 @@
         public string BundleProductCodeDescription { get; set; }
         public string BundleVendorName { get; set; }
 
-        #region vendorMap
-        public string VendorStreamName { get; set;}
-        #endregion
+    }
+
+    public class CmsApiRequestVendorMap
+    {
+        public CmsApiRequestVendorMap() { }
+        public CmsApiRequestVendorMap(CmsApiRequestVendorMap rhs)
+        {
+            VendorStreamName = rhs.VendorStreamName;
+        }
+
+        public string NaToNull(string s) => s == "N/A" ? null : s;
+        public string VendorStreamName { get; set; }
+     
     }
 }
