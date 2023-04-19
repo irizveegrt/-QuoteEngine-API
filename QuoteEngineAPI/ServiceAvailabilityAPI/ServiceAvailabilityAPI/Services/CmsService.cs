@@ -993,7 +993,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc == "Multi-Line Hunt Group Pilot")
                         {
@@ -1003,7 +1003,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = "Multi-Line Hunt Group Pilot";
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductDesc == "AUTO ATTENDANT") //Easy Auto Attendant , Premium Auto Attendant
                         {
@@ -1013,7 +1013,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "AUTO ATTENDANT";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
                         {
@@ -1023,7 +1023,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "VOICEMAIL";
                             cmsRequest.BundleProductCodeDescription = "Voicemail";
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
                         //2. Business SIP
                         else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc == "Business SIP Trunking"
@@ -1035,7 +1035,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
                             cmsRequest.BundleProductCodeDescription = "Business SIP Trunking";
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductType == "ENHANCED FEATURE" && cmsProductDetailsDto.ProductDetail1 == "E911")
                         {
@@ -1070,8 +1070,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
                             cmsRequest.BundleProductCodeDescription = "SIP Trunk Direct Routing";
-                            cmsRequest.ProductAccessType = "Additional Services";
-                            cmsRequest.ProductElementType = "Microsoft Teams License";
+                            cmsRequest.ProductAccessType = null;// "Additional Services";
+                            cmsRequest.ProductElementType = null;// "Microsoft Teams License";
 
                         }
                         //3. Epots
@@ -1083,7 +1083,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "EMULATED POTS";
                             cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
 
                         // For Equipments
