@@ -1177,6 +1177,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
+                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
                         }
 
                         #endregion
@@ -1220,7 +1221,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
 
-                        #region Integrate both cmsApiResponseWrapper into 1.
+                        #region Integrate both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
 
                         cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
 
@@ -1229,8 +1230,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #endregion
                         //cmsApiResponseWrapper.Data = dto;
-                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper1)
-                            && await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper2))
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper1))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
