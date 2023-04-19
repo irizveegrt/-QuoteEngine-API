@@ -142,8 +142,8 @@ namespace ServiceAvailabilityAPI.Services
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
-                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
-                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, callType: "Broadband");
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand QueryProductCost Request for Product {0}", quoteRequestLocationProductId);
+                            cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, callType: "Broadband");
 
                             #region Response Filter
 
@@ -370,7 +370,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Equipment");
+                    cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, "Equipment");
 
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
@@ -454,7 +454,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Guardian");
+                    cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, "Guardian");
 
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
@@ -613,7 +613,7 @@ namespace ServiceAvailabilityAPI.Services
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "EPIK");
+                    cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, "EPIK");
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         #region Response Filter
@@ -803,7 +803,7 @@ namespace ServiceAvailabilityAPI.Services
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "MOBILITY");
+                    cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, "MOBILITY");
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         List<CmsApiResponse> dto = new();
@@ -955,8 +955,8 @@ namespace ServiceAvailabilityAPI.Services
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                     //Response
-                    _logger.LogDebug("CmsService.QueryCmsApiForPOTS Query Request for Product {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "POTS");
+                    _logger.LogDebug("CmsService.QueryCmsApiForPOTS QueryProductCost Request for Product {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
+                    cmsApiResponseWrapper = await _cmsApiClient.QueryProductCost(cmsApiRequests, "POTS");
 
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
@@ -1191,9 +1191,9 @@ namespace ServiceAvailabilityAPI.Services
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
                     
                     //First Call - VOIP
-                    CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
+                    CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.QueryProductCost((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
                     //Second Call - Equipmenet only
-                    CmsApiResponseWrapper cmsApiResponseWrapper2 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() == "EQUIPMENT").ToList()), "Equipment");
+                    CmsApiResponseWrapper cmsApiResponseWrapper2 = await _cmsApiClient.QueryProductCost((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() == "EQUIPMENT").ToList()), "Equipment");
 
 
                     if (RequestDbId != -1 || cmsApiResponseWrapper1 != null || cmsApiResponseWrapper2 != null)

@@ -79,7 +79,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ", cmsApiRequests);
 
-            var result = await _cmsApiClient.Query(cmsApiRequests, callType: ProductType);
+            var result = await _cmsApiClient.QueryProductCost(cmsApiRequests, callType: ProductType);
 
             _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
 

@@ -23,12 +23,12 @@ namespace NetworkIntelligence.Services
             _config = config.CurrentValue; 
         }
 
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
+        public async Task<CmsApiResponseWrapper> QueryProductCost(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             try
             {
-                _logger.LogDebug("CmsApiClient.Query {0}", cmsApiRequests);
+                _logger.LogDebug("CmsApiClient.QueryProductCost {0}", cmsApiRequests);
 
                 var accessToken = await GetAccessToken();
 
@@ -41,13 +41,13 @@ namespace NetworkIntelligence.Services
                 string responseString = string.Empty;
 
                 responseString =
-                      callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
-                    : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
-                    : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
-                    : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
-                    : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/MobilityQuery"
-                    : callType == "VOIP" ? _config.CmsApiConfig.CmsBaseUrl + "/VoipQuery"
-                    : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
+                      callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/EquipmentAndSoftwareQuery"
+                    : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/GuardianQuery"
+                    : callType == "POTS" ?      _config.CmsApiConfig.CmsBaseUrl + "/productcost/PotsQuery"
+                    : callType == "EPIK" ?      _config.CmsApiConfig.CmsBaseUrl + "/productcost/EpikQuery"
+                    : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/productcost/MobilityQuery"
+                    : callType == "VOIP" ?  _config.CmsApiConfig.CmsBaseUrl + "/productcost/VoipQuery"
+                    :                       _config.CmsApiConfig.CmsBaseUrl + "/productcost/broadbandquery";
 
 
                 var restRequest = new RestRequest(responseString, Method.Post)
