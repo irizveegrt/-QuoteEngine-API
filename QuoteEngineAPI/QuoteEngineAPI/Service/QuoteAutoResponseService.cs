@@ -187,20 +187,22 @@ namespace QuoteEngineAPI.Service
                         {
                             if (_isSIT && _useCustomEnv)
                             {
-                                _logger.LogInformation("QE- A3 Data Submission using dyn env quoteId:{0} env:{1} baseUrl:{2}", quoteId, _environment, Env_BaseUrl);
+                                // hardcode to vishnu's config till we can find root cause environmental issues
+                                var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
+                                _logger.LogInformation("QE- A3 Data Submission using dyn env quoteId:{0} env:{1} baseUrl:{2}", quoteId, baseUrl, baseUrl);
 
                                 var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
                                 _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                                 using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
                                 JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
-                                var client = new RestClient(Env_BaseUrl);
+                                var client = new RestClient(baseUrl);
                                 var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                                     .AddHeader("Authorization", "Bearer " + access_token)
                                     .AddHeader("Content-Type", "application/json")
                                     .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
                                     .AddJsonBody(_a3RequestBodyJsonElement);
-                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", Env_BaseUrl, _config.ServiceRoute);
+                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", baseUrl, _config.ServiceRoute);
                                 //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                                 var a3Response = await client.PostAsync(a3RestRequest);
 
@@ -255,14 +257,21 @@ namespace QuoteEngineAPI.Service
             {
                 if (_isSIT && _useCustomEnv)
                 {
-                    var client = new RestClient(Env_BaseUrl);
+                    var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
+                    var userName = "a3devteam@granitenet.com.vishnubox";
+                    var password = "A3SFDC@2022gCS7LNtfPbtVaSytC36beGJhl";
+                    var clientId = "3MVG93MGy9V8hF9P5tOvZXvSk6WK7j.6WGR.T6Op_EVkHNHMEPj6a8tCSlEZ7_gG1ppXPaPW62zp6jP17lyBp";
+                    var clientSecret = "42796AC9D72B4DAFD96DF1FB4306352F6A17052BB8B2BB3B713C1E67A540E40A";
+
+
+                    var client = new RestClient(baseUrl);
 
                     var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
                         .AddParameter("grant_type", _config.GrantType)
-                        .AddParameter("client_id", Env_ClientID)
-                        .AddParameter("client_secret", Env_ClientSecret)
-                        .AddParameter("username", Env_Username)
-                        .AddParameter("password", Env_Password);
+                        .AddParameter("client_id", clientId)
+                        .AddParameter("client_secret", clientSecret)
+                        .AddParameter("username", userName)
+                        .AddParameter("password", password);
 
                     var restResponse = client.ExecuteAsync(restRequest);
                     var restResult = restResponse.Result;
