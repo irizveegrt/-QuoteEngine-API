@@ -492,7 +492,6 @@ namespace QuoteEngineAPI.EventBusConsumer
                         {
                             QuoteRequestId = quoteRequestID
                         };
-                        await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                         var providerGeneric = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
                         await providerGeneric.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
 
