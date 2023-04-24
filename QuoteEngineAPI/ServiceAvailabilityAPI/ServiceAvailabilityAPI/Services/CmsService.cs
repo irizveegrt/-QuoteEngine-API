@@ -820,7 +820,7 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter
 
                         //1.HPBX
-                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE") //: Includes Base seat, business seat, executive seat, seat seat 
+                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE") //: Includes Base seat, business seat, 25/100 executive seat, seat seat 
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -829,6 +829,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
                             cmsRequest.ProductAccessType = null;
+
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc == "Multi-Line Hunt Group Pilot")
                         {
@@ -931,17 +932,19 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
-                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+                            
                         }
 
                         #endregion
 
                         if (cmsRequest != null)
+                        {
                             cmsApiRequests.Add(cmsRequest);
+                        }
 
                     }
                     //RequestID
-                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                     //First Call - VOIP
@@ -957,7 +960,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Response Filter - Equipment
                         //Rule: Remove Product Name logic - filter out teleworker 
-                        if (cmsApiResponseWrapper2 != null)
+                        if (cmsApiResponseWrapper2 != null && cmsApiResponseWrapper2.Data.Count > 0)
                         {
                             List<CmsApiResponse> dto2 = cmsApiResponseWrapper2.Data.ToList();
                             dto2.RemoveAll(s => s.ProductName == "TELEWORKER");
@@ -972,15 +975,14 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                             cmsApiResponseWrapper2.Data = dto2;
+
+                            #region Combine both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
+                            cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
+                            #endregion
+
                         }
                         #endregion
 
-                        #region Integrate both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
-
-                        cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
-
-
-                        #endregion
 
                         #endregion
                         //cmsApiResponseWrapper.Data = dto;
