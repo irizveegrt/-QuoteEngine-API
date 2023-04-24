@@ -129,7 +129,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
-		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg ="" )
+		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg ="" , CmsApiResponseWrapperVendorMap cmsVendor = null)
 		{
 			if (partnerRequestID == 0 )
 			{
@@ -146,7 +146,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			if (string.IsNullOrEmpty(errorMsg))
 			{	
 				p.Add("@RFQStatus", value: "Completed", dbType: DbType.String, direction: ParameterDirection.Input);
-				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber, productType);
+				List<SqlDataRecord> sqlDataRecords = GetDIADetailResponseParameter(quoteLocationProductID, quoteDetail, rfqNumber, productType, cmsVendor);
 				if (sqlDataRecords.Count > 0)
 					p.Add("@LocationProductData", sqlDataRecords.AsTableValuedParameter("[Serviceability].[AllQuoteDetail]"));
 				else
@@ -179,7 +179,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		}
 
-		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber, string productType)
+		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber, string productType, CmsApiResponseWrapperVendorMap cmsVendors)
 		{
             var dataTable = new List<SqlDataRecord>();
 
@@ -353,9 +353,13 @@ namespace ServiceAvailabilityAPI.Repositories
 								/* Pim Category: Granite* fields used in Pim inputs */
 								
 								record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
-								record.SetValue(record.GetOrdinal("GraniteVendor"), DoMapVendor(pd.provider_name, productType));
 
-								record.SetValue(record.GetOrdinal("GraniteNetworkStatus"), DoMapVendorToGrtNewtork(pd.provider_name));
+								/*Translate providername and graniteNetwork from cms vendor*/
+								var cmsVendorMapped = DoMapVendor(providerName: pd.provider_name, produtType: productType, cmsVendors: cmsVendors);
+
+								record.SetValue(record.GetOrdinal("GraniteVendor"), cmsVendorMapped.Item1.ToString());
+
+								record.SetValue(record.GetOrdinal("GraniteNetworkStatus"), cmsVendorMapped.Item2.ToString());
 
 								string strConvertUnit = "KBPS";
 								string strConvertSpeed = ConvertToKBPS(strSpeed, out strConvertUnit);
@@ -378,7 +382,34 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dataTable;
 		}
 
-		public string DoMapVendor(string providerName, string produtType)
+        public Tuple<string,string> DoMapVendor(string providerName, string produtType, CmsApiResponseWrapperVendorMap cmsVendors)
+        {
+			string defaultProviderName = providerName;
+			string defaultGrtNetwork = "OffNet";
+
+			if (providerName.StartsWith("Granite", StringComparison.InvariantCultureIgnoreCase))
+			{   //Granite Grid , Granite Fiber
+                return Tuple.Create("Granite".ToUpper(), "OnNet");
+            }
+
+            var selectedVendor = cmsVendors.Data.Where(v => v.externalProviderName.ToUpper() == providerName.ToUpper()).FirstOrDefault();
+			if (cmsVendors != null)
+			{
+				defaultGrtNetwork = selectedVendor.graniteNetwork =="ON"? "OnNet": defaultGrtNetwork ;
+				defaultProviderName = selectedVendor.cmsVendorName;
+
+				//Cases:
+				if (selectedVendor.cmsVendorName.StartsWith("Level 3", StringComparison.InvariantCultureIgnoreCase))
+				{
+					if (produtType == "GSE")
+                        defaultProviderName = "Level 3";
+				}
+            }
+			
+			return Tuple.Create(defaultProviderName.ToUpper(), defaultGrtNetwork);
+
+        }
+        public string DoMapVendor(string providerName, string produtType)
         {
 			switch (providerName)
 			{

@@ -12,11 +12,13 @@ using Domain.Model;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NetworkIntelligence.Services;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
 using RestSharp.Authenticators;
+using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 
 namespace ServiceAvailabilityAPI.Services
@@ -29,19 +31,21 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
         private readonly DIARepository _diaRepository;
         private readonly PimService _pimService;
+        private readonly CmsService _cmsService;
         private Stopwatch _operationStopWatch;
         private bool _stopCurrentProcess;
         private System.Timers.Timer aTimer = null;
         #endregion
 
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
-            DIARepository diaRepository,PimService pimService)
+            DIARepository diaRepository,PimService pimService, CmsService cmsService)
         {
             _logger = logger; 
             _config = config.CurrentValue; 
             _quoteRepository = quoteRepository;
             _diaRepository = diaRepository;
             _pimService = pimService;
+            _cmsService = cmsService;
             _stopCurrentProcess = false;
         }
 
@@ -327,6 +331,27 @@ namespace ServiceAvailabilityAPI.Services
                 throw new Exception("invalid RFQ ID sent into GET MS");
             }
 
+            CmsApiResponseWrapperVendorMap cmsVendors = null;
+            #region GetCMS Vendor
+            try
+            {
+                _logger.LogInformation("DIAService.CallCMSVendor");
+                cmsVendors = await CallCMSVendor();
+
+                if (cmsVendors == null)
+                    throw new Exception("CMS Vendor Not found");
+            }
+            catch (Exception )
+            {
+                returnEventData._msResponse = null;
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.ErrorCMS.ToString());
+
+                return (returnEventData, returnPartnerResponseId);
+            }
+
+            #endregion
+
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.PendingGetQuoteDetails.ToString());
 
@@ -458,7 +483,8 @@ namespace ServiceAvailabilityAPI.Services
 
                         _logger.LogInformation("Completed call to GET MS DIA - Success");
 
-                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, productType : context.ProductType);
+                        (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, 
+                                productType : context.ProductType, errorMsg: "", cmsVendor : cmsVendors);
 
                         if (returnPartnerResponseId == -99) //quote returned but no qualified to save
                         {
@@ -513,6 +539,31 @@ namespace ServiceAvailabilityAPI.Services
         {
             await _quoteRepository.UpdateQuoteDetailStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
 
+        }
+
+        public async Task<CmsApiResponseWrapperVendorMap> CallCMSVendor()
+        {
+            CmsApiResponseWrapperVendorMap cmsApiResponse = null;
+
+            _logger.LogInformation("DIAService.CallCMSVendor");
+
+            try
+            {
+                cmsApiResponse = await _cmsService.QueryCmsApiForVendor();
+
+                if (cmsApiResponse == null)
+                {
+                    throw new Exception("CMS Vendor Map Not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (A4BDAAA6-D627-4F2C-80B9-00A40A007E10) Exception: {ex.Message}");
+                
+            }
+            
+
+            return cmsApiResponse;
         }
 
     }

@@ -11,16 +11,20 @@ using Newtonsoft.Json;
 using RestSharp;
 using Domain.Configuration;
 using Domain.Model;
+using Microsoft.Extensions.Caching.Memory;
+using System.Threading;
+using System.Runtime.Caching;
 #endregion
 
 namespace NetworkIntelligence.Services
 {
     public class CmsApiClient
     {
-        public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
+        public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config, IMemoryCache memoryCache)
         {
             _logger = logger;
-            _config = config.CurrentValue; 
+            _config = config.CurrentValue;
+            _memoryCache = memoryCache;
         }
 
         protected async Task<string> GetAccessToken()
@@ -121,6 +125,31 @@ namespace NetworkIntelligence.Services
         public async Task<CmsApiResponseWrapperVendorMap> QueryVendorMap()
         {
             CmsApiResponseWrapperVendorMap cmsApiResponseWrapper = null;
+
+            //await _cacheSemaphore.WaitAsync();
+            try
+            {
+                if (!_memoryCache.TryGetValue("VendorMapping", out cmsApiResponseWrapper))
+                {
+                    cmsApiResponseWrapper = await QueryVendorMapFromAPI();
+
+                    var cacheOptions = new MemoryCacheEntryOptions()
+                        .SetSlidingExpiration(TimeSpan.FromHours(4));
+
+                    _memoryCache.Set("VendorMapping", cmsApiResponseWrapper, cacheOptions);
+                }
+            }
+            catch(Exception e)
+            {
+                //_cacheSemaphore.Release();
+            }
+
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Collected {cmsApiResponseWrapper.Data.Count} Items from the cache");
+            return cmsApiResponseWrapper;
+        }
+        public async Task<CmsApiResponseWrapperVendorMap> QueryVendorMapFromAPI()
+        {
+            CmsApiResponseWrapperVendorMap cmsApiResponseWrapper = null;
             List<CmsApiRequestVendorMap> cmsApiRequests =new();
             cmsApiRequests.Add(new CmsApiRequestVendorMap { VendorStreamName = "Masterstream" });
 
@@ -161,7 +190,7 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (A929AE55-035C-4F71-9B48-6CAE80347751) Exception: {ex.Message}");
 
                 cmsApiResponseWrapper = new CmsApiResponseWrapperVendorMap(cmsApiRequests, ex.Message);
             }
@@ -178,6 +207,8 @@ namespace NetworkIntelligence.Services
         protected readonly ServerConfiguration _config;
         protected static   DateTime _accessTokenExpiration = DateTime.MinValue;
         protected static   string   _accessToken;
+        //private static SemaphoreSlim _cacheSemaphore = new SemaphoreSlim(1, 1);
+        private readonly IMemoryCache _memoryCache;
         #endregion
 
         #region Internal Type

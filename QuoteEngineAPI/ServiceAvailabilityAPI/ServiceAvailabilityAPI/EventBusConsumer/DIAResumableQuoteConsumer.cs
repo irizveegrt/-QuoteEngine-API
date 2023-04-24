@@ -125,6 +125,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
+            
             try
             {
                 operationStopWatch = new Stopwatch();
