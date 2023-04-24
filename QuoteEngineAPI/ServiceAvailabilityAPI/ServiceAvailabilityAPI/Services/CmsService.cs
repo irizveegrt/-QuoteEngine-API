@@ -820,7 +820,19 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter
 
                         //1.HPBX
-                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE") //: Includes Base seat, business seat, 25/100 executive seat, seat seat 
+                        if (cmsProductDetailsDto.AccessType == "HOSTED PBX" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE") //: Includes Base seat, business seat, executive seat, seat seat 
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "HOSTED PBX";
+                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
+                            cmsRequest.ProductAccessType = null;
+
+                        }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && 
+                            ( cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/25 Particpants" || cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/100 Particpants")) //: Includes 25/100 executive seat
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
