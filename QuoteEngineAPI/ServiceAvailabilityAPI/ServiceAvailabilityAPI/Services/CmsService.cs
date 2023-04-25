@@ -55,6 +55,19 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
+        public async Task<CmsApiResponseWrapperVendorMap> QueryCmsApiForVendor()
+        {
+            CmsApiResponseWrapperVendorMap cmsApiResponseWrapper = null;
+            try
+            {
+                cmsApiResponseWrapper = await _cmsApiClient.QueryVendorMap();
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (dbca6c8c-625f-40c9-8e25-d2ab37750239) Exception: {ex.Message}");
+            }
+            return cmsApiResponseWrapper;
+        }
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
@@ -1075,6 +1088,19 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
                             cmsRequest.ProductAccessType = null;
+
+                        }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" &&
+                            (cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/25 Particpants" || cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/100 Particpants")) //: Includes 25/100 executive seat
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "HOSTED PBX";
+                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
+                            cmsRequest.ProductAccessType = null;
+
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc == "Multi-Line Hunt Group Pilot")
                         {
@@ -1177,23 +1203,25 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
-                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+
                         }
 
                         #endregion
 
                         if (cmsRequest != null)
+                        {
                             cmsApiRequests.Add(cmsRequest);
+                        }
 
                     }
                     //RequestID
-                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                     //First Call - VOIP
-                    CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
+                    CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.QueryProductCost((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
                     //Second Call - Equipmenet only
-                    CmsApiResponseWrapper cmsApiResponseWrapper2 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() == "EQUIPMENT").ToList()), "Equipment");
+                    CmsApiResponseWrapper cmsApiResponseWrapper2 = await _cmsApiClient.QueryProductCost((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() == "EQUIPMENT").ToList()), "Equipment");
 
 
                     if (RequestDbId != -1 || cmsApiResponseWrapper1 != null || cmsApiResponseWrapper2 != null)
@@ -1203,7 +1231,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Response Filter - Equipment
                         //Rule: Remove Product Name logic - filter out teleworker 
-                        if (cmsApiResponseWrapper2 != null)
+                        if (cmsApiResponseWrapper2 != null && cmsApiResponseWrapper2.Data.Count > 0)
                         {
                             List<CmsApiResponse> dto2 = cmsApiResponseWrapper2.Data.ToList();
                             dto2.RemoveAll(s => s.ProductName == "TELEWORKER");
@@ -1218,15 +1246,14 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                             cmsApiResponseWrapper2.Data = dto2;
+
+                            #region Combine both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
+                            cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
+                            #endregion
+
                         }
                         #endregion
 
-                        #region Integrate both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
-
-                        cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
-
-
-                        #endregion
 
                         #endregion
                         //cmsApiResponseWrapper.Data = dto;
