@@ -160,6 +160,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 {
                                     // set status to invalid input and SKIP this item
                                     await _repository.UpdateQuoteDetailStatus(item_DIA.product.QuoteRequestLocationProductId, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
+                                    // in case all entries are invalid - we need to update global status-
                                     continue;
                                 }
                             }
@@ -484,6 +485,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                             }
                         }
                         #endregion
+
+                        // Fall Through unhandled status (invalid inputs only)
+                        // update quote Status - and send through to Queue.
+                        var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                        {
+                            QuoteRequestId = quoteRequestID
+                        };
+                        var providerGeneric = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                        await providerGeneric.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
 
                     }
                 }

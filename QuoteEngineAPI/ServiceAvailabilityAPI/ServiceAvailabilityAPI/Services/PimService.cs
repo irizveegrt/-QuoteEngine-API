@@ -4702,7 +4702,12 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    if (product.ProductDesc.Contains("WIRELESS ROUTER", StringComparison.InvariantCultureIgnoreCase) || 
+                        product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase) ||
+                        product.AccessType.Contains("WIRELESS BROADBAND", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }                 
 
                 }
                 else

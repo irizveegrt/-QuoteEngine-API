@@ -760,35 +760,7 @@ namespace ServiceAvailabilityAPI.Services
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
                         #region Apply Request Filter: update from above db resultset
                         
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase) || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Voice", dataPlanValue);
-
-                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            cmsRequest.ProductElementType = "Individual Connection";
-                            cmsRequest.ProductType = "Wireless Voice & Data";
-                            cmsRequest.ProductAccessType = "Cellular";
-                            cmsRequest.VendorName = cmsProductDetailsDto.VendorName ?? null;
-
-                            if (isBundle)
-                            {
-                                cmsRequest.BundleProductType = "Wireless Voice & Data";
-                                cmsRequest.BundleProductDescription = "Data";
-                                cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
-                            } 
-                            else
-                            {
-                                cmsRequest.OrderType = "NEW";
-                                cmsRequest.DataPlanUnit = dataPlanUnit ?? null;
-                                if (dataPlanValue != 0)
-                                {
-                                    cmsRequest.DataPlanValue = dataPlanValue;
-                                }                                    
-                            }
-                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
-                            cmsApiRequests.Add(cmsRequest);
-                        }
-                        else if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Router", StringComparison.InvariantCultureIgnoreCase) ||
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Router", StringComparison.InvariantCultureIgnoreCase) ||
                                     cmsProductDetailsDto.ProductDesc.Contains("Tablet", StringComparison.InvariantCultureIgnoreCase) ||
                                     cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                         {
