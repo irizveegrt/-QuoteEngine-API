@@ -753,8 +753,8 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequest.ProductElementType = "Individual Connection";
-                            cmsRequest.ProductType = "Wireless Data";
-                            cmsRequest.ProductAccessType = "M2M/Iot";
+                            cmsRequest.ProductType = cmsProductDetailsDto.CMSProductType;
+                            cmsRequest.ProductAccessType = cmsProductDetailsDto.AccessType;
                             cmsRequest.VendorName = cmsProductDetailsDto.VendorName ?? null;
 
                             if (isBundle)
