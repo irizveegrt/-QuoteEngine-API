@@ -682,7 +682,7 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
-        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId)
+        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
@@ -762,6 +762,12 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.BundleProductType = "Wireless Data";
                                 cmsRequest.BundleProductDescription = "Data";
                                 cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
+                            }
+                            else if (!string.IsNullOrEmpty(dataPlanUnit) && dataPlanValue != 0)
+                            {
+                                cmsRequest.DataPlanUnit = dataPlanUnit;
+                                cmsRequest.DataPlanValue = dataPlanValue;
+                                cmsRequest.OrderType = conversionType ?? null;
                             }
 
                             cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
