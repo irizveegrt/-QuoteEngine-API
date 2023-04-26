@@ -690,6 +690,11 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (!string.IsNullOrEmpty(conversionType))
+                {
+                    conversionType = conversionType.Contains("New", StringComparison.InvariantCultureIgnoreCase) ? "New" : "Conversion";
+                }
+
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     var cmsRequestsDataIsBundle = new List<(string pimId, bool isBundle)>();
