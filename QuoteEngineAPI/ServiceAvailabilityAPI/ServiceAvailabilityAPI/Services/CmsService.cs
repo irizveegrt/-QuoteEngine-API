@@ -738,10 +738,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
                         {
                             dataPlanValue = tempDataPlanValue;
-                            if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                dataPlanValue /= 1024; // Convert MB to GB
-                            }
                         }
                     }
                     #endregion
@@ -789,6 +785,11 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         List<CmsApiResponse> dto = new();
                         #region Response Filter
+                        if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase) && dataPlanValue != 0)
+                        {
+                            dataPlanValue /= 1024; // Convert MB to GB
+                        }
+
                         foreach (var item in cmsRequestsDataIsBundle)
                         {
                             if (item.isBundle)
