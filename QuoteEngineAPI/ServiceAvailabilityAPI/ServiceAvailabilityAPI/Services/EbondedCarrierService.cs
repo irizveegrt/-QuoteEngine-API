@@ -2076,7 +2076,6 @@ namespace EbondedCarrier.Services
                         responseRow["DslCapableIndicator"] = verizonMappedResponse.dslCapableIndicator != "No";
                         responseRow["AddressBuildIndicator"] = verizonMappedResponse.addressBuildIndicator != "No";
                         responseRow["EstimatedBuildPlanInfo"] = false;
-                        responseRow["broadbandQualifiedProduct"] = "";
                         responseRow["maximumDownloadSpeed"] = "";
                         responseRow["maximumUploadSpeed"] = "";
                         responseRow["GraniteProductFamily"] = "Verizon";
@@ -2088,6 +2087,32 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteVendor"] = "Verizon";
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
+
+                        //Map to granite product
+                        if (verizonMappedResponse.fttiCapableIndicator != "No")
+                        {
+                            responseRow["GraniteProductGroup"] = "Fiber";
+                            responseRow["GraniteAccessType"] = "Dry Loop";
+                            responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
+                        }
+                        else if (verizonMappedResponse.dslCapableIndicator != "No")
+                        {
+                            responseRow["GraniteProductGroup"] = "Copper";
+                            responseRow["GraniteAccessType"] = "Dry Loop";
+                            responseRow["broadbandQualifiedProduct"] = "DSL - Business";
+                        }
+                        else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
+                        {
+                            responseRow["GraniteProductGroup"] = "Copper";
+                            responseRow["GraniteAccessType"] = "LINE SHARE";
+                            responseRow["broadbandQualifiedProduct"] = "Copper - Business";
+                        }
+                        else
+                        {
+                            responseRow["GraniteProductGroup"] = "";
+                            responseRow["GraniteAccessType"] = "";
+                            responseRow["broadbandQualifiedProduct"] = "";
+                        }
 
                         if (verizonMappedResponse.address != null)
                         {
