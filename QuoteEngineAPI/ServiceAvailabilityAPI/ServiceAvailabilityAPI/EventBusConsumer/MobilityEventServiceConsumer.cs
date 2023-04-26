@@ -70,7 +70,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                          || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("HOTSPOT", StringComparison.InvariantCultureIgnoreCase)
                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase))
-                     ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                     ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase)
                     ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : null;

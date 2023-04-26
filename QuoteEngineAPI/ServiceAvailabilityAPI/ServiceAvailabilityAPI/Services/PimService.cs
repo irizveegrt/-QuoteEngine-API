@@ -4078,7 +4078,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<PimResponse> QueryPIMApiForMobility(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
@@ -4697,7 +4697,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                             );
 
                     //Update status
