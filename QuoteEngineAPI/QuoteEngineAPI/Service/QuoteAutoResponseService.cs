@@ -96,38 +96,42 @@ namespace QuoteEngineAPI.Service
                                     _environment = quoteRequest.Environment;
                                     if (!string.IsNullOrEmpty(_environment))
                                     {
-                                        if (_config.Env1_BaseUrl.StartsWith(_environment))
+                                        if (_environment.Contains("vishnu"))
                                         {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
                                             _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env1_BaseUrl;
-                                            Env_ClientID = _config.Env1_ClientID;
-                                            Env_ClientSecret = _config.Env1_ClientSecret;
-                                            Env_Username = _config.Env1_Username;
-                                            Env_Password = _config.Env1_Password;
                                         }
-                                        else if (_config.Env2_BaseUrl.StartsWith(_environment))
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                        //if (_config.Env1_BaseUrl.StartsWith(_environment))
+                                        //{
+                                        //    _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                        //    _useCustomEnv = true;
+                                        //    Env_BaseUrl = _config.Env1_BaseUrl;
+                                        //    Env_ClientID = _config.Env1_ClientID;
+                                        //    Env_ClientSecret = _config.Env1_ClientSecret;
+                                        //    Env_Username = _config.Env1_Username;
+                                        //    Env_Password = _config.Env1_Password;
+                                        //}
+                                        //else if (_config.Env2_BaseUrl.StartsWith(_environment))
+                                        //{
+                                        //    _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
 
-                                            _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env2_BaseUrl;
-                                            Env_ClientID = _config.Env2_ClientID;
-                                            Env_ClientSecret = _config.Env2_ClientSecret;
-                                            Env_Username = _config.Env2_Username;
-                                            Env_Password = _config.Env2_Password;
-                                        }
-                                        else if (_config.Env3_BaseUrl.StartsWith(_environment))
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                        //    _useCustomEnv = true;
+                                        //    Env_BaseUrl = _config.Env2_BaseUrl;
+                                        //    Env_ClientID = _config.Env2_ClientID;
+                                        //    Env_ClientSecret = _config.Env2_ClientSecret;
+                                        //    Env_Username = _config.Env2_Username;
+                                        //    Env_Password = _config.Env2_Password;
+                                        //}
+                                        //else if (_config.Env3_BaseUrl.StartsWith(_environment))
+                                        //{
+                                        //    _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
 
-                                            _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env3_BaseUrl;
-                                            Env_ClientID = _config.Env3_ClientID;
-                                            Env_ClientSecret = _config.Env3_ClientSecret;
-                                            Env_Username = _config.Env3_Username;
-                                            Env_Password = _config.Env3_Password;
-                                        }
+                                        //    _useCustomEnv = true;
+                                        //    Env_BaseUrl = _config.Env3_BaseUrl;
+                                        //    Env_ClientID = _config.Env3_ClientID;
+                                        //    Env_ClientSecret = _config.Env3_ClientSecret;
+                                        //    Env_Username = _config.Env3_Username;
+                                        //    Env_Password = _config.Env3_Password;
+                                        //}
                                         else
                                         {
                                             _logger.LogInformation("QE- A3 Data Submission invalid env  quoteId:{0} env:{1} ", quoteId, _environment);
