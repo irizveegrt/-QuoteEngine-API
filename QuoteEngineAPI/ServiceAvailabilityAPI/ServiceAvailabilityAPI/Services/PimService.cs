@@ -4351,6 +4351,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         string _vendor = string.Empty;
 
+                        _simCarrierName = _simCarrierName.ToUpper();
+
                         if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
                         {
                             _vendor = _simCarrierName == "ATT" ? "APEX"
@@ -4361,7 +4363,7 @@ namespace ServiceAvailabilityAPI.Services
                         else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
                         {
                             _vendor = _simCarrierName == "ATT" ? "EOD"
-                                : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                                : _simCarrierName == "VERIZON WIRELESS" || _simCarrierName == "VERIZON" ? "VPP"
                                 : _simCarrierName == "TMOBILE" ? "TMOBILE"
                                 : _simCarrierName;
                         }
