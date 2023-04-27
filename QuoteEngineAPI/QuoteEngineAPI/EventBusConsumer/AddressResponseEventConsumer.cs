@@ -485,6 +485,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
+                        //Fall Through unhandled status (invalid inputs only)
+                        // update quote Status - and send through to Queue.
+                        var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
+                        {
+                            QuoteRequestId = quoteRequestID
+                        };
+                        var providerGeneric = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                        await providerGeneric.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
+
                     }
                 }
                 _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
