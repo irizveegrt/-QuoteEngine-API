@@ -682,6 +682,12 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        /// <summary>
+        /// Queries the CMS API for Mobility product details, filters the response, and saves the filtered results to the database.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID for which the CMS API is queried.</param>
+        /// <param name="conversionType">The type of conversion for the data plan (either "New Install" or "Conversion").</param>
+        /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
         public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
@@ -700,7 +706,7 @@ namespace ServiceAvailabilityAPI.Services
                     var cmsRequestsDataIsBundle = new List<(string pimId, bool isBundle)>();
 
                     #region Helper functions
-                    bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue)
+                    bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue, string dataPlanUnit)
                     {
                         // True = Bundle
                         // False = Single
@@ -710,7 +716,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            if (requestType == "Data" && dataPlanValue > 20 && (vendorName == "EOD" || vendorName == "VPP"))
+                            if (requestType == "Data" && dataPlanUnit == "GB" && dataPlanValue > 20 && (vendorName == "EOD" || vendorName == "VPP"))
                             {
                                 return false;
                             }
@@ -750,7 +756,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase))
                         {
-                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue);
+                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit);
 
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequest.ProductElementType = "Individual Connection";
