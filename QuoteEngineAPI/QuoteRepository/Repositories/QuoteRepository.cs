@@ -653,9 +653,14 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
-					if (product.term == null)
-						recordP.SetValue(12, null);
-					else if (product.term.ToLower().Contains("mtm"))
+                    if (product.term == null)
+                    {
+                        if (product.productType.ToUpper() == "BROADBAND")
+                            throw new ValidationException("Invalid Term as null. Please check one of the ProductType- Broadband ");
+                        else
+                            recordP.SetValue(12, null);
+                    }
+                    else if (product.term.ToLower().Contains("mtm"))
 						recordP.SetValue(12, product.term.ToUpper());
 					else
 					{
