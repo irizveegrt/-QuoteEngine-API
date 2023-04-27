@@ -61,13 +61,12 @@
         public string ProductPartNumber { get; set; }
         public string DensityZone { get; set; }
         public string OperatingCompanyNumber { get; set; }
-        public string OrderType { get; set; }
-        public string DataPlanUnit { get; set; }
-        public decimal DataPlanValue { get; set; }
-
         public string BundleProductType { get; set; }
         public string BundleProductDescription { get; set; }
         public string BundleProductCodeDescription { get; set; }
         public string BundleVendorName { get; set; }
+        public string DataPlanUnit { get; set; }
+        public decimal DataPlanValue { get; set; }
+        public string OrderType { get; set; }
     }
 }

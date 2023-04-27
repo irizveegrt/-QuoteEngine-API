@@ -682,7 +682,7 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
-        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId)
+        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
@@ -690,6 +690,11 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (!string.IsNullOrEmpty(conversionType))
+                {
+                    conversionType = conversionType.Contains("New", StringComparison.InvariantCultureIgnoreCase) ? "New" : "Conversion";
+                }
+
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     var cmsRequestsDataIsBundle = new List<(string pimId, bool isBundle)>();
@@ -733,10 +738,6 @@ namespace ServiceAvailabilityAPI.Services
                         if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
                         {
                             dataPlanValue = tempDataPlanValue;
-                            if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                dataPlanValue /= 1024; // Convert MB to GB
-                            }
                         }
                     }
                     #endregion
@@ -763,6 +764,12 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.BundleProductDescription = "Data";
                                 cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
                             }
+                            else if (!string.IsNullOrEmpty(dataPlanUnit) && dataPlanValue != 0)
+                            {
+                                cmsRequest.DataPlanUnit = dataPlanUnit;
+                                cmsRequest.DataPlanValue = dataPlanValue;
+                                cmsRequest.OrderType = conversionType ?? null;
+                            }
 
                             cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
                             cmsApiRequests.Add(cmsRequest);
@@ -778,6 +785,11 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         List<CmsApiResponse> dto = new();
                         #region Response Filter
+                        if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            dataPlanValue /= 1024; // Convert MB to GB
+                        }
+
                         foreach (var item in cmsRequestsDataIsBundle)
                         {
                             if (item.isBundle)

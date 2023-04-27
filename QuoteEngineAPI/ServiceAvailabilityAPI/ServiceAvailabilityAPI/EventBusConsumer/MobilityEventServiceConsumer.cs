@@ -77,7 +77,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (_pimResponse != null)
                 {
-                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId);
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product.ConversionType ?? null);
                 }
 
                 #region 
