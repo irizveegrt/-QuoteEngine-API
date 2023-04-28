@@ -754,7 +754,8 @@ namespace ServiceAvailabilityAPI.Services
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
                         #region Apply Request Filter: update from above db resultset
 
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase))
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) ||
+                            cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                         {
                             bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit);
 
