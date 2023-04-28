@@ -4362,7 +4362,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
                         {
-                            _vendor = _simCarrierName == "ATT" ? "EOD"
+                            _vendor = _simCarrierName == "ATT" || _simCarrierName == "AT&T" ? "EOD"
                                 : _simCarrierName == "VERIZON WIRELESS" || _simCarrierName == "VERIZON" ? "VPP"
                                 : _simCarrierName == "TMOBILE" ? "TMOBILE"
                                 : _simCarrierName;
