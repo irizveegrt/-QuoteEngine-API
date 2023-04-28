@@ -442,13 +442,11 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
-                    {
-                        CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto); // ProductLayer,ProductElementType, VendorName
+                    var cmsProductDetailsDto = cmsProductDetailsDtos.FirstOrDefault();
 
-                        cmsApiRequests.Add(cmsRequest);
-                    }
+                    CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto); // ProductLayer,ProductElementType, VendorName
 
+                    cmsApiRequests.Add(cmsRequest);
 
                     //RequestID
                     List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -461,20 +459,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Response Filter
 
-                        #region Helper Functions
-                        decimal calculateCost(decimal cost, decimal price)
-                        {
-                            decimal result = cost;
-
-                            if (result > 0)
-                            {
-                                result = price * (result / 100);
-                            }
-
-                            return result;
-                        }
-                        #endregion
-
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
@@ -483,43 +467,8 @@ namespace ServiceAvailabilityAPI.Services
                         //Consider only "costUnit": "Percentage"
                         dto.RemoveAll(s => s.CostUnit != "Percentage");
 
-                        dto.RemoveAll(s => !cmsProductDetailsDtos.Any(cms => cms.ProductCodeDesc == s.ProductName) || s.HasErrors);
+                        dto.RemoveAll(s => s.ProductName != cmsProductDetailsDto.ProductCodeDesc);
 
-                        var mainService = cmsProductDetailsDtos.FirstOrDefault();
-
-                        if (mainService != null)
-                        {
-                            var mainCostItem = dto.Where(s => s.CallerQueryId == mainService.PIMResponseId.ToString() && s.ProductName == mainService.ProductCodeDesc).FirstOrDefault();
-                            dto.RemoveAll(s => s.CallerQueryId == mainService.PIMResponseId.ToString() && s.ProductName != mainService.ProductCodeDesc);
-
-                            if (mainCostItem != null)
-                            {
-                                mainCostItem.Cost = calculateCost(mainCostItem.Cost, mainService.Price);
-
-                                cmsProductDetailsDtos.Remove(mainService);
-
-                                // Add Optional Services
-                                foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
-                                {
-                                    var optionalCostItem = dto.Where(s => s.CallerQueryId == cmsProductDetailsDto.PIMResponseId.ToString() && s.ProductName == cmsProductDetailsDto.ProductCodeDesc).FirstOrDefault();
-                                    dto.RemoveAll(s => s.CallerQueryId == cmsProductDetailsDto.PIMResponseId.ToString() && s.ProductName != cmsProductDetailsDto.ProductCodeDesc);
-
-                                    if (optionalCostItem != null)
-                                    {
-                                        optionalCostItem.Cost = calculateCost(optionalCostItem.Cost, cmsProductDetailsDto.Price);
-                                    }
-                                    else
-                                    {
-                                        dto.RemoveAll(x => x.CallerQueryId == cmsProductDetailsDto.PIMResponseId.ToString());
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // Didn't get main service item, clearing any optional items possibly returned
-                                dto.Clear();
-                            }
-                        }
 
                         if (dto.Count == 0)
                         {
@@ -527,6 +476,17 @@ namespace ServiceAvailabilityAPI.Services
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                             return false;
                         }
+
+                        var item = dto.FirstOrDefault();
+
+                        dto.RemoveAll(s => s.Index != item.Index);
+
+                        //Calculate Cost = Pim rate * ("costUnit": "Percentage") for Guardian
+                        if (item.Cost > 0)
+                        {
+                            item.Cost = cmsProductDetailsDto.Price * (item.Cost / 100);
+                        }
+
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
