@@ -4356,14 +4356,14 @@ namespace ServiceAvailabilityAPI.Services
                         if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
                         {
                             _vendor = _simCarrierName == "ATT" ? "APEX"
-                                : _simCarrierName == "VERIZON WIRELESS" ? "GRANITE WIRELESS - VZW"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
                                 : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
-                                : _simCarrierName;
+                                : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
                         }
-                        else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
+                        else if (product.AccessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
                         {
-                            _vendor = _simCarrierName == "ATT" || _simCarrierName == "AT&T" ? "EOD"
-                                : _simCarrierName == "VERIZON WIRELESS" || _simCarrierName == "VERIZON" ? "VPP"
+                            _vendor = _simCarrierName == "ATT" ? "EOD"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
                                 : _simCarrierName == "TMOBILE" ? "TMOBILE"
                                 : _simCarrierName;
                         }
