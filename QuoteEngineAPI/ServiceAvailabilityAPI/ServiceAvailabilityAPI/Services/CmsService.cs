@@ -1128,7 +1128,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
 
-                        // For Equipments
+                        #region Commenting HPBX Equipment on 4/28 todo Amortization code
+                        /*// For Equipments
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
                             cmsRequest = new();
@@ -1139,8 +1140,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
                             
-                        }
-
+                        }*/
+                        #endregion
                         #endregion
 
                         if (cmsRequest != null)
