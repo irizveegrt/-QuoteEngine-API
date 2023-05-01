@@ -681,18 +681,23 @@ namespace DomainQE.Repositories
 
 					recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
-					if (product.term == null)
-						recordP.SetValue(12, null);
-					else if (product.term.ToLower().Contains("mtm"))
-						recordP.SetValue(12, product.term.ToUpper());
-					else
-					{
-						var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
-						var _term1 = GetSpeedAndUnit(product.term.Trim());
-						recordP.SetValue(12, _term);
-					}
+                    if (product.term == null)
+                    {
+                        if (product.productType.ToUpper() == "BROADBAND")
+                            throw new ValidationException("Invalid Term as null. Please check one of the ProductType- Broadband ");
+                        else
+                            recordP.SetValue(12, null);
+                    }
+                    else if (product.term.ToLower().Contains("mtm"))
+                        recordP.SetValue(12, product.term.ToUpper());
+                    else
+                    {
+                        var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
+                        var _term1 = GetSpeedAndUnit(product.term.Trim());
+                        recordP.SetValue(12, _term);
+                    }
 
-					if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
+                    if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
 					{
 						//recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
 						recordP.SetValue(13, 1);
