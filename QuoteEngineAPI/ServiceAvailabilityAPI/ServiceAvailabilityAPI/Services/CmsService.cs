@@ -716,7 +716,9 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            if (requestType == "Data" && dataPlanUnit == "GB" && dataPlanValue > 20 && (vendorName == "EOD" || vendorName == "VPP"))
+                            if (requestType == "Data" && 
+                                ((dataPlanUnit == "GB" && dataPlanValue > 20) || dataPlanUnit == "Unlimited") &&
+                                (vendorName == "EOD" || vendorName == "VPP"))
                             {
                                 return false;
                             }
@@ -729,22 +731,26 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Data plan calculation
                     var dataPlanItem = cmsProductDetailsDtos.Where(s => !s.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    var dataPlanUnit = string.Empty;
+                    decimal dataPlanValue = 0;
 
                     var dataPlanStringValues = new List<string>();
                     if (dataPlanItem != null)
                     {
                         dataPlanStringValues = dataPlanItem.DataPlan.Split(" ").ToList();
-                    }
-                    var dataPlanUnit = string.Empty;
-                    decimal dataPlanValue = 0;
-                    if (dataPlanStringValues.Count == 2)
-                    {
-                        dataPlanUnit = dataPlanStringValues[1];
-                        decimal tempDataPlanValue;
-                        if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
+                        if (dataPlanStringValues.Count == 2)
                         {
-                            dataPlanValue = tempDataPlanValue;
+                            dataPlanUnit = dataPlanStringValues[1];
+                            decimal tempDataPlanValue;
+                            if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
+                            {
+                                dataPlanValue = tempDataPlanValue;
+                            }
                         }
+                    } 
+                    else if (cmsProductDetailsDtos.Where(s => s.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault() != null)
+                    {
+                        dataPlanUnit = "Unlimited";
                     }
                     #endregion
                     #endregion
@@ -771,10 +777,17 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.BundleProductDescription = "Data";
                                 cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
                             }
-                            else if (!string.IsNullOrEmpty(dataPlanUnit) && dataPlanValue != 0)
+                            else
                             {
-                                cmsRequest.DataPlanUnit = dataPlanUnit;
-                                cmsRequest.DataPlanValue = dataPlanValue;
+                                if (!string.IsNullOrEmpty(dataPlanUnit))
+                                {
+                                    cmsRequest.DataPlanUnit = dataPlanUnit;
+                                    if (dataPlanValue != 0)
+                                    {
+                                        cmsRequest.DataPlanValue = dataPlanValue;
+                                    }                                    
+                                }
+                                    
                                 cmsRequest.OrderType = conversionType ?? null;
                             }
 
