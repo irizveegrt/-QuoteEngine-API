@@ -68,7 +68,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                 };
 
-
                 try
                 {
                     (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
@@ -106,7 +105,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         Value = $"Received: {context.Message.Id}"
                     });
-
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (8f010ab4-b1c6-40db-a758-ff00b33eed1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex)
                 {
@@ -116,6 +118,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (893a8d0e-2310-4f37-8954-88971464f853) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -140,7 +147,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                 };
 
-
                 try
                 {
                     (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
@@ -179,7 +185,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         Value = $"Received: {context.Message.Id}"
                     });
-
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (b72e076d-7825-4452-871d-7dff5d1e26e7) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex)
                 {
@@ -190,12 +199,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (682209f5-16fd-4248-b6c5-969c26832f51) Unhandled Null Reference Exception: {ex.Message}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86b7678f-823c-43d2-abfc-73337340ca37) Unhandled Exception: {ex.Message}");
             }
-
         }
 
 
@@ -241,8 +254,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (bc67c218-6a2c-4088-b16f-22013c63f4c1) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -250,5 +265,4 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
     }
-
 }

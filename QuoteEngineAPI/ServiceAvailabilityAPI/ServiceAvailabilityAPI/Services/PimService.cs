@@ -241,6 +241,12 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8b008bf4-414f-41dc-83ee-fdc87f2b1f17) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                status = "error";
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7a3426b4-abec-4dae-9090-bbde91e7b8ca) Exception: {ex.Message}");
@@ -502,19 +508,11 @@ namespace ServiceAvailabilityAPI.Services
                                 //DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
                                 //UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                             });
-
-
                     }
-
-
-
                 }
-
-
             });
 
             return listPimSearch;
-
         }
         public async Task<List<PimSearch>> GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
         {
@@ -720,12 +718,14 @@ namespace ServiceAvailabilityAPI.Services
                     dataTable.Add(record);
                 }
             }
-
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d43b2d23-19b5-482c-b9de-e01cf5e67a56) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (807e8d7d-a025-4517-982f-dc7742fcd793) Exception: {ex.Message}");
             }
-
 
             return dataTable;
         }
@@ -919,14 +919,18 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6e41dee9-e12f-48df-a1f9-769edade88a4) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (34131a7c-ad67-4630-8893-3a11b3bda9c5) Exception: {ex.Message}");
-
             }
-
 
             return pimResponse;
         }
@@ -1186,7 +1190,6 @@ namespace ServiceAvailabilityAPI.Services
 
 
                 //2. BB IP Block
-
                 if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
                 {
                     listPimSearch.Add(
@@ -1241,8 +1244,6 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCode = item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : "BB-MO-001"
                         // ProductAlias = null : Filter in Response
                     });
-
-
             });
 
             return listPimSearch;
@@ -1441,13 +1442,18 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8916d118-f42c-4c68-9792-1f1beeb6002b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (78fb3d06-ae45-4fb1-94c9-83402b1fab35) Exception: {ex.Message}");
             }
-
 
             return pimResponse;
         }
@@ -1842,12 +1848,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4dc92c77-f2f8-4daa-804b-369f14522241) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (eaae2c83-dff3-4df9-8b5a-a90664479ec6) Exception: {ex.Message}");
-
             }
 
 
@@ -1963,12 +1974,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4c66005e-b490-4b6e-a00a-7d352be47cdf) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (11990d2d-2377-4a9d-9625-b890fe22c4dc) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -1981,7 +1997,6 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
@@ -2171,12 +2186,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (012af836-b90f-4260-97e4-fba6e6792f01) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (40ad5589-b29a-4b01-8a35-ad5a6a94f4e3) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -2302,12 +2322,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (eaae5846-1974-4af2-864d-c0af3cc48f61) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (a5c79b44-cbbd-4f5c-adbc-bea61518961d) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -2324,7 +2349,6 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
@@ -2419,12 +2443,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (83f6c423-844f-43a7-a1ca-8d53ff78bf1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (51121b94-b432-4cdb-ace3-48f035dc800e) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -2679,12 +2708,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0b92ac5a-b876-4dd2-8ffc-0e9c14e2d1f3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (953bf30c-1046-4ada-a4e3-074a035a4ec4) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -3083,10 +3117,7 @@ namespace ServiceAvailabilityAPI.Services
                                 });
                             }
                         }
-
-
                     }
-
                     #endregion
                 }
 
@@ -3294,12 +3325,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (693fc478-f35c-443c-931a-35aa32a2598a) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (95208253-7e4e-4390-b9c4-7ff50fc7aecf) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -3464,12 +3500,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1f415584-bf41-4a8c-9639-a9801f6e8c27) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (9e248ee5-9b97-422a-9d92-c04036d30d79) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -4021,12 +4062,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0662acbf-ec29-4e23-a352-07bd35669107) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6b126057-4b08-45d7-9931-038de949760f) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }
@@ -4680,6 +4726,13 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (9c83b3d4-9a92-4c98-875d-d3062551d378) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+            }
             catch (Exception ex)
             {
                 //Update status
@@ -4798,12 +4851,17 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (529946e5-aca6-4eba-b31c-29dcc90587a0) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e8e895de-2513-4996-98ab-04752e90359f) Exception: {ex.Message}");
-
             }
             return _pimResponse;
         }

@@ -325,9 +325,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeed", typeof(string));
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-
 			return dt;
-
 		}
 		public DataTable VerizonReponse()
 		{
@@ -379,9 +377,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeed", typeof(string));
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-
 			return dt;
-
 		}
 		public DataTable AttReponse()
 		{
@@ -435,9 +431,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteProductAlias", typeof(string));
             dt.Columns.Add("LocationServiceStatus", typeof(string));
 
-
             return dt;
-
 		}
 		public DataTable SpectrumResponse()
 		{
@@ -470,7 +464,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-
 		}
 		public DataTable LumenResponse()
 		{
@@ -511,7 +504,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-
 		}
 		public DataTable FrontierResponse()
 		{
@@ -554,7 +546,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-
 		}
 		public DataTable ZiplyResponse()
 		{
@@ -597,7 +588,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-
 		}
 		public DataTable WindstreamResponse()
 		{
@@ -637,7 +627,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-
 		}
 		#region Shared Tables
 		public DataTable AlternateAddress()
@@ -665,9 +654,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("State", typeof(string));
 			dt.Columns.Add("ZipCode", typeof(string));
 
-
 			return dt;
-
 		}
 		#endregion
 		#endregion
@@ -680,7 +667,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-
 				cmdSQL.CommandType = CommandType.StoredProcedure;
 				cmdSQL.CommandTimeout = 300;
 				sqlConn.Open();
@@ -698,7 +684,11 @@ namespace ServiceAvailabilityAPI.Repositories
 				reader.Close();
 				GC.Collect();
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8f2d5fc2-536e-407f-bf70-7708cae0b89d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3b700cbb-1896-44c7-8ee3-5b7b69084842) Exception: {ex.Message}");
             }
