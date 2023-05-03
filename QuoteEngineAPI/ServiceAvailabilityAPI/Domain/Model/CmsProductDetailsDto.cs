@@ -40,7 +40,6 @@ namespace Domain.Model
         public string  DataPlan                         { get; set; }
         public string  RateGroup                        { get; set; }
         public string  UsageGroup                       { get; set; }
-        public string  Fixed                            { get; set; }
-        
+        public string  Fixed                            { get; set; }        
     }
 }

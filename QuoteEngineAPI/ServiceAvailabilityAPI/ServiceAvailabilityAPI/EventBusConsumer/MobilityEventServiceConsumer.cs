@@ -11,7 +11,6 @@ using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -24,7 +23,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
         private readonly CmsService _cmsService;
-
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
@@ -76,6 +74,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase)
                     ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : null;
+
+                if (_pimResponse != null)
+                {
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product.ConversionType ?? null);
+                }
 
                 #region 
                 //publish the response.

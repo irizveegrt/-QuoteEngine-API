@@ -46,7 +46,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveNetworkIntelligenceResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand, dto /*, broadbandResult*/, providerMapping);
-
+						sqlCommand.CommandTimeout = 600;
                         await sqlCommand.ExecuteNonQueryAsync();
 
                         if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
@@ -245,45 +245,45 @@ namespace ServiceAvailabilityAPI.Repositories
 							{
 								dtos.Add(new CmsProductDetailsDto
 								{
-									QuoteRequestLocationProductId	 = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
-									QuoteRequestLocationId			 = sqlDataReader.GetInt32("QuoteRequestLocationId"),
-									ResponseId						 = sqlDataReader.GetInt32("ResponseId"),
-									PartnerResponseLocationProductId = sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
-									PIMResponseId					 = sqlDataReader.GetInt32("PIMResponseId"),
-									PimProductPricingId				 = sqlDataReader.IsDBNull("PimProductPricingId") ? null : sqlDataReader.GetInt32("PimProductPricingId"),
-									PimHasError						 = sqlDataReader.GetBoolean("HasError"),
-									PimError                         = sqlDataReader.GetStringEx("RowError"),
-									Currency                         = sqlDataReader.GetStringEx("Currency"),
-									Price							 = sqlDataReader.GetDecimal("Price"),
-									ProductFamily					 = sqlDataReader.GetStringEx("ProductFamily"),
-									ProductType                      = sqlDataReader.GetStringEx("ProductType"),
-									AccessType                       = sqlDataReader.GetStringEx("AccessType"),
-									ProductGroup					 = sqlDataReader.GetStringEx("ProductGroup"),
-									ProductDesc                      = sqlDataReader.GetStringEx("ProductDesc"),
-									ProductDetail1                   = sqlDataReader.GetStringEx("ProductDetail1"),
-									ProductDetail2                   = sqlDataReader.GetStringEx("ProductDetail2"),
-									CMSProductElementType			 = sqlDataReader.GetStringEx("CMSProductElementType"),
-									CMSProductLayer				     = sqlDataReader.GetStringEx("CMSProductLayer"),
-									CMSProductType                   = sqlDataReader.GetStringEx("CMSProductType"),
-									VendorName                       = sqlDataReader.GetStringEx("VendorName"),
-									StateCode						 = sqlDataReader.GetStringEx("StateCode"),
-									ProductCode						 = sqlDataReader.GetStringEx("ProductCode"),
-									ProductCodeDesc					 = sqlDataReader.GetStringEx("ProductCodeDesc"),
-									ProductAlias					 = sqlDataReader.GetStringEx("ProductAlias"),
-									Country							 = sqlDataReader.GetStringEx("Country"),
-									IpQuantity						 = sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
-									DownloadSpeedInKbps				 = sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
-									UploadSpeedInKbps				 = sqlDataReader.GetDecimal("UploadSpeedInKbps"),
-									ContractTerm					 = sqlDataReader.GetStringEx("ContractTerm"),
-									ServiceLevelTier		     	 = sqlDataReader.GetStringEx("ServiceLevelTier"),
-									CostLevelTier					 = sqlDataReader.GetStringEx("CostLevelTier"),
-									VolumeTier						 = sqlDataReader.GetStringEx("VolumeTier"),
-									Market							 = sqlDataReader.GetStringEx("Market"),
-									DataPlan						 = sqlDataReader.GetStringEx("DataPlan"),
-									RateGroup						 = sqlDataReader.GetStringEx("RateGroup"),
-									UsageGroup						 = sqlDataReader.GetStringEx("UsageGroup"),
-									Fixed							 = sqlDataReader.GetStringEx("Fixed"),
-							});
+									QuoteRequestLocationProductId			= sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
+									QuoteRequestLocationId							= sqlDataReader.GetInt32("QuoteRequestLocationId"),
+									ResponseId												= sqlDataReader.GetInt32("ResponseId"),
+									PartnerResponseLocationProductId		= sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
+									PIMResponseId										= sqlDataReader.GetInt32("PIMResponseId"),
+									PimProductPricingId								= sqlDataReader.IsDBNull("PimProductPricingId") ? null : sqlDataReader.GetInt32("PimProductPricingId"),
+									PimHasError												= sqlDataReader.GetBoolean("HasError"),
+									PimError													= sqlDataReader.GetStringEx("RowError"),
+									Currency													= sqlDataReader.GetStringEx("Currency"),
+									Price															= sqlDataReader.GetDecimal("Price"),
+									ProductFamily											= sqlDataReader.GetStringEx("ProductFamily"),
+									ProductType												= sqlDataReader.GetStringEx("ProductType"),
+									AccessType												= sqlDataReader.GetStringEx("AccessType"),
+									ProductGroup											= sqlDataReader.GetStringEx("ProductGroup"),
+									ProductDesc												= sqlDataReader.GetStringEx("ProductDesc"),
+									ProductDetail1											= sqlDataReader.GetStringEx("ProductDetail1"),
+									ProductDetail2											= sqlDataReader.GetStringEx("ProductDetail2"),
+									CMSProductElementType						= sqlDataReader.GetStringEx("CMSProductElementType"),
+									CMSProductLayer									= sqlDataReader.GetStringEx("CMSProductLayer"),
+									CMSProductType										= sqlDataReader.GetStringEx("CMSProductType"),
+									VendorName												= sqlDataReader.GetStringEx("VendorName"),
+									StateCode													= sqlDataReader.GetStringEx("StateCode"),
+									ProductCode												= sqlDataReader.GetStringEx("ProductCode"),
+									ProductCodeDesc										= sqlDataReader.GetStringEx("ProductCodeDesc"),
+									ProductAlias												= sqlDataReader.GetStringEx("ProductAlias"),
+									Country														= sqlDataReader.GetStringEx("Country"),
+									IpQuantity													= sqlDataReader.IsDBNull("IpQuantity") ? 0 : sqlDataReader.GetInt32("IpQuantity"),
+									DownloadSpeedInKbps							= sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
+									UploadSpeedInKbps								= sqlDataReader.GetDecimal("UploadSpeedInKbps"),
+									ContractTerm											= sqlDataReader.GetStringEx("ContractTerm"),
+									ServiceLevelTier		     							= sqlDataReader.GetStringEx("ServiceLevelTier"),
+									CostLevelTier											= sqlDataReader.GetStringEx("CostLevelTier"),
+									VolumeTier												= sqlDataReader.GetStringEx("VolumeTier"),
+									Market														= sqlDataReader.GetStringEx("Market"),
+									DataPlan													= sqlDataReader.GetStringEx("DataPlan"),
+									RateGroup													= sqlDataReader.GetStringEx("RateGroup"),
+									UsageGroup												= sqlDataReader.GetStringEx("UsageGroup"),
+									Fixed															= sqlDataReader.GetStringEx("Fixed"),
+                                });
 						}
 
 							if (dtos == null || dtos.Count < 1 && errInfoOut.Value != null && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
@@ -659,12 +659,12 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["GraniteProductDetail3"]	 = null;
 				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
 				row["GraniteVendor"]			 = providerMap.GraniteProvider;
-				row["GraniteSpeed"]				 = 
+				row["GraniteSpeed"] = null;
 				row["GraniteSpeedUnit"]			 = null;
 			}
 
 			// Save Teleco.lec provider, if mapped.
-			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec.ToLower()).FirstOrDefault();
+			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec?.ToLower()).FirstOrDefault();
 			if (providerMap != null) AddDataRow(providerMap);
 
 			var foundProviders = new List<ProviderMappingDto>();
@@ -673,7 +673,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
 				providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && 
-														 p.ProductName.ToLower() == broadbandResult.AccessMedia.ToLower()   &&
+														 p.ProductName.ToLower() == broadbandResult.AccessMedia?.ToLower()   &&
 														(string.IsNullOrEmpty(p.ProductTech) || p.ProductTech.ToLower() == broadbandResult.Tech.ToLower())).FirstOrDefault();
 				if (providerMap == null)
 				{
