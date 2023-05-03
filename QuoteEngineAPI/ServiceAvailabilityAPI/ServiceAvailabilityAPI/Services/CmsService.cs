@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NetworkIntelligence.Services;
 using QE.Business.Entities;
+using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using System;
 using System.Collections.Generic;
@@ -1038,6 +1039,12 @@ namespace ServiceAvailabilityAPI.Services
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
 
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
             }
             catch (Exception ex)
