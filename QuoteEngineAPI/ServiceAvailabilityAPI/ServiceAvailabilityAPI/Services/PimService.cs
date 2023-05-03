@@ -2353,7 +2353,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
 
-                    if (pots.GraniteProductType == "POTS" && pots.GraniteProductDescription?.ToUpper() == "LOCAL")
+                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL" || pots.GraniteProductDescription?.ToUpper() == "Local + LD".ToUpper()))
                     {
                         pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
                     }
@@ -2396,15 +2396,9 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
-                    {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-                    }
-                    else
-                    {
-                        _pimResponse = null; // No PimProductID found so no CMS invocation required
-                    }
+                    //cms invocation
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
                 }
                 else
                 {
