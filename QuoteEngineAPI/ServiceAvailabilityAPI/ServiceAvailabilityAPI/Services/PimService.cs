@@ -91,7 +91,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #region DIA Access
 
-        public async Task<PimResponse> QueryPIMApiForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController = false)
+        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController = false)
         {
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -931,7 +931,7 @@ namespace ServiceAvailabilityAPI.Services
             return pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        public async Task<PimResponse> QueryForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -1699,7 +1699,7 @@ namespace ServiceAvailabilityAPI.Services
         }
         #endregion
 
-        public async Task<PimResponse> QueryPIMApiForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -1857,7 +1857,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #region Direct Products
 
-        public async Task<PimResponse> QueryPIMApiForEquipment(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -1973,7 +1973,7 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForGuardian(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForGuardian(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -2181,7 +2181,7 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
-        public async Task<PimResponse> QueryPIMApiForEpik(int quoteRequestLocationProductId, Product_DB product, string quoteBusinessUnit)
+        public async Task<PimResponse> QueryForEpik(int quoteRequestLocationProductId, Product_DB product, string quoteBusinessUnit)
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -4809,6 +4809,159 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         #endregion
+
+        #region VOC
+        public async Task<PimResponse> QueryForVOC(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("QueryPIMApiForVOC for QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                {
+
+                    List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
+                    _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                }
+            }
+            else
+            {
+                //Update status: NoCarrierFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+
+            }
+        
+            return _pimResponse;
+        }
+
+        private  async Task<List<PimSearch>> QueryForVOC_GetSearchRecord(Connected2FiberResponseDto item, Product_DB product)
+            {
+                List<PimSearch> listPimSearch = new List<PimSearch>();
+
+                await Task.Run(() =>
+                {
+                    int countPimCallId = 0;
+
+                    var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+                    //var _accessTerm =
+                    string[] grtVendors = item.GraniteVendor.Split('/');
+
+                    //iterate by Vendor
+                    foreach (var itemGrtVendor in grtVendors)
+                    {
+                        #region Add pim search record
+
+                        //1. Service
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                AccessType = "CABLE",
+                                ProductGroup = "INDIVIDUAL",
+                                ProductDesc = "VOICE OVER CABLE",
+                                ProductCodeDesc = "MAIN LINE",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+
+                                VendorName = itemGrtVendor,
+                                ContractTerm = _term,
+                                StateCode = item.State,
+                            });
+
+                        #endregion
+
+                    } //end for loop
+
+                });
+
+                return listPimSearch;
+            }
+             
+        private async Task<PimResponse> QueryForVOC_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
+                           Connected2FiberResponseDto connectedResponse,
+                           List<PimSearch> _pimSearchList)
+            {
+                PimResponse pimResponse = null; int RequestDbId;
+
+                int? A3ipQuantity = null;
+
+                string strConvertUnit = string.Empty;
+                try
+                {
+                    
+                    #region Get RequestID
+                    //1.Request Saving
+                    List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                    //2.1Request is saving for only unique locationProductId
+                    RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_partnerResponseLocationProductID, Convert.ToInt32(InternalSourceType.PIM));
+                    #endregion
+
+                    _logger.LogInformation("Pim Request JSON of VOC {0}", quoteRequestLocationProductID.ToString());
+                    pimResponse = await ConnectPIMApi(_pimSearchList);
+
+                    //4 PIM API Response
+                    #region Process for Response
+                    if (pimResponse.status == "success")
+                    {
+                        List<PimProduct> pimResponseData = pimResponse.data.ToList();
+                    
+                        // Duplicate remove
+                        //Lastly again if still exists more for same id - For ALL incase
+                        {
+                            var listCallerQueryID = pimResponseData.GroupBy(s => s.callerQueryId).ToList();
+                            foreach (var itemgroup in listCallerQueryID)
+                            {
+                                var item = itemgroup.OrderBy(s => s.price).FirstOrDefault();
+                                pimResponseData.RemoveAll(i => i.callerQueryId == item.callerQueryId && i.index != item.index);
+                            }
+
+                        }
+
+
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                    RequestDbId,
+                                    GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                                    );
+
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                        
+                    }
+                    else
+                    {
+                        pimResponse = null;
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                        //Update status
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                    }
+                    #endregion
+
+                }
+                catch (Exception ex)
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (2E6633B4-6988-4127-AD3A-796F048EAF3D) Exception: {ex.Message}");
+
+                }
+
+
+                return pimResponse;
+            }
+            
+        
+            #endregion
 
     }
 }

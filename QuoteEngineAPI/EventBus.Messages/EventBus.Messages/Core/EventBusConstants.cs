@@ -39,6 +39,8 @@ namespace EventBus.Messages.Core
 
         public const string ServiceMobilityQueue = "Mobility-queue";
 
+        public const string ServiceVOCQueue = "voc-queue";
+
 
         //Resumability Queue
 

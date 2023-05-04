@@ -43,7 +43,7 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint;
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", ebondedCarrierEvent.QuoteRequestLocationId);
 
@@ -176,19 +176,6 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
             }
-
-
-            //PIM Call invocation: with Default Flag set with Cheapest product 
-            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-            {
-                var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
-                if (_pimResponse != null)
-                    await _networkIntelligenceService.FindCheapestProduct(productId);
-            }
-
-
-            // CMS API invocation : product Loop is inside QuerycmsApi
-            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
 
             return true;
         }

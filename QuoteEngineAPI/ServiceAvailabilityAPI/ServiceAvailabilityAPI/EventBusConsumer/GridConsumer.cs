@@ -89,7 +89,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
                         Product_DB product_grid = quoteProduct.product;
 
-                        var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
+                        var _pimResponse = await _pimService.QueryForGRID(context.Message, productId, product_grid);
                     }
                 }
 

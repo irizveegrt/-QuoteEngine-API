@@ -741,7 +741,7 @@ namespace ServiceAvailabilityAPI.Repositories
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
 			{
 				
-				var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider.ToLower()
+				var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider?.ToLower()
 				&& bsResult.accessMediums != null && p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower()
 				&& ( (bsResult.customField == null || string.IsNullOrEmpty(bsResult.customField.customproducts)) ? true 
 				: p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower())  /* check customeProduct too if not Null*/
