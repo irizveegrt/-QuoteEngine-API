@@ -1066,6 +1066,12 @@ namespace ServiceAvailabilityAPI.Services
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
                 }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                }
             }
             catch (NullReferenceException ex)
             {
