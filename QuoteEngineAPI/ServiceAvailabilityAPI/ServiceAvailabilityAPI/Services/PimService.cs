@@ -2446,6 +2446,12 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (83f6c423-844f-43a7-a1ca-8d53ff78bf1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
