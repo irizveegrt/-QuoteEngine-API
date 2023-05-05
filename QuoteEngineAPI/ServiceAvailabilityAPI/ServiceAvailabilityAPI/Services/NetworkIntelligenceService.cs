@@ -35,8 +35,22 @@ namespace NetworkIntelligence.Services
              _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
+        /// <summary>
+        /// Perform NI api call and also save the response based on ProductType
+        /// ProductType = Broadband [default]
+        /// ProductType = Broadband, VOC
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent"></param>
+        /// <param name="productType"></param>
+        /// <param name="updateSql"></param>
+        /// <returns></returns>
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, string productType ="Broadband", bool updateSql = true)
         {
+            async Task PendingNetworkIntelligence()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+            }
             async Task FailedNetworkIntelligence()
             {
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
@@ -52,6 +66,11 @@ namespace NetworkIntelligence.Services
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
             }
+            async Task NotVOCEligibleLocation()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
+            }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -60,8 +79,8 @@ namespace NetworkIntelligence.Services
 
             // Update status: PendingNetworkIntelligence
             if (updateSql)
-                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+                await PendingNetworkIntelligence();
+                
 
             int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -179,16 +198,43 @@ namespace NetworkIntelligence.Services
                         _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
 
+                    var _isCable = false;
+                    #region  Perform by ProductType to find if Cable if available. Only save the Cable providers from NI Broadband reponse
+                    if (productType == "VOC")
+                    {
+                        List<string> _Providers = new List<string>() { "COMCAST", "Cox Communications", "Spectrum" };
 
+                        var _listBroadbandCableOnly = dto.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").ToList<NetworkIntelligenceResponseBroadbandResult>();
+                        if (_listBroadbandCableOnly?.ToList().Count > 0)
+                        {
+                           _isCable= true;
+
+                            //Removing Not Cable
+                            dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
+                        }
+
+                        //Removing Telco: need to confirm
+                        dto.Body.Data.Telco = null;
+                        
+
+                    }
+                    #endregion
 
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
+
+                    //Update Status if No cable provider found 
+                    if (productType =="VOC" && !_isCable)
+                    {
+                        await NotVOCEligibleLocation();
+                    }
 
                     dto.Status = "success";
                 } 
                 catch(TimeoutException ex)
                 {
                     await NetworkIntelligenceTimeOut();
+
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}");

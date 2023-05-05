@@ -523,7 +523,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         }
                             };
 
-                            foreach (var item in quoteServicableDbContext_GRID)
+                            foreach (var item in quoteServicableDbContext_VOC)
                             {
                                 _objPublishVOC.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                             }

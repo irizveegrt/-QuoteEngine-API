@@ -517,7 +517,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <param name="niResponse"></param>
 		/// <param name="providerMapping"></param>
 		/// <returns></returns>
-		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, /* NIBroadbandResult niBroadbandResult, */ IEnumerable<ProviderMappingDto> providerMapping)
+		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, IEnumerable<ProviderMappingDto> providerMapping)
 		{
 			NILocation location = niResponse.Body.Location;
 			NITelco		telco	= niResponse.Body.Data.Telco;
@@ -615,7 +615,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 
 			// Save Teleco.lec provider, if mapped.
-			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco.Lec?.ToLower()).FirstOrDefault();
+			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
 			if (providerMap != null) AddDataRow(providerMap);
 
 			var foundProviders = new List<ProviderMappingDto>();

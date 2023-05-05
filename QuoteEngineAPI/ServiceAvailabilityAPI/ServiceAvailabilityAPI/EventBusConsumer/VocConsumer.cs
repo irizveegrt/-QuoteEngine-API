@@ -68,56 +68,41 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 };
 
 
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message, "VOC");
                 SAresponse._networkIntelligenceResponse = resultsNI;
 
-                var isVoc = false;
                 if (resultsNI.Status == "success")
                 {
-                    //foreach (var resultData in resultsNI.Body.Data.Broadband)
-                    //{
-                    //    if (resultData != null && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC")
-                    //    {
-                    //        //success
-                    //        _logger.LogInformation("GRID found");
-                    //        isGrid = true;
-                    //        break;
-                    //    }
-                    //}
-                }
+                    //Re-check for Cable provider found
+                    List<string> _Providers = new List<string>() { "COMCAST", "Cox Communications", "Spectrum" };
+                    var _isCable = resultsNI.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").Count() > 0;
+                   
 
-                if (!isVoc)
-                {
-                    // SET footprint failed status
-                    _logger.LogInformation("VOC not found");
-
-                    foreach (int productId in context.Message.QuoteRequestLocationProductIds)
-                        await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
-                }
-                else
-                {
-                    //Ebonded Carrier Service Call
-                    await _carrierService.QueryEbondedVendors(context.Message);
-
-                    #region pim - FindCheapeastProduct and cms invocation
-
-                    //PIM Call invocation: with Default Flag set with Cheapest product 
-                    foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                    if (_isCable)
                     {
-                        QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
-                        Product_DB product_voc = quoteProduct.product;
+                        //Ebonded Carrier Service Call
+                        await _carrierService.QueryEbondedVendors(context.Message);
 
-                        var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
-                        
+                        #region PIM and CMS Call invocation for each Product
+
+                        //PIM Call invocation: with Default Flag set with Cheapest product 
+                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                        {
+                            QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                            Product_DB product_voc = quoteProduct.product;
+
+                            var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
+
+                        }
+
+                        // Todo: CMS API invocation : product Loop is inside QuerycmsApi
+                        //var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
+
+                        #endregion
+
                     }
 
-                    // Todo: CMS API invocation : product Loop is inside QuerycmsApi
-                    //var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
-
-                    #endregion
-
                 }
-
 
                 _logger.LogInformation("VOCConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
