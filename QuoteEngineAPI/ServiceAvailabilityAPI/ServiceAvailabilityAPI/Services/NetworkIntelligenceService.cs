@@ -208,14 +208,21 @@ namespace NetworkIntelligence.Services
                         if (_listBroadbandCableOnly?.ToList().Count > 0)
                         {
                            _isCable= true;
-
-                            //Removing Not Cable
-                            dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
                         }
+
+                        //Removing Not Cable from NI Broadband result
+                            dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
 
                         //Removing Telco: need to confirm
                         dto.Body.Data.Telco = null;
-                        
+
+                        //Update Status if No cable provider found 
+                        if (!_isCable)
+                        {
+                            await NotVOCEligibleLocation();
+                            dto.Status = "NotVOCEligibleLocation";
+                            return dto;
+                        }
 
                     }
                     #endregion
@@ -223,11 +230,7 @@ namespace NetworkIntelligence.Services
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
 
-                    //Update Status if No cable provider found 
-                    if (productType =="VOC" && !_isCable)
-                    {
-                        await NotVOCEligibleLocation();
-                    }
+                   
 
                     dto.Status = "success";
                 } 

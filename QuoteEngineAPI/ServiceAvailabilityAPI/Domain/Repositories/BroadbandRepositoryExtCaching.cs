@@ -49,7 +49,7 @@ namespace Domain.Repositories
 
                     // Set the cache options
                     var cacheOptions = new MemoryCacheEntryOptions()
-                           .SetSlidingExpiration(TimeSpan.FromMinutes(10));
+                           .SetSlidingExpiration(TimeSpan.FromHours(2));
 
                     // Cache the data
                     _memoryCache.Set("ProviderMapping", dtos, cacheOptions);

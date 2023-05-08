@@ -73,34 +73,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (resultsNI.Status == "success")
                 {
-                    //Re-check for Cable provider found
-                    List<string> _Providers = new List<string>() { "COMCAST", "Cox Communications", "Spectrum" };
-                    var _isCable = resultsNI.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").Count() > 0;
-                   
+                    #region PIM and CMS Call invocation for each Product
 
-                    if (_isCable)
+                    //PIM Call invocation: with Default Flag set with Cheapest product 
+                    foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                     {
-                        //Ebonded Carrier Service Call
-                        await _carrierService.QueryEbondedVendors(context.Message);
+                        QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                        Product_DB product_voc = quoteProduct.product;
 
-                        #region PIM and CMS Call invocation for each Product
-
-                        //PIM Call invocation: with Default Flag set with Cheapest product 
-                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
-                        {
-                            QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
-                            Product_DB product_voc = quoteProduct.product;
-
-                            var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
-
-                        }
-
-                        // Todo: CMS API invocation : product Loop is inside QuerycmsApi
-                        //var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
-
-                        #endregion
+                        var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
 
                     }
+
+                    // Todo: CMS API invocation : product Loop is inside QuerycmsApi
+                    //var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
+
+                    #endregion
 
                 }
 
