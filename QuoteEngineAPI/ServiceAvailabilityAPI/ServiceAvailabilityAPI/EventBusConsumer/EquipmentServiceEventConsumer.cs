@@ -106,6 +106,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         Value = $"Received: {context.Message.Id}"
                     });
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (07f6ac49-b2eb-438b-9245-6cafc2f184ed) Null Reference Exception: {ex.Message} | {ex.StackTrace}");
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (12a97c8a-03fe-490b-b2a1-51eec7a601e6) Exception: {ex.Message}");
@@ -114,6 +118,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (747fc4ca-9354-4688-9ae3-537210802714) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -167,10 +176,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (5239021a-9a1e-4590-a6a3-9e45d48f0b1e) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (4855b18b-9eca-4b0c-88e6-c6348740c139) Awaken Call Exception: {ex.Message}");
-
             }
         }
 

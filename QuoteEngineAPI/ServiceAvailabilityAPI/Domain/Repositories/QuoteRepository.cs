@@ -47,8 +47,13 @@ namespace ServiceAvailabilityAPI.Repositories
                     if (quoteRequestId < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
                         throw new Exception(errInfoOut.Value.ToString());
                 }
-            } 
-            catch (Exception ex) {
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4782d211-2a5a-40a7-86ff-99d84c11d21c) [{quoteRequestLocationId}], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex) 
+            {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1c928c6d-ba91-4326-a610-de7caeab5ad6) [{quoteRequestLocationId}], Exception: {ex.Message}");
             }
 
@@ -119,8 +124,13 @@ namespace ServiceAvailabilityAPI.Repositories
                             throw new Exception(errInfoOut.Value.ToString());
                     }
                 }
-            } 
-            catch (Exception ex) {
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1550ad5c-d9e7-435a-91f4-c854089211ea) [{quoteRequestLocationId}], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex) 
+            {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7d67ee21-a443-410d-b7b8-5b802b65b026) [{quoteRequestLocationId}], Exception: {ex.Message}");
             }
 
@@ -195,19 +205,13 @@ namespace ServiceAvailabilityAPI.Repositories
                             RouterPartNumber = item.RouterPartNumber,
                             RouterModel = item.RouterModel,
                         }
-
-
                     };
-
 
                     return _quoteProduct;
                 }
-
-
             }
 
             return null;
-
         }
        
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
@@ -301,7 +305,11 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e922aa24-2224-4b14-afda-874e9d56bf98) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (20564725-477b-4bf9-9abf-6ea1595dac12) Exception: {ex.Message}");
             }
@@ -317,9 +325,7 @@ namespace ServiceAvailabilityAPI.Repositories
             var p = new DynamicParameters();
             try
             {
-
                 p.Add("@RequestID", value: requestID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-
 
 
                 if (string.IsNullOrEmpty(errorMsg))
@@ -354,15 +360,17 @@ namespace ServiceAvailabilityAPI.Repositories
 						return -1;
 					}
 				}
-
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (341c26d2-cd4d-4e31-a8cd-bc198b76dc53) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (a45cc6aa-4336-4e64-bda2-c4edab322fe8) Exception: {ex.Message}");
             }
 
             return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
-
         }
         /*
         private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
@@ -498,11 +506,16 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception ex) { 
+            catch (NullReferenceException ex)
+            {
+                requestId = -1;
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (1580c82d-641b-43fd-8e5e-8ce10c1c68d7) [{quoteRequestLocationId}], RequestTypeID: {requestTypeId}, Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            { 
                 requestId = -1;
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6009f444-fc82-4470-a7ff-52811fad497e) [{quoteRequestLocationId}], RequestTypeID: {requestTypeId}, Exception: {ex.Message}");
             }
-
 
             return requestId;
         }
@@ -564,7 +577,12 @@ namespace ServiceAvailabilityAPI.Repositories
 					}
 				}
 			}
-			catch (Exception ex) {
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (40692c1e-ce43-47ba-aead-8febb37b6477) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d2e0ba73-1a23-4188-824e-d5f14ad42fd5) Exception: {ex.Message}");
             }
 
@@ -595,5 +613,4 @@ namespace ServiceAvailabilityAPI.Repositories
         private DatabaseOptions _databaseOptions;
         #endregion
     }
-
 }

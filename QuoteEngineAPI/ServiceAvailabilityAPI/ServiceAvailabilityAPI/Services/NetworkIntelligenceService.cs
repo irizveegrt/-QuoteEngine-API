@@ -242,6 +242,14 @@ namespace NetworkIntelligence.Services
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}");
                 }
+                catch (NullReferenceException ex)
+                {
+                    await FailedNetworkIntelligence();
+
+                    dto.Message = ex.Message;
+                    dto.Status = "Fail";
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (8cec9451-55a7-40be-870d-af509c71af9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
                 catch (Exception ex) 
                 {
                     await FailedNetworkIntelligence();
@@ -377,6 +385,14 @@ namespace NetworkIntelligence.Services
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    await FailedBuildingSilver();
+
+                    dto.Message = ex.Message;
+                    dto.Status = "Fail";
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex) {
                     await FailedBuildingSilver();

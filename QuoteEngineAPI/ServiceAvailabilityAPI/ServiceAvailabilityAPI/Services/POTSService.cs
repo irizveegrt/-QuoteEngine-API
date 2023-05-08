@@ -84,6 +84,11 @@ namespace ServiceAvailabilityAPI.Services
                 pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, returnEventData.QuoteRequestLocationProductId, pots);
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4b562453-af85-45df-80f5-3698d86a1d14) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                returnEventData.comment = "PIM " + "Failed";
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (0d8c3edc-96cf-46bd-8c83-ce0bcfad53e0) Exception: {ex.Message}");
@@ -115,7 +120,6 @@ namespace ServiceAvailabilityAPI.Services
                     aTimer.Start();
                 }
             }
-
         }
 
         private void OnTimedEvent(object source, ElapsedEventArgs e)
@@ -129,9 +133,6 @@ namespace ServiceAvailabilityAPI.Services
                 _stopCurrentProcess = true;
                 aTimer.Close();
             }
-
-        }
-
-      
+        }      
     }
 }

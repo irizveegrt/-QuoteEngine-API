@@ -98,6 +98,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 });
                 #endregion
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (16e954d6-c567-40a0-9365-18bd2ee10904) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
@@ -148,15 +153,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (f033d0bc-85ff-43a4-80eb-80644c2f32d2) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (282041d1-f228-4947-b0fe-07d75c015e79) Awaken Call Exception: {ex.Message}");
             }
         }
-
-
     }
 }

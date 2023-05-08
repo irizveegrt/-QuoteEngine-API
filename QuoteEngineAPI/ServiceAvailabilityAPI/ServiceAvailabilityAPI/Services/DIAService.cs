@@ -148,7 +148,19 @@ namespace ServiceAvailabilityAPI.Services
                     resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
                 }
             }
-            catch(Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0499e99b-c3e4-4624-8051-4ee4efe41511) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object";
+                aTimer.Close();
+                return (returnEventData, null);
+            }
+            catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (cb4148f4-6bf4-4f59-8541-f9ccc40ee901) Exception: {ex.Message}");
 
@@ -408,6 +420,16 @@ namespace ServiceAvailabilityAPI.Services
                     dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4642ea22-ffc2-42fb-9872-369909349f65) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Response Exception return ";
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (445fbca6-1d66-4ec1-9c9a-def4f0096fe9) Exception: {ex.Message}");
@@ -488,6 +510,11 @@ namespace ServiceAvailabilityAPI.Services
             {
                 pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
 
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3ed2c7c4-b3eb-4789-849e-6f07d2d0a180) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                returnEventData.comment = "PIM " + "Failed";
             }
             catch (Exception ex)
             {

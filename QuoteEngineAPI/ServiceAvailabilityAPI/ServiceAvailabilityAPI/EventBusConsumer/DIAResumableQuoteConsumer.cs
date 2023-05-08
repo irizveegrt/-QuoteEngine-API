@@ -141,7 +141,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 try
                 {
-
                     //Get RFQ tracking number if exist for QuoteRequestId
                     //var status = await _diaService.CallGetStatus(context.Message.QuoteRequestLocationProductId, context.Message.ProductType);
 
@@ -196,6 +195,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     });
 
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (5803b956-4380-4d0c-9a67-029751244006) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                    //Update Status as Manual Review Needed for MS API call failed
+                    await _diaService.UpdateQuoteStatus(returnEventData.QuoteRequestId);
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c7fb74fb-a91f-49df-b91c-5d30cff89d98) Exception: {ex.Message}");
@@ -206,6 +211,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (208e541b-a667-4d4d-b48a-dab43fcce3d8) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -229,7 +239,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
             };
 
-
                 try
                 {
                     (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
@@ -249,7 +258,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         {
                             #region PIM Call
 
-
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
                             #endregion
@@ -263,12 +271,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
                     await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
-
                     await context.RespondAsync<MessageAccepted>(new
                     {
                         Value = $"Received: {context.Message.Id}"
                     });
-
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (41c18d4b-32cf-47f1-907a-65ec8a4878d4) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex)
                 {
@@ -278,6 +288,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (8875cd51-a97a-4cad-b177-c649d9ad6883) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -329,15 +344,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (05e27d05-0e4a-42fc-b997-9c54a7ce75fb) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d42097e4-738f-46d8-8596-3a7ceddcd6d9) Awaken Call Exception: {ex.Message}");
-
             }
         }
     }
-
 }

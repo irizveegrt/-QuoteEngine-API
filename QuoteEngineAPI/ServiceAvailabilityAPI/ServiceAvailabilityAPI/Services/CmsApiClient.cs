@@ -68,6 +68,12 @@ namespace NetworkIntelligence.Services
 
                 cmsApiResponseWrapper.CheckError();
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (078014b7-635b-4c05-ae37-8c2b3061ed8d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
@@ -110,7 +116,13 @@ namespace NetworkIntelligence.Services
 
                     }
                 }
-            } catch (Exception ex) {
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2ab23c3e-12dc-411b-9fda-70decaa9e787) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex) 
+            {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6d000b5c-186b-470f-95a4-f777723025b7) Exception: {ex.Message}");
             }
 
