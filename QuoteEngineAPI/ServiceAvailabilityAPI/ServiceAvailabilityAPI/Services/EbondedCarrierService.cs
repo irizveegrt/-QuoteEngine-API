@@ -981,7 +981,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (ac9945f7-96ac-4204-b3e8-166b1d4e663b) Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (ac9945f7-96ac-4204-b3e8-166b1d4e663b) quoteRequestLocationProductId: {quoteRequestLocationProductId} Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
