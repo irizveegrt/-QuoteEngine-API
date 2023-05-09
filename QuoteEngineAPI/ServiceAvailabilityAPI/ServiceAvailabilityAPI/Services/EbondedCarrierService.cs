@@ -68,6 +68,17 @@ namespace EbondedCarrier.Services
         }
 
         #region ComastPrequal
+        /// <summary>
+        /// <summary>
+        /// Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The IBBRequest object containing information required for querying Comcast prequalification.</param>
+        /// <returns>
+        /// A Task containing the EbondedCarrierResponse with prequalification information, if successful.
+        /// If unsuccessful, the response will have a PrequalResponse of false and a Status of "failed".
+        /// </returns>
+        /// <exception cref="NullReferenceException">Thrown when a required field in the input object is null.</exception>
+        /// <exception cref="Exception">Thrown when a general exception occurs during the process.</exception>
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(IBBRequest ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -117,6 +128,17 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+        /// <summary>
+        /// Queries Comcast for prequalification status of a location for a given quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing address information of the site.</param>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <returns>
+        /// A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
+        /// The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
+        /// </returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+        /// <exception cref="Exception">Thrown when all retry attempts fail or an unexpected exception occurs.</exception>
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -125,7 +147,7 @@ namespace EbondedCarrier.Services
 
             try
             {
-                //Update status: PendingDirectCarrier
+                // Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
@@ -133,10 +155,10 @@ namespace EbondedCarrier.Services
 
                 PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
-                //Add AuthToken and URL
+                // Add AuthToken and URL
                 comcastRequest.authToken = _config.ComastAPIConfig.AuthToken;
 
-                //Add Location to Request
+                // Add Location to Request
                 comcastRequest.siteDetails = new SiteDetails();
 
                 comcastRequest.siteDetails.address1 = location.Street;
@@ -144,20 +166,44 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
-                // comcastRequest.siteDetails.countryCode = location.Country;
 
                 var binding = new BasicHttpsBinding();
+                binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
                 var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
                 dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
-                PrequalifyOrderResponseType result = await serviceClient.prequalifyOrderAsync(comcastRequest);
+
+                // Implement retry logic
+                int maxRetries = 5;
+                int retryCount = 0;
+                bool success = false;
+                PrequalifyOrderResponseType result = null;
+
+                while (!success && retryCount < maxRetries)
+                {
+                    try
+                    {
+                        result = await serviceClient.prequalifyOrderAsync(comcastRequest);
+                        success = true;
+                    }
+                    catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
+                    {
+                        _logger.LogWarning($"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}");
+                        retryCount++;
+                        if (retryCount >= maxRetries)
+                        {
+                            throw new Exception($"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}");
+                        }
+                    }
+                }
+
                 channelFactory.Close();
 
-                //Save Comcast Response
+                // Save Comcast Response
                 if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastResponseMapper(result, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
-                    //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
@@ -170,7 +216,8 @@ namespace EbondedCarrier.Services
                         dto.Status = "failed Carrier";
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                     }
-                } else
+                }
+                else
                 {
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -184,7 +231,7 @@ namespace EbondedCarrier.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1628eee5-c656-4ca1-b00b-7a8bf922b0e8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
-                //Update status: FootprintFailed
+                // Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -196,7 +243,7 @@ namespace EbondedCarrier.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (97e75520-eef0-484a-9d54-fbe075072996) Exception: {ex.Message}");
 
-                //Update status: FootprintFailed
+                // Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -208,6 +255,13 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region VerizonPrequal
+        /// <summary>
+        /// Queries Verizon Prequalification status for a given ConnectedToFiberBroadbandEvent object.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing location and product information.</param>
+        /// <returns>A Task that represents the asynchronous operation, with an EbondedCarrierResponse object containing the prequalification status and additional information.</returns>
+        /// <exception cref="NullReferenceException">Thrown when required properties in the ConnectedToFiberBroadbandEvent object are null or missing.</exception>
+        /// <exception cref="Exception">Thrown when an unspecified error occurs during the processing of the request.</exception>
         public async Task<EbondedCarrierResponse> QueryVerzionPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -257,6 +311,12 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+        /// <summary>
+        /// Queries Verizon Prequalification API for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing address information for the prequalification request.</param>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+        /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerzionPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -597,6 +657,17 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region SpectrumPrequal
+        /// <summary>
+        /// Queries the Spectrum Prequal service using the provided ConnectedToFiberBroadbandEvent object and returns an EbondedCarrierResponse.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing the location and quote request location product ID for the Spectrum Prequal query.</param>
+        /// <returns>
+        /// A Task containing an EbondedCarrierResponse object with the QuoteRequestLocationProductId, PrequalResponse, and Status.
+        /// In case of successful query, the PrequalResponse will be true and Status will be "success". In case of a failed query,
+        /// the PrequalResponse will be false and Status will be "failed".
+        /// </returns>
+        /// <exception cref="NullReferenceException">Thrown when the provided ConnectedToFiberBroadbandEvent object or its properties are null.</exception>
+        /// <exception cref="Exception">Thrown when an unspecified exception occurs during the Spectrum Prequal query.</exception>
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -646,6 +717,19 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+        /// <summary>
+        /// Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
+        /// </summary>
+        /// <param name="location">The location for which the Spectrum Prequal service is to be queried.</param>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the location.</param>
+        /// <returns>
+        /// A Task containing an EbondedCarrierResponse object with the QuoteRequestLocationProductId, RequestId, PrequalResponse, and Status.
+        /// In case of successful query, the PrequalResponse will be true and Status will be "success". In case of a failed query,
+        /// the PrequalResponse will be false and Status will be "failed".
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Thrown when the provided location is null.</exception>
+        /// <exception cref="NullReferenceException">Thrown when the result of the PartnerCoaxCheckAsync call is null.</exception>
+        /// <exception cref="Exception">Thrown when all retry attempts fail for the PartnerCoaxCheckAsync call due to timeout or communication issues.</exception>
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -654,7 +738,7 @@ namespace EbondedCarrier.Services
 
             try
             {
-                //Update status: PendingDirectCarrier
+                // Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
 
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
@@ -669,25 +753,51 @@ namespace EbondedCarrier.Services
                 SpectrumRequest = SpectrumRequestMapper(location);
 
                 var binding = new BasicHttpsBinding();
+                binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
                 var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
                 dynamic channelFactory = new ChannelFactory<CPPServiceabilitySoap>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
-                PartnerCoaxCheckResponse result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
+
+                // Implement retry logic
+                int maxRetries = 5;
+                int retryCount = 0;
+                bool success = false;
+                PartnerCoaxCheckResponse result = null;
+
+                while (!success && retryCount < maxRetries)
+                {
+                    try
+                    {
+                        result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
+                        success = true;
+                    }
+                    catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
+                    {
+                        _logger.LogWarning($"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}");
+                        retryCount++;
+                        if (retryCount >= maxRetries)
+                        {
+                            throw new Exception($"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}");
+                        }
+                    }
+                }
+
                 if (result == null)
                 {
                     throw new NullReferenceException(nameof(result));
                 }
 
-                //Save Spectrum Response               
+                // Save Spectrum Response
                 if (await _ebondedCarrierRepository.SaveSpetrumRepsonse(SpectrumResponseMapper(result, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
-                    //dto.QuoteRequestId = requestId;
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = true;
                     dto.Status = "success";
-                } else
+                }
+                else
                 {
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -713,7 +823,7 @@ namespace EbondedCarrier.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (b685d0c3-f543-4ccd-ae1a-377aab1debd1) Exception: {ex.Message}");
 
-                //Update status: FootprintFailed
+                // Update status: FootprintFailed
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
