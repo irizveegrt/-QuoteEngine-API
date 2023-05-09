@@ -4925,7 +4925,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             new PimSearch()
                             {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
                                 AccessType = "CABLE",

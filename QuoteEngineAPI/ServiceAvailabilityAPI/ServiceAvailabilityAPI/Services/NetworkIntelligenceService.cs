@@ -202,7 +202,7 @@ namespace NetworkIntelligence.Services
                     #region  Perform by ProductType to find if Cable if available. Only save the Cable providers from NI Broadband reponse
                     if (productType == "VOC")
                     {
-                        List<string> _Providers = new List<string>() { "COMCAST", "Cox Communications", "Spectrum" };
+                        List<string> _Providers = new List<string>() { "COMCAST", "COX COMMUNICATIONS", "SPECTRUM" };
 
                         var _listBroadbandCableOnly = dto.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").ToList<NetworkIntelligenceResponseBroadbandResult>();
                         if (_listBroadbandCableOnly?.ToList().Count > 0)

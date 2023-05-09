@@ -71,8 +71,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message, "VOC");
                 SAresponse._networkIntelligenceResponse = resultsNI;
 
+                //User Story 57446: Serviceability provider: Call Ebonded Carrier based on Footprint -VOC   and  User Story 57508: Serviceability Provider: Get Product Details for VOC
                 if (resultsNI.Status == "success")
-                {
+                {   
+                    await _carrierService.QueryEbondedVendors(context.Message);
+
                     #region PIM and CMS Call invocation for each Product
 
                     //PIM Call invocation: with Default Flag set with Cheapest product 
