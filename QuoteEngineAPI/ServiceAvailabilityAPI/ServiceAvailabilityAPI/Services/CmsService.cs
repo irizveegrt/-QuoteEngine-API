@@ -782,11 +782,25 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (!string.IsNullOrEmpty(dataPlanUnit))
                                 {
-                                    cmsRequest.DataPlanUnit = dataPlanUnit;
-                                    if (dataPlanValue != 0)
+                                    // This is a temporary fix until CMS updates the data on their end
+                                    // When Apex and we have the data plan unit = GB and the value = 300
+                                    // We send 100 MB instead
+                                    if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) &&
+                                        cmsProductDetailsDto.VendorName.Equals("APEX", StringComparison.InvariantCultureIgnoreCase) &&
+                                        dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                        dataPlanValue == 300)
                                     {
-                                        cmsRequest.DataPlanValue = dataPlanValue;
-                                    }                                    
+                                        cmsRequest.DataPlanUnit = "MB";
+                                        cmsRequest.DataPlanValue = 100;
+                                    }
+                                    else
+                                    {
+                                        cmsRequest.DataPlanUnit = dataPlanUnit;
+                                        if (dataPlanValue != 0)
+                                        {
+                                            cmsRequest.DataPlanValue = dataPlanValue;
+                                        }
+                                    }                                                                    
                                 }
                                     
                                 cmsRequest.OrderType = conversionType ?? null;
