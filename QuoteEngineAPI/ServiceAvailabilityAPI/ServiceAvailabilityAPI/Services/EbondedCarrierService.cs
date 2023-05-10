@@ -2933,10 +2933,7 @@ namespace EbondedCarrier.Services
                         {
                             dr["QualifiedProduct"] = prevproduct;
 
-                            if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Length > 499)
-                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, 499);
-                            else
-                                dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString();
+                            if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG != null)  dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Substring(0, Math.Min(499, LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Length));
 
                             string[] qualmsgParts = LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.Split(":");
                             int indexOfDownSpeed = Array.IndexOf(qualmsgParts, "Max Down to");
@@ -3019,7 +3016,7 @@ namespace EbondedCarrier.Services
                 dr["TXTYP"] = LumenPrequalReponse.HDR.TXNUM;
                 dr["ExactMatchAddressIndicator"] = 0;
                 dr["QualifiedProduct"] = "";
-                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, 499);
+                if (LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP != null) dr["QualMessage"] = LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Substring(0, Math.Min(499, LumenPrequalReponse.LOOP_QUAL_RESP.RESP_STATUS_GRP[0].PRESPD.Length));
                 dr["maximumDownloadSpeed"] = "";
                 dr["maximumUploadSpeed"] = "";
                 dr["PrequalStatus"] = "Failed";
