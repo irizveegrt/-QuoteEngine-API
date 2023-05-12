@@ -98,7 +98,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("Get Equipment request - received");
 
-            PimResponse pimResponse = await  _pimService.QueryPIMApiForEquipment(quoteRequestLocationProductId, product);
+            PimResponse pimResponse = await  _pimService.QueryForEquipment(quoteRequestLocationProductId, product);
             return pimResponse;
 
         }
@@ -108,7 +108,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
 
-            PimResponse pimResponse = await _pimService.QueryPIMApiForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
+            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
 
             return pimResponse;
 

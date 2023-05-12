@@ -94,7 +94,7 @@ namespace ServiceAvailabilityAPI
                 options.ComastAPIConfig = new ServerConfiguration.ComastAPI
                 {
                     AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
                 };
 
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
@@ -129,14 +129,14 @@ namespace ServiceAvailabilityAPI
                     APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],               
+                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],
                     GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
                 };
                 options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
                 {
                     APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
-                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],                
+                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],
                 };
                 options.ZiplyAPIConfig = new ServerConfiguration.ZiplyAPI
                 {
@@ -161,10 +161,10 @@ namespace ServiceAvailabilityAPI
             services.AddMassTransit(config => {
 
                 config.AddConsumer<DIAResumableQuoteConsumer>().Endpoint(e =>
-                   {
-                       e.ConcurrentMessageLimit = 8;
-                       e.PrefetchCount = 8;
-                   });
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
@@ -198,6 +198,11 @@ namespace ServiceAvailabilityAPI
                     e.PrefetchCount = 8;
                 });
                 config.AddConsumer<MobilityEventServiceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
+                config.AddConsumer<VocConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
@@ -269,9 +274,15 @@ namespace ServiceAvailabilityAPI
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceVOCQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<VocConsumer>(ctx);
+                    });
 
                 });
-                
+
                 #endregion
             });
             services.AddMassTransitHostedService();
@@ -290,13 +301,14 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<CmsApiClient>();
             services.AddScoped<CmsService>();
             services.AddScoped<CarriersService>();
-     
+
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();
             services.AddScoped<EbondedCarrierHandlers>();
             services.AddScoped<POTSService>();
             services.AddScoped<POTSRepository>();
+            services.AddScoped<VocConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();
 
@@ -313,10 +325,10 @@ namespace ServiceAvailabilityAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-       
+
             app.UseDeveloperExceptionPage();
-            app.UseSwagger();            
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));        
+            app.UseSwagger();
+            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));
 
             app.UseHttpsRedirection();
 

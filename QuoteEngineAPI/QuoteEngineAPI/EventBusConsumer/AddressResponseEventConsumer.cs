@@ -494,8 +494,47 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        
+                        //2.8 Add Filter to get VOC Standalone
+                        #region VOC standalone Process
+                        var quoteServicableDbContext_VOC = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "VOC")
+                            .ToList<QuoteServicableDB>();
 
+                        if (quoteServicableDbContext_VOC != null && quoteServicableDbContext_VOC.Count >= 1)
+                        {
+                            var item_VOC = quoteServicableDbContext_VOC.FirstOrDefault();
+
+                            //Now Publish to grid-Queue  : Single Location but contains quoteLocationProductId for later use
+                            var _objPublishVOC = new ConnectedToFiberBroadbandEvent()
+                            {
+                                QuoteRequestLocationId = item_VOC.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = item_VOC.QuoteRequestID,
+                                QuoteBusinessUnit = item_VOC.QuoteBusinessUnit,
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations =
+                                        new NetworkIntelligenceApiV6Location()
+                                        {
+                                            City = item_VOC.location.city,
+                                            State = item_VOC.location.state,
+                                            Street = item_VOC.location.street,
+                                            Zip = item_VOC.location.zip,
+                                            Bandwidth_needed = item_VOC.product.UploadCircuitSpeedinMbps ?? "",
+                                            IPQty = item_VOC.product.IpQuantity ?? ""
+                                        }
+                            };
+
+                            foreach (var item in quoteServicableDbContext_VOC)
+                            {
+                                _objPublishVOC.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                            }
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceVOCQueue));
+                            await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishVOC);
+
+
+
+                            await _repository.UpdateQuoteStatus(item_VOC.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+                        #endregion
                     }
                 }
                 _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);

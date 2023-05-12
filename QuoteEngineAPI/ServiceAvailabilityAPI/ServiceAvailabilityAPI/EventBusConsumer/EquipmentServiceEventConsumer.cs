@@ -68,7 +68,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
                         // CMS API invocation :
                         if (_pimResponse != null)
@@ -78,7 +78,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                         // CMS API invocation : 
                         if (_pimResponse != null)
                         {
@@ -87,7 +87,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
+                        _pimResponse = await _pimService.QueryForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
 
                         if (_pimResponse != null)
                         {

@@ -60,13 +60,13 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("networkintelligencequery")]
-        public async Task<NetworkIntelligenceResponseDto> NetworkIntelligenceQuery(NetworkIntelligenceRequest networkIntelligenceRequest)
+        public async Task<NetworkIntelligenceResponseDto> NetworkIntelligenceQuery(NetworkIntelligenceRequest networkIntelligenceRequest, string productType)
         {
             _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", networkIntelligenceRequest);
 
             ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
 
-            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), false);
+            var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), productType ,false);
 
             _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", result);
 

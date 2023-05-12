@@ -25,13 +25,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>
     {
         public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider, 
-            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService)
+            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService, PimService pimService, CmsService cmsService)
         {
             _logger = logger; 
             _config = config.CurrentValue; 
             _sendEndpointProvider = sendEndpointProvider; 
             _networkIntelligenceService = networkIntelligenceService;
             _carrierService = carrierService;
+            _pimService = pimService;
+            _cmsService = cmsService;
+
+
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -66,7 +70,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                     {
 
-                        await _carrierService.QueryEbondedVendors(context.Message, marketType);
+                        await _carrierService.QueryEbondedVendors(context.Message);
+
+                        #region pim - FindCheapeastProduct and cms invocation
+
+                        //PIM Call invocation: with Default Flag set with Cheapest product 
+                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                        {
+                            var _pimResponse = await _pimService.QueryForBB(context.Message, productId, marketType);
+                            if (_pimResponse != null)
+                                await _networkIntelligenceService.FindCheapestProduct(productId);
+                        }
+
+
+                        // CMS API invocation : product Loop is inside QuerycmsApi
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
+
+                        #endregion
+
 
                     }
                 }
@@ -117,8 +138,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                     {
 
-                        await _carrierService.QueryEbondedVendors(context.Message, marketType);
+                        await _carrierService.QueryEbondedVendors(context.Message);
 
+                        #region pim - FindCheapeastProduct and cms invocation
+
+                        //PIM Call invocation: with Default Flag set with Cheapest product 
+                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                        {
+                            var _pimResponse = await _pimService.QueryForBB(context.Message, productId, marketType);
+                            if (_pimResponse != null)
+                                await _networkIntelligenceService.FindCheapestProduct(productId);
+                        }
+
+
+                        // CMS API invocation : product Loop is inside QuerycmsApi
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
+
+                        #endregion
                     }
                 }
                 _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
@@ -139,7 +175,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Unhandled Exception: {ex.Message}");
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadnad Unhanlded Exception: {ex.Message}");
             }
         }
 
@@ -150,6 +186,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly NetworkIntelligenceService _networkIntelligenceService;
         private readonly CarriersService _carrierService;
+        private readonly PimService _pimService;
+        private readonly CmsService _cmsService;
+
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
