@@ -55,6 +55,283 @@ namespace ServiceAvailabilityAPI.Services
 
         }
 
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
+
+            try
+            {
+                //foreach (int quoteRequestLocationProductId in QuoteRequestLocationProductId)
+                {
+                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                        return false; //continue //validate next product
+
+                    cmsApiRequests = new List<CmsApiRequest>();
+                    try
+                    {
+
+                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+
+                        if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                        {
+                            string _term = null;
+                            //Request 
+                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                            {
+                                CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                                #region Apply Request Filter: update from above db resultset
+                                //Rule : Main Service
+                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE")
+                                {
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
+
+                                    //Find by closet speed - Main Service
+                                    cmsRequest.DownloadSpeedInKb = null;
+                                    cmsRequest.UploadSpeedInKb = null;
+                                }
+
+                                //Rule : Main Service and IP
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                {
+                                    cmsRequest.ElementQuantity = null;
+                                    //if (cmsProductDetailsDto.VendorName == "ATT")
+                                    //{
+                                    //    if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                    //         //Apply later if response is more Rule:RuleATT_IP
+                                    //}
+                                }
+                                //Rule3 : Installation
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
+                                {
+                                    _term = cmsProductDetailsDto.ContractTerm;
+                                    cmsRequest.Term = null;
+                                }
+
+                                //Rule4: Equipment: Modem
+                                else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                                {
+                                    //Reassigned as new cmsRequest to make irrelevant field to null
+                                    cmsRequest = new CmsApiRequest()
+                                    {
+                                        CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
+                                        ProductLayer = cmsProductDetailsDto.CMSProductLayer,
+                                        ProductType = cmsProductDetailsDto.CMSProductType,
+                                        ProductAccessType = cmsProductDetailsDto.ProductGroup,
+                                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                                        VendorName = cmsProductDetailsDto.VendorName
+                                    };
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
+                                }
+                                #endregion
+
+                                cmsApiRequests.Add(cmsRequest);
+                            }
+
+                            //RequestID
+                            List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                            //Response
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
+                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, callType: "Broadband");
+
+                            #region Response Filter
+
+                            List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                            //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+
+                            //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
+                            dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
+
+
+                            var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
+                            foreach (var id in distinctPimResponseId)
+                            {
+                                var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(c => c.PIMResponseId == Convert.ToInt32(id)).FirstOrDefault();
+
+                                //Rule1.A :Product Name logic - For ATT
+                                if (_cmsProductDetailsDto.VendorName == "ATT")
+                                {
+                                    if (_cmsProductDetailsDto.ProductAlias == "FTTB")
+                                    {
+                                        //: ProductAlias = FTTB then vallid cms is with ProductName = BROADBAND II
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
+                                    }
+                                    else if (_cmsProductDetailsDto.ProductAlias == "N/A")
+                                    {
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND");
+                                    }
+                                }
+
+                                //Rule Main Service
+                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                        .FirstOrDefault();
+
+                                    if (item == null)
+                                    {
+                                        item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                        .FirstOrDefault();
+
+                                        //if No greater than or Equal found pick lowest closet rule : Worst Case
+                                        if (item == null)
+                                        {
+                                            item = dto
+                                            .Where(r => r.DownloadSpeedInKb < _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                            .OrderByDescending(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                            .GroupBy(data => data.CallerQueryId)
+                                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                                        }
+                                    }
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule:RuleATT_IP : Filter by quantity + other carriers too
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType == "IP"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id && s.ElementQuantity >= _cmsProductDetailsDto.IpQuantity)
+                                        .OrderBy(i => i.ElementQuantity)
+                                        .ThenBy(c => c.Cost).ToList().FirstOrDefault();
+                                    if (item == null)
+                                        item = dto.Where(s => s.CallerQueryId == id).OrderBy(i => i.ElementQuantity)
+                                        .OrderBy(c => c.Cost).FirstOrDefault();
+
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule3 for Install 
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "INSTALL"))
+                                {
+                                    var listFilteredInstall = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL");
+                                    CmsApiResponse _itemFiltered = new();
+
+                                    if (listFilteredInstall.Count() == 1)
+                                        _itemFiltered = listFilteredInstall.FirstOrDefault();
+                                    else
+                                    {
+                                        _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
+                                        if (_itemFiltered == null)
+                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty(_cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm)
+                                            ).OrderBy(c => c.Cost).FirstOrDefault();
+                                    }
+
+                                    //Skip other if more returned
+                                    if (_itemFiltered != null)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                }
+                                //Rule4: Equipment - Modem
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "MODEM"))
+                                {
+                                    var listFilteredModem = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM").OrderBy(c => c.Cost);
+                                    CmsApiResponse _itemFiltered = new();
+                                    if (listFilteredModem != null)
+                                    {
+
+                                        if (_cmsProductDetailsDto.VendorName.ToUpper() == "Verizon".ToUpper() ||
+                                            _cmsProductDetailsDto.VendorName.ToUpper() == "Frontier".ToUpper())
+                                        {
+                                            //Should be seeing all ProductName including should also be seeing FTTI – Wholesale , VOL Service (Bulkbill),WHOLESALE ADVANTAGE
+                                            _itemFiltered = listFilteredModem.OrderBy(c => c.Cost).FirstOrDefault();
+                                        }
+                                        else
+                                        {
+                                            //First Priority : Wholsesame adv and wholsale advantage
+                                            _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
+                                                .OrderBy(c => c.Cost)
+                                                .FirstOrDefault();
+                                            if (_itemFiltered == null)
+                                            {
+                                                _itemFiltered = listFilteredModem
+                                                    .OrderBy(c => c.Cost)
+                                                    .FirstOrDefault();
+                                            }
+                                        }
+
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                    }
+                                }
+
+                                //Lastly again //Filter one if still exists more for same id - For ALL incase
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
+                                    if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+
+
+                            }
+                            #endregion
+
+
+                            if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                            {
+                                cmsApiResponseWrapper.Data = dto;
+                                if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                                {
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                                    return true;
+                                }
+                                else //saved failed
+                                {
+
+                                }
+
+                            }
+                            //else //No returned from CMS Api or save failed
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+
+                            }
+
+                        }
+                        else
+                        {
+                            _logger.LogInformation("Carrier found But No PIM Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+
+                            //Update status - Final : Already Default flag should be marked as 't'
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }//end for loop
+
+
+
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8e023fc8-cf70-442f-b64f-cb8f02ea3793) Exception: {ex.Message}");
+                return false;
+            }
+
+            _logger.LogInformation("QueryCmsApi(" + quoteRequestLocationProductId + ") resulted : ", cmsApiResponseWrapper);
+
+            return true;
+        }
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());

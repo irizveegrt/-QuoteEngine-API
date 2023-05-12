@@ -18,6 +18,7 @@ using System;
 using RestSharp;
 using EventBus.Messages.Core;
 using Domain.Model;
+using Polly;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -51,52 +52,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
-
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-                SAresponse._networkIntelligenceResponse = resultsNI;
-
-                var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
-
-                if (resultsNI.Status == "success")
-                {
-                    var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
-                    SAresponse._buildingSilverResponse = resultsBS;
-
-                    // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
-                    {
-
-                        await _carrierService.QueryEbondedVendors(context.Message);
-
-                        #region pim - FindCheapeastProduct and cms invocation
-
-                        //PIM Call invocation: with Default Flag set with Cheapest product 
-                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
-                        {
-                            var _pimResponse = await _pimService.QueryForBB(context.Message, productId, marketType);
-                            if (_pimResponse != null)
-                                await _networkIntelligenceService.FindCheapestProduct(productId);
-                        }
-
-
-                        // CMS API invocation : product Loop is inside QuerycmsApi
-                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
-
-                        #endregion
-
-
-                    }
-                }
-                _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
-
-                // return data- but mostly for status changes.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+                
+                await ProcessBroadBand( context.Message);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
@@ -117,53 +74,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
 
-                };
-
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message);
-                SAresponse._networkIntelligenceResponse = resultsNI;
-
-
-                var marketType = await _networkIntelligenceService.QueryBBMarketType(context.Message.Locations.Zip);
-
-                if (resultsNI.Status == "success")
-                {
-                    var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "BROADBAND");
-                    SAresponse._buildingSilverResponse = resultsBS;
-
-                    // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
-                    {
-
-                        await _carrierService.QueryEbondedVendors(context.Message);
-
-                        #region pim - FindCheapeastProduct and cms invocation
-
-                        //PIM Call invocation: with Default Flag set with Cheapest product 
-                        foreach (int productId in context.Message.QuoteRequestLocationProductIds)
-                        {
-                            var _pimResponse = await _pimService.QueryForBB(context.Message, productId, marketType);
-                            if (_pimResponse != null)
-                                await _networkIntelligenceService.FindCheapestProduct(productId);
-                        }
-
-
-                        // CMS API invocation : product Loop is inside QuerycmsApi
-                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
-
-                        #endregion
-                    }
-                }
-                _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
-
-                // return data- but mostly for status changes.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
+                await ProcessBroadBand(context.Message);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
@@ -178,7 +90,63 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadnad Unhanlded Exception: {ex.Message}");
             }
         }
+        /// <summary>
+        /// ProcessBroadband is process by location for NI, BS and CarrierService
+        /// Once NI with carrier is there; PIM and CMS call is performed by productwise of that location. 
+        /// It also includes to set ReadFlag (aka Default flag) to set to 't' among multiple existence of carriers
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent"></param>
+        /// <returns></returns>
+        public async Task ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent )
+        {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+            {
+                QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId,
+                QuoteRequestLocationID = connectedToFiberBroadbandEvent.QuoteRequestLocationId
+            };
 
+            var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(connectedToFiberBroadbandEvent, productType :"Broadband");
+            SAresponse._networkIntelligenceResponse = resultsNI;
+
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip);
+
+            if (resultsNI.Status == "success")
+            {
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(connectedToFiberBroadbandEvent, "BROADBAND");
+                SAresponse._buildingSilverResponse = resultsBS;
+
+                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
+                {
+
+                    await _carrierService.QueryEbondedVendors(connectedToFiberBroadbandEvent);
+
+                    #region pim - FindCheapeastProduct and cms invocation
+
+                    //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
+                    foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    {
+                        var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent, productId, marketType);
+                        if (_pimResponse != null)
+                        {
+                            await _networkIntelligenceService.FindCheapestProduct(productId);
+
+                            // CMS API invocation :
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, true);
+                        }
+                    }
+
+                    #endregion
+
+
+                }
+            }
+            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(connectedToFiberBroadbandEvent));
+
+
+            // return data- but mostly for status changes.
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+        }
 
         #region Fields
         private readonly ILogger _logger;
