@@ -169,7 +169,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("BB Pim Call")]
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode)
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -191,13 +191,13 @@ namespace ServiceAvailabilityAPI.Controllers
 
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(string.Empty,quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit,quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor(string.Empty, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                 }
             }

@@ -85,11 +85,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         Product_DB product_voc = quoteProduct.product;
 
                         var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
-
+                        
+                        // Todo: CMS API invocation : product Loop is inside QuerycmsApi
+                        
                     }
-
-                    // Todo: CMS API invocation : product Loop is inside QuerycmsApi
-                    //var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(context.Message, true);
 
                     #endregion
 
