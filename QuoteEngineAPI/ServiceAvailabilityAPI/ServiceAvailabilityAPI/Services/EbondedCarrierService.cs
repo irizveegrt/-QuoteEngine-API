@@ -2080,27 +2080,24 @@ namespace EbondedCarrier.Services
                             prequalRequest.address.unitValue = addressOutputs[i].unitValue;
                             prequalRequest.address.zipCode = addressOutputs[i].zipCode;
                         }
-                        else
+                        else if (firstUnit != null && firstUnit?.zipCode == location.Zip)
                         {
-                            if (firstUnit.zipCode == location.Zip)
-                            {
-                                prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
-                                prequalRequest.address.addressId = firstUnit.addressId;
-                                prequalRequest.address.city = firstUnit.city;
-                                prequalRequest.address.elevationType = firstUnit.elevationType;
-                                prequalRequest.address.elevationValue = firstUnit.elevationValue;
-                                prequalRequest.address.houseNumber = firstUnit.houseNumber;
-                                prequalRequest.address.houseNumberSuffix = firstUnit.houseNumberSuffix;
-                                prequalRequest.address.streetName = firstUnit.streetName;
-                                prequalRequest.address.streetPrefix = firstUnit.streetPrefix;
-                                prequalRequest.address.streetSuffix = firstUnit.streetSuffix;
-                                prequalRequest.address.structureType = firstUnit.structureType;
-                                prequalRequest.address.structureValue = firstUnit.structureValue;
-                                prequalRequest.address.thoroughfare = firstUnit.thoroughfare;
-                                prequalRequest.address.unitType = firstUnit.unitType;
-                                prequalRequest.address.unitValue = firstUnit.unitValue;
-                                prequalRequest.address.zipCode = firstUnit.zipCode;
-                            }
+                            prequalRequest.address = new EbondedCarrierRequest.Verizon.AddressInput();
+                            prequalRequest.address.addressId = firstUnit.addressId;
+                            prequalRequest.address.city = firstUnit.city;
+                            prequalRequest.address.elevationType = firstUnit.elevationType;
+                            prequalRequest.address.elevationValue = firstUnit.elevationValue;
+                            prequalRequest.address.houseNumber = firstUnit.houseNumber;
+                            prequalRequest.address.houseNumberSuffix = firstUnit.houseNumberSuffix;
+                            prequalRequest.address.streetName = firstUnit.streetName;
+                            prequalRequest.address.streetPrefix = firstUnit.streetPrefix;
+                            prequalRequest.address.streetSuffix = firstUnit.streetSuffix;
+                            prequalRequest.address.structureType = firstUnit.structureType;
+                            prequalRequest.address.structureValue = firstUnit.structureValue;
+                            prequalRequest.address.thoroughfare = firstUnit.thoroughfare;
+                            prequalRequest.address.unitType = firstUnit.unitType;
+                            prequalRequest.address.unitValue = firstUnit.unitValue;
+                            prequalRequest.address.zipCode = firstUnit.zipCode;
                         }
                     }
                     else if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == city)
