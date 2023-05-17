@@ -1566,7 +1566,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
-                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+                            //No need Vendor cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
 
                             product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
