@@ -30,6 +30,14 @@ namespace ServiceAvailabilityAPI.Repositories
             _broadbandExt = broadbandExt;
         }
 
+        /// <summary>
+		/// Asynchronously saves the Network Intelligence API response to the database using a stored procedure.
+		/// </summary>
+		/// <param name="dto">A NetworkIntelligenceResponseDto object containing the data to be saved.</param>
+		/// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating whether the save operation was successful or not.</returns>
+		/// <exception cref="Exception">Thrown when the provided dto is null or has an invalid RequestId.</exception>
+		/// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
+		/// <exception cref="Exception">Thrown when an error occurs during the save operation, with the error message provided by the errInfoOut parameter.</exception>
 		public async Task<bool> SaveNetworkIntelligenceApiResponse(NetworkIntelligenceResponseDto dto)
 		{
 			bool isSuccessful = false;
@@ -69,6 +77,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			return isSuccessful;
 		}
 
+        /// <summary>
+		/// Asynchronously saves a query request to the database using a stored procedure.
+		/// </summary>
+		/// <param name="requestTypeId">The ID of the request type.</param>
+		/// <param name="quoteRequestLocationId">The ID of the quote request location.</param>
+		/// <returns>
+		/// An integer representing the ID of the saved request. If the request is not saved successfully, returns -1.
+		/// </returns>
+		/// <remarks>
+		/// This method uses the "Serviceability.SavePartnerRequest" stored procedure to save the request.
+		/// It also logs any NullReferenceException or other exceptions that may occur during the process.
+		/// </remarks>
 		public async Task<int> SaveQueryRequest(int requestTypeId, int quoteRequestLocationId)
         {
 			int requestId = -1;
@@ -110,6 +130,20 @@ namespace ServiceAvailabilityAPI.Repositories
 			return requestId;
 		}
 
+        /// <summary>
+		/// Asynchronously saves the building API query response to the database using a stored procedure.
+		/// </summary>
+		/// <param name="dto">A BuildingSilverResponseDto object containing the building API response data.</param>
+		/// <param name="productType">A string representing the product type associated with the building API response.</param>
+		/// <returns>
+		/// An integer value representing the success status of the operation:
+		/// 1 - Initial value, indicating the operation has not yet been executed.
+		/// 2 - The operation was successful.
+		/// -1 - An exception occurred during the operation.
+		/// </returns>
+		/// <exception cref="Exception">Thrown when the provided dto is null or has an invalid QuoteRequestId.</exception>
+		/// <exception cref="NullReferenceException">Thrown when a null reference exception occurs during the operation.</exception>
+		/// <exception cref="Exception">Thrown when an exception occurs during the operation.</exception>
 		public async Task<int> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto, string productType )
 		{
 			int isSuccessful = 1;
@@ -151,6 +185,16 @@ namespace ServiceAvailabilityAPI.Repositories
 			return isSuccessful;
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves a list of Connected2FiberResponseDto objects based on the provided quoteRequestLocationProductId.
+		/// </summary>
+		/// <param name="quoteRequestLocationProductId">The ID of the quote request location product to retrieve the Connected2FiberResponseDto objects for.</param>
+		/// <returns>A Task that represents the asynchronous operation, containing a list of Connected2FiberResponseDto objects.</returns>
+		/// <remarks>
+		/// This method connects to the database using the QuotingConnectionString and executes the stored procedure [InternalService].[GetPIMDetailsByLocationProduct].
+		/// It reads the data from the SqlDataReader and maps it to Connected2FiberResponseDto objects, which are then added to a list.
+		/// If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
+		/// </remarks>
 		public async Task<List<Connected2FiberResponseDto>> GetConnected2FiberResponse(int quoteRequestLocationProductId)
 		{
 			var dtos = new List<Connected2FiberResponseDto>();
@@ -220,6 +264,20 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
+		/// </summary>
+		/// <param name="quoteRequestLocationProductId">The ID of the quote request location product to fetch the CMS product details for.</param>
+		/// <returns>A Task that represents the asynchronous operation, containing a list of CmsProductDetailsDto objects.</returns>
+		/// <exception cref="NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
+		/// <exception cref="Exception">Thrown when there is an error while processing the data, or when the ErrInfo output parameter from the stored procedure is not empty.</exception>
+		/// <remarks>
+		/// This method connects to the database using the QuotingConnectionString, and executes the [InternalService].[GetCMSDetailsByLocationProduct] stored procedure.
+		/// The stored procedure takes several input parameters, including SessionID, QuoteLocationProductID, MachineName, AppCorrelationID, and ApplicationName.
+		/// It also has two output parameters: ErrInfo and ReturnCode.
+		/// The method reads the data from the SqlDataReader and maps it to a list of CmsProductDetailsDto objects.
+		/// If the list is empty and the ErrInfo output parameter is not empty, an exception is thrown with the ErrInfo value as the message.
+		/// </remarks>
 		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
@@ -303,6 +361,14 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
+        /// <summary>
+		/// Asynchronously saves the CMS API response to the database using a stored procedure.
+		/// </summary>
+		/// <param name="quoteRequestId">The unique identifier of the quote request.</param>
+		/// <param name="dto">An instance of the CmsApiResponseWrapper containing the CMS API response data.</param>
+		/// <returns>A Task<bool> representing the success or failure of the save operation. True if the save is successful, false otherwise.</returns>
+		/// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
+		/// <exception cref="Exception">Thrown when an error occurs during the save operation.</exception>
 		public async Task<bool> SaveCmsApiResponse(int quoteRequestId, CmsApiResponseWrapper dto)
 		{
 			bool isSuccessful = true;
@@ -335,6 +401,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			return isSuccessful;
 		}
 
+        /// <summary>
+		/// Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
+		/// </summary>
+		/// <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the default flag for.</param>
+		/// <returns>
+		/// An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
+		/// </returns>
+		/// <remarks>
+		/// This method connects to the database using the QuotingConnectionString and executes the "Serviceability.UpdateA3DefaultShowFlag" stored procedure.
+		/// It passes several parameters to the stored procedure, including the PartnerResponseLocationProductID, SessionID, MachineName, AppCorrelationID, and ApplicationName.
+		/// The ErrInfo and ReturnCode output parameters are used to handle any errors that may occur during the execution of the stored procedure.
+		/// </remarks>
 		public async Task<int> UpdateDefaultFlag(int PartnerResponseLocationProductID)
 		{
 			int requestId = -1;
@@ -396,12 +474,19 @@ namespace ServiceAvailabilityAPI.Repositories
 			return requestId;
 		}
 
-		/// <summary>
-		/// Update Default falg = t when No Pim product is found for none of carrier of the LocationProduct
-		/// </summary>
-		/// <param name="PartnerResponseLocationProductID"></param>
-		/// <returns></returns>
-		public async Task<int> UpdateDefaultFlagByDefaultAnyOneCarrier(int quoteRequestLocationProductID)
+        /// <summary>
+        /// Asynchronously updates the default flag for a specific quote request location product by executing a stored procedure.
+        /// Update Default flag = t when No Pim product is found for none of carrier of the LocationProduct
+        /// </summary>
+        /// <param name="quoteRequestLocationProductID">The ID of the quote request location product to update the default flag for.</param>
+        /// <returns>
+        /// An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
+        /// </returns>
+        /// <remarks>
+        /// This method connects to the database using the QuotingConnectionString and calls the stored procedure "Serviceability.UpdateA3DefaultShowFlagByLocationProduct".
+        /// It passes several parameters to the stored procedure, including the quoteRequestLocationProductID, and handles any exceptions that may occur during the process.
+        /// </remarks>
+        public async Task<int> UpdateDefaultFlagByDefaultAnyOneCarrier(int quoteRequestLocationProductID)
 		{
 			int requestId = -1;
 
@@ -454,6 +539,21 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return requestId;
 		}
+
+        /// <summary>
+		/// Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.
+		/// </summary>
+		/// <param name="quoteRequestLocationProductID">The quote request location product ID used to filter the preferred products.</param>
+		/// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of PreferredProductDtos objects.</returns>
+		/// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
+		/// <exception cref="Exception">Thrown when an error occurs while retrieving the preferred products or when the ErrInfo output parameter from the stored procedure is not empty or null.</exception>
+		/// <remarks>
+		/// This method connects to the database using the QuotingConnectionString, and executes the [Serviceability].[GetBroadbandResponseProducts] stored procedure.
+		/// The stored procedure takes several input parameters, including SessionID, QuoteRequestLocationProductID, MachineName, AppCorrelationID, and ApplicationName.
+		/// It also has two output parameters: ErrInfo and ReturnCode.
+		/// The method reads the data returned by the stored procedure and maps it to a list of PreferredProductDtos objects.
+		/// If the ErrInfo output parameter is not empty or null, an exception is thrown with the ErrInfo value as the message.
+		/// </remarks>
 		public async Task<IEnumerable<PreferredProductDtos>> GetBroadbandResponseProducts(int quoteRequestLocationProductID)
 		{
 			var dtos = new List<PreferredProductDtos>();
@@ -514,6 +614,16 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves a list of MarketTypeDtos objects representing broadband market types for a given zipcode.
+		/// </summary>
+		/// <param name="zipcode">A string representing the zipcode for which the broadband market types are to be retrieved.</param>
+		/// <returns>
+		/// A Task<IEnumerable<MarketTypeDtos>> representing the list of MarketTypeDtos objects for the given zipcode.
+		/// In case of any errors, an empty list is returned and the error is logged.
+		/// </returns>
+		/// <exception cref="NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
+		/// <exception cref="Exception">Thrown when there is a general exception while processing the data.</exception>
 		public async Task<IEnumerable<MarketTypeDtos>> GetBroadBandMarketType(string zipcode)
 		{
 			var dtos = new List<MarketTypeDtos>();
@@ -559,13 +669,20 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		#region Helpers
+		
 		/// <summary>
-		/// AddParameters: NI Save
+		/// Appends parameters to the given SqlCommand object based on the provided NetworkIntelligenceResponseDto and ProviderMappingDto objects.
 		/// </summary>
-		/// <param name="sqlCommand"></param>
-		/// <param name="niResponse"></param>
-		/// <param name="providerMapping"></param>
-		/// <returns></returns>
+		/// <param name="sqlCommand">The SqlCommand object to append parameters to.</param>
+		/// <param name="niResponse">The NetworkIntelligenceResponseDto object containing the network intelligence response data.</param>
+		/// <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
+		/// <returns>A SqlParameter object containing the output error information.</returns>
+		/// <remarks>
+		/// This function creates a DataTable with various columns related to network intelligence and provider mapping data.
+		/// It then populates the DataTable with the data from the provided NetworkIntelligenceResponseDto and ProviderMappingDto objects.
+		/// The function also logs warnings for unmapped providers and providers that have already been accounted for.
+		/// Finally, it appends the created DataTable and other parameters to the SqlCommand object and returns the SqlParameter object containing the output error information.
+		/// </remarks>
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, IEnumerable<ProviderMappingDto> providerMapping)
 		{
 			NILocation location = niResponse.Body.Location;
@@ -700,6 +817,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
+        /// <summary>
+		/// Appends parameters to the given SqlCommand object for the BuildingSilver stored procedure.
+		/// </summary>
+		/// <param name="sqlCommand">The SqlCommand object to append parameters to.</param>
+		/// <param name="buildingSilverResponseDto">The BuildingSilverResponseDto object containing the response data from the Building Silver API.</param>
+		/// <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
+		/// <param name="productType">A string representing the product type (e.g. "GRID").</param>
+		/// <returns>A SqlParameter object representing the output error information parameter for the SqlCommand.</returns>
+		/// <remarks>
+		/// This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,
+		/// and adds the DataTable and other required parameters to the SqlCommand object. It also handles specific conditions for the GRID product type.
+		/// </remarks>
 		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping, string productType )
 		{
 			#region Create dataTable
@@ -824,14 +953,18 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return errInfoOut;
 		}
-		
-		/// <summary>
-		/// AddParameter: Add CMS response 
+
+        /// <summary>
+		/// Appends parameters to a SqlCommand object, populates a DataTable with the provided CmsApiResponseWrapper data, and adds the DataTable as a parameter to the SqlCommand.
 		/// </summary>
-		/// <param name="sqlCommand"></param>
-		/// <param name="quoteRequestId"></param>
-		/// <param name="Responsedto"></param>
-		/// <returns></returns>
+		/// <param name="sqlCommand">The SqlCommand object to append parameters to.</param>
+		/// <param name="quoteRequestId">The quote request ID to be added as a parameter to the SqlCommand.</param>
+		/// <param name="Responsedto">The CmsApiResponseWrapper object containing the data to be added to the DataTable.</param>
+		/// <returns>Returns a SqlParameter object containing the error information, if any, from the SqlCommand execution.</returns>
+		/// <remarks>
+		/// The DataTable is populated with columns for various product and cost information, and rows are added for each CmsApiResponse in the CmsApiResponseWrapper's Data property.
+		/// Additional parameters are added to the SqlCommand, including the quote request ID, response status, response error, and the populated DataTable.
+		/// </remarks>
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestId, CmsApiResponseWrapper Responsedto)
 		{
 			DataTable dataTable = new DataTable();
@@ -931,6 +1064,27 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
+        /// <summary>
+		/// Appends request parameters to the given SqlCommand object.
+		/// </summary>
+		/// <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
+		/// <param name="requestTypeId">The integer value representing the request type ID.</param>
+		/// <param name="quoteRequestLocationId">The integer value representing the quote request location ID.</param>
+		/// <returns>Returns a SqlParameter object containing the output error information.</returns>
+		/// <remarks>
+		/// This function adds various parameters to the SqlCommand object, including:
+		/// - SessionID
+		/// - RequestTypeID
+		/// - QuoteRequestLocationProductIDs
+		/// - RFQNumber
+		/// - ConfigString
+		/// - PartnerRequestID (output)
+		/// - MachineName
+		/// - AppCorrelationID
+		/// - ApplicationName
+		/// - ErrInfo (output)
+		/// - ReturnCode (output)
+		/// </remarks>
 		protected SqlParameter AppendRequestParameters(SqlCommand sqlCommand, int requestTypeId,int quoteRequestLocationId)
 		{
 			DataTable dataTable = new DataTable();
@@ -957,7 +1111,13 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return errInfoOut;
 		}
-		
+
+		/// <summary>
+		/// GetStateByName is a protected method that returns the two-letter abbreviation of a given state or territory name.
+		/// </summary>
+		/// <param name="StateName">A string representing the full name of a state or territory in the United States.</param>
+		/// <returns>A string containing the two-letter abbreviation of the given state or territory name. If the input is already a valid two-letter abbreviation, it returns the input unchanged. If the input is not a valid state or territory name, an exception is thrown.</returns>
+		/// <exception cref="Exception">Thrown when the input is not a valid state or territory name.</exception>
 		protected string GetStateByName(string StateName)
         {
 			if (!string.IsNullOrWhiteSpace(StateName) && StateName.Length == 2)

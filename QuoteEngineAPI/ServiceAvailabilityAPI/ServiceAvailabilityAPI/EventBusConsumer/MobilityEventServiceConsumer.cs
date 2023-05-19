@@ -15,6 +15,16 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// MobilityEventServiceConsumer class is responsible for consuming a ServiceAvailabilityRequestEvent and queries PIM and CMS APIs based on the product description.
+    /// It then publishes a ServiceAvailabilityResponseEvent to the ServiceResponseQueue and responds with a MessageAccepted event.
+    /// The class also handles awakening and checking the health of downstream APIs.
+    /// </summary>
+    /// <remarks>
+    /// The MobilityEventServiceConsumer class implements the IConsumer interface for consuming ServiceAvailabilityRequestEvent messages.
+    /// It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations. 
+    /// Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
+    /// </remarks>
     public class MobilityEventServiceConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
@@ -28,6 +38,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MobilityEventServiceConsumer"/> class.
+        /// </summary>
+        /// <param name="config">An instance of <see cref="IOptionsMonitor{TOptions}"/> for accessing the current <see cref="ServerConfiguration"/> values.</param>
+        /// <param name="sendEndpointProvider">An instance of <see cref="ISendEndpointProvider"/> for sending messages to message endpoints.</param>
+        /// <param name="logger">An instance of <see cref="ILogger{TCategoryName}"/> for logging messages in the <see cref="MobilityEventServiceConsumer"/> class.</param>
+        /// <param name="pimService">An instance of <see cref="PimService"/> for handling PIM (Product Information Management) service operations.</param>
+        /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         public MobilityEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,
@@ -47,6 +66,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityRequestEvent from the specified context and queries PIM and CMS APIs based on the product description.
+        /// If the product matches specific descriptions (e.g., SMARTPHONE, BASICPHONE, TABLET, etc.), the QueryPIMApiForMobility method is called,
+        /// else if the product is a SIM CARD, the QueryPIMApiForMobility_Accessory method is called.
+        ///
+        /// After retrieving the API response, publishes a ServiceAvailabilityResponseEvent to the ServiceResponseQueue and responds
+        /// with a MessageAccepted event.
+        /// </summary>
+        /// <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <exception cref="Exception">Throws an unhandled exception in case of critical failures.</exception>       
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             try
@@ -103,7 +133,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
-
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<MobilityEventServiceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -122,6 +160,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<MobilityEventServiceConsumer> _logger)
         {
             try

@@ -15,6 +15,14 @@ using Domain.Model;
 
 namespace NetworkIntelligence.Services
 {
+    /// <summary>
+    /// Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
+    /// </summary>
+    /// <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
+    /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
+    /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
+    /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
+    /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
     public class CmsApiClient
     {
         public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
@@ -23,6 +31,14 @@ namespace NetworkIntelligence.Services
             _config = config.CurrentValue; 
         }
 
+        /// <summary>
+        /// Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
+        /// </summary>
+        /// <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
+        /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
+        /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
+        /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
         public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
@@ -83,6 +99,19 @@ namespace NetworkIntelligence.Services
 
             return cmsApiResponseWrapper;
         }
+
+        /// <summary>
+        /// Asynchronously retrieves an access token for the CMS API.
+        /// </summary>
+        /// <remarks>
+        /// This method checks if the current access token is expired or not. If it is expired, it will request a new access token
+        /// by sending a POST request to the CMS API's authentication URL with the required client credentials.
+        /// If the request is successful, the access token and its expiration time will be updated.
+        /// In case of any exceptions, appropriate error logs will be generated.
+        /// </remarks>
+        /// <returns>
+        /// A string representing the access token. If the token is not available or an exception occurs, an empty string will be returned.
+        /// </returns>
         protected async Task<string> GetAccessToken()
         {
             try

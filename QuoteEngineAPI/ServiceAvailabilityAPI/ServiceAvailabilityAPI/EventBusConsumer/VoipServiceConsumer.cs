@@ -16,6 +16,13 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// Represents a consumer class for VoIP services that implements the IConsumer interface for ServiceAvailabilityRequestEvent.
+    /// </summary>
+    /// <remarks>
+    /// The VoipServiceConsumer class is responsible for consuming ServiceAvailabilityRequestEvent messages, processing them, and sending a ServiceAvailabilityResponseEvent.
+    /// It also provides methods for awakening and checking the health of downstream APIs.
+    /// </remarks>
     public class VoipServiceConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
@@ -49,6 +56,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityRequestEvent from the context, processes the request, and sends a ServiceAvailabilityResponseEvent.
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the entry of the method with the serialized context.
+        /// 2. Creates a new ServiceAvailabilityResponseEvent object and populates it with data from the context.
+        /// 3. Logs the call to the PIM service.
+        /// 4. Calls the appropriate PIM API based on the ProductType in the context.
+        /// 5. If the PIM response is not null, calls the CMS API for all VOIPs.
+        /// 6. Publishes the response to the ServiceResponseQueue.
+        /// 7. Sends a MessageAccepted response to the context.
+        /// 8. Handles NullReferenceException and general Exception cases by logging critical errors.
+        /// </remarks>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             try
@@ -110,7 +133,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
-
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<VoipServiceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -129,6 +160,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<VoipServiceConsumer> _logger)
         {
             try
