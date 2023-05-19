@@ -41,6 +41,16 @@ namespace ServiceAvailabilityAPI.Controllers
             _pimService = pimService;
         }
 
+        /// <summary>
+        /// Sends a POST request to a specified proxy URL with a JSON payload.
+        /// </summary>
+        /// <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
+        /// <returns>Returns the content of the response from the POST request as an object.</returns>
+        /// <remarks>
+        /// This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
+        /// It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
+        /// The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
+        /// </remarks>
         [HttpPost]
         [Route("CallMSPOSTViaProxy")]
         public async Task<object> CallMSPOSTViaProxy([FromBody] RequestTestMSPOST requestTestMSPOST)
@@ -68,6 +78,16 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        /// <summary>
+        /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
+        /// </summary>
+        /// <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
+        /// <returns>Returns an object containing the response from the external API.</returns>
+        /// <remarks>
+        /// The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
+        /// It then sets the authenticator for the client using the provided token and token secret from the configuration.
+        /// The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
+        /// </remarks>
         [HttpPost]
         [Route("CallMSGETViaProxy")]
         public async Task<object> CallMSGETViaProxy([FromBody] RequestTestMSGET requestTestMSGET)
@@ -93,6 +113,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        /// <summary>
+        /// Handles HTTP GET request for retrieving equipment information based on the provided parameters.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
+        /// <param name="product">A Product_DB object containing product information.</param>
+        /// <returns>A PimResponse object containing the equipment information.</returns>
         [HttpGet("ServiceAvailabilityEquipment/{partnerResponseId}")]
         public async Task<PimResponse> CallEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
@@ -103,6 +129,16 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        /// <summary>
+        /// Handles HTTP GET request for Service Availability PIM Lookup.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductID">The Quote Request Location Product ID.</param>
+        /// <param name="partnerResponseId">The Partner Response ID.</param>
+        /// <returns>A PimResponse object containing the service availability information.</returns>
+        /// <remarks>
+        /// This method queries the PIM service for DIA (Dedicated Internet Access) service availability
+        /// based on the provided Quote Request Location Product ID and Partner Response ID.
+        /// </remarks>
         [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
         public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
         {
@@ -113,8 +149,5 @@ namespace ServiceAvailabilityAPI.Controllers
             return pimResponse;
 
         }
-
-
-
     }
 }

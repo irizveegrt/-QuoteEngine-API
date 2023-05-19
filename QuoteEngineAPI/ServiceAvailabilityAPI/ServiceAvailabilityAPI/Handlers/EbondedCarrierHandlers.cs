@@ -14,6 +14,13 @@ using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
+    /// <summary>
+    /// The EbondedCarrierHandlers class provides methods for generating OAuth 2.0 tokens for various APIs by making HTTP POST requests with the provided parameters.
+    /// It contains three methods, each with a unique set of parameters for generating OAuth 2.0 tokens for different scenarios.
+    /// </summary>
+    /// <remarks>
+    /// This class utilizes the ILogger interface for logging purposes and handles NullReferenceException and general Exception scenarios.
+    /// </remarks>
     public class EbondedCarrierHandlers
     {
         private  ILogger _logger;
@@ -22,6 +29,17 @@ namespace ServiceAvailabilityAPI.Handlers
         {           
             _logger = loggerFactory.CreateLogger<EbondedCarrierHandlers>();
         }
+
+        /// <summary>
+        /// Generates an OAuth 2.0 access token asynchronously by making an HTTP POST request to the specified token URL with the provided client ID, client secret, and grant type.
+        /// </summary>
+        /// <param name="tokenURL">The URL of the OAuth 2.0 token endpoint.</param>
+        /// <param name="clientID">The client ID of the application requesting the access token.</param>
+        /// <param name="clientSecret">The client secret of the application requesting the access token.</param>
+        /// <param name="grant">The grant type to be used for the access token request (e.g., "client_credentials", "password", etc.).</param>
+        /// <returns>A string containing the generated access token, or an empty string if an error occurs during the token generation process.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
+        /// <exception cref="Exception">Thrown when an unspecified error occurs during token generation.</exception>
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string returnToken = string.Empty;
@@ -59,6 +77,18 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return returnToken;
         }
+
+        /// <summary>
+        /// Generates an OAuth 2.0 token for the Spectrum API by making an HTTP POST request with the provided parameters.
+        /// </summary>
+        /// <param name="tokenURL">The URL to request the OAuth 2.0 token from.</param>
+        /// <param name="clientID">The client ID for the API.</param>
+        /// <param name="clientPassword">The client password for the API.</param>
+        /// <param name="scope">The scope of the API access.</param>
+        /// <param name="grant">The grant type for the API access.</param>
+        /// <returns>Returns the generated OAuth 2.0 token as a string. If an exception occurs, an empty string is returned.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
+        /// <exception cref="Exception">Thrown when any other exception occurs during token generation.</exception>
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string grant)
         {
             string returnToken = string.Empty;
@@ -97,6 +127,18 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return returnToken;
         }
+
+        /// <summary>
+        /// Generates an OAuth 2.0 token for the specified client and scope using the provided token URL, client ID, client password, and grant type.
+        /// </summary>
+        /// <param name="tokenURL">The URL to request the OAuth 2.0 token from.</param>
+        /// <param name="clientID">The client ID for the application requesting the token.</param>
+        /// <param name="clientPassword">The client password for the application requesting the token.</param>
+        /// <param name="scope">The scope of the requested token.</param>
+        /// <param name="grant">The grant type for the token request.</param>
+        /// <returns>A string containing the generated OAuth 2.0 token, or an empty string if an error occurs.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
+        /// <exception cref="Exception">Thrown when an unspecified error occurs during token generation.</exception>
         public string GenerateOAuth2TokenSpectrum(string tokenURL, string clientID, string clientPassword, string scope, string grant)
         {
             string verizonToken = string.Empty;
@@ -134,11 +176,16 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return verizonToken;
         }
-
     }
+
+    /// <summary>
+    /// Serialize objects of different types to string.
+    /// This method can be used for both localserviceporequest and localservicerequest serialization.
+    /// </summary>
+    /// <param name="objInst">Object to seriatize.</param>
+    /// <returns>XML formatted string.</returns>
     public static class Serializer
     {
-
         /// <summary>
         /// Serialize objects of different types to string.
         /// This method can be used for both localserviceporequest and localservicerequest serialization.

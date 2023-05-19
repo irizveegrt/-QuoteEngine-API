@@ -19,6 +19,9 @@ using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
+    /// <summary>
+    /// Represents a repository for managing quote-related data.
+    /// </summary>
     public class QuoteRepository
     {
 		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
@@ -27,6 +30,16 @@ namespace ServiceAvailabilityAPI.Repositories
             _databaseOptions = databaseOptions.Value;
 		}
 
+        /// <summary>
+        /// Asynchronously retrieves the Quote Request ID associated with the given Quote Request Location ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationId">The Quote Request Location ID for which the Quote Request ID is to be retrieved.</param>
+        /// <returns>A Task containing the Quote Request ID as an integer. If no Quote Request ID is found or an error occurs, returns 0.</returns>
+        /// <remarks>
+        /// This method connects to the database using the QuotingConnectionString and executes the stored procedure [Quote].[GetLocationProductsByLocation].
+        /// It appends the necessary parameters to the SqlCommand and reads the QuoteRequestID from the SqlDataReader.
+        /// If the QuoteRequestID is not found or an error occurs, appropriate error messages are logged using the _logger.
+        /// </remarks>
         public async Task<int> GetQuoteRequeatIdFromLocationId(int quoteRequestLocationId)
         {
             int quoteRequestId = 0;
@@ -60,6 +73,16 @@ namespace ServiceAvailabilityAPI.Repositories
             return quoteRequestId;
         }
 
+        /// <summary>
+        /// Asynchronously retrieves a list of QuoteRequestLocationProduct objects for a given location ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationId">The ID of the location for which to retrieve the QuoteRequestLocationProduct objects.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an IEnumerable of QuoteRequestLocationProduct objects.</returns>
+        /// <remarks>
+        /// This method connects to the database using a stored procedure named "[Quote].[GetLocationProductsByLocation]".
+        /// It reads the data from the SqlDataReader and maps it to a list of QuoteRequestLocationProduct objects.
+        /// If no data is found or an error occurs, an exception is logged and an empty list is returned.
+        /// </remarks>
         public async Task<IEnumerable<QuoteRequestLocationProduct>> GetLocationProductsByLocationId(int quoteRequestLocationId)
         {
             var dtos = new List<QuoteRequestLocationProduct>();
@@ -137,10 +160,21 @@ namespace ServiceAvailabilityAPI.Repositories
             return dtos;
         }
 
+        /// <summary>
+        /// Asynchronously retrieves a QuoteServicableDB object containing quote service information based on the provided quote location product ID.
+        /// </summary>
+        /// <param name="quoteLocationProductId">An integer representing the quote location product ID.</param>
+        /// <returns>
+        /// A Task containing a QuoteServicableDB object with the quote service information for the specified quote location product ID.
+        /// If no matching data is found, the Task will contain a null value.
+        /// </returns>
+        /// <remarks>
+        /// This function connects to the database using the QuotingConnectionString and executes the "Quoting.Quote.GetQuoteByLocationProductId" stored procedure.
+        /// The stored procedure takes several input parameters and two output parameters for error information and return code.
+        /// The function then processes the results and constructs a QuoteServicableDB object with the relevant information.
+        /// </remarks>
         public async Task<QuoteServicableDB> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
         {
-
-
             var p = new DynamicParameters();
 
             p.Add("@QuoteRequestLocationProductID", value: quoteLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
@@ -213,7 +247,22 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return null;
         }
-       
+
+       /// <summary>
+        /// Asynchronously updates the status of a quote detail in the database using a stored procedure.
+        /// </summary>
+        /// <param name="quoteid">The unique identifier of the quote detail to be updated.</param>
+        /// <param name="status">The new status to be set for the quote detail.</param>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input parameters.
+        /// 2. Creates a set of DynamicParameters to be passed to the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the stored procedure "Quoting.Quote.UpdateQuoteLocationProductStatus" asynchronously.
+        /// 5. Checks the return code and error information from the stored procedure execution.
+        /// 6. Logs any errors encountered during the process.
+        /// </remarks>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task UpdateQuoteDetailStatus(int quoteid, string status)
         {
             if (quoteid <= 0 || string.IsNullOrEmpty(status))
@@ -248,6 +297,12 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         #region PIM Request-Response
+
+        /// <summary>
+        /// Generates a DataTable containing a single column "ID" with integer values, using the provided list of integer IDs.
+        /// </summary>
+        /// <param name="Ids">A reference to a list of integer IDs that will be used to populate the DataTable.</param>
+        /// <returns>A DataTable with a single column "ID" containing the integer values from the provided list of IDs.</returns>
         public DataTable GetIDsDataTable(ref List<int> Ids)
         {
             DataTable dtTable = new DataTable("dbo.IDs");
@@ -265,6 +320,19 @@ namespace ServiceAvailabilityAPI.Repositories
             return dtTable;
         }
 
+        /// <summary>
+        /// Saves an internal service request to the database using a stored procedure.
+        /// </summary>
+        /// <param name="_Ids">A list of integer IDs to be saved.</param>
+        /// <param name="sourceType">An integer representing the source type of the service request.</param>
+        /// <returns>
+        /// A Task<int> representing the asynchronous operation, where the result is the RequestID of the saved request.
+        /// If an error occurs or the RequestID is not found, the result will be -1.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute the "InternalService.SaveRequest" stored procedure with the provided parameters.
+        /// It also logs any errors that occur during the execution of the stored procedure.
+        /// </remarks>
         public async Task<int> SaveInternalServiceRequestDB(List<int> _Ids, int sourceType)
         {
             var p = new DynamicParameters();
@@ -317,9 +385,20 @@ namespace ServiceAvailabilityAPI.Repositories
             return ((p.Get<dynamic>("@RequestID") == null) ?
                 -1 :
                 p.Get<int>("@RequestID"));
-
         }
 
+        /// <summary>
+        /// Asynchronously saves the internal service response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="requestID">The unique identifier of the request.</param>
+        /// <param name="pimProducts">A list of SqlDataRecord objects representing PIM product details.</param>
+        /// <param name="errorMsg">An optional error message. If provided, the response status will be set to "Error". Default value is an empty string.</param>
+        /// <returns>
+        /// A Task<int> representing the asynchronous operation. The result is the ResponseID if the operation is successful, -1 if there is an error in the stored procedure, or 0 if there is a null reference exception or any other exception.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute the "InternalService.SavePIMResponse" stored procedure with the provided parameters. It also logs any errors that occur during the execution.
+        /// </remarks>
         public async Task<int> SaveInternalServiceResponseDB(int requestID, List<SqlDataRecord> pimProducts, string errorMsg = "")
         {
             var p = new DynamicParameters();
@@ -372,112 +451,17 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
         }
-        /*
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
-        {
-            var dataTable = new List<SqlDataRecord>();
 
-            try
-            {
-                SqlMetaData[] metaData =
-                {
-                    new SqlMetaData("HasError", SqlDbType.Bit),
-                        new SqlMetaData("RowError",  SqlDbType.VarChar,50),
-                        new SqlMetaData("PartnerResponseLocationProductID",  SqlDbType.Int),
-                        new SqlMetaData("Currency",  SqlDbType.VarChar,25),
-                        new SqlMetaData("Price",  SqlDbType.Decimal,8,2),
-                        new SqlMetaData("PimProductPricingID",  SqlDbType.Int),
-                        new SqlMetaData("ProductFamily",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductType",  SqlDbType.VarChar,256),
-                        new SqlMetaData("AccessType",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductGroup",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductDesc",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductDetail1",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductDetail2",  SqlDbType.VarChar,256),
-                        new SqlMetaData("ProductDetail3",  SqlDbType.VarChar,256),
-                        new SqlMetaData("VendorName",  SqlDbType.VarChar,50),
-                        new SqlMetaData("StateCode",  SqlDbType.VarChar,3),
-                        new SqlMetaData("ProductCode",  SqlDbType.VarChar,50),
-                        new SqlMetaData("ProductAlias",  SqlDbType.VarChar,150),
-                        new SqlMetaData("Country",  SqlDbType.VarChar,10),
-                        new SqlMetaData("IpQuantity",  SqlDbType.Int),
-                        new SqlMetaData("DownloadSpeedInKbps",  SqlDbType.Decimal,20,2),
-                        new SqlMetaData("UploadSpeedInKbps",  SqlDbType.Decimal,20,2),
-                        new SqlMetaData("ContractTerm",  SqlDbType.VarChar,50),
-                        new SqlMetaData("ServiceLevelTier",  SqlDbType.VarChar,50),
-                        new SqlMetaData("CostLevelTier",  SqlDbType.VarChar,100),
-                        new SqlMetaData("VolumeTier",  SqlDbType.VarChar,50),
-                        new SqlMetaData("Market",  SqlDbType.VarChar,50),
-                        new SqlMetaData("DataPlan",  SqlDbType.VarChar,50),
-                        new SqlMetaData("RateGroup",  SqlDbType.VarChar,50),
-                        new SqlMetaData("UsageGroup",  SqlDbType.VarChar,50),
-                        new SqlMetaData("Fixed",  SqlDbType.VarChar,50),
-                        new SqlMetaData("Frequency",  SqlDbType.VarChar,50),
-
-                        new SqlMetaData("MappedPrice",  SqlDbType.Decimal,8,2),
-                        new SqlMetaData("MappedCost",  SqlDbType.Decimal,8,2),
-                };
-
-                foreach (PimProduct pp in pimProducts)
-                {
-                    SqlDataRecord record = new SqlDataRecord(metaData);
-
-                    record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
-                    record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
-
-                    record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
-                    record.SetValue(record.GetOrdinal("Currency"), pp.currency);
-
-                    record.SetValue(record.GetOrdinal("Price"), Convert.ToDecimal(pp.price));
-                    record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
-                    record.SetValue(record.GetOrdinal("ProductFamily"), string.IsNullOrEmpty(pp.productFamily) ? null : pp.productFamily);
-                    record.SetValue(record.GetOrdinal("ProductType"), string.IsNullOrEmpty(pp.productType) ? null : pp.productType);
-                    record.SetValue(record.GetOrdinal("AccessType"), string.IsNullOrEmpty(pp.accessType) ? null : pp.accessType);
-                    record.SetValue(record.GetOrdinal("ProductGroup"), string.IsNullOrEmpty(pp.productGroup) ? null : pp.productGroup);
-                    record.SetValue(record.GetOrdinal("ProductDesc"), string.IsNullOrEmpty(pp.productDesc) ? null : pp.productDesc);
-                    record.SetValue(record.GetOrdinal("ProductDetail1"), string.IsNullOrEmpty(pp.productDetail1) ? null : pp.productDetail1.Equals("N/A") ? null : pp.productDetail1);
-                    record.SetValue(record.GetOrdinal("ProductDetail2"), string.IsNullOrEmpty(pp.productDetail2) ? null : pp.productDetail2.Equals("N/A") ? null : pp.productDetail2);
-                    record.SetValue(record.GetOrdinal("ProductDetail3"), string.IsNullOrEmpty(pp.productDetail3) ? null : pp.productDetail3.Equals("N/A") ? null : pp.productDetail3);
-                    record.SetValue(record.GetOrdinal("VendorName"), string.IsNullOrEmpty(pp.vendorName) ? null : pp.vendorName);
-                    record.SetValue(record.GetOrdinal("StateCode"), string.IsNullOrEmpty(pp.stateCode) ? null : pp.stateCode.Equals("N/A") ? null : pp.stateCode);
-                    record.SetValue(record.GetOrdinal("ProductCode"), string.IsNullOrEmpty(pp.productCode) ? null : pp.productCode);
-                    record.SetValue(record.GetOrdinal("ProductAlias"), string.IsNullOrEmpty(pp.productAlias) ? null : pp.productAlias);
-                    record.SetValue(record.GetOrdinal("Country"), string.IsNullOrEmpty(pp.country) ? null : pp.country);
-                    record.SetValue(record.GetOrdinal("IpQuantity"), pp.ipQuantity == null ? null : Convert.ToInt32(pp.ipQuantity));
-                    record.SetValue(record.GetOrdinal("DownloadSpeedInKbps"), Convert.ToDecimal(pp.downloadSpeedInKbps));
-                    record.SetValue(record.GetOrdinal("UploadSpeedInKbps"), Convert.ToDecimal(pp.uploadSpeedInKbps));
-                    record.SetValue(record.GetOrdinal("ContractTerm"), string.IsNullOrEmpty(pp.contractTerm) ? null : pp.contractTerm);
-                    record.SetValue(record.GetOrdinal("ServiceLevelTier"), string.IsNullOrEmpty(pp.serviceLevelTier) ? null : pp.serviceLevelTier);
-                    record.SetValue(record.GetOrdinal("CostLevelTier"), string.IsNullOrEmpty(pp.costLevelTier) ? null : pp.costLevelTier);
-                    record.SetValue(record.GetOrdinal("VolumeTier"), string.IsNullOrEmpty(pp.volumeTier) ? null : pp.volumeTier);
-                    record.SetValue(record.GetOrdinal("Market"), string.IsNullOrEmpty(pp.market) ? null : pp.market);
-                    record.SetValue(record.GetOrdinal("DataPlan"), string.IsNullOrEmpty(pp.dataPlan) ? null : pp.dataPlan);
-                    record.SetValue(record.GetOrdinal("RateGroup"), string.IsNullOrEmpty(pp.rateGroup) ? null : pp.rateGroup);
-                    record.SetValue(record.GetOrdinal("UsageGroup"), string.IsNullOrEmpty(pp.usageGroup) ? null : pp.usageGroup);
-                    record.SetValue(record.GetOrdinal("Fixed"), string.IsNullOrEmpty(pp.Fixed) ? null : pp.Fixed);
-                    record.SetValue(record.GetOrdinal("Frequency"), string.IsNullOrEmpty(pp.frequency) ? null : pp.frequency);
-
-                    if (!string.IsNullOrEmpty(pp.productDetail2) && !pp.productDetail2.Equals("N/A")
-                        && pp.productDetail2.ToString().Equals("IP BLOCK")
-                        && graniteDefaultRateAndCost != null)
-                    {
-                        record.SetValue(record.GetOrdinal("MappedPrice"), Convert.ToDecimal(graniteDefaultRateAndCost.Rate));
-                        record.SetValue(record.GetOrdinal("MappedCost"), Convert.ToDecimal(graniteDefaultRateAndCost.Cost));
-                    }
-
-                    dataTable.Add(record);
-                }
-            }
-
-            catch (Exception e)
-            {
-                _logger.LogError($"Error in GetPIMDetailResponseParameter " + e.Message);
-            }
-
-
-            return dataTable;
-        }
-        */
+        /// <summary>
+        /// Asynchronously saves a query request to the database using a stored procedure.
+        /// </summary>
+        /// <param name="requestTypeId">The ID of the request type.</param>
+        /// <param name="quoteRequestLocationId">The ID of the quote request location.</param>
+        /// <returns>
+        /// An integer representing the ID of the saved query request. If the save is unsuccessful, returns -1.
+        /// </returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
+        /// <exception cref="Exception">Thrown when an error occurs during the save operation, with the error message provided by the stored procedure.</exception>
         public async Task<int> SaveQueryRequest(int requestTypeId, int quoteRequestLocationId)
         {
             int requestId = -1;
@@ -520,6 +504,27 @@ namespace ServiceAvailabilityAPI.Repositories
             return requestId;
         }
 
+        /// <summary>
+        /// Appends request parameters to the given SqlCommand object.
+        /// </summary>
+        /// <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
+        /// <param name="requestTypeId">The integer value representing the request type ID.</param>
+        /// <param name="quoteRequestLocationId">The integer value representing the quote request location ID.</param>
+        /// <returns>Returns a SqlParameter object containing the error information output parameter.</returns>
+        /// <remarks>
+        /// This method adds various parameters to the SqlCommand object, including:
+        /// - SessionID
+        /// - RequestTypeID
+        /// - QuoteRequestLocationProductIDs
+        /// - RFQNumber
+        /// - ConfigString
+        /// - PartnerRequestID (output parameter)
+        /// - MachineName
+        /// - AppCorrelationID
+        /// - ApplicationName
+        /// - ErrInfo (output parameter)
+        /// - ReturnCode (output parameter)
+        /// </remarks>
         protected SqlParameter AppendRequestParameters(SqlCommand sqlCommand, int requestTypeId, int quoteRequestLocationId)
         {
             DataTable dataTable = new DataTable(); DataTable dts = new DataTable();
@@ -547,6 +552,17 @@ namespace ServiceAvailabilityAPI.Repositories
             return errInfoOut;
         }
 
+        /// <summary>
+        /// Asynchronously retrieves a list of broadband vendors by location using the provided quote request location ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationId">The ID of the quote request location to filter the broadband vendors by.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains an enumerable collection of VendorMappingDto objects.
+        /// </returns>
+        /// <remarks>
+        /// This method connects to the database using a stored procedure, reads the data, and maps it to a list of VendorMappingDto objects.
+        /// If no vendors are found or an error occurs, an exception is logged and an empty list is returned.
+        /// </remarks>
         public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(int quoteRequestLocationId)
         {
             var dtos = new List<VendorMappingDto>();
