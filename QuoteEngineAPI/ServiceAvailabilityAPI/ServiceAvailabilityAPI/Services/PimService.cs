@@ -2739,6 +2739,21 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
+                    //2.Executive Seat
+                    if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            ProductDesc = "HOSTED PBX",
+                            AccessType = "HOSTED PBX",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Merged Voice - Executive Seat",
+                            ContractTerm = _term
+                        });
+
                     //3.Business Seat
                     if (IsProductCodeAvailable(A3productDescpList, "Business Seat"))
                         _pimSearchList.Add(new PimSearch()
@@ -2754,7 +2769,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    //4.Executive Seat : //Rule Executive seat: Using only for OptionId in the response to save in ExternalID field
+                    /*
                     //4.Meeting Size Upgrade (25 participants)
                     if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
                         _pimSearchList.Add(new PimSearch()
@@ -2763,7 +2778,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
                             ProductDesc = "HOSTED PBX",
-                            //AccessType = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
@@ -2778,40 +2792,12 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
                             ProductDesc = "HOSTED PBX",
-                            //AccessType = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
                             ContractTerm = _term
                         });
-
-                    
-                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants") || IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
-                    {
-                        if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
-                        { 
-                            //do not add Executive seat
-                        } 
-                    }
-                    else
-                    {
-                        if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
-                        {
-                            //Add Executive seat
-                            _pimSearchList.Add(new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                                ProductFamily = "VoIP",
-                                ProductType = "SERVICE",
-                                ProductDesc = "HOSTED PBX",
-                                AccessType = "HOSTED PBX",
-                                ProductDetail1 = "SUBSCRIBER",
-                                ProductDetail2 = "MONTHLY SERVICE",
-                                ProductCodeDesc = "Merged Voice - Executive Seat",
-                                ContractTerm = _term
-                            });
-                        }
-                    }
+                    */
 
                     //6.Feature: Voice Operator Panel
                     if (IsProductCodeAvailable(A3productDescpList, "Voice Operator Panel"))
@@ -2853,6 +2839,35 @@ namespace ServiceAvailabilityAPI.Services
                             });
                         }
                     }
+
+                    //8.Feature: Voicemail Transcription : Adds on Feature for Executive, Business and Seat seats like Additional Call Path
+                    if (A3productDescpList.Exists(s => s.StartsWith("Voicemail Transcription")))
+                    {
+                        string strSeatType = string.Empty;
+                        List<string> A3ProductDecpList_ForVocemailTranscription = A3productDescpList.Where(s => s.Contains("Voicemail Transcription", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForVocemailTranscription)
+                        {
+                            strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)) + " - " + strSeatType,
+                                ProductFamily = "VoIP",
+                                ProductType = "FEATURE",
+                                AccessType = "HOSTED PBX",
+                                ProductGroup = "BUSINESS GROUP",
+                                ProductDesc = "HOSTED PBX",
+                                ProductDetail1 = "SWITCH FEATURES",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Voice Mail Transcription Service",
+                                ProductCode = "VP-BG-HBX-VMT",
+                                ContractTerm = _term
+                            });
+                        }
+                    }
+
                     #endregion
 
                     #region Granite Connector
@@ -3165,6 +3180,20 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
 
+                        #region Voicemail Transcription
+
+                        List<string> A3ProductDecpList_ForVocemailTranscription = A3productDescpList.Where(s => s.Contains("Voicemail Transcription", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForVocemailTranscription)
+                        {
+                            string strSearchCode = item.Split("||").FirstOrDefault();
+                            string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+                            pimResponseData.Where(c => c.productCodeDesc == "Voice Mail Transcription Service" && c.callerQueryId.EndsWith(strSeatType)).ToList()
+                                .ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
+                        }
+                        #endregion
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
