@@ -17,6 +17,20 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// The POTSServiceEventConsumer class is responsible for consuming ServiceAvailabilityPOTSRequestEvent messages and processing them.
+    /// It performs the following steps:
+    /// 1. Logs the received context.
+    /// 2. Creates a new ServiceAvailabilityPOTSResponseEvent object and populates it with data from the context.
+    /// 3. Validates the phone number and proceeds with further processing if it's valid.
+    /// 4. Calls the NPANXXInfo service and checks if the carrier and state are not null.
+    /// 5. Saves the internal POTS response and calls the PIM API if the save operation is successful.
+    /// 6. Invokes the CMS API for POTS.
+    /// 7. Wakes up downstream APIs if not already awake.
+    /// 8. Publishes the response to the ServiceResponsePOTSQueue.
+    /// 9. Responds with a MessageAccepted object.
+    /// In case of any exceptions, appropriate error logging is done and the method continues with the next steps.
+    /// </summary>
     public class POTSServiceEventConsumer : IConsumer<ServiceAvailabilityPOTSRequestEvent>
     {
         #region Fields
@@ -58,6 +72,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes the ServiceAvailabilityPOTSRequestEvent message from the context and processes it.
+        /// This method performs the following steps:
+        /// 1. Logs the received context.
+        /// 2. Creates a new ServiceAvailabilityPOTSResponseEvent object and populates it with data from the context.
+        /// 3. Validates the phone number and proceeds with further processing if it's valid.
+        /// 4. Calls the NPANXXInfo service and checks if the carrier and state are not null.
+        /// 5. Saves the internal POTS response and calls the PIM API if the save operation is successful.
+        /// 6. Invokes the CMS API for POTS.
+        /// 7. Wakes up downstream APIs if not already awake.
+        /// 8. Publishes the response to the ServiceResponsePOTSQueue.
+        /// 9. Responds with a MessageAccepted object.
+        /// In case of any exceptions, appropriate error logging is done and the method continues with the next steps.
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the ServiceAvailabilityPOTSRequestEvent message.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityPOTSRequestEvent> context)
         {
             try
@@ -156,6 +186,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     });
 
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (0a493734-5f42-47e2-b32f-12c800d2ecde) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (760de35d-bae0-42d9-9536-967e5e495fb8) Exception: {ex.Message}");
@@ -165,14 +199,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("POTSServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (606287e7-1451-4209-97d8-6c98360f590c) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1cc09544-11ec-4bc5-a21d-8fa615b236d8) Unhandled Exception: {ex.Message}");
             }
-
         }
 
+        /// <summary>
+        /// Checks if the given telephone number is valid or not.
+        /// </summary>
+        /// <param name="telephoneNum">The telephone number to be checked as a string.</param>
+        /// <returns>Returns true if the telephone number is not null or empty, otherwise returns false.</returns>
         public bool CheckTelephone(string telephoneNum)
         {
             bool isSuccess = true;
@@ -183,7 +226,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             return isSuccess;
         }
 
-
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<POTSServiceEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -202,6 +253,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<POTSServiceEventConsumer> _logger)
         {
             try
@@ -226,8 +290,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a6205b9d-9121-4da3-a6ad-7727e9cfb035) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {

@@ -64,7 +64,8 @@ namespace QE.Business.Entities
         NotGridEligibleLocation,
         MasterStreamInvalidInput,
         MasterStreamAPICallsExhausted,
-        UnhandledException
+        UnhandledException,
+        NotVOCEligibleLocation,
     }
     public enum ProcessStatus
     {

@@ -16,6 +16,17 @@ using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// The EquipmentServiceEventConsumer class is responsible for consuming ServiceAvailabilityRequestEvent events and processing them depending on the product type.
+    /// It communicates with the PIM service and CMS service to process requests and generates a ServiceAvailabilityResponseEvent to be published in the response queue.
+    /// </summary>
+    /// <remarks>
+    /// This class consists of the following methods:
+    /// - Construct method: Initializes variables, starts the stopwatch for tracking time between health checkcalls, and prepares dependencies.
+    /// - Consume: Responsible for consuming the ServiceAvailabilityRequestEvent and processing it depending on the product type. It interfaces with the PIM service and CMS service, and generates a ServiceAvailabilityResponseEvent to be published in the response queue.
+    /// - AwakeDownstreamAPIs: Responsible for checking the health of downstream APIs and keeping them alive. It calls the health checking API if the last call timestamp is not set or if more than 20 minutes have passed since the last API call.
+    /// - callHealthCheckAPIS: Iteratively checks the health of specified API endpoints by calling their health check path and logs the result.
+    /// </remarks>
     public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
@@ -49,6 +60,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Consumes the ServiceAvailabilityRequestEvent and processes it based on the provided Product type. 
+        /// For each product type, the function interfaces with the PIM service and CMS service.
+        /// Once processed, the function publishes a ServiceAvailabilityResponseEvent to the response queue and sends an acknowledgment of MessageAccepted.
+        /// </summary>
+        /// <param name="context">The ConsumeContext object containing the ServiceAvailabilityRequestEvent message.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <exception cref="NullReferenceException">Thrown when an instance of a reference type is null and an attempt is made to access a property or method on it.</exception>
+        /// <exception cref="Exception">Thrown when an unhandled exception occurs during processing of the message.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             try { 
@@ -68,7 +88,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
                         // CMS API invocation :
                         if (_pimResponse != null)
@@ -78,7 +98,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                         // CMS API invocation : 
                         if (_pimResponse != null)
                         {
@@ -87,7 +107,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else if (context.Message.Product.ProductType.ToUpper() == "EPIK")
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
+                        _pimResponse = await _pimService.QueryForEpik(context.Message.QuoteRequestLocationProductId, context.Message.Product, context.Message.QuoteBusinessUnit);
 
                         if (_pimResponse != null)
                         {
@@ -106,6 +126,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         Value = $"Received: {context.Message.Id}"
                     });
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (07f6ac49-b2eb-438b-9245-6cafc2f184ed) Null Reference Exception: {ex.Message} | {ex.StackTrace}");
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (12a97c8a-03fe-490b-b2a1-51eec7a601e6) Exception: {ex.Message}");
@@ -115,6 +139,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (747fc4ca-9354-4688-9ae3-537210802714) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
@@ -122,6 +151,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<EquipmentServiceEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -140,6 +178,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<EquipmentServiceEventConsumer> _logger)
         {
             try
@@ -164,15 +215,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (5239021a-9a1e-4590-a6a3-9e45d48f0b1e) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (4855b18b-9eca-4b0c-88e6-c6348740c139) Awaken Call Exception: {ex.Message}");
-
             }
         }
-
     }
 }

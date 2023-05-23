@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NetworkIntelligence.Services;
 using QE.Business.Entities;
-using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using System;
 using System.Collections.Generic;
@@ -16,6 +15,14 @@ using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
 {
+    /// <summary>
+    /// The CmsService class provides methods to query the CMS API for various product details and update the SQL database with the responses.
+    /// </summary>
+    /// <remarks>
+    /// This class contains methods to query the CMS API for broadband, equipment, Guardian, EPIK, Mobility, POTS, and VOIP product details.
+    /// Each method retrieves CMS product details, filters the details based on various rules, sends requests to the CMS API, processes the responses,
+    /// and updates the quote detail status in the SQL database.
+    /// </remarks>
     public class CmsService
     {
         #region Fields
@@ -37,6 +44,19 @@ namespace ServiceAvailabilityAPI.Services
             _potsRepository = potsRepository;
         }
 
+        /// <summary>
+        /// Validates if a carrier is found for the given quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to validate.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation.
+        /// The task result contains a boolean value indicating whether a carrier is found (true) or not (false).
+        /// </returns>
+        /// <remarks>
+        /// This method checks if there is a connected fiber response for the given quote request location product ID.
+        /// If a connected fiber response is found, it returns true, indicating that a carrier is found.
+        /// If no connected fiber response is found, it returns false, indicating that no carrier is found.
+        /// </remarks>
         public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
         {
             var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
@@ -52,10 +72,321 @@ namespace ServiceAvailabilityAPI.Services
                 // _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
                 return false;
             }
-
-
         }
 
+        /// <summary>
+        /// Queries the CMS API for broadband products by a given quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
+        /// <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
+        /// <returns>A boolean value indicating whether the query was successful or not.</returns>
+        /// <remarks>
+        /// This function performs the following tasks:
+        /// 1. Validates if the carrier is found for the given quote request location product ID.
+        /// 2. Retrieves CMS product details from the broadband repository.
+        /// 3. Filters and processes the CMS product details based on various rules and conditions.
+        /// 4. Sends a request to the CMS API client and processes the response.
+        /// 5. Saves the CMS API response to the database and updates the quote detail status.
+        /// 6. Handles exceptions and logs errors.
+        /// </remarks>
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
+
+            try
+            {
+                //foreach (int quoteRequestLocationProductId in QuoteRequestLocationProductId)
+                {
+                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                        return false; //continue //validate next product
+
+                    cmsApiRequests = new List<CmsApiRequest>();
+                    try
+                    {
+
+                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+
+                        if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                        {
+                            string _term = null;
+                            //Request 
+                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                            {
+                                CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                                #region Apply Request Filter: update from above db resultset
+                                //Rule : Main Service
+                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE")
+                                {
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
+
+                                    //Find by closet speed - Main Service
+                                    cmsRequest.DownloadSpeedInKb = null;
+                                    cmsRequest.UploadSpeedInKb = null;
+                                }
+
+                                //Rule : Main Service and IP
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                {
+                                    cmsRequest.ElementQuantity = null;
+                                    //if (cmsProductDetailsDto.VendorName == "ATT")
+                                    //{
+                                    //    if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                    //         //Apply later if response is more Rule:RuleATT_IP
+                                    //}
+                                }
+                                //Rule3 : Installation
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
+                                {
+                                    _term = cmsProductDetailsDto.ContractTerm;
+                                    cmsRequest.Term = null;
+                                }
+
+                                //Rule4: Equipment: Modem
+                                else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                                {
+                                    //Reassigned as new cmsRequest to make irrelevant field to null
+                                    cmsRequest = new CmsApiRequest()
+                                    {
+                                        CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
+                                        ProductLayer = cmsProductDetailsDto.CMSProductLayer,
+                                        ProductType = cmsProductDetailsDto.CMSProductType,
+                                        ProductAccessType = cmsProductDetailsDto.ProductGroup,
+                                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                                        VendorName = cmsProductDetailsDto.VendorName
+                                    };
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                    }
+                                }
+                                #endregion
+
+                                cmsApiRequests.Add(cmsRequest);
+                            }
+
+                            //RequestID
+                            List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                            int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                            //Response
+                            _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
+                            cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, callType: "Broadband");
+
+                            #region Response Filter
+
+                            List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+
+                            //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+
+                            //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
+                            dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
+
+
+                            var distinctPimResponseId = cmsApiResponseWrapper.Data.Select(x => x.CallerQueryId).Distinct();
+                            foreach (var id in distinctPimResponseId)
+                            {
+                                var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(c => c.PIMResponseId == Convert.ToInt32(id)).FirstOrDefault();
+
+                                //Rule1.A :Product Name logic - For ATT
+                                if (_cmsProductDetailsDto.VendorName == "ATT")
+                                {
+                                    if (_cmsProductDetailsDto.ProductAlias == "FTTB")
+                                    {
+                                        //: ProductAlias = FTTB then vallid cms is with ProductName = BROADBAND II
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND II");
+                                    }
+                                    else if (_cmsProductDetailsDto.ProductAlias == "N/A")
+                                    {
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.VendorName == "ATT" && s.ProductName != "BROADBAND");
+                                    }
+                                }
+
+                                //Rule Main Service
+                                if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps && s.UploadSpeedInKb >= _cmsProductDetailsDto.UploadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                        .FirstOrDefault();
+
+                                    if (item == null)
+                                    {
+                                        item = dto.Where(s => s.CallerQueryId == id &&
+                                                    s.DownloadSpeedInKb >= _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                        .OrderBy(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                        .FirstOrDefault();
+
+                                        //if No greater than or Equal found pick lowest closet rule : Worst Case
+                                        if (item == null)
+                                        {
+                                            item = dto
+                                            .Where(r => r.DownloadSpeedInKb < _cmsProductDetailsDto.DownloadSpeedInKbps)
+                                            .OrderByDescending(dw => dw.DownloadSpeedInKb).ThenBy(up => up.UploadSpeedInKb).ThenBy(c => c.Cost)
+                                            .GroupBy(data => data.CallerQueryId)
+                                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                                        }
+                                    }
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule:RuleATT_IP : Filter by quantity + other carriers too
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && _cmsProductDetailsDto.CMSProductElementType == "IP"))
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id && s.ElementQuantity >= _cmsProductDetailsDto.IpQuantity)
+                                        .OrderBy(i => i.ElementQuantity)
+                                        .ThenBy(c => c.Cost).ToList().FirstOrDefault();
+                                    if (item == null)
+                                        item = dto.Where(s => s.CallerQueryId == id).OrderBy(i => i.ElementQuantity)
+                                        .OrderBy(c => c.Cost).FirstOrDefault();
+
+                                    dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+                                //Rule3 for Install 
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "INSTALL"))
+                                {
+                                    var listFilteredInstall = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "INSTALL");
+                                    CmsApiResponse _itemFiltered = new();
+
+                                    if (listFilteredInstall.Count() == 1)
+                                        _itemFiltered = listFilteredInstall.FirstOrDefault();
+                                    else
+                                    {
+                                        _itemFiltered = listFilteredInstall.Where(s => s.Term == null).OrderBy(c => c.Cost).FirstOrDefault();
+                                        if (_itemFiltered == null)
+                                            _itemFiltered = listFilteredInstall.Where(s => s.Term == (String.IsNullOrEmpty(_cmsProductDetailsDto.ContractTerm) ? null : _cmsProductDetailsDto.ContractTerm)
+                                            ).OrderBy(c => c.Cost).FirstOrDefault();
+                                    }
+
+                                    //Skip other if more returned
+                                    if (_itemFiltered != null)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                }
+                                //Rule4: Equipment - Modem
+                                else if (dto.Exists(s => s.CallerQueryId == id && s.HasErrors == false && s.ProductElementType.ToUpper() == "MODEM"))
+                                {
+                                    var listFilteredModem = dto.Where(s => s.CallerQueryId == id && s.ProductElementType.ToUpper() == "MODEM").OrderBy(c => c.Cost);
+                                    CmsApiResponse _itemFiltered = new();
+                                    if (listFilteredModem != null)
+                                    {
+
+                                        if (_cmsProductDetailsDto.VendorName.ToUpper() == "Verizon".ToUpper() ||
+                                            _cmsProductDetailsDto.VendorName.ToUpper() == "Frontier".ToUpper())
+                                        {
+                                            //Should be seeing all ProductName including should also be seeing FTTI – Wholesale , VOL Service (Bulkbill),WHOLESALE ADVANTAGE
+                                            _itemFiltered = listFilteredModem.OrderBy(c => c.Cost).FirstOrDefault();
+                                        }
+                                        else
+                                        {
+                                            //First Priority : Wholsesame adv and wholsale advantage
+                                            _itemFiltered = listFilteredModem.Where(s => s.ProductName != null && (s.ProductName.Equals("WHOLESALE ADV") || s.ProductName.Equals("WHOLESALE ADVANTAGE")))
+                                                .OrderBy(c => c.Cost)
+                                                .FirstOrDefault();
+                                            if (_itemFiltered == null)
+                                            {
+                                                _itemFiltered = listFilteredModem
+                                                    .OrderBy(c => c.Cost)
+                                                    .FirstOrDefault();
+                                            }
+                                        }
+
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != _itemFiltered.Index);
+                                    }
+                                }
+
+                                //Lastly again //Filter one if still exists more for same id - For ALL incase
+                                {
+                                    var item = dto.Where(s => s.CallerQueryId == id).OrderBy(c => c.Cost).FirstOrDefault();
+                                    if (dto.Where(s => s.CallerQueryId == id).Count() > 1)
+                                        dto.RemoveAll(s => s.CallerQueryId == id && s.Index != item.Index);
+                                }
+
+
+                            }
+                            #endregion
+
+
+                            if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                            {
+                                cmsApiResponseWrapper.Data = dto;
+                                if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                                {
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                                    return true;
+                                }
+                                else //saved failed
+                                {
+
+                                }
+
+                            }
+                            //else //No returned from CMS Api or save failed
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+
+                            }
+
+                        }
+                        else
+                        {
+                            _logger.LogInformation("Carrier found But No PIM Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+
+                            //Update status - Final : Already Default flag should be marked as 't'
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }//end for loop
+
+
+
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8e023fc8-cf70-442f-b64f-cb8f02ea3793) Exception: {ex.Message}");
+                return false;
+            }
+
+            _logger.LogInformation("QueryCmsApi(" + quoteRequestLocationProductId + ") resulted : ", cmsApiResponseWrapper);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Queries the CMS API for broadband information related to the provided IBBRequest object.
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection.</param>
+        /// <param name="updateSql">Optional parameter to update the SQL database with the results of the query. Default value is true.</param>
+        /// <returns>A Task<bool> representing the success or failure of the query.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the location ID of the connectedToFiberBroadbandEvent.
+        /// 2. Initializes necessary variables and collections.
+        /// 3. Loops through each quoteRequestLocationProductId in the connectedToFiberBroadbandEvent.
+        /// 4. Validates the carrier found for the quoteRequestLocationProductId.
+        /// 5. Retrieves CMS product details for the quoteRequestLocationProductId.
+        /// 6. Applies request filters based on the CMS product details.
+        /// 7. Sends the CMS API request and processes the response.
+        /// 8. Applies response filters based on the CMS product details.
+        /// 9. Saves the CMS API response to the database.
+        /// 10. Updates the quote detail status based on the results of the query.
+        /// 11. Catches any exceptions that occur during the process and logs the error.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForBroadBand(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId.ToString());
@@ -310,17 +641,25 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                     }
+                    catch (NullReferenceException ex)
+                    {
+                        cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                        _logger.LogError($"{LoggingUtils.GetCallerName()} (cd171afb-99b3-4652-afa8-1ae6d765e0dd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
                     catch (Exception ex)
                     {
                         cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                         _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
                 }//end for loop
-
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d7802d5f-9f6b-4d4d-975a-88ab02adb197) Null Reference Exception: {ex.Message}");
+                return false;
             }
             catch (Exception ex)
             {
@@ -333,7 +672,50 @@ namespace ServiceAvailabilityAPI.Services
 
             return true;
         }
+        /*
+        /// <summary>
+        /// //Amortized cost: US 59634 Serviceability Provider: Calculate amortized cost for RENTAL/FINANCED HPBX Equipment and Standalone Equipment
+        /// </summary>
+        /// <param name="cost"></param>
+        /// <param name="product_billingType"></param>
+        /// <param name="term"></param>
+        /// <returns></returns>
+        private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
+        {
+            if (product_billingType == "FINANCED")
+            {
+                cost = (cost) / (12 * Convert.ToInt32(term));
+            }
+            else if (product_billingType == "RENTAL")
+            {
+                cost = (cost / (12 * 3));
+            }
+            else //PURCHASED
+            {
+                // use cms cost 
+            }
+            return cost;
+        } */
 
+        /// <summary>
+        /// Queries the CMS API for equipment information based on the provided quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for equipment information.</param>
+        /// <param name="updateSql">Optional parameter to update the SQL database with the results of the CMS API query. Default value is true.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the quote request location product ID.
+        /// 2. Retrieves CMS product details from the broadband repository.
+        /// 3. Creates CMS API requests based on the retrieved product details.
+        /// 4. Applies request filters to the CMS API requests.
+        /// 5. Saves the internal service request to the quote repository.
+        /// 6. Queries the CMS API for equipment information.
+        /// 7. Applies response filters to the CMS API response.
+        /// 8. Saves the CMS API response to the broadband repository.
+        /// 9. Updates the quote detail status in the quote repository.
+        /// 10. Handles exceptions and logs error messages.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForEquipment(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Equipment ProductLocationID - {0}", quoteRequestLocationProductId);
@@ -431,6 +813,25 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        /// <summary>
+        /// Queries the CMS API for Guardian product details and updates the SQL database if specified.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for.</param>
+        /// <param name="updateSql">Optional parameter to specify whether to update the SQL database with the results. Default is true.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the operation is successful, false otherwise.</returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Logs the quote request location product ID.
+        /// 2. Retrieves CMS product details from the broadband repository.
+        /// 3. Creates CMS API requests for each product detail.
+        /// 4. Saves the internal service request to the quote repository.
+        /// 5. Queries the CMS API client with the created requests.
+        /// 6. Filters the CMS API response based on various rules.
+        /// 7. Calculates the cost for each product in the response.
+        /// 8. Saves the CMS API response to the broadband repository.
+        /// 9. Updates the quote detail status in the quote repository.
+        /// 10. Handles any exceptions that may occur during the process.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
@@ -449,8 +850,8 @@ namespace ServiceAvailabilityAPI.Services
 
                         cmsApiRequests.Add(cmsRequest);
                     }
-
-
+                    
+                    
                     //RequestID
                     List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
@@ -557,7 +958,13 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
 
                 }
-
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2b39eb1a-07a8-4b6d-b75e-43943fc013b9) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -570,6 +977,21 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        /// <summary>
+        /// Queries the CMS API for EPIK product details based on the provided quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for EPIK product details.</param>
+        /// <param name="updateSql">Optional parameter to update the SQL database with the results. Default value is true.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the quote request location product ID.
+        /// 2. Retrieves CMS product details from the broadband repository.
+        /// 3. If CMS product details are found, creates CMS API requests and applies request filters.
+        /// 4. Sends the CMS API requests and processes the responses.
+        /// 5. If the responses are valid, saves the responses to the broadband repository and updates the quote detail status.
+        /// 6. If any errors occur during the process, logs the errors and updates the quote detail status accordingly.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForEpik(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - {0}", quoteRequestLocationProductId);
@@ -673,6 +1095,13 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (6d6b742e-4317-4001-836c-73cf2a206d24) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
             catch (Exception ex)
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
@@ -726,7 +1155,7 @@ namespace ServiceAvailabilityAPI.Services
                             else
                             {
                                 return true;
-                            }
+                            }                            
                         }
                     }
 
@@ -760,7 +1189,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
                         #region Apply Request Filter: update from above db resultset
-
+                        
                         if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) ||
                             cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                         {
@@ -782,11 +1211,25 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (!string.IsNullOrEmpty(dataPlanUnit))
                                 {
-                                    cmsRequest.DataPlanUnit = dataPlanUnit;
-                                    if (dataPlanValue != 0)
+                                    // This is a temporary fix until CMS updates the data on their end
+                                    // When Apex and we have the data plan unit = GB and the value = 300
+                                    // We send 100 MB instead
+                                    if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) &&
+                                        cmsProductDetailsDto.VendorName.Equals("APEX", StringComparison.InvariantCultureIgnoreCase) &&
+                                        dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                        dataPlanValue == 300)
                                     {
-                                        cmsRequest.DataPlanValue = dataPlanValue;
-                                    }                                    
+                                        cmsRequest.DataPlanUnit = "MB";
+                                        cmsRequest.DataPlanValue = 100;
+                                    }
+                                    else
+                                    {
+                                        cmsRequest.DataPlanUnit = dataPlanUnit;
+                                        if (dataPlanValue != 0)
+                                        {
+                                            cmsRequest.DataPlanValue = dataPlanValue;
+                                        }
+                                    }                                                                    
                                 }
                                     
                                 cmsRequest.OrderType = conversionType ?? null;
@@ -794,9 +1237,9 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
                             cmsApiRequests.Add(cmsRequest);
-                        }
+                        }                        
 
-                        #endregion
+                        #endregion                        
                     }
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -806,7 +1249,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         List<CmsApiResponse> dto = new();
                         #region Response Filter
-                        if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase) && dataPlanValue != 0)
+                        if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
                         {
                             dataPlanValue /= 1024; // Convert MB to GB
                         }
@@ -814,7 +1257,7 @@ namespace ServiceAvailabilityAPI.Services
                         foreach (var item in cmsRequestsDataIsBundle)
                         {
                             if (item.isBundle)
-                            {
+                            {                                
                                 var groupedResponse = cmsApiResponseWrapper.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.pimId).GroupBy(r => r.CallerQueryId)
                                                                                                                         .Select(g => new
                                                                                                                         {
@@ -906,6 +1349,20 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        /// <summary>
+        /// Queries the CMS API for POTS (Plain Old Telephone Service) product details and updates the quote detail status accordingly.
+        /// </summary>
+        /// <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
+        /// <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Retrieves CMS product details from the broadband repository.
+        /// 2. Filters the product details based on various rules.
+        /// 3. Sends a request to the CMS API and processes the response.
+        /// 4. Updates the quote detail status based on the response.
+        /// 5. Handles exceptions and logs errors.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
@@ -1038,7 +1495,6 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                     }
-
                 }
                 else
                 {
@@ -1046,6 +1502,13 @@ namespace ServiceAvailabilityAPI.Services
                     //update status- Final 
                     await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (db9b9d3b-d195-4808-8ac9-d7ecec0d8f63) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
@@ -1057,6 +1520,19 @@ namespace ServiceAvailabilityAPI.Services
             return false;
         }
 
+        /// <summary>
+        /// Queries the CMS API for all VOIP products and updates the SQL database with the response.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for VOIP products.</param>
+        /// <param name="updateSql">Optional parameter to update the SQL database with the response. Default value is true.</param>
+        /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Retrieves CMS product details for the given quote request location product ID.
+        /// 2. Filters the product details based on various conditions and creates CMS API requests.
+        /// 3. Sends the CMS API requests and processes the responses.
+        /// 4. Updates the quote detail status based on the success or failure of the operation.
+        /// </remarks>
         public async Task<bool> QueryCmsApiForAllVOIPs(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi VOIP ProductLocationID - {0}", quoteRequestLocationProductId);
@@ -1086,8 +1562,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = null;
 
                         }
-                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && 
-                            ( cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/25 Particpants" || cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/100 Particpants")) //: Includes 25/100 executive seat
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" &&
+                            (cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/25 Particpants" || cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/100 Particpants")) //: Includes 25/100 executive seat
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();

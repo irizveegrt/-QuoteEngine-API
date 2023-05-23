@@ -24,6 +24,17 @@ using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 
 namespace NetworkIntelligence.Services
 {
+    /// <summary>
+    /// The NetworkIntelligenceService class provides methods for querying network intelligence APIs, building silver APIs, and finding the cheapest and preferred products based on quote request location product IDs.
+    /// </summary>
+    /// <remarks>
+    /// This class contains methods for:
+    /// 1. Querying the network intelligence API and saving the response based on the product type.
+    /// 2. Querying the building silver API with the provided IBBRequest and product type, and returning a BuildingSilverResponseDto object containing the API response.
+    /// 3. Querying the broadband market types based on the given zip code.
+    /// 4. Finding the cheapest product based on the given quote request location product ID and updating the default flag accordingly.
+    /// 5. Finding the preferred product based on the given quote request location product ID.
+    /// </remarks>
     public class NetworkIntelligenceService
     {
         public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, PimService pimService)
@@ -35,8 +46,22 @@ namespace NetworkIntelligence.Services
              _cmsApiClient = cmsApiClient; _pimService = pimService;
         }
 
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, bool updateSql = true)
+        /// <summary>
+        /// Perform NI api call and also save the response based on ProductType
+        /// ProductType = Broadband [default]
+        /// ProductType = Broadband, VOC
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent"></param>
+        /// <param name="productType"></param>
+        /// <param name="updateSql"></param>
+        /// <returns></returns>
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(IBBRequest connectedToFiberBroadbandEvent, string productType ="Broadband", bool updateSql = true)
         {
+            async Task PendingNetworkIntelligence()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+            }
             async Task FailedNetworkIntelligence()
             {
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
@@ -52,6 +77,11 @@ namespace NetworkIntelligence.Services
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
             }
+            async Task NotVOCEligibleLocation()
+            {
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
+            }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -60,8 +90,8 @@ namespace NetworkIntelligence.Services
 
             // Update status: PendingNetworkIntelligence
             if (updateSql)
-                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+                await PendingNetworkIntelligence();
+                
 
             int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, connectedToFiberBroadbandEvent.QuoteRequestLocationId);
 
@@ -179,19 +209,57 @@ namespace NetworkIntelligence.Services
                         _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
 
+                    var _isCable = false;
+                    #region  Perform by ProductType to find if Cable if available. Only save the Cable providers from NI Broadband reponse
+                    if (productType == "VOC")
+                    {
+                        List<string> _Providers = new List<string>() { "COMCAST", "COX COMMUNICATIONS", "SPECTRUM" };
 
+                        var _listBroadbandCableOnly = dto.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").ToList<NetworkIntelligenceResponseBroadbandResult>();
+                        if (_listBroadbandCableOnly?.ToList().Count > 0)
+                        {
+                           _isCable= true;
+                        }
+
+                        //Removing Not Cable from NI Broadband result
+                            dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
+
+                        //Removing Telco: need to confirm
+                        dto.Body.Data.Telco = null;
+
+                        //Update Status if No cable provider found 
+                        if (!_isCable)
+                        {
+                            await NotVOCEligibleLocation();
+                            dto.Status = "NotVOCEligibleLocation";
+                            return dto;
+                        }
+
+                    }
+                    #endregion
 
                     if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                         throw new Exception("Save Failed SaveApiQueryResponse NI");
+
+                   
 
                     dto.Status = "success";
                 } 
                 catch(TimeoutException ex)
                 {
                     await NetworkIntelligenceTimeOut();
+
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    await FailedNetworkIntelligence();
+
+                    dto.Message = ex.Message;
+                    dto.Status = "Fail";
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (8cec9451-55a7-40be-870d-af509c71af9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex) 
                 {
@@ -206,6 +274,22 @@ namespace NetworkIntelligence.Services
             return dto; 
         }
 
+        /// <summary>
+        /// Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the fiber broadband event, such as QuoteRequestLocationProductIds, QuoteRequestLocationId, and Locations.</param>
+        /// <param name="productType">A string representing the product type for the query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Updates the status of each product ID in the connectedToFiberBroadbandEvent to PendingBuildingSilver.
+        /// 2. Saves the query request to the broadband repository.
+        /// 3. Constructs the API request URL and headers.
+        /// 4. Sends the API request and retries up to 5 times if the response status code is 504.
+        /// 5. If the response is successful, deserializes the JSON response and saves it to the broadband repository.
+        /// 6. Updates the status of each product ID based on the response data.
+        /// 7. Handles various exceptions and updates the status of each product ID accordingly.
+        /// </remarks>
         public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(IBBRequest connectedToFiberBroadbandEvent, string productType)
         {
             async Task FailedBuildingSilver()
@@ -329,6 +413,14 @@ namespace NetworkIntelligence.Services
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}");
                 }
+                catch (NullReferenceException ex)
+                {
+                    await FailedBuildingSilver();
+
+                    dto.Message = ex.Message;
+                    dto.Status = "Fail";
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
                 catch (Exception ex) {
                     await FailedBuildingSilver();
                     
@@ -341,6 +433,11 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
+        /// <summary>
+        /// Queries the broadband market types based on the given zip code.
+        /// </summary>
+        /// <param name="zipCode">The zip code to search for broadband market types, with or without a hyphen.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of MarketTypeDtos objects.</returns>
         public async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode)
         {
             var listMarketType = await _broadbandRepository.GetBroadBandMarketType(zipCode.Split('-')[0]);
@@ -348,7 +445,11 @@ namespace NetworkIntelligence.Services
             return listMarketType;
         }
 
-
+        /// <summary>
+        /// Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
+        /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
         public async Task<bool> FindCheapestProduct(int quoteRequestLocationProductId)
         {
             PreferredProductDtos selectedItem= await FindPreferredProduct(quoteRequestLocationProductId);
@@ -495,8 +596,28 @@ namespace NetworkIntelligence.Services
         }
 
         #region Helpers
+        /// <summary>
+        /// Converts a street address to a URL by appending the address components to the base URL.
+        /// </summary>
+        /// <param name="baseUrl">The base URL to which the address components will be appended.</param>
+        /// <param name="Location">A Location object containing the street address, city, state, and country.</param>
+        /// <returns>A string representing the URL with the appended address components.</returns>
+        /// <remarks>
+        /// The function uses the HelperClass.cleanStringToAlphaNumeric method to clean the street address before appending it to the URL.
+        /// The resulting URL will have the format: baseUrl&address=Street,City,State,Country
+        /// </remarks>
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
-
+        
+        /// <summary>
+        /// Converts a street address to a URL format for use with a building API.
+        /// </summary>
+        /// <param name="baseUrl">The base URL of the building API.</param>
+        /// <param name="Location">A Location object containing the street address, city, and state.</param>
+        /// <returns>A string representing the complete URL with the street address, city, and state appended as query parameters.</returns>
+        /// <remarks>
+        /// This function takes a base URL and a Location object, and appends the street address, city, and state as query parameters.
+        /// The street address is cleaned to be alphanumeric using the HelperClass.cleanStringToAlphaNumeric method.
+        /// </remarks>
         protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
         
         #endregion

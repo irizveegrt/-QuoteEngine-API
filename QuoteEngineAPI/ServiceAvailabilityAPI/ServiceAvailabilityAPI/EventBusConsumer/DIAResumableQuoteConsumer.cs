@@ -22,6 +22,21 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// DIAResumableQuoteConsumer class is responsible for listening to ServiceAvailabilityDIARequestEvent and ServiceAvailabilityDIARequestHPEvent messages,
+    /// processing their data, and interacting with MS and PIM APIs.
+    /// It asynchronously consumes events, handles exceptions with appropriate logging, and publishes the generated responses to the message queue.
+    /// The AwakeDownstreamAPIs method is used for calling the health check APIs of downstream services, according to the time elapsed requirements.
+    /// </summary>
+    /// <remarks>
+    /// This class includes the following methods:
+    /// - MSProductType: Determines the MS product type based on the given product type.
+    /// - ConvertToMBPSMS: Converts the speed value to Mbps based on the given unit.
+    /// - ConfigString: Generates the configuration string for the given productFamily, productType, productAccess, and speed.
+    /// - Consume: Asynchronously processes the ServiceAvailabilityDIARequestEvent and handles exceptions by logging them.
+    /// - AwakeDownstreamAPIs: Calls the health check API of downstream services with respect to time elapsed requirements.
+    /// - callHealthCheckAPIS: Performs the health check of specified API endpoints and logs the results.
+    /// </remarks>
     public class DIAResumableQuoteConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>
     {
         #region Fields
@@ -103,7 +118,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : string.Empty;
 
                 return config;
-
             }
             else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
                 productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
@@ -117,12 +131,18 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : string.Empty;
 
                 return config;
-
             }
 
             return string.Empty;
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestEvent and processes its data.
+        /// This method handles exceptions by logging them and marking affected Quote Requests as Manual Review Needed.
+        /// Additionally, it strives to always respond with MessageAccepted indicating the message has been received.
+        /// </summary>
+        /// <param name="context">ConsumeContext object containing the ServiceAvailabilityDIARequestEvent message that needs to be handled.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             try
@@ -141,7 +161,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 try
                 {
-
                     //Get RFQ tracking number if exist for QuoteRequestId
                     //var status = await _diaService.CallGetStatus(context.Message.QuoteRequestLocationProductId, context.Message.ProductType);
 
@@ -196,6 +215,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     });
 
                 }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (5803b956-4380-4d0c-9a67-029751244006) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                    //Update Status as Manual Review Needed for MS API call failed
+                    await _diaService.UpdateQuoteStatus(returnEventData.QuoteRequestId);
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c7fb74fb-a91f-49df-b91c-5d30cff89d98) Exception: {ex.Message}");
@@ -207,6 +232,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (208e541b-a667-4d4d-b48a-dab43fcce3d8) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
@@ -214,6 +244,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestHP event by processing the request, making appropriate service calls and
+        /// sending the generated ServiceAvailabilityDIAResponseEvent to the appropriate message queue.
+        /// </summary>
+        /// <param name="context">The ConsumeContext for the ServiceAvailabilityDIARequestHPEvent to be processed.</param>
+        /// <returns>An awaitable Task.</returns>
+        /// <remarks>
+        /// This function:
+        /// - Logs the entrance and exit of the function with the serialized context.
+        /// - Creates a ServiceAvailabilityDIAResponseEvent object and fills the required data.
+        /// - Makes MSPostRFQ, MSGetRFQ, and PIM API calls using the _diaService object.
+        /// - Wakes up downstream APIs if not already awake.
+        /// - Sends the generated ServiceAvailabilityDIAResponseEvent to the appropriate message queue.
+        /// - Responds to the context with a MessageAccepted object.
+        /// - Handles NullReferenceException and Exception cases with appropriate logging of error messages and stack traces.
+        /// </remarks>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
             try { 
@@ -228,7 +274,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 QuoteRequestId = context.Message.QuoteRequesttId,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
             };
-
 
                 try
                 {
@@ -249,7 +294,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         {
                             #region PIM Call
 
-
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
                             #endregion
@@ -263,12 +307,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
                     await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
-
                     await context.RespondAsync<MessageAccepted>(new
                     {
                         Value = $"Received: {context.Message.Id}"
                     });
-
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (41c18d4b-32cf-47f1-907a-65ec8a4878d4) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 }
                 catch (Exception ex)
                 {
@@ -279,6 +325,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (8875cd51-a97a-4cad-b177-c649d9ad6883) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 // unhandled exception.
@@ -286,7 +337,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
-
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<DIAResumableQuoteConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -305,6 +364,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<DIAResumableQuoteConsumer> _logger)
         {
             try
@@ -329,15 +401,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (05e27d05-0e4a-42fc-b997-9c54a7ce75fb) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d42097e4-738f-46d8-8596-3a7ceddcd6d9) Awaken Call Exception: {ex.Message}");
-
             }
         }
     }
-
 }

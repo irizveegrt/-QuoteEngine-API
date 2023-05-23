@@ -15,6 +15,20 @@ using ServiceAvailabilityAPI.Model;
 
 namespace ServiceAvailabilityAPI.Services
 {
+    /// <summary>
+    /// The CarriersService class is responsible for querying the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
+    /// </summary>
+    /// <remarks>
+    /// This class contains the following dependencies:
+    /// - ILogger: For logging information.
+    /// - ServerConfiguration: For accessing server configuration settings.
+    /// - IPublishEndpoint: For publishing messages to a message broker.
+    /// - EbondedCarrierService: For making asynchronous calls to broadband vendor prequalification APIs.
+    /// - QuoteRepository: For retrieving broadband vendor information based on location.
+    /// - PimService: For managing product information.
+    /// - NetworkIntelligenceService: For managing network intelligence data.
+    /// - CmsService: For managing content management system data.
+    /// </remarks>
     public class CarriersService
     {
         #region Fields
@@ -43,7 +57,20 @@ namespace ServiceAvailabilityAPI.Services
             _publishEndpoint = publishEndpoint;
         }
 
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, IEnumerable<MarketTypeDtos> marketType = null)
+        /// <summary>
+        /// Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the QuoteRequestLocationId for the given location.
+        /// 2. Truncates the Zip code to its standard 5-digit format.
+        /// 3. Retrieves the list of broadband vendors for the given location.
+        /// 4. Iterates through the list of vendors and makes asynchronous calls to their respective prequalification APIs.
+        /// 5. Logs the success or failure of each API call.
+        /// </remarks>
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", ebondedCarrierEvent.QuoteRequestLocationId);
 
@@ -176,19 +203,6 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
             }
-
-
-            //PIM Call invocation: with Default Flag set with Cheapest product 
-            foreach (int productId in ebondedCarrierEvent.QuoteRequestLocationProductIds)
-            {
-                var _pimResponse = await _pimService.QueryPIMApiForBB(ebondedCarrierEvent, productId, marketType);
-                if (_pimResponse != null)
-                    await _networkIntelligenceService.FindCheapestProduct(productId);
-            }
-
-
-            // CMS API invocation : product Loop is inside QuerycmsApi
-            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForBroadBand(ebondedCarrierEvent, true);
 
             return true;
         }

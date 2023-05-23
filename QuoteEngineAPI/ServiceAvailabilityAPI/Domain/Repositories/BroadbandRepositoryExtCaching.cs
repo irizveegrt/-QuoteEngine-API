@@ -32,6 +32,17 @@ namespace Domain.Repositories
             _memoryCache = memoryCache;
         }
 
+        /// <summary>
+        /// Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
+        /// </summary>
+        /// <remarks>
+        /// This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
+        /// If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
+        /// The retrieved data is then cached with a sliding expiration of 2 hours.
+        /// </remarks>
+        /// <returns>
+        /// A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
+        /// </returns>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
         {
 
@@ -47,9 +58,11 @@ namespace Domain.Repositories
                 {
                     dtos = await GetProviderMappingsFromStoredProc();
 
+                    // Set the cache options
                     var cacheOptions = new MemoryCacheEntryOptions()
-                        .SetSlidingExpiration(TimeSpan.FromMinutes(10));
+                           .SetSlidingExpiration(TimeSpan.FromHours(2));
 
+                    // Cache the data
                     _memoryCache.Set("ProviderMapping", dtos, cacheOptions);
                 }
             }
@@ -61,7 +74,15 @@ namespace Domain.Repositories
             _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Collected {dtos.Count()} Items from the cache");
             return dtos;
         }
-
+        
+        /// <summary>
+        /// This function retrieves a list of ProviderMappingDto objects from the database by executing a stored procedure.
+        /// It establishes a connection to the database, executes the stored procedure, and reads the results into a list of ProviderMappingDto objects.
+        /// If there are no results or an error occurs during the process, an exception is thrown and logged.
+        /// </summary>
+        /// <returns>A list of ProviderMappingDto objects containing the mapping information between providers and products.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
+        /// <exception cref="Exception">Thrown when an error occurs during the process.</exception>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMappingsFromStoredProc()
         {
 
@@ -98,6 +119,10 @@ namespace Domain.Repositories
                     }
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (65330f61-9f59-4ca3-aa25-1355c566f677) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex) 
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (77ab1c59-081f-4516-9eb6-1b136984b947) Exception: {ex.Message}");
@@ -106,6 +131,23 @@ namespace Domain.Repositories
 
             return dtos;
         }
+
+        /// <summary>
+        /// Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
+        /// </summary>
+        /// <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
+        /// <param name="quoteRequestLocationId">Optional parameter, default value is int.MinValue. If the value is greater than 0, a new SqlParameter with the name "QuoteRequestLocationID" will be added to the sqlCommand.</param>
+        /// <returns>Returns a SqlParameter object with the name "ErrInfo", which is an output parameter of SqlDbType.VarChar and has a size of -1.</returns>
+        /// <remarks>
+        /// The following parameters are added to the sqlCommand object:
+        /// - SessionID: Default value is 0.
+        /// - QuoteRequestLocationID: Only added if quoteRequestLocationId is greater than 0.
+        /// - MachineName: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
+        /// - AppCorrelationID: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
+        /// - ApplicationName: Value is _databaseOptions.ApplicationName, SqlDbType is SqlDbType.VarChar, Size is 100.
+        /// - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
+        /// - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
+        /// </remarks>
         protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
         {
             sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
