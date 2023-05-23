@@ -672,30 +672,7 @@ namespace ServiceAvailabilityAPI.Services
 
             return true;
         }
-        /*
-        /// <summary>
-        /// //Amortized cost: US 59634 Serviceability Provider: Calculate amortized cost for RENTAL/FINANCED HPBX Equipment and Standalone Equipment
-        /// </summary>
-        /// <param name="cost"></param>
-        /// <param name="product_billingType"></param>
-        /// <param name="term"></param>
-        /// <returns></returns>
-        private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
-        {
-            if (product_billingType == "FINANCED")
-            {
-                cost = (cost) / (12 * Convert.ToInt32(term));
-            }
-            else if (product_billingType == "RENTAL")
-            {
-                cost = (cost / (12 * 3));
-            }
-            else //PURCHASED
-            {
-                // use cms cost 
-            }
-            return cost;
-        } */
+        
 
         /// <summary>
         /// Queries the CMS API for equipment information based on the provided quote request location product ID.
