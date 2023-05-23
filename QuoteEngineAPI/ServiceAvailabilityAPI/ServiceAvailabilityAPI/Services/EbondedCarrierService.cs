@@ -34,6 +34,12 @@ using Domain.Model;
 
 namespace EbondedCarrier.Services
 {
+    /// <summary>
+    /// The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
+    /// such as location, quote request location product ID, and product details. This class contains methods to query prequalification status
+    /// for Comcast, Verizon, AT&T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
+    /// and carrier responses to the required data structures.
+    /// </summary>
     public class EbondedCarrierService
     {
         private readonly ILogger<EbondedCarrierService> _logger;
@@ -54,7 +60,11 @@ namespace EbondedCarrier.Services
             _napServicePort = napServicePort; 
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
         }
-
+        /// <summary>
+        /// Asynchronously updates the status of a quote request location product to "NoEbondedCarrierFound" and logs the information.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
+        /// <returns>A boolean value indicating the success of the operation.</returns>
         public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
         {
 
@@ -64,10 +74,10 @@ namespace EbondedCarrier.Services
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoEbondedCarrierFound.ToString());
 
             return true;
-
         }
 
         #region ComastPrequal
+
         /// <summary>
         /// <summary>
         /// Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
@@ -128,6 +138,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
         /// <summary>
         /// Queries Comcast for prequalification status of a location for a given quote request location product ID.
         /// </summary>
@@ -255,6 +266,7 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region VerizonPrequal
+
         /// <summary>
         /// Queries Verizon Prequalification status for a given ConnectedToFiberBroadbandEvent object.
         /// </summary>
@@ -288,8 +300,6 @@ namespace EbondedCarrier.Services
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
                 dto = await QueryVerzionPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
-
-
             }
             catch (NullReferenceException ex)
             {
@@ -311,6 +321,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
         /// <summary>
         /// Queries Verizon Prequalification API for a given location and quote request location product ID.
         /// </summary>
@@ -458,6 +469,14 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region AttPrequal
+
+        /// <summary>
+        /// Queries AT&T prequalification status for a given ConnectedToFiberBroadbandEvent object.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing information about the location and product IDs for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification status, quote request location product ID, and any error messages if applicable.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a required property of the ConnectedToFiberBroadbandEvent object is null.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected error occurs during the prequalification query.</exception>
         public async Task<EbondedCarrierResponse> QueryATTPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -507,6 +526,32 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries AT&T Prequal API for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing address information.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <returns>
+        /// An EbondedCarrierResponse object containing the following properties:
+        /// - QuoteRequestLocationProductId: The unique identifier for the quote request location product.
+        /// - RequestId: The unique identifier for the query request.
+        /// - PrequalResponse: A boolean indicating if the prequalification was successful or not.
+        /// - Status: A string representing the status of the query ("success" or "failed").
+        /// </returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Updates the quote detail status to PendingDirectCarrier.
+        /// 2. Saves the query request in the database.
+        /// 3. Generates an OAuth2 token for AT&T API.
+        /// 4. Creates an AT&T Prequal request object.
+        /// 5. Sends the request to the AT&T API and processes the response.
+        /// 6. Maps the AT&T response to a DataTable object.
+        /// 7. Saves the AT&T response in the database.
+        /// 8. Updates the quote detail status based on the result of the query.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected exception occurs during processing.</exception>
         public async Task<EbondedCarrierResponse> QueryATTPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -657,6 +702,7 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region SpectrumPrequal
+
         /// <summary>
         /// Queries the Spectrum Prequal service using the provided ConnectedToFiberBroadbandEvent object and returns an EbondedCarrierResponse.
         /// </summary>
@@ -717,6 +763,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
         /// <summary>
         /// Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
         /// </summary>
@@ -836,6 +883,20 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region BrightspeedPrequal
+
+        /// <summary>
+        /// Queries the Brightspeed Prequal service for a given ConnectedToFiberBroadbandEvent and returns an EbondedCarrierResponse.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information to query the Brightspeed Prequal service.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the results of the Brightspeed Prequal query.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a required property of the ConnectedToFiberBroadbandEvent is null.</exception>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input ConnectedToFiberBroadbandEvent for required properties.
+        /// 2. Calls the QueryBrightspeedPrequal method with the appropriate parameters.
+        /// 3. Handles any exceptions that may occur during the process and logs them.
+        /// 4. Returns the EbondedCarrierResponse with the results of the Brightspeed Prequal query.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryBrightspeedPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -862,8 +923,6 @@ namespace EbondedCarrier.Services
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
                 dto = await QueryBrightspeedPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
-
-
             }
             catch (NullReferenceException ex)
             {
@@ -885,6 +944,30 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries the Brightspeed Prequal service for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing the address information for the query.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <returns>
+        /// An EbondedCarrierResponse object containing the following properties:
+        /// - QuoteRequestLocationProductId: The unique identifier for the quote request location product.
+        /// - RequestId: The unique identifier for the query request.
+        /// - PrequalResponse: The serialized XML string of the Brightspeed response.
+        /// - Status: A string indicating the status of the query ("success" or "failed").
+        /// </returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Updates the quote detail status to "PendingDirectCarrier".
+        /// 2. Saves the query request and retrieves the request ID.
+        /// 3. Generates an OAuth2 access token for the Lumen API.
+        /// 4. Creates a Lumen request object and sets the necessary headers.
+        /// 5. Sends the request to the Lumen API and retrieves the Brightspeed response.
+        /// 6. If the response contains address validation data, maps it to an alternate address DataTable.
+        /// 7. Saves the Lumen response and updates the EbondedCarrierResponse object with the relevant data.
+        /// 8. If any exceptions occur, logs the error and updates the quote detail status to "FootprintFailed".
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryBrightspeedPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -995,6 +1078,18 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region LumenPrequal
+
+        /// <summary>
+        /// Queries Lumen prequalification for a given ConnectedToFiberBroadbandEvent.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information for the Lumen prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the prequalification result, status, and QuoteRequestLocationProductId.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input ConnectedToFiberBroadbandEvent.
+        /// 2. If the input is valid, calls the QueryLumenPrequal method with the event's Locations and the first QuoteRequestLocationProductId.
+        /// 3. Handles NullReferenceException and other exceptions, logging the errors and returning a failed EbondedCarrierResponse.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryLumenPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -1042,6 +1137,26 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries Lumen Prequal for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing address information.</param>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+        /// <returns>
+        /// An EbondedCarrierResponse object containing the status of the query, the request ID, the quote request location product ID, and the prequal response.
+        /// </returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Updates the quote detail status to PendingDirectCarrier.
+        /// 2. Saves the query request with the LumenPrequal service request type.
+        /// 3. Generates an OAuth2 access token for the Lumen API.
+        /// 4. Creates a Lumen request and header.
+        /// 5. Sends the request to the Lumen API and processes the response.
+        /// 6. Maps the Lumen response to an alternate address DataTable if applicable.
+        /// 7. Saves the Lumen response to the database.
+        /// 8. Updates the quote detail status to FootprintFailed if any exceptions occur.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -1151,6 +1266,18 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region FrontierPrequal
+
+        /// <summary>
+        /// Queries Frontier Prequal for a given ConnectedToFiberBroadbandEvent and returns an EbondedCarrierResponse.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information for the query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the query results.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input ConnectedToFiberBroadbandEvent.
+        /// 2. If the input is valid, calls the QueryFrontierPrequal method with the appropriate parameters.
+        /// 3. Handles NullReferenceException and other exceptions, logging the error and returning a failed EbondedCarrierResponse.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryFrontierPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -1198,6 +1325,31 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries the Frontier Prequal service for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing the address information to be queried.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <returns>
+        /// An EbondedCarrierResponse object containing the following properties:
+        /// - QuoteRequestLocationProductId: The unique identifier for the quote request location product.
+        /// - RequestId: The unique identifier for the request.
+        /// - PrequalResponse: The serialized XML string of the Frontier Prequal response.
+        /// - Status: A string indicating the status of the query, either "success" or "failed".
+        /// </returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Updates the quote detail status to PendingDirectCarrier.
+        /// 2. Saves the query request in the database.
+        /// 3. Maps the request to a Frontier request object.
+        /// 4. Sets up the necessary security and headers for the Frontier API call.
+        /// 5. Sends the request to the Frontier API and processes the response.
+        /// 6. Maps the Frontier response to an EbondedCarrierResponse object.
+        /// 7. Updates the quote detail status based on the success or failure of the query.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected exception occurs during processing.</exception>
         public async Task<EbondedCarrierResponse> QueryFrontierPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -1315,6 +1467,18 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region ZiplyPrequal
+
+        /// <summary>
+        /// Queries Ziply prequalification status for a given ConnectedToFiberBroadbandEvent.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information to query Ziply prequalification.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the prequalification status and other related information.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input ConnectedToFiberBroadbandEvent for null values and required fields.
+        /// 2. Calls the QueryZiplyPrequal method with the appropriate parameters.
+        /// 3. Handles NullReferenceException and other exceptions, logging the errors and returning a failed EbondedCarrierResponse.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryZiplyPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -1362,6 +1526,32 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries Ziply Prequal service for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing address information.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation.
+        /// The task result contains an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
+        /// </returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the start of the method execution.
+        /// 2. Updates the status of the quote detail to PendingDirectCarrier.
+        /// 3. Saves the query request in the database.
+        /// 4. Maps the request to a localserviceporequestLoopqualificationdsl object.
+        /// 5. Sets up the necessary headers and certificates for the API call.
+        /// 6. Calls the Ziply Prequal API and processes the response.
+        /// 7. Maps the response to a localserviceporesponseLoopqualificationdslresponse object.
+        /// 8. If the response contains alternate addresses, maps them to a DataTable.
+        /// 9. Saves the Ziply response in the database.
+        /// 10. Updates the status of the quote detail based on the success or failure of the API call.
+        /// 11. Returns an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected exception occurs during the execution of the method.</exception>
         public async Task<EbondedCarrierResponse> QueryZiplyPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -1478,6 +1668,18 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region WindstreamPrequal
+
+        /// <summary>
+        /// Queries the Windstream Prequal service for the given ConnectedToFiberBroadbandEvent and returns an EbondedCarrierResponse.
+        /// </summary>
+        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information for the Windstream Prequal query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing the EbondedCarrierResponse with the Prequal query result.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input ConnectedToFiberBroadbandEvent.
+        /// 2. If the input is valid, calls the QueryWindstreamPrequal method with the appropriate parameters.
+        /// 3. Handles NullReferenceException and other exceptions, logging the error and returning a failed EbondedCarrierResponse.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
         {
             EbondedCarrierResponse dto = null;
@@ -1525,6 +1727,28 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
+
+        /// <summary>
+        /// Queries Windstream Prequal for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">The location object containing the address information to be queried.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation.
+        /// The task result contains an EbondedCarrierResponse object with the status and prequal response information.
+        /// </returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the start of the method execution.
+        /// 2. Updates the quote detail status to PendingDirectCarrier.
+        /// 3. Saves the query request in the database.
+        /// 4. Creates a WindstreamRequest object and serializes it to JSON.
+        /// 5. Sends the serialized JSON request to the Windstream API.
+        /// 6. Deserializes the API response and checks for errors.
+        /// 7. Saves the Windstream response in the database.
+        /// 8. Updates the EbondedCarrierResponse object with the appropriate status and prequal response information.
+        /// 9. Handles NullReferenceException and other exceptions, logging the error and updating the quote detail status to EbondedCarrierFailed.
+        /// </remarks>
         public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
@@ -1613,6 +1837,20 @@ namespace EbondedCarrier.Services
         #endregion
         #region mappers
         #region Comcast
+
+        /// <summary>
+        /// Maps the Comcast response to a DataTable with the necessary columns and values.
+        /// </summary>
+        /// <param name="comcastResponse">The Comcast response object of type PrequalifyOrderResponseType.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable containing the mapped Comcast response data.</returns>
+        /// <remarks>
+        /// This function takes a Comcast response object, a request ID, and a quote location product ID as input parameters.
+        /// It then creates a new DataTable with the necessary columns and populates it with the data from the Comcast response object.
+        /// The function also sets some default values for certain columns in the DataTable.
+        /// Finally, it returns the populated DataTable.
+        /// </remarks>
         public DataTable ComcastResponseMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.ComcastTable();
@@ -1649,6 +1887,29 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+
+        /// <summary>
+        /// Maps the given requalResponse to a corresponding status, either "Passed" or "Failed".
+        /// </summary>
+        /// <param name="requalResponse">A string representing the requalification response.</param>
+        /// <returns>A string representing the mapped status, either "Passed" or "Failed".</returns>
+        /// <remarks>
+        /// The function uses a switch expression to map the requalResponse to the appropriate status.
+        /// The following requalResponses will result in a "Passed" status:
+        /// - "System Error"
+        /// - "Existing Comcast Network at Address"
+        /// - "Comcast Network in Close Proximity"
+        /// - "Comcast Service Nearby"
+        /// - "Comcast Services Identified at address"
+        /// - "In Comcast Territory"
+        /// - "Invalid Address - Zip Code in Comcast Territory"
+        ///
+        /// The following requalResponses will result in a "Failed" status:
+        /// - "Invalid Address - Zip Code not in Comcast Territory"
+        /// - "Not in Comcast Territory"
+        ///
+        /// Any other requalResponse will also result in a "Failed" status.
+        /// </remarks>
         public string comcastMappedStatus(string requalResponse)
         {
             return requalResponse switch
@@ -1667,6 +1928,14 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Verzion
+
+        /// <summary>
+        /// Maps a given Location object and quote-related IDs to a Verizon PrequalRequest object.
+        /// </summary>
+        /// <param name="location">A Location object containing address information.</param>
+        /// <param name="quoteID">An integer representing the quote ID.</param>
+        /// <param name="quotelocationID">An integer representing the quote location ID.</param>
+        /// <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         public EbondedCarrierRequest.Verizon.PrequalRequest VerizonRequestMapper(Location location, int quoteID, int quotelocationID)
         {
             EbondedCarrierRequest.Verizon.PrequalRequest VerizonRequestMapped = new EbondedCarrierRequest.Verizon.PrequalRequest();
@@ -1682,6 +1951,17 @@ namespace EbondedCarrier.Services
 
             return VerizonRequestMapped;
         }
+
+        /// <summary>
+        /// Maps a given prequalLocation object to a VerizonAddressMapper object by parsing and processing the address components.
+        /// </summary>
+        /// <param name="prequalLocation">A Location object containing the address information to be mapped.</param>
+        /// <returns>An EbondedCarrierRequest.Verizon.AddressInput object containing the mapped address components.</returns>
+        /// <remarks>
+        /// This function processes the input address by splitting it into its constituent parts, such as house number, street name, street type, etc.
+        /// It also handles cases where the address is provided in multiple lines or contains sub-location information.
+        /// The function uses various data structures and repositories to identify and map the address components correctly.
+        /// </remarks>
         public EbondedCarrierRequest.Verizon.AddressInput VerizonAddressMapper(Location prequalLocation)
         {
             EbondedCarrierRequest.Verizon.AddressInput address = new EbondedCarrierRequest.Verizon.AddressInput();
@@ -1960,7 +2240,6 @@ namespace EbondedCarrier.Services
                                         if (!string.IsNullOrEmpty(sCurSubLocVal))
                                             address.structureValue += " " + sCurSubLocVal;
                                     }
-
                                     break;
                             }
                         }
@@ -2035,6 +2314,21 @@ namespace EbondedCarrier.Services
 
             return address;
         }
+
+        /// <summary>
+        /// Maps a VerizonResponse.ResponseObject to an EbondedCarrierRequest.Verizon.PrequalRequest object.
+        /// </summary>
+        /// <param name="verizonMappedResponse">The VerizonResponse.ResponseObject containing the address information to be mapped.</param>
+        /// <param name="quoteID">The quote ID to be used for generating the messageId in the PrequalRequest object.</param>
+        /// <param name="location">The Location object containing the state and zip code information to be used in the PrequalRequest object.</param>
+        /// <returns>An EbondedCarrierRequest.Verizon.PrequalRequest object with the mapped address information from the VerizonResponse.ResponseObject.</returns>
+        /// <remarks>
+        /// This function takes a VerizonResponse.ResponseObject and maps its address information to an EbondedCarrierRequest.Verizon.PrequalRequest object.
+        /// It also sets the messageId, interactDate, companyCode, stateOrProvince, and workingTelephoneNumber properties of the PrequalRequest object.
+        /// If the exactMatchAddressIndicator property of the VerizonResponse.ResponseObject is "No", the function will attempt to find the best matching address
+        /// based on house number, street name, city, and zip code. If a matching address is found, it will be used to populate the address properties of the
+        /// PrequalRequest object. If no matching address is found, the function will return a PrequalRequest object with an empty address.
+        /// </remarks>
         public EbondedCarrierRequest.Verizon.PrequalRequest VerizonAutoAddressMapper(VerizonResponse.ResponseObject verizonMappedResponse, int quoteID, Location location)
         {
             EbondedCarrierRequest.Verizon.PrequalRequest prequalRequest = new EbondedCarrierRequest.Verizon.PrequalRequest();
@@ -2131,6 +2425,20 @@ namespace EbondedCarrier.Services
             }
             return prequalRequest;
         }
+
+        /// <summary>
+        /// Maps the Verizon response to a DataTable and handles alternate addresses.
+        /// </summary>
+        /// <param name="verizonResponse">The Verizon response object to be mapped.</param>
+        /// <param name="RequestID">The request ID associated with the Verizon response.</param>
+        /// <param name="QuoteLocationProductID">The quote location product ID associated with the Verizon response.</param>
+        /// <param name="altAddressIn">The input DataTable containing alternate addresses.</param>
+        /// <param name="altAddressOut">The output DataTable containing alternate addresses after processing.</param>
+        /// <returns>A DataTable containing the mapped Verizon response data.</returns>
+        /// <remarks>
+        /// This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
+        /// It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
+        /// </remarks>
         public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, out DataTable altAddressOut)
         {
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
@@ -2254,9 +2562,6 @@ namespace EbondedCarrier.Services
                                 responseRow["GraniteSpeed"] = "";
                                 responseRow["GraniteSpeedUnit"] = "";
 
-
-
-
                                 if (verizonMappedResponse.address != null)
                                 {
                                     //map alt adress
@@ -2345,8 +2650,6 @@ namespace EbondedCarrier.Services
                                 verizonResponseTable.Rows.Add(responseRow);
                             }
                         }
-
-
                     }
                     else
                     {
@@ -2520,6 +2823,17 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Att
+
+        /// <summary>
+        /// Generates an AT&T prequalification request object based on the provided location and quote request location product ID.
+        /// </summary>
+        /// <param name="location">A Location object containing the address information for the prequalification request.</param>
+        /// <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
+        /// <returns>An EbondedCarrierRequest.Att.AttPrequal object containing the AT&T prequalification request data.</returns>
+        /// <remarks>
+        /// This function creates an AT&T prequalification request object by initializing and populating its properties with the provided location and quote request location product ID.
+        /// The function also creates and populates related objects such as Site, Place, and Service, which are required for the prequalification request.
+        /// </remarks>
         public EbondedCarrierRequest.Att.AttPrequal GetAttQualrequest(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierRequest.Att.AttPrequal attrequest = new EbondedCarrierRequest.Att.AttPrequal();
@@ -2539,9 +2853,20 @@ namespace EbondedCarrier.Services
             SiteDetails.service.Add(service);
             attrequest.site.Add(SiteDetails);
 
-
             return attrequest;
         }
+
+        /// <summary>
+        /// Maps a Location object to an EbondedCarrierRequest.Att.UnfieldedAddress object.
+        /// </summary>
+        /// <param name="location">The Location object containing the address information to be mapped.</param>
+        /// <returns>An EbondedCarrierRequest.Att.UnfieldedAddress object with the mapped address information from the Location object.</returns>
+        /// <remarks>
+        /// This function takes a Location object as input and creates a new EbondedCarrierRequest.Att.UnfieldedAddress object.
+        /// It then maps the properties of the Location object (City, State, Zip, and Street) to the corresponding properties of the
+        /// EbondedCarrierRequest.Att.UnfieldedAddress object (city, state, postalCode, and addressLine).
+        /// The city property is converted to uppercase before being assigned to the mappedLocation object.
+        /// </remarks>
         public EbondedCarrierRequest.Att.UnfieldedAddress attAdressMapper(Location location)
         {
             EbondedCarrierRequest.Att.UnfieldedAddress mappedLocation = new EbondedCarrierRequest.Att.UnfieldedAddress();
@@ -2551,8 +2876,18 @@ namespace EbondedCarrier.Services
             mappedLocation.addressLine = location.Street;
 
             return mappedLocation;
-
         }
+
+        /// <summary>
+        /// Maps the AT&T response to a DataTable and returns it. Also maps alternate addresses to an output DataTable.
+        /// </summary>
+        /// <param name="attResponse">The AT&T response object containing site and service availability information.</param>
+        /// <param name="location">The location object containing address information.</param>
+        /// <param name="attAltAddresses">The AT&T alternate addresses object containing alternate address information.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="altAddress">The output DataTable containing alternate address information.</param>
+        /// <returns>A DataTable containing the mapped AT&T response information.</returns>
         public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.attAltAddress attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -2604,7 +2939,6 @@ namespace EbondedCarrier.Services
 
                     if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
                     {
-
                         var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).ToList();
                         decimal downloadSpeed = 0;
                         decimal uploadSpeed = 0;
@@ -2667,7 +3001,6 @@ namespace EbondedCarrier.Services
                     }
                     else if (!DryloopAdded && (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("VDSL") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("IPDSL")))
                     {
-
                         var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("VDSL")).ToList();
                         speedlist.AddRange(attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("IPDSL")).ToList());
                         decimal downloadSpeed = 0;
@@ -2712,7 +3045,6 @@ namespace EbondedCarrier.Services
             }
             else
             {
-
                 responseRow = response.NewRow();
                 responseRow["RequestID"] = RequestID;
                 responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
@@ -2799,11 +3131,21 @@ namespace EbondedCarrier.Services
                 response.Rows.Add(responseRow);
             }
 
-
             return response;
         }
         #endregion
         #region Spectrum
+
+        /// <summary>
+        /// Maps a Location object to a PartnerCoaxCheckRequest object for use with the Spectrum API.
+        /// </summary>
+        /// <param name="location">A Location object containing the address information to be mapped.</param>
+        /// <returns>A PartnerCoaxCheckRequest object containing the mapped address information and necessary API credentials.</returns>
+        /// <remarks>
+        /// This function creates a new PartnerCoaxCheckRequest object and populates its properties with the necessary API credentials
+        /// and address information from the provided Location object. The resulting PartnerCoaxCheckRequest object can then be used
+        /// to make a request to the Spectrum API.
+        /// </remarks>
         private PartnerCoaxCheckRequest SpectrumRequestMapper(Location location)
         {
             PartnerCoaxCheckRequest MapperSpectrumRequest = new PartnerCoaxCheckRequest();
@@ -2818,9 +3160,21 @@ namespace EbondedCarrier.Services
             MapperSpectrumRequest.Body.searchzip5 = location.Zip;
 
             return MapperSpectrumRequest;
-
-
         }
+
+        /// <summary>
+        /// Maps the Spectrum prequalification response to a DataTable object.
+        /// </summary>
+        /// <param name="spectrumPrequalReponse">The PartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
+        /// <remarks>
+        /// This function takes a Spectrum prequalification response and maps its data to a new DataTable object.
+        /// The DataTable object is initialized with the SpectrumResponse schema from the _ebondedCarrierRepository.
+        /// The function then populates the DataRow object with the relevant data from the Spectrum prequalification response.
+        /// The DataRow object is then added to the DataTable, and the DataTable is returned.
+        /// </remarks>
         private DataTable SpectrumResponseMapper(PartnerCoaxCheckResponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
@@ -2862,6 +3216,12 @@ namespace EbondedCarrier.Services
             return dt;
         }
 
+        /// <summary>
+        /// Determines the mapped status based on the given color and status.
+        /// </summary>
+        /// <param name="color">A string representing the color. The function accepts "GREEN", "YELLOW", and "ORANGE" (case-insensitive) as valid colors.</param>
+        /// <param name="status">A string representing the current status. This parameter is not used in the function, but it is included for potential future use.</param>
+        /// <returns>Returns "Pass" if the color is "GREEN", "YELLOW", or "ORANGE" (case-insensitive). Returns "Failed" for any other color.</returns>
         public string spectrumMappedStatus(string color, string status)
         {
             if (color.ToUpper() == "GREEN")
@@ -2883,6 +3243,19 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Brightspeed
+
+        /// <summary>
+        /// Maps the Lumen prequal response to a DataTable with the necessary fields for Brightspeed.
+        /// </summary>
+        /// <param name="LumenPrequalReponse">The Lumen prequal response object containing the prequalification data.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable containing the mapped data from the Lumen prequal response for Brightspeed.</returns>
+        /// <remarks>
+        /// This function processes the Lumen prequal response and maps the relevant data to a DataTable with the necessary fields for Brightspeed.
+        /// It iterates through the response data, checking for qualified products and their respective download/upload speeds, and adds the data to the DataTable.
+        /// If no qualified products are found, the function adds a row to the DataTable with a "Failed" prequal status.
+        /// </remarks>
         public DataTable BrightspeedResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
@@ -3035,6 +3408,23 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Lumen
+
+        /// <summary>
+        /// Generates a Lumen tMLHeader object with predefined values and a unique TransportID.
+        /// </summary>
+        /// <remarks>
+        /// The LumenHeaderMapper function creates a tMLHeader object with the following properties:
+        /// - ApplicationType: "LSRPO"
+        /// - CorrelationID: A random integer value (in this case, always 1)
+        /// - ApplicationVersion: "1.0"
+        /// - TrackID: A random integer value (in this case, always 1)
+        /// - TransportID: A unique string composed of "EMBQG09_GRANITE", the current date and time in ISO 8601 format, and a random integer value (in this case, always 2) padded to 3 digits with leading zeros
+        /// - From: "G09_GRANITE"
+        /// - To: "EMBQ"
+        /// - SendTimestamp: The current date and time
+        /// - RetryCount: "0"
+        /// </remarks>
+        /// <returns>A tMLHeader object with the specified properties.</returns>
         public ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader LumenHeaderMapper()
         {
             ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader tmlheader;
@@ -3056,9 +3446,19 @@ namespace EbondedCarrier.Services
             };
 
             return tmlheader;
-
-
         }
+
+        /// <summary>
+        /// Maps a given Location object and quoteLocationProductID to a LSR_PO_REQ object.
+        /// </summary>
+        /// <param name="location">A Location object containing address information.</param>
+        /// <param name="quoteLocationProductID">An integer representing the quote location product ID.</param>
+        /// <returns>A LSR_PO_REQ object containing the mapped information from the input parameters.</returns>
+        /// <remarks>
+        /// This function creates a new LSR_PO_REQ object and maps the input Location object and quoteLocationProductID
+        /// to its properties. It also creates and maps other related objects such as EbondedCarrierRequest.Verizon.AddressInput,
+        /// LSR_INQUIRY_HDR_Type, LOOP_QUAL_REQ, and SVC_ADDR_GRP.
+        /// </remarks>
         public LSR_PO_REQ LumenRequestMapper(Location location, int quoteLocationProductID)
         {
             LSR_PO_REQ lpr = new LSR_PO_REQ();
@@ -3109,9 +3509,21 @@ namespace EbondedCarrier.Services
 
 
             return lpr;
-
-
         }
+
+        /// <summary>
+        /// Maps the Lumen prequalification response to a DataTable.
+        /// </summary>
+        /// <param name="LumenPrequalReponse">The Lumen prequalification response object.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable containing the mapped Lumen prequalification response data.</returns>
+        /// <remarks>
+        /// This function processes the Lumen prequalification response and maps the relevant data to a DataTable.
+        /// The DataTable includes information such as address, city, state, zip code, interaction date, company code,
+        /// transaction number, exact match address indicator, qualified product, qualification message, maximum download
+        /// and upload speeds, prequalification status, and various Granite product details.
+        /// </remarks>
         public DataTable LumenResponseMapper(LSR_PO_RESP LumenPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
@@ -3266,6 +3678,17 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+
+        /// <summary>
+        /// Maps Lumen alternate addresses to a DataTable.
+        /// </summary>
+        /// <param name="LumenAltAddress">An array of SVC_ADDR_RANGE objects representing Lumen alternate addresses.</param>
+        /// <returns>A DataTable containing the mapped alternate addresses with columns for Address, houseNumber, houseNumberSuffix, streetPrefix, streetName, streetSuffix, Thoroughfare, unitType, unitValue, elevationType, elevationValue, structureType, structureValue, rangeStartNumber, rangeEndNumber, rangeSideType, City, State, and ZipCode.</returns>
+        /// <remarks>
+        /// This function iterates through the given LumenAltAddress array and creates a new DataRow for each address.
+        /// It then populates the DataRow with the appropriate address information from the SVC_ADDR_RANGE object.
+        /// The DataRow is added to the DataTable, which is returned at the end of the function.
+        /// </remarks>
         public DataTable LumenAltAddressMapper(SVC_ADDR_RANGE[] LumenAltAddress)
         {
             DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -3303,6 +3726,22 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Frontier/Ziply
+
+        /// <summary>
+        /// Generates a Frontier tMLHeader object with predefined values and current timestamp.
+        /// </summary>
+        /// <returns>
+        /// A ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader object with the following properties:
+        /// - ApplicationType: "TMLAPP"
+        /// - CorrelationID: "1"
+        /// - ApplicationVersion: "1.0"
+        /// - TrackID: "1"
+        /// - TransportID: A unique string composed of "FTRPOGTFTRP", current timestamp in ISO 8601 format, and a 3-digit padded number (iRandomValue + 1)
+        /// - From: "GTFTRPO"
+        /// - To: "FTRPO"
+        /// - SendTimestamp: Current DateTime
+        /// - RetryCount: "0"
+        /// </returns>
         public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader FrontierHeaderTml()
         {
             const int iRandomValue = 1;
@@ -3321,8 +3760,26 @@ namespace EbondedCarrier.Services
             };
 
             return _tmlHeader;
-
         }
+
+        /// <summary>
+        /// Generates a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI.
+        /// </summary>
+        /// <returns>
+        /// A tMLHeader object with the following properties set:
+        /// - ApplicationType: "TMLAPP"
+        /// - CorrelationID: "1"
+        /// - ApplicationVersion: "1.0"
+        /// - TrackID: "1"
+        /// - TransportID: A unique string composed of "FTRPOGTFTRP", the current date and time in ISO 8601 format, and a padded random value.
+        /// - From: "GTNWFPO"
+        /// - To: "NWFPO"
+        /// - SendTimestamp: The current date and time.
+        /// - RetryCount: "0"
+        /// </returns>
+        /// <remarks>
+        /// This function is used to create a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI when communicating with Frontier.
+        /// </remarks>
         public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader ZiplyHeaderTml()
         {
             const int iRandomValue = 1;
@@ -3341,8 +3798,14 @@ namespace EbondedCarrier.Services
             };
 
             return _tmlHeader;
-
         }
+
+        /// <summary>
+        /// Creates and returns a FrontierSoapHeader.SecurityHeader object with pre-defined username and password.
+        /// </summary>
+        /// <returns>
+        /// A FrontierSoapHeader.SecurityHeader object with the "grntuser" as the username and "grntpwd" as the password.
+        /// </returns>
         public FrontierSoapHeader.SecurityHeader FrontierHeaderSecurity()
         {
             var securityHeader = new FrontierSoapHeader.SecurityHeader
@@ -3355,8 +3818,19 @@ namespace EbondedCarrier.Services
             };
 
             return securityHeader;
-
         }
+
+        /// <summary>
+        /// Maps a given location, request ID, and Ziply flag to a localserviceporequestLoopqualificationdsl object.
+        /// </summary>
+        /// <param name="location">A Location object containing address information.</param>
+        /// <param name="RequestID">An integer representing the request ID.</param>
+        /// <param name="isZiply">A boolean flag indicating if the request is for Ziply.</param>
+        /// <returns>A localserviceporequestLoopqualificationdsl object with mapped values from the input parameters.</returns>
+        /// <remarks>
+        /// This function takes a Location object, request ID, and Ziply flag as input and maps them to a new localserviceporequestLoopqualificationdsl object.
+        /// The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
+        /// </remarks>
         public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID, bool isZiply)
         {
             localserviceporequestLoopqualificationdsl mappedRequest = new localserviceporequestLoopqualificationdsl();
@@ -3424,9 +3898,20 @@ namespace EbondedCarrier.Services
             mappedRequest.location = requestLocation;
 
             return mappedRequest;
-
-
         }
+
+        /// <summary>
+        /// Maps the Frontier prequalification response to a DataTable.
+        /// </summary>
+        /// <param name="FrontierPrequalReponse">The Frontier prequalification response object.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>
+        /// <remarks>
+        /// This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.
+        /// It then processes the response data and maps it to a DataTable with appropriate column names and values.
+        /// The function handles different cases for the response data, such as when the response contains multiple products or when the prequalification status is "Failed".
+        /// </remarks>
         public DataTable FrontierResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
@@ -3590,6 +4075,18 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+
+        /// <summary>
+        /// Maps the response from FrontierPrequalReponse to a DataTable containing the necessary information for further processing.
+        /// </summary>
+        /// <param name="FrontierPrequalReponse">The response object containing the prequalification data from Frontier.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <returns>A DataTable containing the mapped response data.</returns>
+        /// <remarks>
+        /// This function processes the FrontierPrequalReponse object and extracts relevant information such as address, product details, and speed information.
+        /// It then maps this information to a new DataTable with the appropriate columns and returns the populated DataTable.
+        /// </remarks>
         public DataTable ZiplyResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
@@ -3754,6 +4251,34 @@ namespace EbondedCarrier.Services
 
             return dt;
         }
+
+        /// <summary>
+        /// Maps the Frontier alternate address information from the given Locations array to a DataTable.
+        /// </summary>
+        /// <param name="Locations">An array of localserviceporesponseLoopqualificationdslresponseLocation objects containing address information.</param>
+        /// <returns>A DataTable containing the mapped alternate address information for each location in the Locations array.</returns>
+        /// <remarks>
+        /// The returned DataTable will have the following columns:
+        /// - Address: The full address as a string.
+        /// - houseNumber: The house number as a string.
+        /// - houseNumberSuffix: An empty string.
+        /// - streetPrefix: The street prefix as a string.
+        /// - streetName: The street name as a string.
+        /// - streetSuffix: An empty string.
+        /// - Thoroughfare: The thoroughfare as a string.
+        /// - unitType: The unit type as a string.
+        /// - unitValue: The unit value as a string.
+        /// - elevationType: The elevation type as a string.
+        /// - elevationValue: The elevation value as a string.
+        /// - structureType: The structure type as a string.
+        /// - structureValue: The structure value as a string.
+        /// - rangeStartNumber: An empty string.
+        /// - rangeEndNumber: An empty string.
+        /// - rangeSideType: An empty string.
+        /// - City: The city as a string.
+        /// - State: The state as a string.
+        /// - ZipCode: The zip code as a string.
+        /// </remarks>
         public DataTable MapFrontierAltAddress(localserviceporesponseLoopqualificationdslresponseLocation[] Locations)
         {
             DataTable altAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -3788,6 +4313,16 @@ namespace EbondedCarrier.Services
 
             return altAddress;
         }
+
+        /// <summary>
+        /// GetPrequalLoopStatDescription is a function that takes an input string and returns a Tuple containing two strings: ret and loopStatus.
+        /// The input string represents a code that corresponds to a specific description and loop status.
+        /// </summary>
+        /// <param name="input">A string representing a code that corresponds to a specific description and loop status.</param>
+        /// <returns>A Tuple containing two strings: ret and loopStatus. ret represents the description of the input code, and loopStatus represents the loop status of the input code.</returns>
+        /// <example>
+        /// For example, if the input string is "A", the function will return a Tuple with ret = "Fiber to Premise" and loopStatus = "No Service Available".
+        /// </example>
         public static Tuple<string, string> GetPrequalLoopStatDescription(string input)
         {
             string ret = string.Empty;
@@ -3856,6 +4391,17 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region WindStream
+        /// <summary>
+        /// Maps a Location object to a WindstreamRequest object.
+        /// </summary>
+        /// <param name="RequestLocation">A Location object containing the address and other relevant information.</param>
+        /// <returns>A WindstreamRequest object with the mapped data from the Location object.</returns>
+        /// <remarks>
+        /// The WindstreamRequestMapper function creates a new WindstreamRequest object and populates its properties with data from the provided Location object.
+        /// It sets the UserInfo properties (Username and Password) from the WindstreamAPIConfig configuration.
+        /// The Address properties (AddressLine, City, State, and Zip) are set from the corresponding properties of the RequestLocation object.
+        /// The Options properties (Modem_rental, Bandwidth_needed, and Static_ips) are set with default values or values from the RequestLocation object.
+        /// </remarks>
         EbondedCarrierRequest.Windstream.WindstreamRequest WindstreamRequestMapper(Location RequestLocation)
         {
             EbondedCarrierRequest.Windstream.WindstreamRequest windstreamRequest = new EbondedCarrierRequest.Windstream.WindstreamRequest();
@@ -3880,6 +4426,20 @@ namespace EbondedCarrier.Services
             return windstreamRequest;
         }
 
+        /// <summary>
+        /// Maps the WindstreamPrequalResponse object to a DataTable with the necessary columns and values.
+        /// </summary>
+        /// <param name="Response">The WindstreamPrequalResponse object containing the response data from the Windstream API.</param>
+        /// <param name="requestID">The unique identifier for the request.</param>
+        /// <param name="locationProductID">The unique identifier for the location product.</param>
+        /// <returns>A DataTable containing the mapped response data with the necessary columns and values.</returns>
+        /// <remarks>
+        /// This function takes a WindstreamPrequalResponse object, requestID, and locationProductID as input parameters.
+        /// It creates a new DataTable with the necessary columns and populates it with the data from the WindstreamPrequalResponse object.
+        /// If the response status is "ERROR", the function sets the appropriate error values in the DataTable.
+        /// If the response status is not "ERROR", the function sets the appropriate success values in the DataTable.
+        /// The function returns the populated DataTable.
+        /// </remarks>
         DataTable WindstreamResponseMapper(WindstreamResponse.WindstreamPrequalResponse Response, int requestID, int locationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.WindstreamResponse();

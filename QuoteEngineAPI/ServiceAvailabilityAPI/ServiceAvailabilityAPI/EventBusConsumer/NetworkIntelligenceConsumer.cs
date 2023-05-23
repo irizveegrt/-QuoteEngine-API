@@ -23,6 +23,18 @@ using Polly;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// NetworkIntelligenceConsumer class implements IConsumer interfaces for ConnectedToFiberBroadbandEvent and ConnectedToFiberBroadbandHPEvent.
+    /// It is responsible for consuming and processing ConnectedToFiberBroadbandEvent and ConnectedToFiberBroadbandHPEvent messages, and interacting with various services such as NetworkIntelligenceService, CarriersService, PimService, and CmsService.
+    /// </summary>
+    /// <remarks>
+    /// The class contains the following methods:
+    /// - Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context): Asynchronously consumes ConnectedToFiberBroadbandHPEvent messages, logs information about the event, processes the BroadBand, and sends a MessageAccepted response.
+    /// - Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context): Asynchronously consumes and processes a ConnectedToFiberBroadbandEvent message, logs the entering and response of the function, and handles exceptions (NullReferenceException and generic Exception).
+    /// - ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent): Processes the broadband event by location for NI, BS, and CarrierService. Once NI with carrier is there, PIM and CMS calls are performed by product-wise of that location. It also includes setting the ReadFlag (aka Default flag) to 't' among multiple existence of carriers.
+    /// - AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger): Awakens and checks the health of downstream APIs if the last call timestamp is not set or if it has been more than 20 minutes since the last call.
+    /// - callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger): Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+    /// </remarks>
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>
     {
         public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider, 
@@ -47,6 +59,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes ConnectedToFiberBroadbandHPEvent messages from ConsumeContext, logs information about the event, processes the BroadBand and sends a MessageAccepted response.
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the ConnectedToFiberBroadbandHPEvent message to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <exception cref="NullReferenceException">Thrown if a null reference is encountered while consuming the event.</exception>
+        /// <exception cref="Exception">Thrown if any other unhandled exception occurs while consuming the event.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context)
         {
             try
@@ -69,6 +88,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes and processes a ConnectedToFiberBroadbandEvent message.
+        /// Logs the entering and response of the function, and handles exceptions (NullReferenceException and generic Exception).
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the ConnectedToFiberBroadbandEvent message to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// The function logs an "Enter" message and performs the following steps:
+        /// 1. Calls ProcessBroadBand with the event message.
+        /// 2. Sends a response with the MessageAccepted event and the consumed message's Id.
+        /// If a NullReferenceException occurs, logs a critical message with a specific error code and exception details.
+        /// If any other exception occurs, logs a critical message with a different error code and the exception message.
+        /// </remarks>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
             try
@@ -90,13 +122,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadnad Unhanlded Exception: {ex.Message}");
             }
         }
+
         /// <summary>
-        /// ProcessBroadband is process by location for NI, BS and CarrierService
+        /// Processes the broadband request by querying various APIs, finding the cheapest product, and invoking CMS API for each product in NI, BS and CarrierService.
         /// Once NI with carrier is there; PIM and CMS call is performed by productwise of that location. 
         /// It also includes to set ReadFlag (aka Default flag) to set to 't' among multiple existence of carriers
         /// </summary>
-        /// <param name="connectedToFiberBroadbandEvent"></param>
-        /// <returns></returns>
+        /// <param name="connectedToFiberBroadbandEvent">An object implementing the IBBRequest interface, containing information about the broadband request.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Creates a ConnectedToFiberBroadbandResponseEvent object and populates it with data from the input IBBRequest object.
+        /// 2. Queries the Network Intelligence API for broadband information.
+        /// 3. Queries the BB Market Type based on the location's zip code.
+        /// 4. If the Network Intelligence API query is successful, queries the Building Silver API for broadband information.
+        /// 5. If the Building Silver API query is successful, queries the Ebonded Vendors.
+        /// 6. For each product ID in the QuoteRequestLocationProductIds, queries the PIM service for broadband information and finds the cheapest product.
+        /// 7. Invokes the CMS API for each product ID with the cheapest product flag set to true.
+        /// 8. Logs the exit information.
+        /// 9. Sends the ConnectedToFiberBroadbandResponseEvent object to the ServiceResponseBBQueue.
+        /// </remarks>
         public async Task ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent )
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
@@ -162,6 +207,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -180,6 +234,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             try

@@ -22,6 +22,21 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// DIAResumableQuoteConsumer class is responsible for listening to ServiceAvailabilityDIARequestEvent and ServiceAvailabilityDIARequestHPEvent messages,
+    /// processing their data, and interacting with MS and PIM APIs.
+    /// It asynchronously consumes events, handles exceptions with appropriate logging, and publishes the generated responses to the message queue.
+    /// The AwakeDownstreamAPIs method is used for calling the health check APIs of downstream services, according to the time elapsed requirements.
+    /// </summary>
+    /// <remarks>
+    /// This class includes the following methods:
+    /// - MSProductType: Determines the MS product type based on the given product type.
+    /// - ConvertToMBPSMS: Converts the speed value to Mbps based on the given unit.
+    /// - ConfigString: Generates the configuration string for the given productFamily, productType, productAccess, and speed.
+    /// - Consume: Asynchronously processes the ServiceAvailabilityDIARequestEvent and handles exceptions by logging them.
+    /// - AwakeDownstreamAPIs: Calls the health check API of downstream services with respect to time elapsed requirements.
+    /// - callHealthCheckAPIS: Performs the health check of specified API endpoints and logs the results.
+    /// </remarks>
     public class DIAResumableQuoteConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>
     {
         #region Fields
@@ -103,7 +118,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : string.Empty;
 
                 return config;
-
             }
             else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
                 productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
@@ -117,12 +131,18 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : string.Empty;
 
                 return config;
-
             }
 
             return string.Empty;
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestEvent and processes its data.
+        /// This method handles exceptions by logging them and marking affected Quote Requests as Manual Review Needed.
+        /// Additionally, it strives to always respond with MessageAccepted indicating the message has been received.
+        /// </summary>
+        /// <param name="context">ConsumeContext object containing the ServiceAvailabilityDIARequestEvent message that needs to be handled.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             try
@@ -224,6 +244,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestHP event by processing the request, making appropriate service calls and
+        /// sending the generated ServiceAvailabilityDIAResponseEvent to the appropriate message queue.
+        /// </summary>
+        /// <param name="context">The ConsumeContext for the ServiceAvailabilityDIARequestHPEvent to be processed.</param>
+        /// <returns>An awaitable Task.</returns>
+        /// <remarks>
+        /// This function:
+        /// - Logs the entrance and exit of the function with the serialized context.
+        /// - Creates a ServiceAvailabilityDIAResponseEvent object and fills the required data.
+        /// - Makes MSPostRFQ, MSGetRFQ, and PIM API calls using the _diaService object.
+        /// - Wakes up downstream APIs if not already awake.
+        /// - Sends the generated ServiceAvailabilityDIAResponseEvent to the appropriate message queue.
+        /// - Responds to the context with a MessageAccepted object.
+        /// - Handles NullReferenceException and Exception cases with appropriate logging of error messages and stack traces.
+        /// </remarks>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
             try { 
@@ -301,7 +337,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
-
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<DIAResumableQuoteConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -320,6 +364,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<DIAResumableQuoteConsumer> _logger)
         {
             try

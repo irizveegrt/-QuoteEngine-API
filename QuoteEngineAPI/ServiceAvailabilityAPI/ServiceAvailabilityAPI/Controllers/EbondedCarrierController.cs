@@ -62,6 +62,11 @@ namespace ServiceAvailabilityAPI.Controllers
             _broadbandRepository = broadbandRepository;
         }
 
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
         {
@@ -73,6 +78,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Verizon prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Verizon")]
         public async Task<EbondedCarrierResponse> VerizonPrequalQuery(ConnectedToFiberBroadbandEvent VerizonPrequal)
         {
@@ -85,6 +96,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles ATT prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("ATT")]
         public async Task<EbondedCarrierResponse> ATTPrequalQuery(ConnectedToFiberBroadbandEvent AttPrequalRequest)
         {
@@ -98,6 +115,12 @@ namespace ServiceAvailabilityAPI.Controllers
                 return result;
             }
         }
+
+        /// <summary>
+        /// Handles Spectrum prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Spectrum")]
         public async Task<EbondedCarrierResponse> SpectrumPrequalQuery(ConnectedToFiberBroadbandEvent SpectrumPrequalRequest)
         {
@@ -109,6 +132,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Lumen")]
         public async Task<EbondedCarrierResponse> lumenPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
         {
@@ -120,6 +149,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Brightspeed")]
         public async Task<EbondedCarrierResponse> BrightspeedPrequalQuery(ConnectedToFiberBroadbandEvent LumenPrequalRequest)
         {
@@ -131,6 +166,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Frontier")]
         public async Task<EbondedCarrierResponse> FrontierPrequalQuery(ConnectedToFiberBroadbandEvent FrontierPrequalRequest)
         {
@@ -143,6 +184,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Ziply")]
         public async Task<EbondedCarrierResponse> ZiplyPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
         {
@@ -155,6 +202,12 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Handles Comcast prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Windstream")]
         public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(ConnectedToFiberBroadbandEvent WindstreamPrequalRequest)
         {
@@ -168,6 +221,23 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
+        /// <summary>
+        /// Queries the PIM API for Broadband information based on the given parameters.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <param name="zipcode">The zipcode for the location of the quote request.</param>
+        /// <param name="quoteBusinessUnit">The business unit associated with the quote request.</param>
+        /// <returns>A PimResponse object containing the results of the PIM API query.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the quoteRequestLocationProductId for informational purposes.
+        /// 2. Retrieves the market type based on the provided zipcode.
+        /// 3. Updates the quote detail status to ProductandPricingPending.
+        /// 4. Retrieves a list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
+        /// 5. If the list is not empty, iterates through the list and processes each Connected2FiberResponseDto object based on the GraniteVendor value.
+        /// 6. If the list is empty, updates the quote detail status to NoCarrierFound.
+        /// 7. Returns the PimResponse object containing the results of the PIM API query.
+        /// </remarks>
         [HttpPost("BB Pim Call")]
         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
         {

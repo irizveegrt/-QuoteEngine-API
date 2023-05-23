@@ -24,9 +24,24 @@ namespace ServiceAvailabilityAPI.Repositories
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 		}
-		#region SaveResponses
-		#region Comcast
-		public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse)
+        #region SaveResponses
+        #region Comcast
+
+        /// <summary>
+        /// Asynchronously saves the Comcast prequalification response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="comcastPrequalResponse">A DataTable containing the Comcast prequalification response data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the comcastPrequalResponse parameter is null. If it is, logs an error and returns false.
+        /// 2. Creates a new DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString from the _databaseOptions.
+        /// 4. Executes the "Serviceability.SaveComcastPrequalResponse" stored procedure asynchronously with the specified parameters and a command timeout of 600 seconds.
+        /// 5. Checks if the "@ErrInfo" output parameter has a value. If it does, logs an error and returns false.
+        /// 6. If no errors occurred, returns true.
+        /// </remarks>
+        public async Task<bool> SaveComcastRepsonse(DataTable comcastPrequalResponse)
 
 		{
 			if (comcastPrequalResponse == null)
@@ -61,10 +76,26 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 
-	
-		#endregion
-		#region Verizon
-		public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
+
+        #endregion
+        #region Verizon
+
+        /// <summary>
+        /// Asynchronously saves the Verizon prequalification response and alternative address information to the database.
+        /// </summary>
+        /// <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
+        /// <param name="AltAddress">A DataTable containing the alternative address information.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the verizonPrequalResponse parameter is null. If it is, logs an error and returns false.
+        /// 2. Creates a new DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveVerizonPrequalResponse" stored procedure asynchronously with the provided parameters and a command timeout of 600 seconds.
+        /// 5. Checks if the "@ErrInfo" output parameter has a value. If it does, logs an error with the error information and return code, and returns false.
+        /// 6. If no errors are encountered, returns true.
+        /// </remarks>
+        public async Task<bool> SaveVerizonReponse(DataTable verizonPrequalResponse, DataTable AltAddress)
 		{
 			if (verizonPrequalResponse == null)
 			{
@@ -96,9 +127,25 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Att
-		public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
+        #endregion
+        #region Att
+
+        /// <summary>
+        /// Asynchronously saves AT&T prequalification response and alternative address information to the database.
+        /// </summary>
+        /// <param name="attPrequalResponse">A DataTable containing AT&T prequalification response data.</param>
+        /// <param name="altAdress">A DataTable containing alternative address data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Validates the input parameters.
+        /// 2. Creates a DynamicParameters object and populates it with the input data.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveATTPrequalResponse" stored procedure with the provided parameters.
+        /// 5. Checks for any errors returned by the stored procedure and logs them if present.
+        /// 6. Returns true if the save operation was successful, otherwise returns false.
+        /// </remarks>
+        public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
 		{
 			if (attPrequalResponse == null)
 			{
@@ -130,9 +177,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Spectrum
-		public async Task<bool> SaveSpetrumRepsonse(DataTable spectrumPrequalResponse)
+        #endregion
+        #region Spectrum
+
+        /// <summary>
+        /// Asynchronously saves the Spectrum Prequal Response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="spectrumPrequalResponse">A DataTable containing the Spectrum Prequal Response data to be saved.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation. Returns true if the save is successful, false otherwise.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the input DataTable is null, logs an error and returns false if it is.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveSpectrumPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks the output parameters for any error information, logs the error and returns false if any error is found.
+        /// 6. Returns true if the save operation is successful.
+        /// </remarks>
+        public async Task<bool> SaveSpetrumRepsonse(DataTable spectrumPrequalResponse)
 		{
 			if (spectrumPrequalResponse == null)
 			{
@@ -163,9 +225,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Lumen
-		public async Task<bool> SaveLumenRepsonse(DataTable LumenPrequalResponse)
+        #endregion
+        #region Lumen
+
+        /// <summary>
+        /// Asynchronously saves the Lumen prequalification response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="LumenPrequalResponse">A DataTable containing the Lumen prequalification response data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the LumenPrequalResponse parameter is null. If it is, logs an error and returns false.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveLumenPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks if there are any errors returned from the stored procedure. If there are, logs the error and returns false.
+        /// 6. If no errors are encountered, returns true.
+        /// </remarks>
+        public async Task<bool> SaveLumenRepsonse(DataTable LumenPrequalResponse)
 		{
 			if (LumenPrequalResponse == null)
 			{
@@ -196,9 +273,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Frontier
-		public async Task<bool> SaveFrontierResponse(DataTable frontierPrequalResponse)
+        #endregion
+        #region Frontier
+
+        /// <summary>
+        /// Asynchronously saves the Frontier Prequal response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="frontierPrequalResponse">A DataTable containing the Frontier Prequal response data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the frontierPrequalResponse parameter is null, logs an error and returns false if it is.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveFrontierPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks if there are any errors returned from the stored procedure, logs the error and returns false if there are.
+        /// 6. Returns true if the save operation is successful.
+        /// </remarks>
+        public async Task<bool> SaveFrontierResponse(DataTable frontierPrequalResponse)
 		{
 			if (frontierPrequalResponse == null)
 			{
@@ -229,9 +321,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Ziply
-		public async Task<bool> SaveZiplyResponse(DataTable ZiplyPrequalResponse)
+        #endregion
+        #region Ziply
+
+        /// <summary>
+        /// Asynchronously saves the Ziply Fiber Prequalification response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="ZiplyPrequalResponse">A DataTable containing the Ziply Fiber Prequalification response data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the ZiplyPrequalResponse parameter is null, logs an error and returns false if it is.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveZiplyFiberPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks if there are any errors returned from the stored procedure, logs the error and returns false if there are.
+        /// 6. Returns true if the save operation is successful.
+        /// </remarks>
+        public async Task<bool> SaveZiplyResponse(DataTable ZiplyPrequalResponse)
 		{
 			if (ZiplyPrequalResponse == null)
 			{
@@ -262,9 +369,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#region Windstream
-		public async Task<bool> SaveWindstreamResponse(DataTable WindstreamPrequalResponse)
+        #endregion
+        #region Windstream
+
+        /// <summary>
+        /// Asynchronously saves the Windstream prequalification response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="WindstreamPrequalResponse">A DataTable containing the Windstream prequalification response data.</param>
+        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the WindstreamPrequalResponse parameter is null, logs an error and returns false if it is.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveWindstreamPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks if there are any errors returned from the stored procedure, logs the error and returns false if there are.
+        /// 6. Returns true if the save operation is successful.
+        /// </remarks>
+        public async Task<bool> SaveWindstreamResponse(DataTable WindstreamPrequalResponse)
 		{
 			if (WindstreamPrequalResponse == null)
 			{
@@ -295,10 +417,39 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
-		#endregion
-		#endregion
-		#region Tables
-		public DataTable ComcastTable()
+        #endregion
+        #endregion
+        #region Tables
+
+        /// <summary>
+        /// Creates and returns a DataTable with predefined columns for storing Comcast serviceability data.
+        /// </summary>
+        /// <returns>
+        /// A DataTable with the following columns:
+        /// - RequestID (int)
+        /// - QuoteLocationProductID (int)
+        /// - ErrorMessage (string)
+        /// - ServiceabilityId (int)
+        /// - Address1 (string)
+        /// - Address2 (string)
+        /// - City (string)
+        /// - PrequalResults (string)
+        /// - PrequalMappedStatus (string)
+        /// - State (string)
+        /// - ZipCode (string)
+        /// - GraniteProductFamily (string)
+        /// - GraniteProductType (string)
+        /// - GraniteProductDescription (string)
+        /// - GraniteProductGroup (string)
+        /// - GraniteProductDetail1 (string)
+        /// - GraniteProductDetail2 (string)
+        /// - GraniteProductDetail3 (string)
+        /// - GraniteAccessType (string)
+        /// - GraniteVendor (string)
+        /// - GraniteSpeed (string)
+        /// - GraniteSpeedUnit (string)
+        /// </returns>
+        public DataTable ComcastTable()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
@@ -327,7 +478,60 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
-		public DataTable VerizonReponse()
+
+        /// <summary>
+        /// Creates a DataTable with predefined columns for storing Verizon response data.
+        /// </summary>
+        /// <returns>
+        /// A DataTable with the following columns:
+        /// - RequestID (int)
+        /// - QuoteLocationProductID (int)
+        /// - ErrorMessage (string)
+        /// - Address (string)
+        /// - houseNumber (string)
+        /// - houseNumberSuffix (string)
+        /// - streetPrefix (string)
+        /// - streetName (string)
+        /// - streetSuffix (string)
+        /// - Thoroughfare (string)
+        /// - unitType (string)
+        /// - unitValue (string)
+        /// - elevationType (string)
+        /// - elevationValue (string)
+        /// - structureType (string)
+        /// - structureValue (string)
+        /// - rangeStartNumber (string)
+        /// - rangeEndNumber (string)
+        /// - rangeSideType (string)
+        /// - City (string)
+        /// - State (string)
+        /// - ZipCode (string)
+        /// - MessageID (string)
+        /// - InteractionDate (string)
+        /// - CompanyCode (string)
+        /// - ExactMatchAddressIndicator (bool)
+        /// - RangeAddressIndicator (bool)
+        /// - ExistingFIOSCustomerIndicator (bool)
+        /// - FttiCapableIndicator (bool)
+        /// - DslCapableIndicator (bool)
+        /// - AddressBuildIndicator (bool)
+        /// - EstimatedBuildPlanInfo (string)
+        /// - broadbandQualifiedProduct (string)
+        /// - maximumDownloadSpeed (string)
+        /// - maximumUploadSpeed (string)
+        /// - GraniteProductFamily (string)
+        /// - GraniteProductType (string)
+        /// - GraniteProductDescription (string)
+        /// - GraniteProductGroup (string)
+        /// - GraniteProductDetail1 (string)
+        /// - GraniteProductDetail2 (string)
+        /// - GraniteProductDetail3 (string)
+        /// - GraniteAccessType (string)
+        /// - GraniteVendor (string)
+        /// - GraniteSpeed (string)
+        /// - GraniteSpeedUnit (string)
+        /// </returns>
+        public DataTable VerizonReponse()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
@@ -379,7 +583,62 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
-		public DataTable AttReponse()
+
+        /// <summary>
+        /// Creates a DataTable with predefined columns for storing address and service related information.
+        /// </summary>
+        /// <returns>
+        /// A DataTable with the following columns:
+        /// - RequestID (int)
+        /// - QuoteLocationProductID (int)
+        /// - ErrorMessage (string)
+        /// - AddressMatchStatus (string)
+        /// - Address (string)
+        /// - houseNumberLow (string)
+        /// - houseNumberHigh (string)
+        /// - streetName (string)
+        /// - StreetThoroughfare (string)
+        /// - unitValue (string)
+        /// - levelValue (string)
+        /// - structureValue (string)
+        /// - rangeType (string)
+        /// - rangeStartNumber (string)
+        /// - rangeEndNumber (string)
+        /// - oddEvenType (string)
+        /// - City (string)
+        /// - State (string)
+        /// - ZipCode (string)
+        /// - qualTimestamp (string)
+        /// - addressValid (string)
+        /// - siteQualified (string)
+        /// - siteInvalidityReason (string)
+        /// - globalLocationId (string)
+        /// - taxGeoCode (string)
+        /// - ServiceType (string)
+        /// - TransportType (string)
+        /// - DownloadSpeed (string)
+        /// - UploadSpeed (string)
+        /// - AbfQualificationStatus (string)
+        /// - AbfIntervalType (string)
+        /// - AbfIntervalTypeDescription (string)
+        /// - AbfInterval (string)
+        /// - siteName (string)
+        /// - insideWireRecommendedCode (string)
+        /// - GraniteProductFamily (string)
+        /// - GraniteProductType (string)
+        /// - GraniteProductDescription (string)
+        /// - GraniteProductGroup (string)
+        /// - GraniteProductDetail1 (string)
+        /// - GraniteProductDetail2 (string)
+        /// - GraniteProductDetail3 (string)
+        /// - GraniteAccessType (string)
+        /// - GraniteVendor (string)
+        /// - GraniteSpeed (string)
+        /// - GraniteSpeedUnit (string)
+        /// - GraniteProductAlias (string)
+        /// - LocationServiceStatus (string)
+        /// </returns>
+        public DataTable AttReponse()
 		{
 			DataTable dt = new DataTable();
 			dt.Columns.Add("RequestID", typeof(int));
@@ -433,6 +692,39 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return dt;
 		}
+
+        /// <summary>
+		/// Creates a new DataTable with predefined columns for storing spectrum response data.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int)
+		/// - QuoteLocationProductID (int)
+		/// - ResponseCode (int)
+		/// - ResponseMessage (string)
+		/// - AddressStatusCode (string)
+		/// - AddressStatusMessage (string)
+		/// - Address1 (string)
+		/// - Address2 (string)
+		/// - City (string)
+		/// - State (string)
+		/// - ZipCode (string)
+		/// - FiberStatus (string)
+		/// - CoaxServiceabilityColor (string)
+		/// - PrequalResults (string)
+		/// - PrequalMappedStatus (string)
+		/// - GraniteProductFamily (string)
+		/// - GraniteProductType (string)
+		/// - GraniteProductDescription (string)
+		/// - GraniteProductGroup (string)
+		/// - GraniteProductDetail1 (string)
+		/// - GraniteProductDetail2 (string)
+		/// - GraniteProductDetail3 (string)
+		/// - GraniteAccessType (string)
+		/// - GraniteVendor (string)
+		/// - GraniteSpeed (string)
+		/// - GraniteSpeedUnit (string)
+		/// </returns>
 		public DataTable SpectrumResponse()
 		{
 			DataTable dt = new DataTable();
@@ -465,6 +757,47 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
+
+        /// <summary>
+		/// Creates a new DataTable with predefined columns for storing Lumen response data.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int)
+		/// - QuoteLocationProductID (int)
+		/// - ErrorMessage (string)
+		/// - Address (string)
+		/// - streetPrefix (string)
+		/// - StreetNumber (string)
+		/// - streetName (string)
+		/// - streeType (string)
+		/// - streetSuffix (string)
+		/// - City (string)
+		/// - State (string)
+		/// - ZipCode (string)
+		/// - MessageID (string)
+		/// - InteractionDate (string)
+		/// - CompanyCode (string)
+		/// - TXNUM (string)
+		/// - TXTYP (string)
+		/// - ExactMatchAddressIndicator (bool)
+		/// - QualifiedProduct (string)
+		/// - QualMessage (string)
+		/// - maximumDownloadSpeed (string)
+		/// - maximumUploadSpeed (string)
+		/// - PrequalStatus (string)
+		/// - GraniteProductFamily (string)
+		/// - GraniteProductType (string)
+		/// - GraniteProductDescription (string)
+		/// - GraniteProductGroup (string)
+		/// - GraniteProductDetail1 (string)
+		/// - GraniteProductDetail2 (string)
+		/// - GraniteProductDetail3 (string)
+		/// - GraniteAccessType (string)
+		/// - GraniteVendor (string)
+		/// - GraniteSpeed (string)
+		/// - GraniteSpeedUnit (string)
+		/// </returns>
 		public DataTable LumenResponse()
 		{
 			DataTable dt = new DataTable();
@@ -505,6 +838,49 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
+
+        /// <summary>
+		/// Creates a new DataTable with predefined columns for storing Frontier response data.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int)
+		/// - QuoteLocationProductID (int)
+		/// - ErrorMessage (string)
+		/// - Address (string)
+		/// - streetPrefix (string)
+		/// - StreetNumber (string)
+		/// - streetName (string)
+		/// - streeType (string)
+		/// - streetSuffix (string)
+		/// - City (string)
+		/// - State (string)
+		/// - ZipCode (string)
+		/// - MessageID (string)
+		/// - InteractionDate (DateTime)
+		/// - CompanyCode (string)
+		/// - TXNUM (string)
+		/// - TXTYP (string)
+		/// - TXACT (string)
+		/// - lst (string)
+		/// - LoopStat (string)
+		/// - rtind (string)
+		/// - lsa (string)
+		/// - maximumDownloadSpeed (string)
+		/// - maximumUploadSpeed (string)
+		/// - PrequalStatus (string)
+		/// - GraniteProductFamily (string)
+		/// - GraniteProductType (string)
+		/// - GraniteProductDescription (string)
+		/// - GraniteProductGroup (string)
+		/// - GraniteProductDetail1 (string)
+		/// - GraniteProductDetail2 (string)
+		/// - GraniteProductDetail3 (string)
+		/// - GraniteAccessType (string)
+		/// - GraniteVendor (string)
+		/// - GraniteSpeed (string)
+		/// - GraniteSpeedUnit (string)
+		/// </returns>
 		public DataTable FrontierResponse()
 		{
 			DataTable dt = new DataTable();
@@ -547,6 +923,49 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
+
+        /// <summary>
+		/// Creates a DataTable with predefined columns for storing Ziply response data.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int)
+		/// - QuoteLocationProductID (int)
+		/// - ErrorMessage (string)
+		/// - Address (string)
+		/// - streetPrefix (string)
+		/// - StreetNumber (string)
+		/// - streetName (string)
+		/// - streeType (string)
+		/// - streetSuffix (string)
+		/// - City (string)
+		/// - State (string)
+		/// - ZipCode (string)
+		/// - MessageID (string)
+		/// - InteractionDate (DateTime)
+		/// - CompanyCode (string)
+		/// - TXNUM (string)
+		/// - TXTYP (string)
+		/// - TXACT (string)
+		/// - lst (string)
+		/// - LoopStat (string)
+		/// - rtind (string)
+		/// - lsa (string)
+		/// - maximumDownloadSpeed (string)
+		/// - maximumUploadSpeed (string)
+		/// - PrequalStatus (string)
+		/// - GraniteProductFamily (string)
+		/// - GraniteProductType (string)
+		/// - GraniteProductDescription (string)
+		/// - GraniteProductGroup (string)
+		/// - GraniteProductDetail1 (string)
+		/// - GraniteProductDetail2 (string)
+		/// - GraniteProductDetail3 (string)
+		/// - GraniteAccessType (string)
+		/// - GraniteVendor (string)
+		/// - GraniteSpeed (string)
+		/// - GraniteSpeedUnit (string)
+		/// </returns>
 		public DataTable ZiplyResponse()
 		{
 			DataTable dt = new DataTable();
@@ -589,6 +1008,46 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dt;
 		}
+
+        /// <summary>
+		/// Creates a DataTable with predefined columns to store Windstream response data.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int)
+		/// - QuoteLocationProductID (int)
+		/// - ResponseStatus (string)
+		/// - Message (string)
+		/// - IsQulaified (string)
+		/// - maximumDownloadSpeed (string)
+		/// - maximumUploadSpeed (string)
+		/// - Chipset (string)
+		/// - Address (string)
+		/// - streetPrefix (string)
+		/// - StreetNumber (string)
+		/// - streetName (string)
+		/// - streeType (string)
+		/// - streetSuffix (string)
+		/// - City (string)
+		/// - State (string)
+		/// - ZipCode (string)
+		/// - PriceDescription (string)
+		/// - PriceTier (string)
+		/// - MRC (decimal)
+		/// - NRC (decimal)
+		/// - PrequalStatus (string)
+		/// - GraniteProductFamily (string)
+		/// - GraniteProductType (string)
+		/// - GraniteProductDescription (string)
+		/// - GraniteProductGroup (string)
+		/// - GraniteProductDetail1 (string)
+		/// - GraniteProductDetail2 (string)
+		/// - GraniteProductDetail3 (string)
+		/// - GraniteAccessType (string)
+		/// - GraniteVendor (string)
+		/// - GraniteSpeed (string)
+		/// - GraniteSpeedUnit (string)
+		/// </returns>
 		public DataTable WindstreamResponse()
 		{
 			DataTable dt = new DataTable();
@@ -629,6 +1088,34 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dt;
 		}
 		#region Shared Tables
+
+        /// <summary>
+		/// Creates a new DataTable with predefined columns for storing alternate address information.
+		/// </summary>
+		/// <returns>
+		/// A DataTable with the following columns:
+		/// - RequestID (int): The unique identifier for the request.
+		/// - QuoteLocationProductID (int): The unique identifier for the quote location product.
+		/// - Address (string): The full address.
+		/// - houseNumber (string): The house number.
+		/// - houseNumberSuffix (string): The house number suffix.
+		/// - streetPrefix (string): The street prefix.
+		/// - streetName (string): The street name.
+		/// - streetSuffix (string): The street suffix.
+		/// - Thoroughfare (string): The thoroughfare.
+		/// - unitType (string): The unit type.
+		/// - unitValue (string): The unit value.
+		/// - elevationType (string): The elevation type.
+		/// - elevationValue (string): The elevation value.
+		/// - structureType (string): The structure type.
+		/// - structureValue (string): The structure value.
+		/// - rangeStartNumber (string): The range start number.
+		/// - rangeEndNumber (string): The range end number.
+		/// - rangeSideType (string): The range side type.
+		/// - City (string): The city.
+		/// - State (string): The state.
+		/// - ZipCode (string): The zip code.
+		/// </returns>
 		public DataTable AlternateAddress()
 		{
 			DataTable dt = new DataTable();
@@ -659,6 +1146,19 @@ namespace ServiceAvailabilityAPI.Repositories
 		#endregion
 		#endregion
 		#region Helpers
+
+        /// <summary>
+		/// Retrieves a list of common street types from the database using a stored procedure.
+		/// </summary>
+		/// <returns>
+		/// A List of strings containing the common street type abbreviations.
+		/// </returns>
+		/// <remarks>
+		/// This function establishes a connection to the database using the CornerstoneConnectionString.
+		/// It then executes the stored procedure "Broadband.Get_BB_PostalServiceStreetType" and reads the results.
+		/// If the SqlDataReader has rows, it iterates through the rows and adds the "StreetCommonAbbreviation" value to the list.
+		/// If any exceptions occur during the process, they are logged using the _logger instance.
+		/// </remarks>
 		public List<string> GetCommonStreetTypeList()
 		{
 			SqlConnection sqlConn = new SqlConnection(_databaseOptions.CornerstoneConnectionString);
@@ -696,6 +1196,13 @@ namespace ServiceAvailabilityAPI.Repositories
 			return stList;
 		}
 
+        /// <summary>
+		/// Loads a collection of street direction abbreviations.
+		/// </summary>
+		/// <returns>
+		/// A StringCollection containing 25 street direction abbreviations in various formats (uppercase, lowercase, and mixed case).
+		/// The abbreviations include: N, S, E, W, NE, NW, SE, SW, and None.
+		/// </returns>
 		public StringCollection LoadStreetDirectional()
 		{
 			StringCollection streetDirectionals = new StringCollection();
@@ -704,6 +1211,22 @@ namespace ServiceAvailabilityAPI.Repositories
 		}
 
 		#region Dictionarys
+
+        /// <summary>
+		/// Generates a dictionary containing key-value pairs of thoroughfare names and their corresponding abbreviations.
+		/// </summary>
+		/// <returns>
+		/// A Dictionary with string keys representing the full thoroughfare names and string values representing their respective abbreviations.
+		/// </returns>
+		/// <example>
+		/// The dictionary will contain entries like:
+		/// - Key: "ALLEY", Value: "ALY"
+		/// - Key: "ANNEX", Value: "ANX"
+		/// - Key: "APARTMENT", Value: "APT"
+		/// </example>
+		/// <remarks>
+		/// This function is useful for applications that require a standardized set of abbreviations for thoroughfare names, such as address validation or geocoding.
+		/// </remarks>
 		public Dictionary<string, string> VerizonThoroughfare()
 		{
 			Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
