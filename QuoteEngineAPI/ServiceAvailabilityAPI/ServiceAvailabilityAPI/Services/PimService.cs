@@ -3753,6 +3753,12 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
             }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (693fc478-f35c-443c-931a-35aa32a2598a) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 //Update status
@@ -5188,6 +5194,13 @@ namespace ServiceAvailabilityAPI.Services
 
                 }
                 #endregion
+
+            }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (9c83b3d4-9a92-4c98-875d-d3062551d378) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
             }
             catch (Exception ex)
