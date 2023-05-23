@@ -23,6 +23,18 @@ using Domain.Model;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// GridConsumer is a class that implements the IConsumer interface for consuming ConnectedToFiberBroadbandEvent messages.
+    /// This class is responsible for handling consumption of events related to fiber broadband connections with a GRID provider.
+    /// Upon consumption of these events, it performs various operations such as logging, status updates, service queries, and
+    /// sends appropriate response events. It also includes a mechanism to check the health of downstream APIs and keeps them awake.
+    /// </summary>
+    /// <remarks>
+    /// This class contains the following key methods:
+    /// - Consume: Consumes ConnectedToFiberBroadbandEvent messages from the context, and performs required operations.
+    /// - AwakeDownstreamAPIs: Awakens and checks the health of downstream APIs.
+    /// - callHealthCheckAPIS: Calls the health check API for specified endpoints and logs the results.
+    /// </remarks>
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
         private readonly QuoteRepository _quoteRepository;
@@ -42,6 +54,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes ConnectedToFiberBroadbandEvent messages from the context and processes them accordingly.
+        /// This function checks if the connected fiber broadband is from a GRID provider and handles consumption events
+        /// ranging from logging, updating status, querying services, and responding with the appropriate message status.
+        /// </summary>
+        /// <param name="context">ConsumeContext of ConnectedToFiberBroadbandEvent, containing the event message being consumed.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        /// <exception cref="NullReferenceException">Thrown when an unhandled null reference exception occurs.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
             try
@@ -89,7 +110,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
                         Product_DB product_grid = quoteProduct.product;
 
-                        var _pimResponse = await _pimService.QueryPIMApiForGRID(context.Message, productId, product_grid);
+                        var _pimResponse = await _pimService.QueryForGRID(context.Message, productId, product_grid);
                     }
                 }
 
@@ -102,6 +123,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
@@ -120,6 +146,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -138,6 +173,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+        /// <remarks>
+        /// This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+        /// For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+        /// If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+        /// If not, it logs an error message with the respective dependency details.
+        /// In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+        /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         static void callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             try
@@ -165,10 +213,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86dfdfdd-9fd9-4b17-a296-bd1e73d60fa1) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (54864e41-5e43-4a37-91f7-f5de5a372e4f) Awaken Call Exception: {ex.Message}");
-
             }
         }
     }

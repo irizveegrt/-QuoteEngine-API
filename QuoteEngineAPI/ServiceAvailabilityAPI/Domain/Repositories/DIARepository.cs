@@ -26,6 +26,20 @@ namespace ServiceAvailabilityAPI.Repositories
 			_logger = loggerFactory.CreateLogger<DIARepository>();
 		}
 
+        /// <summary>
+		/// Saves a ServiceAvailabilityRequest to the database using a stored procedure.
+		/// </summary>
+		/// <param name="newServiceAvailability">The ServiceAvailabilityRequest object to be saved.</param>
+		/// <param name="stringconfig">An optional configuration string, default is an empty string.</param>
+		/// <param name="rfqNumber">An optional RFQ number, default is an empty string.</param>
+		/// <returns>
+		/// An asynchronous Task containing an integer representing the PartnerRequestID of the saved ServiceAvailabilityRequest.
+		/// If the save is unsuccessful or the input is null, the returned integer will be 0.
+		/// </returns>
+		/// <remarks>
+		/// This method uses Dapper to execute a stored procedure named "Serviceability.SavePartnerRequest" with various parameters.
+		/// The method also logs an error if the input ServiceAvailabilityRequest is null.
+		/// </remarks>
 		public async Task<int> SaveServiceAvailabilityRequest(ServiceAvailabilityRequest newServiceAvailability, string stringconfig="", string rfqNumber="")
 		{
 			if (newServiceAvailability == null)
@@ -65,6 +79,12 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@PartnerRequestID") == null) ? 0 : p.Get<int>("@PartnerRequestID");
 
 		}
+
+        /// <summary>
+		/// Generates a list of SqlDataRecord objects containing the ID of the ServiceAvailabilityRequest.
+		/// </summary>
+		/// <param name="req">The ServiceAvailabilityRequest object containing the QuoteRequestLocationProductID.</param>
+		/// <returns>A list of SqlDataRecord objects with a single record containing the ID of the ServiceAvailabilityRequest.</returns>
 		private List<SqlDataRecord> GetIDsTableParameter(ServiceAvailabilityRequest req)
 		{
 
@@ -81,6 +101,20 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return dataTable;
 		}
+
+        /// <summary>
+		/// Asynchronously saves the response of an RFQ (Request for Quote) from the EasyQuote service into the database.
+		/// </summary>
+		/// <param name="partnerRequestID">The ID of the partner request.</param>
+		/// <param name="mSPostResponse">An object containing the response data from the EasyQuote service.</param>
+		/// <param name="errorMsg">An optional error message, if any error occurred during the process (default is an empty string).</param>
+		/// <returns>
+		/// A task that represents the asynchronous save operation. The task result contains the ID of the saved partner response, or 0 if the save was unsuccessful.
+		/// </returns>
+		/// <remarks>
+		/// This method uses a stored procedure named "Serviceability.SavePostRFQResponse" to save the response data into the database.
+		/// It also logs an error if the partnerRequestID is 0, indicating that there is no request type present on the ServiceAvailability submitted.
+		/// </remarks>
 		public async Task<int> SaveRFQEasyQuoteResponse(int partnerRequestID, MSPostResponse mSPostResponse, string errorMsg = "")
 		{
 			if ( partnerRequestID==0 )
@@ -129,6 +163,20 @@ namespace ServiceAvailabilityAPI.Repositories
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
 
 		}
+
+        /// <summary>
+		/// Asynchronously saves all quote details and response information to the database using a stored procedure.
+		/// </summary>
+		/// <param name="partnerRequestID">The partner request ID associated with the quote details.</param>
+		/// <param name="quoteLocationProductID">The quote location product ID associated with the quote details.</param>
+		/// <param name="rfqNumber">The RFQ number associated with the quote details.</param>
+		/// <param name="quoteDetail">An MSResponse object containing the quote detail information.</param>
+		/// <param name="productType">The product type associated with the quote details.</param>
+		/// <param name="errorMsg">(Optional) An error message to be saved with the quote details. Default is an empty string.</param>
+		/// <returns>
+		/// An integer representing the response ID of the saved quote details. Returns 0 if the partnerRequestID is 0 or if the response ID is null.
+		/// Returns -99 if there are no sqlDataRecords.
+		/// </returns>
 		public async Task<int> SaveAllQuoteDetailsPlusResponse(int partnerRequestID,int quoteLocationProductID,string rfqNumber, MSResponse quoteDetail, string productType, string errorMsg ="" )
 		{
 			if (partnerRequestID == 0 )
@@ -179,6 +227,19 @@ namespace ServiceAvailabilityAPI.Repositories
 
 		}
 
+        /// <summary>
+		/// Generates a list of SqlDataRecord objects containing quote details and related information.
+		/// </summary>
+		/// <param name="quoteLocationProductID">An integer representing the Quote Location Product ID.</param>
+		/// <param name="quoteDetail">An MSResponse object containing quote details.</param>
+		/// <param name="rfqNumber">A string representing the RFQ (Request for Quote) number.</param>
+		/// <param name="productType">A string representing the product type.</param>
+		/// <returns>A list of SqlDataRecord objects containing quote details and related information.</returns>
+		/// <remarks>
+		/// This function processes the quote details and related information from the MSResponse object and
+		/// creates a list of SqlDataRecord objects with the appropriate data. It also handles various data
+		/// transformations and mappings for specific fields.
+		/// </remarks>
 		private List<SqlDataRecord> GetDIADetailResponseParameter(int quoteLocationProductID, MSResponse quoteDetail, string rfqNumber, string productType)
 		{
             var dataTable = new List<SqlDataRecord>();
@@ -369,7 +430,11 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				}
 			}
-			catch (Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a9023e40-c18d-4d96-932f-3c25b33ea2d5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (882e3d75-4085-41d9-90a1-7f044b98ae7c) Exception: {ex.Message}");
             }
@@ -378,6 +443,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dataTable;
 		}
 
+        /// <summary>
+		/// Maps a given provider name and product type to a standardized vendor name.
+		/// </summary>
+		/// <param name="providerName">The name of the provider to be mapped.</param>
+		/// <param name="produtType">The type of the product associated with the provider.</param>
+		/// <returns>Returns a standardized vendor name based on the input provider name and product type.</returns>
+		/// <remarks>
+		/// This function uses a switch statement to match the input provider name with a standardized vendor name.
+		/// The StringComparison.InvariantCultureIgnoreCase option is used to make the comparison case-insensitive.
+		/// In some cases, the product type is also considered to determine the appropriate vendor name.
+		/// If no match is found, the function returns the input provider name in uppercase.
+		/// </remarks>
 		public string DoMapVendor(string providerName, string produtType)
         {
 			switch (providerName)
@@ -460,6 +537,12 @@ namespace ServiceAvailabilityAPI.Repositories
 					return providerName.ToUpper();
 			} 
         }
+
+        /// <summary>
+		/// Maps a given provider name to either "OnNet" or "OffNet" based on the provider's presence in predefined lists of OnNet and OffNet providers.
+		/// </summary>
+		/// <param name="providerName">The name of the provider to be mapped.</param>
+		/// <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>	
 		public string DoMapVendorToGrtNewtork(string providerName)
 		{
 
@@ -502,6 +585,20 @@ namespace ServiceAvailabilityAPI.Repositories
 			return strSpeed;
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves a tuple containing the count and a list of PimSearch objects based on the provided partnerResponseID.
+		/// </summary>
+		/// <param name="partnerResponseID">An integer representing the partner response ID to filter the results.</param>
+		/// <returns>
+		/// A tuple containing:
+		/// - An integer representing the count of PimSearch objects retrieved.
+		/// - A list of PimSearch objects filtered by the provided partnerResponseID.
+		/// </returns>
+		/// <remarks>
+		/// This method connects to the database using the QuotingConnectionString, and retrieves the required data from the
+		/// [Serviceability].[PartnerResponseLocationProductDetail] table using a SQL query. The query selects specific columns
+		/// and renames them to match the PimSearch object properties. The results are filtered by the provided partnerResponseID.
+		/// </remarks>
 		public async Task<(int, List<PimSearch>)> GetServiceabilityResponse_inline(int partnerResponseID)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -516,8 +613,7 @@ namespace ServiceAvailabilityAPI.Repositories
 					(GraniteSpeed*1024) [DownloadSpeedInKbps] ,(GraniteSpeed*1024) [UploadSpeedInKbps]
 					from  [Serviceability].[PartnerResponseLocationProductDetail]
 					where PartnerResponseId = @RecordId
-				");
-                  
+				");                  
 
 				var productList = await cnn.QueryAsync<PimSearch>(query, parameters);
 
@@ -528,6 +624,18 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves the RFQ (Request for Quote) tracking number for a specific quote request location product, partner request, and product type.
+		/// </summary>
+		/// <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
+		/// <param name="partnerRequestId">The unique identifier of the partner request. If the input is an empty string or null, it will be converted to 0.</param>
+		/// <param name="productType">The type of the product for which the RFQ tracking number is being requested.</param>
+		/// <returns>A task that represents the asynchronous operation. The task result contains the RFQ tracking number as a string. If no tracking number is found, an empty string is returned.</returns>
+		/// <remarks>
+		/// This method connects to the Quoting database using the provided connection string and executes a SQL query to fetch the RFQ tracking number.
+		/// The query is performed on the quote.QuoteRequestLocationProduct, Serviceability.PartnerRequestQuoteLocationProduct, and Serviceability.PartnerResponse tables.
+		/// The query filters the results based on the input parameters and a specific created date.
+		/// </remarks>
 		public async Task<string> GetRFQTrackingNumber(int quoteRequestLocationProductId, string partnerRequestId, string productType)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -552,6 +660,16 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 		}
 
+        /// <summary>
+		/// Asynchronously retrieves the PartnerRequestId associated with the given QuoteRequestLocationProductId.
+		/// </summary>
+		/// <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId to search for in the database.</param>
+		/// <returns>A Task<string> representing the PartnerRequestId as a string, or an empty string if not found.</returns>
+		/// <remarks>
+		/// This method connects to the Quoting database and queries the [Quoting].[Serviceability].[PartnerRequestQuoteLocationProduct] table.
+		/// It selects the TOP (1) PartnerRequestId where the QuoteRequestLocationProductId matches the provided parameter.
+		/// The method uses Dapper to execute the query and returns the result as a string.
+		/// </remarks>
 		public async Task<string> GetPartnerRequestId(int quoteRequestLocationProductId)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -568,11 +686,21 @@ namespace ServiceAvailabilityAPI.Repositories
 				return PartnerIds != null ? PartnerIds[0].ToString(): "";
 			}
 		}
-		/// <summary>
-		/// Get Serviceability Response for PIM process
+
+        /// <summary>
+		/// Asynchronously retrieves serviceability response data for the PIM Proccess from the database using a stored procedure.
 		/// </summary>
-		/// <param name="partnerResponseID"></param>
-		/// <returns></returns>
+		/// <param name="partnerResponseID">The partner response ID to filter the results.</param>
+		/// <returns>
+		/// A tuple containing:
+		/// - An integer value representing the status of the operation (0 for null results, 2 for successful retrieval).
+		/// - An IEnumerable of dynamic objects representing the first result set.
+		/// - A List of GraniteDefaultRateAndCost objects representing the second result set.
+		/// </returns>
+		/// <remarks>
+		/// This method uses Dapper to execute the "InternalService.GetPIMDetailsByReponse" stored procedure with the provided parameters.
+		/// It then reads the results into two separate collections and returns them as a tuple.
+		/// </remarks>
 		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet )> GetServiceabilityResponse(int partnerResponseID)
 		{
 
@@ -591,8 +719,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			var result1 = results.Read<dynamic>();
 			var result2 = results.Read<GraniteDefaultRateAndCost>();
 			return
-				results==null ? (0, null,null) : (2, result1, result2.ToList());
-               
+				results==null ? (0, null,null) : (2, result1, result2.ToList());               
         }
 
 

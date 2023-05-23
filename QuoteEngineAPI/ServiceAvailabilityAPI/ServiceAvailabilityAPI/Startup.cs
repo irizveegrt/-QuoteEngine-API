@@ -202,6 +202,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<VocConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 #endregion
 
 
@@ -269,6 +274,12 @@ namespace ServiceAvailabilityAPI
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceVOCQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<VocConsumer>(ctx);
+                    });
 
                 });
                 
@@ -297,6 +308,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<EbondedCarrierHandlers>();
             services.AddScoped<POTSService>();
             services.AddScoped<POTSRepository>();
+            services.AddScoped<VocConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();
 

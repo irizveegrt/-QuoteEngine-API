@@ -9,12 +9,27 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI
 {
+    /// <summary>
+    /// PIMHandler is a static class responsible for handling access tokens and their expiration times.
+    /// </summary>
     public static class PIMHandler
     {
         
         public static DateTime expiration { get; set; }
         public static string accesstoken { get; set; }
 
+        /// <summary>
+        /// Retrieves an access token from the specified authentication URL using the provided client ID and client secret.
+        /// </summary>
+        /// <param name="authUrl">The authentication URL to request the access token from.</param>
+        /// <param name="clientID">The client ID to be used for authentication.</param>
+        /// <param name="clientSecret">The client secret to be used for authentication.</param>
+        /// <returns>Returns the access token as a string.</returns>
+        /// <remarks>
+        /// This method checks if the current access token is expired. If it is expired, it sends a POST request to the authentication URL
+        /// with the client ID, client secret, and grant type as form data. The response is then deserialized into a TokenResponse object,
+        /// and the access token and expiration time are updated accordingly.
+        /// </remarks>
         public static string GetToken(string authUrl, string clientID, string clientSecret)
         {
             

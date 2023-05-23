@@ -21,6 +21,13 @@ using ServiceAvailabilityAPI.Repositories;
 
 namespace ServiceAvailabilityAPI.Services
 {
+    /// <summary>
+    /// DIAService is a class that handles the process of requesting quotes and retrieving quote details for (DIA) from the MasterStream and PIM APIs.
+    /// </summary>
+    /// <remarks>
+    /// The class contains methods for calling the MasterStream API to post a Request for Quote (RFQ) and get RFQ details, as well as calling the PIM API to query for DIA information.
+    /// It also includes methods for updating quote statuses, setting up timers for observability, and handling timed events.
+    /// </remarks>
     public class DIAService
     {
         #region Fields
@@ -45,6 +52,23 @@ namespace ServiceAvailabilityAPI.Services
             _stopCurrentProcess = false;
         }
 
+        /// <summary>
+        /// Calls the MasterStream API to post a Request for Quote (RFQ) and processes the response.
+        /// </summary>
+        /// <param name="returnEventData">The ServiceAvailabilityDIAResponseEvent object containing the event data.</param>
+        /// <param name="context">The IDIARequest object containing the request context.</param>
+        /// <param name="operationStopWatch">A Stopwatch object to track the duration of the operation.</param>
+        /// <returns>A tuple containing the updated ServiceAvailabilityDIAResponseEvent object and the MSPostResponse object, if successful.</returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Sets up observability.
+        /// 2. Updates the quote detail status to PendingRFQ.
+        /// 3. Creates a ServiceAvailabilityRequest object and saves it to the database.
+        /// 4. Serializes the MSRequest object and sends it as a POST request to the MasterStream API.
+        /// 5. Processes the API response, handling errors and retries as necessary.
+        /// 6. Deserializes the response content and updates the quote detail status based on the result.
+        /// 7. Saves the response to the database and returns the updated event data and response object.
+        /// </remarks>
         public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, Stopwatch operationStopWatch)
         {
                 _operationStopWatch = operationStopWatch;
@@ -148,7 +172,19 @@ namespace ServiceAvailabilityAPI.Services
                     resultObj = JsonConvert.DeserializeObject<JObject>(responseMSPost.Content.ToString());
                 }
             }
-            catch(Exception ex)
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0499e99b-c3e4-4624-8051-4ee4efe41511) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(_quoteRequestLocationProductID, QuoteDetailStatus.RFQFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object";
+                aTimer.Close();
+                return (returnEventData, null);
+            }
+            catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (cb4148f4-6bf4-4f59-8541-f9ccc40ee901) Exception: {ex.Message}");
 
@@ -201,11 +237,15 @@ namespace ServiceAvailabilityAPI.Services
                 aTimer.Close();
                 return (returnEventData, msPostResponse);
             }
-
-
-
         }
 
+        /// <summary>
+        /// Sets up a timer to trigger a specified event at regular intervals.
+        /// </summary>
+        /// <remarks>
+        /// This method initializes a timer with an 8-minute interval and associates it with the OnTimedEvent method.
+        /// If the timer is already initialized, it checks whether the timer is running and starts it if it's not.
+        /// </remarks>
         private void setupObservability()
         {
             _logger.LogInformation("Setting up timers");
@@ -226,6 +266,13 @@ namespace ServiceAvailabilityAPI.Services
            
         }
 
+        /// <summary>
+        /// Handles the OnTimedEvent which is triggered at regular intervals by a Timer object.
+        /// This method checks if the elapsed time since the start of an operation has exceeded a specified threshold (2 hours),
+        /// and if so, it sets a flag to stop the current process and closes the timer.
+        /// </summary>
+        /// <param name="source">The source of the event, typically the Timer object that triggered the event.</param>
+        /// <param name="e">An ElapsedEventArgs object containing the event data, such as the elapsed time since the timer started.</param>
         private void OnTimedEvent(object source, ElapsedEventArgs e)
         {
             _logger.LogInformation("Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds);
@@ -294,7 +341,17 @@ namespace ServiceAvailabilityAPI.Services
             return string.Empty;
         }
 
-       
+       /// <summary>
+        /// Converts a given speed value to Megabits per second (Mbps) based on the provided unit.
+        /// </summary>
+        /// <param name="speedValue">The speed value to be converted.</param>
+        /// <param name="unit">The unit of the speed value. Accepts "GBPS", "G", "KBPS", "K", "MBPS", and "M" (case-insensitive).</param>
+        /// <returns>The speed value converted to Mbps.</returns>
+        /// <remarks>
+        /// If the unit is "GBPS" or "G", the speed value is multiplied by 1000.
+        /// If the unit is "KBPS" or "K", the speed value is divided by 1000.
+        /// If the unit is "MBPS" or "M" or any other value, the speed value is returned unchanged.
+        /// </remarks>
         decimal ConvertToMBPSMS(decimal speedValue, string unit)
         {
             if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
@@ -311,6 +368,25 @@ namespace ServiceAvailabilityAPI.Services
             }
         }
 
+        /// <summary>
+        /// Calls the Masterstream API to get RFQ (Request for Quote) details for a specific RFQ ID and updates the quote status accordingly.
+        /// </summary>
+        /// <param name="returnEventData">An object containing the response event data for the service availability.</param>
+        /// <param name="context">An object containing the DIA request information.</param>
+        /// <param name="_rfqTrackNum">A string representing the RFQ tracking number.</param>
+        /// <param name="operationStopWatch">A Stopwatch object to track the duration of the operation.</param>
+        /// <returns>A tuple containing the updated ServiceAvailabilityDIAResponseEvent object and an integer representing the partner response ID.</returns>
+        /// <remarks>
+        /// This method performs the following tasks:
+        /// 1. Validates the input RFQ ID.
+        /// 2. Updates the quote detail status to PendingGetQuoteDetails.
+        /// 3. Saves the service availability request.
+        /// 4. Calls the Masterstream API to get RFQ details.
+        /// 5. Implements retry logic in case of invalid responses or errors.
+        /// 6. Updates the quote detail status based on the API response.
+        /// 7. Deserializes the API response and saves the quote details.
+        /// 8. Returns the updated ServiceAvailabilityDIAResponseEvent object and partner response ID.
+        /// </remarks>
         public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, string _rfqTrackNum, Stopwatch operationStopWatch)
         {
             _operationStopWatch = operationStopWatch;
@@ -408,6 +484,16 @@ namespace ServiceAvailabilityAPI.Services
                     dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4642ea22-ffc2-42fb-9872-369909349f65) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
+
+                returnEventData._msResponse = null;
+                returnEventData.comment = "MS Get" + "Response Exception return ";
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (445fbca6-1d66-4ec1-9c9a-def4f0096fe9) Exception: {ex.Message}");
@@ -478,6 +564,15 @@ namespace ServiceAvailabilityAPI.Services
             return (returnEventData, returnPartnerResponseId);
         }
 
+        /// <summary>
+        /// Calls the PIM API to query for DIA (Digital Insurance Application) information and updates the ServiceAvailabilityDIAResponseEvent object with the response.
+        /// </summary>
+        /// <param name="returnEventData">The ServiceAvailabilityDIAResponseEvent object containing the QuoteRequestLocationProductID to be used in the PIM API call.</param>
+        /// <param name="partnerResponseId">The partner response ID to be used in the PIM API call.</param>
+        /// <param name="productType">The product type to be used in the PIM API call.</param>
+        /// <returns>Returns an updated ServiceAvailabilityDIAResponseEvent object with the PIM API response or an error message if the call fails.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the PIM API call.</exception>
+        /// <exception cref="Exception">Thrown when any other exception occurs during the PIM API call.</exception>
         public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
             PimResponse pimResponse = null;
@@ -486,8 +581,13 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
+                pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
 
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3ed2c7c4-b3eb-4789-849e-6f07d2d0a180) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                returnEventData.comment = "PIM " + "Failed";
             }
             catch (Exception ex)
             {
@@ -502,6 +602,12 @@ namespace ServiceAvailabilityAPI.Services
             return returnEventData;
         }
 
+        /// <summary>
+        /// Asynchronously retrieves the RFQ (Request for Quote) tracking number for a given product.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
+        /// <param name="productType">The type of the product for which the RFQ tracking number is requested.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the RFQ tracking number as a string.</returns>
         public async Task<string> CallGetRfqTrackNum(int quoteRequestLocationProductID, string productType)
         {
             var partnerRequestId = await _diaRepository.GetPartnerRequestId(quoteRequestLocationProductID);
@@ -509,11 +615,14 @@ namespace ServiceAvailabilityAPI.Services
              return RFQTrackingId;
         }
 
+        /// <summary>
+        /// Updates the status of a quote to "ManualReviewNeeded" by calling the UpdateQuoteDetailStatus method from the _quoteRepository.
+        /// </summary>
+        /// <param name="quoteId">The unique identifier of the quote to be updated.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task UpdateQuoteStatus(int quoteId)
         {
             await _quoteRepository.UpdateQuoteDetailStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
-
         }
-
     }
 }
