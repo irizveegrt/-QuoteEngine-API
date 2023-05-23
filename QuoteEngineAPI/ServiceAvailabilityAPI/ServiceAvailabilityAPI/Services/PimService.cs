@@ -3228,6 +3228,24 @@ namespace ServiceAvailabilityAPI.Services
                             });
                         }
                     }
+
+                    //8.Feature: Voicemail Transcription
+                    if (IsProductCodeAvailable(A3productDescpList, "Voicemail Transcription"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "FEATURE",
+                            AccessType = "HOSTED PBX",
+                            ProductGroup = "BUSINESS GROUP",
+                            ProductDesc = "HOSTED PBX",
+                            ProductDetail1 = "SWITCH FEATURES",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ProductCodeDesc = "Voice Mail Transcription Service",
+                            ProductCode = "VP-BG-HBX-VMT",
+                            ContractTerm = _term
+                        });
+
                     #endregion
 
                     #region Granite Connector
@@ -3523,6 +3541,9 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
 
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Voicemail Transcription").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voicemail Transcription"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
