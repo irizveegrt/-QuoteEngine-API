@@ -3127,21 +3127,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "Merged Voice - Base Seat",
                             ContractTerm = _term
                         });
-
-                    //2.Executive Seat
-                    if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "SERVICE",
-                            ProductDesc = "HOSTED PBX",
-                            AccessType = "HOSTED PBX",
-                            ProductDetail1 = "SUBSCRIBER",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Merged Voice - Executive Seat",
-                            ContractTerm = _term
-                        });
+                    //2. Executive seat : see below //4 and //5:  Executive Seat add ons features includes Meeting Size 25 and 100
 
                     //3.Business Seat
                     if (IsProductCodeAvailable(A3productDescpList, "Business Seat"))
@@ -3158,7 +3144,8 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    /*
+                    #region Executive seat
+                    //4.Executive Seat : //Rule Executive seat: Using only for OptionId in the response to save in ExternalID field
                     //4.Meeting Size Upgrade (25 participants)
                     if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
                         _pimSearchList.Add(new PimSearch()
@@ -3167,6 +3154,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
                             ProductDesc = "HOSTED PBX",
+                            //AccessType = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
@@ -3181,12 +3169,42 @@ namespace ServiceAvailabilityAPI.Services
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
                             ProductDesc = "HOSTED PBX",
+                            //AccessType = "HOSTED PBX",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
                             ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
                             ContractTerm = _term
                         });
-                    */
+
+                    //2. Executive seat : Now include Executive Seat if Alone exists without 25/100 participants
+                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants") || IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
+                    {
+                        if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
+                        {
+                            //do not add Executive seat
+                        }
+                    }
+                    else
+                    {
+                        if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
+                        {
+                            //Add Executive seat
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                ProductDesc = "HOSTED PBX",
+                                AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Merged Voice - Executive Seat",
+                                ContractTerm = _term
+                            });
+                        }
+                    }
+
+                    #endregion //Executive seat
 
                     //6.Feature: Voice Operator Panel
                     if (IsProductCodeAvailable(A3productDescpList, "Voice Operator Panel"))
@@ -3229,22 +3247,33 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    //8.Feature: Voicemail Transcription
-                    if (IsProductCodeAvailable(A3productDescpList, "Voicemail Transcription"))
-                        _pimSearchList.Add(new PimSearch()
+                    //8.Feature: Voicemail Transcription : Adds on Feature for Executive, Business and Seat seats like Additional Call Path
+                    if (A3productDescpList.Exists(s => s.StartsWith("Voicemail Transcription")))
+                    {
+                        string strSeatType = string.Empty;
+                        List<string> A3ProductDecpList_ForVocemailTranscription = A3productDescpList.Where(s => s.Contains("Voicemail Transcription", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForVocemailTranscription)
                         {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "FEATURE",
-                            AccessType = "HOSTED PBX",
-                            ProductGroup = "BUSINESS GROUP",
-                            ProductDesc = "HOSTED PBX",
-                            ProductDetail1 = "SWITCH FEATURES",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Voice Mail Transcription Service",
-                            ProductCode = "VP-BG-HBX-VMT",
-                            ContractTerm = _term
-                        });
+                            strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)) + " - " + strSeatType,
+                                ProductFamily = "VoIP",
+                                ProductType = "FEATURE",
+                                AccessType = "HOSTED PBX",
+                                ProductGroup = "BUSINESS GROUP",
+                                ProductDesc = "HOSTED PBX",
+                                ProductDetail1 = "SWITCH FEATURES",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Voice Mail Transcription Service",
+                                ProductCode = "VP-BG-HBX-VMT",
+                                ContractTerm = _term
+                            });
+                        }
+                    }
 
                     #endregion
 
@@ -3431,8 +3460,8 @@ namespace ServiceAvailabilityAPI.Services
                     if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
                     {
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
-                        
-                        foreach(var item in pcVMList)
+
+                        foreach (var item in pcVMList)
                             _pimSearchList.Add(
                                 GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCall)
                                 );
@@ -3460,11 +3489,11 @@ namespace ServiceAvailabilityAPI.Services
                     //Router : As told Only one/multiple equipment will be sending e.g "routerModelNumber": "ProductCode||optionitemid||SubBillingType"
                     if (Convert.ToBoolean(product.RouterRequested) && !string.IsNullOrEmpty(product.RouterPartNumber))
                     {
-                        
+
                         List<string> EquipmentCode = product.RouterPartNumber.Split(",", StringSplitOptions.TrimEntries).ToList();
 
                         foreach (var equipmentCode in EquipmentCode)
-                        {   
+                        {
 
                             var _CodeItem = equipmentCode.Split("||", StringSplitOptions.TrimEntries);
                             if (_CodeItem.Length == 3)
@@ -3480,11 +3509,14 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductGroup = _billingType,  //Take from SubBillingType: "RENTAL" or Purchase,
                                     ProductDetail1 = "DEVICE",
                                     ProductCode = _equipmentCodeItem
-                                    
+
                                 });
                             }
                         }
+
+
                     }
+
                     #endregion
                 }
 
@@ -3511,17 +3543,32 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Base Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Base Seat"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
-
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Business Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Business Seat"));
+                            GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Business Seat"));
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"));
-
-                        pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"));
+                        // Rule Executive seat: Get OptionID from Executive Seat for 25 / 100 participants
+                        if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat")))
+                        {
+                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
+                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
+                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
+                        }
+                        else //grab it own id
+                        {
+                            if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants")))
+                            {
+                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"));
+                            }
+                            if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants")))
+                            {
+                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"));
+                            }
+                        }
 
                         pimResponseData.Where(c => c.productCodeDesc == "Voice Operator Panel").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voice Operator Panel"));
@@ -3535,15 +3582,26 @@ namespace ServiceAvailabilityAPI.Services
                             string strSearchCode = item.Split("||").FirstOrDefault();
                             string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
 
-                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType) ).ToList()
+                            pimResponseData.Where(c => c.productCodeDesc == "Call Path" && c.callerQueryId.EndsWith(strSeatType)).ToList()
                                 .ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
                         }
                         #endregion
 
+                        #region Voicemail Transcription
 
-                        pimResponseData.Where(c => c.productCodeDesc == "Voicemail Transcription").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voicemail Transcription"));
+                        List<string> A3ProductDecpList_ForVocemailTranscription = A3productDescpList.Where(s => s.Contains("Voicemail Transcription", StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+                        foreach (var item in A3ProductDecpList_ForVocemailTranscription)
+                        {
+                            string strSearchCode = item.Split("||").FirstOrDefault();
+                            string strSeatType = item.Split("||").FirstOrDefault().Split("~").LastOrDefault();
+
+                            pimResponseData.Where(c => c.productCodeDesc == "Voice Mail Transcription Service" && c.callerQueryId.EndsWith(strSeatType)).ToList()
+                                .ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, strSearchCode));
+                        }
+                        #endregion
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
@@ -3617,11 +3675,11 @@ namespace ServiceAvailabilityAPI.Services
                         var pcVMList = A3productDescpList.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Voicemail", StringComparer.InvariantCultureIgnoreCase)).ToList();
                         var _responseData = pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail").GroupBy(c => c.callerQueryId).ToList();
 
-                        for(int i=0;i<pcVMList.Count;i++)
+                        for (int i = 0; i < pcVMList.Count; i++)
                         {
                             var id = pcVMList[i].Split("||").LastOrDefault();
                             pimResponseData.Where(c => c.productCodeDesc == "Standalone Voicemail" && c.callerQueryId == _responseData[i].Key).ToList()
-                            .ForEach(i => i.externalQuoteLocationProductID =id );
+                            .ForEach(i => i.externalQuoteLocationProductID = id);
                         }
                         #endregion
 
@@ -3706,6 +3764,7 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (95208253-7e4e-4390-b9c4-7ff50fc7aecf) Exception: {ex.Message}");
+
             }
             return _pimResponse;
         }
@@ -4495,7 +4554,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<PimResponse> QueryPIMApiForMobility(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
@@ -4513,7 +4572,7 @@ namespace ServiceAvailabilityAPI.Services
                 : product.ProductDesc.ToUpper();
 
 
-                string _ProductAccessType = 
+                string _ProductAccessType =
                     product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular"
                     : product.AccessType.Replace(" ", "").Contains("Data", StringComparison.InvariantCultureIgnoreCase) || product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : string.Empty;
                 //product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase) || product.ProductDesc.Replace(" ", "").Equals("BasicPhone", StringComparison.InvariantCultureIgnoreCase)
@@ -4559,35 +4618,35 @@ namespace ServiceAvailabilityAPI.Services
                 //string _MobilityPlan2 = product.SecondarySIM?.ToString();
 
                 #region Add PimSearch
-                
+
                 //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
-                if(IsDeviceAvailable)
+                if (IsDeviceAvailable)
                     _pimSearchList.Add(new PimSearch()
-                {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
-                    ProductFamily = "Wireless Mobility",
-                    ProductType = "Equipment",
-                    ProductGroup = "PURCHASED",
-                    ProductDesc = "SIM CARD",
-                    ProductDetail1 = "ACCESSORY",
-                    ProductDetail2 = "GENERAL",
-                    Country = "US"
-                    // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
-                });
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Equipment",
+                        ProductGroup = "PURCHASED",
+                        ProductDesc = "SIM CARD",
+                        ProductDetail1 = "ACCESSORY",
+                        ProductDetail2 = "GENERAL",
+                        Country = "US"
+                        // e.g ProductCode = "BULKTRI-WS-GE-A" //Filter in Response i.e multiple PackageDetail and compatibleServiceProvider
+                    });
 
                 //1.Equipment
-                if (IsDeviceAvailable) 
+                if (IsDeviceAvailable)
                     _pimSearchList.Add(new PimSearch()
-                {
-                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                    ProductFamily = "Wireless Mobility",
-                    ProductType = _ProductDescription == "DATA" ? "Service" : "Equipment",
-                    ProductGroup = _term == null ? "PURCHASED" : "Financed",
-                    ProductDesc = _ProductDescription,
-                    ProductDetail1 = "Device",
-                    ProductCode = product.MobilityDevice, // e.g Smart Phone
-                    ContractTerm = _term
-                });
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = _ProductDescription == "DATA" ? "Service" : "Equipment",
+                        ProductGroup = _term == null ? "PURCHASED" : "Financed",
+                        ProductDesc = _ProductDescription,
+                        ProductDetail1 = "Device",
+                        ProductCode = product.MobilityDevice, // e.g Smart Phone
+                        ContractTerm = _term
+                    });
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
                 void AddMobilityPlan(string _MobilityPlan)
@@ -4693,7 +4752,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (product.SecondarySIM != null)
                     {
-                       AddMobilityPlan(product.SecondarySIM);
+                        AddMobilityPlan(product.SecondarySIM);
                     }
                 }
                 #endregion
@@ -4778,14 +4837,16 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         string _vendor = string.Empty;
 
+                        _simCarrierName = _simCarrierName.ToUpper();
+
                         if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
                         {
                             _vendor = _simCarrierName == "ATT" ? "APEX"
-                                : _simCarrierName == "VERIZON WIRELESS" ? "GRANITE WIRELESS - VZW"
+                                : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
                                 : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
-                                : _simCarrierName;
+                                : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
                         }
-                        else if (product.AccessType == "Data") // : product.AccessType = Data i.e M2M/IOT
+                        else if (product.AccessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
                         {
                             _vendor = _simCarrierName == "ATT" ? "EOD"
                                 : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
@@ -4963,7 +5024,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (product.MobilityPlan != null && !string.IsNullOrEmpty(product.SimCarrierName))
                         {
                             string _carrierVendor = TranslateVendor(product.SimCarrierName);
-                             _simCarrierVendorList.Add(_carrierVendor);
+                            _simCarrierVendorList.Add(_carrierVendor);
                         }
 
                         if (product.SecondarySIM != null && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
@@ -4976,7 +5037,7 @@ namespace ServiceAvailabilityAPI.Services
                         //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
                         #region DataPlan Filter Mobility Devices - No Device
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
-                            List<PimProduct> selectedDataPlan = new();
+                        List<PimProduct> selectedDataPlan = new();
 
                         if (_DataPlansGroupList?.Count > 0)
                         {
@@ -5023,7 +5084,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 if (i > 0) secondaryDataPlanIndicatorFlag = true;
 
-                                
+
                                 var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
                                      .Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
 
@@ -5119,7 +5180,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());            
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
                 else
@@ -5147,7 +5208,7 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (fa7cf2e8-a56a-4657-9667-ec49af6a586f) Exception: {ex.Message}");
-                
+
             }
             return _pimResponse;
         }
