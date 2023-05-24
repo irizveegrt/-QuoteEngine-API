@@ -5475,7 +5475,8 @@ namespace ServiceAvailabilityAPI.Services
         /// 1. Saves the internal service request to the database.
         /// 2. Connects to the PIM API and retrieves the response.
         /// 3. Processes the PIM API response, removing duplicates and saving the response to the database.
-        /// 4. Updates the quote detail status based on the success or failure of the PIM API query.
+        /// 4. VOC: only one vendor exists. But Rule created for Spectrum - if Timewarner and Charter both retuned from PIM then always pick Timewarner.
+        /// 5. Updates the quote detail status based on the success or failure of the PIM API query.
         /// </remarks>
         private async Task<PimResponse> QueryForVOC_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
                            Connected2FiberResponseDto connectedResponse,
@@ -5503,7 +5504,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
-                    
+
                     // Duplicate remove
                     //Lastly again if still exists more for same id - For ALL incase
                     {
@@ -5517,13 +5518,33 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
 
+                    //Rule: Spectrum if Timewarner and Charter exists then pick Timewarner as default
+                    if (pimResponseData.Any(r => r.vendorName.ToUpper().Contains("SPECTRUM")))
+                    {
+                        if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.hasErrors == false))
+                        {
+                            pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER");
+                        }
+                        else if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.hasErrors == true))
+                        {
+                            if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER" && r.hasErrors == false))
+                            {
+                                pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER");
+                            }
+                            else
+                            {
+                                pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER");
+                            }
+                        }
+                    }
+
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
-                                );
+                            RequestDbId,
+                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                            );
 
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
-                        
+
                 }
                 else
                 {
