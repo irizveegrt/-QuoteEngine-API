@@ -802,7 +802,16 @@ namespace ServiceAvailabilityAPI.Repositories
 				}
 				else
 				{ 
-					foundProviders.Add(providerMap); AddDataRow(providerMap, broadbandResult);
+					foundProviders.Add(providerMap);
+
+                    //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
+					if(broadbandResult.AccessMedia == "Coax/HFC" && 
+						(broadbandResult.MaxAdDown == 0 && broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirDown == 0 && broadbandResult.MaxCirUp == 0 ))
+					{
+						//Skip adding in DataRow
+					}
+					else
+						AddDataRow(providerMap, broadbandResult);
 				}
 			}
 
