@@ -776,7 +776,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["GraniteProductDetail3"]	 = null;
 				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
 				row["GraniteVendor"]			 = providerMap.GraniteProvider;
-				row["GraniteSpeed"] = null;
+				row["GraniteSpeed"] 			 = null;
 				row["GraniteSpeedUnit"]			 = null;
 			}
 
