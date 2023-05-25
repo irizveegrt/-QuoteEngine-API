@@ -5389,11 +5389,32 @@ namespace ServiceAvailabilityAPI.Services
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
+                bool IsNotPIMProcessed = false;
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
 
                     List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
                     _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                    if (_pimResponse == null)
+                    {
+                        IsNotPIMProcessed = true;
+                        break;
+                    }
+                }
+
+                //Update single status of Broaband from ATT or BB iteself
+                if (IsNotPIMProcessed)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                    _pimResponse = null;
+
+                }
+                else
+                {
+                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                    //todo Sprint 34 : await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
             }
@@ -5542,25 +5563,26 @@ namespace ServiceAvailabilityAPI.Services
                                 RequestDbId,
                                 GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
                                 );
+                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
 
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
-                        
                 }
                 else
                 {
                     pimResponse = null;
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
 
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+                    
                 }
                 #endregion
 
             }
             catch (Exception ex)
             {
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                pimResponse = null;
+
+                //Update status : Error PIM
+                
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2E6633B4-6988-4127-AD3A-796F048EAF3D) Exception: {ex.Message}");
 
             }
