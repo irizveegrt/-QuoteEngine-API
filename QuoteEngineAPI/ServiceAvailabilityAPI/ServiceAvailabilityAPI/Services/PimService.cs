@@ -2688,9 +2688,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
-                    #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
+                    #region POTS Data Deletion based on Product Desc is Local only. Default value for Product Desc - Lcoal+ LD is LD with PICC
 
-                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL" || pots.GraniteProductDescription?.ToUpper() == "Local + LD".ToUpper()))
+                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL"))
                     {
                         pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
                     }
@@ -5394,7 +5394,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
 
                     List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
-                    _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord, product);
 
                     if (_pimResponse == null)
                     {
@@ -5447,6 +5447,9 @@ namespace ServiceAvailabilityAPI.Services
                 int countPimCallId = 0;
 
                 var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+
+                List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
+
                 //var _accessTerm =
                 string[] grtVendors = item.GraniteVendor.Split('/');
 
@@ -5455,7 +5458,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     #region Add pim search record
 
-                    //1. Service
+                    //1. Service : Main Line
                     listPimSearch.Add(
                         new PimSearch()
                         {
@@ -5474,9 +5477,71 @@ namespace ServiceAvailabilityAPI.Services
                             StateCode = item.State,
                         });
 
+                   
+                    //2. Surcharge: EUCL
+                        listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                            ProductFamily = "VoIP",
+                            ProductType = "REGULATORY CHARGE",
+                            AccessType = "CABLE",
+                            ProductGroup = "INDIVIDUAL",
+                            ProductDesc = "VOICE OVER CABLE",
+
+                            ProductDetail1 = "EUCL",
+
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State,
+                        });
+                    
+                    //3. Surcharge: ARC
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                            ProductFamily = "VoIP",
+                            ProductType = "REGULATORY CHARGE",
+                            AccessType = "CABLE",
+                            ProductGroup = "INDIVIDUAL",
+                            ProductDesc = "VOICE OVER CABLE",
+
+                            ProductDetail1 = "ARC",
+
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State,
+                        });
+
+                    //4. Surcharge: LNP
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                            ProductFamily = "VoIP",
+                            ProductType = "REGULATORY CHARGE",
+                            AccessType = "CABLE",
+                            ProductGroup = "INDIVIDUAL",
+                            ProductDesc = "VOICE OVER CABLE",
+
+                            ProductDetail1 = "LNP",
+
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State,
+                        });
                     #endregion
 
                 } //end for loop
+
+                //Enhanced Feature: VOICEMAIL
+                if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
+                {
+                    listPimSearch.Add(
+                        GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCallId)
+                         );
+                }
 
             });
 
@@ -5501,7 +5566,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         private async Task<PimResponse> QueryForVOC_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
                            Connected2FiberResponseDto connectedResponse,
-                           List<PimSearch> _pimSearchList)
+                           List<PimSearch> _pimSearchList, Product_DB product)
         {
             PimResponse pimResponse = null; int RequestDbId;
 
@@ -5537,26 +5602,34 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                     }
+                    #region VoiceMail
+                    List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
+                    pimResponseData.Where(c => c.productCodeDesc?.ToUpper() == "STANDALONE VOICEMAIL").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "VOICEMAIL"));
+                    #endregion
 
-
-                    //Rule: Spectrum if Timewarner and Charter exists then pick Timewarner as default
+                    //User Story 62458: Serviceability Provider: Default Spectrum vendor for VOC
+                    //Rule: In Spectrum if Timewarner and Charter exists then pick Timewarner as default. E.g
+                    //Default Spectrum TimeWarner when picked - Remove all Spectrum Charter that includes mainline, eucl, arc and lnp
+                    //Spectrum Charter when picked - Remove all Spectrum Timewarner that includes mainline, eucl, arc and lnp
                     if (pimResponseData.Any(r => r.vendorName.ToUpper().Contains("SPECTRUM")))
                     {
-                        if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.hasErrors == false))
+                        if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.productCodeDesc == "MAIN LINE" && r.hasErrors == false))
                         {
                             pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER");
                         }
-                        else if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.hasErrors == true))
+                        else if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER" && r.productCodeDesc == "MAIN LINE" && r.hasErrors == true))
                         {
-                            if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER" && r.hasErrors == false))
+                            if (pimResponseData.Any(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER" && r.productCodeDesc == "MAIN LINE" && r.hasErrors == false))
                             {
-                                pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER");
+                                pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - TIME WARNER"); 
                             }
                             else
                             {
                                 pimResponseData.RemoveAll(r => r.vendorName.ToUpper() == "SPECTRUM - CHARTER");
                             }
                         }
+
                     }
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
