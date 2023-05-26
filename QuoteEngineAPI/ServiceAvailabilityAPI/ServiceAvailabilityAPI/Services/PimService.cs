@@ -2688,9 +2688,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
-                    #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
+                    #region POTS Data Deletion based on Product Desc is Local only. Default value for Product Desc - Lcoal+ LD is LD with PICC
 
-                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL" || pots.GraniteProductDescription?.ToUpper() == "Local + LD".ToUpper()))
+                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL"))
                     {
                         pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
                     }
