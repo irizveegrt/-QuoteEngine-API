@@ -2688,9 +2688,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
-                    #region POTS Data Deletion based on Product Desc is Local or  Local + LD ... Default value for Product Desc is Lcoal+ LD
+                    #region POTS Data Deletion based on Product Desc is Local only. Default value for Product Desc - Lcoal+ LD is LD with PICC
 
-                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL" || pots.GraniteProductDescription?.ToUpper() == "Local + LD".ToUpper()))
+                    if (pots.GraniteProductType == "POTS" && (pots.GraniteProductDescription?.ToUpper() == "LOCAL"))
                     {
                         pimResponseData.RemoveAll(s => s.productCode != null && s.productCode.ToUpper() == "PICC");// is "productGroup": "Regulatory Charge"
                     }
@@ -5389,11 +5389,32 @@ namespace ServiceAvailabilityAPI.Services
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
+                bool IsNotPIMProcessed = false;
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
 
                     List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
                     _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                    if (_pimResponse == null)
+                    {
+                        IsNotPIMProcessed = true;
+                        break;
+                    }
+                }
+
+                //Update single status of Broaband from ATT or BB iteself
+                if (IsNotPIMProcessed)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                    _pimResponse = null;
+
+                }
+                else
+                {
+                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                    //todo Sprint 34 : await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
             }
@@ -5403,7 +5424,7 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
 
             }
-        
+
             return _pimResponse;
         }
 
@@ -5487,7 +5508,7 @@ namespace ServiceAvailabilityAPI.Services
             string strConvertUnit = string.Empty;
             try
             {
-                    
+
                 #region Get RequestID
                 //1.Request Saving
                 List<int> _partnerResponseLocationProductID = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -5539,11 +5560,10 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                            RequestDbId,
-                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
-                            );
-
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                                RequestDbId,
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                                );
+                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
 
                 }
                 else
@@ -5551,16 +5571,18 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponse = null;
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
 
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+
                 }
                 #endregion
 
             }
             catch (Exception ex)
             {
-                //Update status
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                pimResponse = null;
+
+                //Update status : Error PIM
+
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2E6633B4-6988-4127-AD3A-796F048EAF3D) Exception: {ex.Message}");
 
             }
@@ -5568,9 +5590,9 @@ namespace ServiceAvailabilityAPI.Services
 
             return pimResponse;
         }
-            
-        
-            #endregion
+
+
+        #endregion
 
     }
 }

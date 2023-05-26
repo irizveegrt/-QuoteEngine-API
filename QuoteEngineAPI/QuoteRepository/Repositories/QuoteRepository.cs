@@ -624,8 +624,15 @@ namespace DomainQE.Repositories
 						}
 					}
 
-					//Included Voip in ProductFamily
-					if(!String.IsNullOrEmpty(product.productType))
+                    // For VOC, speed is not Required but making zero here to prevent errors in from here where DownloadSpeed/UploadSpeed is checked.
+                    if (product.productType.Equals("VOC", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        downloadSpeedInMBPS = uploadSpeedInMBPS = 0;
+                        product.minSpeed = string.Empty;
+                    }
+
+                    //Included Voip in ProductFamily
+                    if (!String.IsNullOrEmpty(product.productType))
                     {
 						List<string> VoipProductType = new List<string>() { "ePots", "Business SIP", "HPBX" };
 						if (VoipProductType.Contains(product.productType,StringComparer.InvariantCultureIgnoreCase))
