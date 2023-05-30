@@ -5539,7 +5539,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
                 {
                     listPimSearch.Add(
-                        GetPIMSearchRecordForVoip_VoiceMail(product.QuoteRequestLocationProductId.ToString(), ++countPimCallId)
+                        GetPIMSearchRecordForVoip_VoiceMail(item.PartnerResponseLocationProductID.ToString(), ++countPimCallId)
                          );
                 }
 
