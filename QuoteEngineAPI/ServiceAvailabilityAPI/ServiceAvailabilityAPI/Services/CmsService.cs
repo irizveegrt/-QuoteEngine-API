@@ -1167,7 +1167,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    var cmsRequestsDataIsBundle = new List<(string pimId, bool isBundle)>();
+                    var cmsRequestsDataIsBundle = new List<(CmsApiRequest request, bool isBundle)>();
 
                     #region Helper functions
                     bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue, string dataPlanUnit)
@@ -1269,7 +1269,7 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.OrderType = conversionType ?? null;
                             }
 
-                            cmsRequestsDataIsBundle.Add((cmsProductDetailsDto.PIMResponseId.ToString(), isBundle));
+                            cmsRequestsDataIsBundle.Add((cmsRequest, isBundle));
                             cmsApiRequests.Add(cmsRequest);
                         }                        
 
@@ -1292,7 +1292,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             if (item.isBundle)
                             {                                
-                                var groupedResponse = cmsApiResponseWrapper.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.pimId).GroupBy(r => r.CallerQueryId)
+                                var groupedResponse = cmsApiResponseWrapper.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.request.CallerQueryId).GroupBy(r => r.CallerQueryId)
                                                                                                                         .Select(g => new
                                                                                                                         {
                                                                                                                             CallerQueryId = g.Key,
@@ -1328,7 +1328,20 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                var singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.pimId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
+                                CmsApiResponse singleItem = null;
+                                if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
+                                    && !item.request.DataPlanUnit.Equals("Unlimited", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
+                                                                                                                                string.IsNullOrEmpty(x.BundleProductType) &&
+                                                                                                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
+                                                                                                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
+                                }
+                                else
+                                {
+                                    singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
+                                }
+
                                 if (singleItem != null)
                                 {
                                     if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
