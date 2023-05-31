@@ -1245,25 +1245,11 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (!string.IsNullOrEmpty(dataPlanUnit))
                                 {
-                                    // This is a temporary fix until CMS updates the data on their end
-                                    // When Apex and we have the data plan unit = GB and the value = 300
-                                    // We send 100 MB instead
-                                    if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) &&
-                                        cmsProductDetailsDto.VendorName.Equals("APEX", StringComparison.InvariantCultureIgnoreCase) &&
-                                        dataPlanUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
-                                        dataPlanValue == 300)
+                                    cmsRequest.DataPlanUnit = dataPlanUnit;
+                                    if (dataPlanValue != 0)
                                     {
-                                        cmsRequest.DataPlanUnit = "MB";
-                                        cmsRequest.DataPlanValue = 100;
-                                    }
-                                    else
-                                    {
-                                        cmsRequest.DataPlanUnit = dataPlanUnit;
-                                        if (dataPlanValue != 0)
-                                        {
-                                            cmsRequest.DataPlanValue = dataPlanValue;
-                                        }
-                                    }                                                                    
+                                        cmsRequest.DataPlanValue = dataPlanValue;
+                                    }                                                                
                                 }
                                     
                                 cmsRequest.OrderType = conversionType ?? null;
@@ -1329,8 +1315,7 @@ namespace ServiceAvailabilityAPI.Services
                             else
                             {
                                 CmsApiResponse singleItem = null;
-                                if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
-                                    && !item.request.DataPlanUnit.Equals("Unlimited", StringComparison.InvariantCultureIgnoreCase))
+                                if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
                                                                                                                                 string.IsNullOrEmpty(x.BundleProductType) &&
