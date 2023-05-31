@@ -1110,7 +1110,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    var cmsRequestsDataIsBundle = new List<(CmsApiRequest request, bool isBundle)>();
+                    var cmsRequestsData = new List<(CmsApiRequest request, bool isBundle, (string Unit, decimal Value) DataPlan)>();
 
                     #region Helper functions
                     bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue, string dataPlanUnit)
@@ -1135,38 +1135,40 @@ namespace ServiceAvailabilityAPI.Services
                             }                            
                         }
                     }
-
-                    #region Data plan calculation
-                    var dataPlanItem = cmsProductDetailsDtos.Where(s => !s.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) && !s.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
-                    var dataPlanUnit = string.Empty;
-                    decimal dataPlanValue = 0;
-
-                    var dataPlanStringValues = new List<string>();
-                    if (dataPlanItem != null)
-                    {
-                        dataPlanStringValues = dataPlanItem.DataPlan.Split(" ").ToList();
-                        if (dataPlanStringValues.Count == 2)
-                        {
-                            dataPlanUnit = dataPlanStringValues[1];
-                            decimal tempDataPlanValue;
-                            if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
-                            {
-                                dataPlanValue = tempDataPlanValue;
-                            }
-                        }
-                    } 
-                    else if (cmsProductDetailsDtos.Where(s => s.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault() != null)
-                    {
-                        dataPlanUnit = "Unlimited";
-                    }
-                    #endregion
                     #endregion
 
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+
+                        #region Data plan calculation
+                        var dataPlanUnit = string.Empty;
+                        decimal dataPlanValue = 0;
+
+                        var dataPlanStringValues = new List<string>();
+                        if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && 
+                            !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) && 
+                            !cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            dataPlanStringValues = cmsProductDetailsDto.DataPlan.Split(" ").ToList();
+                            if (dataPlanStringValues.Count == 2)
+                            {
+                                dataPlanUnit = dataPlanStringValues[1];
+                                decimal tempDataPlanValue;
+                                if (decimal.TryParse(dataPlanStringValues[0], out tempDataPlanValue))
+                                {
+                                    dataPlanValue = tempDataPlanValue;
+                                }
+                            }
+                        }
+                        else if (cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            dataPlanUnit = "Unlimited";
+                        }
+                        #endregion
+
                         #region Apply Request Filter: update from above db resultset
-                        
+
                         if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) ||
                             cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                         {
@@ -1198,7 +1200,7 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.OrderType = conversionType ?? null;
                             }
 
-                            cmsRequestsDataIsBundle.Add((cmsRequest, isBundle));
+                            cmsRequestsData.Add((cmsRequest, isBundle, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequests.Add(cmsRequest);
                         }                        
 
@@ -1212,13 +1214,14 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         List<CmsApiResponse> dto = new();
                         #region Response Filter
-                        if (dataPlanUnit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
+                        foreach (var item in cmsRequestsData)
                         {
-                            dataPlanValue /= 1024; // Convert MB to GB
-                        }
+                            var dataPlanValue = item.DataPlan.Value;
+                            if (item.DataPlan.Unit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                dataPlanValue /= 1024; // Convert MB to GB
+                            }
 
-                        foreach (var item in cmsRequestsDataIsBundle)
-                        {
                             if (item.isBundle)
                             {                                
                                 var groupedResponse = cmsApiResponseWrapper.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.request.CallerQueryId).GroupBy(r => r.CallerQueryId)
