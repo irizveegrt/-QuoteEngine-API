@@ -5447,6 +5447,9 @@ namespace ServiceAvailabilityAPI.Services
                 int countPimCallId = 0;
 
                 var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+
+                List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
+
                 //var _accessTerm =
                 string[] grtVendors = item.GraniteVendor.Split('/');
 
@@ -5455,7 +5458,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     #region Add pim search record
 
-                    //1. Service
+                    //1. Service : Main Line
                     listPimSearch.Add(
                         new PimSearch()
                         {
@@ -5474,9 +5477,71 @@ namespace ServiceAvailabilityAPI.Services
                             StateCode = item.State,
                         });
 
+
+                    //2. Surcharge: EUCL
+                    listPimSearch.Add(
+                    new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                        ProductFamily = "VoIP",
+                        ProductType = "REGULATORY CHARGE",
+                        AccessType = "CABLE",
+                        ProductGroup = "INDIVIDUAL",
+                        ProductDesc = "VOICE OVER CABLE",
+
+                        ProductDetail1 = "EUCL",
+
+                        VendorName = itemGrtVendor,
+                        ContractTerm = _term,
+                        StateCode = item.State,
+                    });
+
+                    //3. Surcharge: ARC
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                            ProductFamily = "VoIP",
+                            ProductType = "REGULATORY CHARGE",
+                            AccessType = "CABLE",
+                            ProductGroup = "INDIVIDUAL",
+                            ProductDesc = "VOICE OVER CABLE",
+
+                            ProductDetail1 = "ARC",
+
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State,
+                        });
+
+                    //4. Surcharge: LNP
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                            ProductFamily = "VoIP",
+                            ProductType = "REGULATORY CHARGE",
+                            AccessType = "CABLE",
+                            ProductGroup = "INDIVIDUAL",
+                            ProductDesc = "VOICE OVER CABLE",
+
+                            ProductDetail1 = "LNP",
+
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = item.State,
+                        });
                     #endregion
 
                 } //end for loop
+
+                //Enhanced Feature: VOICEMAIL
+                if (A3productDescpList != null && IsProductCodeAvailable(A3productDescpList, "Voicemail"))
+                {
+                    listPimSearch.Add(
+                        GetPIMSearchRecordForVoip_VoiceMail(item.PartnerResponseLocationProductID.ToString(), ++countPimCallId)
+                         );
+                }
 
             });
 
