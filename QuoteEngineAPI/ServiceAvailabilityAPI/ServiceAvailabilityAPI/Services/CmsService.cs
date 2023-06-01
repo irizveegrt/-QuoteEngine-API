@@ -672,7 +672,30 @@ namespace ServiceAvailabilityAPI.Services
 
             return true;
         }
-        
+
+        /// <summary>
+        /// //Amortized cost: US 59634 Serviceability Provider: Calculate amortized cost for RENTAL/FINANCED HPBX Equipment and Standalone Equipment
+        /// </summary>
+        /// <param name="cost"></param>
+        /// <param name="product_billingType"></param>
+        /// <param name="term"></param>
+        /// <returns></returns>
+        private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
+        {
+            if (product_billingType == "FINANCED")
+            {
+                cost = (cost) / (12 * Convert.ToInt32(term));
+            }
+            else if (product_billingType == "RENTAL")
+            {
+                cost = (cost / (12 * 3));
+            }
+            else //PURCHASED
+            {
+                // use cms cost 
+            }
+            return cost;
+        }
 
         /// <summary>
         /// Queries the CMS API for equipment information based on the provided quote request location product ID.
@@ -706,20 +729,29 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
+                    var product_billingType = string.Empty;
+                    var product_term = string.Empty;
+
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
-                        CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
+                        CmsApiRequest cmsRequest = new();// CmsApiRequest(cmsProductDetailsDto);
 
                         #region Apply Request Filter: update from above db resultset
 
                         //RuleE1 : Equipment : Always only one
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
-                            //todo : Review
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
                             cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode;
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
                             cmsRequest.IpType = null;
+                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+
+                            product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
+                            product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
                         }
                         #endregion
 
@@ -748,6 +780,26 @@ namespace ServiceAvailabilityAPI.Services
                             dto.RemoveAll(s => s.Index != item.Index);
                         }
 
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation($"CMSService:QueryCmsApiForGuardian ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
+                        else
+                        {
+
+                            var item = dto.FirstOrDefault();
+
+                            if (product_term != null)
+                            {
+                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(product_term.Trim().Replace(" ", ""));
+                                product_term = speedAndUnit.Item2.ToString();
+                            }
+                            item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, product_billingType, product_term);
+
+                        }
+
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
@@ -759,14 +811,14 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else //saved failed
                         {
-                            return false;
+                            throw new Exception("CMS Save Failed RequestID- " + RequestDbId);
                         }
 
                     }
 
                     //No returned from CMS Api or save failed
                     {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                        throw new Exception("CMS Response Error RequestID- " + RequestDbId);
                     }
 
                 }
@@ -779,9 +831,14 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
@@ -1516,6 +1573,10 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("CMSService:QueryCmsApi VOIP ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
+
+            var product_billingType = string.Empty;
+            var product_term = string.Empty;
+
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
@@ -1643,8 +1704,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
 
-                        #region Commenting HPBX Equipment on 4/28 todo Amortization code
-                        /*// For Equipments
+                        // For Equipments
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
                         {
                             cmsRequest = new();
@@ -1654,9 +1714,12 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
                             cmsRequest.IpType = null;
-                            
-                        }*/
-                        #endregion
+                            //No need Vendor cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+
+                            product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
+                            product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
+                        }
+
                         #endregion
 
                         if (cmsRequest != null)
@@ -1694,11 +1757,16 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var item = itemgroup.OrderBy(s => s.Cost).FirstOrDefault();
                                     dto2.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
+
+                                    item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, product_billingType, product_term);
+
                                 }
                             }
+
+                            //Update Equipment result
                             cmsApiResponseWrapper2.Data = dto2;
 
-                            #region Combine both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
+                            #region Combine both cmsApiResponseWrappers into 1, where cmsApiResponseWrapper1.data couple by multiple for one single PimResponseID that we sum up in quote final response in db proc.
                             cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
                             #endregion
 
@@ -1716,12 +1784,12 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else //saved failed
                         {
-                            return false;
+                            throw new Exception("CMS Save Failed RequestID- " + RequestDbId);
                         }
                     }
                     //No returned from CMS Api or save failed
                     {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                        throw new Exception("CMS Response Error RequestID- " + RequestDbId);
                     }
                 }
                 else
@@ -1730,6 +1798,13 @@ namespace ServiceAvailabilityAPI.Services
                     //update status- Final 
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0080027d-8685-4468-96c2-043f3f1730b8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
             }
             catch (Exception ex)
             {
