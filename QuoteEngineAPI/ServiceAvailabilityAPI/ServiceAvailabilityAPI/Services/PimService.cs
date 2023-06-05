@@ -5403,7 +5403,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 }
 
-                //Update single status of Broaband from ATT or BB iteself
+                //Update single status of multiple carriers if exists
                 if (IsNotPIMProcessed)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
@@ -5637,7 +5637,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
                                 );
 
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                    //Update status : see Parent Method QueryForVOC() for ProductID:CompletedPIM, ProductandPricingPending
 
                 }
                 else
@@ -5645,8 +5645,7 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponse = null;
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
 
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductID, QuoteDetailStatus.ErrorPIM.ToString());
+                    //Update status : see Parent Method QueryForVOC() for ProductID:CompletedPIM, ProductandPricingPending
                 }
                 #endregion
 
