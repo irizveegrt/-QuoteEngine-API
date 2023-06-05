@@ -1579,7 +1579,7 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    
+
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = null;
@@ -1595,7 +1595,20 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;
+
+                        }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" &&
+                            (cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/25 Particpants" || cmsProductDetailsDto.ProductCodeDesc == "Merged Voice - Executive Seat w/100 Particpants")) //: Includes 25/100 executive seat
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "HOSTED PBX";
+                            cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
+                            cmsRequest.ProductAccessType = null;
+
                         }
                         else if (cmsProductDetailsDto.ProductCodeDesc == "Multi-Line Hunt Group Pilot")
                         {
@@ -1605,7 +1618,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "HOSTED PBX";
                             cmsRequest.BundleProductCodeDescription = "Multi-Line Hunt Group Pilot";
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductDesc == "AUTO ATTENDANT") //Easy Auto Attendant , Premium Auto Attendant
                         {
@@ -1615,9 +1628,9 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "AUTO ATTENDANT";
                             cmsRequest.BundleProductCodeDescription = cmsProductDetailsDto.ProductCodeDesc;
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
-                        else if (cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL") 
+                        else if (cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1625,10 +1638,10 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "VOICEMAIL";
                             cmsRequest.BundleProductCodeDescription = "Voicemail";
-                            cmsRequest.ProductAccessType = null; // "Additional Services" or "Metaswitch License"
+                            cmsRequest.ProductAccessType = null;
                         }
                         //2. Business SIP
-                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc == "Business SIP Trunking" 
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc == "Business SIP Trunking"
                             && cmsProductDetailsDto.ProductDetail1 == "CALL PATH")
                         {
                             cmsRequest = new();
@@ -1637,7 +1650,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
                             cmsRequest.BundleProductCodeDescription = "Business SIP Trunking";
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;
                         }
                         else if (cmsProductDetailsDto.ProductType == "ENHANCED FEATURE" && cmsProductDetailsDto.ProductDetail1 == "E911")
                         {
@@ -1651,7 +1664,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductElementType = "E911";
                         }
                         else if (cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductDesc == "BUSINESS SIP TRUNK"
-                            &&  cmsProductDetailsDto.ProductCodeDesc == "Direct Inward Dialing")
+                            && cmsProductDetailsDto.ProductCodeDesc == "Direct Inward Dialing")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1672,8 +1685,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "BUSINESS SIP TRUNK";
                             cmsRequest.BundleProductCodeDescription = "SIP Trunk Direct Routing";
-                            cmsRequest.ProductAccessType = "Additional Services";
-                            cmsRequest.ProductElementType = "Microsoft Teams License";
+                            cmsRequest.ProductAccessType = null;// "Additional Services";
+                            cmsRequest.ProductElementType = null;// "Microsoft Teams License";
 
                         }
                         //3. Epots
@@ -1685,7 +1698,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductType = "VOIP";
                             cmsRequest.BundleProductDescription = "EMULATED POTS";
                             cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
-                            cmsRequest.ProductAccessType = "Metaswitch License";
+                            cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
 
                         // For Equipments
@@ -1693,7 +1706,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            
+
                             cmsRequest.ProductPartNumber = cmsProductDetailsDto.ProductCode; //equipment code
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc; // else e.g Wireless Router
@@ -1706,14 +1719,16 @@ namespace ServiceAvailabilityAPI.Services
 
                         #endregion
 
-                        if (cmsRequest !=null)
+                        if (cmsRequest != null)
+                        {
                             cmsApiRequests.Add(cmsRequest);
-                        
+                        }
+
                     }
                     //RequestID
-                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    
+
                     //First Call - VOIP
                     CmsApiResponseWrapper cmsApiResponseWrapper1 = await _cmsApiClient.Query((cmsApiRequests.Where(r => r.ProductLayer?.ToUpper() != "EQUIPMENT").ToList()), "VOIP");
                     //Second Call - Equipmenet only
@@ -1727,7 +1742,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Response Filter - Equipment
                         //Rule: Remove Product Name logic - filter out teleworker 
-                        if (cmsApiResponseWrapper2 != null)
+                        if (cmsApiResponseWrapper2 != null && cmsApiResponseWrapper2.Data.Count > 0)
                         {
                             List<CmsApiResponse> dto2 = cmsApiResponseWrapper2.Data.ToList();
                             dto2.RemoveAll(s => s.ProductName == "TELEWORKER");
@@ -1747,15 +1762,14 @@ namespace ServiceAvailabilityAPI.Services
 
                             //Update Equipment result
                             cmsApiResponseWrapper2.Data = dto2;
+
+                            #region Combine both cmsApiResponseWrappers into 1, where cmsApiResponseWrapper1.data couple by multiple for one single PimResponseID that we sum up in quote final response in db proc.
+                            cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
+                            #endregion
+
                         }
                         #endregion
 
-                        #region Integrate both cmsApiResponseWrapper into 1, where cmsApiResponseWrapper1.data couple my multiple for one PimResponseID to sum up.
-
-                        cmsApiResponseWrapper1.Data.AddRange(cmsApiResponseWrapper2?.Data);
-
-
-                        #endregion
 
                         #endregion
                         //cmsApiResponseWrapper.Data = dto;
@@ -1799,5 +1813,112 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        /// <summary>
+        /// Queries CMS API for VOC bundle cost, updates the request and response in Sql database
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <param name="updateSql"></param>
+        /// <returns></returns>
+        public async Task<bool> QueryCmsApiForVOC(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi VOC ProductLocationID - {0}", quoteRequestLocationProductId);
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
+
+            var product_billingType = string.Empty;
+            var product_term = string.Empty;
+
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    {
+                        CmsApiRequest cmsRequest = null;
+
+                        #region Apply Request Filter 
+
+                        //MainLine cms request
+                        if (cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE")  
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "VOICE OVER CABLE"; //is ProductDesc
+                            cmsRequest.BundleProductCodeDescription = "MAIN LINE"; //is ProductCodeDesc
+                            cmsRequest.ProductAccessType = "CABLE"; //is AccessType
+                            cmsRequest.BundleVendorName =  cmsProductDetailsDto.VendorName;
+                            cmsRequest.Term = cmsProductDetailsDto.ContractTerm;
+
+                            cmsApiRequests.Add(cmsRequest);
+                        }
+
+                        #endregion
+                    }
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    //Call - CMS VOIP API
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "VOIP");
+                    
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                        #region Response - Filter
+                        //ProductName ='Voice Over Cable - Business Voice Basic Line'
+                        dto.RemoveAll(r=> r.ProductName != "Voice Over Cable - Business Voice Basic Line");
+                        #endregion
+
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation($"CMSService:QueryCmsApiForVoc ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            throw new Exception("CMS Save Failed RequestID- " + RequestDbId);
+                        }
+                    }
+                    //No returned from CMS Api or save failed
+                    {
+                        throw new Exception("CMS Response Error RequestID- " + RequestDbId);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct] for Voip (" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0080027d-8685-4468-96c2-043f3f1730b8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (5dee6750-03ef-47e4-aa06-7d60150b4dc2) Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            return true;
+        }
     }
 }

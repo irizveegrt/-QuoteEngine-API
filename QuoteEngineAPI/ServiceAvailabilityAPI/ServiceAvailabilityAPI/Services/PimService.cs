@@ -5414,7 +5414,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    //todo Sprint 34 : await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
             }
@@ -5536,7 +5536,7 @@ namespace ServiceAvailabilityAPI.Services
                 } //end for loop
 
                 //Enhanced Feature: VOICEMAIL
-                if (IsProductCodeAvailable(A3productDescpList, "Voicemail"))
+                if (A3productDescpList!=null && IsProductCodeAvailable(A3productDescpList, "Voicemail"))
                 {
                     listPimSearch.Add(
                         GetPIMSearchRecordForVoip_VoiceMail(item.PartnerResponseLocationProductID.ToString(), ++countPimCallId)
