@@ -48,6 +48,8 @@ namespace EventBus.Messages.Core
 
 		public const string ResumableResponseQueue = "resumable-response-queue";
 
-		public const string DIAResumableQueue = "dia-resumable-queue";		
-	}
+		public const string DIAResumableQueue = "dia-resumable-queue";
+
+        public const string EdgeBootQueue = "edge-boot-queue";
+    }
 }

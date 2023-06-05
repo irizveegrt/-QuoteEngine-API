@@ -935,6 +935,7 @@ namespace DomainQE.Repositories
                             ProductBillingType = item.ProductBillingType,
                             ProductVendor = item.ProductVendor,
 							ProductCodeDesc = item.ProductCodeDesc,
+							ServiceLevelTier = item.ProductServiceLevelTier,
 							
 							ProductDetail = item.ProductDetail1,
 							RouterRequested = item.RouterRequested.ToString(),
