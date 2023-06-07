@@ -675,6 +675,7 @@ namespace ServiceAvailabilityAPI.Services
 
         /// <summary>
         /// //Amortized cost: US 59634 Serviceability Provider: Calculate amortized cost for RENTAL/FINANCED HPBX Equipment and Standalone Equipment
+        /// User Story 55767: Serviceability provider: Get Smartphone cost from CMS, User Story 55925: Serviceability provider: Get Basic Phone cost from CMS
         /// </summary>
         /// <param name="cost"></param>
         /// <param name="product_billingType"></param>
@@ -682,15 +683,18 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns></returns>
         private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
         {
+            if (cost == 0)
+                return cost;
+
             if (product_billingType == "FINANCED")
             {
-                cost = (cost) / (12 * Convert.ToInt32(term));
+                cost = (cost) / (12 * Convert.ToInt32(HelperClass.GetSpeedAndUnit(term.Replace(" ","")).Item1));
             }
             else if (product_billingType == "RENTAL")
             {
                 cost = (cost / (12 * 3));
             }
-            else //PURCHASED
+            else //is: PURCHASED
             {
                 // use cms cost 
             }
@@ -1199,18 +1203,18 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    Tuple<decimal,string> GetDatPlanValueAndUnit(string _DataPlan)
+                    Tuple<decimal,string> GetDatPlanValueAndUnit(string _dataPlan)
                     {
                         #region Data plan calculation
                         var dataPlanUnit = string.Empty;
                         decimal dataPlanValue = 0;
 
                         var dataPlanStringValues = new List<string>();
-                        if (!_DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
-                            !_DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
-                            !_DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
+                        if (!_dataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
+                            !_dataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
+                            !_dataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
                         {
-                            dataPlanStringValues = _DataPlan.Split(" ").ToList();
+                            dataPlanStringValues = _dataPlan.Split(" ").ToList();
                             if (dataPlanStringValues.Count == 2)
                             {
                                 dataPlanUnit = dataPlanStringValues[1];
@@ -1221,7 +1225,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                         }
-                        else if (_DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
+                        else if (_dataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
                         {
                             dataPlanUnit = "Unlimited";
                         }
@@ -1276,16 +1280,17 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestsData.Add((cmsRequestDataPlan, isBundle, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
                         }
+
                         //Collect Equipment Device for Smartphone and Basic Phone
                         else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase) 
-                            && (cmsProductDetailsDto.ProductType.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
-                            || cmsProductDetailsDto.ProductType.Contains("Basic Phone", StringComparison.InvariantCultureIgnoreCase)) )
+                            && (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
+                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase)) )
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
                             cmsRequestEquipment.ProductType = "IP PHONE";
                             cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
-                            cmsRequestEquipment.ProductPartNumber = cmsProductDetailsDto.ProductCode.ToString();
+                            cmsRequestEquipment.ProductPartNumber = "2200-49710-019";// cmsProductDetailsDto.ProductCode.ToString();
 
                             product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
@@ -1296,8 +1301,10 @@ namespace ServiceAvailabilityAPI.Services
                         #endregion
                     }
 
-                    //RequestID
+                    //RequestID : include dataplan and phone PIMResponseID
                     List<int> _PIMResponseIds = cmsApiRequestsDataPlan.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    _PIMResponseIds.AddRange(cmsApiRequestsEquipment.Select(i => Convert.ToInt32(i.CallerQueryId)));
+                    
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
                     
                     cmsApiResponseWrapperDataPlan = await _cmsApiClient.Query(cmsApiRequestsDataPlan, "MOBILITY");
@@ -1396,7 +1403,9 @@ namespace ServiceAvailabilityAPI.Services
                                     var item = itemgroup.OrderBy(s => s.Cost).FirstOrDefault();
                                     dtoEquipment.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
 
-                                    item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, product_billingType, product_term); //is: Smart/Basic Phone: billingtype: Financed and term: null
+                                    var _item = dtoEquipment.Where(i => i.CallerQueryId == itemgroup.Key).FirstOrDefault();
+
+                                    item.Cost = CalcuateEquipmentAmorizedCost(_item.Cost, product_billingType, product_term); //is: Smart/Basic Phone: billingtype: Financed and term: null
 
                                 }
                             }
@@ -1409,7 +1418,7 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
 
-                        //Combine both DataPlan and Equipment if exists
+                        //Combine both DataPlan and Equipment if exists for saving at once
                         cmsApiResponseWrapperDataPlan.Data = dtoDataPlan;
                         cmsApiResponseWrapperDataPlan.Data.AddRange(dtoEquipment);
 
