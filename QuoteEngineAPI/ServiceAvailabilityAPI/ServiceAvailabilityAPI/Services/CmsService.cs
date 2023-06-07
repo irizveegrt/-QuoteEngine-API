@@ -1290,7 +1290,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
                             cmsRequestEquipment.ProductType = "IP PHONE";
                             cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
-                            cmsRequestEquipment.ProductPartNumber = "2200-49710-019";// cmsProductDetailsDto.ProductCode.ToString();
+                            cmsRequestEquipment.ProductPartNumber =  cmsProductDetailsDto.ProductCode.ToString();
 
                             product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
