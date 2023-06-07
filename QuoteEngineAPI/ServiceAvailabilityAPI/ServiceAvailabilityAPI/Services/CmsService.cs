@@ -682,6 +682,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns></returns>
         private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
         {
+            if (cost == 0)
+                return cost;
+
             if (product_billingType == "FINANCED")
             {
                 cost = (cost) / (12 * Convert.ToInt32(term));
