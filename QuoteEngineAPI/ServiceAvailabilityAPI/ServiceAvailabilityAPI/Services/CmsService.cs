@@ -675,6 +675,7 @@ namespace ServiceAvailabilityAPI.Services
 
         /// <summary>
         /// //Amortized cost: US 59634 Serviceability Provider: Calculate amortized cost for RENTAL/FINANCED HPBX Equipment and Standalone Equipment
+        /// User Story 55767: Serviceability provider: Get Smartphone cost from CMS, User Story 55925: Serviceability provider: Get Basic Phone cost from CMS
         /// </summary>
         /// <param name="cost"></param>
         /// <param name="product_billingType"></param>
@@ -682,15 +683,18 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns></returns>
         private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
         {
+            if (cost == 0)
+                return cost;
+
             if (product_billingType == "FINANCED")
             {
-                cost = (cost) / (12 * Convert.ToInt32(term));
+                cost = (cost) / (12 * Convert.ToInt32(HelperClass.GetSpeedAndUnit(term.Replace(" ","")).Item1));
             }
             else if (product_billingType == "RENTAL")
             {
                 cost = (cost / (12 * 3));
             }
-            else //PURCHASED
+            else //is: PURCHASED
             {
                 // use cms cost 
             }
@@ -1155,8 +1159,13 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
-            var cmsApiRequests = new List<CmsApiRequest>();
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapperDataPlan = null; CmsApiResponseWrapper cmsApiResponseWrapperEquipment = null;
+            var cmsApiRequestsDataPlan = new List<CmsApiRequest>();
+            var cmsApiRequestsEquipment = new List<CmsApiRequest>();
+
+            var product_billingType = string.Empty;
+            var product_term = string.Empty;
+
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
@@ -1170,6 +1179,7 @@ namespace ServiceAvailabilityAPI.Services
                     var cmsRequestsData = new List<(CmsApiRequest request, bool isBundle, (string Unit, decimal Value) DataPlan)>();
 
                     #region Helper functions
+
                     bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue, string dataPlanUnit)
                     {
                         // True = Bundle
@@ -1192,22 +1202,19 @@ namespace ServiceAvailabilityAPI.Services
                             }                            
                         }
                     }
-                    #endregion
 
-                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    Tuple<decimal,string> GetDatPlanValueAndUnit(string _dataPlan)
                     {
-                        CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
-
                         #region Data plan calculation
                         var dataPlanUnit = string.Empty;
                         decimal dataPlanValue = 0;
 
                         var dataPlanStringValues = new List<string>();
-                        if (!cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) && 
-                            !cmsProductDetailsDto.DataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) && 
-                            !cmsProductDetailsDto.DataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
+                        if (!_dataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase) &&
+                            !_dataPlan.Contains("N/A", StringComparison.InvariantCultureIgnoreCase) &&
+                            !_dataPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase))
                         {
-                            dataPlanStringValues = cmsProductDetailsDto.DataPlan.Split(" ").ToList();
+                            dataPlanStringValues = _dataPlan.Split(" ").ToList();
                             if (dataPlanStringValues.Count == 2)
                             {
                                 dataPlanUnit = dataPlanStringValues[1];
@@ -1218,140 +1225,204 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                         }
-                        else if (cmsProductDetailsDto.DataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
+                        else if (_dataPlan.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
                         {
                             dataPlanUnit = "Unlimited";
                         }
                         #endregion
+                    
+                        return  new Tuple<decimal, string>(dataPlanValue, dataPlanUnit);  
+                    }
+                    #endregion
+
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    {
+                        CmsApiRequest cmsRequestDataPlan = new CmsApiRequest(cmsProductDetailsDto);
+                        CmsApiRequest cmsRequestEquipment = new CmsApiRequest();
 
                         #region Apply Request Filter: update from above db resultset
 
+                        //Collect DataPlan
                         if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) ||
                             cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                         {
+                            Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
+                            var dataPlanUnit = dataPlanUnitAndValue.Item2;
+                            decimal dataPlanValue = dataPlanUnitAndValue.Item1;
                             bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit);
 
-                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            cmsRequest.ProductElementType = "Individual Connection";
-                            cmsRequest.ProductType = cmsProductDetailsDto.CMSProductType;
-                            cmsRequest.ProductAccessType = cmsProductDetailsDto.AccessType;
-                            cmsRequest.VendorName = cmsProductDetailsDto.VendorName ?? null;
+                            cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            cmsRequestDataPlan.ProductElementType = "Individual Connection";
+                            cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType;
+                            cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType;
+                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
 
                             if (isBundle)
                             {
-                                cmsRequest.BundleProductType = "Wireless Data";
-                                cmsRequest.BundleProductDescription = "Data";
-                                cmsRequest.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
+                                cmsRequestDataPlan.BundleProductType = "Wireless Data";
+                                cmsRequestDataPlan.BundleProductDescription = "Data";
+                                cmsRequestDataPlan.BundleVendorName = cmsProductDetailsDto.VendorName ?? null;
                             }
                             else
                             {
                                 if (!string.IsNullOrEmpty(dataPlanUnit))
                                 {
-                                    cmsRequest.DataPlanUnit = dataPlanUnit;
+                                    cmsRequestDataPlan.DataPlanUnit = dataPlanUnit;
                                     if (dataPlanValue != 0)
                                     {
-                                        cmsRequest.DataPlanValue = dataPlanValue;
-                                    }                                                                
-                                }
-                                    
-                                cmsRequest.OrderType = conversionType ?? null;
-                            }
-
-                            cmsRequestsData.Add((cmsRequest, isBundle, (Unit: dataPlanUnit, Value: dataPlanValue)));
-                            cmsApiRequests.Add(cmsRequest);
-                        }                        
-
-                        #endregion                        
-                    }
-                    //RequestID
-                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
-                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "MOBILITY");
-                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
-                    {
-                        List<CmsApiResponse> dto = new();
-                        #region Response Filter
-                        foreach (var item in cmsRequestsData)
-                        {
-                            var dataPlanValue = item.DataPlan.Value;
-                            if (item.DataPlan.Unit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                dataPlanValue /= 1024; // Convert MB to GB
-                            }
-
-                            if (item.isBundle)
-                            {                                
-                                var groupedResponse = cmsApiResponseWrapper.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.request.CallerQueryId).GroupBy(r => r.CallerQueryId)
-                                                                                                                        .Select(g => new
-                                                                                                                        {
-                                                                                                                            CallerQueryId = g.Key,
-                                                                                                                            Responses = g.GroupBy(r => r.BundleProductCodeDescription)
-                                                                                                                                .Select(bundleGroup => bundleGroup.ToList())
-                                                                                                                                .ToList()
-                                                                                                                        })
-                                                                                                                        .ToList();
-                                foreach (var group in groupedResponse)
-                                {
-                                    var callerQueryId = group.CallerQueryId;
-
-                                    // Loop through the bundles in the group
-                                    foreach (List<CmsApiResponse> bundleGroup in group.Responses)
-                                    {
-                                        decimal totalCost = 0;
-                                        foreach (CmsApiResponse cmsResponse in bundleGroup)
-                                        {
-                                            if (cmsResponse.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) && dataPlanValue != 0)
-                                            {
-                                                cmsResponse.Cost = dataPlanValue * cmsResponse.Cost;
-                                            }
-                                            totalCost += cmsResponse.Cost;
-                                        }
-                                        if (bundleGroup.Count() > 0)
-                                        {
-                                            var itemToAdd = bundleGroup.FirstOrDefault();
-                                            itemToAdd.Cost = totalCost;
-                                            dto.Add(itemToAdd);
-                                        }
+                                        cmsRequestDataPlan.DataPlanValue = dataPlanValue;
                                     }
                                 }
+
+                                cmsRequestDataPlan.OrderType = conversionType ?? null;
                             }
-                            else
+
+                            cmsRequestsData.Add((cmsRequestDataPlan, isBundle, (Unit: dataPlanUnit, Value: dataPlanValue)));
+                            cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
+                        }
+
+                        //Collect Equipment Device for Smartphone and Basic Phone
+                        else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase) 
+                            && (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
+                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase)) )
+                        {
+                            cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
+                            cmsRequestEquipment.ProductType = "IP PHONE";
+                            cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
+                            cmsRequestEquipment.ProductPartNumber =  cmsProductDetailsDto.ProductCode.ToString();
+
+                            product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
+                            product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
+
+                            cmsApiRequestsEquipment.Add(cmsRequestEquipment);
+                        }
+
+                        #endregion
+                    }
+
+                    //RequestID : include dataplan and phone PIMResponseID
+                    List<int> _PIMResponseIds = cmsApiRequestsDataPlan.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    _PIMResponseIds.AddRange(cmsApiRequestsEquipment.Select(i => Convert.ToInt32(i.CallerQueryId)));
+                    
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+                    
+                    cmsApiResponseWrapperDataPlan = await _cmsApiClient.Query(cmsApiRequestsDataPlan, "MOBILITY");
+                    cmsApiResponseWrapperEquipment = await _cmsApiClient.Query(cmsApiRequestsEquipment, "Equipment");
+
+                    if (RequestDbId != -1)
+                    {
+                        List<CmsApiResponse> dtoDataPlan = new();
+                        List<CmsApiResponse> dtoEquipment = new();
+
+                        #region Response Filter - Data
+                        if (cmsApiResponseWrapperDataPlan.Data != null && cmsApiResponseWrapperDataPlan.Data.Count >0 )
+                        {   
+                            foreach (var item in cmsRequestsData)
                             {
-                                CmsApiResponse singleItem = null;
-                                if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
+                                var dataPlanValue = item.DataPlan.Value;
+                                if (item.DataPlan.Unit.Equals("MB", StringComparison.InvariantCultureIgnoreCase))
                                 {
-                                    singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
-                                                                                                                                string.IsNullOrEmpty(x.BundleProductType) &&
-                                                                                                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
-                                                                                                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
+                                    dataPlanValue /= 1024; // Convert MB to GB
+                                }
+
+                                if (item.isBundle)
+                                {
+                                    var groupedResponse = cmsApiResponseWrapperDataPlan.Data.Where(s => !s.HasErrors && s.CallerQueryId == item.request.CallerQueryId).GroupBy(r => r.CallerQueryId)
+                                                                                                                            .Select(g => new
+                                                                                                                            {
+                                                                                                                                CallerQueryId = g.Key,
+                                                                                                                                Responses = g.GroupBy(r => r.BundleProductCodeDescription)
+                                                                                                                                    .Select(bundleGroup => bundleGroup.ToList())
+                                                                                                                                    .ToList()
+                                                                                                                            })
+                                                                                                                            .ToList();
+                                    foreach (var group in groupedResponse)
+                                    {
+                                        var callerQueryId = group.CallerQueryId;
+
+                                        // Loop through the bundles in the group
+                                        foreach (List<CmsApiResponse> bundleGroup in group.Responses)
+                                        {
+                                            decimal totalCost = 0;
+                                            foreach (CmsApiResponse cmsResponse in bundleGroup)
+                                            {
+                                                if (cmsResponse.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) && dataPlanValue != 0)
+                                                {
+                                                    cmsResponse.Cost = dataPlanValue * cmsResponse.Cost;
+                                                }
+                                                totalCost += cmsResponse.Cost;
+                                            }
+                                            if (bundleGroup.Count() > 0)
+                                            {
+                                                var itemToAdd = bundleGroup.FirstOrDefault();
+                                                itemToAdd.Cost = totalCost;
+                                                dtoDataPlan.Add(itemToAdd);
+                                            }
+                                        }
+                                    }
                                 }
                                 else
                                 {
-                                    singleItem = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
-                                }
-
-                                if (singleItem != null)
-                                {
-                                    if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
-                                        singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
-                                        dataPlanValue >= 20)
+                                    CmsApiResponse singleItem = null;
+                                    if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        singleItem.Cost = dataPlanValue * singleItem.Cost;
+                                        singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
+                                                                                                                                    string.IsNullOrEmpty(x.BundleProductType) &&
+                                                                                                                                    x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
+                                                                                                                                    x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
                                     }
-                                    dto.Add(singleItem);
+                                    else
+                                    {
+                                        singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
+                                    }
+
+                                    if (singleItem != null)
+                                    {
+                                        if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
+                                            singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                            dataPlanValue >= 20)
+                                        {
+                                            singleItem.Cost = dataPlanValue * singleItem.Cost;
+                                        }
+                                        dtoDataPlan.Add(singleItem);
+                                    }
                                 }
                             }
                         }
                         #endregion
-                        if (dto.Count == 0)
+                        
+                        if(cmsApiResponseWrapperEquipment.Data !=null && cmsApiResponseWrapperEquipment.Data.Count>0)
+                        {
+                            dtoEquipment = cmsApiResponseWrapperEquipment.Data.ToList();
+                            //Remove duplicate by callerId and order by cost
+                            {
+                                var listCallerQueryID = dtoEquipment.GroupBy(s => s.CallerQueryId).ToList();
+                                foreach (var itemgroup in listCallerQueryID)
+                                {
+                                    var item = itemgroup.OrderBy(s => s.Cost).FirstOrDefault();
+                                    dtoEquipment.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
+
+                                    var _item = dtoEquipment.Where(i => i.CallerQueryId == itemgroup.Key).FirstOrDefault();
+
+                                    item.Cost = CalcuateEquipmentAmorizedCost(_item.Cost, product_billingType, product_term); //is: Smart/Basic Phone: billingtype: Financed and term: null
+
+                                }
+                            }
+                        }
+
+                        if (dtoDataPlan.Count == 0 && dtoEquipment.Count == 0 )
                         {
                             _logger.LogInformation($"CMSService:QueryCmsApiForMobility ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                             return false;
                         }
 
-                        cmsApiResponseWrapper.Data = dto;
-                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        //Combine both DataPlan and Equipment if exists for saving at once
+                        cmsApiResponseWrapperDataPlan.Data = dtoDataPlan;
+                        cmsApiResponseWrapperDataPlan.Data.AddRange(dtoEquipment);
+
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapperDataPlan))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
@@ -1362,6 +1433,9 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
                     }
+                    
+
+
                     //No returned from CMS Api or save failed
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -1376,7 +1450,6 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (414b27bc-ac7e-45b3-92ac-0cf4de1b0103) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
