@@ -5492,7 +5492,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "EUCL",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
                     
@@ -5510,7 +5509,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "ARC",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
 
@@ -5528,7 +5526,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "LNP",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
                     #endregion
