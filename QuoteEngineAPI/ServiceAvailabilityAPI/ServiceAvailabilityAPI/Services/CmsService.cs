@@ -687,13 +687,13 @@ namespace ServiceAvailabilityAPI.Services
 
             if (product_billingType == "FINANCED")
             {
-                cost = (cost) / (12 * Convert.ToInt32(term));
+                cost = (cost) / (12 * Convert.ToInt32(HelperClass.GetSpeedAndUnit(term.Replace(" ", "")).Item1));
             }
             else if (product_billingType == "RENTAL")
             {
                 cost = (cost / (12 * 3));
             }
-            else //PURCHASED
+            else //is: PURCHASED
             {
                 // use cms cost 
             }
