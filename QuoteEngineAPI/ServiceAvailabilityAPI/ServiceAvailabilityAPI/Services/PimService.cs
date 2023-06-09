@@ -5728,19 +5728,19 @@ namespace ServiceAvailabilityAPI.Services
                     ProductCode = "GGS-EBPE-001"
                 });
 
-                // Installation: When the ServiceLevelTier is PROP
+                // Installation: When the ServiceLevelTier is Prop
                 if (product.ServiceLevelTier?.Equals("Prop", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Access",
-                        ProductType = "Professional Service",
-                        ProductGroup = "MANAGED SERVICE",
-                        AccessType = "ACCESS REMEDIATION",
-                        ProductDesc = "Managed PDU",
-                        ProductDetail1 = "INSTALLATION",
-                        ProductCode = "GGS-AR-EB1I001"
+                        ProductFamily = "ACCESS",
+                        ProductType = "SERVICE",
+                        AccessType = "FE TAIL",
+                        ProductDesc = "DIA",
+                        ProductCodeDesc = "ACTIVATION",
+                        ProductDetail1 = "SERVICE ACTIVATION",
+                        ContractTerm = "3 YR"
                     });
                 }
 
