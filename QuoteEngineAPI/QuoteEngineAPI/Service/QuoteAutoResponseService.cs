@@ -62,13 +62,23 @@ namespace QuoteEngineAPI.Service
                 if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
                 try
                 {
-                    if (IsAllPimCallDone)
-                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
-                    else
-                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                        if (IsAllPimCallDone)
+                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                        else
+                        {
+                            #region Considering VOC NOT to count for ManualReview and Mark it as CompletedPricing (clean)
+                            quoteDbContext.RemoveAll(lp => lp.product.ProductType == "VOC");
+                            if (quoteDbContext.Count() == 0)
+                            {
+                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                            }
+                            #endregion
+                            else
+                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                        }
 
-                    #region Auto Push to A3
-                    var result = await GetQuoteA3Response(quoteId);
+                        #region Auto Push to A3
+                        var result = await GetQuoteA3Response(quoteId);
                     if (result != null)
                     {
                         await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
