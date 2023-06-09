@@ -767,7 +767,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 }
 
 				// Granite
-				row["GraniteProductFamily"]	     = "Broadband";
+				row["GraniteProductFamily"]		 = niResponse.ProductCallType;// "Broadband";
 				//row["GraniteProductType"]		 = "SERVICE";
 				row["GraniteProductDescription"] = "INTERNET ACCESS";
 				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
