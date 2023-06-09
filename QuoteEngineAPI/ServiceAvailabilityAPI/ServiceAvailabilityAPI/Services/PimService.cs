@@ -5709,7 +5709,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 // Installation: When the ServiceLevelTier is PROP
-                if (product.ServiceLevelTier.Equals("Prop", StringComparison.InvariantCultureIgnoreCase))
+                if (product.ServiceLevelTier?.Equals("Prop", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -5725,7 +5725,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 // Add On: When the ProdDesc is ADD ON
-                if (product.ProductDesc.Equals("Add On", StringComparison.InvariantCultureIgnoreCase))
+                if (product.ProductDesc?.Equals("Add On", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
