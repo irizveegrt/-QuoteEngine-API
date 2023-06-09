@@ -1814,7 +1814,9 @@ namespace ServiceAvailabilityAPI.Services
                     if (RequestDbId != -1 || cmsApiResponseWrapper1 != null || cmsApiResponseWrapper2 != null)
                     {
                         #region Response Filter
-                        //List<CmsApiResponse> dto = new();
+                        #region Response Filter  - other than Equipment
+                        //Note: No Duplicate CallerQueryId should be removed. It will all be used to Summing in the final Output Procedure.
+                        #endregion
 
                         #region Response Filter - Equipment
                         //Rule: Remove Product Name logic - filter out teleworker 
@@ -1917,7 +1919,8 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter 
 
                         //MainLine cms request
-                        if (cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE")  
+                        if (cmsProductDetailsDto.ProductFamily == "VoIP" &&
+                            cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "MAIN LINE")  
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1931,6 +1934,20 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsApiRequests.Add(cmsRequest);
                         }
+                        //VoiceMail
+                        else if(cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "VOICEMAIL";
+                            cmsRequest.BundleProductCodeDescription = "Voicemail";
+                            cmsRequest.ProductAccessType = "Additional Services";
+                            cmsRequest.ProductElementType = "DID";
+
+                            cmsApiRequests.Add(cmsRequest);
+                        }
 
                         #endregion
                     }
@@ -1938,15 +1955,17 @@ namespace ServiceAvailabilityAPI.Services
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
-                    //Call - CMS VOIP API
+                    //Call - CMS VOC API
                     cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "VOIP");
                     
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
                         #region Response - Filter
-                        //ProductName ='Voice Over Cable - Business Voice Basic Line'
-                        dto.RemoveAll(r=> r.ProductName != "Voice Over Cable - Business Voice Basic Line");
+                        
+                        //ProductName ='Voice Over Cable - Business Voice Basic Line' from MainLine
+                        dto.RemoveAll(r=> r.BundleProductCodeDescription == "MAIN LINE" && r.ProductName != "Voice Over Cable - Business Voice Basic Line");
+                        
                         #endregion
 
                         if (dto.Count == 0)
