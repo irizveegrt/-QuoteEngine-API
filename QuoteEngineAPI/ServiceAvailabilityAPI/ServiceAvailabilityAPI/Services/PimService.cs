@@ -5492,7 +5492,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "EUCL",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
                     
@@ -5510,7 +5509,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "ARC",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
 
@@ -5528,9 +5526,28 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "LNP",
 
                             VendorName = itemGrtVendor,
-                            ContractTerm = _term,
                             StateCode = item.State,
                         });
+
+                    //5. Installation: As in Broadband for Comcast, cox and spectrum User Story 64286: Serviceability Provider: Get Installation for VOC
+                    if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
+                    {
+                        listPimSearch.Add(
+                                  new PimSearch()
+                                  {
+                                      CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCallId)),
+                                      ProductFamily = "BROADBAND", //item.ProductFamily,
+                                      ProductType = "SERVICE",
+                                      ProductGroup = "COAX",
+                                      AccessType = "CABLE",
+                                      ProductDetail1 = "STATIC",
+                                      ProductDetail2 = "INSTALLATION",
+                                      VendorName = itemGrtVendor,
+                                      ContractTerm = _term,
+                                      ProductAlias = null
+                                  });
+
+                    }
                     #endregion
 
                 } //end for loop
@@ -5590,6 +5607,9 @@ namespace ServiceAvailabilityAPI.Services
                 if (pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
+
+                    //Remove all Teleworker
+                    pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
 
                     // Duplicate remove
                     //Lastly again if still exists more for same id - For ALL incase
