@@ -98,7 +98,7 @@ namespace NetworkIntelligence.Services
             // foreach (Location location in connectedToFiberBroadbandEvent.Locations)
             Location location = connectedToFiberBroadbandEvent.Locations;
             {
-                dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location);
+                dto = new NetworkIntelligenceResponseDto(requestId, connectedToFiberBroadbandEvent.QuoteRequestId, connectedToFiberBroadbandEvent.QuoteRequestLocationId, location, productType);
 
                 try
                 {
@@ -172,6 +172,7 @@ namespace NetworkIntelligence.Services
                     dto.RequestId = requestId;
                     dto.QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId;
                     dto.QuoteRequestLocationId = connectedToFiberBroadbandEvent.QuoteRequestLocationId;
+                    dto.ProductCallType = productType;
 
                     if(dto.Status == "fail")
                     {

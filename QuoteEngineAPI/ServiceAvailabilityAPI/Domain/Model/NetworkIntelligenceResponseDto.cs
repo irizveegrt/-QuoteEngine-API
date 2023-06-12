@@ -9,7 +9,7 @@ namespace ServiceAvailabilityAPI.Models
     public class NetworkIntelligenceResponseDto 
     {
         public NetworkIntelligenceResponseDto() { /* NOP */ }
-        public NetworkIntelligenceResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId, Location location) 
+        public NetworkIntelligenceResponseDto(int requestId,int quoteRequestId, int quoteRequestLocationId, Location location, string productType) 
         {
             RequestId = requestId;
             QuoteRequestId         = quoteRequestId;
@@ -20,12 +20,15 @@ namespace ServiceAvailabilityAPI.Models
             Body.Location.State    = location.State;
             Body.Location.Country  = location.Country;
 
+            ProductCallType = productType;
+
             Status = "PendingQuery";
         }
 
         public int RequestId { get; set; }
         public int    QuoteRequestId         { get; set; }
         public int    QuoteRequestLocationId { get; set; }
+        public string ProductCallType { get; set; }
         public string Message { get; set; }
         public string Status  { get; set; }
         public NetworkIntelligenceResponseBody Body { get; set; } = new NetworkIntelligenceResponseBody();
