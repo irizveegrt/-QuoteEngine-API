@@ -767,10 +767,10 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["MaxUpload"] = 0;
                 }
 
-				// Granite
-				row["GraniteProductFamily"]	     = "Broadband";
-				//row["GraniteProductType"]		 = "SERVICE";
-				row["GraniteProductDescription"] = "INTERNET ACCESS";
+                // Granite
+                row["GraniteProductFamily"] = niResponse.ProductCallType;// "Broadband";
+                //row["GraniteProductType"]		 = "SERVICE";
+                row["GraniteProductDescription"] = "INTERNET ACCESS";
 				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
 				row["GraniteProductDetail1"]	 = null;
 				row["GraniteProductDetail2"]     = "Monthly Service";
