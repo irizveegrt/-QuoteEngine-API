@@ -5728,8 +5728,8 @@ namespace ServiceAvailabilityAPI.Services
                     ProductCode = "GGS-EBPE-001"
                 });
 
-                // Installation: When the ServiceLevelTier is Prop
-                if (product.ServiceLevelTier?.Equals("Prop", StringComparison.InvariantCultureIgnoreCase) == true)
+                // Installation: When the ServiceLevelTier is Yes
+                if (product.ServiceLevelTier?.Equals("Yes", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
