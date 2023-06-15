@@ -5509,7 +5509,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "ARC",
 
                             VendorName = itemGrtVendor,
-                            StateCode = item.State,
+                            StateCode = null,
                         });
 
                     //4. Surcharge: LNP
@@ -5526,7 +5526,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "LNP",
 
                             VendorName = itemGrtVendor,
-                            StateCode = item.State,
+                            StateCode = null,
                         });
 
                     //5. Installation: As in Broadband for Comcast, cox and spectrum User Story 64286: Serviceability Provider: Get Installation for VOC
