@@ -727,6 +727,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("multiSimCompatible",  SqlDbType.VarChar,1),
                         new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
+                        new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -793,6 +794,8 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("multiSimCompatible"), pp.multiSimCompatible);
                     record.SetValue(record.GetOrdinal("compatibleServiceProviderName"), pp.compatibleServiceProviderName);
                     record.SetValue(record.GetOrdinal("secondarySimIndicator"), pp.secondarySimiIndicator);
+
+                    record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
 
                     dataTable.Add(record);
                 }
