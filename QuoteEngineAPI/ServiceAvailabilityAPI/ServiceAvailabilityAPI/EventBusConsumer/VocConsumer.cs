@@ -19,6 +19,8 @@ using RestSharp;
 using EventBus.Messages.Core;
 using DomainQE.Models;
 using Domain.Model;
+using ServiceAvailabilityAPI.Models;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -45,6 +47,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly CarriersService _carrierService;
         private readonly QuoteRepository _quoteRepository;
         private readonly PimService _pimService;
+        private readonly CmsService _cmsService;
 
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -53,10 +56,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         
         public VocConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CarriersService carrierService,PimService pimService)
+            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CarriersService carrierService,PimService pimService, CmsService cmsService)
         {
             _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService;
-            _carrierService = carrierService; _pimService = pimService;
+            _carrierService = carrierService; _pimService = pimService; _cmsService = cmsService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -116,7 +119,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         if (_pimResponse != null)
                         {
                             await _networkIntelligenceService.FindCheapestProduct(productId);
-                            // Todo: CMS API invocation : product Loop is inside QuerycmsApi
+                            await _cmsService.QueryCmsApiForVOC(productId);
                         }
 
                     }
