@@ -72,6 +72,7 @@ namespace DomainQE.Models
         public string SecondarySIM { get; set; }
         public string SecondarySIMCarrierName { get; set; }
         public string OptionalServices { get; set; }
+        public string ServiceLevelTier { get; set; }
     }
 
 }

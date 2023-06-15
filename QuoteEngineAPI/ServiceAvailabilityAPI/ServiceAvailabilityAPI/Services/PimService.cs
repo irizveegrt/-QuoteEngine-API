@@ -1697,7 +1697,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
         public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
         {
-           string GraniteVendor = "Granite";
+            string GraniteVendor = "Granite";
 
 
             //3 IP Block
@@ -1730,7 +1730,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
         public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
         {
-           
+
             //4 Grid Hosted Voice - ePOTS
             return
                 new PimSearch()
@@ -1760,7 +1760,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public PimSearch GetPIMSearchRecord_GridVoicePackageDevice(string PartnerResponseLocationProductID, string routerPartNumber, int countPimCallId = 0)
         {
-            
+
             if (routerPartNumber == "HT812" || routerPartNumber == "HT814" || routerPartNumber == "HT818")
             {
                 return
@@ -2426,7 +2426,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (pimResponseData.Count() > 0)
                     {
                         pimResponseData.AddRange(optionalServices);
-                    }                    
+                    }
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
@@ -4172,7 +4172,7 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> A3productDescpList = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
-                
+
                 #region Add PimSearch
                 if (A3productDescpList != null)
                 {
@@ -4287,7 +4287,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         var strLDPkg = A3productDescpList.Where(s => s.StartsWith("LD Usage Package")).FirstOrDefault();
                         var strID = strLDPkg.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                        
+
                         var strVolume = string.Empty; // strLDPkg.Substring(strLDPkg.IndexOf("~") + 1);
                         if (strLDPkg.Split("~").LastOrDefault().Replace("||" + strID, string.Empty).Contains("Min",StringComparison.InvariantCultureIgnoreCase))
                         {
@@ -4418,7 +4418,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region Process For Response
 
-               if (_pimResponse.status == "success")
+                if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
@@ -5690,5 +5690,135 @@ namespace ServiceAvailabilityAPI.Services
 
         #endregion
 
+        #region Edgeboot
+        public async Task<PimResponse> QueryPIMApiForEdgeboot(int quoteRequestLocationProductId, Product_DB product)
+        {
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+                #region PIM Requests
+
+                // Main Service (Default)
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (000)), //e.g xxxxx-000
+                    ProductFamily = "Access",
+                    ProductType = "Professional Service",
+                    ProductGroup = "MANAGED SERVICE",
+                    AccessType = "ACCESS REMEDIATION",
+                    ProductDesc = "Managed PDU",
+                    ProductDetail1 = "MANAGED SERVICES",
+                    ProductCode = "GGS-AR-EB1001"
+                });
+
+                // Equipment (Default)
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "Access",
+                    ProductType = "EQUIPMENT",
+                    ProductGroup = "RENTAL",
+                    AccessType = "N/A",
+                    ProductDesc = "Managed PDU",
+                    ProductDetail1 = "DEVICE",
+                    ProductCode = "GGS-EBPE-001"
+                });
+
+                // Installation: When the ServiceLevelTier is Yes
+                if (product.ServiceLevelTier?.Equals("Yes", StringComparison.InvariantCultureIgnoreCase) == true)
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "ACCESS",
+                        ProductType = "SERVICE",
+                        AccessType = "FE TAIL",
+                        ProductDesc = "DIA",
+                        ProductCodeDesc = "ACTIVATION",
+                        ProductDetail1 = "SERVICE ACTIVATION",
+                        ContractTerm = "3 YR"
+                    });
+                }
+
+                // Add On: When the ProdDesc is ADD ON
+                if (product.ProductDesc?.Equals("Add On", StringComparison.InvariantCultureIgnoreCase) == true)
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Access",
+                        ProductType = "Professional Service",
+                        ProductGroup = "MANAGED SERVICE",
+                        AccessType = "ACCESS REMEDIATION",
+                        ProductDesc = "Managed PDU",
+                        ProductDetail1 = "ADD-ON",
+                        ProductCode = "GGS-AR-EB+G001"
+                    });
+                }
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response Edgeboot");
+
+                #region Process the Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region PIM Filter
+                    pimResponseData = pimResponseData.Where(x => x.hasErrors == false).ToList();
+                    #endregion
+
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : " + product.ProductDesc);
+
+                }
+                #endregion
+            }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (38e1c274-6761-4f85-ba16-84a143e23ad2) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (0ef18bca-ab23-4669-888c-d38bd10f41e8) Exception: {ex.Message}");
+            }
+            return _pimResponse;
+        }
+        #endregion
     }
 }
