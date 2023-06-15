@@ -754,7 +754,7 @@ namespace ServiceAvailabilityAPI.Services
                             //TODO CONFIRM cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
 
                             product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
-                            product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
+                            product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
                         }
                         #endregion
 
@@ -1754,7 +1754,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(p => p.PIMResponseId.ToString() == item.CallerQueryId.ToString()).FirstOrDefault();
                                     var _product_billingType = _cmsProductDetailsDto.ProductGroup.ToUpper();
-                                    var _product_term = _cmsProductDetailsDto.ContractTerm.ToUpper();
+                                    var _product_term = _cmsProductDetailsDto.ContractTerm?.ToUpper();
 
                                     item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, _product_billingType, _product_term);
 
