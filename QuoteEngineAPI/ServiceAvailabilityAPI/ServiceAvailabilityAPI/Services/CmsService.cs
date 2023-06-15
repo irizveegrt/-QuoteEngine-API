@@ -1572,9 +1572,7 @@ namespace ServiceAvailabilityAPI.Services
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
 
-            var product_billingType = string.Empty;
-            var product_term = string.Empty;
-
+            
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
@@ -1714,8 +1712,6 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.IpType = null;
                             //No need Vendor cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
 
-                            product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
-                            product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
                         }
 
                         #endregion
@@ -1748,7 +1744,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto2 = cmsApiResponseWrapper2.Data.ToList();
                             dto2.RemoveAll(s => s.ProductName == "TELEWORKER");
 
-                            //Remove duplicate by callerId and order by cost
+                            //Remove duplicate by callerId and order by cost, Additional Perform cost Amortization for equipments
                             {
                                 var listCallerQueryID = dto2.GroupBy(s => s.CallerQueryId).ToList();
                                 foreach (var itemgroup in listCallerQueryID)
@@ -1756,7 +1752,11 @@ namespace ServiceAvailabilityAPI.Services
                                     var item = itemgroup.OrderBy(s => s.Cost).FirstOrDefault();
                                     dto2.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
 
-                                    item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, product_billingType, product_term);
+                                    var _cmsProductDetailsDto = cmsProductDetailsDtos.Where(p => p.PIMResponseId.ToString() == item.CallerQueryId.ToString()).FirstOrDefault();
+                                    var _product_billingType = _cmsProductDetailsDto.ProductGroup.ToUpper();
+                                    var _product_term = _cmsProductDetailsDto.ContractTerm.ToUpper();
+
+                                    item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, _product_billingType, _product_term);
 
                                 }
                             }
