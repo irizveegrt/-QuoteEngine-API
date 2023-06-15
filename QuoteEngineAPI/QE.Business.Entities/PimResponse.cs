@@ -60,6 +60,8 @@ namespace QE.Business.Entities
         public string multiSimCompatible { get; set; }
         public string compatibleServiceProviderName { get; set; }
 
+        public string CostCode { get; set; }
+
         /// <summary>
         /// Used for MobilityWireless to distinct secondary DataPlan [Smartphone]
         /// </summary>
