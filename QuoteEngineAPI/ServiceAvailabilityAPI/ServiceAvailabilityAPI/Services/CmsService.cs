@@ -678,7 +678,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="cost"></param>
         /// <param name="product_billingType"></param>
-        /// <param name="term"></param>
+        /// <param name="term">e.g MTM, 1 YR</param>
         /// <returns></returns>
         private decimal CalcuateEquipmentAmorizedCost(decimal cost, string product_billingType, string term)
         {
