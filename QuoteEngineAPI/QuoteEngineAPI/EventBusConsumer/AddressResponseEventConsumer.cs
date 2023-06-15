@@ -535,7 +535,35 @@ namespace QuoteEngineAPI.EventBusConsumer
                             await _repository.UpdateQuoteStatus(item_VOC.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                         }
                         #endregion
-                    }
+
+                        //2.9 Edgeboot
+                        #region Edgoeboot process
+                        var quoteServicableDbContext_Edgeboot = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "EDGEBOOT")
+                            .ToList<QuoteServicableDB>();
+
+                        if (quoteServicableDbContext_Edgeboot != null && quoteServicableDbContext_Edgeboot.Count >= 1)
+                        {
+                            foreach (var item in quoteServicableDbContext_Edgeboot)
+                            {
+
+                                ServiceAvailabilityRequestEvent _objPublishEdgeboot = new()
+                                {
+                                    QuoteRequestId = item.QuoteRequestID,
+                                    QuoteBusinessUnit = item.QuoteBusinessUnit,
+                                    QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+
+                                    Product = item.product
+
+                                };
+
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.EdgeBootQueue));
+                                await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishEdgeboot);
+                                await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                            }
+                        }
+                            #endregion
+                        }
                 }
                 _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
             }
