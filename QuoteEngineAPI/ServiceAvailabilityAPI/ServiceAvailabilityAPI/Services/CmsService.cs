@@ -751,7 +751,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
                             cmsRequest.IpType = null;
-                            cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
+                            //TODO CONFIRM cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
 
                             product_billingType = cmsProductDetailsDto.ProductGroup.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm.ToUpper();
@@ -794,11 +794,6 @@ namespace ServiceAvailabilityAPI.Services
 
                             var item = dto.FirstOrDefault();
 
-                            if (product_term != null)
-                            {
-                                Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(product_term.Trim().Replace(" ", ""));
-                                product_term = speedAndUnit.Item2.ToString();
-                            }
                             item.Cost = CalcuateEquipmentAmorizedCost(item.Cost, product_billingType, product_term);
 
                         }
