@@ -727,6 +727,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("multiSimCompatible",  SqlDbType.VarChar,1),
                         new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
+                        new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -793,6 +794,8 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("multiSimCompatible"), pp.multiSimCompatible);
                     record.SetValue(record.GetOrdinal("compatibleServiceProviderName"), pp.compatibleServiceProviderName);
                     record.SetValue(record.GetOrdinal("secondarySimIndicator"), pp.secondarySimiIndicator);
+
+                    record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
 
                     dataTable.Add(record);
                 }
@@ -5403,7 +5406,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 }
 
-                //Update single status of Broaband from ATT or BB iteself
+                //Update single status of multiple carriers if exists
                 if (IsNotPIMProcessed)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
@@ -5414,7 +5417,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    //todo Sprint 34 : await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 }
             }
