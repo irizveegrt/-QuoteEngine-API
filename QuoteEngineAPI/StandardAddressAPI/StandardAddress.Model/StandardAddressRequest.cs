@@ -12,7 +12,7 @@ namespace StandardAddress.Model
         public string TransmissionReference = "";//"RequestID";
         public string Format = "JSON";
         public string Actions = "Check";
-
+        public string Columns = "AddressHouseNumber,AddressStreetName,AddressStreetSuffix,AddressPreDirection,AddressPostDirection,AddressSuiteName,AddressSuiteNumber,AddressExtras";
         public Address[] Records = new Address[] { new Address() };
     }
 
@@ -40,7 +40,5 @@ namespace StandardAddress.Model
         public string State { get; set; }
 
         public string PostalCode { get; set; }
-
-
     }
 }
