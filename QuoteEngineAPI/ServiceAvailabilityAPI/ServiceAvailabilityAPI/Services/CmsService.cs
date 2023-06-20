@@ -1283,7 +1283,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
-                            cmsRequestEquipment.ProductType = "IP PHONE";
+                            cmsRequestEquipment.ProductType = cmsProductDetailsDto.ProductDesc.ToUpper();//:is Basic Cell Phone or Smart Phone
                             cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
                             cmsRequestEquipment.ProductPartNumber =  cmsProductDetailsDto.ProductCode.ToString();
 
