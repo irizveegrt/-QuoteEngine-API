@@ -1232,7 +1232,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
-                        CmsApiRequest cmsRequestDataPlan = new CmsApiRequest();// cmsProductDetailsDto);
+                        CmsApiRequest cmsRequestDataPlan = new CmsApiRequest();
                         CmsApiRequest cmsRequestEquipment = new CmsApiRequest();
 
                         #region Apply Request Filter: update from above db resultset
