@@ -143,7 +143,16 @@ namespace StandardAddressDataAccess
 				drow["Notes"] = item.Results;
 				drow["ErrorMessage"] = GetResultCodeTranslated(item.Results);
 
-				if (item.Results.Split(',').Any(c => c.StartsWith("AS")) ||
+                drow["HouseNumber"] = item.AddressHouseNumber;
+                drow["StreetName"] = item.AddressStreetName;
+                drow["StreetSuffix"] = item.AddressStreetSuffix;
+                drow["SuiteName"] = item.AddressSuiteName;
+                drow["SuiteNumber"] = item.AddressSuiteNumber;
+                drow["PreDirection"] = item.AddressPreDirection;
+                drow["PostDirection"] = item.AddressPostDirection;
+                drow["AddressExtras"] = item.AddressExtras;
+
+                if (item.Results.Split(',').Any(c => c.StartsWith("AS")) ||
 					item.Results.Split(',').Any(c => c.StartsWith("AE02")) ||
 					item.Results.Split(',').Any(c => c.StartsWith("AE10"))
 					)
@@ -172,8 +181,16 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
 			dt.Columns.Add("ErrorMessage", typeof(string));
+            dt.Columns.Add("HouseNumber", typeof(string));
+            dt.Columns.Add("StreetName", typeof(string));
+            dt.Columns.Add("StreetSuffix", typeof(string));
+            dt.Columns.Add("SuiteName", typeof(string));
+            dt.Columns.Add("SuiteNumber", typeof(string));
+            dt.Columns.Add("PreDirection", typeof(string));
+            dt.Columns.Add("PostDirection", typeof(string));
+            dt.Columns.Add("AddressExtras", typeof(string));
 
-			return dt;
+            return dt;
 		}
 
 		public static Dictionary<string, string> GetResultCodeList()

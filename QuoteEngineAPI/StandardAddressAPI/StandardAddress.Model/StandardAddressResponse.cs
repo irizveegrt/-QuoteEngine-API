@@ -21,6 +21,14 @@ namespace StandardAddress.Model
 
         public string Results { get; set; }
         public string MelissaAddressKey { get; set; }
+        public string AddressHouseNumber { get; set; }
+        public string AddressStreetName { get; set; }
+        public string AddressStreetSuffix { get; set; }
+        public string AddressPreDirection { get; set; }
+        public string AddressPostDirection { get; set; }
+        public string AddressSuiteName { get; set; }
+        public string AddressSuiteNumber { get; set; }
+        public string AddressExtras { get; set; }
     }
 
 

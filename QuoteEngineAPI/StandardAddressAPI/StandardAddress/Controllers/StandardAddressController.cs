@@ -119,6 +119,7 @@ private readonly
             MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
             melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
             melissaDataRequest.Records = requestAddress.Addresses.ToArray();
+
             var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
 
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
