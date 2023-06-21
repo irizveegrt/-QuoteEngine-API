@@ -752,8 +752,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
                             cmsRequest.IpType = null;
-                           //TODO CONFIRM cmsRequest.VendorName = cmsProductDetailsDto?.VendorName;
-
+                           
                             product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
                         }
@@ -1232,7 +1231,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
-                        CmsApiRequest cmsRequestDataPlan = new CmsApiRequest(cmsProductDetailsDto);
+                        CmsApiRequest cmsRequestDataPlan = new CmsApiRequest();
                         CmsApiRequest cmsRequestEquipment = new CmsApiRequest();
 
                         #region Apply Request Filter: update from above db resultset
@@ -1283,7 +1282,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
-                            cmsRequestEquipment.ProductType = "IP PHONE";
+                            cmsRequestEquipment.ProductType = cmsProductDetailsDto.ProductDesc.ToUpper();//:is Basic Cell Phone or Smart Phone
                             cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
                             cmsRequestEquipment.ProductPartNumber =  cmsProductDetailsDto.ProductCode.ToString();
 
