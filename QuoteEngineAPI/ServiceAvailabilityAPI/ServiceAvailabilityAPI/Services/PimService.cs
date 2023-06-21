@@ -5715,7 +5715,7 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "ACCESS REMEDIATION",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "MANAGED SERVICES",
-                    ProductCode = "GGS-AR-EB1001"
+                    //ProductCode = "GGS-AR-EB1001"
                 });
 
                 // Equipment (Default)
@@ -5728,7 +5728,7 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "N/A",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "DEVICE",
-                    ProductCode = "GGS-EBPE-001"
+                    //ProductCode = "GGS-EBPE-001"
                 });
 
                 // Installation: When the ServiceLevelTier is Yes
@@ -5759,7 +5759,7 @@ namespace ServiceAvailabilityAPI.Services
                         AccessType = "ACCESS REMEDIATION",
                         ProductDesc = "Managed PDU",
                         ProductDetail1 = "ADD-ON",
-                        ProductCode = "GGS-AR-EB+G001"
+                        //ProductCode = "GGS-AR-EB+G001"
                     });
                 }
                 #endregion
