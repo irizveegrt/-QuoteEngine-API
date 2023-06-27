@@ -1886,7 +1886,7 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
-        /// Queries CMS API for VOC bundle cost, updates the request and response in Sql database
+        /// Queries CMS API for VOC bundle and individual cost, updates the request and response in Sql database
         /// </summary>
         /// <param name="quoteRequestLocationProductId"></param>
         /// <param name="updateSql"></param>
@@ -1896,9 +1896,6 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("CMSService:QueryCmsApi VOC ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
-
-            var product_billingType = string.Empty;
-            var product_term = string.Empty;
 
             try
             {
@@ -1914,22 +1911,43 @@ namespace ServiceAvailabilityAPI.Services
 
                         //MainLine cms request
                         if (cmsProductDetailsDto.ProductFamily == "VoIP" &&
-                            cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "MAIN LINE")  
+                            cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "MAIN LINE")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
 
-                            cmsRequest.BundleProductType = "VOIP";
-                            cmsRequest.BundleProductDescription = "VOICE OVER CABLE"; //is ProductDesc
-                            cmsRequest.BundleProductCodeDescription = "MAIN LINE"; //is ProductCodeDesc
-                            cmsRequest.ProductAccessType = "CABLE"; //is AccessType
-                            cmsRequest.BundleVendorName =  cmsProductDetailsDto.VendorName;
-                            cmsRequest.Term = cmsProductDetailsDto.ContractTerm;
+                            //For Bundle Product : here Comcast
+                            if (cmsProductDetailsDto.VendorName.ToUpper() == "COMCAST")
+                            {
+                                cmsRequest.ProductLayer = "Voice";
+                                cmsRequest.ProductType = "VOIP";
+                                cmsRequest.ProductAccessType = "CABLE";
+                                cmsRequest.ProductElementType = "MAIN LINE";
+
+                                cmsRequest.BundleProductType = "VOIP";
+                                cmsRequest.BundleProductDescription = "VOICE OVER CABLE"; //is ProductDesc
+                                cmsRequest.BundleProductCodeDescription = "MAIN LINE"; //is ProductCodeDesc
+                                cmsRequest.ProductAccessType = "CABLE"; //is AccessType
+
+                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName;
+                                cmsRequest.Term = cmsProductDetailsDto.ContractTerm;
+                            }
+                            else // : For Individual Cost Vendor: cox and spectrum
+                            {
+                                cmsRequest.ProductLayer = "Voice";
+                                cmsRequest.ProductType = "VOIP";
+                                cmsRequest.ProductAccessType = "CABLE";
+                                cmsRequest.ProductElementType = "MAIN LINE";
+                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ? "SPECTRUM"
+                                                : cmsProductDetailsDto.VendorName.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ? "COX"
+                                                : cmsProductDetailsDto.VendorName;
+                                //Tier Filter with tier= 3 
+                            }
 
                             cmsApiRequests.Add(cmsRequest);
                         }
                         //VoiceMail
-                        else if(cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
+                        else if (cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1951,15 +1969,28 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Call - CMS VOC API
                     cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "VOIP");
-                    
+
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
                         #region Response - Filter
-                        
-                        //ProductName ='Voice Over Cable - Business Voice Basic Line' from MainLine
-                        dto.RemoveAll(r=> r.BundleProductCodeDescription == "MAIN LINE" && r.ProductName != "Voice Over Cable - Business Voice Basic Line");
-                        
+
+                        //ProductName ='Voice Over Cable - Business Voice Mobility Line' from Comcast MainLine
+                        dto.RemoveAll(r => r.BundleProductCodeDescription?.ToUpper() == "MAIN LINE" && r.VendorName.ToUpper() == "COMCAST" && r.ProductName?.ToUpper() != "VOICE OVER CABLE - BUSINESS VOICE MOBILITY LINE");
+
+                        //ProductName ='Voice Over Cable' and Tier 3  from Cox and Spectrum [Individual] MainLine
+                        dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier.ToString() != "3");
+
+                        //Duplicate remove : For all cases
+                        {
+                            var listCallerQueryID = dto.GroupBy(s => s.CallerQueryId).ToList();
+                            foreach (var itemgroup in listCallerQueryID)
+                            {
+                                var item = itemgroup.FirstOrDefault();
+                                dto.RemoveAll(i => i.CallerQueryId == item.CallerQueryId && i.Index != item.Index);
+                            }
+
+                        }
                         #endregion
 
                         if (dto.Count == 0)
@@ -1996,14 +2027,14 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (0080027d-8685-4468-96c2-043f3f1730b8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (B3C3CE2B-F7DB-4A31-8A21-A0D3366B6237) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
             catch (Exception ex)
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (5dee6750-03ef-47e4-aa06-7d60150b4dc2) Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (214EAD34-6943-4067-B53D-E9BC0826AD3F) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
