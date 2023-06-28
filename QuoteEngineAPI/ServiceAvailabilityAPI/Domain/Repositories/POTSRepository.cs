@@ -23,14 +23,26 @@ namespace ServiceAvailabilityAPI.Repositories
     /// </summary>
     public class POTSRepository
 	{
-		private DatabaseOptions _databaseOptions;
-		private ILogger _logger;
+        /// <summary>
+        /// Represents the options for the database used by the repository.
+        /// </summary>
+        private DatabaseOptions _databaseOptions;
 
-		public POTSRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
-		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<POTSRepository>();
-		}
+        /// <summary>
+        /// Represents the logger used by the repository for logging events.
+        /// </summary>
+        private ILogger _logger;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="POTSRepository"/> class.
+        /// </summary>
+        /// <param name="databaseOptions">The options for the database used by the repository.</param>
+        /// <param name="loggerFactory">The factory used to create the logger for the repository.</param>
+        public POTSRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        {
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<POTSRepository>();
+        }
 
         /// <summary>
 		/// Asynchronously retrieves NPANXX information for a given POTS service availability event.

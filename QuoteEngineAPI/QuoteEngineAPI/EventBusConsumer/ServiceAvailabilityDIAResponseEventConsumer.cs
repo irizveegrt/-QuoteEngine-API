@@ -16,18 +16,40 @@ using RestSharp;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
+    /// <summary>
+    /// The ServiceAvailabilityDIAResponseEventConsumer class is responsible for consuming the ServiceAvailabilityDIAResponseEvent. 
+    /// It is part of the Quoting Engine API and is used to check the availability of services from various carriers at a given address.
+    /// </summary>
     public class ServiceAvailabilityDIAResponseEventConsumer : IConsumer<ServiceAvailabilityDIAResponseEvent>
     {
-        //private readonly IMediator _mediator;
+        // The IMapper interface is used to map one object to another. In this case, it is used to map the response from the service availability check to the appropriate format.
         private readonly IMapper _mapper;
+
+        // The ILogger interface is used for logging any information, warnings, or errors that occur during the execution of the program.
         private readonly ILogger<ServiceAvailabilityDIAResponseEventConsumer> _logger;
 
+        // The QuoteAutoResponseService is used to automatically generate a quote based on the service availability check.
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
+
+        // The Stopwatch is used to measure the time taken for the service availability check.
         private static Stopwatch stopWatch;
+
+        // The lastCallTimeStamp is used to store the time of the last service availability check.
         private static DateTime? lastCallTimeStamp = null;
+
+        // The Dependencies dictionary is used to store the URLs of the dependent services.
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        // The ServerConfiguration object is used to store the configuration settings of the server.
         private readonly ServerConfiguration _config;
 
+        /// <summary>
+        /// The constructor for the ServiceAvailabilityDIAResponseEventConsumer class.
+        /// </summary>
+        /// <param name="mapper">An IMapper object used to map the response from the service availability check to the appropriate format.</param>
+        /// <param name="config">An IOptionsMonitor object used to monitor changes in the ServerConfiguration.</param>
+        /// <param name="logger">An ILogger object used for logging any information, warnings, or errors that occur during the execution of the program.</param>
+        /// <param name="quoteAutoResponseService">A QuoteAutoResponseService object used to automatically generate a quote based on the service availability check.</param>
         public ServiceAvailabilityDIAResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ServiceAvailabilityDIAResponseEventConsumer> logger,
              QuoteAutoResponseService quoteAutoResponseService
             )
@@ -38,9 +60,9 @@ namespace QuoteEngineAPI.EventBusConsumer
             _config = config.CurrentValue;
 
             Dependencies = new Dictionary<string, string>(){
-                { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+            { "Address_Service", _config.AddressUrl},
+        { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+        };
 
             if (stopWatch == null)
             {
@@ -49,6 +71,19 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This asynchronous method consumes the context of the ServiceAvailabilityDIAResponseEvent. It checks and wakes up downstream APIs if they are not already awake. 
+        /// It logs information about the context and the message it contains. If the context or the message is null, it logs this information and returns. 
+        /// If the context and the message are not null, it checks and sends a quote response. It logs the information about the successful consumption of the event and the response it contains.
+        /// </summary>
+        /// <param name="context">The context of the ServiceAvailabilityDIAResponseEvent that is to be consumed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This method is used to consume the context of the ServiceAvailabilityDIAResponseEvent. It is important to note that if the context or the message it contains is null, the method will log this information and return.
+        /// If the context and the message are not null, the method will check and send a quote response. It will log the information about the successful consumption of the event and the response it contains.
+        /// If an exception occurs during the execution of this method, it will be caught and logged as a critical error.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when an unhandled exception occurs during the execution of the method.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIAResponseEvent> context)
         {
             try { 
@@ -95,6 +130,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+        /// <remarks>
+        /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+        /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<ServiceAvailabilityDIAResponseEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -113,6 +156,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+        /// <remarks>
+        /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<ServiceAvailabilityDIAResponseEventConsumer> _logger)
         {
             try

@@ -14,18 +14,45 @@ using StandardAddressDataAccess.Configuration;
 
 namespace StandardAddressDataAccess
 {
-	public class StandardAddressRepository
-	{
-		private DatabaseOptions _databaseOptions;
-		private ILogger _logger;
-		
+    /// <summary>
+    /// The StandardAddressRepository class is responsible for interacting with the database to retrieve and manipulate standard address data from Melissa Data.
+    /// </summary>
+    public class StandardAddressRepository
+    {
+        /// <summary>
+        /// Private instance of DatabaseOptions used to configure the database connection.
+        /// </summary>
+        private DatabaseOptions _databaseOptions;
+
+        /// <summary>
+        /// Private instance of ILogger used for logging.
+        /// </summary>
+        private ILogger _logger;
+
+        /// <summary>
+        /// Initializes a new instance of the StandardAddressRepository class.
+        /// </summary>
+        /// <param name="databaseOptions">Provides the configurations for the database connection.</param>
+        /// <param name="loggerFactory">Provides the logging mechanism for the repository.</param>
         public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
-		{
+        {
             _databaseOptions = databaseOptions.Value;
             _logger = loggerFactory.CreateLogger<StandardAddressRepository>();
         }
 
-		public async Task<int> SaveRequest(List<Address> addresses)
+        /// <summary>
+        /// This asynchronous method is used to save a list of addresses to a database using a stored procedure.
+        /// </summary>
+        /// <param name="addresses">A list of Address objects that are to be saved to the database.</param>
+        /// <returns>
+        /// An integer Task representing the RequestID if the operation is successful, -1 if the operation fails or if the ReturnCode from the stored procedure is not 0.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper's DynamicParameters to pass parameters to the stored procedure. It also uses a DataTable to pass a list of addresses to the stored procedure.
+        /// The method logs an error message if the ReturnCode from the stored procedure is not 0 or if an exception is thrown.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error executing the stored procedure.</exception>
+        public async Task<int> SaveRequest(List<Address> addresses)
 		{
 			var p = new DynamicParameters();
 
@@ -72,7 +99,19 @@ namespace StandardAddressDataAccess
 				p.Get<int>("@RequestID"));
 				
 		}
-		public DataTable GetAddressRequestDataTable(ref List<Address> addresses)
+
+        /// <summary>
+        /// This method is used to create a DataTable from a list of Address objects.
+        /// </summary>
+        /// <param name="addresses">A reference to a list of Address objects. The list is not modified by this method.</param>
+        /// <returns>
+        /// A DataTable object with a single column named "ID". Each row in the table corresponds to an Address object in the input list, 
+        /// and the value in the "ID" column is the RecordID of the corresponding Address object.
+        /// </returns>
+        /// <remarks>
+        /// The name of the DataTable is set to "dbo.IDs". This method does not check for null or invalid values in the RecordID property of the Address objects.
+        /// </remarks>
+        public DataTable GetAddressRequestDataTable(ref List<Address> addresses)
 		{
 			DataTable dtTable = new DataTable("dbo.IDs");
 			dtTable.Columns.Add("ID", typeof(int));
@@ -89,7 +128,20 @@ namespace StandardAddressDataAccess
 			return dtTable;
 		}
 
-		public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses, int RequestID)
+        /// <summary>
+        /// Asynchronously saves the response of standard addresses into the database.
+        /// </summary>
+        /// <param name="addresses">A list of standard address responses to be saved.</param>
+        /// <param name="RequestID">The unique identifier of the request.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a boolean value that indicates whether the save operation was successful.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure named "Addresses.SaveStandardizationResponse" in the database. It creates a new SQL connection using the connection string from the _databaseOptions object. 
+        /// It also creates a DynamicParameters object to hold the parameters for the stored procedure. These parameters include the session ID, standardization request ID, address data, machine name, application correlation ID, application name, error information, and return code.
+        /// The method then executes the stored procedure asynchronously. If the return code from the stored procedure is not zero, it logs an error message and returns false. Otherwise, it returns true.
+        /// </remarks>
+        public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses, int RequestID)
 		{
 			var p = new DynamicParameters();
 			DataTable dtTableType = GetAddressReponseDataTable(addresses);
@@ -125,7 +177,21 @@ namespace StandardAddressDataAccess
 			return true;
 		}
 
-		public DataTable GetAddressReponseDataTable(List<StandardAddressResponse> addresses)
+        /// <summary>
+        /// This method is used to convert a list of StandardAddressResponse objects into a DataTable.
+        /// </summary>
+        /// <param name="addresses">A list of StandardAddressResponse objects that need to be converted into a DataTable.</param>
+        /// <returns>
+        /// A DataTable that represents the list of StandardAddressResponse objects. Each row in the DataTable corresponds to a StandardAddressResponse object in the list.
+        /// The columns in the DataTable are "QuoteRequestLocationId", "ExternalAddressKey", "Address1", "Address2", "City", "State", "ZipCode", "Notes", "ErrorMessage", and "IsValidAddress".
+        /// The "IsValidAddress" column is set to 1 if the "Results" property of the StandardAddressResponse object starts with "AS", "AE02", or "AE10", otherwise it is set to 0.
+        /// </returns>
+        /// <remarks>
+        /// The method first creates a new DataTable using the CreateAddressReponseDataTable method with "Addresses.AddressResponse" as the argument.
+        /// Then, for each StandardAddressResponse object in the list, it creates a new DataRow, sets its columns to the properties of the StandardAddressResponse object, and adds it to the DataTable.
+        /// The "ErrorMessage" column is set to the result of the GetResultCodeTranslated method with the "Results" property of the StandardAddressResponse object as the argument.
+        /// </remarks>
+        public DataTable GetAddressReponseDataTable(List<StandardAddressResponse> addresses)
 		{
 			DataTable dtTable = CreateAddressReponseDataTable("Addresses.AddressResponse");
 
@@ -167,7 +233,26 @@ namespace StandardAddressDataAccess
 
 			return dtTable;
 		}
-		public DataTable CreateAddressReponseDataTable(string tableTypeName)
+
+        /// <summary>
+        /// This function creates a new DataTable with a specified name and predefined columns. The DataTable represents an address response, with each column representing a different attribute of the address.
+        /// </summary>
+        /// <param name="tableTypeName">The name to be assigned to the new DataTable.</param>
+        /// <returns>A DataTable with the specified name and predefined columns.</returns>
+        /// <remarks>
+        /// The created DataTable has the following columns:
+        /// - QuoteRequestLocationId: An integer column.
+        /// - ExternalAddressKey: A string column.
+        /// - Address1: A string column.
+        /// - Address2: A string column.
+        /// - City: A string column.
+        /// - State: A string column.
+        /// - ZipCode: A string column.
+        /// - IsValidAddress: A string column. This column is intended to store boolean values as strings, where 'true' indicates a valid address and 'false' indicates an invalid address.
+        /// - Notes: A string column.
+        /// - ErrorMessage: A string column.
+        /// </remarks>
+        public DataTable CreateAddressReponseDataTable(string tableTypeName)
 		{
 
 			DataTable dt = new DataTable(tableTypeName);
@@ -193,7 +278,17 @@ namespace StandardAddressDataAccess
             return dt;
 		}
 
-		public static Dictionary<string, string> GetResultCodeList()
+        /// <summary>
+        /// This static method is used to generate a dictionary of result codes and their corresponding descriptions.
+        /// </summary>
+        /// <returns>
+        /// It returns a Dictionary of string keys and string values. The keys are result codes and the values are their corresponding descriptions.
+        /// </returns>
+        /// <remarks>
+        /// The method initializes an empty dictionary and then adds a series of key-value pairs to it. The keys are result codes and the values are their corresponding descriptions. The result codes are grouped into four categories: AE, AC, AS, and SP. Each category has its own set of result codes and descriptions.
+		/// The codes are from Melissa Data and can be found here: https://wiki.melissadata.com/index.php?title=Result_Code_Details#Personator_Consumer
+        /// </remarks>
+        public static Dictionary<string, string> GetResultCodeList()
 		{
 			var AddressCodeDesp = new Dictionary<string, string>(){};
 
@@ -268,7 +363,22 @@ namespace StandardAddressDataAccess
 
 			return AddressCodeDesp;
 		}
-		public static string GetResultCodeTranslated(string resultCode)
+
+        /// <summary>
+        /// Translates a given result code into a human-readable format.
+        /// </summary>
+        /// <param name="resultCode">A string containing the result code(s) to be translated. Multiple codes should be comma-separated.</param>
+        /// <returns>
+        /// A string containing the translated result code(s). If multiple codes were provided, the translated codes are returned as a comma-separated list.
+        /// If the resultCode is empty or none of the codes could be translated, an empty string is returned.
+        /// </returns>
+        /// <remarks>
+        /// This method uses the GetResultCodeList method to obtain a dictionary of result codes and their corresponding descriptions.
+        /// Each code in the resultCode parameter is looked up in this dictionary. If a match is found, the code and its description are formatted into a string and added to a list.
+        /// If no match is found, the code is ignored.
+        /// Finally, the list of formatted codes is concatenated into a single string and returned.
+        /// </remarks>
+        public static string GetResultCodeTranslated(string resultCode)
 		{
 
 			var AddressCodeDesp = GetResultCodeList();

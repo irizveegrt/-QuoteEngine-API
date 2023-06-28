@@ -24,11 +24,28 @@ namespace ServiceAvailabilityAPI.Repositories
     /// </summary>
     public class QuoteRepository
     {
-		public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
-		{
-			_logger = logger;
+        #region Fields
+        /// <summary>
+        /// The logger used to log any issues or information related to the QuoteRepository.
+        /// </summary>
+        private ILogger _logger;
+
+        /// <summary>
+        /// The options for the database connection, including connection strings and other related settings.
+        /// </summary>
+        private DatabaseOptions _databaseOptions;
+        #endregion
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QuoteRepository"/> class.
+        /// </summary>
+        /// <param name="logger">The logger to be used for logging.</param>
+        /// <param name="databaseOptions">The options for the database connection.</param>
+        public QuoteRepository(ILogger<QuoteRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+        {
+            _logger = logger;
             _databaseOptions = databaseOptions.Value;
-		}
+        }
 
         /// <summary>
         /// Asynchronously retrieves the Quote Request ID associated with the given Quote Request Location ID.
@@ -326,7 +343,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="_Ids">A list of integer IDs to be saved.</param>
         /// <param name="sourceType">An integer representing the source type of the service request.</param>
         /// <returns>
-        /// A Task<int> representing the asynchronous operation, where the result is the RequestID of the saved request.
+        /// A Task&lt;int&gt; representing the asynchronous operation, where the result is the RequestID of the saved request.
         /// If an error occurs or the RequestID is not found, the result will be -1.
         /// </returns>
         /// <remarks>
@@ -394,7 +411,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="pimProducts">A list of SqlDataRecord objects representing PIM product details.</param>
         /// <param name="errorMsg">An optional error message. If provided, the response status will be set to "Error". Default value is an empty string.</param>
         /// <returns>
-        /// A Task<int> representing the asynchronous operation. The result is the ResponseID if the operation is successful, -1 if there is an error in the stored procedure, or 0 if there is a null reference exception or any other exception.
+        /// A Task&lt;int&gt; representing the asynchronous operation. The result is the ResponseID if the operation is successful, -1 if there is an error in the stored procedure, or 0 if there is a null reference exception or any other exception.
         /// </returns>
         /// <remarks>
         /// This method uses Dapper to execute the "InternalService.SavePIMResponse" stored procedure with the provided parameters. It also logs any errors that occur during the execution.
@@ -608,6 +625,16 @@ namespace ServiceAvailabilityAPI.Repositories
         #endregion
 
         #region Helpers
+        /// <summary>
+        /// Appends parameters to the provided SQL command. This method is used to standardize the addition of parameters to SQL commands within the Quoting Engine.
+        /// </summary>
+        /// <param name="sqlCommand">The SQL command to which the parameters will be added.</param>
+        /// <param name="quoteRequestLocationId">The ID of the quote request location. This is optional and defaults to int.MinValue if not provided.</param>
+        /// <returns>Returns a SqlParameter object that represents the output error information. This can be used to check for errors after executing the SQL command.</returns>
+        /// <remarks>
+        /// This method adds the following parameters to the SQL command: SessionID, QuoteRequestLocationID (if provided), MachineName, AppCorrelationID, ApplicationName, ErrInfo (output), and ReturnCode (output).
+        /// The ErrInfo output parameter is returned by the method for error checking.
+        /// </remarks>
         protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
         {
             sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
@@ -622,11 +649,6 @@ namespace ServiceAvailabilityAPI.Repositories
             return errInfoOut;
         }
 
-        #endregion
-
-        #region Fields
-        private ILogger _logger;
-        private DatabaseOptions _databaseOptions;
         #endregion
     }
 }

@@ -6,31 +6,104 @@ using System.Threading.Tasks;
 
 namespace Domain.Model
 {
+    /// <summary>
+    /// Represents the response from the Connected2Fiber API.
+    /// </summary>
     public class Connected2FiberResponseDto
     {
+        /// <summary>
+        /// Gets or sets the ID of the product in the partner's response location.
+        /// </summary>
         public int PartnerResponseLocationProductID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ID of the product in the quote location.
+        /// </summary>
         public int QuoteLocationProductID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state where the product is located.
+        /// </summary>
         public string State { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the provider.
+        /// </summary>
         public string ProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the product.
+        /// </summary>
         public string ProductName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type of the product.
+        /// </summary>
         public string ProductType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the quantity of A3 IP.
+        /// </summary>
         public int? A3IpQuantity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type of IP.
+        /// </summary>
         public string IpType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the term of the product.
+        /// </summary>
         public string Term { get; set; }
-        
+
+        /// <summary>
+        /// Gets or sets the download speed of the circuit in Mbps.
+        /// </summary>
         public decimal DownloadCircuitSpeedinMbps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the upload speed of the circuit in Mbps.
+        /// </summary>
         public decimal UploadCircuitSpeedinMbps { get; set; }
 
-    
+        /// <summary>
+        /// Gets or sets the maximum download speed of the carrier in Kbps.
+        /// </summary>
         public decimal? CarrierMaxDownloadSpeedInKbps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the maximum upload speed of the carrier in Kbps.
+        /// </summary>
         public decimal? CarrierMaxUploadSpeedInKbps { get; set; }
 
+        /// <summary>
+        /// Gets or sets the product family.
+        /// </summary>
         public string ProductFamily { get; set; }
-        public string GraniteProductGroup { get; set; }
-        public string GraniteAccessType { get; set; }
-        public string GraniteVendor { get; set; }
-        public string GraniteProductAlias { get; set; }
-        public string Market { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Granite product group.
+        /// </summary>
+        public string GraniteProductGroup { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type of access in Granite.
+        /// </summary>
+        public string GraniteAccessType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Granite vendor.
+        /// </summary>
+        public string GraniteVendor { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Granite product alias.
+        /// </summary>
+        public string GraniteProductAlias { get; set; }
+
+        /// <summary>
+        /// Gets or sets the market of the product.
+        /// </summary>
+        public string Market { get; set; }
     }
 }

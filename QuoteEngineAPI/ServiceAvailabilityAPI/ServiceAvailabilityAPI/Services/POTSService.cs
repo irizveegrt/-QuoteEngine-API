@@ -26,7 +26,7 @@ namespace ServiceAvailabilityAPI.Services
     /// </summary>
     /// <remarks>
     /// The class contains the following fields:
-    /// - ILogger<POTSService> _logger: A logger instance for logging messages.
+    /// - ILogger&lt;POTSService&gt; _logger: A logger instance for logging messages.
     /// - ServerConfiguration _config: A configuration object containing server settings.
     /// - QuoteRepository _quoteRepository: A repository for managing quote data.
     /// - POTSRepository _potsRepository: A repository for managing POTS data.
@@ -38,20 +38,60 @@ namespace ServiceAvailabilityAPI.Services
     public class POTSService
     {
         #region Fields
+        /// <summary>
+        /// The logger used to log all events in the POTSService.
+        /// </summary>
         private readonly ILogger<POTSService> _logger;
+
+        /// <summary>
+        /// The configuration settings for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The repository where all the quotes are stored.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// The repository where all the POTS (Plain Old Telephone Service) are stored.
+        /// </summary>
         private readonly POTSRepository _potsRepository;
+
+        /// <summary>
+        /// The service used to interact with the Product Information Management (PIM) system.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Stopwatch to measure the time taken by operations.
+        /// </summary>
         private Stopwatch _operationStopWatch;
+
+        /// <summary>
+        /// Flag to indicate whether the current process should be stopped.
+        /// </summary>
         private bool _stopCurrentProcess;
+
+        /// <summary>
+        /// Timer to schedule tasks.
+        /// </summary>
         private System.Timers.Timer aTimer = null;
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="POTSService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger to use.</param>
+        /// <param name="config">The configuration settings for the server.</param>
+        /// <param name="quoteRepository">The repository where all the quotes are stored.</param>
+        /// <param name="networkIntelligenceRepository">The repository where all the network intelligence data is stored.</param>
+        /// <param name="potsRepository">The repository where all the POTS (Plain Old Telephone Service) are stored.</param>
+        /// <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
         public POTSService(ILogger<POTSService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
             POTSRepository potsRepository, PimService pimService)
         {
-            _logger = logger; 
+            _logger = logger;
             _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _potsRepository = potsRepository;
@@ -94,7 +134,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="potsResponse">The PotsResponse object containing the internal POTS response data.</param>
         /// <param name="operationStopWatch">A Stopwatch object used to measure the time taken for the operation.</param>
-        /// <returns>A Task<int> representing the result of the save operation. The integer value indicates the number of records affected.</returns>
+        /// <returns>A Task&lt;int&gt; representing the result of the save operation. The integer value indicates the number of records affected.</returns>
         /// <remarks>
         /// This method performs the following actions:
         /// 1. Sets up observability for the operation.
@@ -120,7 +160,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteBusinessUnit">The business unit for which the quote is being requested.</param>
         /// <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
         /// <param name="pots">The POTS response object containing the service availability information.</param>
-        /// <returns>A Task<ServiceAvailabilityPOTSResponseEvent> representing the updated return event data with the PIM API response.</returns>
+        /// <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the PIM API call.</exception>
         /// <exception cref="Exception">Thrown when any other exception occurs during the PIM API call.</exception>
         public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots)
