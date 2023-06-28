@@ -5,48 +5,170 @@ using System.Threading.Tasks;
 
 namespace DomainQE.Configuration
 {
+    /// <summary>
+    /// The ServerConfiguration class is used to store configuration details for a server.
+    /// </summary>
+    /// <remarks>
+    /// This class contains properties for the server's address URL, service availability URL, base URL, service route, authentication route, grant type, username, password, client ID, client secret, SF origin, and quote submission route.
+    /// It also contains properties for three different environments, each with their own name, base URL, username, password, client ID, and client secret.
+    /// </remarks>
     public class ServerConfiguration
     {
+        /// <summary>
+        /// Initializes a new instance of the ServerConfiguration class.
+        /// </summary>
         public ServerConfiguration()
         {
         }
+
+        /// <summary>
+        /// Gets or sets the server's address URL.
+        /// </summary>
         public string AddressUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's service availability URL.
+        /// </summary>
         public string ServiceAvailabilityUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's base URL.
+        /// </summary>
         public string BaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's service route.
+        /// </summary>
         public string ServiceRoute { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's authentication route.
+        /// </summary>
         public string AuthRoute { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's grant type.
+        /// </summary>
         public string GrantType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's username.
+        /// </summary>
         public string Username { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's password.
+        /// </summary>
         public string Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's client ID.
+        /// </summary>
         public string ClientID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's client secret.
+        /// </summary>
         public string ClientSecret { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's SF origin.
+        /// </summary>
         public string SFOrigin { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server's quote submission route.
+        /// </summary>
         public string QuoteSubmissionRoute { get; set; }
 
+        /// <summary>
+        /// Gets or sets the name of the first environment.
+        /// </summary>
         public string Env1_Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the base URL of the first environment.
+        /// </summary>
         public string Env1_BaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the username of the first environment.
+        /// </summary>
         public string Env1_Username { get; set; }
+
+        /// <summary>
+        /// Gets or sets the password of the first environment.
+        /// </summary>
         public string Env1_Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client ID of the first environment.
+        /// </summary>
         public string Env1_ClientID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client secret of the first environment.
+        /// </summary>
         public string Env1_ClientSecret { get; set; }
 
+        /// <summary>
+        /// Gets or sets the name of the second environment.
+        /// </summary>
         public string Env2_Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the base URL of the second environment.
+        /// </summary>
         public string Env2_BaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the username of the second environment.
+        /// </summary>
         public string Env2_Username { get; set; }
+
+        /// <summary>
+        /// Gets or sets the password of the second environment.
+        /// </summary>
         public string Env2_Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client ID of the second environment.
+        /// </summary>
         public string Env2_ClientID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client secret of the second environment.
+        /// </summary>
         public string Env2_ClientSecret { get; set; }
 
+        /// <summary>
+        /// Gets or sets the name of the third environment.
+        /// </summary>
         public string Env3_Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the base URL of the third environment.
+        /// </summary>
         public string Env3_BaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the username of the third environment.
+        /// </summary>
         public string Env3_Username { get; set; }
+
+        /// <summary>
+        /// Gets or sets the password of the third environment.
+        /// </summary>
         public string Env3_Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client ID of the third environment.
+        /// </summary>
         public string Env3_ClientID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client secret of the third environment.
+        /// </summary>
         public string Env3_ClientSecret { get; set; }
-
-
     }
-
-    
-   
 }

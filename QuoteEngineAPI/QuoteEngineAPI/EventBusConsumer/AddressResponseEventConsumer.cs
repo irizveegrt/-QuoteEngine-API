@@ -18,37 +18,78 @@ using System.Collections;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
+    /// <summary>
+    /// The AddressResponseEventConsumer class is responsible for consuming the AddressStandardizeResponseEventList from the context. It processes the list of events, updates the status of quotes and products, and sends appropriate messages to various queues for further processing.
+    /// </summary>
     public class AddressResponseEventConsumer : IConsumer<AddressStandardizeResponseEventList>
     {
-        //private readonly IMediator _mediator;
+        /// <summary>
+        /// The IMapper interface is used to map one object to another. In this case, it is used to map the AddressStandardizeResponseEventList to the Quote object.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// The ILogger interface is used to log information about the application's runtime behavior.
+        /// </summary>
         private readonly ILogger<AddressResponseEventConsumer> _logger;
+
+        /// <summary>
+        /// The QuoteRepository is used to interact with the database and perform CRUD operations on the Quote object.
+        /// </summary>
         private readonly QuoteRepository _repository;
+
+        /// <summary>
+        /// The ISendEndpointProvider interface is used to send messages to the message bus.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
-        private static bool highPriority = false;
-        // private readonly ServerConfiguration _config;
-        private static Stopwatch stopWatch;
-        private static DateTime? lastCallTimeStamp = null;
-        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The ServerConfiguration object is used to get the configuration settings from the appsettings.json file.
+        /// </summary>
         private readonly ServerConfiguration _config;
 
+        /// <summary>
+        /// A boolean value to determine if the process is of high priority.
+        /// </summary>
+        private static bool highPriority = false;
+
+        /// <summary>
+        /// A Stopwatch object to measure the time taken by the process.
+        /// </summary>
+        private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// The last time the process was called.
+        /// </summary>
+        private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// A dictionary to hold the dependencies of the process.
+        /// </summary>
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The AddressResponseEventConsumer constructor is used to initialize the IMapper, ILogger, QuoteRepository, ISendEndpointProvider, and ServerConfiguration objects.
+        /// </summary>
+        /// <param name="mapper">The IMapper object used to map one object to another.</param>
+        /// <param name="config">The IOptionsMonitor object used to get the configuration settings from the appsettings.json file.</param>
+        /// <param name="logger">The ILogger object used to log information about the application's runtime behavior.</param>
+        /// <param name="repository">The QuoteRepository object used to interact with the database and perform CRUD operations on the Quote object.</param>
+        /// <param name="sendEndpointProvider">The ISendEndpointProvider object used to send messages to the message bus.</param>
         public AddressResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<AddressResponseEventConsumer> logger,
             QuoteRepository repository,
             ISendEndpointProvider sendEndpointProvider
-            // IOptionsMonitor<ServerConfiguration> config
             )
         {
-            // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
-            // _config = config.CurrentValue;
             Dependencies = new Dictionary<string, string>(){
-                { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+            { "Address_Service", _config.AddressUrl},
+        { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+        };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -56,6 +97,19 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This asynchronous method is used to consume the AddressStandardizeResponseEventList from the context. It processes the list of events, updates the status of quotes and products, and sends appropriate messages to various queues for further processing.
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the AddressStandardizeResponseEventList to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This method performs several operations including:
+        /// - Waking up downstream APIs if they are not already awake.
+        /// - Checking the results of each event in the list and updating the status of the corresponding quote and product.
+        /// - Sending messages to various queues for further processing based on the product type and other conditions.
+        /// - Logging information and critical errors.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when an unhandled exception occurs during the processing of the events.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
             try
@@ -574,6 +628,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+        /// <remarks>
+        /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+        /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<AddressResponseEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -592,6 +654,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+        /// <remarks>
+        /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<AddressResponseEventConsumer> _logger)
         {
             try

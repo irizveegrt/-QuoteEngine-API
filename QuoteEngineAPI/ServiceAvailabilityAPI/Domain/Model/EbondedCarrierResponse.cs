@@ -4,467 +4,1133 @@ using System.Collections.Generic;
 
 namespace ServiceAvailabilityAPI.Models
 {
+    /// <summary>
+    /// Represents the response from an eBonded carrier.
+    /// </summary>
     public class EbondedCarrierResponse
     {
+        /// <summary>
+        /// Gets or sets the unique identifier for the request.
+        /// </summary>
+        /// <value>The request identifier.</value>
         public int RequestId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the unique identifier for the quote request.
+        /// </summary>
+        /// <value>The quote request identifier.</value>
         public int QuoteRequestId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the unique identifier for the quote request location product.
+        /// </summary>
+        /// <value>The quote request location product identifier.</value>
         public int QuoteRequestLocationProductId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the message from the carrier.
+        /// </summary>
+        /// <value>The message from the carrier.</value>
         public string Message { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the request.
+        /// </summary>
+        /// <value>The status of the request.</value>
         public string Status { get; set; }
 
+        /// <summary>
+        /// Gets a value indicating whether the request was successful.
+        /// </summary>
+        /// <value><c>true</c> if the request was successful; otherwise, <c>false</c>.</value>
+        /// <remarks>This property is determined by the absence of a message and the status being "success".</remarks>
         public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
 
+        /// <summary>
+        /// Gets or sets the prequalification response from the carrier.
+        /// </summary>
+        /// <value>The prequalification response from the carrier.</value>
         public object PrequalResponse { get; set; }
     }
+    /// <summary>
+    /// The VerizonResponse class is a part of the Quoting Engine API. It is used to handle the responses from Verizon when checking for service availability.
+    /// </summary>
     public class VerizonResponse
     {
+        /// <summary>
+        /// The VerizonServiceRequest class represents a request for service from Verizon.
+        /// </summary>
         [Serializable]
-        public class VerizonServiceRequest //: AddressValidationRequest
+        public class VerizonServiceRequest
         {
+            /// <summary>
+            /// Gets or sets the message ID.
+            /// </summary>
             public string messageId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the interaction date.
+            /// </summary>
             public string interactionDate { get; set; }
+
+            /// <summary>
+            /// Gets or sets the company code.
+            /// </summary>
             public string companyCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the state or province.
+            /// </summary>
             public string stateOrProvince { get; set; }
+
+            /// <summary>
+            /// Gets or sets the working telephone number.
+            /// </summary>
             public string workingTelephoneNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the address input.
+            /// </summary>
             public AddressInput address { get; set; }
         }
 
+        /// <summary>
+        /// The AddressInput class represents the input address for a service request.
+        /// </summary>
         [Serializable]
-        public class AddressInput //: AddressDetails
+        public class AddressInput
         {
+            /// <summary>
+            /// Gets or sets the address ID.
+            /// </summary>
             public string addressId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the house number.
+            /// </summary>
             public string houseNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the house number suffix.
+            /// </summary>
             public string houseNumberSuffix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street prefix.
+            /// </summary>
             public string streetPrefix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street name.
+            /// </summary>
             public string streetName { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street suffix.
+            /// </summary>
             public string streetSuffix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the thoroughfare.
+            /// </summary>
             public string thoroughfare { get; set; }
+
+            /// <summary>
+            /// Gets or sets the unit type.
+            /// </summary>
             public string unitType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the unit value.
+            /// </summary>
             public string unitValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the elevation type.
+            /// </summary>
             public string elevationType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the elevation value.
+            /// </summary>
             public string elevationValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the structure type.
+            /// </summary>
             public string structureType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the structure value.
+            /// </summary>
             public string structureValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the city.
+            /// </summary>
             public string city { get; set; }
+
+            /// <summary>
+            /// Gets or sets the zip code.
+            /// </summary>
             public string zipCode { get; set; }
         }
 
-
+        /// <summary>
+        /// The ResponseObject class represents the response from Verizon for a service request.
+        /// </summary>
         [Serializable]
         public class ResponseObject
         {
+            /// <summary>
+            /// Gets or sets the message ID.
+            /// </summary>
             public string messageId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the interaction date.
+            /// </summary>
             public string interactionDate { get; set; }
+
+            /// <summary>
+            /// Gets or sets the company code.
+            /// </summary>
             public string companyCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the state or province.
+            /// </summary>
             public string stateOrProvince { get; set; }
+
+            /// <summary>
+            /// Gets or sets the working telephone number.
+            /// </summary>
             public string workingTelephoneNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the exact match address indicator.
+            /// </summary>
             public string exactMatchAddressIndicator { get; set; }
+
+            /// <summary>
+            /// Gets or sets the range address indicator.
+            /// </summary>
             public string rangeAddressIndicator { get; set; }
+
+            /// <summary>
+            /// Gets or sets the FTTI capable indicator.
+            /// </summary>
             public string fttiCapableIndicator { get; set; }
+
+            /// <summary>
+            /// Gets or sets the DSL capable indicator.
+            /// </summary>
             public string dslCapableIndicator { get; set; }
+
+            /// <summary>
+            /// Gets or sets the address build indicator.
+            /// </summary>
             public string addressBuildIndicator { get; set; }
+
+            /// <summary>
+            /// Gets or sets the existing FIOS customer indicator.
+            /// </summary>
             public string existingFIOSCustomerIndicator { get; set; }
 
+            /// <summary>
+            /// Gets or sets the list of address outputs.
+            /// </summary>
             public List<AddressOutput> address { get; set; }
 
+            /// <summary>
+            /// Gets or sets the list of range addresses.
+            /// </summary>
             public List<RangeAddress> rangeAddress { get; set; }
 
+            /// <summary>
+            /// Gets or sets the list of broadband qualified products.
+            /// </summary>
             public List<BBQualifiedProducts> broadBandQualifiedProducts { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of response errors.
+            /// </summary>
             public List<ResponseErrors> errors { get; set; }
+
+            /// <summary>
+            /// Gets or sets the transaction ID.
+            /// </summary>
             public string transactionId { get; set; }
 
+            /// <summary>
+            /// Gets or sets a value indicating whether the product type is DSL.
+            /// </summary>
             public bool IsProductTypeDSL { get; set; }
         }
 
-
+        /// <summary>
+        /// The RangeAddress class represents a range of addresses for a service request.
+        /// </summary>
         [Serializable]
         public class RangeAddress
         {
+            /// <summary>
+            /// Gets or sets the range start number.
+            /// </summary>
             public string rangeStartNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the range end number.
+            /// </summary>
             public string rangeEndNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street prefix.
+            /// </summary>
             public string streetPrefix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street name.
+            /// </summary>
             public string streetName { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street suffix.
+            /// </summary>
             public string streetSuffix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the thoroughfare.
+            /// </summary>
             public string thoroughfare { get; set; }
+
+            /// <summary>
+            /// Gets or sets the range side type.
+            /// </summary>
             public string rangeSideType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the city.
+            /// </summary>
             public string city { get; set; }
+
+            /// <summary>
+            /// Gets or sets the state or province.
+            /// </summary>
             public string stateOrProvince { get; set; }
+
+            /// <summary>
+            /// Gets or sets the zip code.
+            /// </summary>
             public string zipCode { get; set; }
         }
 
+        /// <summary>
+        /// The ResponseErrors class represents the errors in a response from Verizon.
+        /// </summary>
         [Serializable]
         public class ResponseErrors
         {
+            /// <summary>
+            /// Gets or sets the error code.
+            /// </summary>
             public string code { get; set; }
+
+            /// <summary>
+            /// Gets or sets the error details.
+            /// </summary>
             public string details { get; set; }
         }
 
-
-
-
+        /// <summary>
+        /// The AddressOutput class represents the output address from a service request.
+        /// </summary>
         [Serializable]
         public class AddressOutput
         {
+            /// <summary>
+            /// Gets or sets the address ID.
+            /// </summary>
             public string addressId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the house number.
+            /// </summary>
             public string houseNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the house number suffix.
+            /// </summary>
             public string houseNumberSuffix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street prefix.
+            /// </summary>
             public string streetPrefix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street name.
+            /// </summary>
             public string streetName { get; set; }
+
+            /// <summary>
+            /// Gets or sets the street suffix.
+            /// </summary>
             public string streetSuffix { get; set; }
+
+            /// <summary>
+            /// Gets or sets the thoroughfare.
+            /// </summary>
             public string thoroughfare { get; set; }
+            /// <summary>
+            /// Gets or sets the unit type.
+            /// </summary>
             public string unitType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the unit value.
+            /// </summary>
             public string unitValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the elevation type.
+            /// </summary>
             public string elevationType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the elevation value.
+            /// </summary>
             public string elevationValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the structure type.
+            /// </summary>
             public string structureType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the structure value.
+            /// </summary>
             public string structureValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the city.
+            /// </summary>
             public string city { get; set; }
+
+            /// <summary>
+            /// Gets or sets the zip code.
+            /// </summary>
             public string zipCode { get; set; }
         }
 
+        /// <summary>
+        /// The BBQualifiedProducts class represents the broadband qualified products for a service request.
+        /// </summary>
         public class BBQualifiedProducts
         {
+            /// <summary>
+            /// Gets or sets the DSL product.
+            /// </summary>
             public DSL dsl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the FTTI product.
+            /// </summary>
             public FTTI ftti { get; set; }
         }
+
+        /// <summary>
+        /// The DSL class represents the DSL product for a service request.
+        /// </summary>
         [Serializable]
         public class DSL
         {
+            /// <summary>
+            /// Gets or sets the business DSL product.
+            /// </summary>
             public Business business { get; set; }
+
+            /// <summary>
+            /// Gets or sets the residential DSL product.
+            /// </summary>
             public Residential residential { get; set; }
         }
+
+        /// <summary>
+        /// The FTTI class represents the FTTI product for a service request.
+        /// </summary>
         [Serializable]
         public class FTTI
         {
+            /// <summary>
+            /// Gets or sets the business FTTI product.
+            /// </summary>
             public Business business { get; set; }
+
+            /// <summary>
+            /// Gets or sets the residential FTTI product.
+            /// </summary>
             public Residential residential { get; set; }
         }
+
+        /// <summary>
+        /// The Business class represents the business product for a service request.
+        /// </summary>
         [Serializable]
         public class Business
         {
+            /// <summary>
+            /// Gets or sets the maximum download speed.
+            /// </summary>
             public string maximumDownloadSpeed { get; set; }
+
+            /// <summary>
+            /// Gets or sets the maximum upload speed.
+            /// </summary>
             public string maximumUploadSpeed { get; set; }
         }
+
+        /// <summary>
+        /// The Residential class represents the residential product for a service request.
+        /// </summary>
         [Serializable]
         public class Residential
         {
+            /// <summary>
+            /// Gets or sets the maximum download speed.
+            /// </summary>
             public string maximumDownloadSpeed { get; set; }
+
+            /// <summary>
+            /// Gets or sets the maximum upload speed.
+            /// </summary>
             public string maximumUploadSpeed { get; set; }
         }
+
+        /// <summary>
+        /// The ServiceReturnStatus class represents the return status of a service request.
+        /// </summary>
         [Serializable]
         public class ServiceReturnStatus
         {
+            /// <summary>
+            /// Gets or sets the response code.
+            /// </summary>
             public int ResponseCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the response message.
+            /// </summary>
             public string ResponseMessage { get; set; }
+
+            /// <summary>
+            /// Gets or sets the current period requests used.
+            /// </summary>
             public int CurrentPeriodRequestsUsed { get; set; }
+
+            /// <summary>
+            /// Gets or sets the current period requests available.
+            /// </summary>
             public int CurrentPeriodRequestsAvailable { get; set; }
         }
+
+        /// <summary>
+        /// The AddressStatus class represents the status of an address for a service request.
+        /// </summary>
         [Serializable]
         public class AddressStatus
         {
+            /// <summary>
+            /// Gets or sets the status code.
+            /// </summary>
             public int StatusCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the status message.
+            /// </summary>
             public string StatusMessage { get; set; }
         }
-
     }
+    /// <summary>
+    /// The AttResponse class is the main class that contains all the nested classes related to the AT&amp;T response.
+    /// </summary>
     public class AttReponse
     {
+        /// <summary>
+        /// The AttQualResponse class contains the external ID and a list of sites.
+        /// </summary>
         public class AttQualResponse
         {
+            /// <summary>
+            /// Gets or sets the external ID.
+            /// </summary>
             public string externalId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of sites.
+            /// </summary>
             public List<Site> site { get; set; }
         }
+
+        /// <summary>
+        /// The Site class contains the details of a site.
+        /// </summary>
         public class Site
         {
+            /// <summary>
+            /// Gets or sets the ID of the site.
+            /// </summary>
             public string id { get; set; }
+
+            /// <summary>
+            /// Gets or sets the href of the site.
+            /// </summary>
             public string href { get; set; }
+
+            /// <summary>
+            /// Gets or sets the description of the site.
+            /// </summary>
             public string description { get; set; }
+
+            /// <summary>
+            /// Gets or sets the interaction date.
+            /// </summary>
             public DateTime interactionDate { get; set; }
+
+            /// <summary>
+            /// Gets or sets the interaction date complete.
+            /// </summary>
             public DateTime interactionDateComplete { get; set; }
+
+            /// <summary>
+            /// Gets or sets the interaction status.
+            /// </summary>
             public string interactionStatus { get; set; }
+
+            /// <summary>
+            /// Gets or sets the place.
+            /// </summary>
             public Place place { get; set; }
+
+            /// <summary>
+            /// Gets or sets the service availability.
+            /// </summary>
             public ServiceAvailability serviceAvailability { get; set; }
         }
+
+        /// <summary>
+        /// The Characteristic class contains the name and value of a characteristic.
+        /// </summary>
         public class Characteristic
         {
+            /// <summary>
+            /// Gets or sets the name of the characteristic.
+            /// </summary>
             public string name { get; set; }
+
+            /// <summary>
+            /// Gets or sets the value of the characteristic.
+            /// </summary>
             public string value { get; set; }
         }
 
+        /// <summary>
+        /// The Place class contains the ID, href and a list of characteristics of a place.
+        /// </summary>
         public class Place
         {
+            /// <summary>
+            /// Gets or sets the ID of the place.
+            /// </summary>
             public string id { get; set; }
+
+            /// <summary>
+            /// Gets or sets the href of the place.
+            /// </summary>
             public string href { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of characteristics of the place.
+            /// </summary>
             public List<Characteristic> characteristic { get; set; }
         }
 
-
+        /// <summary>
+        /// The Service class contains the details of a service.
+        /// </summary>
         public class Service
         {
+            /// <summary>
+            /// Gets or sets the ID of the service.
+            /// </summary>
             public string id { get; set; }
+
+            /// <summary>
+            /// Gets or sets the href of the service.
+            /// </summary>
             public string href { get; set; }
+
+            /// <summary>
+            /// Gets or sets the name of the service.
+            /// </summary>
             public string name { get; set; }
+
+            /// <summary>
+            /// Gets or sets the availability of the service.
+            /// </summary>
             public string availability { get; set; }
+
+            /// <summary>
+            /// Gets or sets the serviceability date.
+            /// </summary>
             public DateTime serviceabilityDate { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of service specifications.
+            /// </summary>
             public List<ServiceSpecification> serviceSpecification { get; set; }
         }
 
+        /// <summary>
+        /// The ServiceAvailability class contains a list of services.
+        /// </summary>
         public class ServiceAvailability
         {
+            /// <summary>
+            /// Gets or sets the list of services.
+            /// </summary>
             public List<Service> service { get; set; }
         }
 
+        /// <summary>
+        /// The ServiceSpecification class contains the details of a service specification.
+        /// </summary>
         public class ServiceSpecification
         {
+            /// <summary>
+            /// Gets or sets the ID of the service specification.
+            /// </summary>
             public string id { get; set; }
+
+            /// <summary>
+            /// Gets or sets the availability of the service specification.
+            /// </summary>
             public string availability { get; set; }
+
+            /// <summary>
+            /// Gets or sets the href of the service specification.
+            /// </summary>
             public string href { get; set; }
+
+            /// <summary>
+            /// Gets or sets the name of the service specification.
+            /// </summary>
             public string name { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of characteristics of the service specification.
+            /// </summary>
             public List<Characteristic> characteristic { get; set; }
         }
 
+        /// <summary>
+        /// The attAltAddress class contains the details of an alternate address.
+        /// </summary>
         public class attAltAddress
         {
+            /// <summary>
+            /// Gets or sets the ID of the alternate address.
+            /// </summary>
             public string id { get; set; }
+
+            /// <summary>
+            /// Gets or sets the fault code of the alternate address.
+            /// </summary>
             public string faultCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the description of the alternate address.
+            /// </summary>
             public string description { get; set; }
+
+            /// <summary>
+            /// Gets or sets the end date of the alternate address.
+            /// </summary>
             public DateTime endDate { get; set; }
+
+            /// <summary>
+            /// Gets or sets the list of alternate addresses.
+            /// </summary>
             public alternateAddresses[] alternateAddresses { get; set; }
         }
 
-
+        /// <summary>
+        /// The alternateAddresses class contains the details of an alternate address.
+        /// </summary>
         public class alternateAddresses
         {
+            /// <summary>
+            /// Gets or sets the address line of the alternate address.
+            /// </summary>
             public string addressLine { get; set; }
+
+            /// <summary>
+            /// Gets or sets the unit type of the alternate address.
+            /// </summary>
             public string unitType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the unit value of the alternate address.
+            /// </summary>
             public string unitValue { get; set; }
+
+            /// <summary>
+            /// Gets or sets the city of the alternate address.
+            /// </summary>
             public string city { get; set; }
+
+            /// <summary>
+            /// Gets or sets the state of the alternate address.
+            /// </summary>
             public string state { get; set; }
+
+            /// <summary>
+            /// Gets or sets the postal code of the alternate address.
+            /// </summary>
             public string postalCode { get; set; }
-          
         }
-
-
-        ////old
-
-        //public class Address
-        //{
-        //    public string houseNumberLow { get; set; }
-        //    public string houseNumberHigh { get; set; }
-        //    public string streetName { get; set; }
-        //    public string streetThoroughfare { get; set; }
-        //    public string addressLine { get; set; }
-        //    public string city { get; set; }
-        //    public string state { get; set; }
-        //    public string zipCode { get; set; }
-        //    public string levelValue { get; set; }
-        //    public string unitValue { get; set; }
-        //    public string structureValue { get; set; }
-        //    public string postalCode { get; set; }
-        //    public string county { get; set; }
-        //    public string country { get; set; }
-        //    public string rangeType { get; set; }
-        //    public string oddEvenType { get; set; }
-
-        //}
-
-        //public class SimilarAddress
-        //{
-        //    public Address address { get; set; }
-        //}
-        //public class RangedAddress
-        //{
-        //    public Address address { get; set; }
-        //}
-        //public class AlternateAdresses
-        //{
-        //    public string matchStatus { get; set; }
-        //    public List<SimilarAddress> similarAddresses { get; set; }
-        //    public List<RangedAddress> rangedAddresses { get; set; }
-        //}
-        //public class PrioritizedSpeed
-        //{
-        //    public string serviceType { get; set; }
-        //    public string transportType { get; set; }
-        //    public string downStreamSpeed { get; set; }
-        //    public string upStreamSpeed { get; set; }
-        //}
-
-        //public class ABFIntervalDetails
-        //{
-        //    public string abfQualificationStatus { get; set; }
-        //    public string abfIntervalType { get; set; }
-        //    public string abfIntervalTypeDescription { get; set; }
-        //    public string abfInterval { get; set; }
-        //}
-
-        //public class Details
-        //{
-        //    public DateTime qualTimestamp { get; set; }
-        //    public bool addressValid { get; set; }
-        //    public bool siteQualified { get; set; }
-        //    public string siteInvalidityReason { get; set; }
-        //    public string globalLocationId { get; set; }
-        //    public string taxGeoCode { get; set; }
-        //    public List<PrioritizedSpeed> prioritizedSpeeds { get; set; }
-        //    public ABFIntervalDetails ABFIntervalDetails { get; set; }
-        //    public string insideWireRecommendedCode { get; set; }
-        //    public string siteName { get; set; }
-        //    public AlternateAdresses alternateAdresses { get; set; }
-        //}
-
-        //public class QualResponse
-        //{
-        //    public string status { get; set; }
-        //    public string id { get; set; }
-        //    public DateTime startDate { get; set; }
-        //    public DateTime endDate { get; set; }
-        //    public Details details { get; set; }
-        //}
-
-        //public class ErrorDetails
-        //{
-        //    public string faultCode { get; set; }
-        //    public string description { get; set; }
-        //}
-        //public class OrderAsyncResponse
-        //{
-        //    public string status { get; set; }
-        //    public string id { get; set; }
-        //    public DateTime startDate { get; set; }
-        //    public DateTime endDate { get; set; }
-        //    public ErrorDetails errorDetails { get; set; }
-        //}
-
     }
+    /// <summary>
+    /// The SpectrumResponse class is a part of the Quoting Engine API. It is used to store and manage the response received from the Spectrum service after a quote request.
+    /// </summary>
     public class SpectrumResponse
     {
+        /// <summary>
+        /// The SpectrumPrequalReponse class is used to store and manage the prequalification response received from the Spectrum service.
+        /// </summary>
         public class SpectrumPrequalReponse
         {
+            /// <summary>
+            /// Gets or sets the client ID.
+            /// </summary>
             public string ClientId { get; set; }
-            public string ClientTrackingId { get; set; }
-            public ServiceReturnStatus ServiceReturnStatus { get; set; }
-            public CarrierServiceabilitySMBResult CarrierServiceabilitySMBResult { get; set; }
 
+            /// <summary>
+            /// Gets or sets the client tracking ID.
+            /// </summary>
+            public string ClientTrackingId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the service return status.
+            /// </summary>
+            public ServiceReturnStatus ServiceReturnStatus { get; set; }
+
+            /// <summary>
+            /// Gets or sets the carrier serviceability SMB result.
+            /// </summary>
+            public CarrierServiceabilitySMBResult CarrierServiceabilitySMBResult { get; set; }
         }
+
+        /// <summary>
+        /// The ServiceReturnStatus class is used to store and manage the status of the service return.
+        /// </summary>
         public class ServiceReturnStatus
         {
+            /// <summary>
+            /// Gets or sets the response code.
+            /// </summary>
             public int ResponseCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the response message.
+            /// </summary>
             public string ResponseMessage { get; set; }
+
+            /// <summary>
+            /// Gets or sets the number of requests used in the current period.
+            /// </summary>
             public int CurrentPeriodRequestsUsed { get; set; }
+
+            /// <summary>
+            /// Gets or sets the number of requests available in the current period.
+            /// </summary>
             public int CurrentPeriodRequestsAvailable { get; set; }
         }
+
+        /// <summary>
+        /// The CarrierServiceabilitySMBResult class is used to store and manage the result of the carrier serviceability SMB.
+        /// </summary>
         public class CarrierServiceabilitySMBResult
         {
+            /// <summary>
+            /// Gets or sets the address status.
+            /// </summary>
             public AddressStatus AddressStatus { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client address key.
+            /// </summary>
             public string ClientAddressKey { get; set; }
+
+            /// <summary>
+            /// Gets or sets the request number.
+            /// </summary>
             public int RequestNumber { get; set; }
+
+            /// <summary>
+            /// Gets or sets the validated address.
+            /// </summary>
             public ValidatedAddress ValidatedAddress { get; set; }
+
+            /// <summary>
+            /// Gets or sets the request address.
+            /// </summary>
             public object RequestAddress { get; set; }
+
+            /// <summary>
+            /// Gets or sets the serviceability SMB.
+            /// </summary>
             public ServiceabilitySMB ServiceabilitySMB { get; set; }
         }
+
+        /// <summary>
+        /// The ServiceabilitySMB class is used to store and manage the serviceability SMB.
+        /// </summary>
         public class ServiceabilitySMB
         {
+            /// <summary>
+            /// Gets or sets the fiber status.
+            /// </summary>
             public string FiberStatus { get; set; }
+
+            /// <summary>
+            /// Gets or sets the coax serviceability color.
+            /// </summary>
             public string CoaxServiceabilityColor { get; set; }
+
+            /// <summary>
+            /// Gets or sets the LATA.
+            /// </summary>
             public string Lata { get; set; }
+
+            /// <summary>
+            /// Gets or sets the CLLI code.
+            /// </summary>
             public string ClliCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the legacy footprint.
+            /// </summary>
             public string LegacyFootprint { get; set; }
         }
+
+        /// <summary>
+        /// The AddressStatus class is used to store and manage the status of the address.
+        /// </summary>
         public class AddressStatus
         {
+            /// <summary>
+            /// Gets or sets the status code.
+            /// </summary>
             public int StatusCode { get; set; }
+
+            /// <summary>
+            /// Gets or sets the status message.
+            /// </summary>
             public string StatusMessage { get; set; }
         }
+
+        /// <summary>
+        /// The ValidatedAddress class is used to store and manage the validated address.
+        /// </summary>
         public class ValidatedAddress
         {
+            /// <summary>
+            /// Gets or sets the first line of the address.
+            /// </summary>
             public string Address1 { get; set; }
+
+            /// <summary>
+            /// Gets or sets the second line of the address.
+            /// </summary>
             public string Address2 { get; set; }
+
+            /// <summary>
+            /// Gets or sets the city.
+            /// </summary>
             public string City { get; set; }
+
+            /// <summary>
+            /// Gets or sets the state.
+            /// </summary>
             public string State { get; set; }
+
+            /// <summary>
+            /// Gets or sets the zip code.
+            /// </summary>
             public string ZipCode { get; set; }
         }
     }
+    /// <summary>
+    /// The WindstreamResponse class is a part of the Quoting Engine API that handles the responses from the Windstream carrier.
+    /// </summary>
     public class WindstreamResponse
     {
+        /// <summary>
+        /// The WindstreamPrequalResponse class represents the pre-qualification response from the Windstream carrier.
+        /// </summary>
         public class WindstreamPrequalResponse
         {
+            /// <summary>
+            /// Gets or sets the status of the pre-qualification response.
+            /// </summary>
             [JsonProperty("status")]
             public string Status { get; set; }
 
+            /// <summary>
+            /// Gets or sets the message of the pre-qualification response.
+            /// </summary>
             [JsonProperty("message")]
             public string Message { get; set; }
 
+            /// <summary>
+            /// Gets or sets the qualification details of the pre-qualification response.
+            /// </summary>
             [JsonProperty("qualification")]
             public Qualification Qualification { get; set; }
 
+            /// <summary>
+            /// Gets or sets the address information of the pre-qualification response.
+            /// </summary>
             [JsonProperty("addressInfo")]
             public AddressInfo[] AddressInfo { get; set; }
 
+            /// <summary>
+            /// Gets or sets the price details of the pre-qualification response.
+            /// </summary>
             [JsonProperty("price")]
             public Price Price { get; set; }
         }
 
-
+        /// <summary>
+        /// The Qualification class represents the qualification details in the pre-qualification response.
+        /// </summary>
         [Serializable]
         public class Qualification
         {
+            /// <summary>
+            /// Gets or sets a value indicating whether the address is qualified for the service.
+            /// </summary>
             [JsonProperty("qualified")]
             public bool Qualified { get; set; }
 
+            /// <summary>
+            /// Gets or sets the maximum bandwidth available at the address.
+            /// </summary>
             [JsonProperty("maxBandwidth")]
             public string MaxBandwidth { get; set; }
 
+            /// <summary>
+            /// Gets or sets the chipset information.
+            /// </summary>
             [JsonProperty("chipset")]
             public string Chipset { get; set; }
         }
 
+        /// <summary>
+        /// The AddressInfo class represents the address information in the pre-qualification response.
+        /// </summary>
         [Serializable]
         public class AddressInfo
         {
+            /// <summary>
+            /// Gets or sets the type of the address.
+            /// </summary>
             [JsonProperty("type")]
             public string Type { get; set; }
 
+            /// <summary>
+            /// Gets or sets the street number of the address.
+            /// </summary>
             [JsonProperty("sano")]
             public string Sano { get; set; }
 
+            /// <summary>
+            /// Gets or sets the street direction of the address.
+            /// </summary>
             [JsonProperty("sasd")]
             public string Sasd { get; set; }
 
+            /// <summary>
+            /// Gets or sets the street name of the address.
+            /// </summary>
             [JsonProperty("sasn")]
             public string Sasn { get; set; }
 
+            /// <summary>
+            /// Gets or sets the street type of the address.
+            /// </summary>
             [JsonProperty("sath")]
             public string Sath { get; set; }
 
+            /// <summary>
+            /// Gets or sets the street suffix of the address.
+            /// </summary>
             [JsonProperty("sass")]
             public string Sass { get; set; }
 
+            /// <summary>
+            /// Gets or sets the location description of the address.
+            /// </summary>
             [JsonProperty("ld")]
             public string Ld { get; set; }
 
+            /// <summary>
+            /// Gets or sets the location value of the address.
+            /// </summary>
             [JsonProperty("lv")]
             public string Lv { get; set; }
 
+            /// <summary>
+            /// Gets or sets the city of the address.
+            /// </summary>
             [JsonProperty("city")]
             public string City { get; set; }
 
+            /// <summary>
+            /// Gets or sets the state of the address.
+            /// </summary>
             [JsonProperty("state")]
             public string State { get; set; }
 
+            /// <summary>
+            /// Gets or sets the zip code of the address.
+            /// </summary>
             [JsonProperty("zip")]
             public string Zip { get; set; }
-
         }
+
+        /// <summary>
+        /// The Price class represents the price details in the pre-qualification response.
+        /// </summary>
         [Serializable]
         public class Price
         {
+            /// <summary>
+            /// Gets or sets the description of the price.
+            /// </summary>
             [JsonProperty("description")]
             public string Description { get; set; }
 
+            /// <summary>
+            /// Gets or sets the monthly recurring charge (MRC).
+            /// </summary>
             [JsonProperty("mrc")]
             public string Mrc { get; set; }
 
+            /// <summary>
+            /// Gets or sets the non-recurring charge (NRC).
+            /// </summary>
             [JsonProperty("nrc")]
             public string Nrc { get; set; }
         }

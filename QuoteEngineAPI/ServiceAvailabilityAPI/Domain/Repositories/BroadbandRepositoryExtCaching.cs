@@ -17,18 +17,45 @@ using System.Threading;
 
 namespace Domain.Repositories
 {
+    /// <summary>
+    /// This class is part of the Quoting Engine API and is responsible for caching and retrieving broadband provider mapping data.
+    /// </summary>
     public class BroadbandRepositoryExtCaching
     {
         #region Fields
+
+        /// <summary>
+        /// An instance of ILogger used for logging.
+        /// </summary>
         private ILogger _logger;
+
+        /// <summary>
+        /// An instance of DatabaseOptions used for database connection settings.
+        /// </summary>
         private DatabaseOptions _databaseOptions;
+
+        /// <summary>
+        /// A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
+        /// </summary>
         private static SemaphoreSlim _cacheSemaphore = new SemaphoreSlim(1, 1);
+
+        /// <summary>
+        /// An instance of IMemoryCache used for caching data.
+        /// </summary>
         private readonly IMemoryCache _memoryCache;
+
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the BroadbandRepositoryExtCaching class.
+        /// </summary>
+        /// <param name="logger">An instance of ILogger used for logging.</param>
+        /// <param name="databaseOptions">An instance of IOptions of type DatabaseOptions used for database connection settings.</param>
+        /// <param name="memoryCache">An instance of IMemoryCache used for caching data.</param>
         public BroadbandRepositoryExtCaching(ILogger<BroadbandRepositoryExtCaching> logger, IOptions<DatabaseOptions> databaseOptions, IMemoryCache memoryCache)
         {
-            _logger = logger; _databaseOptions = databaseOptions.Value;
+            _logger = logger;
+            _databaseOptions = databaseOptions.Value;
             _memoryCache = memoryCache;
         }
 

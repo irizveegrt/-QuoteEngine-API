@@ -37,27 +37,62 @@ namespace EbondedCarrier.Services
     /// <summary>
     /// The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
     /// such as location, quote request location product ID, and product details. This class contains methods to query prequalification status
-    /// for Comcast, Verizon, AT&T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
+    /// for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
     /// and carrier responses to the required data structures.
     /// </summary>
     public class EbondedCarrierService
     {
+        /// <summary>
+        /// The logger used for logging events in the application.
+        /// </summary>
         private readonly ILogger<EbondedCarrierService> _logger;
+
+        /// <summary>
+        /// The configuration settings for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The repository that provides access to quote data.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// The repository that provides access to ebonded carrier data.
+        /// </summary>
         private readonly EbondedCarrierRepository _ebondedCarrierRepository;
+
+        /// <summary>
+        /// The handlers for ebonded carrier events.
+        /// </summary>
         private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
+
+        /// <summary>
+        /// The service port for the Network Access Point (NAP).
+        /// </summary>
         private readonly NAPServicePort _napServicePort;
 
         //private readonly NAPServicePortChannel _napPort;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger used for logging events in the application.</param>
+        /// <param name="config">The configuration settings for the server.</param>
+        /// <param name="quoteRepository">The repository that provides access to quote data.</param>
+        /// <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
+        /// <param name="napServicePort">The service port for the Network Access Point (NAP).</param>
+        /// <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
+        /// <remarks>
+        /// This constructor is used to inject dependencies into the <see cref="EbondedCarrierService"/> class.
+        /// </remarks>
         public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
         {
             _logger = logger;
-            _config = config.CurrentValue; 
-            _quoteRepository = quoteRepository; 
-            _ebondedCarrierRepository = ebondedCarrierRepository; 
-            _napServicePort = napServicePort; 
+            _config = config.CurrentValue;
+            _quoteRepository = quoteRepository;
+            _ebondedCarrierRepository = ebondedCarrierRepository;
+            _napServicePort = napServicePort;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
         }
         /// <summary>
@@ -78,7 +113,6 @@ namespace EbondedCarrier.Services
 
         #region ComastPrequal
 
-        /// <summary>
         /// <summary>
         /// Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
         /// </summary>
@@ -471,7 +505,7 @@ namespace EbondedCarrier.Services
         #region AttPrequal
 
         /// <summary>
-        /// Queries AT&T prequalification status for a given ConnectedToFiberBroadbandEvent object.
+        /// Queries AT&amp;T prequalification status for a given ConnectedToFiberBroadbandEvent object.
         /// </summary>
         /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing information about the location and product IDs for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification status, quote request location product ID, and any error messages if applicable.</returns>
@@ -528,7 +562,7 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
-        /// Queries AT&T Prequal API for a given location and quote request location product ID.
+        /// Queries AT&amp;T Prequal API for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing address information.</param>
         /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
@@ -543,11 +577,11 @@ namespace EbondedCarrier.Services
         /// This function performs the following steps:
         /// 1. Updates the quote detail status to PendingDirectCarrier.
         /// 2. Saves the query request in the database.
-        /// 3. Generates an OAuth2 token for AT&T API.
-        /// 4. Creates an AT&T Prequal request object.
-        /// 5. Sends the request to the AT&T API and processes the response.
-        /// 6. Maps the AT&T response to a DataTable object.
-        /// 7. Saves the AT&T response in the database.
+        /// 3. Generates an OAuth2 token for AT&amp;T API.
+        /// 4. Creates an AT&amp;T Prequal request object.
+        /// 5. Sends the request to the AT&amp;T API and processes the response.
+        /// 6. Maps the AT&amp;T response to a DataTable object.
+        /// 7. Saves the AT&amp;T response in the database.
         /// 8. Updates the quote detail status based on the result of the query.
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
@@ -2825,13 +2859,13 @@ namespace EbondedCarrier.Services
         #region Att
 
         /// <summary>
-        /// Generates an AT&T prequalification request object based on the provided location and quote request location product ID.
+        /// Generates an AT&amp;T prequalification request object based on the provided location and quote request location product ID.
         /// </summary>
         /// <param name="location">A Location object containing the address information for the prequalification request.</param>
         /// <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
-        /// <returns>An EbondedCarrierRequest.Att.AttPrequal object containing the AT&T prequalification request data.</returns>
+        /// <returns>An EbondedCarrierRequest.Att.AttPrequal object containing the AT&amp;T prequalification request data.</returns>
         /// <remarks>
-        /// This function creates an AT&T prequalification request object by initializing and populating its properties with the provided location and quote request location product ID.
+        /// This function creates an AT&amp;T prequalification request object by initializing and populating its properties with the provided location and quote request location product ID.
         /// The function also creates and populates related objects such as Site, Place, and Service, which are required for the prequalification request.
         /// </remarks>
         public EbondedCarrierRequest.Att.AttPrequal GetAttQualrequest(Location location, int quoteRequestLocationProductId)
@@ -2879,15 +2913,15 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
-        /// Maps the AT&T response to a DataTable and returns it. Also maps alternate addresses to an output DataTable.
+        /// Maps the AT&amp;T response to a DataTable and returns it. Also maps alternate addresses to an output DataTable.
         /// </summary>
-        /// <param name="attResponse">The AT&T response object containing site and service availability information.</param>
+        /// <param name="attResponse">The AT&amp;T response object containing site and service availability information.</param>
         /// <param name="location">The location object containing address information.</param>
-        /// <param name="attAltAddresses">The AT&T alternate addresses object containing alternate address information.</param>
+        /// <param name="attAltAddresses">The AT&amp;T alternate addresses object containing alternate address information.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
         /// <param name="altAddress">The output DataTable containing alternate address information.</param>
-        /// <returns>A DataTable containing the mapped AT&T response information.</returns>
+        /// <returns>A DataTable containing the mapped AT&amp;T response information.</returns>
         public DataTable AttResponseMapper(AttReponse.AttQualResponse attResponse, Location location, AttReponse.attAltAddress attAltAddresses, int RequestID, int QuoteLocationProductID, out DataTable altAddress)
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();

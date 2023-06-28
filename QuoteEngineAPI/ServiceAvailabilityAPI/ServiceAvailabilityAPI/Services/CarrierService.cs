@@ -32,22 +32,64 @@ namespace ServiceAvailabilityAPI.Services
     public class CarriersService
     {
         #region Fields
+        /// <summary>
+        /// Represents a mechanism for logging. This field is read-only.
+        /// </summary>
         private readonly ILogger _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings. This field is read-only.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Represents the endpoint to publish messages. This field is read-only.
+        /// </summary>
         private readonly IPublishEndpoint _publishEndpoint;
+
+        /// <summary>
+        /// Represents the service for bonded carriers. This field is read-only.
+        /// </summary>
         private readonly EbondedCarrierService _ebondedCarrierService;
+
+        /// <summary>
+        /// Represents the repository for quotes. This field is read-only.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents the PIM (Product Information Management) service. This field is read-only.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Represents the service for network intelligence. This field is read-only.
+        /// </summary>
         private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
+        /// Represents the CMS (Content Management System) service. This field is read-only.
+        /// </summary>
         private readonly CmsService _cmsService;
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CarriersService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger.</param>
+        /// <param name="config">The server configuration.</param>
+        /// <param name="ebondedCarrierService">The bonded carrier service.</param>
+        /// <param name="pimService">The PIM service.</param>
+        /// <param name="networkIntelligenceService">The network intelligence service.</param>
+        /// <param name="quoteRepository">The quote repository.</param>
+        /// <param name="cmsService">The CMS service.</param>
+        /// <param name="publishEndpoint">The publish endpoint.</param>
         public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
             EbondedCarrierService ebondedCarrierService, PimService pimService, NetworkIntelligenceService networkIntelligenceService,
             QuoteRepository quoteRepository, CmsService cmsService,
             IPublishEndpoint publishEndpoint)
         {
-            _logger = logger; 
+            _logger = logger;
             _config = config.CurrentValue;
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
@@ -61,7 +103,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
         /// </summary>
         /// <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the QuoteRequestLocationId for the given location.

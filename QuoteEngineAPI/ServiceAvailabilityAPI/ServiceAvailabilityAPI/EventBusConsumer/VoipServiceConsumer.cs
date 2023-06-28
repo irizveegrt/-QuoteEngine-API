@@ -26,17 +26,56 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class VoipServiceConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
+        /// <summary>
+        /// Provides a mechanism for logging events and errors in the VoipServiceConsumer class.
+        /// </summary>
         private readonly ILogger<VoipServiceConsumer> _logger;
+
+        /// <summary>
+        /// Holds the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Provides a mechanism for sending messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Provides access to the PIM (Product Information Management) service.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Provides access to the CMS (Content Management System) service.
+        /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Stopwatch to measure the time taken for operations.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Holds the timestamp of the last call made.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Dictionary to hold dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="VoipServiceConsumer"/> class.
+        /// </summary>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="sendEndpointProvider">The mechanism for sending messages to an endpoint.</param>
+        /// <param name="logger">The mechanism for logging events and errors.</param>
+        /// <param name="pimService">The PIM (Product Information Management) service.</param>
+        /// <param name="cmsService">The CMS (Content Management System) service.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public VoipServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,

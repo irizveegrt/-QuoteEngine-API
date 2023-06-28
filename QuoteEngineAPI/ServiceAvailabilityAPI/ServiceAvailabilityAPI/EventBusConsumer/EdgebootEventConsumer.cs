@@ -25,17 +25,57 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class EdgebootEventServiceConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
+        /// <summary>
+        /// The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.
+        /// </summary>
         private readonly ILogger<EdgebootEventServiceConsumer> _logger;
+
+        /// <summary>
+        /// The configuration settings for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The provider for sending messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// The service used to interact with the Product Information Management (PIM) system.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// The service used to interact with the Content Management System (CMS).
+        /// </summary>
         private readonly CmsService _cmsService;
+
+        /// <summary>
+        /// A stopwatch for tracking the duration of operations.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// The timestamp of the last call made.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// A dictionary to store dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EdgebootEventServiceConsumer"/> class.
+        /// </summary>
+        /// <param name="config">The configuration settings for the server.</param>
+        /// <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
+        /// <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
+        /// <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
+        /// <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
+        /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public EdgebootEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,

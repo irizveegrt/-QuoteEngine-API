@@ -15,16 +15,31 @@ using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
+    /// <summary>
+    /// The DIARepository class is part of the Quoting Engine API. It is responsible for interacting with the database to fetch and store quote related data to the DIA product.
+    /// </summary>
     public class DIARepository
     {
-		private DatabaseOptions _databaseOptions;
-		private ILogger _logger;
+        /// <summary>
+        /// Private instance of DatabaseOptions used to configure the database connection.
+        /// </summary>
+        private DatabaseOptions _databaseOptions;
 
-		public DIARepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
-		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<DIARepository>();
-		}
+        /// <summary>
+        /// Private instance of ILogger used for logging any events or errors that occur within the DIARepository class.
+        /// </summary>
+        private ILogger _logger;
+
+        /// <summary>
+        /// Constructor for the DIARepository class. Initializes a new instance of the DIARepository class with the specified database options and logger factory.
+        /// </summary>
+        /// <param name="databaseOptions">An IOptions&lt;DatabaseOptions&gt; object that contains the configuration for the database connection.</param>
+        /// <param name="loggerFactory">An ILoggerFactory object that will be used to create a logger for the DIARepository class.</param>
+        public DIARepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        {
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<DIARepository>();
+        }
 
         /// <summary>
 		/// Saves a ServiceAvailabilityRequest to the database using a stored procedure.
@@ -648,7 +663,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously retrieves the PartnerRequestId associated with the given QuoteRequestLocationProductId.
 		/// </summary>
 		/// <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId to search for in the database.</param>
-		/// <returns>A Task<string> representing the PartnerRequestId as a string, or an empty string if not found.</returns>
+		/// <returns>A Task&lt;string&gt; representing the PartnerRequestId as a string, or an empty string if not found.</returns>
 		/// <remarks>
 		/// This method connects to the Quoting database and queries the [Quoting].[Serviceability].[PartnerRequestQuoteLocationProduct] table.
 		/// It selects the TOP (1) PartnerRequestId where the QuoteRequestLocationProductId matches the provided parameter.

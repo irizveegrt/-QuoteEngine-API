@@ -20,16 +20,47 @@ using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
+    /// <summary>
+    /// The ServiceAvailabilityController class is a controller in the API that handles service availability requests.
+    /// It checks the availability of various carriers at a given address.
+    /// </summary>
     [ApiController]
     [Route("ServiceAvailability")]
     public class ServiceAvailabilityController : ControllerBase
     {
+        /// <summary>
+        /// The ILogger instance used for logging in the ServiceAvailabilityController class.
+        /// </summary>
         private readonly ILogger<ServiceAvailabilityController> _logger;
+
+        /// <summary>
+        /// The DIARepository instance used for accessing the service availability data.
+        /// </summary>
         private readonly DIARepository _serviceAvailabilityRepository;
+
+        /// <summary>
+        /// The ServerConfiguration instance used for accessing the server configuration.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The DIAService instance used for accessing the DIA service.
+        /// </summary>
         private readonly DIAService _diaService;
+
+        /// <summary>
+        /// The PimService instance used for accessing the PIM service.
+        /// </summary>
         private readonly PimService _pimService;
 
+        /// <summary>
+        /// Initializes a new instance of the ServiceAvailabilityController class.
+        /// </summary>
+        /// <param name="serviceAvailabilityRepository">The DIARepository instance to use.</param>
+        /// <param name="config">The IOptionsMonitor instance to use for server configuration.</param>
+        /// <param name="logger">The ILogger instance to use for logging.</param>
+        /// <param name="diaService">The DIAService instance to use.</param>
+        /// <param name="pimService">The PimService instance to use.</param>
         public ServiceAvailabilityController(DIARepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
             ILogger<ServiceAvailabilityController> logger, DIAService diaService, PimService pimService)
@@ -37,7 +68,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _config = config.CurrentValue;
             _logger = logger;
             _serviceAvailabilityRepository = serviceAvailabilityRepository;
-            _diaService=diaService;
+            _diaService = diaService;
             _pimService = pimService;
         }
 

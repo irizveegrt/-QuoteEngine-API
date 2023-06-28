@@ -6,73 +6,259 @@ using System.Threading.Tasks;
 
 namespace DomainQE.Models
 {
-
+    /// <summary>
+    /// Represents a quote request in the database.
+    /// </summary>
+    /// <remarks>
+    /// This class is used to map the database table of quote requests to an object in the application.
+    /// </remarks>
     public class QuoteServicableDB
     {
+        /// <summary>
+        /// Gets or sets the ID of the quote request.
+        /// </summary>
         public int QuoteRequestID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the quote request.
+        /// </summary>
         public string QuoteRequestStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets the customer information associated with the quote request.
+        /// </summary>
         public customerInfo_DB customerInfo { get; set; }
+
+        /// <summary>
+        /// Gets or sets the business unit associated with the quote request.
+        /// </summary>
         public string QuoteBusinessUnit { get; set; }
+
+        /// <summary>
+        /// Gets or sets the location associated with the quote request.
+        /// </summary>
         public Location_DB location { get; set; }
+
+        /// <summary>
+        /// Gets or sets the product associated with the quote request.
+        /// </summary>
         public Product_DB product { get; set; }
     }
 
+    /// <summary>
+    /// Represents the customer information associated with a quote request in the database.
+    /// </summary>
+    /// <remarks>
+    /// This class is used to map the database table of customer information to an object in the application.
+    /// </remarks>
     public class customerInfo_DB
     {
+        /// <summary>
+        /// Gets or sets the company name of the customer.
+        /// </summary>
         public string company { get; set; }
+
+        /// <summary>
+        /// Gets or sets the contact name of the customer.
+        /// </summary>
         public string contact { get; set; }
+
+        /// <summary>
+        /// Gets or sets the phone number of the customer.
+        /// </summary>
         public string phone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the email of the customer.
+        /// </summary>
         public string email { get; set; }
     }
 
+    /// <summary>
+    /// Represents the location associated with a quote request in the database.
+    /// </summary>
+    /// <remarks>
+    /// This class is used to map the database table of locations to an object in the application.
+    /// </remarks>
     public class Location_DB
     {
+        /// <summary>
+        /// Gets or sets the ID of the location.
+        /// </summary>
         public int QuoteRequestLocationID { get; set; }
-        
-        public string location_name { get; set; }
-        public string npanxx { get; set; }
-        public string street { get; set; }
-        public string city { get; set; }
-        public string state { get; set; }
-        public string zip { get; set; }
 
+        /// <summary>
+        /// Gets or sets the name of the location.
+        /// </summary>
+        public string location_name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the NPANXX code of the location.
+        /// </summary>
+        public string npanxx { get; set; }
+
+        /// <summary>
+        /// Gets or sets the street address of the location.
+        /// </summary>
+        public string street { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city of the location.
+        /// </summary>
+        public string city { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state of the location.
+        /// </summary>
+        public string state { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip code of the location.
+        /// </summary>
+        public string zip { get; set; }
     }
 
+    /// <summary>
+    /// Represents the product associated with a quote request in the database.
+    /// </summary>
+    /// <remarks>
+    /// This class is used to map the database table of products to an object in the application.
+    /// </remarks>
     public class Product_DB
     {
+        /// <summary>
+        /// Gets or sets the ID of the product.
+        /// </summary>
         public int QuoteRequestLocationProductId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the product.
+        /// </summary>
         public string QuoteLocationProductStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets the family of the product.
+        /// </summary>
         public string ProductFamily { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type of the product.
+        /// </summary>
         public string ProductType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the access type of the product.
+        /// </summary>
         public string AccessType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the download speed of the product in Mbps.
+        /// </summary>
         public string DownloadCircuitSpeedinMbps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the upload speed of the product in Mbps.
+        /// </summary>
         public string UploadCircuitSpeedinMbps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the display speed of the product.
+        /// </summary>
         public string DisplaySpeed { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IP type of the product.
+        /// </summary>
         public string IpType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the quantity of IP addresses for the product.
+        /// </summary>
         public string IpQuantity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the term of the product.
+        /// </summary>
         public string Term { get; set; }
 
+        /// <summary>
+        /// Gets or sets the description of the product.
+        /// </summary>
         public string ProductDesc { get; set; }
+
+        /// <summary>
+        /// Gets or sets the vendor of the product.
+        /// </summary>
         public string ProductVendor { get; set; }
+
+        /// <summary>
+        /// Gets or sets the billing type of the product.
+        /// </summary>
         public string ProductBillingType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code description of the product.
+        /// </summary>
         public string ProductCodeDesc { get; set; }
 
+        /// <summary>
+        /// Gets or sets the detailed information of the product.
+        /// </summary>
         public string ProductDetail { get; set; }
 
-        //Router Info
+        /// <summary>
+        /// Gets or sets the information if a router is requested for the product.
+        /// </summary>
         public string RouterRequested { get; set; }
+
+        /// <summary>
+        /// Gets or sets the part number of the router for the product.
+        /// </summary>
         public string RouterPartNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets the model of the router for the product.
+        /// </summary>
         public string RouterModel { get; set; }
 
-        //MobilityInfo
+        /// <summary>
+        /// Gets or sets the name of the SIM carrier for the product.
+        /// </summary>
         public string SimCarrierName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the conversion type for the product.
+        /// </summary>
         public string ConversionType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the mobility plan for the product.
+        /// </summary>
         public string MobilityPlan { get; set; }
+
+        /// <summary>
+        /// Gets or sets the mobility device for the product.
+        /// </summary>
         public string MobilityDevice { get; set; }
+
+        /// <summary>
+        /// Gets or sets the information if a secondary SIM is available for the product.
+        /// </summary>
         public string SecondarySIM { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the secondary SIM carrier for the product.
+        /// </summary>
         public string SecondarySIMCarrierName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the optional services for the product.
+        /// </summary>
         public string OptionalServices { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service level tier for the product.
+        /// </summary>
         public string ServiceLevelTier { get; set; }
     }
-
 }
