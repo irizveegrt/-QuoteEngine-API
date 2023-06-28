@@ -192,7 +192,59 @@ namespace Domain.SARepositories.Extensions
         {
             try
             {
-                // Code omitted for brevity.
+                #region How_to_use_this_CALLER_COPYTHISCODE_to_write_data_received_from_database_to_File
+                //if (2 == mockupSuppressWarning + 1)
+                //{
+                //    var csvfileName = Path.Combine(@"C:\Granite.app.logs\", DateTime.Now.ToString("CostCatalog_" +"yyyy-dd-M--HH-mm-ss") + ".csv");
+                //    //for debugging, write all data received from database to a csv file 
+                //    using (SqlDataReader sqlDataReaderForLogging = await cmd.ExecuteReaderAsync())
+                //    {
+                //        sqlDataReaderForLogging.ToCsv(csvfileName, true);
+                //    }
+                //}
+                #endregion How_to_use_this_CALLER_COPYTHISCODE_to_write_data_received_from_database_to_File
+                const string Separator = ",";
+
+                StreamWriter streamWriter = new StreamWriter(fileName);
+                StringBuilder sb = null;
+                if (includeHeaderAsFirstRow)
+                {
+                    sb = new StringBuilder();
+                    for (int index = 0; index < dataReader.FieldCount; index++)
+                    {
+                        if (dataReader.GetName(index) != null)
+                            sb.Append(dataReader.GetName(index));
+                        if (index < dataReader.FieldCount - 1)
+                            sb.Append(Separator);
+                    }
+                    streamWriter.WriteLine(sb.ToString());
+                }
+                while (dataReader.Read())
+                {
+                    sb = new StringBuilder();
+                    for (int index = 0; index < dataReader.FieldCount; index++)
+                    {
+                        if (!dataReader.IsDBNull(index))
+                        {
+                            string value = dataReader.GetValue(index).ToString();
+                            if (dataReader.GetFieldType(index) == typeof(String))
+                            {
+                                if (value.IndexOf("\"") >= 0)
+                                    value = value.Replace("\"", "\"\"");
+                                if (value.IndexOf(Separator) >= 0)
+                                    value = "\"" + value + "\"";
+                            }
+                            sb.Append(value);
+                        }
+                        if (index < dataReader.FieldCount - 1)
+                            sb.Append(Separator);
+                    }
+                    if (!dataReader.IsDBNull(dataReader.FieldCount - 1))
+                        sb.Append(dataReader.GetValue(dataReader.FieldCount - 1).ToString().Replace(Separator, " "));
+                    streamWriter.WriteLine(sb.ToString());
+                }
+                dataReader.Close();
+                streamWriter.Close();
             }
             catch (Exception rex)
             {
