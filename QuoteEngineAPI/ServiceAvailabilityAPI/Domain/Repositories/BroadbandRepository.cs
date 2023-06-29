@@ -20,13 +20,23 @@ using Domain.Repositories;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
+    /// <summary>
+    /// The BroadbandRepository class is responsible for managing the broadband data in the Quoting Engine. It interacts with the database and other repositories to provide the necessary data for the Quoting Engine.
+    /// </summary>
     public class BroadbandRepository
-	{
-		public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository, BroadbandRepositoryExtCaching broadbandExt)
-		{
-			_logger = logger;  
-			_databaseOptions = databaseOptions.Value; 
-			_quoteRepository = quoteRepository;
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BroadbandRepository"/> class.
+        /// </summary>
+        /// <param name="logger">The logger used for logging any issues or information.</param>
+        /// <param name="databaseOptions">The options for the database connection.</param>
+        /// <param name="quoteRepository">The repository for managing quote data.</param>
+        /// <param name="broadbandExt">The extension for managing broadband data caching.</param>
+        public BroadbandRepository(ILogger<BroadbandRepository> logger, IOptions<DatabaseOptions> databaseOptions, QuoteRepository quoteRepository, BroadbandRepositoryExtCaching broadbandExt)
+        {
+            _logger = logger;
+            _databaseOptions = databaseOptions.Value;
+            _quoteRepository = quoteRepository;
             _broadbandExt = broadbandExt;
         }
 
@@ -34,7 +44,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously saves the Network Intelligence API response to the database using a stored procedure.
 		/// </summary>
 		/// <param name="dto">A NetworkIntelligenceResponseDto object containing the data to be saved.</param>
-		/// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating whether the save operation was successful or not.</returns>
+		/// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating whether the save operation was successful or not.</returns>
 		/// <exception cref="Exception">Thrown when the provided dto is null or has an invalid RequestId.</exception>
 		/// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
 		/// <exception cref="Exception">Thrown when an error occurs during the save operation, with the error message provided by the errInfoOut parameter.</exception>
@@ -366,7 +376,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// </summary>
 		/// <param name="quoteRequestId">The unique identifier of the quote request.</param>
 		/// <param name="dto">An instance of the CmsApiResponseWrapper containing the CMS API response data.</param>
-		/// <returns>A Task<bool> representing the success or failure of the save operation. True if the save is successful, false otherwise.</returns>
+		/// <returns>A Task&lt;bool&gt; representing the success or failure of the save operation. True if the save is successful, false otherwise.</returns>
 		/// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
 		/// <exception cref="Exception">Thrown when an error occurs during the save operation.</exception>
 		public async Task<bool> SaveCmsApiResponse(int quoteRequestId, CmsApiResponseWrapper dto)
@@ -619,7 +629,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// </summary>
 		/// <param name="zipcode">A string representing the zipcode for which the broadband market types are to be retrieved.</param>
 		/// <returns>
-		/// A Task<IEnumerable<MarketTypeDtos>> representing the list of MarketTypeDtos objects for the given zipcode.
+		/// A Task&lt;IEnumerable&lt;MarketTypeDtos&gt;&gt; representing the list of MarketTypeDtos objects for the given zipcode.
 		/// In case of any errors, an empty list is returned and the error is logged.
 		/// </returns>
 		/// <exception cref="NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>

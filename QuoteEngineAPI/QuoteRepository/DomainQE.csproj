@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>DomainQE</AssemblyName>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <DocumentationFile>C:\Users\jbromley\Documents\QE\api\QuoteEngineAPI\Documentation\domain-qe.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

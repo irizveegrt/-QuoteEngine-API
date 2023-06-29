@@ -11,9 +11,25 @@ using System.Threading.Tasks;
 namespace Domain.Model
 {
 
+    /// <summary>
+    /// Represents a request to check the availability of a service at a specific location.
+    /// </summary>
     public class ServiceAvailabilityRequest
     {
+        /// <summary>
+        /// Gets or sets the ID of the request type. This ID is used to determine the type of service for which availability is being checked.
+        /// </summary>
+        /// <value>
+        /// The ID of the request type.
+        /// </value>
         public int RequestTypeID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ID of the quote request location product. This ID is used to identify the specific product for which a quote is being requested.
+        /// </summary>
+        /// <value>
+        /// The ID of the quote request location product.
+        /// </value>
         public int QuoteRequestLocationProductID { get; set; }
     }
 
@@ -30,7 +46,7 @@ namespace Domain.Model
         /// <remarks>
         /// This function is useful for parsing strings that represent data speeds or sizes, such as in a mobility plan.
         /// Example usage:
-        /// Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit("3GB"); // Returns Tuple(3, "GB")
+        /// Tuple&lt;decimal, string&gt; speedAndUnit = HelperClass.GetSpeedAndUnit("3GB"); // Returns Tuple(3, "GB")
         /// </remarks>
         public static Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
         {
@@ -100,32 +116,109 @@ namespace Domain.Model
         }
 
     }
+    /// <summary>
+    /// Enum representing the types of service requests that can be made in the Quoting Engine.
+    /// </summary>
+    /// <remarks>
+    /// This enum is used to specify the type of service request being made. The service request type is used to determine the appropriate actions and responses within the Quoting Engine.
+    /// </remarks>
     public enum ServiceRequestType
     {
+        /// <summary>
+        /// Represents a request for an RFQ Easy Quote.
+        /// </summary>
         RFQEasyQuote = 1,
+
+        /// <summary>
+        /// Represents a request for all quote details plus additional information.
+        /// </summary>
         AllQuoteDetailsPlus = 2,
-        NetworkIntelligence =3,
-        BuildingSilver =4,
-        NationalAccountPrequal=5,
+
+        /// <summary>
+        /// Represents a request for network intelligence.
+        /// </summary>
+        NetworkIntelligence = 3,
+
+        /// <summary>
+        /// Represents a request for building silver service.
+        /// </summary>
+        BuildingSilver = 4,
+
+        /// <summary>
+        /// Represents a request for a national account prequalification.
+        /// </summary>
+        NationalAccountPrequal = 5,
+
+        /// <summary>
+        /// Represents a request for a Verizon prequalification.
+        /// </summary>
         VerizonPrequal = 6,
+
+        /// <summary>
+        /// Represents a request for an AT&amp;T prequalification.
+        /// </summary>
         AttPrequal = 7,
+
+        /// <summary>
+        /// Represents a request for a Spectrum prequalification.
+        /// </summary>
         SpectrumPrequal = 8,
+
+        /// <summary>
+        /// Represents a request for a Lumen prequalification.
+        /// </summary>
         LumenPrequal = 9,
+
+        /// <summary>
+        /// Represents a request for a Frontier prequalification.
+        /// </summary>
         FrontierPrequal = 10,
+
+        /// <summary>
+        /// Represents a request for a Ziply prequalification.
+        /// </summary>
         ZiplyPrequal = 11,
+
+        /// <summary>
+        /// Represents a request for a Windstream prequalification.
+        /// </summary>
         WindstreamPrequal = 12
     }
 
+    /// <summary>
+    /// Enum representing the internal source type. This is used to identify the source of the quote, whether it's from PIM or CMS.
+    /// </summary>
     public enum InternalSourceType
     {
+        /// <summary>
+        /// Represents the PIM source type. PIM stands for Product Information Management.
+        /// </summary>
         PIM = 1,
+
+        /// <summary>
+        /// Represents the CMS source type. CMS stands for Cost Management System.
+        /// </summary>
         CMS = 2
     }
 
+    /// <summary>
+    /// Enum representing the access type. This is used to identify the type of internet access being quoted.
+    /// </summary>
     public enum AccessType
     {
+        /// <summary>
+        /// Represents the DIA access type. DIA stands for Dedicated Internet Access.
+        /// </summary>
         DIA,
+
+        /// <summary>
+        /// Represents the GSE access type.
+        /// </summary>
         GSE,
+
+        /// <summary>
+        /// Represents the PIP access type. PIP stands for Private IP.
+        /// </summary>
         PIP
     }
 

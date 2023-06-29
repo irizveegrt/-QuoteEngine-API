@@ -34,19 +34,67 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class POTSServiceEventConsumer : IConsumer<ServiceAvailabilityPOTSRequestEvent>
     {
         #region Fields
+        /// <summary>
+        /// Provides a mechanism for logging events and errors.
+        /// </summary>
         private readonly ILogger<POTSServiceEventConsumer> _logger;
+
+        /// <summary>
+        /// Contains the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Provides a mechanism for sending messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Represents the POTSService which provides services related to the Plain Old Telephone System.
+        /// </summary>
         private readonly POTSService _potsService;
+
+        /// <summary>
+        /// Represents the repository for managing quotes.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents a stopwatch for measuring time intervals.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Represents a stopwatch for measuring operation time intervals.
+        /// </summary>
         private Stopwatch operationStopWatch;
+
+        /// <summary>
+        /// Represents the timestamp of the last call.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Represents a collection of dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Represents the CMS service.
+        /// </summary>
         private readonly CmsService _cmsService;
         #endregion
 
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="POTSServiceEventConsumer"/> class.
+        /// </summary>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="sendEndpointProvider">The mechanism for sending messages to an endpoint.</param>
+        /// <param name="logger">The mechanism for logging events and errors.</param>
+        /// <param name="potsService">The POTSService which provides services related to the Plain Old Telephone System.</param>
+        /// <param name="quoteRepository">The repository for managing quotes.</param>
+        /// <param name="cmsService">The CMS service.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public POTSServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,

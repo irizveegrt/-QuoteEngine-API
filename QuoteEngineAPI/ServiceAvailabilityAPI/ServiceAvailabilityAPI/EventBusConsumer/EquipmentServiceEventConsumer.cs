@@ -30,22 +30,61 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class EquipmentServiceEventConsumer : IConsumer<ServiceAvailabilityRequestEvent>
     {
         #region Fields
+        /// <summary>
+        /// Logger instance for logging events in the EquipmentServiceEventConsumer class.
+        /// </summary>
         private readonly ILogger<EquipmentServiceEventConsumer> _logger;
+
+        /// <summary>
+        /// Configuration settings for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Provider for sending messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Service for interacting with the Product Information Management (PIM) system.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Service for interacting with the Content Management System (CMS).
+        /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Stopwatch for tracking the duration of operations.
+        /// </summary>
         private static Stopwatch stopWatch = null;
+
+        /// <summary>
+        /// Timestamp of the last call made.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Dictionary for storing dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EquipmentServiceEventConsumer"/> class.
+        /// </summary>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
+        /// <param name="logger">The logger instance for logging events.</param>
+        /// <param name="pimService">The service for interacting with the PIM system.</param>
+        /// <param name="cmsService">The service for interacting with the CMS.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public EquipmentServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             ISendEndpointProvider sendEndpointProvider,
+            ISendEndpointProvider sendEndpointProvider,
             ILogger<EquipmentServiceEventConsumer> logger,
-            PimService pimService, CmsService cmsService )
+            PimService pimService, CmsService cmsService)
         {
             _config = config.CurrentValue;
             _logger = logger;

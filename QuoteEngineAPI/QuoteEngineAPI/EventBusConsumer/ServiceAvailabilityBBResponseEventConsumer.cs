@@ -15,21 +15,54 @@ using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
+    /// <summary>
+    /// This class is responsible for consuming the ConnectedToFiberBroadbandResponseEvent. It is part of the Service Availability API and is used to check the availability of broadband services at a specific address.
+    /// </summary>
     public class ServiceAvailabilityBBResponseEventConsumer : IConsumer<ConnectedToFiberBroadbandResponseEvent>
     {
-        //private readonly IMediator _mediator;
+        /// <summary>
+        /// An instance of IMapper used to map objects.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// An instance of ILogger used for logging.
+        /// </summary>
         private readonly ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger;
 
-        
+        /// <summary>
+        /// An instance of QuoteAutoResponseService used to handle automatic responses for quotes.
+        /// </summary>
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
 
-        // private readonly ServerConfiguration _config;
+        /// <summary>
+        /// A Stopwatch instance used to measure the time taken for operations.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// The timestamp of the last call made.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// A dictionary of dependencies required by the service.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// An instance of ServerConfiguration used to access server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
 
+        /// <summary>
+        /// Initializes a new instance of the ServiceAvailabilityBBResponseEventConsumer class.
+        /// </summary>
+        /// <param name="mapper">An instance of IMapper.</param>
+        /// <param name="config">An instance of IOptionsMonitor&lt;ServerConfiguration&gt;.</param>
+        /// <param name="logger">An instance of ILogger&lt;ServiceAvailabilityBBResponseEventConsumer&gt;.</param>
+        /// <param name="quoteAutoResponseService">An instance of QuoteAutoResponseService.</param>
+        /// <exception cref="ArgumentNullException">Thrown when mapper, logger or quoteAutoResponseService is null.</exception>
         public ServiceAvailabilityBBResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ServiceAvailabilityBBResponseEventConsumer> logger,
             QuoteAutoResponseService quoteAutoResponseService
             )
@@ -38,11 +71,10 @@ namespace QuoteEngineAPI.EventBusConsumer
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _quoteAutoResponseService = quoteAutoResponseService;
             _config = config.CurrentValue;
-            // _config = config.CurrentValue;
             Dependencies = new Dictionary<string, string>(){
-                { "Address_Service", _config.AddressUrl},
+            { "Address_Service", _config.AddressUrl},
             { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+        };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -50,6 +82,20 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to consume the ConnectedToFiberBroadbandResponseEvent from the context. It checks if the downstream APIs are awake and if not, it wakes them up. 
+        /// It then logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
+        /// </summary>
+        /// <param name="context">The context of the ConnectedToFiberBroadbandResponseEvent that is to be consumed.</param>
+        /// <returns>
+        /// This is an asynchronous method and returns a Task. The actual return type is void as nothing is returned by this method.
+        /// </returns>
+        /// <remarks>
+        /// This method is used to handle the ConnectedToFiberBroadbandResponseEvent. It first checks if the downstream APIs are awake and if not, it wakes them up. 
+        /// It then checks if the context or the message in the context is null. If either is null, it logs the information and returns. 
+        /// If both are not null, it logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
+        /// </remarks>
+        /// <exception cref="Exception">This method catches general exceptions and logs the message of the exception.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandResponseEvent> context)
         {
             try { 
@@ -88,6 +134,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+        /// <remarks>
+        /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+        /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -106,6 +160,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+        /// <remarks>
+        /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger)
         {
             try

@@ -23,23 +23,37 @@ namespace ServiceAvailabilityAPI.Handlers
     /// </remarks>
     public class EbondedCarrierHandlers
     {
-        private  ILogger _logger;
+        /// <summary>
+        /// Represents an instance of the ILogger interface used for logging.
+        /// </summary>
+        private ILogger _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EbondedCarrierHandlers"/> class.
+        /// </summary>
+        /// <param name="loggerFactory">The factory used to create instances of the ILogger interface.</param>
         public EbondedCarrierHandlers(ILoggerFactory loggerFactory)
-        {           
+        {
             _logger = loggerFactory.CreateLogger<EbondedCarrierHandlers>();
         }
 
         /// <summary>
         /// Generates an OAuth 2.0 access token asynchronously by making an HTTP POST request to the specified token URL with the provided client ID, client secret, and grant type.
         /// </summary>
-        /// <param name="tokenURL">The URL of the OAuth 2.0 token endpoint.</param>
-        /// <param name="clientID">The client ID of the application requesting the access token.</param>
-        /// <param name="clientSecret">The client secret of the application requesting the access token.</param>
-        /// <param name="grant">The grant type to be used for the access token request (e.g., "client_credentials", "password", etc.).</param>
-        /// <returns>A string containing the generated access token, or an empty string if an error occurs during the token generation process.</returns>
-        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
-        /// <exception cref="Exception">Thrown when an unspecified error occurs during token generation.</exception>
+        /// <param name="tokenURL">The URL to the token endpoint.</param>
+        /// <param name="clientID">The client ID provided by the OAuth 2.0 server.</param>
+        /// <param name="clientSecret">The client secret provided by the OAuth 2.0 server.</param>
+        /// <param name="scope">The scope of the access request. This is optional and can be an empty string.</param>
+        /// <param name="grant">The grant type of the access request.</param>
+        /// <returns>Returns the generated OAuth 2.0 token as a string. If an error occurs, an empty string is returned.</returns>
+        /// <remarks>
+        /// This method uses the HttpClient class to send a POST request to the token endpoint. The request includes the client ID, client secret, scope (if provided), and grant type.
+        /// The response from the server is expected to be a JSON object that includes an access token. This token is extracted and returned by the method.
+        /// If a NullReferenceException is caught, it is logged with a specific error code (3631490e-40e6-4dd6-a17e-a4944f7d5b09) and the method returns an empty string.
+        /// If any other exception is caught, it is logged with a different error code (de68d10a-a3b3-41cc-b45f-dab1ce0d0d19) and the method also returns an empty string.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when the server's response does not include an access token.</exception>
+        /// <exception cref="Exception">Thrown when an error occurs while sending the request or processing the response.</exception>
         public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
             string returnToken = string.Empty;
@@ -83,8 +97,7 @@ namespace ServiceAvailabilityAPI.Handlers
         /// </summary>
         /// <param name="tokenURL">The URL to request the OAuth 2.0 token from.</param>
         /// <param name="clientID">The client ID for the API.</param>
-        /// <param name="clientPassword">The client password for the API.</param>
-        /// <param name="scope">The scope of the API access.</param>
+        /// <param name="clientSecret">The client password for the API.</param>
         /// <param name="grant">The grant type for the API access.</param>
         /// <returns>Returns the generated OAuth 2.0 token as a string. If an exception occurs, an empty string is returned.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
@@ -182,8 +195,6 @@ namespace ServiceAvailabilityAPI.Handlers
     /// Serialize objects of different types to string.
     /// This method can be used for both localserviceporequest and localservicerequest serialization.
     /// </summary>
-    /// <param name="objInst">Object to seriatize.</param>
-    /// <returns>XML formatted string.</returns>
     public static class Serializer
     {
         /// <summary>

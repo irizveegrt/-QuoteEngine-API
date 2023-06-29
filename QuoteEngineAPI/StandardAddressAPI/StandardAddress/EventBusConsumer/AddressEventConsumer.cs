@@ -17,44 +17,100 @@ using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
-{ 
+{
+    /// <summary>
+    /// The AddressEventConsumer class is responsible for consuming events related to address standardization. 
+    /// It implements the IConsumer interface for the AddressStandardizeEventList type.
+    /// </summary>
     public class AddressEventConsumer : IConsumer<AddressStandardizeEventList>
     {
-        //private readonly IMediator _mediator;
+        /// <summary>
+        /// The IMapper instance used to map between different object types.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// The ILogger instance used for logging.
+        /// </summary>
         private readonly ILogger<AddressEventConsumer> _logger;
+
+        /// <summary>
+        /// The ISendEndpointProvider instance used to send messages to the message bus.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// The StandardAddressRepository instance used to interact with the address data store.
+        /// </summary>
         private readonly StandardAddressRepository _repository;
+
+        /// <summary>
+        /// The ServerConfiguration instance used to access server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The Stopwatch instance used to measure elapsed time.
+        /// </summary>
         private static Stopwatch stopWatch;
-       
+
+        /// <summary>
+        /// The last call timestamp.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// The dictionary of dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
-        
-        public AddressEventConsumer( IMapper mapper, ILogger<AddressEventConsumer> logger,
+
+        /// <summary>
+        /// Initializes a new instance of the AddressEventConsumer class.
+        /// </summary>
+        /// <param name="mapper">The IMapper instance.</param>
+        /// <param name="logger">The ILogger instance.</param>
+        /// <param name="repository">The StandardAddressRepository instance.</param>
+        /// <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
+        /// <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
+        /// <exception cref="ArgumentNullException">Thrown when any of the parameters are null.</exception>
+        public AddressEventConsumer(IMapper mapper, ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
             ISendEndpointProvider sendEndpointProvider,
             IOptionsMonitor<ServerConfiguration> config
             )
         {
-           // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _repository = repository;
             _config = config.CurrentValue;
             Dependencies = new Dictionary<string, string>(){
-                { "QE_Service", _config.QEUrl},
-                { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+            { "QE_Service", _config.QEUrl},
+            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+        };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
             }
-            
         }
 
+        /// <summary>
+        /// This asynchronous method is used to consume the context of AddressStandardizeEventList. It processes the list of addresses, standardizes them using Melissa Data Client, saves the response to the database, and sends the response back to the queue.
+        /// </summary>
+        /// <param name="context">The context of AddressStandardizeEventList that needs to be consumed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This method performs several operations:
+        /// 1. Maps the list of AddressStandardizeEvent to a list of Address.
+        /// 2. Saves the request to the repository and gets the RequestID.
+        /// 3. Sends a request to Melissa Data Client with the list of addresses and gets the standardized addresses.
+        /// 4. Saves the response to the repository.
+        /// 5. Maps the list of StandardAddressResponse to a list of AddressStandardizeResponseEvent.
+        /// 6. Sends the list of AddressStandardizeResponseEvent back to the queue.
+        /// 7. Logs information about the request and response, and any exceptions that occur during the process.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is a failure in getting the RequestID or when an unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
             try
@@ -166,8 +222,15 @@ namespace StandardAddressAPI.EventBusConsumer
 
         }
 
-       
 
+        /// <summary>
+        /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+        /// <remarks>
+        /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+        /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<AddressEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -186,6 +249,14 @@ namespace StandardAddressAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+        /// <remarks>
+        /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<AddressEventConsumer> _logger)
         {
             try
