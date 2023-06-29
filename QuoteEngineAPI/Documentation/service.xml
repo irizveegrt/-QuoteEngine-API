@@ -27632,6 +27632,25 @@
             10. Handles any exceptions that may occur during the process.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEdgeboot(System.Int32)">
+            <summary>
+            This asynchronous method queries the CMS API for Edgeboot product details based on the provided quote request location product ID.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product to be queried.</param>
+            <returns>
+            Returns a boolean value indicating the success or failure of the operation. 
+            True if the operation is successful and false if it fails or encounters an exception.
+            </returns>
+            <remarks>
+            This method first logs the operation, then retrieves the CMS product details from the broadband repository. 
+            If the details are found, it applies a request filter to the details and saves the request to the quote repository. 
+            It then queries the CMS API client and applies a response filter to the received data. 
+            If the response is valid, it saves the response to the broadband repository and updates the quote detail status. 
+            If the operation fails at any point, it logs the error and updates the quote detail status to indicate an error.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered in the operation.</exception>
+            <exception cref="T:System.Exception">Thrown when an unspecified error occurs during the operation.</exception>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEpik(System.Int32,System.Boolean)">
             <summary>
             Queries the CMS API for EPIK product details based on the provided quote request location product ID.
@@ -34213,7 +34232,7 @@
             Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
             </summary>
             <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
-            <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
+            <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "EDGEBOOT", "MOBILITY", and "VOIP".</param>
             <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
             <exception cref="T:System.Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
