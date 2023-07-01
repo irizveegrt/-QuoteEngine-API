@@ -1348,7 +1348,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         // True = Bundle
                         // False = Single
-                        if (vendorName == "APEX" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO")
+                        if (vendorName == "APEX" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
                         {
                             return false;
                         }
