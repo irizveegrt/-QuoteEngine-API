@@ -222,6 +222,9 @@ namespace QE.Business.Entities
         /// </summary>
         public string Contract_Term__c { get; set; }
 
+        /// <summary>
+        /// Represents the term for the product returned from CMS.
+        /// </summary>
         public string CMS_Vendor_Term__c { get; set; }
 
         /// <summary>
@@ -289,14 +292,52 @@ namespace QE.Business.Entities
         /// </summary>
         public string Street_Suffix__c { get; set; }
 
+        /// <summary>
+        /// Represents the house number of the address.
+        /// </summary>
         public string Address_House_Number__c { get; set; }
+
+        /// <summary>
+        /// Represents the street name of the address.
+        /// </summary>
         public string Address_Street_Name__c { get; set; }
+
+        /// <summary>
+        /// Represents the street suffix of the address (e.g., St., Ave., Blvd.).
+        /// </summary>
         public string Address_Street_Suffix__c { get; set; }
+
+        /// <summary>
+        /// Represents the suite name of the address, if applicable.
+        /// </summary>
         public string Address_Suite_Name__c { get; set; }
+
+        /// <summary>
+        /// Represents the suite number of the address, if applicable.
+        /// </summary>
         public string Address_Suite_Number__c { get; set; }
+
+        /// <summary>
+        /// Represents the pre-directional component of the address (e.g., N, S, E, W).
+        /// </summary>
         public string Address_Pre_Direction__c { get; set; }
+
+        /// <summary>
+        /// Represents the post-directional component of the address (e.g., N, S, E, W).
+        /// </summary>
         public string Address_Post_Direction__c { get; set; }
+
+        /// <summary>
+        /// Represents any additional information or extras related to the address.
+        /// </summary>
         public string Address_Extras__c { get; set; }
+
+        /// <summary>
+        /// Represents the error code returned from Melissa Data during address standardization.
+        /// </summary>
+        /// <remarks>
+        /// This property is used to store error messages from Melissa Data. These errors can occur if the address provided is invalid or cannot be standardized.
+        /// </remarks>
         public string Error_Code__c { get; set; }
 
         /// <summary>
