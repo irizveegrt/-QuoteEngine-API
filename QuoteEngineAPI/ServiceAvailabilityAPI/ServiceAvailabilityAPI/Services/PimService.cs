@@ -758,6 +758,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
                         new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
+                        new SqlMetaData("BBIsAdditionalSpeed",  SqlDbType.Bit),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -826,6 +827,8 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("secondarySimIndicator"), pp.secondarySimiIndicator);
 
                     record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
+
+                    record.SetValue(record.GetOrdinal("BBIsAdditionalSpeed"), pp.BBIsAdditionalSpeed);
 
                     dataTable.Add(record);
                 }
