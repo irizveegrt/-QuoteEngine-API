@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <DocumentationFile>C:\Users\jbromley\Documents\QE\api\QuoteEngineAPI\Documentation\qe.xml</DocumentationFile>
+    <DocumentationFile>..\Documentation\qe.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

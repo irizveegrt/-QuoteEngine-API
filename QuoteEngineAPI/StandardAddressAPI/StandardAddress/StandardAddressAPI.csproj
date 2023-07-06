@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <DocumentationFile>C:\Users\jbromley\Documents\QE\api\QuoteEngineAPI\Documentation\address.xml</DocumentationFile>
+    <DocumentationFile>..\..\Documentation\address.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
