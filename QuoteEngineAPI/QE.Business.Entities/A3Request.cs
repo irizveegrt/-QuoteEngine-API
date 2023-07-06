@@ -222,6 +222,8 @@ namespace QE.Business.Entities
         /// </summary>
         public string Contract_Term__c { get; set; }
 
+        public string CMS_Vendor_Term__c { get; set; }
+
         /// <summary>
         /// Gets or sets the Carrier Address.
         /// </summary>
@@ -286,6 +288,16 @@ namespace QE.Business.Entities
         /// Gets or sets the Street Suffix.
         /// </summary>
         public string Street_Suffix__c { get; set; }
+
+        public string Address_House_Number__c { get; set; }
+        public string Address_Street_Name__c { get; set; }
+        public string Address_Street_Suffix__c { get; set; }
+        public string Address_Suite_Name__c { get; set; }
+        public string Address_Suite_Number__c { get; set; }
+        public string Address_Pre_Direction__c { get; set; }
+        public string Address_Post_Direction__c { get; set; }
+        public string Address_Extras__c { get; set; }
+        public string Error_Code__c { get; set; }
 
         /// <summary>
         /// Gets or sets the Thorough Fare.
