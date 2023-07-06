@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <DocumentationFile>C:\Users\jbromley\Documents\QE\api\QuoteEngineAPI\Documentation\address-model.xml</DocumentationFile>
+    <DocumentationFile>..\..\Documentation\address-model.xml</DocumentationFile>
   </PropertyGroup>
 
 </Project>
