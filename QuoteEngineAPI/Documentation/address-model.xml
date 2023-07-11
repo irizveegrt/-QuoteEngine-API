@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>StandardAddress.Model</name>
+    </assembly>
+    <members>
+        <member name="T:StandardAddress.Model.MelisaDataRequest">
+            <summary>
+            Represents a request for Melissa Data, a service for standardizing and validating addresses.
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.CustomerID">
+            <summary>
+            The default Granite Customer License Key.
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.TransmissionReference">
+            <summary>
+            The reference for the transmission. Typically the RequestID.
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.Format">
+            <summary>
+            The format of the request. Defaults to JSON.
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.Actions">
+            <summary>
+            The action to be performed by the request. Defaults to "Check".
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.Columns">
+            <summary>
+            The additional columns to be included in the request.
+            </summary>
+        </member>
+        <member name="F:StandardAddress.Model.MelisaDataRequest.Records">
+            <summary>
+            The records to be included in the request. Defaults to a single, empty Address.
+            </summary>
+        </member>
+        <member name="T:StandardAddress.Model.RequestAddress">
+            <summary>
+            Represents a request for an address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestAddress.requestRefernce">
+            <summary>
+            The reference for the request.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestAddress.Addresses">
+            <summary>
+            The list of addresses included in the request.
+            </summary>
+        </member>
+        <member name="T:StandardAddress.Model.RequestTestAddress">
+            <summary>
+            Represents a test request for an address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestTestAddress.proxyUrl">
+            <summary>
+            The URL of the proxy to be used in the request.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestTestAddress.melissaDataUrl">
+            <summary>
+            The URL of the Melissa Data service to be used in the request.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestTestAddress.requestRefernce">
+            <summary>
+            The reference for the request.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.RequestTestAddress.Addresses">
+            <summary>
+            The list of addresses included in the request.
+            </summary>
+        </member>
+        <member name="T:StandardAddress.Model.Address">
+            <summary>
+            Represents an address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.RecordID">
+            <summary>
+            The ID of the record.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.AddressLine1">
+            <summary>
+            The first line of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.AddressLine2">
+            <summary>
+            The second line of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.City">
+            <summary>
+            The city of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.State">
+            <summary>
+            The state of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.Address.PostalCode">
+            <summary>
+            The postal code of the address.
+            </summary>
+        </member>
+        <member name="T:StandardAddress.Model.ResponseAddress">
+            <summary>
+            Represents a response from the standard address service.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.ResponseAddress.requestRefernce">
+            <summary>
+            Gets or sets the request reference.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.ResponseAddress.Addresses">
+            <summary>
+            Gets or sets the collection of standard address responses.
+            </summary>
+        </member>
+        <member name="T:StandardAddress.Model.StandardAddressResponse">
+            <summary>
+            Represents a standard address response.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.RecordID">
+            <summary>
+            Gets or sets the record ID.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressLine1">
+            <summary>
+            Gets or sets the first line of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressLine2">
+            <summary>
+            Gets or sets the second line of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.City">
+            <summary>
+            Gets or sets the city.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.State">
+            <summary>
+            Gets or sets the state.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.PostalCode">
+            <summary>
+            Gets or sets the postal code.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.Results">
+            <summary>
+            Gets or sets the results.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.MelissaAddressKey">
+            <summary>
+            Gets or sets the Melissa address key.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressHouseNumber">
+            <summary>
+            Gets or sets the house number of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressStreetName">
+            <summary>
+            Gets or sets the street name of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressStreetSuffix">
+            <summary>
+            Gets or sets the street suffix of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressPreDirection">
+            <summary>
+            Gets or sets the pre-direction of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressPostDirection">
+            <summary>
+            Gets or sets the post-direction of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressSuiteName">
+            <summary>
+            Gets or sets the suite name of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressSuiteNumber">
+            <summary>
+            Gets or sets the suite number of the address.
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.AddressExtras">
+            <summary>
+            Gets or sets the extras of the address.
+            </summary>
+        </member>
+    </members>
+</doc>

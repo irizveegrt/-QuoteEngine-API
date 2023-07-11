@@ -1,0 +1,1618 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>QE.Business.Entities</name>
+    </assembly>
+    <members>
+        <member name="T:QE.Business.Entities.A3Request">
+            <summary>
+            Represents a request to the A3 system, which is part of Salesforce.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Request.records">
+            <summary>
+            Gets or sets the array of A3 records associated with the request.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.A3Record">
+            <summary>
+            Represents a record in the A3 system, which includes various details about a quote.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.attributes">
+            <summary>
+            Gets or sets the attributes of the A3 record.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Location_Option__c">
+            <summary>
+            Gets or sets the Quote Location Option.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Option_Item__c">
+            <summary>
+            Gets or sets the Quote Option Item.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Request_ID__c">
+            <summary>
+            Gets or sets the Quote Request ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Request_Status__c">
+            <summary>
+            Gets or sets the Quote Request Status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_ID__c">
+            <summary>
+            Gets or sets the Quote ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Request_Location_ID__c">
+            <summary>
+            Gets or sets the Quote Request Location ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Standardized_Address__c">
+            <summary>
+            Gets or sets the Standardized Address.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Standardized_Address2__c">
+            <summary>
+            Gets or sets the Standardized Address2.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Standardized_City__c">
+            <summary>
+            Gets or sets the Standardized City.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Standardized_State__c">
+            <summary>
+            Gets or sets the Standardized State.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Standardized_Zip__c">
+            <summary>
+            Gets or sets the Standardized Zip.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Melissa_Data_Address_Key__c">
+            <summary>
+            Gets or sets the Melissa Data Address Key.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Granite_Quote_Location_Product_ID__c">
+            <summary>
+            Gets or sets the Granite Quote Location Product ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Quote_Request_Location_Product_Id__c">
+            <summary>
+            Gets or sets the Quote Request Location Product Id.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Record_Status__c">
+            <summary>
+            Gets or sets the Record Status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Record_Error_Info__c">
+            <summary>
+            Gets or sets the Record Error Info.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Read_Flag__c">
+            <summary>
+            Gets or sets the Read Flag.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Cheapest_Product__c">
+            <summary>
+            Gets or sets the Cheapest Product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.RFQ_Number__c">
+            <summary>
+            Gets or sets the RFQ Number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Pim_Product_Pricing_ID__c">
+            <summary>
+            Gets or sets the Pim Product Pricing ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.CMS_Cost_Item_ID__c">
+            <summary>
+            Gets or sets the CMS Cost Item ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Family__c">
+            <summary>
+            Gets or sets the Product Family.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Type__c">
+            <summary>
+            Gets or sets the Product Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Access_Type__c">
+            <summary>
+            Gets or sets the Access Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Description__c">
+            <summary>
+            Gets or sets the Product Description.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Group__c">
+            <summary>
+            Gets or sets the Product Group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Vendor__c">
+            <summary>
+            Gets or sets the Vendor.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Frequency__c">
+            <summary>
+            Gets or sets the Frequency.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.QE_Cost__c">
+            <summary>
+            Gets or sets the QE Cost.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Rate__c">
+            <summary>
+            Gets or sets the Product Rate.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Detail1__c">
+            <summary>
+            Gets or sets the Product Detail1.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Detail2__c">
+            <summary>
+            Gets or sets the Product Detail2.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Detail3__c">
+            <summary>
+            Gets or sets the Product Detail3.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.ProductRateType__c">
+            <summary>
+            Gets or sets the Product Rate Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Product_Location_GroupID__c">
+            <summary>
+            Gets or sets the Product Location Group ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Download_Speed__c">
+            <summary>
+            Gets or sets the Download Speed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Upload_Speed__c">
+            <summary>
+            Gets or sets the Upload Speed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Ip_Quantity__c">
+            <summary>
+            Gets or sets the IP Quantity.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Contract_Term__c">
+            <summary>
+            Gets or sets the Contract Term.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_Address__c">
+            <summary>
+            Gets or sets the Carrier Address.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_City__c">
+            <summary>
+            Gets or sets the Carrier City.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_State__c">
+            <summary>
+            Gets or sets the Carrier State.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_Zip__c">
+            <summary>
+            Gets or sets the Carrier Zip.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Building_Status__c">
+            <summary>
+            Gets or sets the Building Status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Prequal_Results__c">
+            <summary>
+            Gets or sets the Prequal Results.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Prequal_Status__c">
+            <summary>
+            Gets or sets the Prequal Status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Prequal_Service_Ability_ID__c">
+            <summary>
+            Gets or sets the Prequal Service Ability ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.House_Number__c">
+            <summary>
+            Gets or sets the House Number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.House_Number_Suffix__c">
+            <summary>
+            Gets or sets the House Number Suffix.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Street_Prefix__c">
+            <summary>
+            Gets or sets the Street Prefix.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Street_Name__c">
+            <summary>
+            Gets or sets the Street Name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Street_Suffix__c">
+            <summary>
+            Gets or sets the Street Suffix.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Thorough_Fare__c">
+            <summary>
+            Gets or sets the Thorough Fare.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Unit_Type__c">
+            <summary>
+            Gets or sets the Unit Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Unit_Value__c">
+            <summary>
+            Gets or sets the Unit Value.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Elevation_Type__c">
+            <summary>
+            Gets or sets the Elevation Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Elevation_Value__c">
+            <summary>
+            Gets or sets the Elevation Value.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Structure_Type__c">
+            <summary>
+            Gets or sets the Structure Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Structure_Value__c">
+            <summary>
+            Gets or sets the Structure Value.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Range_Start_Number__c">
+            <summary>
+            Gets or sets the Range Start Number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Range_End_Number__c">
+            <summary>
+            Gets or sets the Range End Number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Range_Side_Type__c">
+            <summary>
+            Gets or sets the Range Side Type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.PropertyName__c">
+            <summary>
+            Gets or sets the Property Name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Surcharge_Percentage__c">
+            <summary>
+            Gets or sets the Surcharge Percentage.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Surcharge__c">
+            <summary>
+            Gets or sets the Surcharge.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_Max_Download_Speed__c">
+            <summary>
+            Gets or sets the Carrier Max Download Speed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.Carrier_Max_Upload_Speed__c">
+            <summary>
+            Gets or sets the Carrier Max Upload Speed.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.A3Attributes">
+            <summary>
+            Represents the attributes of an A3 record, which includes the type, URL, and reference ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Attributes.type">
+            <summary>
+            Gets or sets the type of the A3 record.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Attributes.url">
+            <summary>
+            Gets or sets the URL of the A3 record.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Attributes.referenceId">
+            <summary>
+            Gets or sets the reference ID of the A3 record.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.A3Response">
+            <summary>
+            Represents the response from the A3/Salesforce system after a quote request has been processed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Response.hasErrors">
+            <summary>
+            Gets or sets a value indicating whether the response contains errors.
+            </summary>
+            <value>
+              <c>true</c> if the response contains errors; otherwise, <c>false</c>.
+            </value>
+        </member>
+        <member name="P:QE.Business.Entities.A3Response.results">
+            <summary>
+            Gets or sets the results of the quote request.
+            </summary>
+            <value>
+            The results of the quote request.
+            </value>
+        </member>
+        <member name="T:QE.Business.Entities.A3Result">
+            <summary>
+            Represents a single result from a quote request to the A3/Salesforce system.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Result.referenceId">
+            <summary>
+            Gets or sets the reference ID of the quote request.
+            </summary>
+            <value>
+            The reference ID of the quote request.
+            </value>
+        </member>
+        <member name="P:QE.Business.Entities.A3Result.id">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+            <value>
+            The ID of the quote request.
+            </value>
+        </member>
+        <member name="T:QE.Business.Entities.ComcastResponse">
+            <summary>
+            The ComcastResponse class represents the response received from Comcast when checking for service availability.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastResponse.error">
+            <summary>
+            Gets or sets the error object. This object contains information about any errors that occurred while processing the request.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastResponse.status">
+            <summary>
+            Gets or sets the status of the response. This is a string representation of the status of the request.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastResponse.timestamp">
+            <summary>
+            Gets or sets the timestamp of the response. This is the date and time when the response was generated.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastResponse.data">
+            <summary>
+            Gets or sets the data of the response. This is an array of ComcastResponse objects that contains the data returned in the response.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.ComcastPrequalResponse">
+            <summary>
+            The ComcastPrequalResponse class represents the prequalification response received from Comcast when checking for service availability.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastPrequalResponse.index">
+            <summary>
+            Gets or sets the index of the response. This is an optional integer that represents the index of the response in the array of responses.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastPrequalResponse.serviceabilityIdField">
+            <summary>
+            Gets or sets the serviceability ID field. This is an optional integer that represents the serviceability ID of the response.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ComcastPrequalResponse.prequalResultsField">
+            <summary>
+            Gets or sets the prequalification results field. This is a string that represents the prequalification results of the response.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.PimResponse">
+            <summary>
+            Represents the response from the Product Information Management (PIM) system.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimResponse.error">
+            <summary>
+            Gets or sets the error object. If there is no error, this property will be null.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimResponse.status">
+            <summary>
+            Gets or sets the status of the response.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimResponse.timestamp">
+            <summary>
+            Gets or sets the timestamp of the response.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimResponse.data">
+            <summary>
+            Gets or sets the array of PimProduct objects.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.PimProduct">
+            <summary>
+            Represents a product in the Product Information Management (PIM) system.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.index">
+            <summary>
+            Gets or sets the index of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.currency">
+            <summary>
+            Gets or sets the currency of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.frequency">
+            <summary>
+            Gets or sets the frequency of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.pricingId">
+            <summary>
+            Gets or sets the pricing ID of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.price">
+            <summary>
+            Gets or sets the price of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.price_wholesale">
+            <summary>
+            Gets or sets the wholesale price of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.price_Channel_Rate">
+            <summary>
+            Gets or sets the channel rate price of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.errors">
+            <summary>
+            Gets or sets the array of error objects. If there are no errors, this property will be null.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.hasErrors">
+            <summary>
+            Gets or sets a value indicating whether the product has errors.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.callerQueryId">
+            <summary>
+            Gets or sets the caller query ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productFamily">
+            <summary>
+            Gets or sets the product family.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productType">
+            <summary>
+            Gets or sets the product type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.accessType">
+            <summary>
+            Gets or sets the access type of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productGroup">
+            <summary>
+            Gets or sets the product group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productDesc">
+            <summary>
+            Gets or sets the product description.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productCodeDesc">
+            <summary>
+            Gets or sets the product code description.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productDetail1">
+            <summary>
+            Gets or sets the first product detail.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productDetail2">
+            <summary>
+            Gets or sets the second product detail.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productDetail3">
+            <summary>
+            Gets or sets the third product detail.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.vendorName">
+            <summary>
+            Gets or sets the vendor name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.stateCode">
+            <summary>
+            Gets or sets the state code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productCode">
+            <summary>
+            Gets or sets the product code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.productAlias">
+            <summary>
+            Gets or sets the product alias.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.country">
+            <summary>
+            Gets or sets the country of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.ipQuantity">
+            <summary>
+            Gets or sets the IP quantity of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.downloadSpeedInKbps">
+            <summary>
+            Gets or sets the download speed in Kbps.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.uploadSpeedInKbps">
+            <summary>
+            Gets or sets the upload speed in Kbps.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.downloadSpeed">
+            <summary>
+            Gets or sets the download speed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.uploadSpeed">
+            <summary>
+            Gets or sets the upload speed.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.contractTerm">
+            <summary>
+            Gets or sets the contract term.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.serviceLevelTier">
+            <summary>
+            Gets or sets the service level tier.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.costLevelTier">
+            <summary>
+            Gets or sets the cost level tier.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.volumeTier">
+            <summary>
+            Gets or sets the volume tier.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.market">
+            <summary>
+            Gets or sets the market of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.dataPlan">
+            <summary>
+            Gets or sets the data plan of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.rateGroup">
+            <summary>
+            Gets or sets the rate group of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.usageGroup">
+            <summary>
+            Gets or sets the usage group of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.Fixed">
+            <summary>
+            Gets or sets the fixed attribute of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.packageDetail">
+            <summary>
+            Gets or sets the package detail of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.simCarrierName">
+            <summary>
+            Gets or sets the SIM carrier name of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.multiSimCompatible">
+            <summary>
+            Gets or sets the multi-SIM compatibility of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.compatibleServiceProviderName">
+            <summary>
+            Gets or sets the compatible service provider name of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.CostCode">
+            <summary>
+            Gets or sets the cost code of the product.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.secondarySimiIndicator">
+            <summary>
+            Gets or sets a value indicating whether the product is a secondary SIM indicator. This is used for MobilityWireless to distinct secondary DataPlan [Smartphone].
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.externalQuoteLocationProductID">
+            <summary>
+            Gets or sets the external quote location product ID. This is used to add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.QuoteDIAService">
+            <summary>
+            Represents a service quote for Dedicated Internet Access (DIA).
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.MSRequest">
+            <summary>
+            Represents a request to the Melissa Data service for standardizing addresses.
+            </summary>
+        </member>
+        <member name="M:QE.Business.Entities.MSRequest.#ctor">
+            <summary>
+            Initializes a new instance of the MSRequest class.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSRequest.customerInfo">
+            <summary>
+            Gets or sets the customer information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSRequest.productType">
+            <summary>
+            Gets or sets the product type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSRequest.config">
+            <summary>
+            Gets or sets the configuration.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSRequest.terms">
+            <summary>
+            Gets or sets the terms.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSRequest.locations">
+            <summary>
+            Gets or sets the list of locations for the service.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.customerInfo">
+            <summary>
+            Represents the customer information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.customerInfo.company">
+            <summary>
+            Gets or sets the company name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.customerInfo.contact">
+            <summary>
+            Gets or sets the contact name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.customerInfo.phone">
+            <summary>
+            Gets or sets the phone number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.customerInfo.email">
+            <summary>
+            Gets or sets the email address.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.LocationService">
+            <summary>
+            Represents a service location.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.location_name">
+            <summary>
+            Gets or sets the location name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.npanxx">
+            <summary>
+            Gets or sets the NPANXX code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.street">
+            <summary>
+            Gets or sets the street address.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.city">
+            <summary>
+            Gets or sets the city.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.state">
+            <summary>
+            Gets or sets the state.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.LocationService.zip">
+            <summary>
+            Gets or sets the zip code.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.MSPostResponse">
+            <summary>
+            Represents the response from the Melissa Data service after a post request.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSPostResponse.rfqTrackNum">
+            <summary>
+            Gets or sets the RFQ tracking number.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSPostResponse.rfqId">
+            <summary>
+            Gets or sets the RFQ ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSPostResponse.rfqNote">
+            <summary>
+            Gets or sets the RFQ note.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSPostResponse.callRemaining">
+            <summary>
+            Gets or sets the number of remaining calls.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.MSResponse">
+            <summary>
+            Represents the response from the Melissa Data service after a get request.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSResponse.rfqStatus">
+            <summary>
+            Gets or sets the RFQ status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSResponse.rfqNotes">
+            <summary>
+            Gets or sets the RFQ notes.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.MSResponse.quotes">
+            <summary>
+            Gets or sets the array of quotes.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Quote">
+            <summary>
+            Represents a quote.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote.term_months">
+            <summary>
+            Gets or sets the term in months.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote.providers">
+            <summary>
+            Gets or sets the array of providers.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Provider">
+            <summary>
+            Represents a service provider.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Provider.provider_id">
+            <summary>
+            Gets or sets the provider ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Provider.provider_name">
+            <summary>
+            Gets or sets the provider name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Provider.provider_description">
+            <summary>
+            Gets or sets the provider description.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Provider.quotedVsRequestedLocs">
+            <summary>
+            Gets or sets the quoted versus requested locations.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Provider.locations">
+            <summary>
+            Gets or sets the array of locations.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Location">
+            <summary>
+            Represents a location.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.quote_location_id">
+            <summary>
+            Gets or sets the quote location ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.quote_location_info">
+            <summary>
+            Gets or sets the quote location information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.location_info">
+            <summary>
+            Gets or sets the location information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.comments">
+            <summary>
+            Gets or sets the comments.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.skus">
+            <summary>
+            Gets or sets the array of SKUs.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Quote_Location_Info">
+            <summary>
+            Represents the quote location information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote_Location_Info.quote_location_id">
+            <summary>
+            Gets or sets the quote location ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote_Location_Info.external_quote_id">
+            <summary>
+            Gets or sets the external quote ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote_Location_Info.internal_comment">
+            <summary>
+            Gets or sets the internal comment.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote_Location_Info.proposal_comment">
+            <summary>
+            Gets or sets the proposal comment.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Quote_Location_Info.show">
+            <summary>
+            Gets or sets the show status.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Location_Info">
+            <summary>
+            Represents the location information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.id">
+            <summary>
+            Gets or sets the ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.req_sq_id">
+            <summary>
+            Gets or sets the request SQ ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.location_name">
+            <summary>
+            Gets or sets the location name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.npanxx">
+            <summary>
+            Gets or sets the NPANXX code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.address">
+            <summary>
+            Gets or sets the address.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.city">
+            <summary>
+            Gets or sets the city.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.state">
+            <summary>
+            Gets or sets the state.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.zip">
+            <summary>
+            Gets or sets the zip code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.input_value_1">
+            <summary>
+            Gets or sets the input value 1.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.input_value_2">
+            <summary>
+            Gets or sets the input value 2.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.input_value_3">
+            <summary>
+            Gets or sets the input value 3.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.read">
+            <summary>
+            Gets or sets the read status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.service_status">
+            <summary>
+            Gets or sets the service status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.became_ready_on">
+            <summary>
+            Gets or sets the date when the service became ready.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.status_last_updated">
+            <summary>
+            Gets or sets the date when the status was last updated.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.status_updated_by_id">
+            <summary>
+            Gets or sets the ID of the user who last updated the status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.country">
+            <summary>
+            Gets or sets the country.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.international">
+            <summary>
+            Gets or sets the international status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.international_2">
+            <summary>
+            Gets or sets the second international status.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.ma_company_id">
+            <summary>
+            Gets or sets the MA company ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location_Info.rfq_id">
+            <summary>
+            Gets or sets the RFQ ID.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.Sku">
+            <summary>
+            Represents a SKU.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.sku">
+            <summary>
+            Gets or sets the SKU.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.name">
+            <summary>
+            Gets or sets the name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku._class">
+            <summary>
+            Gets or sets the class.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.subclass">
+            <summary>
+            Gets or sets the subclass.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.group">
+            <summary>
+            Gets or sets the group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.subgroup">
+            <summary>
+            Gets or sets the subgroup.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.type">
+            <summary>
+            Gets or sets the type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.subtype">
+            <summary>
+            Gets or sets the subtype.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.distance">
+            <summary>
+            Gets or sets the distance.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.per_loc_comments">
+            <summary>
+            Gets or sets the per location comments.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.amount_type">
+            <summary>
+            Gets or sets the amount type.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.instance">
+            <summary>
+            Gets or sets the instance.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.market">
+            <summary>
+            Gets or sets the market.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.submarket">
+            <summary>
+            Gets or sets the submarket.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.dist_min">
+            <summary>
+            Gets or sets the minimum distance.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.dist_max">
+            <summary>
+            Gets or sets the maximum distance.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.unit_min">
+            <summary>
+            Gets or sets the minimum unit.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.unit_max">
+            <summary>
+            Gets or sets the maximum unit.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.ext_sys_id">
+            <summary>
+            Gets or sets the external system ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.ext_sys_name">
+            <summary>
+            Gets or sets the external system name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.qty">
+            <summary>
+            Gets or sets the quantity.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.amount">
+            <summary>
+            Gets or sets the amount.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.cost">
+            <summary>
+            Gets or sets the cost.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.markup">
+            <summary>
+            Gets or sets the markup.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.discount">
+            <summary>
+            Gets or sets the discount.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.total">
+            <summary>
+            Gets or sets the total.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.promotion_group">
+            <summary>
+            Gets or sets the promotion group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.promotion_name">
+            <summary>
+            Gets or sets the promotion name.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.promotion_code">
+            <summary>
+            Gets or sets the promotion code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.comment_group">
+            <summary>
+            Gets or sets the comment group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Sku.t_c_group">
+            <summary>
+            Gets or sets the T&amp;C group.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.QuotePOTSService">
+            <summary>
+            The QuotePOTSService class represents a quote for a Plain Old Telephone Service (POTS).
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.NPANXXResponse">
+            <summary>
+            The NPANXXResponse class represents the response from the NPANXX service, which includes details about the carrier, rate group, usage group, and other related information.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.QuotelocationProductId">
+            <summary>
+            Gets or sets the quote location product ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.Carrier">
+            <summary>
+            Gets or sets the carrier.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.TN">
+            <summary>
+            Gets or sets the telephone number (TN).
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.CarrierId">
+            <summary>
+            Gets or sets the carrier ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.StateCode">
+            <summary>
+            Gets or sets the state code.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.RateGroup">
+            <summary>
+            Gets or sets the rate group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.UsageGroup">
+            <summary>
+            Gets or sets the usage group.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.DensityZone">
+            <summary>
+            Gets or sets the density zone.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.NPANXXResponse.OCN">
+            <summary>
+            Gets or sets the Operating Company Number (OCN).
+            </summary>
+        </member>
+        <member name="M:QE.Business.Entities.NPANXXResponse.op_Implicit(System.Threading.Tasks.Task{QE.Business.Entities.NPANXXResponse})~QE.Business.Entities.NPANXXResponse">
+            <summary>
+            Implicit operator that converts a Task of NPANXXResponse to NPANXXResponse.
+            </summary>
+            <param name="v">The Task of NPANXXResponse to convert.</param>
+            <returns>The converted NPANXXResponse.</returns>
+            <exception cref="T:System.NotImplementedException">Thrown when the method is not implemented.</exception>
+        </member>
+        <member name="T:QE.Business.Entities.QuoteLevelStatus">
+            <summary>
+            Enum representing the various statuses a quote can have at a high level.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.Initiated">
+            <summary>
+            Quote has been initiated.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.AddressStdPending">
+            <summary>
+            Address standardization is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.AddressStdComplete">
+            <summary>
+            Address standardization is complete.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.ReadyForPrequalification">
+            <summary>
+            Quote is ready for prequalification.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.PendingPrequalification">
+            <summary>
+            Prequalification is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.PrequalificationComplete">
+            <summary>
+            Prequalification is complete.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.ProductAndPricingPending">
+            <summary>
+            Product and pricing information is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.CompletedPricing">
+            <summary>
+            Pricing has been completed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.ManualReviewNeeded">
+            <summary>
+            Manual review is needed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.InitiatedFailed">
+            <summary>
+            Quote initiation failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteLevelStatus.SentToA3">
+            <summary>
+            Quote has been sent to A3/Salesforce.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.QuoteDetailStatus">
+            <summary>
+            Enum representing the various statuses a quote detail can have.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.Initiated">
+            <summary>
+            Quote detail has been initiated.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.AddressStdPending">
+            <summary>
+            Address standardization is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.AddressStdSuccess">
+            <summary>
+            Address standardization was successful.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.InvalidAddress">
+            <summary>
+            Address is invalid.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.AddressStdError">
+            <summary>
+            An error occurred during address standardization.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingRFQ">
+            <summary>
+            Request for quote (RFQ) is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingGetQuoteDetails">
+            <summary>
+            Getting quote details is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.RFQFail">
+            <summary>
+            RFQ failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.RFQTimeout">
+            <summary>
+            RFQ timed out.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.GetQuoteDetailsFail">
+            <summary>
+            Getting quote details failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.GetQuoteDetailsTimeout">
+            <summary>
+            Getting quote details timed out.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.ProductandPricingPending">
+            <summary>
+            Product and pricing information is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.CompletedPIM">
+            <summary>
+            PIM (Product Information Management) has been completed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.CompletedCMS">
+            <summary>
+            CMS (Content Management System) has been completed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoCarrierFound">
+            <summary>
+            No carrier was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoPIMProductFound">
+            <summary>
+            No PIM product was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoCMSCostFound">
+            <summary>
+            No CMS cost was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.ErrorPIM">
+            <summary>
+            An error occurred in PIM.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.ErrorCMS">
+            <summary>
+            An error occurred in CMS.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingNetworkIntelligence">
+            <summary>
+            Network intelligence is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingBuildingSilver">
+            <summary>
+            Building silver is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NetworkIntelligenceTimeOut">
+            <summary>
+            Network intelligence timed out.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.BuildingSilverTimeOut">
+            <summary>
+            Building silver timed out.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoProviderMappingFound">
+            <summary>
+            No provider mapping was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.FootprintFailed">
+            <summary>
+            Footprint failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingDirectCarrier">
+            <summary>
+            Direct carrier is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoQuoteFound">
+            <summary>
+            No quote was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.FailedNetworkIntelligence">
+            <summary>
+            Network intelligence failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.FailedBuildingSilver">
+            <summary>
+            Building silver failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.FailedNoAddressNetworkIntelligence">
+            <summary>
+            No address network intelligence failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoRecordFound">
+            <summary>
+            No record was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoEbondedCarrierFound">
+            <summary>
+            No ebonded carrier was found.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PendingNPANXX">
+            <summary>
+            NPANXX is pending.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.SaveInternalPOTSResponse">
+            <summary>
+            Internal POTS response has been saved.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.PotsValidationError">
+            <summary>
+            POTS validation error.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.FootprintFailedPots">
+            <summary>
+            Footprint failed for POTS.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.EbondedCarrierFailed">
+            <summary>
+            Ebonded carrier failed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.RFQUnavailable">
+            <summary>
+            RFQ is unavailable.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.LocationOutsideUSA">
+            <summary>
+            Location is outside USA.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NotGridEligibleLocation">
+            <summary>
+            Location is not grid eligible.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.MasterStreamInvalidInput">
+            <summary>
+            Invalid input for MasterStream.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.MasterStreamAPICallsExhausted">
+            <summary>
+            MasterStream API calls have been exhausted.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.UnhandledException">
+            <summary>
+            An unhandled exception occurred.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NotVOCEligibleLocation">
+            <summary>
+            Location is not VOC eligible.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.ProcessStatus">
+            <summary>
+            Enum representing the various statuses a process can have.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.ProcessStatus.Initiated">
+            <summary>
+            Process has been initiated.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.ProcessStatus.Submitted">
+            <summary>
+            Process has been submitted.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.ProcessStatus.Completed">
+            <summary>
+            Process has been completed.
+            </summary>
+        </member>
+        <member name="F:QE.Business.Entities.ProcessStatus.Error">
+            <summary>
+            An error occurred in the process.
+            </summary>
+        </member>
+    </members>
+</doc>

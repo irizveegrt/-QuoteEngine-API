@@ -37,6 +37,18 @@ namespace NetworkIntelligence.Services
     /// </remarks>
     public class NetworkIntelligenceService
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NetworkIntelligenceService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger used to log information and errors.</param>
+        /// <param name="config">The configuration options for the server.</param>
+        /// <param name="quoteRepository">The repository used to manage quotes.</param>
+        /// <param name="broadbandRepository">The repository used to manage broadband data.</param>
+        /// <param name="cmsApiClient">The client used to interact with the CMS API.</param>
+        /// <param name="pimService">The service used to interact with the PIM.</param>
+        /// <remarks>
+        /// This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
+        /// </remarks>
         public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, PimService pimService)
         {
             _logger = logger; 
@@ -605,7 +617,7 @@ namespace NetworkIntelligence.Services
         /// <returns>A string representing the URL with the appended address components.</returns>
         /// <remarks>
         /// The function uses the HelperClass.cleanStringToAlphaNumeric method to clean the street address before appending it to the URL.
-        /// The resulting URL will have the format: baseUrl&address=Street,City,State,Country
+        /// The resulting URL will have the format: baseUrl&amp;address=Street,City,State,Country
         /// </remarks>
         protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
         

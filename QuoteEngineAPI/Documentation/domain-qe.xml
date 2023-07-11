@@ -1,0 +1,1707 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>DomainQE</name>
+    </assembly>
+    <members>
+        <member name="T:DomainQE.Configuration.DatabaseOptions">
+            <summary>
+            The DatabaseOptions class in the DomainQE.Configuration namespace.
+            This class is used to store the configuration options for the database.
+            </summary>
+            <remarks>
+            This class contains properties for the ApplicationName, ApplicationCode, and QuoteSqlServerConnectionString.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Configuration.DatabaseOptions.ApplicationName">
+            <summary>
+            Gets or sets the name of the application.
+            </summary>
+            <value>
+            A string representing the name of the application.
+            </value>
+        </member>
+        <member name="P:DomainQE.Configuration.DatabaseOptions.ApplicationCode">
+            <summary>
+            Gets or sets the code of the application.
+            </summary>
+            <value>
+            A string representing the code of the application.
+            </value>
+        </member>
+        <member name="P:DomainQE.Configuration.DatabaseOptions.QuoteSqlServerConnectionString">
+            <summary>
+            Gets or sets the SQL Server connection string for the Quote database.
+            </summary>
+            <value>
+            A string representing the SQL Server connection string for the Quote database.
+            </value>
+        </member>
+        <member name="T:DomainQE.Configuration.ServerConfiguration">
+            <summary>
+            The ServerConfiguration class is used to store configuration details for a server.
+            </summary>
+            <remarks>
+            This class contains properties for the server's address URL, service availability URL, base URL, service route, authentication route, grant type, username, password, client ID, client secret, SF origin, and quote submission route.
+            It also contains properties for three different environments, each with their own name, base URL, username, password, client ID, and client secret.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Configuration.ServerConfiguration.#ctor">
+            <summary>
+            Initializes a new instance of the ServerConfiguration class.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.AddressUrl">
+            <summary>
+            Gets or sets the server's address URL.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ServiceAvailabilityUrl">
+            <summary>
+            Gets or sets the server's service availability URL.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.BaseUrl">
+            <summary>
+            Gets or sets the server's base URL.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ServiceRoute">
+            <summary>
+            Gets or sets the server's service route.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.AuthRoute">
+            <summary>
+            Gets or sets the server's authentication route.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.GrantType">
+            <summary>
+            Gets or sets the server's grant type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Username">
+            <summary>
+            Gets or sets the server's username.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Password">
+            <summary>
+            Gets or sets the server's password.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ClientID">
+            <summary>
+            Gets or sets the server's client ID.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ClientSecret">
+            <summary>
+            Gets or sets the server's client secret.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.SFOrigin">
+            <summary>
+            Gets or sets the server's SF origin.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.QuoteSubmissionRoute">
+            <summary>
+            Gets or sets the server's quote submission route.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_Name">
+            <summary>
+            Gets or sets the name of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_BaseUrl">
+            <summary>
+            Gets or sets the base URL of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_Username">
+            <summary>
+            Gets or sets the username of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_Password">
+            <summary>
+            Gets or sets the password of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_ClientID">
+            <summary>
+            Gets or sets the client ID of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_ClientSecret">
+            <summary>
+            Gets or sets the client secret of the first environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_Name">
+            <summary>
+            Gets or sets the name of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_BaseUrl">
+            <summary>
+            Gets or sets the base URL of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_Username">
+            <summary>
+            Gets or sets the username of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_Password">
+            <summary>
+            Gets or sets the password of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_ClientID">
+            <summary>
+            Gets or sets the client ID of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env2_ClientSecret">
+            <summary>
+            Gets or sets the client secret of the second environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_Name">
+            <summary>
+            Gets or sets the name of the third environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_BaseUrl">
+            <summary>
+            Gets or sets the base URL of the third environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_Username">
+            <summary>
+            Gets or sets the username of the third environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_Password">
+            <summary>
+            Gets or sets the password of the third environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_ClientID">
+            <summary>
+            Gets or sets the client ID of the third environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env3_ClientSecret">
+            <summary>
+            Gets or sets the client secret of the third environment.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.LocationDB">
+            <summary>
+            The 'LocationDB' class represents a location in the database.
+            </summary>
+            <remarks>
+            This class is used to map the location data from the database to the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.QuoteRequestLocationID">
+            <summary>
+            Gets or sets the ID of the quote request location.
+            </summary>
+            <value>
+            The ID of the quote request location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.LocationName">
+            <summary>
+            Gets or sets the name of the location.
+            </summary>
+            <value>
+            The name of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.LocationAddress">
+            <summary>
+            Gets or sets the address of the location.
+            </summary>
+            <value>
+            The address of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.BuildingApt">
+            <summary>
+            Gets or sets the building or apartment number of the location.
+            </summary>
+            <value>
+            The building or apartment number of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.FloorSuite">
+            <summary>
+            Gets or sets the floor or suite number of the location.
+            </summary>
+            <value>
+            The floor or suite number of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.City">
+            <summary>
+            Gets or sets the city of the location.
+            </summary>
+            <value>
+            The city of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.State">
+            <summary>
+            Gets or sets the state of the location.
+            </summary>
+            <value>
+            The state of the location.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.LocationDB.ZipCode">
+            <summary>
+            Gets or sets the zip code of the location.
+            </summary>
+            <value>
+            The zip code of the location.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequestResult">
+            <summary>
+            The QuoteRequestResult class represents the result of a quote request operation.
+            </summary>
+            <remarks>
+            This class is used to encapsulate the result of a quote request operation, including the unique identifier of the request, the status of the request, and any error messages that may have occurred during the request.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.QuoteRequestId">
+            <summary>
+            Gets or sets the unique identifier of the quote request.
+            </summary>
+            <value>
+            The unique identifier of the quote request.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.Status">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+            <value>
+            The status of the quote request. This is typically a string indicating whether the request was successful or not.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.ErrorMessage">
+            <summary>
+            Gets or sets the error message associated with the quote request.
+            </summary>
+            <value>
+            The error message associated with the quote request. This is typically a string containing a description of any errors that occurred during the request. If no errors occurred, this value is typically null or an empty string.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequest">
+            <summary>
+            The QuoteRequest class represents a request for a quote in a business context. It contains various properties that provide information about the quote request.
+            </summary>
+            <remarks>
+            This class is typically used in scenarios where a customer or client is requesting a quote for a product or service.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.quoteRequestID">
+            <summary>
+            Gets or sets the unique identifier for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.ExternalQRNumber">
+            <summary>
+            Gets or sets the external quote request number.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.CustomerName">
+            <summary>
+            Gets or sets the name of the customer making the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.ParentMacnum">
+            <summary>
+            Gets or sets the parent Macnum.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.GrandParentMacnum">
+            <summary>
+            Gets or sets the grandparent Macnum.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.ContactName">
+            <summary>
+            Gets or sets the name of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.Email">
+            <summary>
+            Gets or sets the email address of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.phone">
+            <summary>
+            Gets or sets the phone number of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.UserEmail">
+            <summary>
+            Gets or sets the email address of the user making the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.Environment">
+            <summary>
+            Gets or sets the environment in which the quote request is being made.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.businessUnit">
+            <summary>
+            Gets or sets the business unit associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.quoteLocationProducts">
+            <summary>
+            Gets or sets the list of locations associated with the products in the quote request.
+            </summary>
+        </member>
+        <member name="M:DomainQE.Models.QuoteRequest.#ctor">
+            <summary>
+            Initializes a new instance of the QuoteRequest class.
+            </summary>
+            <remarks>
+            This constructor initializes the quoteLocationProducts property to a new list of Location objects.
+            </remarks>
+        </member>
+        <member name="T:DomainQE.Models.Location">
+            <summary>
+            The Location class represents a location where a quote can be generated. It contains information about the location such as its ID, name, telephone number, address, city, state, zip code, GL code, store number, and a list of products available at the location.
+            </summary>
+            <remarks>
+            This class is used to store and manage information about a specific location.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Models.Location.#ctor">
+            <summary>
+            Initializes a new instance of the Location class. It also initializes the graniteQuoteLocationProducts list.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteLocationID">
+            <summary>
+            Gets or sets the ID of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteLocationName">
+            <summary>
+            Gets or sets the name of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteTelephone">
+            <summary>
+            Gets or sets the telephone number of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteAddress1">
+            <summary>
+            Gets or sets the first line of the address of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteAddress2">
+            <summary>
+            Gets or sets the second line of the address of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteCity">
+            <summary>
+            Gets or sets the city of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteState">
+            <summary>
+            Gets or sets the state of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteZipCode">
+            <summary>
+            Gets or sets the zip code of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteGLCode">
+            <summary>
+            Gets or sets the GL code of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteLocationStoreNumber">
+            <summary>
+            Gets or sets the store number of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.graniteQuoteLocationProducts">
+            <summary>
+            Gets or sets the list of products available at the quote location.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Product">
+            <summary>
+            The Product class represents a product with various properties such as product family, product type, access type, product description, product vendor, product code description, product billing type, service level tier, minimum speed, IP type, IP block, term, product detail, surcharge status, router information, and mobility product.
+            </summary>
+            <remarks>
+            This class is used to store and retrieve product-related information.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.Product.graniteQuoteLocationProductID">
+            <summary>
+            Gets or sets the granite quote location product ID.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.productFamily">
+            <summary>
+            Gets or sets the product family.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.productType">
+            <summary>
+            Gets or sets the product type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.accessType">
+            <summary>
+            Gets or sets the access type. This is used for Access, Broadband.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.accessType2">
+            <summary>
+            Gets or sets the secondary access type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.productDesc">
+            <summary>
+            Gets or sets the product description.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.productVendor">
+            <summary>
+            Gets or sets the product vendor.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.ProductCodeDesc">
+            <summary>
+            Gets or sets the product code description. This is used for Guardian, Equipment[PartNumber].
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.productBillingType">
+            <summary>
+            Gets or sets the product billing type. This is used for Access Equipment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.serviceLevelTier">
+            <summary>
+            Gets or sets the service level tier. This is used for Access Equipment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.minSpeed">
+            <summary>
+            Gets or sets the minimum speed.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.ipType">
+            <summary>
+            Gets or sets the IP type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.ipBlock">
+            <summary>
+            Gets or sets the IP block. This represents the IP Quantity.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.term">
+            <summary>
+            Gets or sets the term.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.ProductDetail">
+            <summary>
+            Gets or sets the product detail.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.isSurcharge">
+            <summary>
+            Gets or sets a value indicating whether this product has a surcharge. The default value is false.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.RouterInfo">
+            <summary>
+            Gets or sets the router information.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product.MobilityProduct">
+            <summary>
+            Gets or sets the mobility product.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Router">
+            <summary>
+            The Router class represents a router with a part number and a model number.
+            </summary>
+            <remarks>
+            This class is used to store and retrieve information about a router.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.Router.RouterPartNumber">
+            <summary>
+            Gets or sets the part number of the router.
+            </summary>
+            <value>
+            The part number of the router.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.Router.RouterModelNumber">
+            <summary>
+            Gets or sets the model number of the router.
+            </summary>
+            <value>
+            The model number of the router.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.MobilityProduct">
+            <summary>
+            The MobilityProduct class represents a mobility product with its associated properties.
+            </summary>
+            <remarks>
+            This class is used to store information about a mobility product such as the device, plan, SIM carrier name, secondary SIM carrier name, conversion type and a list of mobility option services.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityDevice">
+            <summary>
+            Gets or sets the mobility device.
+            </summary>
+            <value>
+            The mobility device.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityPlan">
+            <summary>
+            Gets or sets the mobility plan.
+            </summary>
+            <value>
+            The mobility plan.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.SimCarrierName">
+            <summary>
+            Gets or sets the name of the SIM carrier.
+            </summary>
+            <value>
+            The name of the SIM carrier.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityPlan2">
+            <summary>
+            Gets or sets the secondary mobility plan.
+            </summary>
+            <value>
+            The secondary mobility plan.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.SecondarySIMCarrierName">
+            <summary>
+            Gets or sets the name of the secondary SIM carrier.
+            </summary>
+            <value>
+            The name of the secondary SIM carrier.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.ConversionType">
+            <summary>
+            Gets or sets the type of the conversion.
+            </summary>
+            <value>
+            The type of the conversion.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityOptionServices">
+            <summary>
+            Gets or sets the mobility option services.
+            </summary>
+            <value>
+            The mobility option services.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.MobilityOptionService">
+            <summary>
+            The MobilityOptionService class is a model class that represents a mobility option service with its quote option ID and service description.
+            </summary>
+            <remarks>
+            This class is used to hold the details of a mobility option service.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.MobilityOptionService.quoteOptionId">
+            <summary>
+            Gets or sets the quote option ID of the mobility option service.
+            </summary>
+            <value>
+            A string representing the quote option ID.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityOptionService.serviceDesc">
+            <summary>
+            Gets or sets the service description of the mobility option service.
+            </summary>
+            <value>
+            A string representing the service description.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequestUI">
+            <summary>
+            The QuoteRequestUI class is a model that represents a quote request in the user interface. It contains properties that define the details of a quote request.
+            </summary>
+            <remarks>
+            This class is used to transfer data between the user interface and the business logic layer in the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.quoteRequestID">
+            <summary>
+            Gets or sets the unique identifier for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.QuoteRequestStatus">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+        </member>
+        <member name="M:DomainQE.Models.QuoteRequestUI.#ctor">
+            <summary>
+            Initializes a new instance of the QuoteRequestUI class and initializes the Locations list.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.CustomerName">
+            <summary>
+            Gets or sets the name of the customer who made the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.ContactName">
+            <summary>
+            Gets or sets the name of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.Email">
+            <summary>
+            Gets or sets the email address of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.phone">
+            <summary>
+            Gets or sets the phone number of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.ExternalQuoteId">
+            <summary>
+            Gets or sets the external identifier for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.QuoteRequestSourceId">
+            <summary>
+            Gets or sets the source identifier for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.Locations">
+            <summary>
+            Gets or sets the list of locations associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.CreatedBy">
+            <summary>
+            Gets or sets the name of the user who created the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.CreatedDate">
+            <summary>
+            Gets or sets the date when the quote request was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUI.UpdatedDate">
+            <summary>
+            Gets or sets the date when the quote request was last updated.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.LocationUI">
+            <summary>
+            The LocationUI class is a model that represents a location with various properties such as Name, Phone, Address, City, State, Zip, Notes, Status, Response, Products, CreatedBy, CreatedDate, and UpdatedDate.
+            </summary>
+            <remarks>
+            This class is typically used to store and manipulate data related to a specific location.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Models.LocationUI.#ctor">
+            <summary>
+            Initializes a new instance of the LocationUI class and instantiates the Products list.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.QuoteRequestDetailStatus">
+            <summary>
+            Gets or sets the status of the quote request detail.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.QuoteLocationID">
+            <summary>
+            Gets or sets the ID of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Name">
+            <summary>
+            Gets or sets the name of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Phone">
+            <summary>
+            Gets or sets the phone number of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Address">
+            <summary>
+            Gets or sets the address of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.City">
+            <summary>
+            Gets or sets the city of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.State">
+            <summary>
+            Gets or sets the state of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Zip">
+            <summary>
+            Gets or sets the zip code of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Notes">
+            <summary>
+            Gets or sets any notes related to the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Status">
+            <summary>
+            Gets or sets the status of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Response">
+            <summary>
+            Gets or sets the response related to the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.Products">
+            <summary>
+            Gets or sets the list of products associated with the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.CreatedBy">
+            <summary>
+            Gets or sets the user who created the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.CreatedDate">
+            <summary>
+            Gets or sets the date when the location was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.LocationUI.UpdatedDate">
+            <summary>
+            Gets or sets the date when the location was last updated.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.ProductUI">
+            <summary>
+            The ProductUI class is a model that represents a product in the user interface. It contains properties that define the product's characteristics and status.
+            </summary>
+            <remarks>
+            This class is used to map the product data from the user interface to the business logic layer.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.graniteQuoteLocationProductID">
+            <summary>
+            Gets or sets the granite quote location product ID.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.ProductFamily">
+            <summary>
+            Gets or sets the product family.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.ProductType">
+            <summary>
+            Gets or sets the product type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.AccessType">
+            <summary>
+            Gets or sets the access type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.AccessType2">
+            <summary>
+            Gets or sets the secondary access type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.minSpeed">
+            <summary>
+            Gets or sets the minimum speed of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.IpType">
+            <summary>
+            Gets or sets the IP type.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.IpBlock">
+            <summary>
+            Gets or sets the IP block quantity.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.Term">
+            <summary>
+            Gets or sets the term of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.Status">
+            <summary>
+            Gets or sets the status of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.Response">
+            <summary>
+            Gets or sets the response related to the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.RouterInfo">
+            <summary>
+            Gets or sets the router information associated with the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.CreatedBy">
+            <summary>
+            Gets or sets the identifier of the user who created the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.CreatedDate">
+            <summary>
+            Gets or sets the date when the product was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.ProductUI.UpdatedDate">
+            <summary>
+            Gets or sets the date when the product was last updated.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequestUIMap">
+            <summary>
+            The QuoteRequestUIMap class is a model that represents the structure of a quote request in the application. 
+            It includes properties related to the quote request, the customer, the location, and the product.
+            </summary>
+            <remarks>
+            This class is used to map the data from the user interface to the application logic.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteRequestStatus">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteDetailStatus">
+            <summary>
+            Gets or sets the status of the quote detail.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.quoteRequestID">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.quoteRequestStatusId">
+            <summary>
+            Gets or sets the status ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteCustomerName">
+            <summary>
+            Gets or sets the name of the customer who made the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteContactName">
+            <summary>
+            Gets or sets the name of the contact person for the quote.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteContactEmail">
+            <summary>
+            Gets or sets the email of the contact person for the quote.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteContactNumber">
+            <summary>
+            Gets or sets the phone number of the contact person for the quote.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.CreatedBy">
+            <summary>
+            Gets or sets the name of the user who created the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.CreatedDate">
+            <summary>
+            Gets or sets the date when the quote request was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.UpdatedDate">
+            <summary>
+            Gets or sets the date when the quote request was last updated.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ExternalQuoteId">
+            <summary>
+            Gets or sets the external ID of the quote.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteRequestSourceId">
+            <summary>
+            Gets or sets the source ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteStatus">
+            <summary>
+            Gets or sets the status of the quote.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.QuoteRequestLocationID">
+            <summary>
+            Gets or sets the ID of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationName">
+            <summary>
+            Gets or sets the name of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.PhoneNumber">
+            <summary>
+            Gets or sets the phone number of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationAddress">
+            <summary>
+            Gets or sets the address of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.City">
+            <summary>
+            Gets or sets the city of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.State">
+            <summary>
+            Gets or sets the state of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ZipCode">
+            <summary>
+            Gets or sets the zip code of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.Notes">
+            <summary>
+            Gets or sets any notes related to the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationStatus">
+            <summary>
+            Gets or sets the status of the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationResponse">
+            <summary>
+            Gets or sets the response related to the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationCreatedBy">
+            <summary>
+            Gets or sets the name of the user who created the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationCreatedDate">
+            <summary>
+            Gets or sets the date when the location associated with the quote request was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.LocationUpdatedDate">
+            <summary>
+            Gets or sets the date when the location associated with the quote request was last updated.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.graniteQuoteLocationProductID">
+            <summary>
+            Gets or sets the product ID of the granite quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductFamily">
+            <summary>
+            Gets or sets the family of the product associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductType">
+            <summary>
+            Gets or sets the type of the product associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.AccessType">
+            <summary>
+            Gets or sets the type of access associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.AccessType2">
+            <summary>
+            Gets or sets the secondary type of access associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.downloadCircuitSpeed">
+            <summary>
+            Gets or sets the download speed of the circuit associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.circuitSpeedUnit">
+            <summary>
+            Gets or sets the unit of the circuit speed associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.IpType">
+            <summary>
+            Gets or sets the type of IP associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.IpQuantity">
+            <summary>
+            Gets or sets the quantity of IP associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.Term">
+            <summary>
+            Gets or sets the term associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.RouterRequested">
+            <summary>
+            Gets or sets whether a router is requested with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.RouterPartNum">
+            <summary>
+            Gets or sets the part number of the router associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.RouterModel">
+            <summary>
+            Gets or sets the model of the router associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.UploadCirSpeed">
+            <summary>
+            Gets or sets the upload speed of the circuit associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.DisplaySpeed">
+            <summary>
+            Gets or sets the display speed associated with the product in the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductStatus">
+            <summary>
+            Gets or sets the status of the product associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductResponse">
+            <summary>
+            Gets or sets the response related to the product associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductLocationCreatedBy">
+            <summary>
+            Gets or sets the name of the user who created the product location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductLocationCreatedDate">
+            <summary>
+            Gets or sets the date when the product location associated with the quote request was created.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestUIMap.ProductLocationUpdatedDate">
+            <summary>
+            Gets or sets the date when the product location associated with the quote request was last updated.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.RouterUI">
+            <summary>
+            The RouterUI class is a model class that represents the user interface for a router. 
+            It contains properties for the router's part number and model number.
+            </summary>
+            <remarks>
+            This class is typically used to store and retrieve router information in a user interface context.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.RouterUI.RouterPartNumber">
+            <summary>
+            Gets or sets the router's part number.
+            </summary>
+            <value>
+            A string representing the router's part number.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.RouterUI.RouterModelNumber">
+            <summary>
+            Gets or sets the router's model number.
+            </summary>
+            <value>
+            A string representing the router's model number.
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteServicableDB">
+            <summary>
+            Represents a quote request in the database.
+            </summary>
+            <remarks>
+            This class is used to map the database table of quote requests to an object in the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.QuoteRequestID">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.QuoteRequestStatus">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.customerInfo">
+            <summary>
+            Gets or sets the customer information associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the business unit associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.location">
+            <summary>
+            Gets or sets the location associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.product">
+            <summary>
+            Gets or sets the product associated with the quote request.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.customerInfo_DB">
+            <summary>
+            Represents the customer information associated with a quote request in the database.
+            </summary>
+            <remarks>
+            This class is used to map the database table of customer information to an object in the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.customerInfo_DB.company">
+            <summary>
+            Gets or sets the company name of the customer.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.customerInfo_DB.contact">
+            <summary>
+            Gets or sets the contact name of the customer.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.customerInfo_DB.phone">
+            <summary>
+            Gets or sets the phone number of the customer.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.customerInfo_DB.email">
+            <summary>
+            Gets or sets the email of the customer.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Location_DB">
+            <summary>
+            Represents the location associated with a quote request in the database.
+            </summary>
+            <remarks>
+            This class is used to map the database table of locations to an object in the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.QuoteRequestLocationID">
+            <summary>
+            Gets or sets the ID of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.location_name">
+            <summary>
+            Gets or sets the name of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.npanxx">
+            <summary>
+            Gets or sets the NPANXX code of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.street">
+            <summary>
+            Gets or sets the street address of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.city">
+            <summary>
+            Gets or sets the city of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.state">
+            <summary>
+            Gets or sets the state of the location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.zip">
+            <summary>
+            Gets or sets the zip code of the location.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Product_DB">
+            <summary>
+            Represents the product associated with a quote request in the database.
+            </summary>
+            <remarks>
+            This class is used to map the database table of products to an object in the application.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the ID of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.QuoteLocationProductStatus">
+            <summary>
+            Gets or sets the status of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductFamily">
+            <summary>
+            Gets or sets the family of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductType">
+            <summary>
+            Gets or sets the type of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.AccessType">
+            <summary>
+            Gets or sets the access type of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.DownloadCircuitSpeedinMbps">
+            <summary>
+            Gets or sets the download speed of the product in Mbps.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.UploadCircuitSpeedinMbps">
+            <summary>
+            Gets or sets the upload speed of the product in Mbps.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.DisplaySpeed">
+            <summary>
+            Gets or sets the display speed of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.IpType">
+            <summary>
+            Gets or sets the IP type of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.IpQuantity">
+            <summary>
+            Gets or sets the quantity of IP addresses for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.Term">
+            <summary>
+            Gets or sets the term of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductDesc">
+            <summary>
+            Gets or sets the description of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductVendor">
+            <summary>
+            Gets or sets the vendor of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductBillingType">
+            <summary>
+            Gets or sets the billing type of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductCodeDesc">
+            <summary>
+            Gets or sets the code description of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductDetail">
+            <summary>
+            Gets or sets the detailed information of the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.RouterRequested">
+            <summary>
+            Gets or sets the information if a router is requested for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.RouterPartNumber">
+            <summary>
+            Gets or sets the part number of the router for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.RouterModel">
+            <summary>
+            Gets or sets the model of the router for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.SimCarrierName">
+            <summary>
+            Gets or sets the name of the SIM carrier for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ConversionType">
+            <summary>
+            Gets or sets the conversion type for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.MobilityPlan">
+            <summary>
+            Gets or sets the mobility plan for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.MobilityDevice">
+            <summary>
+            Gets or sets the mobility device for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.SecondarySIM">
+            <summary>
+            Gets or sets the information if a secondary SIM is available for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.SecondarySIMCarrierName">
+            <summary>
+            Gets or sets the name of the secondary SIM carrier for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.OptionalServices">
+            <summary>
+            Gets or sets the optional services for the product.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Product_DB.ServiceLevelTier">
+            <summary>
+            Gets or sets the service level tier for the product.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Repositories.QuoteRepository">
+            <summary>
+            Represents the QuoteRepository class which is responsible for managing the quotes in the database.
+            </summary>
+            <remarks>
+            The QuoteRepository class provides methods for adding, updating, deleting and retrieving quotes from the database.
+            It uses the DatabaseOptions to configure the connection to the database and ILogger for logging.
+            </remarks>
+        </member>
+        <member name="F:DomainQE.Repositories.QuoteRepository._databaseOptions">
+            <summary>
+            Gets or sets the DatabaseOptions for the QuoteRepository.
+            </summary>
+            <value>
+            The DatabaseOptions that contains the configurations for the database.
+            </value>
+        </member>
+        <member name="F:DomainQE.Repositories.QuoteRepository._logger">
+            <summary>
+            Gets or sets the ILogger for the QuoteRepository.
+            </summary>
+            <value>
+            The ILogger that is used for logging any information, warnings, or errors that occur during the execution of the program.
+            </value>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.#ctor(Microsoft.Extensions.Options.IOptions{DomainQE.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+            <summary>
+            Initializes a new instance of the <see cref="T:DomainQE.Repositories.QuoteRepository"/> class.
+            </summary>
+            <param name="databaseOptions">Provides the configurations for the database.</param>
+            <param name="loggerFactory">The factory that creates instances of <see cref="T:Microsoft.Extensions.Logging.ILogger"/> class.</param>
+            <remarks>
+            This constructor is used to initialize the database options and logger for the QuoteRepository class.
+            The database options are used to configure the connection to the database.
+            The logger is used to log any information, warnings, or errors that occur during the execution of the program.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.UpdateQuoteStatus(System.Int32,System.String)">
+            <summary>
+            Asynchronously updates the status of a quote in the database.
+            </summary>
+            <param name="quoteid">The ID of the quote to be updated. This should be a positive integer.</param>
+            <param name="status">The new status to be set for the quote. This should be a non-empty string.</param>
+            <returns>
+            This method does not return a value. It is an asynchronous operation that updates the status of a quote in the database.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure in the database. It first checks if the provided quote ID and status are valid.
+            If they are not, it logs an error and returns without making any changes. If they are valid, it creates a new DynamicParameters object and adds the quote ID and status to it.
+            It also adds some additional parameters that are required by the stored procedure. It then opens a new SQL connection and executes the stored procedure.
+            After the stored procedure has been executed, it checks if there were any errors. If there were, it logs the error information and returns.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteDetails">
+            <summary>
+            This asynchronous method retrieves quote details from the database and maps them into a hierarchical structure.
+            </summary>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a list of QuoteRequestUI objects.
+            </returns>
+            <remarks>
+            This method connects to the database using a connection string stored in _databaseOptions.QuoteSqlServerConnectionString.
+            It then executes a SQL query to retrieve quote details, including quote request, location, and product information.
+            The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects, 
+            and each LocationUI object contains a list of ProductUI objects. This creates a hierarchical structure of the data.
+            If a quote, location, or product already exists in the list, it is not added again, preventing duplicates.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteDetails(System.String)">
+            <summary>
+            This asynchronous method retrieves quote details from the database using the provided quote ID.
+            </summary>
+            <param name="quoteId">The ID of the quote for which details are to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a list of QuoteRequestUI objects, each representing a quote request with its associated details.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a SQL query that retrieves quote details from multiple related tables in the database. The results are then mapped to a list of QuoteRequestUI objects.
+            Each QuoteRequestUI object includes details about the quote request, its associated locations, and the products related to each location.
+            The method checks for existing quote requests, locations, and products in the list before adding new ones to avoid duplicates.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.UpdateQuoteDetailStatus(System.Int32,System.String)">
+            <summary>
+            Asynchronously updates the status of a specific quote detail in the database.
+            </summary>
+            <param name="quoteid">The ID of the quote detail to be updated. This should be a positive integer.</param>
+            <param name="status">The new status to be set for the quote detail. This should be a non-empty string.</param>
+            <returns>
+            This method does not return a value. If the operation is successful, the status of the quote detail in the database is updated.
+            </returns>
+            <remarks>
+            This method uses the Dapper library to execute a stored procedure in the SQL Server database. The stored procedure is named "Quoting.Quote.UpdateQuoteLocationProductStatus".
+            The method also logs any errors that occur during the execution of the stored procedure, including invalid parameters and database errors.
+            </remarks>
+            <exception>
+            This method does not explicitly throw any exceptions. However, exceptions may be thrown by the Dapper library or the SQL Server database if there are issues with the database connection or the execution of the stored procedure.
+            </exception>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.SaveQuoteRequest(DomainQE.Models.QuoteRequest)">
+            <summary>
+            Asynchronously saves a quote request to the database.
+            </summary>
+            <param name="newQuote">The quote request to be saved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a tuple with three elements:
+            - The ID of the saved quote request.
+            - A list of location data associated with the quote request.
+            - An error code indicating the result of the operation (0 for success, other values indicate specific errors).
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure that saves the quote request to the database. 
+            It also logs any errors that occur during the operation.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetLocationAndProductTableParameter(DomainQE.Models.QuoteRequest,System.Collections.Generic.List{Microsoft.SqlServer.Server.SqlDataRecord}@,System.Collections.Generic.List{Microsoft.SqlServer.Server.SqlDataRecord}@)">
+            <summary>
+            This method is used to get the location and product table parameters from a quote request.
+            </summary>
+            <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
+            <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
+            <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
+            <remarks>
+            This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
+            It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
+            It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
+            The method then adds the location and product records to their respective data tables.
+            </remarks>
+            <exception cref="T:DomainQE.Repositories.ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetSpeedAndUnit(System.String)">
+            <summary>
+            This method is used to extract the speed and its unit from a given string.
+            </summary>
+            <param name="valueNoSpace">The string from which the speed and its unit are to be extracted. This string should not contain any spaces.</param>
+            <returns>
+            A Tuple containing two elements. The first element is a decimal representing the speed. The second element is a string representing the unit of the speed.
+            </returns>
+            <remarks>
+            This method uses regular expressions to parse the input string. The regular expression used is @"([\d|\.]*)(\w*)", which matches any number of digits or periods followed by any number of word characters. The method assumes that the speed and its unit are the first two groups matched by this regular expression.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.ConvertToMBPS(System.Decimal,System.String)">
+            <summary>
+            Converts the given speed value to Megabits per second (MBPS) from Gigabits per second (GBPS) or Kilobits per second (KBPS).
+            </summary>
+            <param name="speedValue">The speed value to be converted. This is a decimal number representing the speed in GBPS, KBPS, or MBPS.</param>
+            <param name="unit">A string representing the unit of the speed value. It can be "GBPS", "G", "KBPS", "K", "MBPS", or "M". The function is case-insensitive to this parameter.</param>
+            <returns>
+            A decimal number representing the speed value converted to MBPS. If the unit is GBPS or G, the function multiplies the speed value by 1024. If the unit is KBPS or K, the function divides the speed value by 1024. If the unit is MBPS or M, or any other string not recognized by the function, the function returns the speed value as is.
+            </returns>
+            <remarks>
+            The function uses the string.Contains method to check if the unit parameter contains the strings "GBPS", "G", "KBPS", "K", "MBPS", or "M". This means that the function can still recognize the unit even if it is part of a larger string. For example, the function can still recognize "GBPS" even if the unit parameter is "10GBPS".
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteService(System.Int32)">
+            <summary>
+            Asynchronously retrieves a list of quote services from the database based on the provided quote ID.
+            </summary>
+            <param name="quoteId">The ID of the quote for which services are to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains an IEnumerable of QuoteServicableDB objects.
+            Each QuoteServicableDB object represents a quote service retrieved from the database.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "Quoting.Quote.GetLocationProducts" in the database.
+            The stored procedure takes several parameters, including the quote ID, and returns a list of quote services.
+            Each quote service is then transformed into a QuoteServicableDB object and added to a list.
+            The method returns this list of QuoteServicableDB objects.
+            If no quote services are found for the provided quote ID, the method returns null.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteServiceByLocation(System.Int32)">
+            <summary>
+            This asynchronous method retrieves a list of quote services based on a specific location ID. 
+            It uses a stored procedure "Quoting.Quote.GetLocationProductsByLocation" to fetch the data from the database.
+            </summary>
+            <param name="quoteLocationId">The ID of the location for which the quote services are to be retrieved.</param>
+            <returns>
+            Returns an IEnumerable of QuoteServicableDB objects. Each object represents a quote service for the specified location.
+            If no results are found, the method returns null.
+            </returns>
+            <remarks>
+            The method uses Dapper's QueryAsync method to execute the stored procedure and map the results to dynamic objects.
+            These dynamic objects are then used to create instances of QuoteServicableDB, which are added to a list.
+            The method is asynchronous and should be awaited when called.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteServiceByProductLocation(System.Int32)">
+            <summary>
+            This asynchronous method is used to get a list of quote services by product location.
+            </summary>
+            <param name="quoteLocationProductId">An integer representing the product location ID for which the quote services are to be fetched.</param>
+            <returns>
+            This method returns a Task that represents the asynchronous operation. The Task's result is an IEnumerable of QuoteServicableDB objects.
+            If no results are found, the method returns null.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "Quoting.Quote.GetQuoteByLocationProductId" in the SQL Server database.
+            The stored procedure takes several parameters, including the quote location product ID, an application correlation ID, a machine name, and output parameters for error information and a return code.
+            The method then iterates over the results, creating a new QuoteServicableDB object for each result and adding it to a list.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteOutput(System.Int32)">
+            <summary>
+            Asynchronously retrieves the output of a quote from the database using a stored procedure.
+            </summary>
+            <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
+            If an exception occurs during the execution of the method, the task result will be null.
+            </returns>
+            <remarks>
+            This method uses Dapper's QueryAsync method to execute the "Quote.GetA3QuoteOutput" stored procedure in the database.
+            It uses a DynamicParameters object to pass parameters to the stored procedure. The parameters include the quote ID, an application correlation ID, a machine name, an error information string, and a return code.
+            The method logs any exceptions that occur during its execution.
+            </remarks>
+            <exception>
+            This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
+            </exception>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteRequestId(System.Int32)">
+            <summary>
+            This asynchronous method is used to retrieve the Quote Request ID from the database using the provided quote ID.
+            </summary>
+            <param name="quoteId">An integer representing the ID of the quote for which the Quote Request ID is to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID. 
+            If the Quote Request ID does not exist, an empty string is returned.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database. 
+            The method uses a SqlConnection to connect to the database, and the connection string is retrieved from the _databaseOptions object.
+            The method also uses a DynamicParameters object to add the quoteId parameter to the SQL query.
+            The SQL query is executed asynchronously, and the method waits for the result using the await keyword.
+            The result of the query is a collection of integers, which is converted to a list and then to an array. 
+            If the array is not null, the first element of the array is returned as a string. If the array is null, an empty string is returned.
+            </remarks>
+        </member>
+        <member name="T:DomainQE.Repositories.ValidationException">
+            <summary>
+            The ValidationException class is a custom exception class that extends the base Exception class. 
+            It is used to throw exceptions specifically related to validation errors in the DomainQE.Repositories namespace.
+            </summary>
+            <remarks>
+            This class is marked with the Serializable attribute, which allows it to be serialized and deserialized, 
+            making it possible to save and load instances of this class.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Repositories.ValidationException.#ctor">
+            <summary>
+            Default constructor for the ValidationException class. Initializes a new instance of the ValidationException class.
+            </summary>
+        </member>
+        <member name="M:DomainQE.Repositories.ValidationException.#ctor(System.String)">
+            <summary>
+            Overloaded constructor for the ValidationException class. Initializes a new instance of the ValidationException class with a specified error message.
+            </summary>
+            <param name="message">The error message that explains the reason for the exception.</param>
+        </member>
+        <member name="M:DomainQE.Repositories.ValidationException.#ctor(System.String,System.Exception)">
+            <summary>
+            Overloaded constructor for the ValidationException class. Initializes a new instance of the ValidationException class with a specified error message and a reference to the inner exception that is the cause of this exception.
+            </summary>
+            <param name="message">The error message that explains the reason for the exception.</param>
+            <param name="inner">The exception that is the cause of the current exception. If the innerException parameter is not a null reference, the current exception is raised in a catch block that handles the inner exception.</param>
+        </member>
+        <member name="M:DomainQE.Repositories.ValidationException.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <summary>
+            Protected constructor for the ValidationException class. Initializes a new instance of the ValidationException class with serialized data.
+            </summary>
+            <param name="info">The System.Runtime.Serialization.SerializationInfo that holds the serialized object data about the exception being thrown.</param>
+            <param name="context">The System.Runtime.Serialization.StreamingContext that contains contextual information about the source or destination.</param>
+        </member>
+    </members>
+</doc>

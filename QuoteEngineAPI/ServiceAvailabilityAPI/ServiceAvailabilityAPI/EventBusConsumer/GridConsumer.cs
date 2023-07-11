@@ -37,15 +37,38 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// </remarks>
     public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
+        /// <summary>
+        /// Represents a private read-only instance of the QuoteRepository class.
+        /// This instance is used to interact with the quote data in the database.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents a private read-only instance of the PimService class.
+        /// This instance is used to interact with the Price Information Management (PIM) service.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Initializes a new instance of the GridConsumer class.
+        /// </summary>
+        /// <param name="logger">Provides a mechanism for logging diagnostic information.</param>
+        /// <param name="config">Provides access to configuration data.</param>
+        /// <param name="sendEndpointProvider">Provides a mechanism for sending messages to an endpoint.</param>
+        /// <param name="networkIntelligenceService">Provides a mechanism for interacting with the network intelligence service.</param>
+        /// <param name="quoteRepository">Provides a mechanism for interacting with the quote data in the database.</param>
+        /// <param name="pimService">Provides a mechanism for interacting with the Product Information Management (PIM) service.</param>
         public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
             NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, PimService pimService)
         {
-            _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService; _pimService = pimService;
+            _logger = logger;
+            _config = config.CurrentValue;
+            _sendEndpointProvider = sendEndpointProvider;
+            _networkIntelligenceService = networkIntelligenceService;
+            _pimService = pimService;
             Dependencies = new Dictionary<string, string>(){
-                { "QE_Service", _config.QEUrl},
-            };
+        { "QE_Service", _config.QEUrl},
+    };
             _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {

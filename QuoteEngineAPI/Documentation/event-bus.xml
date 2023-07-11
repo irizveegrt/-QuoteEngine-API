@@ -1,0 +1,1154 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>EventBus.Messages</name>
+    </assembly>
+    <members>
+        <member name="T:EventBus.Messages.Core.EventBusConstants">
+            <summary>
+            A static class that contains constant string values representing the names of various queues used in the event bus system.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.AddressQueue">
+            <summary>
+            Represents the name of the address queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceDIAQueue">
+            <summary>
+            Represents the name of the DIA service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceDIAHPQueue">
+            <summary>
+            Represents the name of the high priority DIA service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.AddressResponseQueue">
+            <summary>
+            Represents the name of the address response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceResponseDIAQueue">
+            <summary>
+            Represents the name of the DIA service response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceBBQueue">
+            <summary>
+            Represents the name of the BB service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceBBHPQueue">
+            <summary>
+            Represents the name of the high priority BB service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceResponseBBQueue">
+            <summary>
+            Represents the name of the BB service response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServicePOTSQueue">
+            <summary>
+            Represents the name of the POTS service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceResponsePOTSQueue">
+            <summary>
+            Represents the name of the POTS service response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceResponseQueue">
+            <summary>
+            Represents the name of the consolidated service response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceEqupimentQueue">
+            <summary>
+            Represents the name of the equipment service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceGridQueue">
+            <summary>
+            Represents the name of the grid service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceVoipQueue">
+            <summary>
+            Represents the name of the VOIP service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceMobilityQueue">
+            <summary>
+            Represents the name of the mobility service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceVOCQueue">
+            <summary>
+            Represents the name of the VOC service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ResumableQueue">
+            <summary>
+            Represents the name of the resumable queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ResumableResponseQueue">
+            <summary>
+            Represents the name of the resumable response queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.DIAResumableQueue">
+            <summary>
+            Represents the name of the DIA resumable queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.EdgeBootQueue">
+            <summary>
+            Represents the name of the edge boot queue.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.AddressStandardizeEventList">
+            <summary>
+            Represents a list of AddressStandardizeEvent objects for integration events. This class is derived from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeEventList.#ctor">
+            <summary>
+            Initializes a new instance of the AddressStandardizeEventList class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEventList.eventlist">
+            <summary>
+            Gets or sets the list of AddressStandardizeEvent objects.
+            </summary>
+            <returns>
+            The list of AddressStandardizeEvent objects.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.AddressStandardizeEvent">
+            <summary>
+            Represents an event that contains information about an address that needs to be standardized.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.RecordID">
+            <summary>
+            Gets or sets the record ID of the address.
+            </summary>
+            <returns>
+            The record ID of the address.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.AddressLine1">
+            <summary>
+            Gets or sets the first line of the address.
+            </summary>
+            <returns>
+            The first line of the address.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.AddressLine2">
+            <summary>
+            Gets or sets the second line of the address.
+            </summary>
+            <returns>
+            The second line of the address.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.City">
+            <summary>
+            Gets or sets the city of the address.
+            </summary>
+            <returns>
+            The city of the address.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.State">
+            <summary>
+            Gets or sets the state of the address.
+            </summary>
+            <returns>
+            The state of the address.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.PostalCode">
+            <summary>
+            Gets or sets the postal code of the address.
+            </summary>
+            <returns>
+            The postal code of the address.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.AddressStandardizeResponseEventList">
+            <summary>
+            Represents a list of AddressStandardizeResponseEvent objects. This class inherits from the IntegrationBaseEvent class.
+            </summary>
+            <remarks>
+            This class is used to group multiple AddressStandardizeResponseEvent objects into a single event.
+            </remarks>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEventList.#ctor">
+            <summary>
+            Initializes a new instance of the AddressStandardizeResponseEventList class.
+            </summary>
+            <remarks>
+            The constructor initializes the eventlist property with an empty list of AddressStandardizeResponseEvent objects.
+            </remarks>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEventList.eventlist">
+            <summary>
+            Gets or sets the list of AddressStandardizeResponseEvent objects.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.AddressStandardizeResponseEvent">
+            <summary>
+            Represents a response event for address standardization.
+            </summary>
+            <remarks>
+            This class is used to store the results of an address standardization operation.
+            </remarks>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.RecordID">
+            <summary>
+            Gets or sets the record ID.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.AddressLine1">
+            <summary>
+            Gets or sets the first line of the address.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.AddressLine2">
+            <summary>
+            Gets or sets the second line of the address.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.City">
+            <summary>
+            Gets or sets the city of the address.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.State">
+            <summary>
+            Gets or sets the state of the address.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.PostalCode">
+            <summary>
+            Gets or sets the postal code of the address.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.Results">
+            <summary>
+            Gets or sets the results of the address standardization operation.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
+            <summary>
+            The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.
+            This class inherits from the IntegrationBaseEvent class and implements the IBBRequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit of the quote.
+            </summary>
+            <returns>
+            The business unit of the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteRequestLocationProductIds">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
+            </summary>
+            <returns>
+            A list of product identifiers associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.Locations">
+            <summary>
+            Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
+            </summary>
+            <returns>
+            The location information from the NetworkIntelligenceApiV6Location class.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent">
+            <summary>
+            The ConnectedToFiberBroadbandHPEvent class represents a high priority event that occurs when a connection to fiber broadband is established.
+            This class inherits from the IntegrationBaseEvent class and implements the IBBRequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit of the quote.
+            </summary>
+            <returns>
+            The business unit of the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteRequestLocationProductIds">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
+            </summary>
+            <returns>
+            A list of product identifiers associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.isHighPriority">
+            <summary>
+            Gets the isHighPriority property. This property indicates whether the event is of high priority.
+            </summary>
+            <returns>
+            A boolean value indicating whether the event is of high priority.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.Locations">
+            <summary>
+            Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
+            </summary>
+            <returns>
+            The location information from the NetworkIntelligenceApiV6Location class.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.IBBRequest">
+            <summary>
+            The IBBRequest interface defines the properties that a broadband request should have.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.QuoteRequestLocationProductIds">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.Locations">
+            <summary>
+            Gets or sets the Locations property.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.NetworkIntelligenceApiV6Location">
+            <summary>
+            The NetworkIntelligenceApiV6Location class represents the location information used in the network intelligence API version 6.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Street">
+            <summary>
+            Gets or sets the Street property. This property represents the street of the location.
+            </summary>
+            <returns>
+            The street of the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.City">
+            <summary>
+            Gets or sets the City property. This property represents the city of the location.
+            </summary>
+            <returns>
+            The city of the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.State">
+            <summary>
+            Gets or sets the State property. This property represents the state of the location.
+            </summary>
+            <returns>
+            The state of the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Country">
+            <summary>
+            Gets or sets the Country property. This property represents the country of the location.
+            </summary>
+            <returns>
+            The country of the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Zip">
+            <summary>
+            Gets or sets the Zip property. This property represents the zip code of the location.
+            </summary>
+            <returns>
+            The zip code of the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Bandwidth_needed">
+            <summary>
+            Gets or sets the Bandwidth_needed property. This property represents the bandwidth needed at the location.
+            </summary>
+            <returns>
+            The bandwidth needed at the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.IPQty">
+            <summary>
+            Gets or sets the IPQty property. This property represents the quantity of IP addresses at the location.
+            </summary>
+            <returns>
+            The quantity of IP addresses at the location.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent">
+            <summary>
+            The ConnectedToFiberBroadbandResponseEvent class represents a response event that occurs after a connection to fiber broadband is established.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent.QuoteRequestLocationID">
+            <summary>
+            Gets or sets the QuoteRequestLocationID property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._networkIntelligenceResponse">
+            <summary>
+            Gets or sets the _networkIntelligenceResponse property. This property represents the response from the network intelligence.
+            </summary>
+            <returns>
+            The response from the network intelligence.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._buildingSilverResponse">
+            <summary>
+            Gets or sets the _buildingSilverResponse property. This property represents the response from the building silver.
+            </summary>
+            <returns>
+            The response from the building silver.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._gridResponse">
+            <summary>
+            Gets or sets the _gridResponse property. This property represents the response from the grid.
+            </summary>
+            <returns>
+            The response from the grid.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._carrierResponse">
+            <summary>
+            Gets or sets the _carrierResponse property. This property represents the response from the carrier.
+            </summary>
+            <returns>
+            The response from the carrier.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._pimResponse">
+            <summary>
+            Gets or sets the _pimResponse property. This property represents the response from the PIM (Product Information Management).
+            </summary>
+            <returns>
+            The response from the PIM (Product Information Management).
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.IntegrationBaseEvent">
+            <summary>
+            The IntegrationBaseEvent class is a base class for all integration events. 
+            It contains properties common to all integration events such as Id and CreationDate.
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.IntegrationBaseEvent.#ctor">
+            <summary>
+            Default constructor for the IntegrationBaseEvent class. 
+            It initializes a new instance of the IntegrationBaseEvent class with a new Guid for the Id and the current UTC date and time for the CreationDate.
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.IntegrationBaseEvent.#ctor(System.Guid,System.DateTime)">
+            <summary>
+            Overloaded constructor for the IntegrationBaseEvent class. 
+            It initializes a new instance of the IntegrationBaseEvent class with the provided Guid for the Id and the provided date and time for the CreationDate.
+            </summary>
+            <param name="id">The unique identifier for the event.</param>
+            <param name="createDate">The date and time the event was created.</param>
+        </member>
+        <member name="P:EventBus.Messages.Events.IntegrationBaseEvent.Id">
+            <summary>
+            Gets the Id property. This property represents the unique identifier of the event.
+            </summary>
+            <returns>
+            The unique identifier of the event.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.IntegrationBaseEvent.CreationDate">
+            <summary>
+            Gets the CreationDate property. This property represents the date and time the event was created.
+            </summary>
+            <returns>
+            The date and time the event was created.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.MessageAccepted">
+            <summary>
+            The MessageAccepted class represents an event that occurs when a message is accepted.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.MessageAccepted.Id">
+            <summary>
+            Gets the Id property. This property represents the unique identifier of the message.
+            </summary>
+            <returns>
+            The unique identifier of the message.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.MessageAccepted.Accepted">
+            <summary>
+            Gets or sets the Accepted property. This property indicates whether the message has been accepted or not.
+            </summary>
+            <returns>
+            A boolean value indicating whether the message has been accepted or not.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ResumableQuoteEventList">
+            <summary>
+            The ResumableQuoteEventList class represents a list of resumable quote events.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.ResumableQuoteEventList.#ctor">
+            <summary>
+            Default constructor for the ResumableQuoteEventList class. 
+            It initializes a new instance of the ResumableQuoteEventList class with an empty list of ResumableQuoteEvent.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ResumableQuoteEventList.eventlist">
+            <summary>
+            Gets or sets the eventlist property. This property represents a list of resumable quote events.
+            </summary>
+            <returns>
+            A list of resumable quote events.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ResumableQuoteEvent">
+            <summary>
+            The ResumableQuoteEvent class represents a resumable quote event.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ResumableQuoteEvent.QuoteID">
+            <summary>
+            Gets or sets the QuoteID property. This property represents the unique identifier of the quote.
+            </summary>
+            <returns>
+            The unique identifier of the quote.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent">
+            <summary>
+            The ServiceAvailabilityDIARequestEvent class represents a request event for checking the availability of a Dedicated Internet Access (DIA) service.
+            This class inherits from the IntegrationBaseEvent class and implements the IDIARequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteRequesttId">
+            <summary>
+            Gets or sets the QuoteRequesttId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductId property. This property represents the unique identifier of the product associated with the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the product associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit associated with the quote.
+            </summary>
+            <returns>
+            The business unit associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.productFamily">
+            <summary>
+            Gets or sets the productFamily property. This property represents the product family associated with the quote.
+            </summary>
+            <returns>
+            The product family associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.ProductType">
+            <summary>
+            Gets or sets the ProductType property. This property represents the type of the product associated with the quote.
+            </summary>
+            <returns>
+            The type of the product associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.AccessType">
+            <summary>
+            Gets or sets the AccessType property. This property represents the type of access associated with the quote.
+            </summary>
+            <returns>
+            The type of access associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.SpeedInMbps">
+            <summary>
+            Gets or sets the SpeedInMbps property. This property represents the speed in Mbps associated with the quote.
+            </summary>
+            <returns>
+            The speed in Mbps associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent._msDiaRquest">
+            <summary>
+            Gets or sets the _msDiaRquest property. This property represents the MS DIA request associated with the quote.
+            </summary>
+            <returns>
+            The MS DIA request associated with the quote.
+            </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent">
+            <summary>
+            Represents a service availability request event for DIA (Direct Internet Access) with high priority.
+            This class inherits from the IntegrationBaseEvent class and implements the IDIARequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequesttId">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the ID of the quote request location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the ID of the quote request location product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the business unit of the quote.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.productFamily">
+            <summary>
+            Gets or sets the product family.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.ProductType">
+            <summary>
+            Gets or sets the type of the product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.AccessType">
+            <summary>
+            Gets or sets the type of access.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.SpeedInMbps">
+            <summary>
+            Gets or sets the speed in Mbps.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.isHighPriority">
+            <summary>
+            Gets a value indicating whether this request is of high priority.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent._msDiaRquest">
+            <summary>
+            Gets or sets the MS DIA request.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.IDIARequest">
+            <summary>
+            Defines the properties for a DIA (Direct Internet Access) request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.QuoteRequesttId">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the ID of the quote request location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the ID of the quote request location product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the business unit of the quote.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.productFamily">
+            <summary>
+            Gets or sets the product family.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.ProductType">
+            <summary>
+            Gets or sets the type of the product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.AccessType">
+            <summary>
+            Gets or sets the type of access.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest.SpeedInMbps">
+            <summary>
+            Gets or sets the speed in Mbps.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IDIARequest._msDiaRquest">
+            <summary>
+            Gets or sets the MS DIA request.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent">
+            <summary>
+            Represents a service availability response event for DIA (Direct Internet Access).
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the ID of the quote request location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteRequestLocationProductID">
+            <summary>
+            Gets or sets the ID of the quote request location product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent._msResponse">
+            <summary>
+            Gets or sets the MS response.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent._pimResponse">
+            <summary>
+            Gets or sets the PIM response.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.comment">
+            <summary>
+            Gets or sets the comment.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent">
+            <summary>
+            Represents a service availability response event for POTS (Plain Old Telephone Service).
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the ID of the quote request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the ID of the quote request location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the ID of the quote request location product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteRequestLocationPhoneNumber">
+            <summary>
+            Gets or sets the phone number of the quote request location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent._potsResponse">
+            <summary>
+            Gets or sets the POTS response.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent._pimResponse">
+            <summary>
+            Gets or sets the PIM response.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.comment">
+            <summary>
+            Gets or sets the comment.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteLocationState">
+            <summary>
+            Gets or sets the state of the quote location.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.PotsResponse">
+            <summary>
+            Represents a response for a POTS (Plain Old Telephone Service) request.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.QuoteRequestLocationProductID">
+            <summary>
+            Gets or sets the ID of the quote request location product.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.Vendor">
+            <summary>
+            Gets or sets the vendor.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.State">
+            <summary>
+            Gets or sets the state.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.USOC">
+            <summary>
+            Gets or sets the USOC (Uniform Service Order Code).
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.GraniteProductFamily">
+            <summary>
+            Gets or sets the Granite product family.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.GraniteProductType">
+            <summary>
+            Gets or sets the Granite product type.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.GraniteProductDescription">
+            <summary>
+            Gets or sets the Granite product description.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.GraniteProductGroup">
+            <summary>
+            Gets or sets the Granite product group.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.GraniteVendor">
+            <summary>
+            Gets or sets the Granite vendor.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.RateGroup">
+            <summary>
+            Gets or sets the rate group.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.UsageGroup">
+            <summary>
+            Gets or sets the usage group.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.PotsResponse.term">
+            <summary>
+            Gets or sets the term.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityRequestEvent">
+            <summary>
+            Represents a service availability request event. This event is used to request the availability of a service in the system.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the identifier for the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the identifier for the location of the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the location of the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the identifier for the product of the quote request location associated with this event.
+            </summary>
+            <value>
+            The identifier for the product of the quote request location.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the business unit associated with the quote request.
+            </summary>
+            <value>
+            The business unit associated with the quote request.
+            </value>
+        </member>
+        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
+            <summary>
+            Represents the product associated with the quote request.
+            </summary>
+            <value>
+            The product associated with the quote request.
+            </value>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityResponseEvent">
+            <summary>
+            Represents a service availability response event. This event is used to respond to a service availability request in the system.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the identifier for the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the identifier for the location of the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the location of the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.QuoteRequestLocationProductID">
+            <summary>
+            Gets or sets the identifier for the product of the quote request location associated with this event.
+            </summary>
+            <value>
+            The identifier for the product of the quote request location.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent._pimResponse">
+            <summary>
+            Gets or sets the PIM (Product Information Management) response associated with this event.
+            </summary>
+            <value>
+            The PIM response associated with this event.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.comment">
+            <summary>
+            Gets or sets the comment associated with this event.
+            </summary>
+            <value>
+            The comment associated with this event.
+            </value>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent">
+            <summary>
+            Represents a service availability POTS (Plain Old Telephone Service) request event. This event is used to request the availability of a POTS service in the system.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the identifier for the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the identifier for the location of the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the location of the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the business unit associated with the quote request.
+            </summary>
+            <value>
+            The business unit associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the identifier for the product of the quote request location associated with this event.
+            </summary>
+            <value>
+            The identifier for the product of the quote request location.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationPhoneNumber">
+            <summary>
+            Gets or sets the phone number associated with the location of the quote request.
+            </summary>
+            <value>
+            The phone number associated with the location of the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteLocationState">
+            <summary>
+            Gets or sets the state of the location associated with the quote request.
+            </summary>
+            <value>
+            The state of the location associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.productFamily">
+            <summary>
+            Gets or sets the product family associated with the quote request.
+            </summary>
+            <value>
+            The product family associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.ProductType">
+            <summary>
+            Gets or sets the type of the product associated with the quote request.
+            </summary>
+            <value>
+            The type of the product associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.productDescription">
+            <summary>
+            Gets or sets the description of the product associated with the quote request.
+            </summary>
+            <value>
+            The description of the product associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.productGroup">
+            <summary>
+            Gets or sets the product group associated with the quote request.
+            </summary>
+            <value>
+            The product group associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.term">
+            <summary>
+            Gets or sets the term associated with the quote request.
+            </summary>
+            <value>
+            The term associated with the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.vendor">
+            <summary>
+            Gets or sets the vendor associated with the quote request.
+            </summary>
+            <value>
+            The vendor associated with the quote request.
+            </value>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceGridRequestEvent">
+            <summary>
+            Represents a service grid request event. This event is used to request the service grid in the system.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceGridRequestEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the identifier for the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceGridRequestEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the identifier for the location of the quote request associated with this event.
+            </summary>
+            <value>
+            The identifier for the location of the quote request.
+            </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceGridRequestEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the identifier for the product of the quote request location associated with this event.
+            </summary>
+            <value>
+            The identifier for the product of the quote request location.
+            </value>
+        </member>
+        <member name="F:EventBus.Messages.Events.ServiceGridRequestEvent.Product">
+            <summary>
+            Represents the product associated with the quote request.
+            </summary>
+            <value>
+            The product associated with the quote request.
+            </value>
+        </member>
+    </members>
+</doc>

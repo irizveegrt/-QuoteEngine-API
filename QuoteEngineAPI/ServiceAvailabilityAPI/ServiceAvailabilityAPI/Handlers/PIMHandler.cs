@@ -14,8 +14,20 @@ namespace ServiceAvailabilityAPI
     /// </summary>
     public static class PIMHandler
     {
-        
+        /// <summary>
+        /// Gets or sets the expiration date and time of the access token.
+        /// </summary>
+        /// <value>
+        /// The expiration date and time of the access token.
+        /// </value>
         public static DateTime expiration { get; set; }
+
+        /// <summary>
+        /// Gets or sets the access token.
+        /// </summary>
+        /// <value>
+        /// The access token.
+        /// </value>
         public static string accesstoken { get; set; }
 
         /// <summary>

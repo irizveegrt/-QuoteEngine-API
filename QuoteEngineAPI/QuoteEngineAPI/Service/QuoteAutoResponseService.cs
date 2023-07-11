@@ -17,11 +17,31 @@ using System.Text.Json;
 
 namespace QuoteEngineAPI.Service
 {
+    /// <summary>
+    /// The QuoteAutoResponseService class is responsible for handling the automatic response of quotes. It checks the status of a quote and sends a response based on the status.
+    /// </summary>
     public class QuoteAutoResponseService
     {
+        /// <summary>
+        /// A logger instance used to log events or issues at different levels of the application.
+        /// </summary>
         private readonly ILogger<QuoteAutoResponseService> _logger;
+
+        /// <summary>
+        /// An instance of the QuoteRepository class used to interact with the quote database.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// An instance of the ServerConfiguration class used to get the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+        /// <summary>
+        /// Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
+        /// </summary>
+        /// <param name="logger">The logger to be used by the service.</param>
+        /// <param name="config">The configuration to be used by the service.</param>
+        /// <param name="quoteRepository">The quote repository to be used by the service.</param>
         public QuoteAutoResponseService(ILogger<QuoteAutoResponseService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository)
         {
             _logger = logger; 
@@ -29,7 +49,26 @@ namespace QuoteEngineAPI.Service
             _quoteRepository = quoteRepository; 
         }
 
-
+        /// <summary>
+        /// This asynchronous method checks the status of a quote and sends a response based on the status.
+        /// </summary>
+        /// <param name="quoteId">The unique identifier of the quote to be checked.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a string that indicates the status of the quote:
+        /// "SentToA3" if the quote has been sent to A3,
+        /// "SendingtoA3Error" if there was an error while sending the quote to A3,
+        /// "ReadyButError" if the quote is ready but an error occurred,
+        /// "NotReadyYet" if the quote is not ready yet.
+        /// </returns>
+        /// <remarks>
+        /// This method first retrieves the quote from the database using the provided quoteId. It then checks if all products associated with the quote have a status of "CompletedPIM". 
+        /// If not, it checks if any product has a status that indicates it is pending. If all products are "CompletedPIM" or none are pending, the quote is added to the QuoteEngineAPI service.
+        /// If the quote is successfully added, the method updates the quote status based on the product statuses. If all products are "CompletedPIM", the quote status is updated to "CompletedPricing".
+        /// If not, the method removes all products of type "VOC" from the quote and checks if there are any products left. If there are no products left, the quote status is updated to "CompletedPricing".
+        /// If there are products left, the quote status is updated to "ManualReviewNeeded". The method then attempts to get a response from A3 for the quote. If a response is received, the quote status is updated to "SentToA3" and "SentToA3" is returned.
+        /// If no response is received, "SendingtoA3Error" is returned. If an error occurs at any point during this process, "ReadyButError" is returned. If the quote is not ready to be added to the QuoteEngineAPI service, "NotReadyYet" is returned.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         public async Task<string> CheckAndSendQuoteResponse(int quoteId)
         {
             
@@ -96,6 +135,22 @@ namespace QuoteEngineAPI.Service
             }
             return "NotReadyYet";
         }
+
+        /// <summary>
+        /// This asynchronous method is used to get the A3 response for a given quote. It first logs the request, then attempts to retrieve the quote output from the repository.
+        /// If the quote output is found, it builds a list of A3 requests from the quote output and retrieves an A3 token.
+        /// If the token is not null or empty, it serializes each A3 request to JSON, logs the payload, and sends a POST request to the A3 service with the serialized request in the body.
+        /// It then deserializes the response, logs the response content, and adds the response content to a list.
+        /// If any A3 responses were received, it returns the list of response contents; otherwise, it returns null.
+        /// If an exception is thrown at any point, it logs the error and returns null.
+        /// </summary>
+        /// <param name="quoteId">The ID of the quote for which to get the A3 response.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result is a list of A3 response contents if any were received, or null otherwise.</returns>
+        /// <remarks>
+        /// This method uses the Newtonsoft.Json library to serialize and deserialize JSON, and the RestSharp library to send HTTP requests.
+        /// It also uses the Microsoft.Extensions.Logging library to log information and errors.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when an error occurs while retrieving the quote output, building the A3 request list, retrieving the A3 token, serializing the A3 request, sending the POST request, or deserializing the response.</exception>
         public async Task<object> GetQuoteA3Response(int quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
@@ -151,6 +206,21 @@ namespace QuoteEngineAPI.Service
         }
 
         #region Additional
+
+        /// <summary>
+        /// This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
+        /// </summary>
+        /// <returns>
+        /// Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
+        /// </returns>
+        /// <remarks>
+        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response. 
+        /// The necessary parameters for the request are taken from the _config object. 
+        /// The method is asynchronous and uses the async/await pattern.
+        /// </remarks>
+        /// <exception cref="Exception">
+        /// Logs any exception that occurs during the execution of the method and returns an empty string.
+        /// </exception>
         string GetA3Token()
         {
             try
@@ -184,7 +254,22 @@ namespace QuoteEngineAPI.Service
             return string.Empty;
         }
 
-        
+        /// <summary>
+        /// This method is used to build a list of A3Request objects from a given list of dynamic objects (_quoteList). 
+        /// Each dynamic object in the list is converted into an A3Record object and added to a temporary list (_request). 
+        /// Once the temporary list reaches a size of 200, it is converted into an A3Request object and added to the final list (a3RequestBatch). 
+        /// This process is repeated until all dynamic objects in the input list have been processed. 
+        /// Any remaining A3Record objects in the temporary list are also converted into an A3Request object and added to the final list.
+        /// </summary>
+        /// <param name="_quoteList">An IEnumerable of dynamic objects to be converted into A3Request objects.</param>
+        /// <returns>A list of A3Request objects built from the input list of dynamic objects.</returns>
+        /// <remarks>
+        /// The method assumes that the dynamic objects in the input list have all the necessary properties to create an A3Record object. 
+        /// If a property is missing or null, the corresponding property in the A3Record object will be set to null.
+        /// The method uses the RandomString function to generate a random string for the referenceId property of the A3Attributes object in each A3Record.
+        /// The method batches the A3Record objects into groups of 200 before converting them into A3Request objects. 
+        /// This is done to limit the size of each A3Request object and improve performance.
+        /// </remarks>
         List<A3Request> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList)
         {
             List<A3Request> a3RequestBatch = new();
@@ -302,6 +387,17 @@ namespace QuoteEngineAPI.Service
 
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
+
+        /// <summary>
+        /// Generates a random string of a specified length.
+        /// </summary>
+        /// <param name="size">The length of the string to be generated.</param>
+        /// <returns>A random string of the specified length.</returns>
+        /// <remarks>
+        /// The generated string can contain any character from the following pool: "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+        /// The method uses the System.Random class to generate random indexes for selecting characters from the pool.
+        /// The System.Text.StringBuilder class is used for efficient string concatenation.
+        /// </remarks>
         private string RandomString(int size)
         {
             const string pool = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -320,10 +416,29 @@ namespace QuoteEngineAPI.Service
 
     }
 
+    /// <summary>
+    /// The tempQuote class is a static class that manages a list of quote IDs. It provides a method to add a quote ID to the list.
+    /// </summary>
+    /// <remarks>
+    /// This class is static and cannot be instantiated. All members of the class are also static.
+    /// </remarks>
     public static class tempQuote
     {
+        /// <summary>
+        /// A private static list of integers that holds the quote IDs.
+        /// </summary>
         private static List<int> ListQuoteID = new List<int>();
 
+        /// <summary>
+        /// Adds a quote ID to the ListQuoteID list.
+        /// </summary>
+        /// <param name="quoteid">The quote ID to be added to the list.</param>
+        /// <returns>
+        /// Returns true if the quote ID was successfully added to the list, false if the quote ID already exists in the list.
+        /// </returns>
+        /// <remarks>
+        /// This method first checks if the quote ID already exists in the list. If it does, it returns false. If it doesn't, it adds the quote ID to the list and returns true.
+        /// </remarks>
         public static bool AddQuote(int quoteid)
         {
             if (ListQuoteID.Contains(quoteid))

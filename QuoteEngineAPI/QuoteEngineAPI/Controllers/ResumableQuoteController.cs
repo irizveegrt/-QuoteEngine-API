@@ -25,21 +25,73 @@ using EventBus.Messages.Core;
 
 namespace QuoteEngineAPI.Controllers
 {
+    /// <summary>
+    /// Controller for handling resumable quotes.
+    /// </summary>
     [Route("qeapi/ResumableQuote")]
     [ApiController]
     public class ResumableQuoteController : ControllerBase
     {
+        /// <summary>
+        /// Logger for the Quote Engine Controller.
+        /// </summary>
         private readonly ILogger<QuoteEngineController> _logger;
+
+        /// <summary>
+        /// Repository for managing quotes.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Provider for sending endpoints.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Configuration for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Service for handling automatic responses to quotes.
+        /// </summary>
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
+
+        /// <summary>
+        /// Mapper for mapping objects.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// Maximum count of quotes.
+        /// </summary>
         private static int MaxCount = 100;
+
+        /// <summary>
+        /// Stopwatch for tracking time.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Timestamp of the last call.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Dictionary for storing dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
 
+        /// <summary>
+        /// Constructor for the ResumableQuoteController.
+        /// </summary>
+        /// <param name="quoteRepository">Repository for managing quotes.</param>
+        /// <param name="logger">Logger for the Quote Engine Controller.</param>
+        /// <param name="sendEndpointProvider">Provider for sending endpoints.</param>
+        /// <param name="config">Configuration for the server.</param>
+        /// <param name="mapper">Mapper for mapping objects.</param>
+        /// <param name="quoteAutoResponseService">Service for handling automatic responses to quotes.</param>
+        /// <exception cref="ArgumentNullException">Thrown when sendEndpointProvider or mapper is null.</exception>
         public ResumableQuoteController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , ISendEndpointProvider sendEndpointProvider, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
@@ -58,10 +110,28 @@ namespace QuoteEngineAPI.Controllers
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
             }
-
-
         }
 
+        /// <summary>
+        /// This is an asynchronous method that processes a resumable quote request.
+        /// </summary>
+        /// <param name="resumableQuoteId">The ID of the resumable quote to be processed.</param>
+        /// <returns>
+        /// An IActionResult that represents the result of the resumable quote request.
+        /// If the request is successful, it returns a status of "success".
+        /// If the request fails, it returns a status of "error" along with an error message.
+        /// </returns>
+        /// <remarks>
+        /// This method first logs the receipt of the quote request.
+        /// It then checks if the resumableQuoteId is null. If it is, it logs an error and throws an exception.
+        /// If the resumableQuoteId is not null, it attempts to get the quote request ID from the quote repository.
+        /// If the quote request ID is found, it sends a request to process the address to RabbitMQ and returns a status of "success".
+        /// If the quote request ID is not found, it returns a status of "error" and an error message stating that no quote request details were found.
+        /// If any exceptions are thrown during the process, they are caught and handled appropriately, with the error message and status being returned in the IActionResult.
+        /// </remarks>
+        /// <exception cref="System.Exception">Thrown when the resumableQuoteId is null or when there is an error in getting the quote request ID from the quote repository.</exception>
+        /// <exception cref="System.AggregateException">Thrown when one or more exceptions occur during the process of getting the quote request ID or sending the request to RabbitMQ.</exception>
+        /// <exception cref="System.ComponentModel.DataAnnotations.ValidationException">Thrown when there is a validation error in the resumable quote request.</exception>     
         [HttpPost("{resumableQuoteId}")]
         async public Task<IActionResult> ResumableQuote(string resumableQuoteId)
         {

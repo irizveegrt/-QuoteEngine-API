@@ -16,38 +16,75 @@ using System.Threading.Tasks;
 using RestSharp;
 
 namespace QuoteEngineAPI.EventBusConsumer
-{ 
+{
+    /// <summary>
+    /// The ResumableQuoteEventConsumer class is responsible for consuming events related to resumable quotes. It implements the IConsumer interface for ResumableQuoteEventList.
+    /// </summary>
     public class ResumableQuoteEventConsumer : IConsumer<ResumableQuoteEventList>
     {
-        //private readonly IMediator _mediator;
+        /// <summary>
+        /// The IMapper instance used for object-object mapping.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// The ILogger instance used for logging.
+        /// </summary>
         private readonly ILogger<ResumableQuoteEventConsumer> _logger;
+
+        /// <summary>
+        /// The QuoteRepository instance used for interacting with the quote repository.
+        /// </summary>
         private readonly QuoteRepository _repository;
+
+        /// <summary>
+        /// The ISendEndpointProvider instance used for sending messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
-        private bool highPriority = false;
-        // private readonly ServerConfiguration _config;
-        private static Stopwatch stopWatch;
-        private static DateTime? lastCallTimeStamp = null;
-        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The ServerConfiguration instance used for server configuration.
+        /// </summary>
         private readonly ServerConfiguration _config;
 
-        public ResumableQuoteEventConsumer( IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ResumableQuoteEventConsumer> logger,
+        /// <summary>
+        /// The Stopwatch instance used for measuring time intervals.
+        /// </summary>
+        private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// The last call timestamp.
+        /// </summary>
+        private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// The dictionary of dependencies.
+        /// </summary>
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Initializes a new instance of the ResumableQuoteEventConsumer class.
+        /// </summary>
+        /// <param name="mapper">The IMapper instance.</param>
+        /// <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
+        /// <param name="logger">The ILogger instance.</param>
+        /// <param name="repository">The QuoteRepository instance.</param>
+        /// <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
+        /// <exception cref="ArgumentNullException">Thrown when mapper, logger, repository, or sendEndpointProvider is null.</exception>
+        public ResumableQuoteEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ResumableQuoteEventConsumer> logger,
             QuoteRepository repository,
             ISendEndpointProvider sendEndpointProvider
-           // IOptionsMonitor<ServerConfiguration> config
             )
         {
-           // _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
-            // _config = config.CurrentValue;
             Dependencies = new Dictionary<string, string>(){
-                { "Address_Service", _config.AddressUrl},
+            { "Address_Service", _config.AddressUrl},
             { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+        };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -55,6 +92,19 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This is an asynchronous method that consumes a list of ResumableQuoteEvent objects from a context. It processes each event in the list, 
+        /// retrieves related quote services from the repository, filters for DIA product type, and sends a ServiceAvailabilityDIARequestEvent for each DIA product.
+        /// </summary>
+        /// <param name="context">The context containing the list of ResumableQuoteEvent objects to be consumed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <remarks>
+        /// This method is used to process a list of ResumableQuoteEvent objects. It first wakes up downstream APIs if they are not already awake. 
+        /// Then, for each event in the list, it retrieves related quote services from the repository and filters for DIA product type. 
+        /// For each DIA product, it creates a ServiceAvailabilityDIARequestEvent and sends it to the DIAResumableQueue. 
+        /// If an exception occurs during the process, it is logged as a critical error.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when an unhandled exception occurs during the process.</exception>
         public async Task Consume(ConsumeContext<ResumableQuoteEventList> context)
         {
             try { 
@@ -132,6 +182,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+        /// <remarks>
+        /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+        /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<ResumableQuoteEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
@@ -150,6 +208,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+        /// <remarks>
+        /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<ResumableQuoteEventConsumer> _logger)
         {
             try

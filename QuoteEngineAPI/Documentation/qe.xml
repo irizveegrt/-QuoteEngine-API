@@ -1,0 +1,992 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>QuoteEngineAPI</name>
+    </assembly>
+    <members>
+        <member name="T:QuoteEngineAPI.Controllers.QuoteEngineController">
+            <summary>
+            The QuoteEngineController class is a part of the Quoting Engine API. It is responsible for handling requests related to quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._logger">
+            <summary>
+            Logger for the QuoteEngineController class.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._quoteRepository">
+            <summary>
+            Repository for managing quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._sendEndpointProvider">
+            <summary>
+            Provider for sending endpoints.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._config">
+            <summary>
+            Configuration for the server.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._quoteAutoResponseService">
+            <summary>
+            Service for handling automatic responses to quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController._mapper">
+            <summary>
+            Mapper for mapping one object to another.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.MaxCount">
+            <summary>
+            Maximum count of quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.stopWatch">
+            <summary>
+            Stopwatch for timing operations.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.lastCallTimeStamp">
+            <summary>
+            Timestamp of the last call.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.Dependencies">
+            <summary>
+            Dictionary for storing dependencies.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.#ctor(DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},AutoMapper.IMapper,QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            Constructor for the QuoteEngineController class.
+            </summary>
+            <param name="quoteRepository">Repository for managing quotes.</param>
+            <param name="logger">Logger for the QuoteEngineController class.</param>
+            <param name="sendEndpointProvider">Provider for sending endpoints.</param>
+            <param name="config">Configuration for the server.</param>
+            <param name="mapper">Mapper for mapping one object to another.</param>
+            <param name="quoteAutoResponseService">Service for handling automatic responses to quotes.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when sendEndpointProvider or mapper is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetList">
+            <summary>
+            This method is an asynchronous operation that retrieves a list of quote details from the repository.
+            </summary>
+            <returns>
+            An ActionResult that contains the list of quote details. If the operation is successful, it will return an HTTP 200 status code (Ok) along with the list of quote details.
+            </returns>
+            <remarks>
+            This method uses the HTTP GET method. It does not require any parameters. It uses the _quoteRepository object to access the GetQuoteDetails method.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetA3Output(System.Int32)">
+            <summary>
+            This asynchronous method is used to get the output of a specific quote by its ID.
+            </summary>
+            <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+            <returns>
+            An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+            </returns>
+            <remarks>
+            This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.Quote(DomainQE.Models.QuoteRequest)">
+            <summary>
+            This is an asynchronous HTTP POST method named Quote. It is used to process a quote request and save it in the database.
+            </summary>
+            <param name="request">This is an object of type QuoteRequest which contains all the necessary information for a quote request.</param>
+            <returns>
+            This method returns a Task of IActionResult. The IActionResult represents the result of an action method. 
+            The result can be a view, a text message, a binary file, a redirect, or anything else that can be written to the HTTP response body.
+            </returns>
+            <remarks>
+            This method first logs the received quote request. It then checks if the request is null or if the CustomerName or ContactName is empty, and throws an exception if any of these conditions are met.
+            It also checks if the product type is "POTS" and if the quote telephone is empty, and throws an exception if these conditions are met.
+            The method then saves the quote request in the database and checks the result. If the result indicates a duplicate request, it returns an error message.
+            If the request is valid and has been saved successfully, the method wakes up downstream APIs if they are not already awake.
+            The method then processes the locations in the request, standardizes the addresses, and sends them to a queue for further processing.
+            If any exceptions occur during this process, the method catches them and returns an appropriate error message.
+            </remarks>
+            <exception cref="T:System.AggregateException">Thrown when one or more errors occur.</exception>
+            <exception cref="T:System.Exception">Thrown when a general error occurs.</exception>
+            <exception cref="T:System.ComponentModel.DataAnnotations.ValidationException">Thrown when a validation error occurs.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.Quote(System.Int32)">
+            <summary>
+            This is a HTTP POST method that retrieves a quote response based on the provided quote ID.
+            </summary>
+            <param name="quoteId">An integer representing the ID of the quote to be retrieved.</param>
+            <returns>
+            Returns an object that contains the quote response if successful, otherwise returns an error object.
+            </returns>
+            <remarks>
+            This method logs information about the quote request and any potential errors that occur during the process.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error in retrieving the quote response.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController})">
+            <summary>
+            This method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging within the QuoteEngineController class.</param>
+            <remarks>
+            The method first checks if the lastCallTimeStamp is null, if it is, it sets the lastCallTimeStamp to the current time and calls the health check API.
+            If the lastCallTimeStamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the lastCallTimeStamp to the current time, restarts the stopwatch and calls the health check API.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController})">
+            <summary>
+            This method is used to call the health check APIs of all the dependencies of the application. 
+            It iterates through all the dependencies, logs the start of the call, makes a GET request to the health check endpoint, 
+            and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging information and errors.</param>
+            <remarks>
+            This method is used to ensure that all dependencies of the application are up and running. 
+            It does this by making a GET request to the health check endpoint of each dependency. 
+            If the status code of the response is OK, it logs a success message. 
+            If the status code is anything other than OK, it logs an error message. 
+            If an exception is thrown during the process, it logs a critical error message along with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetA3Token">
+            <summary>
+            This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
+            </summary>
+            <returns>
+            Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
+            </returns>
+            <remarks>
+            The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response.
+            The method also logs information about any exceptions that occur during the process.
+            </remarks>
+            <exception cref="T:System.Exception">
+            Throws an exception if there is a problem with the connection or if the token retrieval fails.
+            </exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetA3TokenviaProxy(System.String)">
+            <summary>
+            This method is used to get an A3 token via a proxy. It sends a POST request to the specified proxy address with the necessary parameters to authenticate and receive an access token.
+            </summary>
+            <param name="proxyAddress">The address of the proxy server through which the request is to be sent.</param>
+            <returns>
+            Returns the access token as a string if the request is successful and the status code is OK. If the request fails or the status code is not OK, it returns an empty string.
+            </returns>
+            <remarks>
+            The method uses RestSharp to create and send the request, and Newtonsoft.Json to deserialize the response. It also logs any exceptions that occur during the process.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is a problem with the connection or the request fails.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.BuildQuoteResponse(System.Collections.Generic.IEnumerable{System.Object})">
+            <summary>
+            This method is used to build an A3Request object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Request.
+            </summary>
+            <param name="_quoteList">An IEnumerable collection of dynamic objects, each representing a quote with various properties.</param>
+            <returns>An A3Request object containing an array of A3Record objects, each representing a quote from the input list.</returns>
+            <remarks>
+            The method iterates over the input quote list, for each quote it creates a new A3Record object and sets its properties based on the quote's properties.
+            The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Request object.
+            The method uses the 'RandomString' function to generate a random string for the 'referenceId' property of the A3Attributes object.
+            The method handles null values for certain properties by using the null-coalescing operator to provide a default value.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.QuoteStatus(System.Int32)">
+            <summary>
+            This method is used to get the status of a quote by its ID.
+            </summary>
+            <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+            <returns>
+            A string message indicating the status of the quote. The message includes the quote ID and whether it exists in the system.
+            </returns>
+            <remarks>
+            This method logs the status request and uses the QuoteEngineAPI to check if the quote has been added to the system.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.CallA3ViaProxy(QuoteEngineAPI.Controllers.RequestTestA3)">
+            <summary>
+            This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
+            </summary>
+            <param name="requestTestA3">An object of type RequestTestA3 that contains the details for the request to the A3 service.</param>
+            <returns>
+            This method returns an object which is the content of the response from the A3 service. If the access token is null or empty, the method will return null.
+            </returns>
+            <remarks>
+            This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
+            If the access token is not null or empty, it serializes the A3Request object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
+            The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.RandomString(System.Int32)">
+            <summary>
+            Generates a random string of a specified length.
+            </summary>
+            <param name="size">The length of the string to be generated.</param>
+            <returns>A random string of characters of the specified length.</returns>
+            <remarks>
+            The generated string consists of alphanumeric characters (both lowercase and uppercase). 
+            The characters are randomly selected from a pool of characters.
+            </remarks>
+        </member>
+        <member name="T:QuoteEngineAPI.Controllers.RequestTestA3">
+            <summary>
+            The RequestTestA3 class is a model that represents a request to test the A3 quoting system. It contains properties for the proxy URL, the A3 URL, and the quote ID.
+            </summary>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.RequestTestA3.proxyUrl">
+            <summary>
+            Gets or sets the URL of the proxy server that is used to make requests to the A3 system.
+            </summary>
+            <value>
+            A string representing the URL of the proxy server.
+            </value>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.RequestTestA3.A3URL">
+            <summary>
+            Gets or sets the URL of the A3 system. This is the endpoint that the request will be sent to.
+            </summary>
+            <value>
+            A string representing the URL of the A3 system.
+            </value>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.RequestTestA3.QuoteID">
+            <summary>
+            Gets or sets the ID of the quote that is being requested. This is used to identify the specific quote in the A3 system.
+            </summary>
+            <value>
+            An integer representing the ID of the quote.
+            </value>
+        </member>
+        <member name="T:QuoteEngineAPI.Controllers.ResumableQuoteController">
+            <summary>
+            Controller for handling resumable quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._logger">
+            <summary>
+            Logger for the Quote Engine Controller.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._quoteRepository">
+            <summary>
+            Repository for managing quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._sendEndpointProvider">
+            <summary>
+            Provider for sending endpoints.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._config">
+            <summary>
+            Configuration for the server.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._quoteAutoResponseService">
+            <summary>
+            Service for handling automatic responses to quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController._mapper">
+            <summary>
+            Mapper for mapping objects.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController.MaxCount">
+            <summary>
+            Maximum count of quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController.stopWatch">
+            <summary>
+            Stopwatch for tracking time.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController.lastCallTimeStamp">
+            <summary>
+            Timestamp of the last call.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.ResumableQuoteController.Dependencies">
+            <summary>
+            Dictionary for storing dependencies.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.ResumableQuoteController.#ctor(DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},AutoMapper.IMapper,QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            Constructor for the ResumableQuoteController.
+            </summary>
+            <param name="quoteRepository">Repository for managing quotes.</param>
+            <param name="logger">Logger for the Quote Engine Controller.</param>
+            <param name="sendEndpointProvider">Provider for sending endpoints.</param>
+            <param name="config">Configuration for the server.</param>
+            <param name="mapper">Mapper for mapping objects.</param>
+            <param name="quoteAutoResponseService">Service for handling automatic responses to quotes.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when sendEndpointProvider or mapper is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.ResumableQuoteController.ResumableQuote(System.String)">
+            <summary>
+            This is an asynchronous method that processes a resumable quote request.
+            </summary>
+            <param name="resumableQuoteId">The ID of the resumable quote to be processed.</param>
+            <returns>
+            An IActionResult that represents the result of the resumable quote request.
+            If the request is successful, it returns a status of "success".
+            If the request fails, it returns a status of "error" along with an error message.
+            </returns>
+            <remarks>
+            This method first logs the receipt of the quote request.
+            It then checks if the resumableQuoteId is null. If it is, it logs an error and throws an exception.
+            If the resumableQuoteId is not null, it attempts to get the quote request ID from the quote repository.
+            If the quote request ID is found, it sends a request to process the address to RabbitMQ and returns a status of "success".
+            If the quote request ID is not found, it returns a status of "error" and an error message stating that no quote request details were found.
+            If any exceptions are thrown during the process, they are caught and handled appropriately, with the error message and status being returned in the IActionResult.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when the resumableQuoteId is null or when there is an error in getting the quote request ID from the quote repository.</exception>
+            <exception cref="T:System.AggregateException">Thrown when one or more exceptions occur during the process of getting the quote request ID or sending the request to RabbitMQ.</exception>
+            <exception cref="T:System.ComponentModel.DataAnnotations.ValidationException">Thrown when there is a validation error in the resumable quote request.</exception>     
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer">
+            <summary>
+            The AddressResponseEventConsumer class is responsible for consuming the AddressStandardizeResponseEventList from the context. It processes the list of events, updates the status of quotes and products, and sends appropriate messages to various queues for further processing.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._mapper">
+            <summary>
+            The IMapper interface is used to map one object to another. In this case, it is used to map the AddressStandardizeResponseEventList to the Quote object.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._logger">
+            <summary>
+            The ILogger interface is used to log information about the application's runtime behavior.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._repository">
+            <summary>
+            The QuoteRepository is used to interact with the database and perform CRUD operations on the Quote object.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._sendEndpointProvider">
+            <summary>
+            The ISendEndpointProvider interface is used to send messages to the message bus.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._config">
+            <summary>
+            The ServerConfiguration object is used to get the configuration settings from the appsettings.json file.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.highPriority">
+            <summary>
+            A boolean value to determine if the process is of high priority.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.stopWatch">
+            <summary>
+            A Stopwatch object to measure the time taken by the process.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.lastCallTimeStamp">
+            <summary>
+            The last time the process was called.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.Dependencies">
+            <summary>
+            A dictionary to hold the dependencies of the process.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer},DomainQE.Repositories.QuoteRepository,MassTransit.ISendEndpointProvider)">
+            <summary>
+            The AddressResponseEventConsumer constructor is used to initialize the IMapper, ILogger, QuoteRepository, ISendEndpointProvider, and ServerConfiguration objects.
+            </summary>
+            <param name="mapper">The IMapper object used to map one object to another.</param>
+            <param name="config">The IOptionsMonitor object used to get the configuration settings from the appsettings.json file.</param>
+            <param name="logger">The ILogger object used to log information about the application's runtime behavior.</param>
+            <param name="repository">The QuoteRepository object used to interact with the database and perform CRUD operations on the Quote object.</param>
+            <param name="sendEndpointProvider">The ISendEndpointProvider object used to send messages to the message bus.</param>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.AddressStandardizeResponseEventList})">
+            <summary>
+            This asynchronous method is used to consume the AddressStandardizeResponseEventList from the context. It processes the list of events, updates the status of quotes and products, and sends appropriate messages to various queues for further processing.
+            </summary>
+            <param name="context">The ConsumeContext containing the AddressStandardizeResponseEventList to be processed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method performs several operations including:
+            - Waking up downstream APIs if they are not already awake.
+            - Checking the results of each event in the list and updating the status of the corresponding quote and product.
+            - Sending messages to various queues for further processing based on the product type and other conditions.
+            - Logging information and critical errors.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an unhandled exception occurs during the processing of the events.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer">
+            <summary>
+            The ResumableQuoteEventConsumer class is responsible for consuming events related to resumable quotes. It implements the IConsumer interface for ResumableQuoteEventList.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer._mapper">
+            <summary>
+            The IMapper instance used for object-object mapping.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer._logger">
+            <summary>
+            The ILogger instance used for logging.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer._repository">
+            <summary>
+            The QuoteRepository instance used for interacting with the quote repository.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer._sendEndpointProvider">
+            <summary>
+            The ISendEndpointProvider instance used for sending messages to an endpoint.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer._config">
+            <summary>
+            The ServerConfiguration instance used for server configuration.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.stopWatch">
+            <summary>
+            The Stopwatch instance used for measuring time intervals.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.lastCallTimeStamp">
+            <summary>
+            The last call timestamp.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.Dependencies">
+            <summary>
+            The dictionary of dependencies.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer},DomainQE.Repositories.QuoteRepository,MassTransit.ISendEndpointProvider)">
+            <summary>
+            Initializes a new instance of the ResumableQuoteEventConsumer class.
+            </summary>
+            <param name="mapper">The IMapper instance.</param>
+            <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
+            <param name="logger">The ILogger instance.</param>
+            <param name="repository">The QuoteRepository instance.</param>
+            <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when mapper, logger, repository, or sendEndpointProvider is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ResumableQuoteEventList})">
+            <summary>
+            This is an asynchronous method that consumes a list of ResumableQuoteEvent objects from a context. It processes each event in the list, 
+            retrieves related quote services from the repository, filters for DIA product type, and sends a ServiceAvailabilityDIARequestEvent for each DIA product.
+            </summary>
+            <param name="context">The context containing the list of ResumableQuoteEvent objects to be consumed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method is used to process a list of ResumableQuoteEvent objects. It first wakes up downstream APIs if they are not already awake. 
+            Then, for each event in the list, it retrieves related quote services from the repository and filters for DIA product type. 
+            For each DIA product, it creates a ServiceAvailabilityDIARequestEvent and sends it to the DIAResumableQueue. 
+            If an exception occurs during the process, it is logged as a critical error.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an unhandled exception occurs during the process.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ResumableQuoteEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer">
+            <summary>
+            This class is responsible for consuming the ConnectedToFiberBroadbandResponseEvent. It is part of the Service Availability API and is used to check the availability of broadband services at a specific address.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer._mapper">
+            <summary>
+            An instance of IMapper used to map objects.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer._logger">
+            <summary>
+            An instance of ILogger used for logging.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer._quoteAutoResponseService">
+            <summary>
+            An instance of QuoteAutoResponseService used to handle automatic responses for quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.stopWatch">
+            <summary>
+            A Stopwatch instance used to measure the time taken for operations.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.lastCallTimeStamp">
+            <summary>
+            The timestamp of the last call made.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.Dependencies">
+            <summary>
+            A dictionary of dependencies required by the service.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer._config">
+            <summary>
+            An instance of ServerConfiguration used to access server configuration settings.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer},QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            Initializes a new instance of the ServiceAvailabilityBBResponseEventConsumer class.
+            </summary>
+            <param name="mapper">An instance of IMapper.</param>
+            <param name="config">An instance of IOptionsMonitor&lt;ServerConfiguration&gt;.</param>
+            <param name="logger">An instance of ILogger&lt;ServiceAvailabilityBBResponseEventConsumer&gt;.</param>
+            <param name="quoteAutoResponseService">An instance of QuoteAutoResponseService.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when mapper, logger or quoteAutoResponseService is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent})">
+            <summary>
+            This method is used to consume the ConnectedToFiberBroadbandResponseEvent from the context. It checks if the downstream APIs are awake and if not, it wakes them up. 
+            It then logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
+            </summary>
+            <param name="context">The context of the ConnectedToFiberBroadbandResponseEvent that is to be consumed.</param>
+            <returns>
+            This is an asynchronous method and returns a Task. The actual return type is void as nothing is returned by this method.
+            </returns>
+            <remarks>
+            This method is used to handle the ConnectedToFiberBroadbandResponseEvent. It first checks if the downstream APIs are awake and if not, it wakes them up. 
+            It then checks if the context or the message in the context is null. If either is null, it logs the information and returns. 
+            If both are not null, it logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
+            </remarks>
+            <exception cref="T:System.Exception">This method catches general exceptions and logs the message of the exception.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityBBResponseEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer">
+            <summary>
+            The ServiceAvailabilityDIAResponseEventConsumer class is responsible for consuming the ServiceAvailabilityDIAResponseEvent. 
+            It is part of the Quoting Engine API and is used to check the availability of services from various carriers at a given address.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer},QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            The constructor for the ServiceAvailabilityDIAResponseEventConsumer class.
+            </summary>
+            <param name="mapper">An IMapper object used to map the response from the service availability check to the appropriate format.</param>
+            <param name="config">An IOptionsMonitor object used to monitor changes in the ServerConfiguration.</param>
+            <param name="logger">An ILogger object used for logging any information, warnings, or errors that occur during the execution of the program.</param>
+            <param name="quoteAutoResponseService">A QuoteAutoResponseService object used to automatically generate a quote based on the service availability check.</param>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent})">
+            <summary>
+            This asynchronous method consumes the context of the ServiceAvailabilityDIAResponseEvent. It checks and wakes up downstream APIs if they are not already awake. 
+            It logs information about the context and the message it contains. If the context or the message is null, it logs this information and returns. 
+            If the context and the message are not null, it checks and sends a quote response. It logs the information about the successful consumption of the event and the response it contains.
+            </summary>
+            <param name="context">The context of the ServiceAvailabilityDIAResponseEvent that is to be consumed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method is used to consume the context of the ServiceAvailabilityDIAResponseEvent. It is important to note that if the context or the message it contains is null, the method will log this information and return.
+            If the context and the message are not null, the method will check and send a quote response. It will log the information about the successful consumption of the event and the response it contains.
+            If an exception occurs during the execution of this method, it will be caught and logged as a critical error.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an unhandled exception occurs during the execution of the method.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityDIAResponseEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer">
+            <summary>
+            The ServiceAvailabilityResponseEventConsumer class is responsible for consuming the ServiceAvailabilityResponseEvent. 
+            It uses the IMapper interface to map objects and ILogger interface for logging. 
+            It also uses the QuoteAutoResponseService for handling auto responses related to quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer._mapper">
+            <summary>
+            The IMapper interface instance used for object-object mapping.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer._logger">
+            <summary>
+            The ILogger interface instance used for logging.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer._quoteAutoResponseService">
+            <summary>
+            The QuoteAutoResponseService instance used for handling auto responses related to quotes.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.stopWatch">
+            <summary>
+            The Stopwatch instance used for measuring time intervals.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.lastCallTimeStamp">
+            <summary>
+            The last call timestamp.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.Dependencies">
+            <summary>
+            The dictionary of dependencies.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer._config">
+            <summary>
+            The ServerConfiguration instance used for server configurations.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer},QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            Initializes a new instance of the ServiceAvailabilityResponseEventConsumer class.
+            </summary>
+            <param name="mapper">The IMapper instance.</param>
+            <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
+            <param name="logger">The ILogger instance.</param>
+            <param name="quoteAutoResponseService">The QuoteAutoResponseService instance.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when mapper or logger is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityResponseEvent})">
+            <summary>
+            This is an asynchronous method that consumes a ServiceAvailabilityResponseEvent from a ConsumeContext. 
+            It checks and wakes up downstream APIs if they are not already awake. 
+            It also logs information about the context and the message it contains.
+            </summary>
+            <param name="context">The ConsumeContext that contains the ServiceAvailabilityResponseEvent to be consumed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method is used in cases where the Queue for DIA is backlogged for 20+ minutes and the address API will fall asleep.
+            It logs information about the context and the message it contains. 
+            If the context or the message is null, it logs this information and returns.
+            If the context and the message are not null, it logs the start of the consumption process, 
+            checks and sends a quote response based on the QuoteRequestId in the message, 
+            and logs the successful consumption of the ServiceAvailabilityResponseEvent.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an unhandled exception occurs during the execution of the method.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityResponseEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer">
+            <summary>
+            The ServiceAvailabilityPOTSResponseEventConsumer class is responsible for consuming the ServiceAvailabilityPOTSResponseEvent. 
+            It uses the Mediator design pattern to handle requests and responses. 
+            It also uses the AutoMapper library to map between objects, and the ILogger interface for logging.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer._mapper">
+            <summary>
+            The AutoMapper instance used for object-object mapping.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer._logger">
+            <summary>
+            The ILogger instance used for logging.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer._quoteAutoResponseService">
+            <summary>
+            The QuoteAutoResponseService instance used for handling quote auto responses.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.stopWatch">
+            <summary>
+            The Stopwatch instance used for timing operations.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.lastCallTimeStamp">
+            <summary>
+            The last call timestamp.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.Dependencies">
+            <summary>
+            The dependencies dictionary.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer._config">
+            <summary>
+            The server configuration instance.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer},QuoteEngineAPI.Service.QuoteAutoResponseService)">
+            <summary>
+            Initializes a new instance of the ServiceAvailabilityPOTSResponseEventConsumer class.
+            </summary>
+            <param name="mapper">The AutoMapper instance.</param>
+            <param name="config">The IOptionsMonitor instance for server configuration.</param>
+            <param name="logger">The ILogger instance.</param>
+            <param name="quoteAutoResponseService">The QuoteAutoResponseService instance.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when mapper or logger is null.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent})">
+            <summary>
+            This is an asynchronous method that consumes a message from the context of the ServiceAvailabilityPOTSResponseEvent.
+            </summary>
+            <param name="context">The context of the ServiceAvailabilityPOTSResponseEvent that contains the message to be consumed.</param>
+            <returns>
+            This is an asynchronous operation and returns a Task that represents the asynchronous operation.
+            </returns>
+            <remarks>
+            This method first checks and wakes up downstream APIs if they are not already awake. This is a case where the Queue for DIA is backlogged for 20+ min and the address API will fall asleep.
+            It then logs information about the context and the message it contains. If the context or the message is null, it logs the information and returns.
+            If the context and the message are not null, it logs the information about the start of the consumption of the Service Availability Event RESPONSE and then checks and sends a quote response using the _quoteAutoResponseService.
+            After the quote response is sent, it logs the information about the successful consumption of the Service Availability Response Event.
+            </remarks>
+            <exception cref="T:System.Exception">This method catches and logs any unhandled exceptions that occur during the execution of the method.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.ServiceAvailabilityPOTSResponseEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:QuoteEngineAPI.Service.QuoteAutoResponseService">
+            <summary>
+            The QuoteAutoResponseService class is responsible for handling the automatic response of quotes. It checks the status of a quote and sends a response based on the status.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._logger">
+            <summary>
+            A logger instance used to log events or issues at different levels of the application.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._quoteRepository">
+            <summary>
+            An instance of the QuoteRepository class used to interact with the quote database.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._config">
+            <summary>
+            An instance of the ServerConfiguration class used to get the server configuration settings.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository)">
+            <summary>
+            Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
+            </summary>
+            <param name="logger">The logger to be used by the service.</param>
+            <param name="config">The configuration to be used by the service.</param>
+            <param name="quoteRepository">The quote repository to be used by the service.</param>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.CheckAndSendQuoteResponse(System.Int32)">
+            <summary>
+            This asynchronous method checks the status of a quote and sends a response based on the status.
+            </summary>
+            <param name="quoteId">The unique identifier of the quote to be checked.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a string that indicates the status of the quote:
+            "SentToA3" if the quote has been sent to A3,
+            "SendingtoA3Error" if there was an error while sending the quote to A3,
+            "ReadyButError" if the quote is ready but an error occurred,
+            "NotReadyYet" if the quote is not ready yet.
+            </returns>
+            <remarks>
+            This method first retrieves the quote from the database using the provided quoteId. It then checks if all products associated with the quote have a status of "CompletedPIM". 
+            If not, it checks if any product has a status that indicates it is pending. If all products are "CompletedPIM" or none are pending, the quote is added to the QuoteEngineAPI service.
+            If the quote is successfully added, the method updates the quote status based on the product statuses. If all products are "CompletedPIM", the quote status is updated to "CompletedPricing".
+            If not, the method removes all products of type "VOC" from the quote and checks if there are any products left. If there are no products left, the quote status is updated to "CompletedPricing".
+            If there are products left, the quote status is updated to "ManualReviewNeeded". The method then attempts to get a response from A3 for the quote. If a response is received, the quote status is updated to "SentToA3" and "SentToA3" is returned.
+            If no response is received, "SendingtoA3Error" is returned. If an error occurs at any point during this process, "ReadyButError" is returned. If the quote is not ready to be added to the QuoteEngineAPI service, "NotReadyYet" is returned.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetQuoteA3Response(System.Int32)">
+            <summary>
+            This asynchronous method is used to get the A3 response for a given quote. It first logs the request, then attempts to retrieve the quote output from the repository.
+            If the quote output is found, it builds a list of A3 requests from the quote output and retrieves an A3 token.
+            If the token is not null or empty, it serializes each A3 request to JSON, logs the payload, and sends a POST request to the A3 service with the serialized request in the body.
+            It then deserializes the response, logs the response content, and adds the response content to a list.
+            If any A3 responses were received, it returns the list of response contents; otherwise, it returns null.
+            If an exception is thrown at any point, it logs the error and returns null.
+            </summary>
+            <param name="quoteId">The ID of the quote for which to get the A3 response.</param>
+            <returns>A task that represents the asynchronous operation. The task result is a list of A3 response contents if any were received, or null otherwise.</returns>
+            <remarks>
+            This method uses the Newtonsoft.Json library to serialize and deserialize JSON, and the RestSharp library to send HTTP requests.
+            It also uses the Microsoft.Extensions.Logging library to log information and errors.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when an error occurs while retrieving the quote output, building the A3 request list, retrieving the A3 token, serializing the A3 request, sending the POST request, or deserializing the response.</exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetA3Token">
+            <summary>
+            This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
+            </summary>
+            <returns>
+            Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
+            </returns>
+            <remarks>
+            The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response. 
+            The necessary parameters for the request are taken from the _config object. 
+            The method is asynchronous and uses the async/await pattern.
+            </remarks>
+            <exception cref="T:System.Exception">
+            Logs any exception that occurs during the execution of the method and returns an empty string.
+            </exception>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.BuildQuoteResponseList(System.Collections.Generic.IEnumerable{System.Object})">
+            <summary>
+            This method is used to build a list of A3Request objects from a given list of dynamic objects (_quoteList). 
+            Each dynamic object in the list is converted into an A3Record object and added to a temporary list (_request). 
+            Once the temporary list reaches a size of 200, it is converted into an A3Request object and added to the final list (a3RequestBatch). 
+            This process is repeated until all dynamic objects in the input list have been processed. 
+            Any remaining A3Record objects in the temporary list are also converted into an A3Request object and added to the final list.
+            </summary>
+            <param name="_quoteList">An IEnumerable of dynamic objects to be converted into A3Request objects.</param>
+            <returns>A list of A3Request objects built from the input list of dynamic objects.</returns>
+            <remarks>
+            The method assumes that the dynamic objects in the input list have all the necessary properties to create an A3Record object. 
+            If a property is missing or null, the corresponding property in the A3Record object will be set to null.
+            The method uses the RandomString function to generate a random string for the referenceId property of the A3Attributes object in each A3Record.
+            The method batches the A3Record objects into groups of 200 before converting them into A3Request objects. 
+            This is done to limit the size of each A3Request object and improve performance.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.RandomString(System.Int32)">
+            <summary>
+            Generates a random string of a specified length.
+            </summary>
+            <param name="size">The length of the string to be generated.</param>
+            <returns>A random string of the specified length.</returns>
+            <remarks>
+            The generated string can contain any character from the following pool: "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+            The method uses the System.Random class to generate random indexes for selecting characters from the pool.
+            The System.Text.StringBuilder class is used for efficient string concatenation.
+            </remarks>
+        </member>
+        <member name="T:QuoteEngineAPI.Service.tempQuote">
+            <summary>
+            The tempQuote class is a static class that manages a list of quote IDs. It provides a method to add a quote ID to the list.
+            </summary>
+            <remarks>
+            This class is static and cannot be instantiated. All members of the class are also static.
+            </remarks>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.tempQuote.ListQuoteID">
+            <summary>
+            A private static list of integers that holds the quote IDs.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.tempQuote.AddQuote(System.Int32)">
+            <summary>
+            Adds a quote ID to the ListQuoteID list.
+            </summary>
+            <param name="quoteid">The quote ID to be added to the list.</param>
+            <returns>
+            Returns true if the quote ID was successfully added to the list, false if the quote ID already exists in the list.
+            </returns>
+            <remarks>
+            This method first checks if the quote ID already exists in the list. If it does, it returns false. If it doesn't, it adds the quote ID to the list and returns true.
+            </remarks>
+        </member>
+    </members>
+</doc>

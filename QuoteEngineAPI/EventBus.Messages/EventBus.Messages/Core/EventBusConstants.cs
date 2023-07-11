@@ -6,49 +6,109 @@ using System.Threading.Tasks;
 
 namespace EventBus.Messages.Core
 {
-	public static class EventBusConstants
-	{
-		public const string AddressQueue = "address-queue";
+    /// <summary>
+    /// A static class that contains constant string values representing the names of various queues used in the event bus system.
+    /// </summary>
+    public static class EventBusConstants
+    {
+        /// <summary>
+        /// Represents the name of the address queue.
+        /// </summary>
+        public const string AddressQueue = "address-queue";
 
-		public const string ServiceDIAQueue = "dia-queue";
+        /// <summary>
+        /// Represents the name of the DIA service queue.
+        /// </summary>
+        public const string ServiceDIAQueue = "dia-queue";
 
-		public const string ServiceDIAHPQueue = "dia-queue-high-priority";
+        /// <summary>
+        /// Represents the name of the high priority DIA service queue.
+        /// </summary>
+        public const string ServiceDIAHPQueue = "dia-queue-high-priority";
 
-		public const string AddressResponseQueue = "address-queue-response";
+        /// <summary>
+        /// Represents the name of the address response queue.
+        /// </summary>
+        public const string AddressResponseQueue = "address-queue-response";
 
-		public const string ServiceResponseDIAQueue = "dia-queue-response";
+        /// <summary>
+        /// Represents the name of the DIA service response queue.
+        /// </summary>
+        public const string ServiceResponseDIAQueue = "dia-queue-response";
 
-		public const string ServiceBBQueue = "bb-queue";
+        /// <summary>
+        /// Represents the name of the BB service queue.
+        /// </summary>
+        public const string ServiceBBQueue = "bb-queue";
 
-		public const string ServiceBBHPQueue = "bb-queue-high-priority";
+        /// <summary>
+        /// Represents the name of the high priority BB service queue.
+        /// </summary>
+        public const string ServiceBBHPQueue = "bb-queue-high-priority";
 
-		public const string ServiceResponseBBQueue = "bb-queue-response";
+        /// <summary>
+        /// Represents the name of the BB service response queue.
+        /// </summary>
+        public const string ServiceResponseBBQueue = "bb-queue-response";
 
+        /// <summary>
+        /// Represents the name of the POTS service queue.
+        /// </summary>
         public const string ServicePOTSQueue = "POTS-queue";
 
+        /// <summary>
+        /// Represents the name of the POTS service response queue.
+        /// </summary>
         public const string ServiceResponsePOTSQueue = "POTS-queue-response";
 
-        //Other queue and response queues
+        /// <summary>
+        /// Represents the name of the consolidated service response queue.
+        /// </summary>
         public const string ServiceResponseQueue = "Consolidated-queue-response";
 
+        /// <summary>
+        /// Represents the name of the equipment service queue.
+        /// </summary>
         public const string ServiceEqupimentQueue = "equ-queue";
 
-		public const string ServiceGridQueue = "grid-queue";
+        /// <summary>
+        /// Represents the name of the grid service queue.
+        /// </summary>
+        public const string ServiceGridQueue = "grid-queue";
 
-		public const string ServiceVoipQueue = "VOIP-queue";
+        /// <summary>
+        /// Represents the name of the VOIP service queue.
+        /// </summary>
+        public const string ServiceVoipQueue = "VOIP-queue";
 
+        /// <summary>
+        /// Represents the name of the mobility service queue.
+        /// </summary>
         public const string ServiceMobilityQueue = "Mobility-queue";
 
+        /// <summary>
+        /// Represents the name of the VOC service queue.
+        /// </summary>
         public const string ServiceVOCQueue = "voc-queue";
 
-        //Resumability Queue
-
+        /// <summary>
+        /// Represents the name of the resumable queue.
+        /// </summary>
         public const string ResumableQueue = "resumable-queue";
 
-		public const string ResumableResponseQueue = "resumable-response-queue";
+        /// <summary>
+        /// Represents the name of the resumable response queue.
+        /// </summary>
+        public const string ResumableResponseQueue = "resumable-response-queue";
 
-		public const string DIAResumableQueue = "dia-resumable-queue";
+        /// <summary>
+        /// Represents the name of the DIA resumable queue.
+        /// </summary>
+        public const string DIAResumableQueue = "dia-resumable-queue";
 
+        /// <summary>
+        /// Represents the name of the edge boot queue.
+        /// </summary>
         public const string EdgeBootQueue = "edge-boot-queue";
     }
 }

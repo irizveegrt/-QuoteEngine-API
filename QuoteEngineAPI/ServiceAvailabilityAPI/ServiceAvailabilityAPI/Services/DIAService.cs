@@ -31,21 +31,61 @@ namespace ServiceAvailabilityAPI.Services
     public class DIAService
     {
         #region Fields
+        /// <summary>
+        /// Represents a mechanism for logging. This is a read-only field.
+        /// </summary>
         private readonly ILogger<DIAService> _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings. This is a read-only field.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Represents the repository of quotes. This is a read-only field.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents the repository of Dedicated Internet Access (DIA). This is a read-only field.
+        /// </summary>
         private readonly DIARepository _diaRepository;
+
+        /// <summary>
+        /// Represents the PIM service. This is a read-only field.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Represents a stopwatch for measuring the time taken by operations. This is a read-write field.
+        /// </summary>
         private Stopwatch _operationStopWatch;
+
+        /// <summary>
+        /// Represents a flag indicating whether the current process should be stopped. This is a read-write field.
+        /// </summary>
         private bool _stopCurrentProcess;
+
+        /// <summary>
+        /// Represents a timer. This is a read-write field.
+        /// </summary>
         private System.Timers.Timer aTimer = null;
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DIAService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger.</param>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="quoteRepository">The repository of quotes.</param>
+        /// <param name="networkIntelligenceRepository">The repository of network intelligence.</param>
+        /// <param name="diaRepository">The repository of Dedicated Internet Access (DIA).</param>
+        /// <param name="pimService">The PIM service.</param>
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
-            DIARepository diaRepository,PimService pimService)
+            DIARepository diaRepository, PimService pimService)
         {
-            _logger = logger; 
-            _config = config.CurrentValue; 
+            _logger = logger;
+            _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _diaRepository = diaRepository;
             _pimService = pimService;

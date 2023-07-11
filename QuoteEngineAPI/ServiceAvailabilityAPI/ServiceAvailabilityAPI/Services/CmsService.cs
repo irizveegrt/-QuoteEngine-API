@@ -26,19 +26,51 @@ namespace ServiceAvailabilityAPI.Services
     public class CmsService
     {
         #region Fields
+        /// <summary>
+        /// Represents a type used to perform logging.
+        /// </summary>
         private readonly ILogger<NetworkIntelligenceService> _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Represents the repository that contains quote data.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents the repository that contains broadband data.
+        /// </summary>
         private readonly BroadbandRepository _broadbandRepository;
+
+        /// <summary>
+        /// Represents the repository that contains POTS (Plain Old Telephone Service) data.
+        /// </summary>
         private readonly POTSRepository _potsRepository;
+
+        /// <summary>
+        /// Represents the client used to interact with the CMS (Cost Management System) API.
+        /// </summary>
         private readonly CmsApiClient _cmsApiClient;
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CmsService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger used to perform logging.</param>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="quoteRepository">The repository that contains quote data.</param>
+        /// <param name="broadbandRepository">The repository that contains broadband data.</param>
+        /// <param name="cmsApiClient">The client used to interact with the CMS API.</param>
+        /// <param name="potsRepository">The repository that contains POTS data.</param>
         public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
         {
-            _logger = logger; 
+            _logger = logger;
             _config = config.CurrentValue;
-            _quoteRepository = quoteRepository; 
+            _quoteRepository = quoteRepository;
             _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
             _potsRepository = potsRepository;
@@ -372,7 +404,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results of the query. Default value is true.</param>
-        /// <returns>A Task<bool> representing the success or failure of the query.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the success or failure of the query.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the location ID of the connectedToFiberBroadbandEvent.
@@ -706,7 +738,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for equipment information.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results of the CMS API query. Default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -850,7 +882,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for.</param>
         /// <param name="updateSql">Optional parameter to specify whether to update the SQL database with the results. Default is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the operation is successful, false otherwise.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the operation is successful, false otherwise.</returns>
         /// <remarks>
         /// This function performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -1152,7 +1184,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for EPIK product details.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results. Default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -1594,7 +1626,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Retrieves CMS product details from the broadband repository.

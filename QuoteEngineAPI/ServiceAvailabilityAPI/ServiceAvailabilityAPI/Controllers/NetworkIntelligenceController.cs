@@ -20,17 +20,62 @@ using ServiceAvailabilityAPI.Services;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
+    /// <summary>
+    /// This is the main controller for the Network Intelligence API. It handles all incoming HTTP requests and routes them to the appropriate services.
+    /// </summary>
     [ApiController]
     [Route("api/networkintelligence")]
     public class NetworkIntelligenceController : ControllerBase
     {
+        #region Fields
+
+        /// <summary>
+        /// The logger service, used for logging any events, errors or information regarding the operations of the Network Intelligence API.
+        /// </summary>
+        private readonly ILogger<NetworkIntelligenceController> _logger;
+
+        /// <summary>
+        /// The server configuration object, which holds all the necessary configuration values for the server.
+        /// </summary>
+        private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The Network Intelligence service, which contains the business logic for handling and processing network intelligence data.
+        /// </summary>
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
+        /// The Quote Repository, which is responsible for managing and storing all the quote data.
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// The CMS API client, which is used to interact with the CMS API.
+        /// </summary>
+        private readonly CmsApiClient _cmsApiClient;
+
+        /// <summary>
+        /// The CMS service, which contains the business logic for handling and processing CMS data.
+        /// </summary>
+        private readonly CmsService _cmsService;
+        #endregion
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NetworkIntelligenceController"/> class.
+        /// </summary>
+        /// <param name="logger">The logger service.</param>
+        /// <param name="config">The server configuration.</param>
+        /// <param name="networkIntelligenceService">The network intelligence service.</param>
+        /// <param name="quoteRepository">The quote repository.</param>
+        /// <param name="cmsApiClient">The CMS API client.</param>
+        /// <param name="cmsService">The CMS service.</param>
         public NetworkIntelligenceController(ILogger<NetworkIntelligenceController> logger, IOptionsMonitor<ServerConfiguration> config, NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CmsApiClient cmsApiClient, CmsService cmsService)
         {
-            _logger = logger; 
-            _config = config.CurrentValue; 
-            _networkIntelligenceService = networkIntelligenceService; 
+            _logger = logger;
+            _config = config.CurrentValue;
+            _networkIntelligenceService = networkIntelligenceService;
             _quoteRepository = quoteRepository;
-            _cmsApiClient = cmsApiClient; 
+            _cmsApiClient = cmsApiClient;
             _cmsService = cmsService;
         }
 
@@ -232,15 +277,6 @@ namespace ServiceAvailabilityAPI.Controllers
             return connectedToFiberBroadbandEvent;
         }
         #endregion
-
-        #region Fields
-        private readonly ILogger<NetworkIntelligenceController> _logger;
-        private readonly ServerConfiguration _config;
-        private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly QuoteRepository _quoteRepository;
-        private readonly CmsApiClient _cmsApiClient;
-        private readonly CmsService _cmsService;
-        #endregion 
     }
 
     #region Override Model
