@@ -15,17 +15,61 @@ using System.Threading.Tasks;
 
 namespace DomainQE.Repositories
 {
+    /// <summary>
+    /// Represents the QuoteRepository class which is responsible for managing the quotes in the database.
+    /// </summary>
+    /// <remarks>
+    /// The QuoteRepository class provides methods for adding, updating, deleting and retrieving quotes from the database.
+    /// It uses the DatabaseOptions to configure the connection to the database and ILogger for logging.
+    /// </remarks>
     public class QuoteRepository
     {
-		private DatabaseOptions _databaseOptions;
-		private ILogger _logger;
+        /// <summary>
+        /// Gets or sets the DatabaseOptions for the QuoteRepository.
+        /// </summary>
+        /// <value>
+        /// The DatabaseOptions that contains the configurations for the database.
+        /// </value>
+        private DatabaseOptions _databaseOptions;
+        /// <summary>
+        /// Gets or sets the ILogger for the QuoteRepository.
+        /// </summary>
+        /// <value>
+        /// The ILogger that is used for logging any information, warnings, or errors that occur during the execution of the program.
+        /// </value>
+        private ILogger _logger;
 
-		public QuoteRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QuoteRepository"/> class.
+        /// </summary>
+        /// <param name="databaseOptions">Provides the configurations for the database.</param>
+        /// <param name="loggerFactory">The factory that creates instances of <see cref="ILogger"/> class.</param>
+        /// <remarks>
+        /// This constructor is used to initialize the database options and logger for the QuoteRepository class.
+        /// The database options are used to configure the connection to the database.
+        /// The logger is used to log any information, warnings, or errors that occur during the execution of the program.
+        /// </remarks>
+        public QuoteRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
 		{
 			_databaseOptions = databaseOptions.Value;
 			_logger = loggerFactory.CreateLogger<QuoteRepository>();
 		}
-		public async Task UpdateQuoteStatus(int quoteid, string status)
+
+        /// <summary>
+        /// Asynchronously updates the status of a quote in the database.
+        /// </summary>
+        /// <param name="quoteid">The ID of the quote to be updated. This should be a positive integer.</param>
+        /// <param name="status">The new status to be set for the quote. This should be a non-empty string.</param>
+        /// <returns>
+        /// This method does not return a value. It is an asynchronous operation that updates the status of a quote in the database.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure in the database. It first checks if the provided quote ID and status are valid.
+        /// If they are not, it logs an error and returns without making any changes. If they are valid, it creates a new DynamicParameters object and adds the quote ID and status to it.
+        /// It also adds some additional parameters that are required by the stored procedure. It then opens a new SQL connection and executes the stored procedure.
+        /// After the stored procedure has been executed, it checks if there were any errors. If there were, it logs the error information and returns.
+        /// </remarks>
+        public async Task UpdateQuoteStatus(int quoteid, string status)
 		{
 			if (quoteid <= 0 || string.IsNullOrEmpty(status) )
 			{
@@ -59,7 +103,20 @@ namespace DomainQE.Repositories
 			return;
 		}
 
-		public async Task<List<QuoteRequestUI>> GetQuoteDetails()
+        /// <summary>
+        /// This asynchronous method retrieves quote details from the database and maps them into a hierarchical structure.
+        /// </summary>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a list of QuoteRequestUI objects.
+        /// </returns>
+        /// <remarks>
+        /// This method connects to the database using a connection string stored in _databaseOptions.QuoteSqlServerConnectionString.
+        /// It then executes a SQL query to retrieve quote details, including quote request, location, and product information.
+        /// The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects, 
+        /// and each LocationUI object contains a list of ProductUI objects. This creates a hierarchical structure of the data.
+        /// If a quote, location, or product already exists in the list, it is not added again, preventing duplicates.
+        /// </remarks>
+        public async Task<List<QuoteRequestUI>> GetQuoteDetails()
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{
@@ -209,8 +266,19 @@ namespace DomainQE.Repositories
 			}
 		}
 
-
-		public async Task<List<QuoteRequestUI>> GetQuoteDetails(string quoteId)
+        /// <summary>
+        /// This asynchronous method retrieves quote details from the database using the provided quote ID.
+        /// </summary>
+        /// <param name="quoteId">The ID of the quote for which details are to be retrieved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a list of QuoteRequestUI objects, each representing a quote request with its associated details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a SQL query that retrieves quote details from multiple related tables in the database. The results are then mapped to a list of QuoteRequestUI objects.
+        /// Each QuoteRequestUI object includes details about the quote request, its associated locations, and the products related to each location.
+        /// The method checks for existing quote requests, locations, and products in the list before adding new ones to avoid duplicates.
+        /// </remarks>
+        public async Task<List<QuoteRequestUI>> GetQuoteDetails(string quoteId)
 		{
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{
@@ -361,7 +429,22 @@ namespace DomainQE.Repositories
 			}
 		}
 
-		public async Task UpdateQuoteDetailStatus(int quoteid, string status)
+        /// <summary>
+        /// Asynchronously updates the status of a specific quote detail in the database.
+        /// </summary>
+        /// <param name="quoteid">The ID of the quote detail to be updated. This should be a positive integer.</param>
+        /// <param name="status">The new status to be set for the quote detail. This should be a non-empty string.</param>
+        /// <returns>
+        /// This method does not return a value. If the operation is successful, the status of the quote detail in the database is updated.
+        /// </returns>
+        /// <remarks>
+        /// This method uses the Dapper library to execute a stored procedure in the SQL Server database. The stored procedure is named "Quoting.Quote.UpdateQuoteLocationProductStatus".
+        /// The method also logs any errors that occur during the execution of the stored procedure, including invalid parameters and database errors.
+        /// </remarks>
+        /// <exception>
+        /// This method does not explicitly throw any exceptions. However, exceptions may be thrown by the Dapper library or the SQL Server database if there are issues with the database connection or the execution of the stored procedure.
+        /// </exception>
+        public async Task UpdateQuoteDetailStatus(int quoteid, string status)
 		{
 			if (quoteid <= 0 || string.IsNullOrEmpty(status))
 			{
@@ -396,8 +479,21 @@ namespace DomainQE.Repositories
 			return;
 		}
 
-
-		public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
+        /// <summary>
+        /// Asynchronously saves a quote request to the database.
+        /// </summary>
+        /// <param name="newQuote">The quote request to be saved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a tuple with three elements:
+        /// - The ID of the saved quote request.
+        /// - A list of location data associated with the quote request.
+        /// - An error code indicating the result of the operation (0 for success, other values indicate specific errors).
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure that saves the quote request to the database. 
+        /// It also logs any errors that occur during the operation.
+        /// </remarks>
+        public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
 		{
 
 			var dataTableLocation = new List<SqlDataRecord>();
@@ -464,30 +560,43 @@ namespace DomainQE.Repositories
 				);
 		}
 
-		//public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
-		//      {
-		//	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-		//          {
-		//		var parameters = new { RecordId = recordID };
-		//		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
-		//		where QuoteRequestLocationId IN(
-		//		select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
-		//		QuoteRequestID in (
-		//		select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
-		//		join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-		//		where qlp.QuoteRequestLocationID = @RecordId
-		//		))");
+        //public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
+        //      {
+        //	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+        //          {
+        //		var parameters = new { RecordId = recordID };
+        //		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
+        //		where QuoteRequestLocationId IN(
+        //		select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
+        //		QuoteRequestID in (
+        //		select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
+        //		join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
+        //		where qlp.QuoteRequestLocationID = @RecordId
+        //		))");
 
-		//		var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
+        //		var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
 
-		//		return (
-		//		(productList == null ? 0 : productList.Count(),
-		//		productList == null ? null : productList.ToList()
-		//		));
-		//	}
-		//}
+        //		return (
+        //		(productList == null ? 0 : productList.Count(),
+        //		productList == null ? null : productList.ToList()
+        //		));
+        //	}
+        //}
 
-		private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        /// <summary>
+        /// This method is used to get the location and product table parameters from a quote request.
+        /// </summary>
+        /// <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
+        /// <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
+        /// <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
+        /// <remarks>
+        /// This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
+        /// It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
+        /// It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
+        /// The method then adds the location and product records to their respective data tables.
+        /// </remarks>
+        /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
+        private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
 		{
 
 			dataTableLocation = new List<SqlDataRecord>();
@@ -737,7 +846,17 @@ namespace DomainQE.Repositories
 
 		}
 
-		Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
+        /// <summary>
+        /// This method is used to extract the speed and its unit from a given string.
+        /// </summary>
+        /// <param name="valueNoSpace">The string from which the speed and its unit are to be extracted. This string should not contain any spaces.</param>
+        /// <returns>
+        /// A Tuple containing two elements. The first element is a decimal representing the speed. The second element is a string representing the unit of the speed.
+        /// </returns>
+        /// <remarks>
+        /// This method uses regular expressions to parse the input string. The regular expression used is @"([\d|\.]*)(\w*)", which matches any number of digits or periods followed by any number of word characters. The method assumes that the speed and its unit are the first two groups matched by this regular expression.
+        /// </remarks>
+        Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
 		{
 			decimal num = 0;
 			string unit = "";
@@ -757,7 +876,18 @@ namespace DomainQE.Repositories
 			
 		}
 
-		decimal ConvertToMBPS(decimal speedValue, string unit)
+        /// <summary>
+        /// Converts the given speed value to Megabits per second (MBPS) from Gigabits per second (GBPS) or Kilobits per second (KBPS).
+        /// </summary>
+        /// <param name="speedValue">The speed value to be converted. This is a decimal number representing the speed in GBPS, KBPS, or MBPS.</param>
+        /// <param name="unit">A string representing the unit of the speed value. It can be "GBPS", "G", "KBPS", "K", "MBPS", or "M". The function is case-insensitive to this parameter.</param>
+        /// <returns>
+        /// A decimal number representing the speed value converted to MBPS. If the unit is GBPS or G, the function multiplies the speed value by 1024. If the unit is KBPS or K, the function divides the speed value by 1024. If the unit is MBPS or M, or any other string not recognized by the function, the function returns the speed value as is.
+        /// </returns>
+        /// <remarks>
+        /// The function uses the string.Contains method to check if the unit parameter contains the strings "GBPS", "G", "KBPS", "K", "MBPS", or "M". This means that the function can still recognize the unit even if it is part of a larger string. For example, the function can still recognize "GBPS" even if the unit parameter is "10GBPS".
+        /// </remarks>
+        decimal ConvertToMBPS(decimal speedValue, string unit)
         {
 			if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
 			{
@@ -773,8 +903,24 @@ namespace DomainQE.Repositories
 			}
 		}
 
-		#region GetQuote
-		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
+        #region GetQuote
+
+        /// <summary>
+        /// Asynchronously retrieves a list of quote services from the database based on the provided quote ID.
+        /// </summary>
+        /// <param name="quoteId">The ID of the quote for which services are to be retrieved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains an IEnumerable of QuoteServicableDB objects.
+        /// Each QuoteServicableDB object represents a quote service retrieved from the database.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure named "Quoting.Quote.GetLocationProducts" in the database.
+        /// The stored procedure takes several parameters, including the quote ID, and returns a list of quote services.
+        /// Each quote service is then transformed into a QuoteServicableDB object and added to a list.
+        /// The method returns this list of QuoteServicableDB objects.
+        /// If no quote services are found for the provided quote ID, the method returns null.
+        /// </remarks>
+        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
 		{
 
 			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
@@ -846,7 +992,21 @@ namespace DomainQE.Repositories
 
 		}
 
-		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
+        /// <summary>
+        /// This asynchronous method retrieves a list of quote services based on a specific location ID. 
+        /// It uses a stored procedure "Quoting.Quote.GetLocationProductsByLocation" to fetch the data from the database.
+        /// </summary>
+        /// <param name="quoteLocationId">The ID of the location for which the quote services are to be retrieved.</param>
+        /// <returns>
+        /// Returns an IEnumerable of QuoteServicableDB objects. Each object represents a quote service for the specified location.
+        /// If no results are found, the method returns null.
+        /// </returns>
+        /// <remarks>
+        /// The method uses Dapper's QueryAsync method to execute the stored procedure and map the results to dynamic objects.
+        /// These dynamic objects are then used to create instances of QuoteServicableDB, which are added to a list.
+        /// The method is asynchronous and should be awaited when called.
+        /// </remarks>
+        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
 		{
 
 			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
@@ -938,8 +1098,20 @@ namespace DomainQE.Repositories
 
 		}
 
-
-		public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
+        /// <summary>
+        /// This asynchronous method is used to get a list of quote services by product location.
+        /// </summary>
+        /// <param name="quoteLocationProductId">An integer representing the product location ID for which the quote services are to be fetched.</param>
+        /// <returns>
+        /// This method returns a Task that represents the asynchronous operation. The Task's result is an IEnumerable of QuoteServicableDB objects.
+        /// If no results are found, the method returns null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure named "Quoting.Quote.GetQuoteByLocationProductId" in the SQL Server database.
+        /// The stored procedure takes several parameters, including the quote location product ID, an application correlation ID, a machine name, and output parameters for error information and a return code.
+        /// The method then iterates over the results, creating a new QuoteServicableDB object for each result and adding it to a list.
+        /// </remarks>
+        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
 		{
 
 			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
@@ -1021,7 +1193,23 @@ namespace DomainQE.Repositories
 
 		}
 
-		public async Task<IEnumerable<dynamic>> GetQuoteOutput(Int32 quoteId)
+        /// <summary>
+        /// Asynchronously retrieves the output of a quote from the database using a stored procedure.
+        /// </summary>
+        /// <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
+        /// If an exception occurs during the execution of the method, the task result will be null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper's QueryAsync method to execute the "Quote.GetA3QuoteOutput" stored procedure in the database.
+        /// It uses a DynamicParameters object to pass parameters to the stored procedure. The parameters include the quote ID, an application correlation ID, a machine name, an error information string, and a return code.
+        /// The method logs any exceptions that occur during its execution.
+        /// </remarks>
+        /// <exception>
+        /// This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
+        /// </exception>
+        public async Task<IEnumerable<dynamic>> GetQuoteOutput(Int32 quoteId)
 		{
 			try {
 				var p = new DynamicParameters();
@@ -1043,7 +1231,23 @@ namespace DomainQE.Repositories
 			return null;
 		}
 
-		public async Task<string> GetQuoteRequestId(Int32 quoteId)
+        /// <summary>
+        /// This asynchronous method is used to retrieve the Quote Request ID from the database using the provided quote ID.
+        /// </summary>
+        /// <param name="quoteId">An integer representing the ID of the quote for which the Quote Request ID is to be retrieved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID. 
+        /// If the Quote Request ID does not exist, an empty string is returned.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database. 
+        /// The method uses a SqlConnection to connect to the database, and the connection string is retrieved from the _databaseOptions object.
+        /// The method also uses a DynamicParameters object to add the quoteId parameter to the SQL query.
+        /// The SQL query is executed asynchronously, and the method waits for the result using the await keyword.
+        /// The result of the query is a collection of integers, which is converted to a list and then to an array. 
+        /// If the array is not null, the first element of the array is returned as a string. If the array is null, an empty string is returned.
+        /// </remarks>
+        public async Task<string> GetQuoteRequestId(Int32 quoteId)
         {
 			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
 			{

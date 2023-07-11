@@ -40,26 +40,83 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class VocConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
         #region Fields
+        /// <summary>
+        /// Represents a mechanism for logging. This field is read-only.
+        /// </summary>
         private readonly ILogger _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings. This field is read-only.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Provides an endpoint for sending messages. This field is read-only.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Represents a service for network intelligence. This field is read-only.
+        /// </summary>
         private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
+        /// Represents a service for managing carriers. This field is read-only.
+        /// </summary>
         private readonly CarriersService _carrierService;
+
+        /// <summary>
+        /// Represents a repository for quotes. This field is read-only.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents a service for managing PIM (Product Information Management). This field is read-only.
+        /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// Represents a service for managing CMS (Content Management System). This field is read-only.
+        /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Represents a stopwatch for measuring time intervals.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Represents the timestamp of the last call.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Represents a collection of dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
-        
+        /// <summary>
+        /// Initializes a new instance of the <see cref="VocConsumer"/> class.
+        /// </summary>
+        /// <param name="logger">The logger.</param>
+        /// <param name="config">The server configuration.</param>
+        /// <param name="sendEndpointProvider">The send endpoint provider.</param>
+        /// <param name="networkIntelligenceService">The network intelligence service.</param>
+        /// <param name="quoteRepository">The quote repository.</param>
+        /// <param name="carrierService">The carrier service.</param>
+        /// <param name="pimService">The PIM service.</param>
+        /// <param name="cmsService">The CMS service.</param>
         public VocConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CarriersService carrierService,PimService pimService, CmsService cmsService)
+            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CarriersService carrierService, PimService pimService, CmsService cmsService)
         {
-            _logger = logger; _config = config.CurrentValue; _sendEndpointProvider = sendEndpointProvider; _networkIntelligenceService = networkIntelligenceService;
-            _carrierService = carrierService; _pimService = pimService; _cmsService = cmsService;
+            _logger = logger;
+            _config = config.CurrentValue;
+            _sendEndpointProvider = sendEndpointProvider;
+            _networkIntelligenceService = networkIntelligenceService;
+            _carrierService = carrierService;
+            _pimService = pimService;
+            _cmsService = cmsService;
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };

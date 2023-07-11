@@ -32,17 +32,55 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>
     {
         #region Fields
+        /// <summary>
+        /// Represents a type used to perform logging.
+        /// </summary>
         private readonly ILogger<DIAServiceEventConsumer> _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Represents a type used to send messages to an endpoint.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Represents the DIA service.
+        /// </summary>
         private readonly DIAService _diaService;
+
+        /// <summary>
+        /// Represents a stopwatch that measures elapsed time for intervals.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Represents a stopwatch that measures elapsed time for operations.
+        /// </summary>
         private Stopwatch operationStopWatch;
+
+        /// <summary>
+        /// Represents the last call timestamp.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Represents a collection of dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
         #endregion
 
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DIAServiceEventConsumer"/> class.
+        /// </summary>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="sendEndpointProvider">The send endpoint provider.</param>
+        /// <param name="logger">The logger.</param>
+        /// <param name="diaService">The DIA service.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         public DIAServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,

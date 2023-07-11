@@ -16,26 +16,50 @@ using Domain.Model;
 namespace NetworkIntelligence.Services
 {
     /// <summary>
-    /// Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
+    /// The CmsApiClient class is responsible for interacting with the CMS API. It provides methods to query the API based on product type and retrieve access tokens.
     /// </summary>
-    /// <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
-    /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
-    /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
-    /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
-    /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
     public class CmsApiClient
     {
+        #region Fields
+
+        /// <summary>
+        /// An instance of ILogger used for logging.
+        /// </summary>
+        protected readonly ILogger _logger;
+
+        /// <summary>
+        /// An instance of ServerConfiguration used to access the server configuration settings.
+        /// </summary>
+        protected readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// A DateTime object representing the expiration time of the access token.
+        /// </summary>
+        protected static DateTime _accessTokenExpiration = DateTime.MinValue;
+
+        /// <summary>
+        /// A string representing the access token used for API calls.
+        /// </summary>
+        protected static string _accessToken;
+
+        #endregion
+
+        /// <summary>
+        /// Initializes a new instance of the CmsApiClient class.
+        /// </summary>
+        /// <param name="logger">An instance of ILogger used for logging.</param>
+        /// <param name="config">An instance of IOptionsMonitor used to access the server configuration settings.</param>
         public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
         {
             _logger = logger;
-            _config = config.CurrentValue; 
+            _config = config.CurrentValue;
         }
 
         /// <summary>
         /// Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
         /// </summary>
         /// <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
-        /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
+        /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "EDGEBOOT", "MOBILITY", and "VOIP".</param>
         /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
         /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
@@ -61,6 +85,7 @@ namespace NetworkIntelligence.Services
                     : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
                     : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
+                    : callType == "EDGEBOOT" ? _config.CmsApiConfig.CmsBaseUrl + "/EdgeBootQuery"
                     : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/MobilityQuery"
                     : callType == "VOIP" ? _config.CmsApiConfig.CmsBaseUrl + "/VoipQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
@@ -157,16 +182,6 @@ namespace NetworkIntelligence.Services
 
             return _accessToken;
         }
-
-        #region Helpers
-        #endregion
-
-        #region Fields
-        protected readonly ILogger _logger;
-        protected readonly ServerConfiguration _config;
-        protected static   DateTime _accessTokenExpiration = DateTime.MinValue;
-        protected static   string   _accessToken;
-        #endregion
 
         #region Internal Type
         record TokenResponse

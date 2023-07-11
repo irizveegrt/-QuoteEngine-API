@@ -26,19 +26,51 @@ namespace ServiceAvailabilityAPI.Services
     public class CmsService
     {
         #region Fields
+        /// <summary>
+        /// Represents a type used to perform logging.
+        /// </summary>
         private readonly ILogger<NetworkIntelligenceService> _logger;
+
+        /// <summary>
+        /// Represents the server configuration settings.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Represents the repository that contains quote data.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Represents the repository that contains broadband data.
+        /// </summary>
         private readonly BroadbandRepository _broadbandRepository;
+
+        /// <summary>
+        /// Represents the repository that contains POTS (Plain Old Telephone Service) data.
+        /// </summary>
         private readonly POTSRepository _potsRepository;
+
+        /// <summary>
+        /// Represents the client used to interact with the CMS (Cost Management System) API.
+        /// </summary>
         private readonly CmsApiClient _cmsApiClient;
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CmsService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger used to perform logging.</param>
+        /// <param name="config">The server configuration settings.</param>
+        /// <param name="quoteRepository">The repository that contains quote data.</param>
+        /// <param name="broadbandRepository">The repository that contains broadband data.</param>
+        /// <param name="cmsApiClient">The client used to interact with the CMS API.</param>
+        /// <param name="potsRepository">The repository that contains POTS data.</param>
         public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
         {
-            _logger = logger; 
+            _logger = logger;
             _config = config.CurrentValue;
-            _quoteRepository = quoteRepository; 
+            _quoteRepository = quoteRepository;
             _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
             _potsRepository = potsRepository;
@@ -372,7 +404,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results of the query. Default value is true.</param>
-        /// <returns>A Task<bool> representing the success or failure of the query.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the success or failure of the query.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the location ID of the connectedToFiberBroadbandEvent.
@@ -706,7 +738,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for equipment information.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results of the CMS API query. Default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -850,7 +882,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for.</param>
         /// <param name="updateSql">Optional parameter to specify whether to update the SQL database with the results. Default is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the operation is successful, false otherwise.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the operation is successful, false otherwise.</returns>
         /// <remarks>
         /// This function performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -1010,11 +1042,149 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
+        /// This asynchronous method queries the CMS API for Edgeboot product details based on the provided quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product to be queried.</param>
+        /// <returns>
+        /// Returns a boolean value indicating the success or failure of the operation. 
+        /// True if the operation is successful and false if it fails or encounters an exception.
+        /// </returns>
+        /// <remarks>
+        /// This method first logs the operation, then retrieves the CMS product details from the broadband repository. 
+        /// If the details are found, it applies a request filter to the details and saves the request to the quote repository. 
+        /// It then queries the CMS API client and applies a response filter to the received data. 
+        /// If the response is valid, it saves the response to the broadband repository and updates the quote detail status. 
+        /// If the operation fails at any point, it logs the error and updates the quote detail status to indicate an error.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered in the operation.</exception>
+        /// <exception cref="Exception">Thrown when an unspecified error occurs during the operation.</exception>
+        public async Task<bool> QueryCmsApiForEdgeboot(int quoteRequestLocationProductId)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi Edgeboot ProductLocationID - {0}", quoteRequestLocationProductId);
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    foreach (CmsProductDetailsDto cmsProductDetailsDto in cmsProductDetailsDtos)
+                    {
+                        #region Apply Request Filter: update from above db resultset
+                        if (cmsProductDetailsDto.ProductType.Equals("PROFESSIONAL SERVICE", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            // Main Service
+                            CmsApiRequest cmsRequest = new CmsApiRequest();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            cmsRequest.ProductLayer = "Access";
+                            cmsRequest.ProductType = "Managed PDU";
+                            cmsRequest.ProductAccessType = "Access Remediation";
+                            cmsRequest.VendorName = "Granite";
+                            cmsApiRequests.Add(cmsRequest);
+                        }
+                        else if (cmsProductDetailsDto.ProductType.Equals("EQUIPMENT", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            // Equipment
+                            CmsApiRequest cmsRequest = new CmsApiRequest();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            cmsRequest.ProductLayer = "Equipment";
+                            cmsRequest.ProductType = "Managed PDU";
+                            cmsRequest.ProductAccessType = "N/A";
+                            cmsRequest.ProductElementType = "Device";
+                            cmsRequest.VendorName = "Granite";
+                            cmsApiRequests.Add(cmsRequest);
+                        }
+                        #endregion
+                    }
+
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "EDGEBOOT");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+                        #region Response Filter
+                        List<CmsApiResponse> dto = new();
+
+                        foreach (CmsApiRequest cmsRequest in cmsApiRequests)
+                        {
+                            if (cmsRequest.ProductLayer.Equals("Access", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                List<CmsApiResponse> serviceList = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductAccessType.Equals("Access Remediation", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).ToList();
+
+                                if (serviceList.Count > 0)
+                                {
+                                    CmsApiResponse serviceToAdd = serviceList[0];
+                                    serviceList.RemoveAt(0);
+
+                                    foreach (var service in serviceList)
+                                    {
+                                        serviceToAdd.Cost += service.Cost;
+                                    }
+
+                                    dto.Add(serviceToAdd);
+                                }
+                            }
+                            else if (cmsRequest.ProductLayer.Equals("Equipment", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                CmsApiResponse equipmentToAdd = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
+                                if (equipmentToAdd != null)
+                                {
+                                    if (equipmentToAdd.Cost != 0) equipmentToAdd.Cost /= 36;
+                                    dto.Add(equipmentToAdd);
+                                }
+                            }
+                        }
+                        #endregion
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            return false;
+                        }
+                    }
+                    //No returned from CMS Api or save failed
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (5c054f4e-dd20-4a7c-86b9-eb9249938137) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (73fccce5-54ca-48f8-a1a0-d93efa5ad3bc) Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Queries the CMS API for EPIK product details based on the provided quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for EPIK product details.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database with the results. Default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Logs the quote request location product ID.
@@ -1456,7 +1626,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
         /// <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Retrieves CMS product details from the broadband repository.

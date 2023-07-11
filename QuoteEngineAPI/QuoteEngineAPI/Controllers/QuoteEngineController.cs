@@ -25,22 +25,73 @@ using EventBus.Messages.Core;
 
 namespace QuoteEngineAPI.Controllers
 {
+    /// <summary>
+    /// The QuoteEngineController class is a part of the Quoting Engine API. It is responsible for handling requests related to quotes.
+    /// </summary>
     [ApiController]
     [Route("qeapi/Quote")]
     public class QuoteEngineController : ControllerBase
     {
+        /// <summary>
+        /// Logger for the QuoteEngineController class.
+        /// </summary>
         private readonly ILogger<QuoteEngineController> _logger;
+
+        /// <summary>
+        /// Repository for managing quotes.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// Provider for sending endpoints.
+        /// </summary>
         private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// Configuration for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// Service for handling automatic responses to quotes.
+        /// </summary>
         private readonly QuoteAutoResponseService _quoteAutoResponseService;
+
+        /// <summary>
+        /// Mapper for mapping one object to another.
+        /// </summary>
         private readonly IMapper _mapper;
+
+        /// <summary>
+        /// Maximum count of quotes.
+        /// </summary>
         private static int MaxCount = 100;
+
+        /// <summary>
+        /// Stopwatch for timing operations.
+        /// </summary>
         private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// Timestamp of the last call.
+        /// </summary>
         private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// Dictionary for storing dependencies.
+        /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
 
-
+        /// <summary>
+        /// Constructor for the QuoteEngineController class.
+        /// </summary>
+        /// <param name="quoteRepository">Repository for managing quotes.</param>
+        /// <param name="logger">Logger for the QuoteEngineController class.</param>
+        /// <param name="sendEndpointProvider">Provider for sending endpoints.</param>
+        /// <param name="config">Configuration for the server.</param>
+        /// <param name="mapper">Mapper for mapping one object to another.</param>
+        /// <param name="quoteAutoResponseService">Service for handling automatic responses to quotes.</param>
+        /// <exception cref="ArgumentNullException">Thrown when sendEndpointProvider or mapper is null.</exception>
         public QuoteEngineController(QuoteRepository quoteRepository, ILogger<QuoteEngineController> logger
             , ISendEndpointProvider sendEndpointProvider, IOptionsMonitor<ServerConfiguration> config, IMapper mapper, QuoteAutoResponseService quoteAutoResponseService)
         {
@@ -51,19 +102,25 @@ namespace QuoteEngineAPI.Controllers
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             Dependencies = new Dictionary<string, string>(){
-                { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-            };
+            { "Address_Service", _config.AddressUrl},
+        { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+        };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
             }
-            
-
         }
 
-
+        /// <summary>
+        /// This method is an asynchronous operation that retrieves a list of quote details from the repository.
+        /// </summary>
+        /// <returns>
+        /// An ActionResult that contains the list of quote details. If the operation is successful, it will return an HTTP 200 status code (Ok) along with the list of quote details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses the HTTP GET method. It does not require any parameters. It uses the _quoteRepository object to access the GetQuoteDetails method.
+        /// </remarks>
         [HttpGet]
         public async Task<ActionResult> GetList()
         {
@@ -71,6 +128,17 @@ namespace QuoteEngineAPI.Controllers
             var details = await _quoteRepository.GetQuoteDetails();
             return Ok(details);
         }
+
+        /// <summary>
+        /// This asynchronous method is used to get the output of a specific quote by its ID.
+        /// </summary>
+        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+        /// <returns>
+        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+        /// </remarks>
         [HttpGet("{quoteId}")]
         public async Task<ActionResult> GetA3Output(int quoteId)
         {
@@ -79,6 +147,25 @@ namespace QuoteEngineAPI.Controllers
             return Ok(details);
         }
 
+        /// <summary>
+        /// This is an asynchronous HTTP POST method named Quote. It is used to process a quote request and save it in the database.
+        /// </summary>
+        /// <param name="request">This is an object of type QuoteRequest which contains all the necessary information for a quote request.</param>
+        /// <returns>
+        /// This method returns a Task of IActionResult. The IActionResult represents the result of an action method. 
+        /// The result can be a view, a text message, a binary file, a redirect, or anything else that can be written to the HTTP response body.
+        /// </returns>
+        /// <remarks>
+        /// This method first logs the received quote request. It then checks if the request is null or if the CustomerName or ContactName is empty, and throws an exception if any of these conditions are met.
+        /// It also checks if the product type is "POTS" and if the quote telephone is empty, and throws an exception if these conditions are met.
+        /// The method then saves the quote request in the database and checks the result. If the result indicates a duplicate request, it returns an error message.
+        /// If the request is valid and has been saved successfully, the method wakes up downstream APIs if they are not already awake.
+        /// The method then processes the locations in the request, standardizes the addresses, and sends them to a queue for further processing.
+        /// If any exceptions occur during this process, the method catches them and returns an appropriate error message.
+        /// </remarks>
+        /// <exception cref="System.AggregateException">Thrown when one or more errors occur.</exception>
+        /// <exception cref="System.Exception">Thrown when a general error occurs.</exception>
+        /// <exception cref="System.ComponentModel.DataAnnotations.ValidationException">Thrown when a validation error occurs.</exception>
         [HttpPost]
         async public Task<IActionResult> Quote(QuoteRequest request)
         {
@@ -268,7 +355,17 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
-
+        /// <summary>
+        /// This is a HTTP POST method that retrieves a quote response based on the provided quote ID.
+        /// </summary>
+        /// <param name="quoteId">An integer representing the ID of the quote to be retrieved.</param>
+        /// <returns>
+        /// Returns an object that contains the quote response if successful, otherwise returns an error object.
+        /// </returns>
+        /// <remarks>
+        /// This method logs information about the quote request and any potential errors that occur during the process.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error in retrieving the quote response.</exception>
         [HttpPost("{quoteId}")]
         public Object Quote(Int32 quoteId)
         {
@@ -289,6 +386,14 @@ namespace QuoteEngineAPI.Controllers
            
         }
 
+        /// <summary>
+        /// This method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging within the QuoteEngineController class.</param>
+        /// <remarks>
+        /// The method first checks if the lastCallTimeStamp is null, if it is, it sets the lastCallTimeStamp to the current time and calls the health check API.
+        /// If the lastCallTimeStamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the lastCallTimeStamp to the current time, restarts the stopwatch and calls the health check API.
+        /// </remarks>
         public static void AwakeDownstreamAPIs(ILogger<QuoteEngineController> _logger)
         {
             if(lastCallTimeStamp == null)
@@ -307,6 +412,20 @@ namespace QuoteEngineAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// This method is used to call the health check APIs of all the dependencies of the application. 
+        /// It iterates through all the dependencies, logs the start of the call, makes a GET request to the health check endpoint, 
+        /// and logs the result of the call.
+        /// </summary>
+        /// <param name="_logger">An instance of ILogger used for logging information and errors.</param>
+        /// <remarks>
+        /// This method is used to ensure that all dependencies of the application are up and running. 
+        /// It does this by making a GET request to the health check endpoint of each dependency. 
+        /// If the status code of the response is OK, it logs a success message. 
+        /// If the status code is anything other than OK, it logs an error message. 
+        /// If an exception is thrown during the process, it logs a critical error message along with the exception message.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
         static void callHealthCheckAPIS(ILogger<QuoteEngineController>  _logger)
         {
             try
@@ -340,6 +459,20 @@ namespace QuoteEngineAPI.Controllers
 
             }
         }
+
+        /// <summary>
+        /// This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
+        /// </summary>
+        /// <returns>
+        /// Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
+        /// </returns>
+        /// <remarks>
+        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response.
+        /// The method also logs information about any exceptions that occur during the process.
+        /// </remarks>
+        /// <exception cref="System.Exception">
+        /// Throws an exception if there is a problem with the connection or if the token retrieval fails.
+        /// </exception>
         string GetA3Token()
         {
             try
@@ -372,6 +505,18 @@ namespace QuoteEngineAPI.Controllers
             }
             return string.Empty;
         }
+
+        /// <summary>
+        /// This method is used to get an A3 token via a proxy. It sends a POST request to the specified proxy address with the necessary parameters to authenticate and receive an access token.
+        /// </summary>
+        /// <param name="proxyAddress">The address of the proxy server through which the request is to be sent.</param>
+        /// <returns>
+        /// Returns the access token as a string if the request is successful and the status code is OK. If the request fails or the status code is not OK, it returns an empty string.
+        /// </returns>
+        /// <remarks>
+        /// The method uses RestSharp to create and send the request, and Newtonsoft.Json to deserialize the response. It also logs any exceptions that occur during the process.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is a problem with the connection or the request fails.</exception>
         string GetA3TokenviaProxy(string proxyAddress)
         {
             try
@@ -405,6 +550,17 @@ namespace QuoteEngineAPI.Controllers
             return string.Empty;
         }
 
+        /// <summary>
+        /// This method is used to build an A3Request object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Request.
+        /// </summary>
+        /// <param name="_quoteList">An IEnumerable collection of dynamic objects, each representing a quote with various properties.</param>
+        /// <returns>An A3Request object containing an array of A3Record objects, each representing a quote from the input list.</returns>
+        /// <remarks>
+        /// The method iterates over the input quote list, for each quote it creates a new A3Record object and sets its properties based on the quote's properties.
+        /// The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Request object.
+        /// The method uses the 'RandomString' function to generate a random string for the 'referenceId' property of the A3Attributes object.
+        /// The method handles null values for certain properties by using the null-coalescing operator to provide a default value.
+        /// </remarks>
         A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
         {
             A3Request a3Request = new A3Request();
@@ -462,6 +618,7 @@ namespace QuoteEngineAPI.Controllers
                         Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
                         Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         Contract_Term__c = o.ContractTerm,
+                        CMS_Vendor_Term__c = o.CMSVendorTerm,
                         Carrier_Address__c = o.CarrierAddress,
                         Carrier_City__c = o.CarrierCity,
                         Carrier_State__c = o.CarrierState,
@@ -486,6 +643,17 @@ namespace QuoteEngineAPI.Controllers
                         Range_Start_Number__c = o.rangeStartNumber,
                         Range_End_Number__c = o.rangeEndNumber,
                         Range_Side_Type__c = o.rangeSideType,
+
+                        Address_House_Number__c = o.AddressHouseNumber,
+                        Address_Street_Name__c = o.AddressStreetName,
+                        Address_Street_Suffix__c = o.AddressStreetSuffix,
+                        Address_Suite_Name__c = o.AddressSuiteName,
+                        Address_Suite_Number__c = o.AddressSuiteNumber,
+                        Address_Pre_Direction__c = o.AddressPreDirection,
+                        Address_Post_Direction__c = o.AddressPostDirection,
+                        Address_Extras__c = o.AddressExtras,
+                        Error_Code__c = o.ErrorCode,
+
                         Surcharge_Percentage__c = o.SurchargePercentage,
                         Surcharge__c = o.SurchargeValue,
                         Carrier_Max_Download_Speed__c = o.CarrierMaxDownloadSpeed,
@@ -503,6 +671,17 @@ namespace QuoteEngineAPI.Controllers
             return a3Request;
 
         }
+
+        /// <summary>
+        /// This method is used to get the status of a quote by its ID.
+        /// </summary>
+        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+        /// <returns>
+        /// A string message indicating the status of the quote. The message includes the quote ID and whether it exists in the system.
+        /// </returns>
+        /// <remarks>
+        /// This method logs the status request and uses the QuoteEngineAPI to check if the quote has been added to the system.
+        /// </remarks>
         [HttpGet("{quoteId}/status")]
         public String QuoteStatus(Int32 quoteId)
         {
@@ -513,7 +692,18 @@ namespace QuoteEngineAPI.Controllers
             // return "In progress -";
         }
 
-
+        /// <summary>
+        /// This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
+        /// </summary>
+        /// <param name="requestTestA3">An object of type RequestTestA3 that contains the details for the request to the A3 service.</param>
+        /// <returns>
+        /// This method returns an object which is the content of the response from the A3 service. If the access token is null or empty, the method will return null.
+        /// </returns>
+        /// <remarks>
+        /// This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
+        /// If the access token is not null or empty, it serializes the A3Request object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
+        /// The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
+        /// </remarks>
         [HttpPost]
         [Route("CallA3ViaProxy")]
         public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
@@ -556,8 +746,20 @@ namespace QuoteEngineAPI.Controllers
             return null;
 
         }
+
+
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
+
+        /// <summary>
+        /// Generates a random string of a specified length.
+        /// </summary>
+        /// <param name="size">The length of the string to be generated.</param>
+        /// <returns>A random string of characters of the specified length.</returns>
+        /// <remarks>
+        /// The generated string consists of alphanumeric characters (both lowercase and uppercase). 
+        /// The characters are randomly selected from a pool of characters.
+        /// </remarks>
         private string RandomString(int size)
         {
             const string pool = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";

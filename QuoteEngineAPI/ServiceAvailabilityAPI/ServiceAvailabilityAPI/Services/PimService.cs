@@ -37,23 +37,62 @@ namespace ServiceAvailabilityAPI.Services
     /// </remarks>
     public class PimService
     {
-
         #region Fields
+        /// <summary>
+        /// The logger used to log information, warnings, and errors.
+        /// </summary>
         private readonly ILogger<PimService> _logger;
+
+        /// <summary>
+        /// The configuration settings for the server.
+        /// </summary>
         private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The repository used to manage and access quote data.
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// The repository used to manage and access DIA (Dedicated Internet Access) data.
+        /// </summary>
         private readonly DIARepository _diaRepository;
+
+        /// <summary>
+        /// The repository used to manage and access broadband data.
+        /// </summary>
         private readonly BroadbandRepository _broadbandRepository;
         #endregion
 
-        #region Helper
         /// <summary>
-		/// Granite uses Kbps speed in PIM
-		/// </summary>
-		/// <param name="strSpeed"></param>
-		/// <param name="unit"></param>
-		/// <returns></returns>
-		public string ConvertToKBPS(string strSpeedInMbps, out string unit)
+        /// Initializes a new instance of the <see cref="PimService"/> class.
+        /// </summary>
+        /// <param name="logger">The logger to use for logging.</param>
+        /// <param name="config">The configuration settings for the server.</param>
+        /// <param name="quoteRepository">The repository to use for managing and accessing quote data.</param>
+        /// <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
+        /// <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
+        public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
+            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
+        {
+            _logger = logger;
+            _config = config.CurrentValue;
+            _quoteRepository = quoteRepository;
+            _diaRepository = diaRepository;
+            _broadbandRepository = broadbandRepository;
+        }
+
+        #region Helper
+        /// /// <summary>
+        /// Converts the given speed in Mbps to Kbps as Granite uses Kbps speed in PIM.
+        /// </summary>
+        /// <param name="strSpeedInMbps">The speed in Mbps as a string.</param>
+        /// <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
+        /// <returns>The converted speed in Kbps as a string.</returns>
+        /// <remarks>
+        /// This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps. 
+        /// </remarks>
+        public string ConvertToKBPS(string strSpeedInMbps, out string unit)
         {
             unit = "KBPS";
             //if (Convert.ToDecimal(strSpeed) >= 1000)
@@ -67,15 +106,6 @@ namespace ServiceAvailabilityAPI.Services
             return strSpeedInMbps;
         }
         #endregion
-        public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
-            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
-        {
-            _logger = logger;
-            _config = config.CurrentValue;
-            _quoteRepository = quoteRepository;
-            _diaRepository = diaRepository;
-            _broadbandRepository = broadbandRepository;
-        }
 
         /// <summary>
         /// Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
@@ -1626,14 +1656,19 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region GRANITE GRID
-        /// <summary>
-        /// A3AccessType : FE TAIL or GE TAIL
+        /// /// <summary>
+        /// This method is used to get the PIM (Price Information Management) search record for grid activation.
         /// </summary>
-        /// <param name="PartnerResponseLocationProductID"></param>
-        /// <param name="A3Term"></param>
-        /// <param name="A3AccessType"></param>
-        /// <param name="countPimCallId"></param>
-        /// <returns></returns>
+        /// <param name="PartnerResponseLocationProductID">The product ID from the partner's response location.</param>
+        /// <param name="_A3Term">The term from A3/Salesforce.</param>
+        /// <param name="_A3AccessType">The access type from A3/Salesforce.</param>
+        /// <param name="countPimCallId">The count of PIM call ID. Default value is 0.</param>
+        /// <returns>
+        /// Returns a new instance of PimSearch with the specified parameters.
+        /// </returns>
+        /// <remarks>
+        /// A3AccessType : FE TAIL or GE TAIL
+        /// </remarks>
         public PimSearch GetPIMSearchRecord_GridActivation(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
         {
             string GraniteVendor = "Granite";
@@ -1918,7 +1953,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing the connected to fiber broadband event information.</param>
         /// <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
         /// <param name="product">A Product_DB object containing the product information.</param>
-        /// <returns>A Task<PimResponse> object containing the PIM response for the GRID query.</returns>
+        /// <returns>A Task&lt;PimResponse&gt; object containing the PIM response for the GRID query.</returns>
         /// <remarks>
         /// This function performs the following steps:
         /// 1. Logs the information about the query.
@@ -4554,8 +4589,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
         /// </summary>
-        /// <param name="quoteRequestLocationProductId"></param>
-        /// <param name="product"></param>
+        /// <param name="quoteBusinessUnit">Standard or Wholesale</param>
+        /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
+        /// <param name="product">Contains the Product information for the given location</param>
         /// <returns></returns>
         public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
         {
@@ -5582,6 +5618,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The location product ID associated with the quote request.</param>
         /// <param name="connectedResponse">The Connected2Fiber response data transfer object.</param>
         /// <param name="_pimSearchList">A list of PimSearch objects to be queried.</param>
+        /// <param name="product">The VoC Product to be quoted</param>
         /// <returns>A PimResponse object containing the results of the PIM API query, or null if the query was unsuccessful.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -5698,6 +5735,17 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region Edgeboot
+        /// <summary>
+        /// This method is used to query the PIM API for Edgeboot. It updates the status of the quote, prepares the PIM requests, gets the RequestID, connects to the PIM API, processes the response, and handles any exceptions that may occur during the process.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <param name="product">The product details.</param>
+        /// <returns>Returns a PimResponse object containing the response from the PIM API.</returns>
+        /// <remarks>
+        /// This method performs several operations. First, it updates the status of the quote to 'ProductandPricingPending'. Then, it prepares a list of PIM requests based on the product details. The method also handles special cases where the ServiceLevelTier is 'Yes' or the ProdDesc is 'Add On'. After preparing the requests, it saves the internal service request to the database and gets the RequestID. The method then connects to the PIM API and logs the response. Finally, it processes the response from the PIM API, updates the status of the quote based on the response, and saves the internal service response to the database. If any exceptions occur during the process, the method catches them, logs the error, updates the status of the quote to 'ErrorPIM', and returns null.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference exception occurs during the process.</exception>
+        /// <exception cref="Exception">Thrown when a general exception occurs during the process.</exception>
         public async Task<PimResponse> QueryPIMApiForEdgeboot(int quoteRequestLocationProductId, Product_DB product)
         {
             PimResponse _pimResponse = null;
@@ -5798,7 +5846,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                 }
                 else
                 {

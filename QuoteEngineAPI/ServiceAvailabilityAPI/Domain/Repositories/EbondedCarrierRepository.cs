@@ -13,17 +13,31 @@ using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
-	public class EbondedCarrierRepository
-	{
+    /// <summary>
+    /// Represents a repository for saving eBonded carrier information to the QE DB.
+    /// </summary>
+    public class EbondedCarrierRepository
+    {
+        /// <summary>
+        /// Private field to hold the database options.
+        /// </summary>
+        private DatabaseOptions _databaseOptions;
 
-		private DatabaseOptions _databaseOptions;
-		private ILogger _logger;
+        /// <summary>
+        /// Private field to hold the logger instance.
+        /// </summary>
+        private ILogger _logger;
 
-		public EbondedCarrierRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
-		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
-		}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EbondedCarrierRepository"/> class.
+        /// </summary>
+        /// <param name="databaseOptions">The options to be used by the database context.</param>
+        /// <param name="loggerFactory">The factory that creates instances of <see cref="ILogger"/>.</param>
+        public EbondedCarrierRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        {
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
+        }
         #region SaveResponses
         #region Comcast
 
@@ -31,7 +45,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Comcast prequalification response to the database using a stored procedure.
         /// </summary>
         /// <param name="comcastPrequalResponse">A DataTable containing the Comcast prequalification response data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the comcastPrequalResponse parameter is null. If it is, logs an error and returns false.
@@ -85,7 +99,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
         /// <param name="AltAddress">A DataTable containing the alternative address information.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the verizonPrequalResponse parameter is null. If it is, logs an error and returns false.
@@ -131,11 +145,11 @@ namespace ServiceAvailabilityAPI.Repositories
         #region Att
 
         /// <summary>
-        /// Asynchronously saves AT&T prequalification response and alternative address information to the database.
+        /// Asynchronously saves AT&amp;T prequalification response and alternative address information to the database.
         /// </summary>
-        /// <param name="attPrequalResponse">A DataTable containing AT&T prequalification response data.</param>
+        /// <param name="attPrequalResponse">A DataTable containing AT&amp;T prequalification response data.</param>
         /// <param name="altAdress">A DataTable containing alternative address data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Validates the input parameters.
@@ -184,7 +198,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Spectrum Prequal Response to the database using a stored procedure.
         /// </summary>
         /// <param name="spectrumPrequalResponse">A DataTable containing the Spectrum Prequal Response data to be saved.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation. Returns true if the save is successful, false otherwise.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation. Returns true if the save is successful, false otherwise.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the input DataTable is null, logs an error and returns false if it is.
@@ -232,7 +246,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Lumen prequalification response to the database using a stored procedure.
         /// </summary>
         /// <param name="LumenPrequalResponse">A DataTable containing the Lumen prequalification response data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the LumenPrequalResponse parameter is null. If it is, logs an error and returns false.
@@ -280,7 +294,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Frontier Prequal response to the database using a stored procedure.
         /// </summary>
         /// <param name="frontierPrequalResponse">A DataTable containing the Frontier Prequal response data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the frontierPrequalResponse parameter is null, logs an error and returns false if it is.
@@ -328,7 +342,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Ziply Fiber Prequalification response to the database using a stored procedure.
         /// </summary>
         /// <param name="ZiplyPrequalResponse">A DataTable containing the Ziply Fiber Prequalification response data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the ZiplyPrequalResponse parameter is null, logs an error and returns false if it is.
@@ -376,7 +390,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously saves the Windstream prequalification response to the database using a stored procedure.
         /// </summary>
         /// <param name="WindstreamPrequalResponse">A DataTable containing the Windstream prequalification response data.</param>
-        /// <returns>A Task<bool> representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Checks if the WindstreamPrequalResponse parameter is null, logs an error and returns false if it is.

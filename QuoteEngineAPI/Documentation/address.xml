@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>StandardAddressAPI</name>
+    </assembly>
+    <members>
+        <member name="T:StandardAddressAPI.Controllers.StandardAddressController">
+            <summary>
+            The StandardAddressController class is a controller in the API that handles requests related to the  addresses standardization from Melissa Data.
+            It uses the StandardAddressRepository to interact with the database and the ILogger interface for logging.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.Controllers.StandardAddressController._logger">
+            <summary>
+            An instance of ILogger interface to enable logging in the StandardAddressController class.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.Controllers.StandardAddressController._repository">
+            <summary>
+            An instance of the StandardAddressRepository class to interact with the database.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.Controllers.StandardAddressController._config">
+            <summary>
+            An instance of the ServerConfiguration class to access the server configuration settings.
+            </summary>
+        </member>
+        <member name="M:StandardAddressAPI.Controllers.StandardAddressController.#ctor(StandardAddressDataAccess.StandardAddressRepository,Microsoft.Extensions.Options.IOptionsMonitor{StandardAddressAPI.Models.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{StandardAddressAPI.Controllers.StandardAddressController})">
+            <summary>
+            Initializes a new instance of the StandardAddressController class.
+            </summary>
+            <param name="repository">An instance of the StandardAddressRepository class.</param>
+            <param name="config">An instance of the IOptionsMonitor interface to monitor changes in the ServerConfiguration.</param>
+            <param name="logger">An instance of the ILogger interface for logging.</param>
+        </member>
+        <member name="M:StandardAddressAPI.Controllers.StandardAddressController.CallViaProxy(StandardAddress.Model.RequestTestAddress)">
+            <summary>
+            This is an asynchronous method that makes a POST request to a specified proxy URL. It takes a RequestTestAddress object as input, converts it to a JSON object, and sends it to the proxy URL. The response from the proxy URL is then returned.
+            </summary>
+            <param name="requestAddress">This is an object of type RequestTestAddress. It contains the request reference and the addresses to be sent to the proxy URL.</param>
+            <returns>
+            This method returns an object that contains the response from the proxy URL.
+            </returns>
+            <remarks>
+            This method uses the RestClient library to make the POST request. The RestClientOptions are set to follow redirects, throw on any error, and have a timeout of 15000 milliseconds. The request body is added as a JSON object to the RestRequest. The response from the proxy URL is awaited and the result is returned.
+            </remarks>
+        </member>
+        <member name="M:StandardAddressAPI.Controllers.StandardAddressController.CallDirect(StandardAddress.Model.RequestTestAddress)">
+            <summary>
+            This asynchronous method is used to make a direct call to a specified URL with a given request address.
+            </summary>
+            <param name="requestAddress">An instance of the RequestTestAddress class that contains the request reference and the addresses to be sent in the request.</param>
+            <returns>
+            This method returns a Task that represents the asynchronous operation. The Task's result is an object that contains the response from the direct call.
+            </returns>
+            <remarks>
+            This method uses the POST HTTP method to send the request. The request body is serialized into JSON format before being sent. 
+            The method also uses the RestClient and RestRequest classes from the RestSharp library to create and send the request.
+            The response from the direct call is returned as an object.
+            </remarks>
+        </member>
+        <member name="M:StandardAddressAPI.Controllers.StandardAddressController.CallStandard(StandardAddress.Model.RequestAddress)">
+            <summary>
+            This is an asynchronous method that makes a POST request to a specified endpoint with a given request body. The method takes a RequestAddress object as input, converts it into a JSON object, sends it to the endpoint, and returns the response.
+            </summary>
+            <param name="requestAddress">This is an object of type RequestAddress that contains the data to be sent in the request body.</param>
+            <returns>Returns a Task that represents the asynchronous operation. The Task's result is an object that contains the response from the endpoint.</returns>
+            <remarks>
+            This method uses the RestClient class from the RestSharp library to make the HTTP request. It also uses the JsonConvert class from the Newtonsoft.Json library to convert the RequestAddress object into a JSON object.
+            The method also deserializes the response into a JObject and extracts the "Records" property into a list of StandardAddressResponse objects.
+            The method is decorated with the HttpPost attribute, indicating that it responds to HTTP POST requests. The Route attribute specifies the URL pattern for the endpoint.
+            </remarks>
+        </member>
+        <member name="T:StandardAddressAPI.EventBusConsumer.AddressEventConsumer">
+            <summary>
+            The AddressEventConsumer class is responsible for consuming events related to address standardization. 
+            It implements the IConsumer interface for the AddressStandardizeEventList type.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer._mapper">
+            <summary>
+            The IMapper instance used to map between different object types.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer._logger">
+            <summary>
+            The ILogger instance used for logging.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer._sendEndpointProvider">
+            <summary>
+            The ISendEndpointProvider instance used to send messages to the message bus.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer._repository">
+            <summary>
+            The StandardAddressRepository instance used to interact with the address data store.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer._config">
+            <summary>
+            The ServerConfiguration instance used to access server configuration settings.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.stopWatch">
+            <summary>
+            The Stopwatch instance used to measure elapsed time.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.lastCallTimeStamp">
+            <summary>
+            The last call timestamp.
+            </summary>
+        </member>
+        <member name="F:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.Dependencies">
+            <summary>
+            The dictionary of dependencies.
+            </summary>
+        </member>
+        <member name="M:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{StandardAddressAPI.EventBusConsumer.AddressEventConsumer},StandardAddressDataAccess.StandardAddressRepository,MassTransit.ISendEndpointProvider,Microsoft.Extensions.Options.IOptionsMonitor{StandardAddressAPI.Models.ServerConfiguration})">
+            <summary>
+            Initializes a new instance of the AddressEventConsumer class.
+            </summary>
+            <param name="mapper">The IMapper instance.</param>
+            <param name="logger">The ILogger instance.</param>
+            <param name="repository">The StandardAddressRepository instance.</param>
+            <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
+            <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when any of the parameters are null.</exception>
+        </member>
+        <member name="M:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.AddressStandardizeEventList})">
+            <summary>
+            This asynchronous method is used to consume the context of AddressStandardizeEventList. It processes the list of addresses, standardizes them using Melissa Data Client, saves the response to the database, and sends the response back to the queue.
+            </summary>
+            <param name="context">The context of AddressStandardizeEventList that needs to be consumed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method performs several operations:
+            1. Maps the list of AddressStandardizeEvent to a list of Address.
+            2. Saves the request to the repository and gets the RequestID.
+            3. Sends a request to Melissa Data Client with the list of addresses and gets the standardized addresses.
+            4. Saves the response to the repository.
+            5. Maps the list of StandardAddressResponse to a list of AddressStandardizeResponseEvent.
+            6. Sends the list of AddressStandardizeResponseEvent back to the queue.
+            7. Logs information about the request and response, and any exceptions that occur during the process.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is a failure in getting the RequestID or when an unhandled exception occurs.</exception>
+        </member>
+        <member name="M:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{StandardAddressAPI.EventBusConsumer.AddressEventConsumer})">
+            <summary>
+            This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
+            </summary>
+            <param name="_logger">An instance of ILogger used for logging any information or exceptions that occur during the execution of this method.</param>
+            <remarks>
+            The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
+            If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
+            </remarks>
+        </member>
+        <member name="M:StandardAddressAPI.EventBusConsumer.AddressEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{StandardAddressAPI.EventBusConsumer.AddressEventConsumer})">
+            <summary>
+            This method is used to call the health check APIs for all dependencies. It logs the start of the call, makes a GET request to the health check endpoint of each dependency, and logs the result of the call.
+            </summary>
+            <param name="_logger">An instance of ILogger&lt;AddressResponseEventConsumer&gt; used for logging information and critical errors.</param>
+            <remarks>
+            This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
+        </member>
+        <member name="T:StandardAddressAPI.Models.ServerConfiguration">
+            <summary>
+            The ServerConfiguration class is used to store the configuration details for the Quoting Engine. 
+            It includes the base URL for the Melissa Data Client, the URL for the Quote Engine (QE), and the URL for the Service Availability.
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.MelissaDataClientBaseUrl">
+            <summary>
+            Gets or sets the base URL for the Melissa Data Client. 
+            Melissa Data is used to standardize the address provided by the customer. 
+            </summary>
+            <value>
+            The base URL for the Melissa Data Client.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.QEUrl">
+            <summary>
+            Gets or sets the URL for the Quote Engine (QE). 
+            The QE is used to generate quotes for the customer based on the product requested. 
+            </summary>
+            <value>
+            The URL for the Quote Engine.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.ServiceAvailabilityUrl">
+            <summary>
+            Gets or sets the URL for the Service Availability. 
+            The Service Availability is used to check the availability of various carriers at the customer's address.
+            </summary>
+            <value>
+            The URL for the Service Availability.
+            </value>
+        </member>
+    </members>
+</doc>

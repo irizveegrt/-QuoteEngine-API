@@ -29,29 +29,92 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// </summary>
     /// <remarks>
     /// The class contains the following methods:
-    /// - Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context): Asynchronously consumes ConnectedToFiberBroadbandHPEvent messages, logs information about the event, processes the BroadBand, and sends a MessageAccepted response.
-    /// - Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context): Asynchronously consumes and processes a ConnectedToFiberBroadbandEvent message, logs the entering and response of the function, and handles exceptions (NullReferenceException and generic Exception).
+    /// - Consume(ConsumeContext&lt;ConnectedToFiberBroadbandHPEvent&gt; context): Asynchronously consumes ConnectedToFiberBroadbandHPEvent messages, logs information about the event, processes the BroadBand, and sends a MessageAccepted response.
+    /// - Consume(ConsumeContext&lt;ConnectedToFiberBroadbandEvent&gt; context): Asynchronously consumes and processes a ConnectedToFiberBroadbandEvent message, logs the entering and response of the function, and handles exceptions (NullReferenceException and generic Exception).
     /// - ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent): Processes the broadband event by location for NI, BS, and CarrierService. Once NI with carrier is there, PIM and CMS calls are performed by product-wise of that location. It also includes setting the ReadFlag (aka Default flag) to 't' among multiple existence of carriers.
-    /// - AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger): Awakens and checks the health of downstream APIs if the last call timestamp is not set or if it has been more than 20 minutes since the last call.
-    /// - callHealthCheckAPIS(ILogger<NetworkIntelligenceConsumer> _logger): Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+    /// - AwakeDownstreamAPIs(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Awakens and checks the health of downstream APIs if the last call timestamp is not set or if it has been more than 20 minutes since the last call.
+    /// - callHealthCheckAPIS(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
     /// </remarks>
     public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>
     {
-        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider, 
+        #region Fields
+        /// <summary>
+        /// The logger used for logging events in this class.
+        /// </summary>
+        private readonly ILogger _logger;
+
+        /// <summary>
+        /// The server configuration used to configure the server.
+        /// </summary>
+        private readonly ServerConfiguration _config;
+
+        /// <summary>
+        /// The send endpoint provider used to send messages to the message bus.
+        /// </summary>
+        private readonly ISendEndpointProvider _sendEndpointProvider;
+
+        /// <summary>
+        /// The network intelligence service used to gather network intelligence data.
+        /// </summary>
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
+        /// The carriers service used to interact with the carriers.
+        /// </summary>
+        private readonly CarriersService _carrierService;
+
+        /// <summary>
+        /// The PIM service used to interact with the Product Information Management system.
+        /// </summary>
+        private readonly PimService _pimService;
+
+        /// <summary>
+        /// The CMS service used to interact with the Content Management System.
+        /// </summary>
+        private readonly CmsService _cmsService;
+
+        /// <summary>
+        /// The stopwatch used to measure the time taken for operations.
+        /// </summary>
+        private static Stopwatch stopWatch;
+
+        /// <summary>
+        /// The timestamp of the last call made.
+        /// </summary>
+        private static DateTime? lastCallTimeStamp = null;
+
+        /// <summary>
+        /// The dependencies used in this class.
+        /// </summary>
+        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+        #endregion
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NetworkIntelligenceConsumer"/> class.
+        /// </summary>
+        /// <param name="logger">The logger.</param>
+        /// <param name="config">The server configuration.</param>
+        /// <param name="sendEndpointProvider">The send endpoint provider.</param>
+        /// <param name="networkIntelligenceService">The network intelligence service.</param>
+        /// <param name="carrierService">The carriers service.</param>
+        /// <param name="pimService">The PIM service.</param>
+        /// <param name="cmsService">The CMS service.</param>
+        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
             NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService, PimService pimService, CmsService cmsService)
         {
-            _logger = logger; 
-            _config = config.CurrentValue; 
-            _sendEndpointProvider = sendEndpointProvider; 
+            _logger = logger;
+            _config = config.CurrentValue;
+            _sendEndpointProvider = sendEndpointProvider;
             _networkIntelligenceService = networkIntelligenceService;
             _carrierService = carrierService;
             _pimService = pimService;
             _cmsService = cmsService;
 
-
+            // Initialize the dependencies.
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
+            // Initialize the stopwatch.
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -192,20 +255,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
             await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
         }
-
-        #region Fields
-        private readonly ILogger _logger;
-        private readonly ServerConfiguration _config;
-        private readonly ISendEndpointProvider _sendEndpointProvider;
-        private readonly NetworkIntelligenceService _networkIntelligenceService;
-        private readonly CarriersService _carrierService;
-        private readonly PimService _pimService;
-        private readonly CmsService _cmsService;
-
-        private static Stopwatch stopWatch;
-        private static DateTime? lastCallTimeStamp = null;
-        private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
-        #endregion
 
         /// <summary>
         /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.

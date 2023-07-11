@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <DocumentationFile>..\..\Documentation\address-data-access.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

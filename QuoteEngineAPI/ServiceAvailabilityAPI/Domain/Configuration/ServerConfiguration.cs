@@ -1,115 +1,578 @@
 ﻿
 namespace Domain.Configuration
 {
+    /// <summary>
+    /// The ServerConfiguration class is used to set and get the server configuration details for the Quoting Engine.
+    /// </summary>
     public class ServerConfiguration
     {
+        /// <summary>
+        /// Gets or sets the URL of the Quoting Engine.
+        /// </summary>
+        /// <value>
+        /// A string representing the URL of the Quoting Engine.
+        /// </value>
         public string QEUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the URL of the MasterStream API.
+        /// </summary>
+        /// <value>
+        /// A string representing the URL of the MasterStream API.
+        /// </value>
         public string MasterStreamAPIUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first token for authentication.
+        /// </summary>
+        /// <value>
+        /// A string representing the first token for authentication.
+        /// </value>
         public string token1 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the secret of the first token for authentication.
+        /// </summary>
+        /// <value>
+        /// A string representing the secret of the first token for authentication.
+        /// </value>
         public string tokenSecret1 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the second token for authentication.
+        /// </summary>
+        /// <value>
+        /// A string representing the second token for authentication.
+        /// </value>
         public string token2 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the secret of the second token for authentication.
+        /// </summary>
+        /// <value>
+        /// A string representing the secret of the second token for authentication.
+        /// </value>
         public string tokenSecret2 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the configuration for the Network Intelligence API V6.
+        /// </summary>
+        /// <value>
+        /// An object of type NetworkIntelligenceApiV6 representing the configuration for the Network Intelligence API V6.
+        /// </value>
         public NetworkIntelligenceApiV6 NetworkIntelligenceApiV6Config { get; set; }
+
+        /// <summary>
+        /// Gets or sets the configuration for the Connected World Building Silver.
+        /// </summary>
+        /// <value>
+        /// An object of type NetworkIntelligenceApiV6 representing the configuration for the Connected World Building Silver.
+        /// </value>
         public NetworkIntelligenceApiV6 ConnectedWorldBuildingSilverConfig { get; set; }
+
+        /// <summary>
+        /// The NetworkIntelligenceApiV6 class is used to set and get the configuration details for the Network Intelligence API V6.
+        /// </summary>
         public class NetworkIntelligenceApiV6
         {
+            /// <summary>
+            /// Gets or sets the base URL for the Network Intelligence API V6.
+            /// </summary>
+            /// <value>
+            /// A string representing the base URL for the Network Intelligence API V6.
+            /// </value>
             public string BaseUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the primary key for the Network Intelligence API V6.
+            /// </summary>
+            /// <value>
+            /// A string representing the primary key for the Network Intelligence API V6.
+            /// </value>
             public string PrimaryKey { get; set; }
+
+            /// <summary>
+            /// Gets or sets the secondary key for the Network Intelligence API V6.
+            /// </summary>
+            /// <value>
+            /// A string representing the secondary key for the Network Intelligence API V6.
+            /// </value>
             public string SecondaryKey { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the PIM API.
+        /// </summary>
+        /// <value>
+        /// An object of type PIMAPI representing the configuration for the PIM API.
+        /// </value>
         public PIMAPI PIMAPIConfig { get; set; }
+
+        /// <summary>
+        /// The PIMAPI class is used to set and get the configuration details for the PIM API.
+        /// </summary>
         public class PIMAPI
         {
+            /// <summary>
+            /// Gets or sets the authentication URL for the PIM API.
+            /// </summary>
+            /// <value>
+            /// A string representing the authentication URL for the PIM API.
+            /// </value>
             public string PimAuthUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the base URL for the PIM API.
+            /// </summary>
+            /// <value>
+            /// A string representing the base URL for the PIM API.
+            /// </value>
             public string PimBaseUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the PIM API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the PIM API.
+            /// </value>
             public string PimClientID { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the PIM API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client secret for the PIM API.
+            /// </value>
             public string PimClientSecret { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the CMS API.
+        /// </summary>
+        /// <value>
+        /// An object of type CmsApi representing the configuration for the CMS API.
+        /// </value>
         public CmsApi CmsApiConfig { get; set; }
+
+        /// <summary>
+        /// The CmsApi class is used to set and get the configuration details for the CMS API.
+        /// </summary>
         public class CmsApi
         {
-            public string CmsAuthUrl      { get; set; }
-            public string CmsBaseUrl      { get; set; }
-            public string CmsClientId     { get; set; }
+            /// <summary>
+            /// Gets or sets the authentication URL for the CMS API.
+            /// </summary>
+            /// <value>
+            /// A string representing the authentication URL for the CMS API.
+            /// </value>
+            public string CmsAuthUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the base URL for the CMS API.
+            /// </summary>
+            /// <value>
+            /// A string representing the base URL for the CMS API.
+            /// </value>
+            public string CmsBaseUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the CMS API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the CMS API.
+            /// </value>
+            public string CmsClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the CMS API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client secret for the CMS API.
+            /// </value>
             public string CmsClientSecret { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the Comcast API.
+        /// </summary>
+        /// <value>
+        /// An object of type ComastAPI representing the configuration for the Comcast API.
+        /// </value>
         public ComastAPI ComastAPIConfig { get; set; }
+
+        /// <summary>
+        /// The ComastAPI class is used to set and get the configuration details for the Comcast API.
+        /// </summary>
         public class ComastAPI
         {
+            /// <summary>
+            /// Gets or sets the authentication URL for the Comcast API.
+            /// </summary>
+            /// <value>
+            /// A string representing the authentication URL for the Comcast API.
+            /// </value>
             public string AuthUrl { get; set; }
-            public string AuthToken { get; set; }
 
+            /// <summary>
+            /// Gets or sets the authentication token for the Comcast API.
+            /// </summary>
+            /// <value>
+            /// A string representing the authentication token for the Comcast API.
+            /// </value>
+            public string AuthToken { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the Verizon API.
+        /// </summary>
+        /// <value>
+        /// An object of type VerizonAPI representing the configuration for the Verizon API.
+        /// </value>
         public VerizonAPI VerizonAPIConfig { get; set; }
+
+        /// <summary>
+        /// The VerizonAPI class is used to set and get the configuration details for the Verizon API.
+        /// </summary>
         public class VerizonAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Verizon API.
+            /// </value>
             public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the token URL for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the Verizon API.
+            /// </value>
             public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the Verizon API.
+            /// </value>
             public string ClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client secret for the Verizon API.
+            /// </value>
             public string ClientSecret { get; set; }
+            /// <summary>
+            /// Gets or sets the scope for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the scope for the Verizon API.
+            /// </value>
             public string Scope { get; set; }
+
+            /// <summary>
+            /// Gets or sets the grant type for the Verizon API.
+            /// </summary>
+            /// <value>
+            /// A string representing the grant type for the Verizon API.
+            /// </value>
             public string GrantType { get; set; }
         }
+
+        /// <summary>
+        /// Gets or sets the configuration for the AT&amp;T API.
+        /// </summary>
+        /// <value>
+        /// An object of type AttAPI representing the configuration for the AT&amp;T API.
+        /// </value>
         public AttAPI AttAPIConfig { get; set; }
+
+        /// <summary>
+        /// The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
+        /// </summary>
         public class AttAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the AT&amp;T API.
+            /// </value>
             public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the token URL for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the AT&amp;T API.
+            /// </value>
             public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the AT&amp;T API.
+            /// </value>
             public string ClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client secret for the AT&amp;T API.
+            /// </value>
             public string ClientSecret { get; set; }
+
+            /// <summary>
+            /// Gets or sets the scope for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the scope for the AT&amp;T API.
+            /// </value>
             public string Scope { get; set; }
+
+            /// <summary>
+            /// Gets or sets the grant type for the AT&amp;T API.
+            /// </summary>
+            /// <value>
+            /// A string representing the grant type for the AT&amp;T API.
+            /// </value>
             public string GrantType { get; set; }
         }
+
+        /// <summary>
+        /// Gets or sets the configuration for the Spectrum API.
+        /// </summary>
+        /// <value>
+        /// An object of type SpectrumAPI representing the configuration for the Spectrum API.
+        /// </value>
         public SpectrumAPI SpectrumAPIConfig { get; set; }
+
+        /// <summary>
+        /// The SpectrumAPI class is used to set and get the configuration details for the Spectrum API.
+        /// </summary>
         public class SpectrumAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Spectrum API.
+            /// </value>
             public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the token URL for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the Spectrum API.
+            /// </value>
             public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the Spectrum API.
+            /// </value>
             public string ClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client password for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client password for the Spectrum API.
+            /// </value>
             public string ClientPwd { get; set; }
+
+            /// <summary>
+            /// Gets or sets the scope for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the scope for the Spectrum API.
+            /// </value>
             public string Scope { get; set; }
+
+            /// <summary>
+            /// Gets or sets the grant type for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A string representing the grant type for the Spectrum API.
+            /// </value>
             public string GrantType { get; set; }
         }
+
+        /// <summary>
+        /// Gets or sets the configuration for the Lumen API.
+        /// </summary>
+        /// <value>
+        /// An object of type LumenAPI representing the configuration for the Lumen API.
+        /// </value>
         public LumenAPI LumenAPIConfig { get; set; }
+
+        /// <summary>
+        /// The LumenAPI class is used to set and get the configuration details for the Lumen API.
+        /// </summary>
         public class LumenAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Lumen API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Lumen API.
+            /// </value>
             public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the token URL for the Lumen API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the Lumen API.
+            /// </value>
             public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client ID for the Lumen API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client ID for the Lumen API.
+            /// </value>
             public string ClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the Lumen API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client secret for the Lumen API.
+            /// </value>
             public string ClientSecret { get; set; }
+
+            /// <summary>
+            /// Gets or sets the grant type for the Lumen API.
+            /// </summary>
+            /// <value>
+            /// A string representing the grant type for the Lumen API.
+            /// </value>
             public string GrantType { get; set; }
         }
+
+        /// <summary>
+        /// Gets or sets the configuration for the Frontier API.
+        /// </summary>
+        /// <value>
+        /// An object of type FrontierAPI representing the configuration for the Frontier API.
+        /// </value>
         public FrontierAPI FrontierAPIConfig { get; set; }
+
+        /// <summary>
+        /// The FrontierAPI class is used to set and get the configuration details for the Frontier API.
+        /// </summary>
         public class FrontierAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Frontier API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Frontier API.
+            /// </value>
             public string APIUrl { get; set; }
-            public string TokenUrl { get; set; }
-            public string CertName { get; set; }
 
+            /// <summary>
+            /// Gets or sets the token URL for the Frontier API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the Frontier API.
+            /// </value>
+            public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the certificate name for the Frontier API.
+            /// </summary>
+            /// <value>
+            /// A string representing the certificate name for the Frontier API.
+            /// </value>
+            public string CertName { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the Ziply API.
+        /// </summary>
+        /// <value>
+        /// An object of type ZiplyAPI representing the configuration for the Ziply API.
+        /// </value>
         public ZiplyAPI ZiplyAPIConfig { get; set; }
+
+        /// <summary>
+        /// The ZiplyAPI class is used to set and get the configuration details for the Ziply API.
+        /// </summary>
         public class ZiplyAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Ziply API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Ziply API.
+            /// </value>
             public string APIUrl { get; set; }
-            public string TokenUrl { get; set; }
-            public string CertName { get; set; }
 
+            /// <summary>
+            /// Gets or sets the token URL for the Ziply API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the Ziply API.
+            /// </value>
+            public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the certificate name for the Ziply API.
+            /// </summary>
+            /// <value>
+            /// A string representing the certificate name for the Ziply API.
+            /// </value>
+            public string CertName { get; set; }
         }
 
+        /// <summary>
+        /// Gets or sets the configuration for the Windstream API.
+        /// </summary>
+        /// <value>
+        /// An object of type WindstreamAPI representing the configuration for the Windstream API.
+        /// </value>
         public WindstreamAPI WindstreamAPIConfig { get; set; }
+
+        /// <summary>
+        /// The WindstreamAPI class is used to set and get the configuration details for the Windstream API.
+        /// </summary>
         public class WindstreamAPI
         {
+            /// <summary>
+            /// Gets or sets the API URL for the Windstream API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the Windstream API.
+            /// </value>
             public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client username for the Windstream API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client username for the Windstream API.
+            /// </value>
             public string ClientUN { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client password for the Windstream API.
+            /// </summary>
+            /// <value>
+            /// A string representing the client password for the Windstream API.
+            /// </value>
             public string ClientPwd { get; set; }
-
         }
-
     }
 }
