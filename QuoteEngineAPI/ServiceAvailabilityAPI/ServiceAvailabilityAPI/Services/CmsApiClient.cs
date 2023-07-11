@@ -35,7 +35,7 @@ namespace NetworkIntelligence.Services
         /// Asynchronously queries the CMS API with a collection of CmsApiRequest objects and a specified call type.
         /// </summary>
         /// <param name="cmsApiRequests">An IEnumerable of CmsApiRequest objects to be sent to the CMS API.</param>
-        /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "MOBILITY", and "VOIP".</param>
+        /// <param name="callType">A string representing the type of API call to make. Supported call types are "Equipment", "Guardian", "POTS", "EPIK", "EDGEBOOT", "MOBILITY", and "VOIP".</param>
         /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
         /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
@@ -61,6 +61,7 @@ namespace NetworkIntelligence.Services
                     : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
                     : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
+                    : callType == "EDGEBOOT" ? _config.CmsApiConfig.CmsBaseUrl + "/EdgeBootQuery"
                     : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/MobilityQuery"
                     : callType == "VOIP" ? _config.CmsApiConfig.CmsBaseUrl + "/VoipQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";

@@ -5798,7 +5798,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                 }
                 else
                 {

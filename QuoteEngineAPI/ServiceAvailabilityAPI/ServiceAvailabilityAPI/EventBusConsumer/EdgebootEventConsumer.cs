@@ -85,6 +85,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 var _pimResponse = await _pimService.QueryPIMApiForEdgeboot(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
+                if (_pimResponse != null)
+                {
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId);
+                }
+
                 #region 
                 //publish the response.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
