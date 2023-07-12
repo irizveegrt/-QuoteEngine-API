@@ -758,7 +758,6 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
                         new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
-                        new SqlMetaData("BBIsAdditionalSpeed",  SqlDbType.Bit),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -828,7 +827,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
 
-                    record.SetValue(record.GetOrdinal("BBIsAdditionalSpeed"), pp.BBIsAdditionalSpeed);
 
                     dataTable.Add(record);
                 }
@@ -1336,9 +1334,6 @@ namespace ServiceAvailabilityAPI.Services
                              pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
-                           /* pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); */
                         }
                     }
 
@@ -1556,10 +1551,6 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
-                          /*  pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
-                                    && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); */
                         }
                         
                          pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
