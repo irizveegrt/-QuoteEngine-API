@@ -28142,7 +28142,7 @@
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.Int32)">
             <summary>
-            Retrieves a PIM search record for a Grid IP Block.
+            Retrieves a PIM search record for a Grid IP Block - Static
             </summary>
             <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
             <param name="_A3Term">The contract term for the IP block.</param>
