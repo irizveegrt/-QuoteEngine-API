@@ -827,6 +827,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
 
+
                     dataTable.Add(record);
                 }
             }
@@ -1329,7 +1330,8 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                            
+                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
                         }
@@ -1550,9 +1552,8 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
                         }
-
-
-                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
+                        
+                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
                                  s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
                                 );
                     }
@@ -1723,7 +1724,7 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
-        /// Retrieves a PIM search record for a Grid IP Block.
+        /// Retrieves a PIM search record for a Grid IP Block - Static
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the IP block.</param>
@@ -1898,8 +1899,9 @@ namespace ServiceAvailabilityAPI.Services
                                         countPimCallId: ++countPimCall)
                                     );
 
-                    //3.IP Block
-                    listPimSearch.Add(
+                    //3.IP Block - For Static Only
+                    if (item.IpType.ToUpper().Equals("STATIC"))
+                        listPimSearch.Add(
                                 GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: _term,
                                     _A3AccessType: item.GraniteAccessType,
@@ -4724,13 +4726,10 @@ namespace ServiceAvailabilityAPI.Services
 
                 void AddWirelessBBPlan(string _MobilityPlan)
                 {
-                    string _dataPlan = string.Empty;
-                    if (_MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        _dataPlan = "Unlimited";
-                    }
-                    else
-                    {
+                    string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED"
+                        : _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "STANDBY"
+                        : String.Empty;
+                    
                         int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                         if (indexGB1 > -1)
                         {
@@ -4738,7 +4737,7 @@ namespace ServiceAvailabilityAPI.Services
                             Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
                             _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
                         }
-                    }
+                    
 
                     string pattern = @"(\d+)\s?M/(\d+)\s?M";
 
@@ -4767,7 +4766,7 @@ namespace ServiceAvailabilityAPI.Services
                         DataPlan = _dataPlan,
                         DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
                         UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps,
-                        ContractTerm = _term
+                        ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "MTM" : _term,
                     });
                 }
 
@@ -4961,7 +4960,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
                             #region DataPlan Filter Mobility Devices
-                            var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
+                            var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service").GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
 
                             if (_DataPlansGroupList?.Count > 0 && _simCarrierSelected?.Count > 0)
@@ -4983,13 +4982,18 @@ namespace ServiceAvailabilityAPI.Services
                                         break;
                                     }
 
-                                    var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
+                                    var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
                                          .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
                                     {
                                         DataPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
                                         selectedDataPlan.Add(DataPlanGroupInd);
+                                    }
+                                    else //if HasError True or not found pimpricing then update SecondaryFlag only to indicate MobilityPlan1or MobilityPlan2
+                                    {
+                                        pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service"
+                                        && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId).FirstOrDefault().secondarySimiIndicator = secondaryDataPlanIndicatorFlag;
                                     }
                                 }
 
@@ -5008,7 +5012,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             #region Data Plan Filter : Wireless BB
 
-                            var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
+                            var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" ).GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedWirelessBroadbandPlan = new();
 
                             if (_WirelessBroadbandList?.Count > 0 && _simCarrierSelected?.Count > 0)
@@ -5029,13 +5033,18 @@ namespace ServiceAvailabilityAPI.Services
                                         break;
                                     }
 
-                                    var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
+                                    var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
                                          .Where(s => s.vendorName.ToUpper() == TranslateVendor(_simCarrierSelected[i].compatibleServiceProviderName)).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
                                         selectedWirelessBroadbandPlan.Add(WirelessBroadbandPlanGroupInd);
                                         WirelessBroadbandPlanGroupInd.secondarySimiIndicator = secondaryDataPlanIndicatorFlag; //Update SecondaryFlag
+                                    }
+                                    else //if HasError True or not found pimpricing then update SecondaryFlag only to indicate MobilityPlan1or MobilityPlan2
+                                    {
+                                        pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service"
+                                        && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId).FirstOrDefault().secondarySimiIndicator = secondaryDataPlanIndicatorFlag;
                                     }
                                 }
 

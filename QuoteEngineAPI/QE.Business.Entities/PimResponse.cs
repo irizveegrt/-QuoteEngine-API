@@ -261,5 +261,6 @@ namespace QE.Business.Entities
         /// Gets or sets the external quote location product ID. This is used to add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots.
         /// </summary>
         public string externalQuoteLocationProductID { get; set; }
+
     }
 }
