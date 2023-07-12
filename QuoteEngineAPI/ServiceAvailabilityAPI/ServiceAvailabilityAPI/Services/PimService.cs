@@ -1733,7 +1733,7 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
-        /// Retrieves a PIM search record for a Grid IP Block.
+        /// Retrieves a PIM search record for a Grid IP Block - Static
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the IP block.</param>
@@ -1908,8 +1908,9 @@ namespace ServiceAvailabilityAPI.Services
                                         countPimCallId: ++countPimCall)
                                     );
 
-                    //3.IP Block
-                    listPimSearch.Add(
+                    //3.IP Block - For Static Only
+                    if (item.IpType.ToUpper().Equals("STATIC"))
+                        listPimSearch.Add(
                                 GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: _term,
                                     _A3AccessType: item.GraniteAccessType,
