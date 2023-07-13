@@ -804,7 +804,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
 					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim();
+					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address","").Trim();
 
 					recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
 
