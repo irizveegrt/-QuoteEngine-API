@@ -1431,7 +1431,12 @@
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.QuoteLocationProductID">
             <summary>
-            Gets or sets the ID of the product in the quote location.
+            Gets or sets the ID of the product in the quote location product.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.ProductDesc">
+            <summary>
+             Gets or sets the ProductDesc of the product in the quote location product.
             </summary>
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.State">

@@ -233,7 +233,8 @@ namespace ServiceAvailabilityAPI.Repositories
 								{
 									PartnerResponseLocationProductID = sqlDataReader.GetInt32("PartnerResponseLocationProductID"),
 									QuoteLocationProductID = sqlDataReader.GetInt32("QuoteLocationProductID"),
-									ProviderName = sqlDataReader.GetStringEx("ProviderName"),
+                                    ProductDesc = sqlDataReader.GetStringEx("ProductDesc"),
+                                    ProviderName = sqlDataReader.GetStringEx("ProviderName"),
 									ProductName = sqlDataReader.GetStringEx("ProductName"),
 									ProductType = sqlDataReader.GetStringEx("ProductType"),
 									A3IpQuantity = sqlDataReader.GetInt32("A3IpQuantity"),

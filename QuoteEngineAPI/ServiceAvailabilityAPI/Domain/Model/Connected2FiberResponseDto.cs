@@ -17,9 +17,14 @@ namespace Domain.Model
         public int PartnerResponseLocationProductID { get; set; }
 
         /// <summary>
-        /// Gets or sets the ID of the product in the quote location.
+        /// Gets or sets the ID of the product in the quote location product.
         /// </summary>
         public int QuoteLocationProductID { get; set; }
+
+        /// <summary>
+        ///  Gets or sets the ProductDesc of the product in the quote location product.
+        /// </summary>
+        public string ProductDesc { get; set; }
 
         /// <summary>
         /// Gets or sets the state where the product is located.
