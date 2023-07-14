@@ -192,15 +192,15 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (productType == "DIA")
                 {
-                    (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
+                    (_pimSearchList, _graniteDefaultRateAndCost) = await QueryForDIA_GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
                 }
                 else if (productType == "GSE")
                 {
-                    _pimSearchList = await GetPIMSearchRecord_GSE(_searchList, productType);
+                    _pimSearchList = await QueryForDIA_GetPIMSearchRecord_GSE(_searchList, productType);
                 }
                 else if (productType == "PIP")
                 {
-                    _pimSearchList = await GetPIMSearchRecord_PIP(_searchList, productType);
+                    _pimSearchList = await QueryForDIA_GetPIMSearchRecord_PIP(_searchList, productType);
                 }
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -223,7 +223,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (productType == "DIA")
                     {
 
-                        //2. Find IP Block  : ProductAlias should be N/A[null]
+                        //1. Find IP Block  : ProductAlias should be N/A[null]
                         var _multipleRecordsIPBlock = pimResponseData
                                                        .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
                                                            && r.hasErrors == false).ToList();
@@ -250,6 +250,17 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
 
+                        #region EdgeBoot Bundle : DIA
+                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        if (_edgeBootDIA.Count > 0)
+                        {
+                            var _edgeBootDescItem = _searchList.FirstOrDefault();
+                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();
+                                //((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).ToList(); //: ProductDec = edgeboot||a126378yasd
+                            _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID );
+
+                        }
+                        #endregion
                     }
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
@@ -353,7 +364,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
         /// <returns></returns>
-        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost)> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
+        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -506,7 +517,37 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
+                    #region EdgeBoot Bundle : DIA ReadFlag = true
+                    if(item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        //5. Main Service (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "Professional Service",
+                                ProductGroup = "MANAGED SERVICE",
+                                AccessType = "ACCESS REMEDIATION",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "MANAGED SERVICES"
+                            });
 
+                        //6. Equipment (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE",
+                                //ProductCode = "GGS-EBPE-001"
+                            });
+                    }
+                    #endregion
                 }
 
                 var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
@@ -529,7 +570,7 @@ namespace ServiceAvailabilityAPI.Services
         /// It supports both NRC (Non-Recurring Cost) and MRC (Monthly Recurring Cost) amount types.
         /// For each item in the search list, it creates PimSearch objects with relevant properties set, such as ProductFamily, ProductType, ProductGroup, AccessType, ProductDesc, ProductDetail1, VendorName, ContractTerm, DownloadSpeedInKbps, UploadSpeedInKbps, and ServiceLevelTier.
         /// </remarks>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
+        public async Task<List<PimSearch>> QueryForDIA_GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -616,7 +657,7 @@ namespace ServiceAvailabilityAPI.Services
         /// It filters the search results based on the product type and amount type (NRC or MRC).
         /// The method also calculates the contract term and sets various properties of the PimSearch objects accordingly.
         /// </remarks>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
+        public async Task<List<PimSearch>> QueryForDIA_GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -1852,7 +1893,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="item"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
+        public async Task<List<PimSearch>> QueryForGRID_GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1966,7 +2007,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<PimResponse> QueryForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -1980,8 +2021,8 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
                 {
 
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_Grid(dto, product);
-                    _pimResponse = await QueryPIMApiForGRID(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    List<PimSearch> _listPimSearchRecord = await QueryForGRID_GetPIMSearchRecord_Grid(dto, product);
+                    _pimResponse = await QueryForGRID_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
 
                 }
             }
@@ -2011,7 +2052,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the success or failure of the PIM API query.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForGRID(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForGRID_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
                        Connected2FiberResponseDto connectedResponse,
                        List<PimSearch> _pimSearchList)
         {
