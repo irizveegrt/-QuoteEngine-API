@@ -1995,7 +1995,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="item"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<List<PimSearch>> QueryForGRID_GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
+        public async Task<List<PimSearch>> GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -2109,7 +2109,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<PimResponse> QueryForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2123,8 +2123,8 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
                 {
 
-                    List<PimSearch> _listPimSearchRecord = await QueryForGRID_GetPIMSearchRecord_Grid(dto, product);
-                    _pimResponse = await QueryForGRID_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_Grid(dto, product);
+                    _pimResponse = await QueryPIMApiForGRID(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
 
                 }
             }
@@ -2154,7 +2154,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the success or failure of the PIM API query.
         /// </remarks>
-        public async Task<PimResponse> QueryForGRID_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryPIMApiForGRID(string quoteBusinessUnit, int quoteRequestLocationProductID,
                        Connected2FiberResponseDto connectedResponse,
                        List<PimSearch> _pimSearchList)
         {
