@@ -192,15 +192,15 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (productType == "DIA")
                 {
-                    (_pimSearchList, _graniteDefaultRateAndCost) = await GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
+                    (_pimSearchList, _graniteDefaultRateAndCost) = await QueryForDIA_GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
                 }
                 else if (productType == "GSE")
                 {
-                    _pimSearchList = await GetPIMSearchRecord_GSE(_searchList, productType);
+                    _pimSearchList = await QueryForDIA_GetPIMSearchRecord_GSE(_searchList, productType);
                 }
                 else if (productType == "PIP")
                 {
-                    _pimSearchList = await GetPIMSearchRecord_PIP(_searchList, productType);
+                    _pimSearchList = await QueryForDIA_GetPIMSearchRecord_PIP(_searchList, productType);
                 }
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -223,7 +223,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (productType == "DIA")
                     {
 
-                        //2. Find IP Block  : ProductAlias should be N/A[null]
+                        //1. Find IP Block  : ProductAlias should be N/A[null]
                         var _multipleRecordsIPBlock = pimResponseData
                                                        .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
                                                            && r.hasErrors == false).ToList();
@@ -250,6 +250,16 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
 
+                        #region EdgeBoot Bundle : DIA
+                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        if (_edgeBootDIA.Count > 0)
+                        {
+                            var _edgeBootDescItem = _searchList.FirstOrDefault();
+                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();//: ProductDec = edgeboot||a126378yasd
+                            _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID );
+
+                        }
+                        #endregion
                     }
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
@@ -353,7 +363,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
         /// <returns></returns>
-        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost)> GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
+        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -506,7 +516,36 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
+                    #region EdgeBoot Bundle : DIA ReadFlag = true
+                    if(item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        //5. Main Service (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "Professional Service",
+                                ProductGroup = "MANAGED SERVICE",
+                                AccessType = "ACCESS REMEDIATION",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "MANAGED SERVICES"
+                            });
 
+                        //6. Equipment (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE"
+                            });
+                    }
+                    #endregion
                 }
 
                 var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
@@ -529,7 +568,7 @@ namespace ServiceAvailabilityAPI.Services
         /// It supports both NRC (Non-Recurring Cost) and MRC (Monthly Recurring Cost) amount types.
         /// For each item in the search list, it creates PimSearch objects with relevant properties set, such as ProductFamily, ProductType, ProductGroup, AccessType, ProductDesc, ProductDetail1, VendorName, ContractTerm, DownloadSpeedInKbps, UploadSpeedInKbps, and ServiceLevelTier.
         /// </remarks>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
+        public async Task<List<PimSearch>> QueryForDIA_GetPIMSearchRecord_GSE(IEnumerable<dynamic> _searchList, string productType)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -616,7 +655,7 @@ namespace ServiceAvailabilityAPI.Services
         /// It filters the search results based on the product type and amount type (NRC or MRC).
         /// The method also calculates the contract term and sets various properties of the PimSearch objects accordingly.
         /// </remarks>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
+        public async Task<List<PimSearch>> QueryForDIA_GetPIMSearchRecord_PIP(IEnumerable<dynamic> _searchList, string productType)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
@@ -1107,6 +1146,38 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCode = "BB-MO-001"
                         });
 
+                    //5: Edgeboot bundle
+                    #region EdgeBoot Bundle : BB 
+                    if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        //5. Main Service (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "BROADBAND",
+                                ProductType = "Professional Service",
+                                ProductGroup = "MANAGED SERVICE",
+                                AccessType = "ACCESS REMEDIATION",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "MANAGED SERVICES"
+                            });
+
+                        //6. Equipment (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "BROADBAND",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE"
+                            });
+                    }
+                    #endregion
+
                 } //end for loop
 
             });
@@ -1214,6 +1285,38 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCode = item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : "BB-MO-001"
                         // ProductAlias = null : Filter in Response
                     });
+
+                //5: Edgeboot bundle
+                #region EdgeBoot Bundle : BB 
+                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    //5. Main Service (Default)
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND",
+                            ProductType = "Professional Service",
+                            ProductGroup = "MANAGED SERVICE",
+                            AccessType = "ACCESS REMEDIATION",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "MANAGED SERVICES"
+                        });
+
+                    //6. Equipment (Default)
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "RENTAL",
+                            AccessType = "N/A",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "DEVICE"
+                        });
+                }
+                #endregion
             });
 
             return listPimSearch;
@@ -1287,7 +1390,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region RuleNo_BB001 
                     pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
 
-                    //1. Find Right min speed - MRC
+                    //1. Find Right min speed - MRC: looks for Carrier offer speed(less or equal) and Then greater than what A3 asked(QuoteRequest product)
 
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
@@ -1337,8 +1440,10 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
+                    //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                     && s.productDesc.ToUpper() != "MANAGED PDU"
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -1399,6 +1504,23 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
 
+                    //5 EdgeBoot Bundle :BB - Update externalQuoteLocationProductID and Remove Duplicates
+                    #region EdgeBoot Bundle : BB
+                    var _edgeBootList = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    if (_edgeBootList.Count > 0)
+                    {
+                        var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
+                        var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
+
+                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
+                        var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        var _remove= _edgeBootList.Except(_edgeBootGroupByPT.ToList());
+                        foreach (var item in _remove)
+                            pimResponseData.RemoveAll(s => s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
+
+                    }
+                    #endregion
 
                     #endregion
 
@@ -1552,9 +1674,11 @@ namespace ServiceAvailabilityAPI.Services
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredBySpeed.index);
                         }
-                        
-                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
+
+                        //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
+                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
                                  s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                 && s.productDesc.ToUpper() != "MANAGED PDU"
                                 );
                     }
 
@@ -1617,6 +1741,25 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
                                 );
                     }
+
+
+                    //5 EdgeBoot Bundle :BB
+                    #region EdgeBoot Bundle : BB
+                    var _edgeBootList = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    if (_edgeBootList.Count > 0)
+                    {
+                        var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
+                        var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
+
+                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
+                        var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        var _remove = _edgeBootList.Except(_edgeBootGroupByPT.ToList());
+                        foreach (var item in _remove)
+                            pimResponseData.RemoveAll(s => s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
+
+                    }
+                    #endregion
 
 
                     #endregion
