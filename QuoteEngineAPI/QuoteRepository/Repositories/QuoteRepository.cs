@@ -762,12 +762,55 @@ namespace DomainQE.Repositories
 					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
 					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
-					//else.g / 24 - 256 IP Addresses
-					var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim();
+					//IPQuantity [int] = IP BLOCKa
+					try
+					{
+						var InputIPBlock = product.ipBlock;
+						string _ipBlock = null;
 
-					recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
+						dynamic _ipBlockSplit;
 
-					recordP.SetValue(11, product.ipType); //e.g static or dynamic
+                        if (InputIPBlock != null)
+						{
+							
+							if(InputIPBlock.Contains('-') || InputIPBlock.Contains("IP Address"))
+							{
+                                _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
+                            }
+							else if (InputIPBlock.Contains("/")) //e.g: /30 : //Need Mapping to IP Quantity i.e 4 : eg it's Full text "/30 - 4 IP Addresses", In Products: DIA
+                            {
+                                _ipBlockSplit = InputIPBlock.Split(" ", StringSplitOptions.TrimEntries).FirstOrDefault();
+
+                                Dictionary<string, string> subNetCollection = new Dictionary<string, string>()
+								{
+									{"/31","2" },
+                                    {"/30","4" },
+                                    {"/29","8" },
+                                    {"/28","16" },
+                                    {"/27","32" },
+                                    {"/26","64" },
+                                    {"/25","128" },
+                                    {"/24","256" },
+                                };
+
+                                _ipBlock = subNetCollection.FirstOrDefault(i => i.Key == _ipBlockSplit).Value;
+
+                            }
+							//else.g / 24 - 256 IP Addresses or 256 IP Addresses/Address or 256 or /24. /24 is subnet which if DIA need to map
+							//var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
+						
+						}
+
+						recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
+
+						
+					}
+					catch (Exception)
+					{
+						throw new ValidationException("Invalid IP Block ");
+					}
+
+                    recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
                     if (product.term == null)
                     {
@@ -820,7 +863,7 @@ namespace DomainQE.Repositories
                         recordP.SetValue(27, product.MobilityProduct.MobilityPlan2);
                         recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
 
-
+						//Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
                         if (product.MobilityProduct.MobilityOptionServices != null)
 						{
 							var options = product.MobilityProduct.MobilityOptionServices;
