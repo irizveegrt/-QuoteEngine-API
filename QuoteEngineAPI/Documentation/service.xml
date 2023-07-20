@@ -28157,8 +28157,6 @@
             </summary>
             <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
             <param name="_A3Term">The contract term for the A3 access type.</param>
-            <param name="_A3AccessType">The A3 access type.</param>
-            <param name="_A3SpeedInKbps">The A3 speed in Kbps.</param>
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
         </member>
