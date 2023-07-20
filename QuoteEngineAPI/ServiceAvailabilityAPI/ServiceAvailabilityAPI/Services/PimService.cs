@@ -2013,20 +2013,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
-                    /*string strConvertDownloadSpeedSpeedDownload = ConvertToKBPS(item.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-                    string strConvertUploadSpeedDownload = ConvertToKBPS(item.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-
-                    decimal? A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertDownloadSpeedSpeedDownload);
-                    decimal? A3UploadSpeedInKbps = Convert.ToDecimal(strConvertUploadSpeedDownload); */
-
-                    if (item?.DownloadCircuitSpeedinMbps <= 100.0M)
-                    {
-                        item.GraniteAccessType = "FE TAIL";
-                    }
-                    else
-                    {
-                        item.GraniteAccessType = "GE TAIL";
-                    }
+                    
+                    //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
+                    item.GraniteAccessType = "GE TAIL";
 
                     //1. Installation
                     listPimSearch.Add(
