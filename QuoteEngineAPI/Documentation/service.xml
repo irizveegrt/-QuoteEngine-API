@@ -28129,14 +28129,15 @@
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Decimal,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32)">
             <summary>
             Generates a PimSearch object with the specified parameters for a monthly service.
             </summary>
             <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
             <param name="_A3Term">The contract term for the service.</param>
             <param name="_A3AccessType">The access type for the service.</param>
-            <param name="_A3SpeedInKbps">The speed of the service in Kbps.</param>
+            <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
+            <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
@@ -28150,7 +28151,7 @@
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridHostedVoiceEPOTS(System.String,System.String,System.String,System.Decimal,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridHostedVoiceEPOTS(System.String,System.String,System.Int32)">
             <summary>
             Retrieves a PIM search record for Grid Hosted Voice - ePOTS.
             </summary>
@@ -28183,7 +28184,7 @@
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object with the specified properties.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGRID_GetPIMSearchRecord_Grid(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGRID_GetPIMSearchRecord(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
             <summary>
             Returns Pim Search records in list
             </summary>

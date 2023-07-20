@@ -410,7 +410,8 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                         _A3AccessType: item.GraniteAccessType.ToString(),
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps
+                                        _A3DownSpeedInKbps: Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
+                                        _A3UpSpeedInKbps: null,
                                         countPimCallId: ++countMrc)
                                     );
 
@@ -1023,7 +1024,8 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: "FE TAIL",
-                                        _A3SpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
+                                        _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
+                                        _A3UpSpeedInKbps : null,
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -1840,10 +1842,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the service.</param>
         /// <param name="_A3AccessType">The access type for the service.</param>
-        /// <param name="_A3SpeedInKbps">The speed of the service in Kbps.</param>
+        /// <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
+        /// <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
         /// <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
-        public PimSearch GetPIMSearchRecord_GridMonthlyService(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridMonthlyService(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal? _A3DownSpeedInKbps, decimal? _A3UpSpeedInKbps, int countPimCallId = 0)
         {
             string GraniteVendor = "Granite";
 
@@ -1855,13 +1858,13 @@ namespace ServiceAvailabilityAPI.Services
                      ProductFamily = "ACCESS",
                      ProductType = "SERVICE",
                      ProductGroup = "LAYER 3",
-                     AccessType = _A3AccessType,
+                     AccessType = "GE TAIL" , //Not using _A3AccessType,Defaulting to GE TAIL as Fe tail also has same speed and new speed are being added to GE Tail instead of FE Tail in Grid 
                      ProductDesc = "DIA",
                      ProductDetail1 = "MONTHLY SERVICE",
                      VendorName = GraniteVendor,
                      ContractTerm = _A3Term,
-                     DownloadSpeedInKbps = _A3SpeedInKbps, //exact speed
-                     UploadSpeedInKbps = _A3SpeedInKbps
+                     DownloadSpeedInKbps = _A3DownSpeedInKbps, //exact speed
+                     UploadSpeedInKbps = _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps : _A3UpSpeedInKbps //: User Story 68390: Serviceability API: Grid Asymmetric speeds : Download speed and upload speed was synching in this pim call. Addition uploadSpeed looked for not sysnced speed.
 
                  };
         }
@@ -1903,11 +1906,9 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the A3 access type.</param>
-        /// <param name="_A3AccessType">The A3 access type.</param>
-        /// <param name="_A3SpeedInKbps">The A3 speed in Kbps.</param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
         /// <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
-        public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal _A3SpeedInKbps, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, int countPimCallId = 0)
         {
 
             //4 Grid Hosted Voice - ePOTS
@@ -1995,7 +1996,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="item"></param>
         /// <param name="product"></param>
         /// <returns></returns>
-        public async Task<List<PimSearch>> GetPIMSearchRecord_Grid(Connected2FiberResponseDto item, Product_DB product)
+        public async Task<List<PimSearch>> QueryForGRID_GetPIMSearchRecord(Connected2FiberResponseDto item, Product_DB product)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -2012,18 +2013,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
-                    string strConvertSpeedDownload = ConvertToKBPS(item.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-
-                    decimal? A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);
-
-                    if (item?.DownloadCircuitSpeedinMbps <= 100.0M)
-                    {
-                        item.GraniteAccessType = "FE TAIL";
-                    }
-                    else
-                    {
-                        item.GraniteAccessType = "GE TAIL";
-                    }
+                    
+                    //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
+                    item.GraniteAccessType = "GE TAIL";
 
                     //1. Installation
                     listPimSearch.Add(
@@ -2038,7 +2030,8 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: item.GraniteAccessType,
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
+                                        _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
+                                        _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -2062,8 +2055,6 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
-                                        _A3AccessType: item.GraniteAccessType,
-                                        _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -2109,7 +2100,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<PimResponse> QueryForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
-            _logger.LogInformation("QueryPIMApiForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("QueryForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
@@ -2123,8 +2114,8 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
                 {
 
-                    List<PimSearch> _listPimSearchRecord = await GetPIMSearchRecord_Grid(dto, product);
-                    _pimResponse = await QueryPIMApiForGRID(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    List<PimSearch> _listPimSearchRecord = await QueryForGRID_GetPIMSearchRecord(dto, product);
+                    _pimResponse = await QueryForGRID_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
 
                 }
             }
@@ -2154,7 +2145,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the success or failure of the PIM API query.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForGRID(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForGRID_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
                        Connected2FiberResponseDto connectedResponse,
                        List<PimSearch> _pimSearchList)
         {
