@@ -1858,7 +1858,7 @@ namespace ServiceAvailabilityAPI.Services
                      ProductFamily = "ACCESS",
                      ProductType = "SERVICE",
                      ProductGroup = "LAYER 3",
-                     AccessType = _A3AccessType,
+                     AccessType = "GE TAIL" , //Not using _A3AccessType,Defaulting to GE TAIL as Fe tail also has same speed and new speed are being added to GE Tail instead of FE Tail in Grid 
                      ProductDesc = "DIA",
                      ProductDetail1 = "MONTHLY SERVICE",
                      VendorName = GraniteVendor,
@@ -1906,11 +1906,9 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the A3 access type.</param>
-        /// <param name="_A3AccessType">The A3 access type.</param>
-        /// <param name="_A3SpeedInKbps">The A3 speed in Kbps.</param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
         /// <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
-        public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridHostedVoiceEPOTS(string PartnerResponseLocationProductID, string _A3Term, int countPimCallId = 0)
         {
 
             //4 Grid Hosted Voice - ePOTS
@@ -2068,8 +2066,6 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
-                                        _A3AccessType: item.GraniteAccessType,
-                                       // _A3SpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed
                                         countPimCallId: ++countPimCall)
                                     );
 
