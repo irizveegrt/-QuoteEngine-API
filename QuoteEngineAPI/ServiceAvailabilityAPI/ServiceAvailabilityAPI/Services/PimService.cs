@@ -251,7 +251,7 @@ namespace ServiceAvailabilityAPI.Services
 
 
                         #region EdgeBoot Bundle : DIA
-                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         if (_edgeBootDIA.Count > 0)
                         {
                             var _edgeBootDescItem = _searchList.FirstOrDefault();
@@ -798,6 +798,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("compatibleServiceProviderName",  SqlDbType.VarChar,500),
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
                         new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
+                        new SqlMetaData("BBIsAdditionalSpeed",  SqlDbType.Bit),
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -866,7 +867,8 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("secondarySimIndicator"), pp.secondarySimiIndicator);
 
                     record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
-
+                    
+                    record.SetValue(record.GetOrdinal("BBIsAdditionalSpeed"), pp.BBIsAdditionalSpeed);
 
                     dataTable.Add(record);
                 }
@@ -1436,9 +1438,12 @@ namespace ServiceAvailabilityAPI.Services
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
                             
-                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                             /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);
+                                    && s.index != _recordFilteredBySpeed.index);*/
+                             pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                     && s.hasErrors == false
+                                     && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
                         }
                     }
 
@@ -1671,10 +1676,14 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
+                            /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
                                     && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);
+                                    && s.index != _recordFilteredBySpeed.index);*/
+                              pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
+                                      && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                      && s.hasErrors == false
+                                      && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
                         }
 
                         //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
@@ -1682,6 +1691,7 @@ namespace ServiceAvailabilityAPI.Services
                                  s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
                                  && s.productDesc.ToUpper() != "MANAGED PDU"
                                 );
+
                     }
 
                     //2. Find IP Block IPQuantity - lower than or equal
