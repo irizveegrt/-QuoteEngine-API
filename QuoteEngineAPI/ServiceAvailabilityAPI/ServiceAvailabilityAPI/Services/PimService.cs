@@ -251,7 +251,7 @@ namespace ServiceAvailabilityAPI.Services
 
 
                         #region EdgeBoot Bundle : DIA
-                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        var _edgeBootDIA = pimResponseData.Where(c => c.productDesc !=null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         if (_edgeBootDIA.Count > 0)
                         {
                             var _edgeBootDescItem = _searchList.FirstOrDefault();
