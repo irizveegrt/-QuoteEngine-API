@@ -262,5 +262,18 @@ namespace QE.Business.Entities
         /// </summary>
         public string externalQuoteLocationProductID { get; set; }
 
+        /// <summary>
+        /// Set Default True or False updated from the proc 
+        /// Introduced in Edgeboot Bundle functionality in BB and DIA
+        /// </summary>
+        public bool IsActive { get; set; }
+
+        /// <summary>
+        /// Set Default False that tells PIM speed as by filter rule
+        /// True to refer that's the Additional speed availble from PIM
+        /// True if means it is speed available and Default False
+        /// </summary>
+        public bool BBIsAdditionalSpeed { get; set; }
+
     }
 }

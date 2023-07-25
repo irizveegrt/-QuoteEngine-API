@@ -774,6 +774,19 @@
             Gets or sets the external quote location product ID. This is used to add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.PimProduct.IsActive">
+            <summary>
+            Set Default True or False updated from the proc 
+            Introduced in Edgeboot Bundle functionality in BB and DIA
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.BBIsAdditionalSpeed">
+            <summary>
+            Set Default False that tells PIM speed as by filter rule
+            True to refer that's the Additional speed availble from PIM
+            True if means it is speed available and Default False
+            </summary>
+        </member>
         <member name="T:QE.Business.Entities.QuoteDIAService">
             <summary>
             Represents a service quote for Dedicated Internet Access (DIA).
