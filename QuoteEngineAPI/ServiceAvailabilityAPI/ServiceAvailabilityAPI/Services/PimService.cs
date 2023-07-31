@@ -1036,6 +1036,10 @@ namespace ServiceAvailabilityAPI.Services
                                         _A3AccessType: "FE TAIL",
                                         countPimCallId: ++countPimCall)
                                     );
+
+                        //4: Edgeboot bundle
+                        AddEdgeBoot();
+
                         continue; //That's it for Granite Grid
                     }
                     #endregion
@@ -1149,34 +1153,39 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //5: Edgeboot bundle
-                    #region EdgeBoot Bundle : BB 
-                    if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        //5. Main Service (Default)
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = "BROADBAND",
-                                ProductType = "Professional Service",
-                                ProductGroup = "MANAGED SERVICE",
-                                AccessType = "ACCESS REMEDIATION",
-                                ProductDesc = "Managed PDU",
-                                ProductDetail1 = "MANAGED SERVICES"
-                            });
+                    AddEdgeBoot();
 
-                        //6. Equipment (Default)
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = "BROADBAND",
-                                ProductType = "EQUIPMENT",
-                                ProductGroup = "RENTAL",
-                                AccessType = "N/A",
-                                ProductDesc = "Managed PDU",
-                                ProductDetail1 = "DEVICE"
-                            });
+                    #region EdgeBoot Bundle : BB 
+                    void AddEdgeBoot()
+                    {
+                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            //5. Main Service (Default)
+                            listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "BROADBAND",
+                                    ProductType = "Professional Service",
+                                    ProductGroup = "MANAGED SERVICE",
+                                    AccessType = "ACCESS REMEDIATION",
+                                    ProductDesc = "Managed PDU",
+                                    ProductDetail1 = "MANAGED SERVICES"
+                                });
+
+                            //6. Equipment (Default)
+                            listPimSearch.Add(
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "BROADBAND",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
+                                    AccessType = "N/A",
+                                    ProductDesc = "Managed PDU",
+                                    ProductDetail1 = "DEVICE"
+                                });
+                        }
                     }
                     #endregion
 
