@@ -1517,7 +1517,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //5 EdgeBoot Bundle :BB - Update externalQuoteLocationProductID and Remove Duplicates
                     #region EdgeBoot Bundle : BB
-                    var _edgeBootList = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
                         var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
@@ -1756,7 +1756,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //5 EdgeBoot Bundle :BB
                     #region EdgeBoot Bundle : BB
-                    var _edgeBootList = pimResponseData.Where(c => c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
                         var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
