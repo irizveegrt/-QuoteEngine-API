@@ -530,7 +530,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductGroup = "MANAGED SERVICE",
                                 AccessType = "ACCESS REMEDIATION",
                                 ProductDesc = "Managed PDU",
-                                ProductDetail1 = "MANAGED SERVICES"
+                                ProductDetail1 = "MANAGED SERVICES",
+                                ContractTerm = "3 YR"
                             });
 
                         //6. Equipment (Default)
@@ -1172,7 +1173,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductGroup = "MANAGED SERVICE",
                                     AccessType = "ACCESS REMEDIATION",
                                     ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "MANAGED SERVICES"
+                                    ProductDetail1 = "MANAGED SERVICES",
+                                    ContractTerm = "3 YR"
                                 });
 
                             //6. Equipment (Default)
@@ -1313,7 +1315,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductGroup = "MANAGED SERVICE",
                             AccessType = "ACCESS REMEDIATION",
                             ProductDesc = "Managed PDU",
-                            ProductDetail1 = "MANAGED SERVICES"
+                            ProductDetail1 = "MANAGED SERVICES",
+                            ContractTerm = "3 YR"
                         });
 
                     //6. Equipment (Default)
@@ -5925,7 +5928,7 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "ACCESS REMEDIATION",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "MANAGED SERVICES",
-                    //ProductCode = "GGS-AR-EB1001"
+                    ContractTerm = "3 YR"
                 });
 
                 // Equipment (Default)
@@ -5937,8 +5940,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductGroup = "RENTAL",
                     AccessType = "N/A",
                     ProductDesc = "Managed PDU",
-                    ProductDetail1 = "DEVICE",
-                    //ProductCode = "GGS-EBPE-001"
+                    ProductDetail1 = "DEVICE"
                 });
 
                 // Installation: When the ServiceLevelTier is Yes
