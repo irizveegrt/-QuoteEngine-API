@@ -18,6 +18,12 @@ namespace EventBus.Messages.Events
         /// </returns>
         public int QuoteRequestId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+        /// </summary>
+        /// <returns>
+        /// The unique company identifier for the quote request.
+        /// </returns>
         public string CompanyID { get; set; }
 
         /// <summary>
