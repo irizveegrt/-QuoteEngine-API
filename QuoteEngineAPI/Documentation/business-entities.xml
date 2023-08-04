@@ -892,6 +892,24 @@
             Gets or sets the prequalification results field. This is a string that represents the prequalification results of the response.
             </summary>
         </member>
+        <member name="T:QE.Business.Entities.ExternalOutput">
+            <summary>
+            Represents the external output class and inherits properties and methods from the base output class of type ExternalRecord.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.ExternalRecord">
+            <summary>
+            Represents a record that stores metadata for an external service or resource. Inherits properties and methods from the base record class.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.ExternalRecord.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="T:QE.Business.Entities.PimResponse">
             <summary>
             Represents the response from the Product Information Management (PIM) system.

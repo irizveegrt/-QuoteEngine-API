@@ -164,7 +164,7 @@ namespace QuoteEngineAPI.Controllers
             } 
             else
             {
-                if (!firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase))
+                if ((bool)!firstRecord.CompanyID?.Equals(companyID, StringComparison.InvariantCultureIgnoreCase) || string.IsNullOrEmpty(firstRecord.CompanyID))
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, "The provided CompanyID is Invalid for the requested Quote.");
                 } 

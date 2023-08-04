@@ -258,6 +258,14 @@
             The unique identifier of the quote request.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
@@ -302,6 +310,14 @@
             </summary>
             <returns>
             The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
             </returns>
         </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteRequestLocationId">
@@ -353,6 +369,14 @@
             <summary>
             Gets or sets the QuoteRequestId property.
             </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
         </member>
         <member name="P:EventBus.Messages.Events.IBBRequest.QuoteRequestLocationId">
             <summary>
@@ -447,6 +471,14 @@
             </summary>
             <returns>
             The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
             </returns>
         </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent.QuoteRequestLocationID">
@@ -676,6 +708,14 @@
             Gets or sets the ID of the quote request.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the ID of the quote request location.
@@ -782,6 +822,14 @@
             Gets or sets the ID of the quote request.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the ID of the quote request location.
@@ -817,6 +865,14 @@
             <summary>
             Gets or sets the ID of the quote request.
             </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteRequestLocationId">
             <summary>
@@ -932,6 +988,14 @@
             The identifier for the quote request.
             </value>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the identifier for the location of the quote request associated with this event.
@@ -978,6 +1042,14 @@
             The identifier for the quote request.
             </value>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the identifier for the location of the quote request associated with this event.
@@ -1023,6 +1095,14 @@
             <value>
             The identifier for the quote request.
             </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationId">
             <summary>
