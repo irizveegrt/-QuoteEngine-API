@@ -1200,6 +1200,14 @@
             Gets or sets the status of the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.customerInfo">
             <summary>
             Gets or sets the customer information associated with the quote request.
