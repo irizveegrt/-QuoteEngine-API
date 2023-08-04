@@ -16,6 +16,8 @@ namespace EventBus.Messages.Events
         /// </value>
         public int QuoteRequestId { get; set; }
 
+        public string CompanyID { get; set; }
+
         /// <summary>
         /// Gets or sets the identifier for the location of the quote request associated with this event.
         /// </summary>

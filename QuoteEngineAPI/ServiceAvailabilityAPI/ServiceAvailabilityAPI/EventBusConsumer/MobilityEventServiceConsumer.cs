@@ -85,6 +85,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var returnEventData = new ServiceAvailabilityResponseEvent()
                 {
                     QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                 };
@@ -110,8 +111,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product.ConversionType ?? null);
                 }
 
-                #region 
-                //publish the response.
+                #region publish the response
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 

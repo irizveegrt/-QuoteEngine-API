@@ -18,6 +18,8 @@ namespace EventBus.Messages.Events
         /// </returns>
         public int QuoteRequestId { get; set; }
 
+        public string CompanyID { get; set; }
+
         /// <summary>
         /// Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
         /// </summary>

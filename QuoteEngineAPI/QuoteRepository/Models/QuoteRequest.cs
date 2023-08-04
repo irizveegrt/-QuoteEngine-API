@@ -51,6 +51,11 @@ namespace DomainQE.Models
         public string quoteRequestID { get; set; }
 
         /// <summary>
+        /// Gets or sets the Company ID associated with the quote request.
+        /// </summary>
+        public string CompanyID { get; set; }
+
+        /// <summary>
         /// Gets or sets the status of the quote request.
         /// </summary>
         public string quoteRequestStatus { get; set; }

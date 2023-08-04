@@ -567,8 +567,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@CompanyID", value: newQuote.CompanyID, dbType: DbType.String, direction: ParameterDirection.Input);
 
-			p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -1115,6 +1116,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 					{
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus = item.QuoteRequestStatus,
+                        CompanyID = item.CompanyID,
 						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
@@ -1281,6 +1283,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// Asynchronously retrieves the output of a quote from the database using a stored procedure.
         /// </summary>
         /// <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+        /// <param name="companyId">The ID of the company for the quote that it belongs to.</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
         /// If an exception occurs during the execution of the method, the task result will be null.
@@ -1305,7 +1308,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
 				return results;
 			}
 			catch (Exception ex) {

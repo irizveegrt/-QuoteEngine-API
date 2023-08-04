@@ -152,6 +152,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
                 {
                     QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationID = context.Message.QuoteRequestLocationId
                 };
 

@@ -130,6 +130,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                     QuoteRequestId = context.Message.QuoteRequesttId,
+                    CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                 };
 
@@ -164,6 +165,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     //publish the response.
                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                    returnEventData.CompanyID = context.Message.CompanyID;
                     await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
                     await context.RespondAsync<MessageAccepted>(new

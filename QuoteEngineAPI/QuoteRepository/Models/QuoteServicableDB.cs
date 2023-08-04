@@ -24,6 +24,8 @@ namespace DomainQE.Models
         /// </summary>
         public string QuoteRequestStatus { get; set; }
 
+        public string CompanyID { get; set; }
+
         /// <summary>
         /// Gets or sets the customer information associated with the quote request.
         /// </summary>

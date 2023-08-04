@@ -318,6 +318,11 @@
             Gets or sets the unique identifier for the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteRequest.CompanyID">
+            <summary>
+            Gets or sets the Company ID associated with the quote request.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
             <summary>
             Gets or sets the status of the quote request.
@@ -1651,6 +1656,7 @@
             Asynchronously retrieves the output of a quote from the database using a stored procedure.
             </summary>
             <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+            <param name="companyId">The ID of the company for the quote that it belongs to.</param>
             <returns>
             A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
             If an exception occurs during the execution of the method, the task result will be null.
