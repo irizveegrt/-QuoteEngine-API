@@ -170,44 +170,6 @@ namespace QuoteEngineAPI.Controllers
                 } 
                 else
                 {
-                    if (firstRecord.QuoteRequestStatus != QuoteLevelStatus.CompletedPricing.ToString())
-                    {
-                        var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
-                        bool IsAllPimCallDone = quoteDbContext.All(lp =>
-                            lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString() || 
-                            lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoPIMProductFound.ToString() ||
-                            lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoCMSCostFound.ToString()
-                        );
-
-                        bool IsAnyPending =
-                            (
-                            quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.Initiated.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdSuccess.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingRFQ.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ProductandPricingPending.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNetworkIntelligence.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingBuildingSilver.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoProviderMappingFound.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingDirectCarrier.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.FootprintFailed.ToString()) //ebonded carriers
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.EbondedCarrierFailed.ToString())
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNPANXX.ToString()) //POTS
-                            || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.SaveInternalPOTSResponse.ToString())
-                            );
-
-                        if (IsAllPimCallDone && IsAnyPending == false)
-                        {
-                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
-                            
-                            foreach (var record in externalOutput.records)
-                            {
-                                record.QuoteRequestStatus = QuoteLevelStatus.CompletedPricing.ToString();
-                            }
-                        }
-                    }
-                    
                     return Ok(JsonConvert.SerializeObject(externalOutput));
                 }
             }            
