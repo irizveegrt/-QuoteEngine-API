@@ -137,19 +137,53 @@ namespace QuoteEngineAPI.Controllers
         /// <summary>
         /// This asynchronous method is used to get the output of a specific quote by its ID.
         /// </summary>
+        /// <param name="companyID">A string representing the unique identifier of the company.</param>
         /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
         /// <returns>
         /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
         /// </returns>
         /// <remarks>
         /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
         /// </remarks>
-        [HttpGet("{quoteId}")]
-        public async Task<ActionResult> GetA3Output(int quoteId)
+        [HttpGet("company/{companyID}/quoteId/{quoteId}")]
+        public async Task<ActionResult> GetQuoteOutput(string companyID, int quoteId)
+        {
+            if (string.IsNullOrEmpty(companyID))
+            {
+                return BadRequest("CompanyID is NULL or Empty. CompanyID is REQUIRED.");
+            }
+
+            var details = await _quoteRepository.GetQuoteOutput(quoteId);
+            ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
+            ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+
+            if (firstRecord == null)
+            {
+                return NotFound("Requested Quote was Not Found.");
+            } 
+            else
+            {
+                if (!firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase))
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden, "The provided CompanyID is Invalid for the requested Quote.");
+                } 
+                else
+                {
+                    return Ok(JsonConvert.SerializeObject(externalOutput));
+                }
+            }            
+        }
+
+        [HttpGet("A3Output/quoteId/{quoteId}")]
+        public async Task<ActionResult> GetA3QuoteOutput(int quoteId)
         {
 
             var details = await _quoteRepository.GetQuoteOutput(quoteId);
-            return Ok(details);
+
+            A3Output a3Request = BuildA3QuoteOutput(details);
+            var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+            return Ok(_a3RequestJson);
         }
 
         /// <summary>
@@ -574,19 +608,19 @@ namespace QuoteEngineAPI.Controllers
         }
 
         /// <summary>
-        /// This method is used to build an A3Request object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Request.
+        /// This method is used to build an A3Output object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Output.
         /// </summary>
         /// <param name="_quoteList">An IEnumerable collection of dynamic objects, each representing a quote with various properties.</param>
-        /// <returns>An A3Request object containing an array of A3Record objects, each representing a quote from the input list.</returns>
+        /// <returns>An A3Output object containing an array of A3Record objects, each representing a quote from the input list.</returns>
         /// <remarks>
         /// The method iterates over the input quote list, for each quote it creates a new A3Record object and sets its properties based on the quote's properties.
-        /// The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Request object.
+        /// The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Output object.
         /// The method uses the 'RandomString' function to generate a random string for the 'referenceId' property of the A3Attributes object.
         /// The method handles null values for certain properties by using the null-coalescing operator to provide a default value.
         /// </remarks>
-        A3Request BuildQuoteResponse(IEnumerable<dynamic> _quoteList)
+        A3Output BuildA3QuoteOutput(IEnumerable<dynamic> _quoteList)
         {
-            A3Request a3Request = new A3Request();
+            A3Output a3Request = new A3Output();
             List<A3Record> _request = new List<A3Record>();
 
             foreach (dynamic o in _quoteList)
@@ -600,98 +634,197 @@ namespace QuoteEngineAPI.Controllers
                             url = "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
                             referenceId = RandomString(5)
                         },
-                        Quote_Location_Option__c = o.graniteQuoteLocationProductID.ToString(),//ExternalQuoteLocationProductID,
-                        Quote_Request_ID__c = o.QuoteRequestID.ToString(),
-                        Quote_Request_Status__c = o.QuoteRequestStatus,
-                        Quote_ID__c = o.A3QuoteID.ToString(),
-                        Quote_Request_Location_ID__c = o.QuoteRequestLocationID.ToString(),
-                        Standardized_Address__c = o.StandardizedAddress,
-                        Standardized_Address2__c = o.StandardizedAddress2,
-                        Standardized_City__c = o.StandardizedCity,
-                        Standardized_State__c = o.StandardizedState,
-                        Standardized_Zip__c = o.StandardizedZip,
-                        Melissa_Data_Address_Key__c = o.MelissaDataAddressKey,
-                        Granite_Quote_Location_Product_ID__c = o.graniteQuoteLocationProductID.ToString(),
-                        Quote_Request_Location_Product_Id__c = o.QuoteRequestLocationProductId.ToString(),
-                        Record_Status__c = o.QuoteRecordStatus,
-                        Record_Error_Info__c = o.RecordErrorInfo,
-                        Read_Flag__c = (o.ReadFlag == "t" ? true : false),
-                        Cheapest_Product__c = (o.ReadFlag == "t" ? true : false),
-                        RFQ_Number__c = o.RFQNumber,
-                        Pim_Product_Pricing_ID__c = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
-                        CMS_Cost_Item_ID__c = o.CMSCostItemID == null ? null : o.CMSCostItemID.ToString(),
-                        Product_Family__c = o.ProductFamily,
-                        Product_Type__c = o.ProductType,
-                        Access_Type__c = o.AccessType,
-                        Product_Description__c = o.ProductDesc,
-                        Product_Group__c = o.ProductGroup,
-                        Vendor__c = o.VendorName,
-                        Frequency__c = o.Frequency,
+                        QuoteLocationOption = o.graniteQuoteLocationProductID.ToString(),
+                        QuoteOptionItem = o.QuoteOptionItem,
+                        QuoteRequestID = o.QuoteRequestID.ToString(),
+                        QuoteRequestStatus = o.QuoteRequestStatus,
+                        ExternalQuoteID = o.ExternalQuoteID.ToString(),
+                        QuoteRequestLocationID = o.QuoteRequestLocationID.ToString(),
+                        StandardizedAddress = o.StandardizedAddress,
+                        StandardizedAddress2 = o.StandardizedAddress2,
+                        StandardizedCity = o.StandardizedCity,
+                        StandardizedState = o.StandardizedState,
+                        StandardizedZip = o.StandardizedZip,
+                        MelissaDataAddressKey = o.MelissaDataAddressKey,
+                        GraniteQuoteLocationProductID = o.graniteQuoteLocationProductID.ToString(),
+                        QuoteRequestLocationProductId = o.QuoteRequestLocationProductId.ToString(),
+                        QuoteRecordStatus = o.QuoteRecordStatus,
+                        RecordErrorInfo = o.RecordErrorInfo,
+                        ReadFlag = (o.ReadFlag == "t" ? true : false),
+                        CheapestProduct = (o.ReadFlag == "t" ? true : false),
+                        RFQNumber = o.RFQNumber,
+                        PimProductPricingID = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
+                        CMSCostItemID = o.CMSCostItemID == null ? null : o.CMSCostItemID.ToString(),
+                        ProductFamily = o.ProductFamily,
+                        ProductType = o.ProductType,
+                        AccessType = o.AccessType,
+                        ProductDesc = o.ProductDesc,
+                        ProductGroup = o.ProductGroup,
+                        VendorName = o.VendorName,
+                        Frequency = o.Frequency,
 
-                        QE_Cost__c = o.Cost == null ? null : o.Cost.ToString(),
-                        Product_Rate__c = o.Rate == null ? null : o.Rate.ToString(),
+                        QECost = o.Cost == null ? null : o.Cost.ToString(),
+                        Rate = o.Rate == null ? null : o.Rate.ToString(),
 
-                        Product_Detail1__c = o.ProductDetail1,
-                        Product_Detail2__c = o.ProductDetail2,
-                        Product_Detail3__c = o.ProductDetail3,
-                        ProductRateType__c = o.ProductRateType,
-                        Quote_Option_Item__c = o.QuoteOptionItem,
-                        Product_Location_GroupID__c = o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
-                        Download_Speed__c = o.DownloadSpeedInKbps == null ? null : Convert.ToDouble(o.DownloadSpeedInKbps.ToString()).ToString(),
-                        Upload_Speed__c = o.UploadSpeedInKbps == null ? null : Convert.ToDouble(o.UploadSpeedInKbps.ToString()).ToString(),
-                        Ip_Quantity__c = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
-                        Contract_Term__c = o.ContractTerm,
-                        CMS_Vendor_Term__c = o.CMSVendorTerm,
-                        Carrier_Address__c = o.CarrierAddress,
-                        Carrier_City__c = o.CarrierCity,
-                        Carrier_State__c = o.CarrierState,
-                        Carrier_Zip__c = o.CarrierZip,
-                        Building_Status__c = o.BuildingStatus,
-                        Prequal_Results__c = o.PrequalResults,
-                        Prequal_Status__c = o.PrequalStatus,
-                        Prequal_Service_Ability_ID__c = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+                        ProductDetail1 = o.ProductDetail1,
+                        ProductDetail2 = o.ProductDetail2,
+                        ProductDetail3 = o.ProductDetail3,
+                        ProductRateType = o.ProductRateType,
+                        ProductGrouping = o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
+                        DownloadSpeedInKbps = o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps == "N/A" ? null : o.DownloadSpeedInKbps.ToString(),
+                        UploadSpeedInKbps = o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A" ? null : o.UploadSpeedInKbps.ToString(),
+                        IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
+                        ContractTerm = o.ContractTerm,
+                        CMSVendorTerm = o.CMSVendorTerm,
+                        CarrierAddress = o.CarrierAddress,
+                        CarrierCity = o.CarrierCity,
+                        CarrierState = o.CarrierState,
+                        CarrierZip = o.CarrierZip,
+                        BuildingStatus = o.BuildingStatus,
+                        PrequalResults = o.PrequalResults,
+                        PrequalStatus = o.PrequalStatus,
+                        PrequalServiceAbilityID = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
 
-                        House_Number__c = o.houseNumber,
-                        House_Number_Suffix__c = o.houseNumberSuffix,
-                        Street_Prefix__c = o.streetPrefix,
-                        Street_Name__c = o.streetName__c,
-                        Street_Suffix__c = o.streetSuffix,
-                        Thorough_Fare__c = o.Thoroughfare,
-                        Unit_Type__c = o.unitType,
-                        Unit_Value__c = o.unitValue,
-                        Elevation_Type__c = o.elevationType,
-                        Elevation_Value__c = o.elevationValue,
-                        Structure_Type__c = o.structureType,
-                        Structure_Value__c = o.structureValue,
-                        Range_Start_Number__c = o.rangeStartNumber,
-                        Range_End_Number__c = o.rangeEndNumber,
-                        Range_Side_Type__c = o.rangeSideType,
+                        HouseNumber = o.houseNumber,
+                        HouseNumberSuffix = o.houseNumberSuffix,
+                        StreetPrefix = o.streetPrefix,
+                        StreetName = o.streetName__c,
+                        StreetSuffix = o.streetSuffix,
+                        ThoroughFare = o.Thoroughfare,
+                        UnitType = o.unitType,
+                        UnitValue = o.unitValue,
+                        ElevationType = o.elevationType,
+                        ElevationValue = o.elevationValue,
+                        StructureType = o.structureType,
+                        StructureValue = o.structureValue,
+                        RangeStartNumber = o.rangeStartNumber,
+                        RangeEndNumber = o.rangeEndNumber,
+                        RangeSideType = o.rangeSideType,
 
-                        Address_House_Number__c = o.AddressHouseNumber,
-                        Address_Street_Name__c = o.AddressStreetName,
-                        Address_Street_Suffix__c = o.AddressStreetSuffix,
-                        Address_Suite_Name__c = o.AddressSuiteName,
-                        Address_Suite_Number__c = o.AddressSuiteNumber,
-                        Address_Pre_Direction__c = o.AddressPreDirection,
-                        Address_Post_Direction__c = o.AddressPostDirection,
-                        Address_Extras__c = o.AddressExtras,
-                        Error_Code__c = o.ErrorCode,
+                        AddressHouseNumber = o.AddressHouseNumber,
+                        AddressStreetName = o.AddressStreetName,
+                        AddressStreetSuffix = o.AddressStreetSuffix,
+                        AddressSuiteName = o.AddressSuiteName,
+                        AddressSuiteNumber = o.AddressSuiteNumber,
+                        AddressPreDirection = o.AddressPreDirection,
+                        AddressPostDirection = o.AddressPostDirection,
+                        AddressExtras = o.AddressExtras,
+                        ErrorCode = o.ErrorCode,
 
-                        Surcharge_Percentage__c = o.SurchargePercentage,
-                        Surcharge__c = o.SurchargeValue,
-                        Carrier_Max_Download_Speed__c = o.CarrierMaxDownloadSpeed,
-                        Carrier_Max_Upload_Speed__c = o.CarrierMaxUploadSpeed,
-                        PropertyName__c = o.BuildingName
-                        
+                        SurchargePercentage = o.SurchargePercentage,
+                        SurchargeValue = o.SurchargeValue,
+                        CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed,
+                        BuildingName = o.BuildingName
                     }
                 );
             }
 
-            a3Request.records = _request.ToArray();
+            a3Request.records = _request.ToList();
 
 
 
             return a3Request;
+
+        }
+
+        ExternalOutput BuildExternalQuoteOutput(IEnumerable<dynamic> _quoteList, string companyID)
+        {
+            ExternalOutput externalOutput = new ExternalOutput();
+            List<ExternalRecord> _request = new List<ExternalRecord>();
+
+            foreach (dynamic o in _quoteList)
+            {
+                _request.Add(
+                    new ExternalRecord()
+                    {
+                        QuoteOptionItem = o.QuoteOptionItem,
+                        QuoteRequestID = o.QuoteRequestID.ToString(),
+                        QuoteRequestStatus = o.QuoteRequestStatus,
+                        CompanyID = o.CompanyID,
+                        ExternalQuoteID = o.ExternalQuoteID.ToString(),
+                        QuoteRequestLocationID = o.QuoteRequestLocationID.ToString(),
+                        StandardizedAddress = o.StandardizedAddress,
+                        StandardizedAddress2 = o.StandardizedAddress2,
+                        StandardizedCity = o.StandardizedCity,
+                        StandardizedState = o.StandardizedState,
+                        StandardizedZip = o.StandardizedZip,
+                        MelissaDataAddressKey = o.MelissaDataAddressKey,
+                        GraniteQuoteLocationProductID = o.graniteQuoteLocationProductID.ToString(),
+                        QuoteRequestLocationProductId = o.QuoteRequestLocationProductId.ToString(),
+                        QuoteRecordStatus = o.QuoteRecordStatus,
+                        RecordErrorInfo = o.RecordErrorInfo,
+                        ReadFlag = (o.ReadFlag == "t" ? true : false),
+                        RFQNumber = o.RFQNumber,
+                        PimProductPricingID = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
+                        ProductFamily = o.ProductFamily,
+                        ProductType = o.ProductType,
+                        AccessType = o.AccessType,
+                        ProductDesc = o.ProductDesc,
+                        ProductGroup = o.ProductGroup,
+                        VendorName = o.VendorName,
+                        Frequency = o.Frequency,
+
+                        Rate = o.Rate == null ? null : o.Rate.ToString(),
+
+                        ProductDetail1 = o.ProductDetail1,
+                        ProductDetail2 = o.ProductDetail2,
+                        ProductDetail3 = o.ProductDetail3,
+                        ProductRateType = o.ProductRateType,
+                        ProductGrouping = o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
+                        DownloadSpeedInKbps = o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps == "N/A" ? null : o.DownloadSpeedInKbps.ToString(),
+                        UploadSpeedInKbps = o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A" ? null : o.UploadSpeedInKbps.ToString(),
+                        IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
+                        ContractTerm = o.ContractTerm,
+                        CarrierAddress = o.CarrierAddress,
+                        CarrierCity = o.CarrierCity,
+                        CarrierState = o.CarrierState,
+                        CarrierZip = o.CarrierZip,
+                        BuildingStatus = o.BuildingStatus,
+                        PrequalResults = o.PrequalResults,
+                        PrequalStatus = o.PrequalStatus,
+                        PrequalServiceAbilityID = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+
+                        HouseNumber = o.houseNumber,
+                        HouseNumberSuffix = o.houseNumberSuffix,
+                        StreetPrefix = o.streetPrefix,
+                        StreetName = o.streetName__c,
+                        StreetSuffix = o.streetSuffix,
+                        ThoroughFare = o.Thoroughfare,
+                        UnitType = o.unitType,
+                        UnitValue = o.unitValue,
+                        ElevationType = o.elevationType,
+                        ElevationValue = o.elevationValue,
+                        StructureType = o.structureType,
+                        StructureValue = o.structureValue,
+                        RangeStartNumber = o.rangeStartNumber,
+                        RangeEndNumber = o.rangeEndNumber,
+                        RangeSideType = o.rangeSideType,
+
+                        AddressHouseNumber = o.AddressHouseNumber,
+                        AddressStreetName = o.AddressStreetName,
+                        AddressStreetSuffix = o.AddressStreetSuffix,
+                        AddressSuiteName = o.AddressSuiteName,
+                        AddressSuiteNumber = o.AddressSuiteNumber,
+                        AddressPreDirection = o.AddressPreDirection,
+                        AddressPostDirection = o.AddressPostDirection,
+                        AddressExtras = o.AddressExtras,
+                        ErrorCode = o.ErrorCode,
+
+                        SurchargePercentage = o.SurchargePercentage,
+                        SurchargeValue = o.SurchargeValue,
+                        CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed,
+                        BuildingName = o.BuildingName
+                    }
+                );
+            }
+
+            externalOutput.records = _request.ToList();
+
+
+
+            return externalOutput;
 
         }
 
@@ -724,7 +857,7 @@ namespace QuoteEngineAPI.Controllers
         /// </returns>
         /// <remarks>
         /// This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
-        /// If the access token is not null or empty, it serializes the A3Request object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
+        /// If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
         /// The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
         /// </remarks>
         [HttpPost]
@@ -744,7 +877,7 @@ namespace QuoteEngineAPI.Controllers
 
            var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
 
-            A3Request a3Request = BuildQuoteResponse(result);
+            A3Output a3Request = BuildA3QuoteOutput(result);
 
             if (!string.IsNullOrEmpty(access_token))
             {

@@ -19,6 +19,14 @@ namespace EventBus.Messages.Events
         public int QuoteRequestId { get; set; }
 
         /// <summary>
+        /// Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+        /// </summary>
+        /// <returns>
+        /// The unique company identifier for the quote request.
+        /// </returns>
+        public string CompanyID { get; set; }
+
+        /// <summary>
         /// Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
         /// </summary>
         /// <returns>
@@ -68,6 +76,14 @@ namespace EventBus.Messages.Events
         /// Gets or sets the QuoteRequestId property.
         /// </summary>
         public int QuoteRequestId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+        /// </summary>
+        /// <returns>
+        /// The unique company identifier for the quote request.
+        /// </returns>
+        public string CompanyID { get; set; }
 
         /// <summary>
         /// Gets or sets the QuoteRequestLocationId property.

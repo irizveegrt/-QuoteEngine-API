@@ -104,8 +104,11 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
 
                 _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
-                
-                var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
+
+                if (string.IsNullOrEmpty(context.Message.CompanyID))
+                {
+                    var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
+                }
 
                 if (context.Message != null && context.Message._msResponse != null)
                 {
