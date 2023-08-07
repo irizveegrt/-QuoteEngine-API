@@ -22,6 +22,7 @@ using System.Text.Json;
 using System.Timers;
 using System.Diagnostics;
 using EventBus.Messages.Core;
+using Domain.Model;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -149,30 +150,44 @@ namespace QuoteEngineAPI.Controllers
         [HttpGet("company/{companyID}/quoteId/{quoteId}")]
         public async Task<ActionResult> GetQuoteOutput(string companyID, int quoteId)
         {
-            if (string.IsNullOrEmpty(companyID))
+            try
             {
-                return BadRequest("CompanyID is NULL or Empty. CompanyID is REQUIRED.");
-            }
-
-            var details = await _quoteRepository.GetQuoteOutput(quoteId);
-            ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
-            ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
-
-            if (firstRecord == null)
-            {
-                return NotFound("Requested Quote was Not Found.");
-            } 
-            else
-            {
-                if ((bool)!firstRecord.CompanyID?.Equals(companyID, StringComparison.InvariantCultureIgnoreCase) || string.IsNullOrEmpty(firstRecord.CompanyID))
+                if (string.IsNullOrEmpty(companyID))
                 {
-                    return StatusCode(StatusCodes.Status403Forbidden, "The provided CompanyID is Invalid for the requested Quote.");
-                } 
+                    return BadRequest("CompanyID is NULL or Empty. CompanyID is REQUIRED.");
+                }
+
+                var details = await _quoteRepository.GetQuoteOutput(quoteId);
+                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
+                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+
+                if (firstRecord == null)
+                {
+                    return NotFound("Requested Quote was Not Found.");
+                }
                 else
                 {
-                    return Ok(JsonConvert.SerializeObject(externalOutput));
+                    if ((firstRecord.CompanyID == null || !firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase)) || string.IsNullOrEmpty(firstRecord.CompanyID))
+                    {
+                        return StatusCode(StatusCodes.Status403Forbidden, "The provided CompanyID is Invalid for the requested Quote.");
+                    }
+                    else
+                    {
+                        return Ok(JsonConvert.SerializeObject(externalOutput));
+                    }
                 }
-            }            
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return Problem(detail: "An Error Occured while attempting to retrieve the quote. Please contact your system administrator.", statusCode: 500);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}");
+                return Problem(detail: "An Error Occured while attempting to retrieve the quote. Please contact your system administrator.", statusCode: 500);
+            }
+                   
         }
 
         [HttpGet("A3Output/quoteId/{quoteId}")]
