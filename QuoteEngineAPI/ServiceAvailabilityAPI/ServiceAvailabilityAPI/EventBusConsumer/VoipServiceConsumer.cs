@@ -134,6 +134,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) 
                         ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("OC MS TEAMS", StringComparison.InvariantCultureIgnoreCase)
+                        ? await _pimService.QueryPIMApiFor_OCMSTEAMS(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     //Standalone
                     //: ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
                     //    )   ? 

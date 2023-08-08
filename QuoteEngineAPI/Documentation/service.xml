@@ -28352,6 +28352,25 @@
             6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for VoIP Operator Connect Microsoft Teams and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The product details from the database.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Logs the quote request location product ID.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Creates a list of PimSearch objects based on the product details.
+            4. Saves the internal service request to the database.
+            5. Connects to the PIM API and retrieves the response.
+            6. Processes the PIM response and updates the quote detail status accordingly.
+            7. If successful, saves the internal service response to the database.
+            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForVoip_Standalones(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Queries the PIM API for VoIP Standalone products and updates the quote detail status accordingly.

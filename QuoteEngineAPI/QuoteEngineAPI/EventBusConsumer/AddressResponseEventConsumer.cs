@@ -499,7 +499,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        //2.6 Add Filter to get Voip - Epots
+                        //2.6 Add Filter to get ProductFamily=Voip - Epots, hbpx, business sip, Operator contract MS Team
                         #region VOIP - ePOTS Process
                         var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => !string.IsNullOrEmpty(p.product.ProductFamily) && p.product.ProductFamily.ToUpper() == "VOIP")
                             .ToList<QuoteServicableDB>();
