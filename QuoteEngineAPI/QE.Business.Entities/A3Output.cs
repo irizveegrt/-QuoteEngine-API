@@ -486,7 +486,7 @@ namespace QE.Business.Entities
         /// <summary>
         /// Gets or sets the Carrier Max Upload Speed.
         /// </summary>
-        [JsonProperty("Carrier_Max_Upload_Speed__c ")]
+        [JsonProperty("Carrier_Max_Upload_Speed__c")]
         public override decimal? CarrierMaxUploadSpeed { get; set; }
     }
 
