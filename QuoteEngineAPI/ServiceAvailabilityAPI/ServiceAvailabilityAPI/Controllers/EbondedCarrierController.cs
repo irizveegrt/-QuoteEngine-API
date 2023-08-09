@@ -80,16 +80,6 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
 
         /// <summary>
-        /// The service responsible for managing network intelligence.
-        /// </summary>
-        private readonly NetworkIntelligenceService _networkIntelligenceService;
-
-        /// <summary>
-        /// The repository for accessing and managing data related to broadband.
-        /// </summary>
-        private readonly BroadbandRepository _broadbandRepository;
-
-        /// <summary>
         /// Initializes a new instance of the EbondedCarrierController class.
         /// </summary>
         /// <param name="logger">The logger service.</param>
@@ -103,8 +93,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="networkIntelligenceService">The service for managing network intelligence.</param>
         /// <param name="broadbandRepository">The repository for broadband data.</param>
         public EbondedCarrierController(ILogger<EbondedCarrierController> logger, IOptionsMonitor<ServerConfiguration> config, EbondedCarrierService ebondedCarrierService,
-            EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers,
-            NetworkIntelligenceService networkIntelligenceService, BroadbandRepository broadbandRepository)
+            EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers
+            )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -114,8 +104,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _napServicePort = napServicePort;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
             _pimService = pimService;
-            _networkIntelligenceService = networkIntelligenceService;
-            _broadbandRepository = broadbandRepository;
+            
         }
 
         /// <summary>
@@ -275,65 +264,6 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("EbondedCarrierController:Windstream ", result);
 
             return result;
-        }
-
-        /// <summary>
-        /// Queries the PIM API for Broadband information based on the given parameters.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-        /// <param name="zipcode">The zipcode for the location of the quote request.</param>
-        /// <param name="quoteBusinessUnit">The business unit associated with the quote request.</param>
-        /// <returns>A PimResponse object containing the results of the PIM API query.</returns>
-        /// <remarks>
-        /// This method performs the following steps:
-        /// 1. Logs the quoteRequestLocationProductId for informational purposes.
-        /// 2. Retrieves the market type based on the provided zipcode.
-        /// 3. Updates the quote detail status to ProductandPricingPending.
-        /// 4. Retrieves a list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
-        /// 5. If the list is not empty, iterates through the list and processes each Connected2FiberResponseDto object based on the GraniteVendor value.
-        /// 6. If the list is empty, updates the quote detail status to NoCarrierFound.
-        /// 7. Returns the PimResponse object containing the results of the PIM API query.
-        /// </remarks>
-        [HttpPost("BB Pim Call")]
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
-        {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
-            PimResponse _pimResponse = null;
-
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(zipcode);
-
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
-
-            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
-            {
-                int i = 0;
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
-                {
-                    ++i;
-
-                    if (dto.GraniteVendor.ToUpper() == "ATT")
-                    {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit,quoteRequestLocationProductId, dto, _listPimSearchRecord);
-                    }
-                    else
-                    {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
-                    }
-                }
-            }
-            else
-            {
-                //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
-
-            }
-            return _pimResponse;
         }
 
     }

@@ -619,7 +619,7 @@ namespace NetworkIntelligence.Services
         /// The function uses the HelperClass.cleanStringToAlphaNumeric method to clean the street address before appending it to the URL.
         /// The resulting URL will have the format: baseUrl&amp;address=Street,City,State,Country
         /// </remarks>
-        protected string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
+        public string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
         
         /// <summary>
         /// Converts a street address to a URL format for use with a building API.
@@ -631,7 +631,7 @@ namespace NetworkIntelligence.Services
         /// This function takes a base URL and a Location object, and appends the street address, city, and state as query parameters.
         /// The street address is cleaned to be alphanumeric using the HelperClass.cleanStringToAlphaNumeric method.
         /// </remarks>
-        protected string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
+        public string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
         
         #endregion
 
