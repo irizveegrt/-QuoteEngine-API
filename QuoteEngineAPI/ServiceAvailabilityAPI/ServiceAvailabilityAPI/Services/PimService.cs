@@ -3966,6 +3966,174 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
+        /// Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+        /// <param name="product">The product details from the database.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Logs the quote request location product ID.
+        /// 2. Updates the quote detail status to ProductandPricingPending.
+        /// 3. Creates a list of PimSearch objects based on the product details.
+        /// 4. Saves the internal service request to the database.
+        /// 5. Connects to the PIM API and retrieves the response.
+        /// 6. Processes the PIM response and updates the quote detail status accordingly.
+        /// 7. If successful, saves the internal service response to the database.
+        /// 8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
+        /// </remarks>
+        public async Task<PimResponse> QueryPIMApiFor_OCMSTEAMS(int quoteRequestLocationProductId, Product_DB product)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiFor OCMSTEAMS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+                int countPimCall = 0;
+
+                var _term = product.Term == null ? null
+                            : product.Term.ToLower().Contains("mtm")
+                            ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                List<string> productCode = product.ProductDesc?.Split(",", StringSplitOptions.TrimEntries).ToList();
+
+                #region Add PimSearch
+
+                //1.Monthly Service - STEERING NUMBER
+                _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "SERVICE",
+                        AccessType = "N/A",
+                        ProductGroup = "INDIVIDUAL",
+                        ProductDesc = "OC MS TEAMS",
+                        ProductDetail1 = "STEERING NUMBER",
+                        ProductDetail2 = "MONTHLY SERVICE",
+                        ContractTerm = _term
+                    });
+
+                //2.Surcharge (EUCL/NAC)
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductFamily = "VoIP",
+                    ProductType = "REGULATORY CHARGE",
+                    AccessType = "OC MS TEAMS",
+                    ProductGroup = "INDIVIDUAL",
+                    ProductDesc = "INDIVIDUAL REGULATORY CHARGE",
+                    ProductDetail1 = "EUCL",
+                    ContractTerm = _term
+                });
+
+                //3.LD Usage:
+                foreach (var _productUsage in productCode)
+                {
+                    if(_productUsage.Equals("UNLIMITED",StringComparison.InvariantCultureIgnoreCase))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "VoIP",
+                        ProductType = "FEATURE",
+                        AccessType = "OC MS TEAMS",
+                        ProductGroup = "INDIVIDUAL",
+                        ProductDesc = "OC MS TEAMS",
+                        ProductCodeDesc = "LD Usage Package",
+                        ProductDetail1 = "USAGE",
+                        ContractTerm = _term
+                    });
+                }
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response OC MS TEAMS ");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Response Filter 
+
+                    //Update externalQuoteLocationProductID for ProductDesc
+                    foreach (var _productUsage in productCode)
+                    {
+                        if (_productUsage.Equals("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            var _productUsageList = pimResponseData.Where(c => c.productDesc != null 
+                             && c.productDesc.Equals("OC MS TEAMS", StringComparison.InvariantCultureIgnoreCase) 
+                             && c.productDetail1.Equals("USAGE", StringComparison.InvariantCultureIgnoreCase)
+                            ).ToList();
+                            var _productUsageProductID = _productUsage.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            _productUsageList.ForEach(i => i.externalQuoteLocationProductID = _productUsageProductID);
+                        }
+                    }
+
+                    // Duplicate remove
+                    //Lastly again if still exists more for same id - For ALL incase
+                    {
+                        var listCallerQueryID = pimResponseData.GroupBy(s => s.callerQueryId).ToList();
+                        foreach (var itemgroup in listCallerQueryID)
+                        {
+                            var item = itemgroup.OrderBy(s => s.price).FirstOrDefault();
+                            pimResponseData.RemoveAll(i => i.callerQueryId == item.callerQueryId && i.index != item.index);
+                        }
+
+                    }
+                    #endregion
+
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
+
+            }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8D4FC5E2-478A-41A6-9081-66791EE1FB3A) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (8C920857-42A8-4459-99A4-812FC380ED62) Exception: {ex.Message}");
+            }
+            return _pimResponse;
+        }
+
+        /// <summary>
         /// Queries the PIM API for VoIP Standalone products and updates the quote detail status accordingly.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
