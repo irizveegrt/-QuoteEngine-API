@@ -4034,7 +4034,7 @@ namespace ServiceAvailabilityAPI.Services
                 //3.LD Usage:
                 foreach (var _productUsage in productCode)
                 {
-                    if(_productUsage.Equals("UNLIMITED",StringComparison.InvariantCultureIgnoreCase))
+                    if(_productUsage.Contains("UNLIMITED",StringComparison.InvariantCultureIgnoreCase))
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -4071,7 +4071,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Update externalQuoteLocationProductID for ProductDesc
                     foreach (var _productUsage in productCode)
                     {
-                        if (_productUsage.Equals("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
+                        if (_productUsage.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
                         {
                             var _productUsageList = pimResponseData.Where(c => c.productDesc != null 
                              && c.productDesc.Equals("OC MS TEAMS", StringComparison.InvariantCultureIgnoreCase) 
