@@ -28356,7 +28356,7 @@
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
-            Queries the PIM API for VoIP Operator Connect Microsoft Teams and updates the quote detail status accordingly.
+            Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <param name="product">The product details from the database.</param>
