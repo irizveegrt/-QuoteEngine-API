@@ -104,6 +104,48 @@ namespace DomainQE.Repositories
 		}
 
         /// <summary>
+        /// This method is used to get the quote request details from the database based on the provided quoteId.
+        /// </summary>
+        /// <param name="quoteId">The unique identifier for the quote request. This is used to fetch the corresponding quote request details from the database.</param>
+        /// <returns>
+        /// Returns a task that represents the asynchronous operation. The task result contains the QuoteRequest object that holds the details of the quote request.
+        /// If no matching quote request is found, it returns null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute the SQL query and map the result to a QuoteRequest object.
+        /// The SQL connection is automatically closed when the using block is exited.
+        /// </remarks>
+        public async Task<QuoteRequest> GetQuoteRequest(string quoteId)
+        {
+            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+                var query = string.Format(@"SELECT top 1 qr.[QuoteRequestID]
+  ,qr.[QuoteRequestStatusID]
+  ,qr.[QuoteRequestSourceId]
+  ,qr.[QuoteCustomerName]
+  ,qr.[Notes]
+  ,qr.[CreatedBy]
+  ,qr.[CreatedDate]
+  ,qr.[UpdatedDate]
+  ,qr.[QuoteContactName]
+  ,qr.[QuoteContactNumber]
+  ,qr.[QuoteContactEmail]
+  ,qr.[ExternalQuoteID]
+  ,qr.[ExternalQuoteStatus]
+  ,qr.[Environment]
+FROM [Quoting].[Quote].[QuoteRequest] qr
+where qr.QuoteRequestID = @QuoteRequestID");
+
+                var p = new DynamicParameters();
+                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+                var quote = await cnn.QueryAsync<QuoteRequest>(query, param: p);
+
+                return quote.FirstOrDefault();
+            }
+        }
+
+
+        /// <summary>
         /// This asynchronous method retrieves quote details from the database and maps them into a hierarchical structure.
         /// </summary>
         /// <returns>
@@ -309,7 +351,7 @@ namespace DomainQE.Repositories
       ,qrl.[CreatedBy]
       ,qrl.[CreatedDate]
       ,qrl.[UpdatedDate]
-	  [QuoteRequestLocationProductId]
+	  ,[QuoteRequestLocationProductId]
       ,[QuoteLocationProductStatusId]
       ,[ProductFamily]
       ,[ProductType]
@@ -526,8 +568,9 @@ namespace DomainQE.Repositories
 			p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@CompanyID", value: newQuote.CompanyID, dbType: DbType.String, direction: ParameterDirection.Input);
 
-			p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -596,60 +639,60 @@ namespace DomainQE.Repositories
         /// The method then adds the location and product records to their respective data tables.
         /// </remarks>
         /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
-        private void GetLocationAndProductTableParameter(QuoteRequest req,out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
-		{
+        private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        {
 
-			dataTableLocation = new List<SqlDataRecord>();
-			dataTableProduct = new List<SqlDataRecord>();
+            dataTableLocation = new List<SqlDataRecord>();
+            dataTableProduct = new List<SqlDataRecord>();
 
-			decimal downloadSpeedInMBPS;
-			decimal uploadSpeedInMBPS;
+            decimal downloadSpeedInMBPS;
+            decimal uploadSpeedInMBPS;
 
-			int counter = 0;
-			SqlMetaData[] metaDataLocation =
-			{
-				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-				new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
-				new SqlMetaData("LocationName", SqlDbType.VarChar, 150),
-				new SqlMetaData("LocationAddress",SqlDbType.VarChar, 100),
-				new SqlMetaData("City", SqlDbType.VarChar, 30),
-				new SqlMetaData("State", SqlDbType.VarChar, 2),
-				new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),
-				new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),
-				new SqlMetaData("FloorSuite",SqlDbType.VarChar, 25),
-				new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),
-				new SqlMetaData("GLCode", SqlDbType.VarChar, 25),
-				new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
-				new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
-				new SqlMetaData("Notes",SqlDbType.VarChar, 255),
-			};
-			SqlMetaData[] metaDataProduct =
-			{
-				new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
-				new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-				new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar,86),
-				new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
-				new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
-				new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-				new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
-				
-				new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
-				new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
-				new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
+            int counter = 0;
+            SqlMetaData[] metaDataLocation =
+            {
+                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
+                new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
+                new SqlMetaData("LocationName", SqlDbType.VarChar, 150),
+                new SqlMetaData("LocationAddress",SqlDbType.VarChar, 100),
+                new SqlMetaData("City", SqlDbType.VarChar, 30),
+                new SqlMetaData("State", SqlDbType.VarChar, 2),
+                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),
+                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),
+                new SqlMetaData("FloorSuite",SqlDbType.VarChar, 25),
+                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),
+                new SqlMetaData("GLCode", SqlDbType.VarChar, 25),
+                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
+                new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
+                new SqlMetaData("Notes",SqlDbType.VarChar, 255),
+            };
+            SqlMetaData[] metaDataProduct =
+            {
+                new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
+                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
+                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar,86),
+                new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
+                new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
+                new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
+                new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
 
-				new SqlMetaData("IpQuantity", SqlDbType.Int),
-				new SqlMetaData("IpType", SqlDbType.VarChar, 20),
-				new SqlMetaData("Term",SqlDbType.VarChar, 10),
-				new SqlMetaData("IsRouterRequested",SqlDbType.Int),
-				new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, -1),
-				new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 100),
-				new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
-				new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
-				new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
-				new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
-				new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
-				new SqlMetaData("IsSurcharge",SqlDbType.Bit),
-				new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
+                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
+                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
+                new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
+
+                new SqlMetaData("IpQuantity", SqlDbType.Int),
+                new SqlMetaData("IpType", SqlDbType.VarChar, 20),
+                new SqlMetaData("Term",SqlDbType.VarChar, 10),
+                new SqlMetaData("IsRouterRequested",SqlDbType.Int),
+                new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, -1),
+                new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 100),
+                new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
+                new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
+                new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
+                new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
+                new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
+                new SqlMetaData("IsSurcharge",SqlDbType.Bit),
+                new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
 
                 new SqlMetaData("SimCarrierName",SqlDbType.VarChar, 255),
                 new SqlMetaData("ConversionType",SqlDbType.VarChar, 255),
@@ -660,8 +703,8 @@ namespace DomainQE.Repositories
                 new SqlMetaData("OptionalServices",SqlDbType.VarChar, 500),
             };
 
-			foreach (var location in req.quoteLocationProducts)
-			{
+            foreach (var location in req.quoteLocationProducts)
+            {
                 //Validate Location
                 try
                 {
@@ -679,59 +722,59 @@ namespace DomainQE.Repositories
 
                 var record = new SqlDataRecord(metaDataLocation);
 
-				record.SetValue(0, ++counter); //QuoteLocationID
+                record.SetValue(0, ++counter); //QuoteLocationID
 
-				record.SetValue(2, location.quoteLocationName);
-				record.SetValue(3, location.quoteAddress1);
-				record.SetValue(4, location.quoteCity);
-				record.SetValue(5, location.quoteState);
-				record.SetValue(6, location.quoteZipCode);
-				record.SetValue(7, location.quoteAddress2); //apt/bldg,floor(fl),suite(ste),unit,rm, dept
-				record.SetValue(9, location.quoteTelephone);
-				record.SetValue(10, location.quoteGLCode);
-				record.SetValue(11, location.quoteLocationStoreNumber);
-				//record.SetValue(13, location.Notes);
-				dataTableLocation.Add(record);
+                record.SetValue(2, location.quoteLocationName);
+                record.SetValue(3, location.quoteAddress1);
+                record.SetValue(4, location.quoteCity);
+                record.SetValue(5, location.quoteState);
+                record.SetValue(6, location.quoteZipCode);
+                record.SetValue(7, location.quoteAddress2); //apt/bldg,floor(fl),suite(ste),unit,rm, dept
+                record.SetValue(9, location.quoteTelephone);
+                record.SetValue(10, location.quoteGLCode);
+                record.SetValue(11, location.quoteLocationStoreNumber);
+                //record.SetValue(13, location.Notes);
+                dataTableLocation.Add(record);
 
-				foreach (var product in location.graniteQuoteLocationProducts)
-				{
-					var recordP = new SqlDataRecord(metaDataProduct);
-					var productSpeed = product.minSpeed;
+                foreach (var product in location.graniteQuoteLocationProducts)
+                {
+                    var recordP = new SqlDataRecord(metaDataProduct);
+                    var productSpeed = product.minSpeed;
 
-					downloadSpeedInMBPS = 0;
-					uploadSpeedInMBPS = 0;
-					if (product.minSpeed != null)
-					{
-						try
-						{
+                    downloadSpeedInMBPS = 0;
+                    uploadSpeedInMBPS = 0;
+                    if (product.minSpeed != null)
+                    {
+                        try
+                        {
 
 
-							var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
-							if (productSpeed.Contains('/')) //e.g 3M/512K
-							{
-								var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
+                            var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
+                            if (productSpeed.Contains('/')) //e.g 3M/512K
+                            {
+                                var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
 
-								var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-								downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
+                                downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
 
-								speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-								uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
+                                uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
 
-							}
-							else //Single speed e.g 1000MBPS 0r 1000M
-							{
-								var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
-								if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
-									downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-								else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
-									downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-							}
-						}
-						catch (Exception)
-						{
-							throw new ValidationException("Invalid Speed format ");
-						}
-					}
+                            }
+                            else //Single speed e.g 1000MBPS 0r 1000M
+                            {
+                                var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
+                                if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
+                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
+                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                            }
+                        }
+                        catch (Exception)
+                        {
+                            throw new ValidationException("Invalid Speed format ");
+                        }
+                    }
 
                     // For VOC, speed is not Required but making zero here to prevent errors in from here where DownloadSpeed/UploadSpeed is checked.
                     if (product.productType.Equals("VOC", StringComparison.InvariantCultureIgnoreCase))
@@ -743,47 +786,47 @@ namespace DomainQE.Repositories
                     //Included Voip in ProductFamily
                     if (!String.IsNullOrEmpty(product.productType))
                     {
-						List<string> VoipProductType = new List<string>() { "ePots", "Business SIP", "HPBX" };
-						if (VoipProductType.Contains(product.productType,StringComparer.InvariantCultureIgnoreCase))
+                        List<string> VoipProductType = new List<string>() { "ePots", "Business SIP", "HPBX" };
+                        if (VoipProductType.Contains(product.productType, StringComparer.InvariantCultureIgnoreCase))
                         {
-							product.productFamily = "VOIP";
+                            product.productFamily = "VOIP";
                         }
                     }
 
-					recordP.SetValue(1, counter); //QuoteLocationID
-					recordP.SetValue(2, product.graniteQuoteLocationProductID);
-					recordP.SetValue(3, product.productFamily);
-					recordP.SetValue(4, product.productType);
-					recordP.SetValue(5, product.accessType);
-					recordP.SetValue(6, product.accessType2);
+                    recordP.SetValue(1, counter); //QuoteLocationID
+                    recordP.SetValue(2, product.graniteQuoteLocationProductID);
+                    recordP.SetValue(3, product.productFamily);
+                    recordP.SetValue(4, product.productType);
+                    recordP.SetValue(5, product.accessType);
+                    recordP.SetValue(6, product.accessType2);
 
 
-					recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
-					recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
-					recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
+                    recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
+                    recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
+                    recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
-					//IPQuantity [int] = IP BLOCKa
-					try
-					{
-						var InputIPBlock = product.ipBlock;
-						string _ipBlock = null;
+                    //IPQuantity [int] = IP BLOCKa
+                    try
+                    {
+                        var InputIPBlock = product.ipBlock;
+                        string _ipBlock = null;
 
-						dynamic _ipBlockSplit;
+                        dynamic _ipBlockSplit;
 
                         if (InputIPBlock != null)
-						{
-							
-							if(InputIPBlock.Contains('-') || InputIPBlock.Contains("IP Address"))
-							{
+                        {
+
+                            if (InputIPBlock.Contains('-') || InputIPBlock.Contains("IP Address"))
+                            {
                                 _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
                             }
-							else if (InputIPBlock.Contains("/")) //e.g: /30 : //Need Mapping to IP Quantity i.e 4 : eg it's Full text "/30 - 4 IP Addresses", In Products: DIA
+                            else if (InputIPBlock.Contains("/")) //e.g: /30 : //Need Mapping to IP Quantity i.e 4 : eg it's Full text "/30 - 4 IP Addresses", In Products: DIA
                             {
                                 _ipBlockSplit = InputIPBlock.Split(" ", StringSplitOptions.TrimEntries).FirstOrDefault();
 
                                 Dictionary<string, string> subNetCollection = new Dictionary<string, string>()
-								{
-									{"/31","2" },
+                                {
+                                    {"/31","2" },
                                     {"/30","4" },
                                     {"/29","8" },
                                     {"/28","16" },
@@ -796,19 +839,19 @@ namespace DomainQE.Repositories
                                 _ipBlock = subNetCollection.FirstOrDefault(i => i.Key == _ipBlockSplit).Value;
 
                             }
-							//else.g / 24 - 256 IP Addresses or 256 IP Addresses/Address or 256 or /24. /24 is subnet which if DIA need to map
-							//var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
-						
-						}
+                            //else.g / 24 - 256 IP Addresses or 256 IP Addresses/Address or 256 or /24. /24 is subnet which if DIA need to map
+                            //var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
 
-						recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
+                        }
 
-						
-					}
-					catch (Exception)
-					{
-						throw new ValidationException("Invalid IP Block ");
-					}
+                        recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
+
+
+                    }
+                    catch (Exception)
+                    {
+                        throw new ValidationException("Invalid IP Block ");
+                    }
 
                     recordP.SetValue(11, product.ipType); //e.g static or dynamic
 
@@ -820,38 +863,38 @@ namespace DomainQE.Repositories
                             recordP.SetValue(12, null);
                     }
                     else if (product.term.ToLower().Contains("mtm"))
-						recordP.SetValue(12, product.term.ToUpper());
-					else
-					{
-						var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
-						var _term1 = GetSpeedAndUnit(product.term.Trim());
-						recordP.SetValue(12, _term);
-					}
+                        recordP.SetValue(12, product.term.ToUpper());
+                    else
+                    {
+                        var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
+                        var _term1 = GetSpeedAndUnit(product.term.Trim());
+                        recordP.SetValue(12, _term);
+                    }
 
-					if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
-					{
-						//recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
-						recordP.SetValue(13, 1);
-						recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
-						recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
-					}
-					else
-						recordP.SetValue(13, 0);
+                    if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
+                    {
+                        //recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
+                        recordP.SetValue(13, 1);
+                        recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
+                        recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
+                    }
+                    else
+                        recordP.SetValue(13, 0);
 
-					recordP.SetValue(16, product.serviceLevelTier);
-					recordP.SetValue(17, product.productDesc);
+                    recordP.SetValue(16, product.serviceLevelTier);
+                    recordP.SetValue(17, product.productDesc);
 
-					recordP.SetValue(18, product.productVendor);
-					recordP.SetValue(19, product.productBillingType);
-					recordP.SetValue(20, product.ProductCodeDesc);
+                    recordP.SetValue(18, product.productVendor);
+                    recordP.SetValue(19, product.productBillingType);
+                    recordP.SetValue(20, product.ProductCodeDesc);
 
-					recordP.SetValue(21, product.isSurcharge);
+                    recordP.SetValue(21, product.isSurcharge);
 
-					recordP.SetValue(22, product.ProductDetail); //ProductDetail1
+                    recordP.SetValue(22, product.ProductDetail); //ProductDetail1
 
-					//MobilityData Info
-					if (product.MobilityProduct != null)
-					{
+                    //MobilityData Info
+                    if (product.MobilityProduct != null)
+                    {
                         recordP.SetValue(24, product.MobilityProduct.ConversionType);
 
                         recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
@@ -863,31 +906,31 @@ namespace DomainQE.Repositories
                         recordP.SetValue(27, product.MobilityProduct.MobilityPlan2);
                         recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
 
-						//Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
+                        //Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
                         if (product.MobilityProduct.MobilityOptionServices != null)
-						{
-							var options = product.MobilityProduct.MobilityOptionServices;
-							string strOptionalServices = string.Empty;
-							List<string> optionsAndID = new();
-							foreach ( var option in options)
-							{
-								optionsAndID.Add( string.Format("{0}||{1}",option.serviceDesc.ToString(),option.quoteOptionId?.ToString()) );
-							}
+                        {
+                            var options = product.MobilityProduct.MobilityOptionServices;
+                            string strOptionalServices = string.Empty;
+                            List<string> optionsAndID = new();
+                            foreach (var option in options)
+                            {
+                                optionsAndID.Add(string.Format("{0}||{1}", option.serviceDesc.ToString(), option.quoteOptionId?.ToString()));
+                            }
 
                             strOptionalServices = string.Join(",", optionsAndID);
 
-							recordP.SetValue(29, strOptionalServices);
-						}
-						
-					}
+                            recordP.SetValue(29, strOptionalServices);
+                        }
+
+                    }
 
                     dataTableProduct.Add(recordP);
 
-				}
-			}
+                }
+            }
 
 
-		}
+        }
 
         /// <summary>
         /// This method is used to extract the speed and its unit from a given string.
@@ -1074,6 +1117,7 @@ namespace DomainQE.Repositories
 					{
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus = item.QuoteRequestStatus,
+                        CompanyID = item.CompanyID,
 						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
@@ -1240,6 +1284,7 @@ namespace DomainQE.Repositories
         /// Asynchronously retrieves the output of a quote from the database using a stored procedure.
         /// </summary>
         /// <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+        /// <param name="companyId">The ID of the company for the quote that it belongs to.</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
         /// If an exception occurs during the execution of the method, the task result will be null.
@@ -1264,7 +1309,7 @@ namespace DomainQE.Repositories
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
 				return results;
 			}
 			catch (Exception ex) {

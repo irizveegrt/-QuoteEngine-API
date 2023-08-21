@@ -119,6 +119,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 var returnEventData = new ServiceAvailabilityResponseEvent()
                 {
                     QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                 };
@@ -133,6 +134,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) 
                         ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                    : context.Message.Product.ProductType.Equals("Operator Connect for Microsoft Teams", StringComparison.InvariantCultureIgnoreCase)
+                        ? await _pimService.QueryPIMApiFor_OCMSTEAMS(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     //Standalone
                     //: ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
                     //    )   ? 

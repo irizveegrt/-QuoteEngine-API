@@ -261,5 +261,19 @@ namespace QE.Business.Entities
         /// Gets or sets the external quote location product ID. This is used to add ExternalQuoteLocationProductID send from A3 in ProductCode like in ePots.
         /// </summary>
         public string externalQuoteLocationProductID { get; set; }
+
+        /// <summary>
+        /// Set Default True or False updated from the proc 
+        /// Introduced in Edgeboot Bundle functionality in BB and DIA
+        /// </summary>
+        public bool IsActive { get; set; }
+
+        /// <summary>
+        /// Set Default False that tells PIM speed as by filter rule
+        /// True to refer that's the Additional speed availble from PIM
+        /// True if means it is speed available and Default False
+        /// </summary>
+        public bool BBIsAdditionalSpeed { get; set; }
+
     }
 }

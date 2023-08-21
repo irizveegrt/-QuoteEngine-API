@@ -214,7 +214,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 {
                                     // set status to invalid input and SKIP this item
                                     await _repository.UpdateQuoteDetailStatus(item_DIA.product.QuoteRequestLocationProductId, QuoteDetailStatus.MasterStreamInvalidInput.ToString());
-                                    
+
                                     // update quote Status - and send through to Queue.
                                     var returnResponseEventData = new ServiceAvailabilityDIAResponseEvent()
                                     {
@@ -234,6 +234,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityDIARequestHPEvent _objPublishDIA = new ServiceAvailabilityDIARequestHPEvent()
                                 {
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    CompanyID = item_DIA.CompanyID,
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                                     QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
@@ -273,6 +274,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
                                 {
                                     QuoteRequesttId = item_DIA.QuoteRequestID,
+                                    CompanyID = item_DIA.CompanyID, 
                                     QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                                     QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
@@ -324,29 +326,31 @@ namespace QuoteEngineAPI.EventBusConsumer
                             var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
 
                             //Creating both hp and non hp object
-                            var _objPublishBBHP = new ConnectedToFiberBroadbandHPEvent()
-                            {
-                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                             var _objPublishBBHP = new ConnectedToFiberBroadbandHPEvent()
+                                {
+                                    QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                                QuoteRequestId = item_BB.QuoteRequestID,
-                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
-                                QuoteRequestLocationProductIds = new List<int>(),
-                                Locations =
-                                           new NetworkIntelligenceApiV6Location()
-                                           {
-                                               City = item_BB.location.city,
-                                               State = item_BB.location.state,
-                                               Street = item_BB.location.street,
-                                               Zip = item_BB.location.zip,
-                                               Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                               IPQty = item_BB.product.IpQuantity ?? ""
-                                           },
-                            };
+                                    QuoteRequestId = item_BB.QuoteRequestID,
+                                    CompanyID = item_BB.CompanyID,
+                                    QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                    QuoteRequestLocationProductIds = new List<int>(),
+                                    Locations =
+                                            new NetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item_BB.location.city,
+                                                State = item_BB.location.state,
+                                                Street = item_BB.location.street,
+                                                Zip = item_BB.location.zip,
+                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                            },
+                                };
                             var _objPublishBB = new ConnectedToFiberBroadbandEvent()
                             {
                                 QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
                                 QuoteRequestId = item_BB.QuoteRequestID,
+                                CompanyID = item_BB.CompanyID,
                                 QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
@@ -400,6 +404,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             ServiceAvailabilityRequestEvent _objPublish = new()
                             {
                                 QuoteRequestId = item.QuoteRequestID,
+                                CompanyID = item.CompanyID,
                                 QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                 QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
                                 QuoteBusinessUnit = item.QuoteBusinessUnit,
@@ -431,8 +436,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityPOTSRequestEvent _objPublishPOTS = new ServiceAvailabilityPOTSRequestEvent()
                                 {
                                     QuoteRequestLocationId = item_POTS.location.QuoteRequestLocationID,
-
                                     QuoteRequestId = item_POTS.QuoteRequestID,
+                                    CompanyID = item_POTS.CompanyID,
                                     QuoteBusinessUnit = item_POTS.QuoteBusinessUnit,
                                     QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
                                     QuoteLocationState = item_POTS.location.state,
@@ -465,8 +470,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                             var _objPublishGRID = new ConnectedToFiberBroadbandEvent()
                             {
                                 QuoteRequestLocationId = item_GRID.location.QuoteRequestLocationID,
-
                                 QuoteRequestId = item_GRID.QuoteRequestID,
+                                CompanyID = item_GRID.CompanyID,
                                 QuoteBusinessUnit = item_GRID.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
@@ -494,7 +499,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        //2.6 Add Filter to get Voip - Epots
+                        //2.6 Add Filter to get ProductFamily=Voip - Epots, hbpx, business sip, Operator contract MS Team
                         #region VOIP - ePOTS Process
                         var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => !string.IsNullOrEmpty(p.product.ProductFamily) && p.product.ProductFamily.ToUpper() == "VOIP")
                             .ToList<QuoteServicableDB>();
@@ -506,6 +511,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityRequestEvent _objPublishVOIP = new()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
+                                    CompanyID = item.CompanyID,
                                     QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
@@ -533,6 +539,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 ServiceAvailabilityRequestEvent _objPublishMobility = new()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
+                                    CompanyID = item.CompanyID,
                                     QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
@@ -561,8 +568,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                             var _objPublishVOC = new ConnectedToFiberBroadbandEvent()
                             {
                                 QuoteRequestLocationId = item_VOC.location.QuoteRequestLocationID,
-
                                 QuoteRequestId = item_VOC.QuoteRequestID,
+                                CompanyID = item_VOC.CompanyID,
                                 QuoteBusinessUnit = item_VOC.QuoteBusinessUnit,
                                 QuoteRequestLocationProductIds = new List<int>(),
                                 Locations =
@@ -599,10 +606,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                         {
                             foreach (var item in quoteServicableDbContext_Edgeboot)
                             {
-
                                 ServiceAvailabilityRequestEvent _objPublishEdgeboot = new()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
+                                    CompanyID = item.CompanyID,
                                     QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
@@ -621,7 +628,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                 }
                 _logger.LogInformation("Address Standardize Event consumed successfully. size:{0}", _list.Count);
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);

@@ -17,6 +17,9 @@ using Domain.Model;
 using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Services;
 using DomainQE.Models;
+using NetworkIntelligence.Services;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using EventBus.Messages.Events;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -49,9 +52,33 @@ namespace ServiceAvailabilityAPI.Controllers
         private readonly DIAService _diaService;
 
         /// <summary>
+        /// The Quote Repository, which is responsible for managing and storing all the quote data.
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
+        /// The service responsible for managing network intelligence.
+        /// </summary>
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
+        /// The repository for accessing and managing data related to broadband.
+        /// </summary>
+        private readonly BroadbandRepository _broadbandRepository;
+        /// <summary>
         /// The PimService instance used for accessing the PIM service.
         /// </summary>
         private readonly PimService _pimService;
+
+        /// <summary>
+        /// The CMS API client, which is used to interact with the CMS API.
+        /// </summary>
+        private readonly CmsApiClient _cmsApiClient;
+
+        /// <summary>
+        /// The CMS service, which contains the business logic for handling and processing CMS data.
+        /// </summary>
+        private readonly CmsService _cmsService;
 
         /// <summary>
         /// Initializes a new instance of the ServiceAvailabilityController class.
@@ -60,16 +87,29 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="config">The IOptionsMonitor instance to use for server configuration.</param>
         /// <param name="logger">The ILogger instance to use for logging.</param>
         /// <param name="diaService">The DIAService instance to use.</param>
+        /// <param name="quoteRepository">The quoteRepository instance to use.</param>
         /// <param name="pimService">The PimService instance to use.</param>
+        /// <param name="cmsApiClient">The cmsApiClient instance to use.</param>
+        /// <param name="cmsService">The cmsService instance to use.</param>
         public ServiceAvailabilityController(DIARepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
-            ILogger<ServiceAvailabilityController> logger, DIAService diaService, PimService pimService)
+            ILogger<ServiceAvailabilityController> logger, DIAService diaService, QuoteRepository quoteRepository,
+            NetworkIntelligenceService networkIntelligenceService, BroadbandRepository broadbandRepository,
+            PimService pimService, CmsApiClient cmsApiClient, CmsService cmsService)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _serviceAvailabilityRepository = serviceAvailabilityRepository;
+            _quoteRepository = quoteRepository;
+            _networkIntelligenceService = networkIntelligenceService;
+            _broadbandRepository = broadbandRepository;
+
             _diaService = diaService;
+            
             _pimService = pimService;
+
+            _cmsApiClient = cmsApiClient;
+            _cmsService = cmsService;
         }
 
         /// <summary>
@@ -144,18 +184,80 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        #region PIM Query
+
+        /// <summary>
+        /// Queries the PIM API for Broadband information based on the given parameters.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <param name="zipcode">The zipcode for the location of the quote request.</param>
+        /// <param name="quoteBusinessUnit">The business unit associated with the quote request.</param>
+        /// <returns>A PimResponse object containing the results of the PIM API query.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Logs the quoteRequestLocationProductId for informational purposes.
+        /// 2. Retrieves the market type based on the provided zipcode.
+        /// 3. Updates the quote detail status to ProductandPricingPending.
+        /// 4. Retrieves a list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
+        /// 5. If the list is not empty, iterates through the list and processes each Connected2FiberResponseDto object based on the GraniteVendor value.
+        /// 6. If the list is empty, updates the quote detail status to NoCarrierFound.
+        /// 7. Returns the PimResponse object containing the results of the PIM API query.
+        /// </remarks>
+        [HttpPost("PIMQueryForBroadband")]
+        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
+        {
+            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            var marketType = await _networkIntelligenceService.QueryBBMarketType(zipcode);
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                int i = 0;
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                {
+                    ++i;
+
+                    if (dto.GraniteVendor.ToUpper() == "ATT")
+                    {
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                    else
+                    {
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                }
+            }
+            else
+            {
+                //Update status: NoCarrierFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+
+            }
+            return _pimResponse;
+        }
+
+
         /// <summary>
         /// Handles HTTP GET request for retrieving equipment information based on the provided parameters.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
         /// <param name="product">A Product_DB object containing product information.</param>
         /// <returns>A PimResponse object containing the equipment information.</returns>
-        [HttpGet("ServiceAvailabilityEquipment/{partnerResponseId}")]
-        public async Task<PimResponse> CallEquipment(int quoteRequestLocationProductId, Product_DB product)
+        [HttpGet("PIMQueryForEquipment/{quoteRequestLocationProductId}")]
+        public async Task<PimResponse> PIMQueryForEquipment(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("Get Equipment request - received");
 
-            PimResponse pimResponse = await  _pimService.QueryForEquipment(quoteRequestLocationProductId, product);
+            PimResponse pimResponse = await _pimService.QueryForEquipment(quoteRequestLocationProductId, product);
             return pimResponse;
 
         }
@@ -170,8 +272,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// This method queries the PIM service for DIA (Dedicated Internet Access) service availability
         /// based on the provided Quote Request Location Product ID and Partner Response ID.
         /// </remarks>
-        [HttpGet("ServiceAvailabilityPimLookup/{partnerResponseId}")]
-        public async Task<PimResponse> ServiceAvailabilityPimLookup(int quoteRequestLocationProductID, Int32 partnerResponseId)
+        [HttpGet("PIMQueryForDIAProduct/{partnerResponseId}")]
+        public async Task<PimResponse> PIMQueryForDIAProduct(int quoteRequestLocationProductID, Int32 partnerResponseId)
         {
             _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
 
@@ -181,7 +283,143 @@ namespace ServiceAvailabilityAPI.Controllers
 
         }
 
+        #endregion
 
+        #region CMS Query
+
+        /// <summary>
+        /// Handles a POST request to query the CMS API with a collection of CMS API requests and a product type.
+        /// </summary>
+        /// <param name="cmsApiRequests">An enumerable collection of <see cref="CmsApiRequest"/> objects to be sent to the CMS API.</param>
+        /// <param name="ProductType">A string representing the product type for the CMS API call.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation, with a <see cref="CmsApiResponseWrapper"/> object containing the results of the CMS API query.</returns>
+        /// <remarks>
+        /// This method logs the input and output of the CMS API query for debugging purposes.
+        /// </remarks>
+        [HttpPost("cmsapiquery")]
+        public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests, string ProductType)
+        {
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ", cmsApiRequests);
+
+            var result = await _cmsApiClient.Query(cmsApiRequests, callType: ProductType);
+
+            _logger.LogInformation("NetworkIntelligenceController:CmsApiQuery ", result);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Queries the CMS API for broadband availability at a specific location.
+        /// </summary>
+        /// <param name="quoteRequestLocationId">The unique identifier of the location to check for broadband availability.</param>
+        /// <returns>A boolean value indicating whether broadband is available at the specified location.</returns>
+        /// <remarks>
+        /// This function logs the start and end of the process, and calls the PreLoadData method to prepare the data for querying the CMS API.
+        /// </remarks>
+        [HttpPost("cmsqueryBroadband/{quoteRequestLocationId}")]
+        //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        public async Task<bool> CmsQueryBroadband(int quoteRequestLocationId)
+        {
+            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationId + "]");
+
+            var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
+
+            var result = await _cmsService.QueryCmsApiForBroadBand(connectedToFiberBroadbandEvent);
+
+            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery ", result);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Queries the CMS API for Guardian using the provided quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for Guardian.</param>
+        /// <returns>A boolean value indicating whether the query was successful or not.</returns>
+        /// <remarks>
+        /// This function logs the information about the query and the result.
+        /// </remarks>
+        [HttpPost("cmsqueryGuardian/{quoteRequestLocationProductId}")]
+        //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
+        public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId)
+        {
+            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationProductId + "]");
+
+            // var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
+
+            var result = await _cmsService.QueryCmsApiForGuardian(quoteRequestLocationProductId);
+
+            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery ", result);
+
+            return result;
+        }
+
+        #endregion
+
+
+        #region Helper
+
+        /// <summary>
+        /// Preloads data for the ConnectedToFiberBroadbandEvent object by setting its QuoteRequestId and QuoteRequestLocationProductIds properties.
+        /// </summary>
+        /// <param name="connectedToFiberBroadbandEvent">The ConnectedToFiberBroadbandEvent object to preload data for.</param>
+        /// <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
+        /// <remarks>
+        /// This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
+        /// The method performs the following steps:
+        /// 1. Sets the QuoteRequestId property of the ConnectedToFiberBroadbandEvent object using the GetQuoteRequeatIdFromLocationId method of the _quoteRepository.
+        /// 2. Retrieves a list of quote request location products using the GetLocationProductsByLocationId method of the _quoteRepository.
+        /// 3. Filters the list of quote request location products to only include those with a ProductFamily of "BROADBAND".
+        /// 4. Adds the QuoteRequestLocationProductId of each filtered broadband product to the QuoteRequestLocationProductIds property of the ConnectedToFiberBroadbandEvent object.
+        /// </remarks>
+        [NonAction]
+    protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
+    {
+        connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+        var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+        var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
+
+        foreach (var broadbandProduct in nroadbandProducts)
+            connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+
+        return connectedToFiberBroadbandEvent;
+    }
+
+    /// <summary>
+    /// Preloads data for a ConnectedToFiberBroadbandEvent object by fetching relevant information from the database using the provided quoteRequestLocationId.
+    /// </summary>
+    /// <param name="quoteRequestLocationId">The ID of the quote request location to fetch data for.</param>
+    /// <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
+    /// <remarks>
+    /// This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
+    /// The method performs the following tasks:
+    /// 1. Initializes a new ConnectedToFiberBroadbandEvent object with the provided quoteRequestLocationId.
+    /// 2. Fetches the QuoteRequestId from the database using the provided quoteRequestLocationId.
+    /// 3. Fetches a list of quote request location products associated with the provided quoteRequestLocationId.
+    /// 4. Filters the list of products to only include broadband products.
+    /// 5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
+    /// </remarks>
+    [NonAction]
+    protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(int quoteRequestLocationId)
+    {
+        var connectedToFiberBroadbandEvent = new ConnectedToFiberBroadbandEvent { QuoteRequestLocationId = quoteRequestLocationId };
+
+        connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(quoteRequestLocationId);
+
+        var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+
+        var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductType.ToUpper() == "BROADBAND");
+
+        foreach (var broadbandProduct in nroadbandProducts)
+            connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+
+        return connectedToFiberBroadbandEvent;
+    }
+    #endregion
 
     }
+
+    
 }

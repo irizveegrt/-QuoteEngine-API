@@ -318,6 +318,11 @@
             Gets or sets the unique identifier for the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteRequest.CompanyID">
+            <summary>
+            Gets or sets the Company ID associated with the quote request.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
             <summary>
             Gets or sets the status of the quote request.
@@ -1195,6 +1200,14 @@
             Gets or sets the status of the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.customerInfo">
             <summary>
             Gets or sets the customer information associated with the quote request.
@@ -1482,6 +1495,20 @@
             After the stored procedure has been executed, it checks if there were any errors. If there were, it logs the error information and returns.
             </remarks>
         </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteRequest(System.String)">
+            <summary>
+            This method is used to get the quote request details from the database based on the provided quoteId.
+            </summary>
+            <param name="quoteId">The unique identifier for the quote request. This is used to fetch the corresponding quote request details from the database.</param>
+            <returns>
+            Returns a task that represents the asynchronous operation. The task result contains the QuoteRequest object that holds the details of the quote request.
+            If no matching quote request is found, it returns null.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute the SQL query and map the result to a QuoteRequest object.
+            The SQL connection is automatically closed when the using block is exited.
+            </remarks>
+        </member>
         <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteDetails">
             <summary>
             This asynchronous method retrieves quote details from the database and maps them into a hierarchical structure.
@@ -1637,6 +1664,7 @@
             Asynchronously retrieves the output of a quote from the database using a stored procedure.
             </summary>
             <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+            <param name="companyId">The ID of the company for the quote that it belongs to.</param>
             <returns>
             A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
             If an exception occurs during the execution of the method, the task result will be null.
