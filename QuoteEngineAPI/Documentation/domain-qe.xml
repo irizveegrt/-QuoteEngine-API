@@ -1281,7 +1281,12 @@
         </member>
         <member name="P:DomainQE.Models.Location_DB.street">
             <summary>
-            Gets or sets the street address of the location.
+            Gets or sets the street address of the location, e.g. Address Line 1.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.street2">
+            <summary>
+            Gets or sets the street 2 address of the location, e.g. Address Line 2.
             </summary>
         </member>
         <member name="P:DomainQE.Models.Location_DB.city">

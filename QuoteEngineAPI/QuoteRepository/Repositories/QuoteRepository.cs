@@ -1130,8 +1130,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
 							location_name = item.LocationName,
 							npanxx = item.PhoneNumber?.ToString(),
-							street = item.StandardizedAddress1, //string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-							city = item.StandardizedCity, //City,
+							street = item.StandardizedAddress1,
+							street2 = item.StandardizedAddress2,
+                            city = item.StandardizedCity, //City,
 							state = item.StandardizedState, //State,
 							zip = item.StandardizedZipCode //item.ZipCode
 						},

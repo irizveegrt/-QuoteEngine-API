@@ -30,6 +30,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using SpectrumSVC;
 using Domain.Model;
+using System.Reflection;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -207,7 +208,7 @@ namespace EbondedCarrier.Services
                 comcastRequest.siteDetails = new SiteDetails();
 
                 comcastRequest.siteDetails.address1 = location.Street;
-                comcastRequest.siteDetails.address2 = "";
+                comcastRequest.siteDetails.address2 = location.Street2;
                 comcastRequest.siteDetails.city = location.City;
                 comcastRequest.siteDetails.state = location.State;
                 comcastRequest.siteDetails.zipCode = location.Zip;
@@ -635,10 +636,21 @@ namespace EbondedCarrier.Services
 
                     if (responseAtt.Contains("ApsException: Service not available"))
                     {
-                        System.Threading.Thread.Sleep(10000);
-
-                        for (int i = 0; i > 5; i++)
+                        for (int i = 0; i < 5; i++)
                         {
+                            System.Threading.Thread.Sleep(10000);
+
+                            httpRequestMessage = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(requestUrl),
+                                Headers = {
+                                    {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
+                                    {  "authType", "OAUTH" }
+                                },
+                                Content = new StringContent(JsonConvert.SerializeObject(prequalRequest, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), Encoding.UTF8, "application/x-www-form-urlencoded")
+                            };
+                            httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
                             ServicePointManager.Expect100Continue = true;
                             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -830,6 +842,7 @@ namespace EbondedCarrier.Services
                 {
                     throw new ArgumentNullException(nameof(location));
                 }
+
 
                 SpectrumRequest = SpectrumRequestMapper(location);
 
@@ -1822,7 +1835,7 @@ namespace EbondedCarrier.Services
                     WindstreamResponse = JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(responseWS);
                 }
 
-                //Save frontier Response                              
+                //Save windstream Response                              
                 if (await _ebondedCarrierRepository.SaveWindstreamResponse(WindstreamResponseMapper(WindstreamResponse, requestId, quoteRequestLocationProductId)))
                 {
                     dto = new();
@@ -2095,9 +2108,11 @@ namespace EbondedCarrier.Services
                             sAddrLines[0] = StreetAddress_Line1;
                         }
 
+                        if (!string.IsNullOrEmpty(prequalLocation.Street2))
+                        {
+                            StreetAddress_Line2 = prequalLocation.Street2.TrimStart(' ');
+                        }
 
-
-                        if (sAddrLines.Length > 1) StreetAddress_Line2 = sAddrLines[1].TrimStart(' ');
                         sAddrParts = sAddrLines[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
                         //The first piece will always be the street number
@@ -2310,6 +2325,7 @@ namespace EbondedCarrier.Services
                 address.streetPrefix = (!string.IsNullOrEmpty(address.streetPrefix)) ? address.streetPrefix.Trim() : string.Empty;
                 address.thoroughfare = (!string.IsNullOrEmpty(address.thoroughfare)) ? address.thoroughfare.Trim() : string.Empty;
                 address.streetSuffix = (!string.IsNullOrEmpty(address.streetSuffix)) ? address.streetSuffix.Trim() : string.Empty;
+                
                 //ret_paAddress.SubLocationType = (!string.IsNullOrEmpty(ret_paAddress.SubLocationType)) ? ret_paAddress.SubLocationType.Trim() : string.Empty;
                 //ret_paAddress.SubLocationValue = (!string.IsNullOrEmpty(ret_paAddress.SubLocationValue)) ? ret_paAddress.SubLocationValue.Trim() : string.Empty;
             }
@@ -2907,7 +2923,7 @@ namespace EbondedCarrier.Services
             mappedLocation.city = location.City.ToUpper();
             mappedLocation.state = location.State;
             mappedLocation.postalCode = location.Zip;
-            mappedLocation.addressLine = location.Street;
+            mappedLocation.addressLine = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
 
             return mappedLocation;
         }
@@ -2948,7 +2964,7 @@ namespace EbondedCarrier.Services
                     if (attResponse.site[0].place != null)
                     {
                         responseRow["AddressMatchStatus"] = attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
-                        responseRow["Address"] = location.Street;
+                        responseRow["Address"] = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
                         responseRow["houseNumberLow"] = addressParsed.houseNumber;
                         responseRow["houseNumberHigh"] = addressParsed.houseNumber;
                         responseRow["streetName"] = addressParsed.streetName;
@@ -3094,7 +3110,7 @@ namespace EbondedCarrier.Services
                     responseRow["siteInvalidityReason"] = "";
                     responseRow["globalLocationId"] = attResponse.site[0].place.id;
                     responseRow["taxGeoCode"] = attResponse.site[0].place.href;
-                    responseRow["Address"] = location.Street;
+                    responseRow["Address"] = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
                     responseRow["houseNumberLow"] = addressParsed.houseNumber;
                     responseRow["houseNumberHigh"] = addressParsed.houseNumber;
                     responseRow["streetName"] = addressParsed.streetName;
@@ -3188,7 +3204,7 @@ namespace EbondedCarrier.Services
             MapperSpectrumRequest.Body.username = _config.SpectrumAPIConfig.ClientId;
             MapperSpectrumRequest.Body.securitytoken = _config.SpectrumAPIConfig.ClientPwd;
             MapperSpectrumRequest.Body.sourcedesc = "Channel Partner API";
-            MapperSpectrumRequest.Body.searchaddress = location.Street;
+            MapperSpectrumRequest.Body.searchaddress = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
             MapperSpectrumRequest.Body.searchcity = location.City;
             MapperSpectrumRequest.Body.searchstate = location.State;
             MapperSpectrumRequest.Body.searchzip5 = location.Zip;
@@ -3523,7 +3539,7 @@ namespace EbondedCarrier.Services
                 MS = "A"
 
             };
-
+            
             SVC_ADDR_GRP addr = new SVC_ADDR_GRP
             {
                 ZIP = location.Zip,
@@ -3533,11 +3549,16 @@ namespace EbondedCarrier.Services
                 SASN = addressParts.streetName,
                 SATH = addressParts.thoroughfare,
                 SASD = addressParts.streetPrefix,
-                SASS = addressParts.streetSuffix
-
+                SASS = addressParts.streetSuffix,
             };
 
+            if (!string.IsNullOrEmpty(location.Street2))
+            {
+                addr.AAI = location.Street2.Trim();
+            }
+
             loop.SVC_ADDR_GRP = new SVC_ADDR_GRP[1] { addr };
+            
             lpr.HDR = HDR;
             lpr.LOOP_QUAL_REQ = loop;
 
@@ -3944,11 +3965,56 @@ namespace EbondedCarrier.Services
                 requestLocation.sass.Value = (SASS_Type)Enum.Parse(typeof(SASS_Type), addressParts.streetSuffix); //ServiceAddressNumberSuffix
             }
 
-
+            if (!string.IsNullOrEmpty(location.Street2))
+            {
+                FrontierAdditionalAddressMapper(location.Street2, ref requestLocation);
+            }
 
             mappedRequest.location = requestLocation;
 
             return mappedRequest;
+        }
+
+        public void FrontierAdditionalAddressMapper(string street2, ref localserviceporequestLoopqualificationdslLocation requestLocation)
+        {
+            var street2Split = street2.Trim().Split(" ");
+            List<string> designators = new List<string>();
+            List<string> values = new List<string>();
+
+            for (int i = 0; i < street2Split.Length; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    designators.Add(street2Split[i]);
+                }
+                else
+                {
+                    values.Add(street2Split[i]);
+                }
+            }
+
+            for (var z = 0; z < designators.Count; z++)
+            {
+                if (Enum.IsDefined(typeof(LD1_VZE_PO_Type), designators[z].ToUpper()) && values.Count > z)
+                {
+                    requestLocation.ld1 = new localserviceporequestLoopqualificationdslLocationLd1();
+                    requestLocation.ld1.Value = (LD1_VZE_PO_Type)Enum.Parse(typeof(LD1_VZE_PO_Type), designators[z].ToUpper());
+                    requestLocation.lv1 = new localserviceporequestLoopqualificationdslLocationLv1();
+                    requestLocation.lv1.Value = values[z];
+                } else if (Enum.IsDefined(typeof(LD3_VZE_PO_Type), designators[z].ToUpper()) && values.Count > z)
+                {
+                    requestLocation.ld3 = new localserviceporequestLoopqualificationdslLocationLd3();
+                    requestLocation.ld3.Value = (LD3_VZE_PO_Type)Enum.Parse(typeof(LD3_VZE_PO_Type), designators[z].ToUpper());
+                    requestLocation.lv3 = new localserviceporequestLoopqualificationdslLocationLv3();
+                    requestLocation.lv3.Value = values[z];
+                } else if (values.Count > z)
+                {
+                    requestLocation.ld2 = new localserviceporequestLoopqualificationdslLocationLd2();
+                    requestLocation.ld2.Value = designators[z];
+                    requestLocation.lv2 = new localserviceporequestLoopqualificationdslLocationLv2();
+                    requestLocation.lv2.Value = values[z];
+                }
+            }
         }
 
         /// <summary>
@@ -4462,7 +4528,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.UserInfo.Password = _config.WindstreamAPIConfig.ClientPwd;
 
             windstreamRequest.Address = new EbondedCarrierRequest.Windstream.Address();
-            windstreamRequest.Address.AddressLine = RequestLocation.Street;
+            windstreamRequest.Address.AddressLine = RequestLocation.Street + (string.IsNullOrEmpty(RequestLocation.Street2) ? "" : ", " + RequestLocation.Street2);
             windstreamRequest.Address.City = RequestLocation.City;
             windstreamRequest.Address.State = RequestLocation.State;
             windstreamRequest.Address.Zip = RequestLocation.Zip;

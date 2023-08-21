@@ -214,6 +214,7 @@ namespace StandardAddressDataAccess
                 drow["StreetSuffix"] = item.AddressStreetSuffix;
                 drow["SuiteName"] = item.AddressSuiteName;
                 drow["SuiteNumber"] = item.AddressSuiteNumber;
+                drow["Suite"] = item.Suite;
                 drow["PreDirection"] = item.AddressPreDirection;
                 drow["PostDirection"] = item.AddressPostDirection;
                 drow["AddressExtras"] = item.AddressExtras;
@@ -269,6 +270,7 @@ namespace StandardAddressDataAccess
             dt.Columns.Add("HouseNumber", typeof(string));
             dt.Columns.Add("StreetName", typeof(string));
             dt.Columns.Add("StreetSuffix", typeof(string));
+            dt.Columns.Add("Suite", typeof(string));
             dt.Columns.Add("SuiteName", typeof(string));
             dt.Columns.Add("SuiteNumber", typeof(string));
             dt.Columns.Add("PreDirection", typeof(string));

@@ -279,6 +279,11 @@ namespace QE.Business.Entities
         public virtual string AddressStreetSuffix { get; set; }
 
         /// <summary>
+        /// Represents the suite of the address, if applicable. (e.g., Ste 2a)
+        /// </summary>
+        public string AddressSuite { get; set; }
+
+        /// <summary>
         /// Represents the suite name of the address, if applicable.
         /// </summary>
         public virtual string AddressSuiteName { get; set; }
