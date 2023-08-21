@@ -170,7 +170,7 @@ namespace QuoteEngineAPI.Service
                                     _environment = quoteRequest.Environment;
                                     if (!string.IsNullOrEmpty(_environment))
                                     {
-                                        if (!_environment.Contains("--sit"))
+                                        if (!_environment.Contains("--vishnu")) //-- --sit
                                         {
                                             _useCustomEnv = true;
                                         }
@@ -369,17 +369,17 @@ namespace QuoteEngineAPI.Service
                 {
 
 
-                    //var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
-                    //var userName = "a3devteam@granitenet.com.vishnubox";
-                    //var password = "A3SFDC@2022gCS7LNtfPbtVaSytC36beGJhl";
-                    //var clientId = "3MVG93MGy9V8hF9P5tOvZXvSk6WK7j.6WGR.T6Op_EVkHNHMEPj6a8tCSlEZ7_gG1ppXPaPW62zp6jP17lyBp";
-                    //var clientSecret = "42796AC9D72B4DAFD96DF1FB4306352F6A17052BB8B2BB3B713C1E67A540E40A";
+                    var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
+                    var userName = "a3devteam@granitenet.com.vishnubox";
+                    var password = "A3SFDC@2022gCS7LNtfPbtVaSytC36beGJhl";
+                    var clientId = "3MVG93MGy9V8hF9P5tOvZXvSk6WK7j.6WGR.T6Op_EVkHNHMEPj6a8tCSlEZ7_gG1ppXPaPW62zp6jP17lyBp";
+                    var clientSecret = "42796AC9D72B4DAFD96DF1FB4306352F6A17052BB8B2BB3B713C1E67A540E40A";
 
-                    var baseUrl = Env_BaseUrl;
-                    var userName = Env_Username;
-                    var password = Env_Password;
-                    var clientId = Env_ClientID;
-                    var clientSecret = Env_ClientSecret;
+                    //var baseUrl = Env_BaseUrl;
+                    //var userName = Env_Username;
+                    //var password = Env_Password;
+                    //var clientId = Env_ClientID;
+                    //var clientSecret = Env_ClientSecret;
 
 
                     var client = new RestClient(baseUrl);
