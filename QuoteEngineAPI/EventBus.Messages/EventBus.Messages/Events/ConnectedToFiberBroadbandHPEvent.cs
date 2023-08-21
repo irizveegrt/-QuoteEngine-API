@@ -112,12 +112,20 @@ namespace EventBus.Messages.Events
     public class NetworkIntelligenceApiV6Location
     {
         /// <summary>
-        /// Gets or sets the Street property. This property represents the street of the location.
+        /// Gets or sets the Street property. This property represents the street of the location, e.g. Address Line 1.
         /// </summary>
         /// <returns>
         /// The street of the location.
         /// </returns>
         public string Street { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Street property. This property represents the street of the location, e.g. Address Line 2.
+        /// </summary>
+        /// <returns>
+        /// The street of the location, generally BLDG/Floor/Suite.
+        /// </returns>
+        public string Street2 { get; set; }
 
         /// <summary>
         /// Gets or sets the City property. This property represents the city of the location.

@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
@@ -125,6 +126,12 @@ namespace StandardAddressAPI.EventBusConsumer
                 var _address = _mapper.Map<List<AddressStandardizeEvent>, List<Address>>(_list);
 
                 requestAddress.Addresses = _address;
+
+                var suitRegex = new Regex(@"\bsuit\b", RegexOptions.IgnoreCase);
+                foreach (Address address in requestAddress.Addresses)
+                {
+                    address.AddressLine2 = suitRegex.Replace(address.AddressLine2, " STE ");
+                }
                 #region Get RequestID
                 int requestID;
                 try

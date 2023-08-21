@@ -738,10 +738,7 @@ namespace QuoteEngineAPI.Controllers
 
             a3Request.records = _request.ToList();
 
-
-
             return a3Request;
-
         }
 
         ExternalOutput BuildExternalQuoteOutput(IEnumerable<dynamic> _quoteList, string companyID)
