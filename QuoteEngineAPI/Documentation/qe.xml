@@ -59,6 +59,11 @@
             Dictionary for storing dependencies.
             </summary>
         </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.logHeaders">
+            <summary>
+            Flag for logging headers.
+            </summary>
+        </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.#ctor(DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},AutoMapper.IMapper,QuoteEngineAPI.Service.QuoteAutoResponseService)">
             <summary>
             Constructor for the QuoteEngineController class.
@@ -82,16 +87,18 @@
             This method uses the HTTP GET method. It does not require any parameters. It uses the _quoteRepository object to access the GetQuoteDetails method.
             </remarks>
         </member>
-        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetA3Output(System.Int32)">
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetQuoteOutput(System.String,System.Int32)">
             <summary>
             This asynchronous method is used to get the output of a specific quote by its ID.
             </summary>
+            <param name="companyID">A string representing the unique identifier of the company.</param>
             <param name="quoteId">An integer representing the unique identifier of the quote.</param>
             <returns>
             An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
             </returns>
             <remarks>
             This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+            Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
             </remarks>
         </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.Quote(DomainQE.Models.QuoteRequest)">
@@ -182,15 +189,15 @@
             </remarks>
             <exception cref="T:System.Exception">Thrown when there is a problem with the connection or the request fails.</exception>
         </member>
-        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.BuildQuoteResponse(System.Collections.Generic.IEnumerable{System.Object})">
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.BuildA3QuoteOutput(System.Collections.Generic.IEnumerable{System.Object})">
             <summary>
-            This method is used to build an A3Request object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Request.
+            This method is used to build an A3Output object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Output.
             </summary>
             <param name="_quoteList">An IEnumerable collection of dynamic objects, each representing a quote with various properties.</param>
-            <returns>An A3Request object containing an array of A3Record objects, each representing a quote from the input list.</returns>
+            <returns>An A3Output object containing an array of A3Record objects, each representing a quote from the input list.</returns>
             <remarks>
             The method iterates over the input quote list, for each quote it creates a new A3Record object and sets its properties based on the quote's properties.
-            The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Request object.
+            The A3Record objects are added to a list which is then converted to an array and set as the 'records' property of the A3Output object.
             The method uses the 'RandomString' function to generate a random string for the 'referenceId' property of the A3Attributes object.
             The method handles null values for certain properties by using the null-coalescing operator to provide a default value.
             </remarks>
@@ -217,7 +224,7 @@
             </returns>
             <remarks>
             This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
-            If the access token is not null or empty, it serializes the A3Request object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
+            If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
             The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
             </remarks>
         </member>

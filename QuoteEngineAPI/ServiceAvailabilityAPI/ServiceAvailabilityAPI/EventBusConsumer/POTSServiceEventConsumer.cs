@@ -149,6 +149,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     QuoteRequestLocationProductId = context.Message.QuoteRequestLocationProductId,
                     QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                     QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
                     QuoteLocationState = context.Message.QuoteLocationState

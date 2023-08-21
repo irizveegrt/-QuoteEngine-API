@@ -116,6 +116,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             var returnEventData = new ServiceAvailabilityResponseEvent()
             {
                 QuoteRequestId = context.Message.QuoteRequestId,
+                CompanyID = context.Message.CompanyID,
                 QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                 QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
 

@@ -3623,7 +3623,15 @@ namespace EbondedCarrier.Services
                                 {
                                     dr["maximumDownloadSpeed"] = qualmsgParts[indexOfDownSpeed + 1].ToString().Substring(0, qualmsgParts[indexOfDownSpeed + 1].IndexOf(","));
                                     dr["maximumUploadSpeed"] = qualmsgParts[indexOfDownSpeed + 2].Substring(0, qualmsgParts[indexOfDownSpeed + 2].IndexOf(";")); ;
-                                    dr["PrequalStatus"] = "Passed";
+                                    if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString().Contains("A broadband qualified loop is not available for the service address", StringComparison.InvariantCultureIgnoreCase)
+                                        || LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString().Contains("Service address not found"))
+                                    {
+                                        dr["PrequalStatus"] = "Failed";
+                                    }
+                                    else
+                                    {
+                                        dr["PrequalStatus"] = "Passed";
+                                    }
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
                                     dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -3654,7 +3662,16 @@ namespace EbondedCarrier.Services
                                     dr["maximumUploadSpeed"] = "";
 
                                 }
-                                dr["PrequalStatus"] = "Passed";
+                                if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString().Contains("A broadband qualified loop is not available for the service address", StringComparison.InvariantCultureIgnoreCase) 
+                                    || LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP[j].MAKEUP_SEGMENT[0].LOOPQUALMESG.ToString().Contains("Service address not found"))
+                                {
+                                    dr["PrequalStatus"] = "Failed";
+                                } 
+                                else
+                                {
+                                    dr["PrequalStatus"] = "Passed";
+                                }
+                                
                                 dr["GraniteProductFamily"] = "Broadband";
                                 dr["GraniteProductType"] = "";
                                 dr["GraniteProductDescription"] = "INTERNET ACCESS";

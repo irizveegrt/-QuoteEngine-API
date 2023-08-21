@@ -6515,17 +6515,7 @@
             The service responsible for managing bonded carrier handlers.
             </summary>
         </member>
-        <member name="F:ServiceAvailabilityAPI.Controllers.EbondedCarrierController._networkIntelligenceService">
-            <summary>
-            The service responsible for managing network intelligence.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Controllers.EbondedCarrierController._broadbandRepository">
-            <summary>
-            The repository for accessing and managing data related to broadband.
-            </summary>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
             <summary>
             Initializes a new instance of the EbondedCarrierController class.
             </summary>
@@ -6603,25 +6593,6 @@
             <param name="WindstreamPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.QueryPIMApiForBB(System.Int32,System.String,System.String)">
-            <summary>
-            Queries the PIM API for Broadband information based on the given parameters.
-            </summary>
-            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-            <param name="zipcode">The zipcode for the location of the quote request.</param>
-            <param name="quoteBusinessUnit">The business unit associated with the quote request.</param>
-            <returns>A PimResponse object containing the results of the PIM API query.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the quoteRequestLocationProductId for informational purposes.
-            2. Retrieves the market type based on the provided zipcode.
-            3. Updates the quote detail status to ProductandPricingPending.
-            4. Retrieves a list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
-            5. If the list is not empty, iterates through the list and processes each Connected2FiberResponseDto object based on the GraniteVendor value.
-            6. If the list is empty, updates the quote detail status to NoCarrierFound.
-            7. Returns the PimResponse object containing the results of the PIM API query.
-            </remarks>
-        </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController">
             <summary>
             This is the main controller for the Network Intelligence API. It handles all incoming HTTP requests and routes them to the appropriate services.
@@ -6642,22 +6613,7 @@
             The Network Intelligence service, which contains the business logic for handling and processing network intelligence data.
             </summary>
         </member>
-        <member name="F:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController._quoteRepository">
-            <summary>
-            The Quote Repository, which is responsible for managing and storing all the quote data.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController._cmsApiClient">
-            <summary>
-            The CMS API client, which is used to interact with the CMS API.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController._cmsService">
-            <summary>
-            The CMS service, which contains the business logic for handling and processing CMS data.
-            </summary>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},NetworkIntelligence.Services.NetworkIntelligenceService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController"/> class.
             </summary>
@@ -6668,7 +6624,29 @@
             <param name="cmsApiClient">The CMS API client.</param>
             <param name="cmsService">The CMS service.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallConnectedBaseViaProxy(ServiceAvailabilityAPI.Controllers.RequestTestC2FTest)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallNetworkIntelligenceDirectAPIv6(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Calls the Connected2Fiber Network Intelligence and returns the response
+            </summary>
+            <param name="location">Represents NetworkIntelligenceApiV6Location, where fields used are Street, City and State</param>
+            <returns></returns>
+            <remarks>
+            This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallBuildingDirectAPIv5(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Calls the Connected2Fiber Building Silver API and returns the response
+            </summary>
+            <param name="location">Represents NetworkIntelligenceApiV6Location, where fields used are Street, City and State</param>
+            <returns></returns>
+            <remarks>
+            This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallNetworkIntelligenceViaProxy(ServiceAvailabilityAPI.Controllers.RequestTestC2FTest)">
             <summary>
             Calls the Connected Base API via a proxy and returns the response.
             </summary>
@@ -6677,91 +6655,6 @@
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
             The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.NetworkIntelligenceQuery(ServiceAvailabilityAPI.Controllers.NetworkIntelligenceRequest,System.String)">
-            <summary>
-            Handles a POST request for querying network intelligence data.
-            </summary>
-            <param name="networkIntelligenceRequest">The request object containing the necessary data for querying network intelligence.</param>
-            <param name="productType">The type of product for which the network intelligence data is being queried.</param>
-            <returns>A NetworkIntelligenceResponseDto object containing the results of the network intelligence query.</returns>
-            <remarks>
-            This method logs the incoming request and the resulting response. It also converts the networkIntelligenceRequest object to a ConnectedToFiberBroadbandEvent object
-            and calls the QueryNetworkIntelligenceApi method of the _networkIntelligenceService with the preloaded data and product type.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CmsApiQuery(System.Collections.Generic.IEnumerable{Domain.Model.CmsApiRequest},System.String)">
-            <summary>
-            Handles a POST request to query the CMS API with a collection of CMS API requests and a product type.
-            </summary>
-            <param name="cmsApiRequests">An enumerable collection of <see cref="T:Domain.Model.CmsApiRequest"/> objects to be sent to the CMS API.</param>
-            <param name="ProductType">A string representing the product type for the CMS API call.</param>
-            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation, with a <see cref="T:Domain.Model.CmsApiResponseWrapper"/> object containing the results of the CMS API query.</returns>
-            <remarks>
-            This method logs the input and output of the CMS API query for debugging purposes.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.QueryCmsApiForBroadband(System.Int32)">
-            <summary>
-            Queries the CMS API for broadband availability at a specific location.
-            </summary>
-            <param name="quoteRequestLocationId">The unique identifier of the location to check for broadband availability.</param>
-            <returns>A boolean value indicating whether broadband is available at the specified location.</returns>
-            <remarks>
-            This function logs the start and end of the process, and calls the PreLoadData method to prepare the data for querying the CMS API.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.QueryCmsApiForGuardian(System.Int32)">
-            <summary>
-            Queries the CMS API for Guardian using the provided quote request location product ID.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for Guardian.</param>
-            <returns>A boolean value indicating whether the query was successful or not.</returns>
-            <remarks>
-            This function logs the information about the query and the result.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.StreetAddressToUrl(System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
-            <summary>
-            Converts a street address to a URL by appending it to the base URL.
-            </summary>
-            <param name="baseUrl">The base URL to append the address to.</param>
-            <param name="Location">A Location object containing the street address, city, state, and country.</param>
-            <returns>A string representing the URL with the appended street address.</returns>
-            <remarks>
-            This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.PreLoadData(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
-            <summary>
-            Preloads data for the ConnectedToFiberBroadbandEvent object by setting its QuoteRequestId and QuoteRequestLocationProductIds properties.
-            </summary>
-            <param name="connectedToFiberBroadbandEvent">The ConnectedToFiberBroadbandEvent object to preload data for.</param>
-            <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
-            <remarks>
-            This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
-            The method performs the following steps:
-            1. Sets the QuoteRequestId property of the ConnectedToFiberBroadbandEvent object using the GetQuoteRequeatIdFromLocationId method of the _quoteRepository.
-            2. Retrieves a list of quote request location products using the GetLocationProductsByLocationId method of the _quoteRepository.
-            3. Filters the list of quote request location products to only include those with a ProductFamily of "BROADBAND".
-            4. Adds the QuoteRequestLocationProductId of each filtered broadband product to the QuoteRequestLocationProductIds property of the ConnectedToFiberBroadbandEvent object.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.PreLoadData(System.Int32)">
-            <summary>
-            Preloads data for a ConnectedToFiberBroadbandEvent object by fetching relevant information from the database using the provided quoteRequestLocationId.
-            </summary>
-            <param name="quoteRequestLocationId">The ID of the quote request location to fetch data for.</param>
-            <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
-            <remarks>
-            This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
-            The method performs the following tasks:
-            1. Initializes a new ConnectedToFiberBroadbandEvent object with the provided quoteRequestLocationId.
-            2. Fetches the QuoteRequestId from the database using the provided quoteRequestLocationId.
-            3. Fetches a list of quote request location products associated with the provided quoteRequestLocationId.
-            4. Filters the list of products to only include broadband products.
-            5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController">
@@ -6790,12 +6683,37 @@
             The DIAService instance used for accessing the DIA service.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._quoteRepository">
+            <summary>
+            The Quote Repository, which is responsible for managing and storing all the quote data.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._networkIntelligenceService">
+            <summary>
+            The service responsible for managing network intelligence.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._broadbandRepository">
+            <summary>
+            The repository for accessing and managing data related to broadband.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._pimService">
             <summary>
             The PimService instance used for accessing the PIM service.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService)">
+        <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._cmsApiClient">
+            <summary>
+            The CMS API client, which is used to interact with the CMS API.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController._cmsService">
+            <summary>
+            The CMS service, which contains the business logic for handling and processing CMS data.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService)">
             <summary>
             Initializes a new instance of the ServiceAvailabilityController class.
             </summary>
@@ -6803,7 +6721,10 @@
             <param name="config">The IOptionsMonitor instance to use for server configuration.</param>
             <param name="logger">The ILogger instance to use for logging.</param>
             <param name="diaService">The DIAService instance to use.</param>
+            <param name="quoteRepository">The quoteRepository instance to use.</param>
             <param name="pimService">The PimService instance to use.</param>
+            <param name="cmsApiClient">The cmsApiClient instance to use.</param>
+            <param name="cmsService">The cmsService instance to use.</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSPOSTViaProxy(Domain.Model.RequestTestMSPOST)">
             <summary>
@@ -6829,7 +6750,26 @@
             The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallEquipment(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String)">
+            <summary>
+            Queries the PIM API for Broadband information based on the given parameters.
+            </summary>
+            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="zipcode">The zipcode for the location of the quote request.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote request.</param>
+            <returns>A PimResponse object containing the results of the PIM API query.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the quoteRequestLocationProductId for informational purposes.
+            2. Retrieves the market type based on the provided zipcode.
+            3. Updates the quote detail status to ProductandPricingPending.
+            4. Retrieves a list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
+            5. If the list is not empty, iterates through the list and processes each Connected2FiberResponseDto object based on the GraniteVendor value.
+            6. If the list is empty, updates the quote detail status to NoCarrierFound.
+            7. Returns the PimResponse object containing the results of the PIM API query.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForEquipment(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Handles HTTP GET request for retrieving equipment information based on the provided parameters.
             </summary>
@@ -6837,7 +6777,7 @@
             <param name="product">A Product_DB object containing product information.</param>
             <returns>A PimResponse object containing the equipment information.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.ServiceAvailabilityPimLookup(System.Int32,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForDIAProduct(System.Int32,System.Int32)">
             <summary>
             Handles HTTP GET request for Service Availability PIM Lookup.
             </summary>
@@ -6847,6 +6787,68 @@
             <remarks>
             This method queries the PIM service for DIA (Dedicated Internet Access) service availability
             based on the provided Quote Request Location Product ID and Partner Response ID.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CmsApiQuery(System.Collections.Generic.IEnumerable{Domain.Model.CmsApiRequest},System.String)">
+            <summary>
+            Handles a POST request to query the CMS API with a collection of CMS API requests and a product type.
+            </summary>
+            <param name="cmsApiRequests">An enumerable collection of <see cref="T:Domain.Model.CmsApiRequest"/> objects to be sent to the CMS API.</param>
+            <param name="ProductType">A string representing the product type for the CMS API call.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation, with a <see cref="T:Domain.Model.CmsApiResponseWrapper"/> object containing the results of the CMS API query.</returns>
+            <remarks>
+            This method logs the input and output of the CMS API query for debugging purposes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CmsQueryBroadband(System.Int32)">
+            <summary>
+            Queries the CMS API for broadband availability at a specific location.
+            </summary>
+            <param name="quoteRequestLocationId">The unique identifier of the location to check for broadband availability.</param>
+            <returns>A boolean value indicating whether broadband is available at the specified location.</returns>
+            <remarks>
+            This function logs the start and end of the process, and calls the PreLoadData method to prepare the data for querying the CMS API.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.QueryCmsApiForGuardian(System.Int32)">
+            <summary>
+            Queries the CMS API for Guardian using the provided quote request location product ID.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID to query the CMS API for Guardian.</param>
+            <returns>A boolean value indicating whether the query was successful or not.</returns>
+            <remarks>
+            This function logs the information about the query and the result.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PreLoadData(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+            <summary>
+            Preloads data for the ConnectedToFiberBroadbandEvent object by setting its QuoteRequestId and QuoteRequestLocationProductIds properties.
+            </summary>
+            <param name="connectedToFiberBroadbandEvent">The ConnectedToFiberBroadbandEvent object to preload data for.</param>
+            <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
+            <remarks>
+            This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
+            The method performs the following steps:
+            1. Sets the QuoteRequestId property of the ConnectedToFiberBroadbandEvent object using the GetQuoteRequeatIdFromLocationId method of the _quoteRepository.
+            2. Retrieves a list of quote request location products using the GetLocationProductsByLocationId method of the _quoteRepository.
+            3. Filters the list of quote request location products to only include those with a ProductFamily of "BROADBAND".
+            4. Adds the QuoteRequestLocationProductId of each filtered broadband product to the QuoteRequestLocationProductIds property of the ConnectedToFiberBroadbandEvent object.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PreLoadData(System.Int32)">
+            <summary>
+            Preloads data for a ConnectedToFiberBroadbandEvent object by fetching relevant information from the database using the provided quoteRequestLocationId.
+            </summary>
+            <param name="quoteRequestLocationId">The ID of the quote request location to fetch data for.</param>
+            <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
+            <remarks>
+            This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
+            The method performs the following tasks:
+            1. Initializes a new ConnectedToFiberBroadbandEvent object with the provided quoteRequestLocationId.
+            2. Fetches the QuoteRequestId from the database using the provided quoteRequestLocationId.
+            3. Fetches a list of quote request location products associated with the provided quoteRequestLocationId.
+            4. Filters the list of products to only include broadband products.
+            5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.EventBusConsumer.DIAResumableQuoteConsumer">
@@ -28350,6 +28352,25 @@
             4. Processes the PIM response and updates the quote detail status accordingly.
             5. If there are no errors in the PIM response, continues with the CMS invocation.
             6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The product details from the database.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Logs the quote request location product ID.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Creates a list of PimSearch objects based on the product details.
+            4. Saves the internal service request to the database.
+            5. Connects to the PIM API and retrieves the response.
+            6. Processes the PIM response and updates the quote detail status accordingly.
+            7. If successful, saves the internal service response to the database.
+            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForVoip_Standalones(System.Int32,DomainQE.Models.Product_DB)">
