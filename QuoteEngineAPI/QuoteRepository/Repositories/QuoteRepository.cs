@@ -136,8 +136,9 @@ namespace DomainQE.Repositories
 FROM [Quoting].[Quote].[QuoteRequest] qr
 where qr.QuoteRequestID = @QuoteRequestID");
 
-                var parameters = new { QuoteRequestID = quoteId };
-                var quote = await cnn.QueryAsync<QuoteRequest>(query, parameters);
+                var p = new DynamicParameters();
+                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+                var quote = await cnn.QueryAsync<QuoteRequest>(query, param: p);
 
                 return quote.FirstOrDefault();
             }
