@@ -33,6 +33,7 @@ namespace QuoteEngineAPI.Controllers
     [Route("qeapi/Quote")]
     public class QuoteEngineController : ControllerBase
     {
+        #region Fields
         /// <summary>
         /// Logger for the QuoteEngineController class.
         /// </summary>
@@ -88,6 +89,9 @@ namespace QuoteEngineAPI.Controllers
         /// </summary>
         private static readonly bool logHeaders = false;
 
+        
+        #endregion
+
         /// <summary>
         /// Constructor for the QuoteEngineController class.
         /// </summary>
@@ -128,80 +132,12 @@ namespace QuoteEngineAPI.Controllers
         /// This method uses the HTTP GET method. It does not require any parameters. It uses the _quoteRepository object to access the GetQuoteDetails method.
         /// </remarks>
         [HttpGet]
-        public async Task<ActionResult> GetList()
+        public async Task<ActionResult> GetQuoteListDetail()
         {
-
             var details = await _quoteRepository.GetQuoteDetails();
             return Ok(details);
         }
-
-        /// <summary>
-        /// This asynchronous method is used to get the output of a specific quote by its ID.
-        /// </summary>
-        /// <param name="companyID">A string representing the unique identifier of the company.</param>
-        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
-        /// <returns>
-        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
-        /// </returns>
-        /// <remarks>
-        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
-        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
-        /// </remarks>
-        [HttpGet("company/{companyID}/quoteId/{quoteId}")]
-        [Produces("application/json")]
-        public async Task<ActionResult> GetQuoteOutput(string companyID, int quoteId)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(companyID))
-                {
-                    return BadRequest(new { error ="CompanyID is NULL or Empty. CompanyID is REQUIRED." });
-                }
-
-                var details = await _quoteRepository.GetQuoteOutput(quoteId);
-                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
-                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
-
-                if (firstRecord == null)
-                {
-                    return NotFound(new { error = "Requested Quote was Not Found." });
-                }
-                else
-                {
-                    if ((firstRecord.CompanyID == null || !firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase)) || string.IsNullOrEmpty(firstRecord.CompanyID))
-                    {
-                        return StatusCode(StatusCodes.Status403Forbidden, new { error = "The provided CompanyID is Invalid for the requested Quote." });
-                    }
-                    else
-                    {
-                        return new JsonResult(externalOutput);
-                    }
-                }
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                return StatusCode(StatusCodes.Status500InternalServerError, new {error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
-            }
-                   
-        }
-
-        [HttpGet("A3Output/quoteId/{quoteId}")]
-        public async Task<ActionResult> GetA3QuoteOutput(int quoteId)
-        {
-
-            var details = await _quoteRepository.GetQuoteOutput(quoteId);
-
-            A3Output a3Request = BuildA3QuoteOutput(details);
-            var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-            return Ok(_a3RequestJson);
-        }
-
+             
         /// <summary>
         /// This is an asynchronous HTTP POST method named Quote. It is used to process a quote request and save it in the database.
         /// </summary>
@@ -222,7 +158,7 @@ namespace QuoteEngineAPI.Controllers
         /// <exception cref="System.Exception">Thrown when a general error occurs.</exception>
         /// <exception cref="System.ComponentModel.DataAnnotations.ValidationException">Thrown when a validation error occurs.</exception>
         [HttpPost]
-        async public Task<IActionResult> Quote(QuoteRequest request)
+        async public Task<IActionResult> SubmitQuote(QuoteRequest request)
         {
             var resultMessage = new QuoteRequestResult();
 
@@ -429,7 +365,7 @@ namespace QuoteEngineAPI.Controllers
         }
 
         /// <summary>
-        /// This is a HTTP POST method that retrieves a quote response based on the provided quote ID.
+        /// This is a HTTP POST method that retrieves A3 quote response result and also send to A3. This call is via _quoteAutoResponseService
         /// </summary>
         /// <param name="quoteId">An integer representing the ID of the quote to be retrieved.</param>
         /// <returns>
@@ -459,6 +395,141 @@ namespace QuoteEngineAPI.Controllers
            
         }
 
+        #region GetOutput
+        /// <summary>
+        /// This asynchronous method is used to get the output of a specific quote by its ID.
+        /// </summary>
+        /// <param name="companyID">A string representing the unique identifier of the company.</param>
+        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+        /// <returns>
+        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
+        /// </remarks>
+        [HttpGet("company/{companyID}/quoteId/{quoteId}")]
+        [Produces("application/json")]
+        public async Task<ActionResult> GetQuoteOutputByCompanyID(string companyID, int quoteId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(companyID))
+                {
+                    return BadRequest(new { error = "CompanyID is NULL or Empty. CompanyID is REQUIRED." });
+                }
+
+                var details = await _quoteRepository.GetQuoteOutput(quoteId);
+                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
+                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+
+                if (firstRecord == null)
+                {
+                    return NotFound(new { error = "Requested Quote was Not Found." });
+                }
+                else
+                {
+                    if ((firstRecord.CompanyID == null || !firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase)) || string.IsNullOrEmpty(firstRecord.CompanyID))
+                    {
+                        return StatusCode(StatusCodes.Status403Forbidden, new { error = "The provided CompanyID is Invalid for the requested Quote." });
+                    }
+                    else
+                    {
+                        return new JsonResult(externalOutput);
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
+            }
+
+        }
+
+        /// <summary>
+        /// This asynchronous method is used to get A3 output of a specific quote by its ID. - Request Payload to send to A3 
+        /// </summary>
+        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+        /// <returns>
+        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
+        /// </remarks>
+        [HttpGet("A3Output/quoteId/{quoteId}")]
+        public async Task<ActionResult> GetA3QuoteOutput(int quoteId)
+        {
+            var details = await _quoteRepository.GetQuoteOutput(quoteId);
+
+            A3Output a3Request = BuildA3QuoteOutput(details);
+            var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+            return Ok(_a3RequestJson);
+        }
+        #endregion
+
+        /// <summary>
+        /// This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
+        /// </summary>
+        /// <param name="requestTestA3">An object of type RequestTestA3 that contains the details for the request to the A3 service.</param>
+        /// <returns>
+        /// This method returns an object which is the content of the response from the A3 service. If the access token is null or empty, the method will return null.
+        /// </returns>
+        /// <remarks>
+        /// This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
+        /// If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
+        /// The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
+        /// </remarks>
+        [HttpPost]
+        [Route("CallA3ViaProxy")]
+        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
+        {
+            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
+            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
+            {
+                FollowRedirects = true,
+                ThrowOnAnyError = true,
+                Timeout = 15000
+            };
+
+            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
+            _logger.LogInformation("PROXY TEST token=" + access_token);
+
+            var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
+
+            A3Output a3Request = BuildA3QuoteOutput(result);
+
+            if (!string.IsNullOrEmpty(access_token))
+            {
+                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                _logger.LogInformation("PROXY TEST json =" + _a3RequestJson);
+                var client = new RestClient(requestTestA3.proxyUrl);
+                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                    .AddHeader("Authorization", "Bearer " + access_token)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(_a3RequestBodyJsonElement);
+
+
+                _logger.LogInformation("PROXY TEST QE- A3 Data Submission calling:{0} ", requestTestA3.proxyUrl + "/" + _config.ServiceRoute);
+                var a3Response = await client.PostAsync(a3RestRequest);
+                _logger.LogInformation("PROXY TEST response =" + a3Response.Content.ToString());
+
+                return a3Response.Content;
+            }
+
+            return null;
+
+        }
+
+        #region HealthCheck APIS call
         /// <summary>
         /// This method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
         /// </summary>
@@ -532,97 +603,10 @@ namespace QuoteEngineAPI.Controllers
 
             }
         }
+        #endregion
 
-        /// <summary>
-        /// This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
-        /// </summary>
-        /// <returns>
-        /// Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
-        /// </returns>
-        /// <remarks>
-        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response.
-        /// The method also logs information about any exceptions that occur during the process.
-        /// </remarks>
-        /// <exception cref="System.Exception">
-        /// Throws an exception if there is a problem with the connection or if the token retrieval fails.
-        /// </exception>
-        string GetA3Token()
-        {
-            try
-            {
 
-                var client = new RestClient(_config.BaseUrl);
-                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
-                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                    .AddParameter("grant_type", _config.GrantType)
-                    .AddParameter("client_id", _config.ClientID)
-                    .AddParameter("client_secret", _config.ClientSecret)
-                    .AddParameter("username", _config.Username)
-                    .AddParameter("password", _config.Password);
-
-                var restResponse = client.ExecuteAsync(restRequest);
-                var restResult = restResponse.Result;
-
-                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
-                    var token = tokenResponse["access_token"].ToString();
-                    return token;// tokenResponse["access_token"].toString();
-
-                }
-            }
-            catch (Exception e)
-            {
-                _logger.LogInformation("Bad Connection A3 token access failed ",e.Message.ToString());
-                
-            }
-            return string.Empty;
-        }
-
-        /// <summary>
-        /// This method is used to get an A3 token via a proxy. It sends a POST request to the specified proxy address with the necessary parameters to authenticate and receive an access token.
-        /// </summary>
-        /// <param name="proxyAddress">The address of the proxy server through which the request is to be sent.</param>
-        /// <returns>
-        /// Returns the access token as a string if the request is successful and the status code is OK. If the request fails or the status code is not OK, it returns an empty string.
-        /// </returns>
-        /// <remarks>
-        /// The method uses RestSharp to create and send the request, and Newtonsoft.Json to deserialize the response. It also logs any exceptions that occur during the process.
-        /// </remarks>
-        /// <exception cref="Exception">Thrown when there is a problem with the connection or the request fails.</exception>
-        string GetA3TokenviaProxy(string proxyAddress)
-        {
-            try
-            {
-
-                var client = new RestClient(proxyAddress);
-                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
-                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                    .AddParameter("grant_type", _config.GrantType)
-                    .AddParameter("client_id", _config.ClientID)
-                    .AddParameter("client_secret", _config.ClientSecret)
-                    .AddParameter("username", _config.Username)
-                    .AddParameter("password", _config.Password);
-
-                var restResponse = client.ExecuteAsync(restRequest);
-                var restResult = restResponse.Result;
-
-                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
-                    var token = tokenResponse["access_token"].ToString();
-                    return token;// tokenResponse["access_token"].toString();
-
-                }
-            }
-            catch (Exception e)
-            {
-                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
-
-            }
-            return string.Empty;
-        }
-
+        #region Helper Methods
         /// <summary>
         /// This method is used to build an A3Output object from a list of quotes. Each quote is transformed into an A3Record object and added to the A3Output.
         /// </summary>
@@ -634,7 +618,7 @@ namespace QuoteEngineAPI.Controllers
         /// The method uses the 'RandomString' function to generate a random string for the 'referenceId' property of the A3Attributes object.
         /// The method handles null values for certain properties by using the null-coalescing operator to provide a default value.
         /// </remarks>
-        A3Output BuildA3QuoteOutput(IEnumerable<dynamic> _quoteList)
+        private A3Output BuildA3QuoteOutput(IEnumerable<dynamic> _quoteList)
         {
             A3Output a3Request = new A3Output();
             List<A3Record> _request = new List<A3Record>();
@@ -744,7 +728,7 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
-        ExternalOutput BuildExternalQuoteOutput(IEnumerable<dynamic> _quoteList, string companyID)
+        private ExternalOutput BuildExternalQuoteOutput(IEnumerable<dynamic> _quoteList, string companyID)
         {
             ExternalOutput externalOutput = new ExternalOutput();
             List<ExternalRecord> _request = new List<ExternalRecord>();
@@ -844,81 +828,96 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
-        /// <summary>
-        /// This method is used to get the status of a quote by its ID.
-        /// </summary>
-        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
-        /// <returns>
-        /// A string message indicating the status of the quote. The message includes the quote ID and whether it exists in the system.
-        /// </returns>
-        /// <remarks>
-        /// This method logs the status request and uses the QuoteEngineAPI to check if the quote has been added to the system.
-        /// </remarks>
-        [HttpGet("{quoteId}/status")]
-        public String QuoteStatus(Int32 quoteId)
-        {
-            _logger.LogInformation("status request - received", quoteId);
-            bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
-            return "In progress -" + quoteId + " isexists: " + isAdded;
-
-            // return "In progress -";
-        }
 
         /// <summary>
-        /// This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
+        /// This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
         /// </summary>
-        /// <param name="requestTestA3">An object of type RequestTestA3 that contains the details for the request to the A3 service.</param>
         /// <returns>
-        /// This method returns an object which is the content of the response from the A3 service. If the access token is null or empty, the method will return null.
+        /// Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
         /// </returns>
         /// <remarks>
-        /// This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
-        /// If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
-        /// The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
+        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response.
+        /// The method also logs information about any exceptions that occur during the process.
         /// </remarks>
-        [HttpPost]
-        [Route("CallA3ViaProxy")]
-        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
+        /// <exception cref="System.Exception">
+        /// Throws an exception if there is a problem with the connection or if the token retrieval fails.
+        /// </exception>
+        string GetA3Token()
         {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
+            try
             {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000
-            };
 
-            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
-            _logger.LogInformation("PROXY TEST token=" + access_token);
+                var client = new RestClient(_config.BaseUrl);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
 
-           var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
 
-            A3Output a3Request = BuildA3QuoteOutput(result);
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
 
-            if (!string.IsNullOrEmpty(access_token))
-            {
-                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-                _logger.LogInformation("PROXY TEST json =" + _a3RequestJson);
-                var client = new RestClient(requestTestA3.proxyUrl);
-                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                    .AddHeader("Authorization", "Bearer " + access_token)
-                    .AddHeader("Content-Type", "application/json")
-                    .AddJsonBody(_a3RequestBodyJsonElement);
-
-               
-                _logger.LogInformation("PROXY TEST QE- A3 Data Submission calling:{0} ", requestTestA3.proxyUrl+ "/" + _config.ServiceRoute);
-                var a3Response = await client.PostAsync(a3RestRequest);
-                _logger.LogInformation("PROXY TEST response =" + a3Response.Content.ToString());
-
-                return a3Response.Content;
+                }
             }
-
-            return null;
-
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ",e.Message.ToString());
+                
+            }
+            return string.Empty;
         }
 
+        /// <summary>
+        /// This method is used to get an A3 token via a proxy. It sends a POST request to the specified proxy address with the necessary parameters to authenticate and receive an access token.
+        /// </summary>
+        /// <param name="proxyAddress">The address of the proxy server through which the request is to be sent.</param>
+        /// <returns>
+        /// Returns the access token as a string if the request is successful and the status code is OK. If the request fails or the status code is not OK, it returns an empty string.
+        /// </returns>
+        /// <remarks>
+        /// The method uses RestSharp to create and send the request, and Newtonsoft.Json to deserialize the response. It also logs any exceptions that occur during the process.
+        /// </remarks>
+        /// <exception cref="Exception">Thrown when there is a problem with the connection or the request fails.</exception>
+        string GetA3TokenviaProxy(string proxyAddress)
+        {
+            try
+            {
+
+                var client = new RestClient(proxyAddress);
+                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
+                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                    .AddParameter("grant_type", _config.GrantType)
+                    .AddParameter("client_id", _config.ClientID)
+                    .AddParameter("client_secret", _config.ClientSecret)
+                    .AddParameter("username", _config.Username)
+                    .AddParameter("password", _config.Password);
+
+                var restResponse = client.ExecuteAsync(restRequest);
+                var restResult = restResponse.Result;
+
+                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                    var token = tokenResponse["access_token"].ToString();
+                    return token;// tokenResponse["access_token"].toString();
+
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+
+            }
+            return string.Empty;
+        }
 
         #region Random Generate
         private static Random random = new Random((int)DateTime.Now.Ticks);
@@ -946,5 +945,10 @@ namespace QuoteEngineAPI.Controllers
             return builder.ToString();
         }
         #endregion
+
+        #endregion //End Helper Methods
+
+
+
     }
 }
