@@ -356,6 +356,7 @@ namespace QuoteEngineAPI.Service
                         AddressHouseNumber = o.AddressHouseNumber,
                         AddressStreetName = o.AddressStreetName,
                         AddressStreetSuffix = o.AddressStreetSuffix,
+                        AddressSuite = o.AddressSuite,
                         AddressSuiteName = o.AddressSuiteName,
                         AddressSuiteNumber = o.AddressSuiteNumber,
                         AddressPreDirection = o.AddressPreDirection,
