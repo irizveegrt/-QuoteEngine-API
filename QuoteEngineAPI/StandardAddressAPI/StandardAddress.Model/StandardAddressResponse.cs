@@ -100,6 +100,12 @@ namespace StandardAddress.Model
         public string AddressSuiteNumber { get; set; }
 
         /// <summary>
+        /// Gets or sets the suite of the address, ex: Ste 2A.
+        /// </summary>
+        public string Suite { get; set; }
+
+
+        /// <summary>
         /// Gets or sets the extras of the address.
         /// </summary>
         public string AddressExtras { get; set; }

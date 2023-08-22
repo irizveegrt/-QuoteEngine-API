@@ -619,8 +619,18 @@ namespace NetworkIntelligence.Services
         /// The function uses the HelperClass.cleanStringToAlphaNumeric method to clean the street address before appending it to the URL.
         /// The resulting URL will have the format: baseUrl&amp;address=Street,City,State,Country
         /// </remarks>
-        public string StreetAddressToUrl(string baseUrl, Location Location) => baseUrl +"&address="+ HelperClass.cleanStringToAlphaNumeric(Location.Street) +","+ Location.City +","+ Location.State +","+ Location.Country;
-        
+        public string StreetAddressToUrl(string baseUrl, Location Location) =>
+            baseUrl
+            + "&address="
+            + HelperClass.cleanStringToAlphaNumeric(Location.Street)
+            + (string.IsNullOrEmpty(Location.Street2) ? "" : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2))
+            + ","
+            + Location.City
+            + ","
+            + Location.State
+            + ","
+            + Location.Country;
+
         /// <summary>
         /// Converts a street address to a URL format for use with a building API.
         /// </summary>
@@ -631,8 +641,16 @@ namespace NetworkIntelligence.Services
         /// This function takes a base URL and a Location object, and appends the street address, city, and state as query parameters.
         /// The street address is cleaned to be alphanumeric using the HelperClass.cleanStringToAlphaNumeric method.
         /// </remarks>
-        public string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) => baseUrl + "&streetAddress=" + HelperClass.cleanStringToAlphaNumeric(Location.Street) + "&city=" + Location.City + "&state=" + Location.State;
-        
+        public string StreetAddressToUrlForBuildingAPI(string baseUrl, Location Location) =>
+            baseUrl
+            + "&streetAddress="
+            + HelperClass.cleanStringToAlphaNumeric(Location.Street)
+            + (string.IsNullOrEmpty(Location.Street2) ? "" : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2))
+            + "&city="
+            + Location.City
+            + "&state="
+            + Location.State;
+
         #endregion
 
         #region Fields
