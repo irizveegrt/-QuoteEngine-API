@@ -361,6 +361,12 @@ namespace QE.Business.Entities
         public override string AddressStreetSuffix { get; set; }
 
         /// <summary>
+        /// Represents the suite of the address, if applicable. (e.g., Ste 2a)
+        /// </summary>
+        [JsonProperty("Suite__c")]
+        public override string AddressSuite { get; set; }
+
+        /// <summary>
         /// Represents the suite name of the address, if applicable.
         /// </summary>
         [JsonProperty("Address_Suite_Name__c")]

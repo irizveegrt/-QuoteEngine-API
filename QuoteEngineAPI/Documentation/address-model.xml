@@ -209,6 +209,11 @@
             Gets or sets the suite number of the address.
             </summary>
         </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.Suite">
+            <summary>
+            Gets or sets the suite of the address, ex: Ste 2A.
+            </summary>
+        </member>
         <member name="P:StandardAddress.Model.StandardAddressResponse.AddressExtras">
             <summary>
             Gets or sets the extras of the address.
