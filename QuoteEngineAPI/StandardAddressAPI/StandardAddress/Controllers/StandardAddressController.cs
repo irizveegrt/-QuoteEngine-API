@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using StandardAddressAPI.Models;
 using Microsoft.Extensions.Options;
 using System.Net;
+using System.Text.RegularExpressions;
 
 /* private readonly static string _address = "http://localhost:60945/api/MelissaAddress";
     private readonly static string _addressm = "https://personator.melissadata.net/v3/WEB/ContactVerify/doContactVerify";
@@ -169,6 +170,8 @@ namespace StandardAddressAPI.Controllers
 
             MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
             melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
+            var suitRegex = new Regex(@"\bsuit\b", RegexOptions.IgnoreCase);
+            requestAddress.Addresses[0].AddressLine2 = suitRegex.Replace(requestAddress.Addresses[0].AddressLine2, " STE ");
             melissaDataRequest.Records = requestAddress.Addresses.ToArray();
 
             var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);

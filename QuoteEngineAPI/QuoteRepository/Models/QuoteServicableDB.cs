@@ -106,9 +106,14 @@ namespace DomainQE.Models
         public string npanxx { get; set; }
 
         /// <summary>
-        /// Gets or sets the street address of the location.
+        /// Gets or sets the street address of the location, e.g. Address Line 1.
         /// </summary>
         public string street { get; set; }
+
+        /// <summary>
+        /// Gets or sets the street 2 address of the location, e.g. Address Line 2.
+        /// </summary>
+        public string street2 { get; set; }
 
         /// <summary>
         /// Gets or sets the city of the location.
