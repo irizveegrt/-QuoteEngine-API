@@ -15,6 +15,7 @@ using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Text.Json;
+using ServiceAvailabilityAPI.Models;
 
 namespace QuoteEngineAPI.Service
 {
@@ -161,86 +162,22 @@ namespace QuoteEngineAPI.Service
                         }
 
                         #region Auto Push to A3
-                        try {
-                            if (_isSIT)  // if SIT env
-                            {
-                                //get environment
-                                var quoteRequest = await _quoteRepository.GetQuoteRequest(quoteId.ToString());
-                                if (quoteRequest != null) { 
-                                    _environment = quoteRequest.Environment;
-                                    if (!string.IsNullOrEmpty(_environment))
-                                    {
-                                        if (!_environment.Contains("--vishnu")) //-- --sit
-                                        {
-                                            _useCustomEnv = true;
-                                        }
-                                        if (_config.Env1_BaseUrl.StartsWith(_environment))
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
-                                            _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env1_BaseUrl;
-                                            Env_ClientID = _config.Env1_ClientID;
-                                            Env_ClientSecret = _config.Env1_ClientSecret;
-                                            Env_Username = _config.Env1_Username;
-                                            Env_Password = _config.Env1_Password;
-                                        }
-                                        else if (_config.Env2_BaseUrl.StartsWith(_environment))
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
 
-                                            _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env2_BaseUrl;
-                                            Env_ClientID = _config.Env2_ClientID;
-                                            Env_ClientSecret = _config.Env2_ClientSecret;
-                                            Env_Username = _config.Env2_Username;
-                                            Env_Password = _config.Env2_Password;
-                                        }
-                                        else if (_config.Env3_BaseUrl.StartsWith(_environment))
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
-
-                                            _useCustomEnv = true;
-                                            Env_BaseUrl = _config.Env3_BaseUrl;
-                                            Env_ClientID = _config.Env3_ClientID;
-                                            Env_ClientSecret = _config.Env3_ClientSecret;
-                                            Env_Username = _config.Env3_Username;
-                                            Env_Password = _config.Env3_Password;
-                                        }
-                                        else
-                                        {
-                                            _logger.LogInformation("QE- A3 Data Submission invalid env  quoteId:{0} env:{1} ", quoteId, _environment);
-
-                                            _useCustomEnv = false;
-                                        }
-                                    }
-                                    else _useCustomEnv = false;
-                                }
-                                else
-                                {
-                                    _logger.LogInformation("QE- A3 Data Submission invalid quote Request lookup quoteId:{0} ", quoteId);
-
-                                    _useCustomEnv = false;
-                                }
-                            }
-                        }
-                        catch(Exception ex)
+                        var result = await GetQuoteA3Response(quoteId);
+                        if (result != null)
                         {
-                            _logger.LogInformation("QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} stack:{2} ", quoteId,ex.Message, ex.StackTrace);
+                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
+                            return "SentToA3";
                         }
-                    var result = await GetQuoteA3Response(quoteId);
-                    if (result != null)
-                    {
-                        await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
-                        return "SentToA3";
+                        else
+                            return "SendingtoA3Error";
+
+                        #endregion
                     }
-                    else
-                        return "SendingtoA3Error";
-                    #endregion
-                }
-                catch (Exception)
-                {
-                    return "ReadyButError";
-                }
+                    catch (Exception)
+                    {
+                        return "ReadyButError";
+                    }
 
             }
             return "NotReadyYet";
@@ -268,66 +205,40 @@ namespace QuoteEngineAPI.Service
             try
             {
                 var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
-                if (result != null)
+                if (result != null && result.Count() > 0)
                 {
                   
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result);
 
+                    string baseUrl = SetResponseUrl(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
                     var access_token = GetA3Token();
 
                     if (!string.IsNullOrEmpty(access_token))
                     {
                         foreach (A3Output a3Request in a3RequestBatch)
                         {
-                            if (_isSIT && _useCustomEnv)
-                            {
-                                // hardcode to vishnu's config till we can find root cause environmental issues
-                                var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
-                                _logger.LogInformation("QE- A3 Data Submission using dyn env quoteId:{0} env:{1} baseUrl:{2}", quoteId, baseUrl, baseUrl);
 
-                                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                                _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
-                                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                            var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
+                            _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
+                            using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                            JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
-                                var client = new RestClient(baseUrl);
-                                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                                    .AddHeader("Authorization", "Bearer " + access_token)
-                                    .AddHeader("Content-Type", "application/json")
-                                    .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
-                                    .AddJsonBody(_a3RequestBodyJsonElement);
-                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", baseUrl, _config.ServiceRoute);
-                                //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
-                                var a3Response = await client.PostAsync(a3RestRequest);
+                            var client = new RestClient(_config.BaseUrl);
+                            var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
+                                .AddHeader("Authorization", "Bearer " + access_token)
+                                .AddHeader("Content-Type", "application/json")
+                                .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                                .AddJsonBody(_a3RequestBodyJsonElement);
+                            _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
+                            //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
+                            var a3Response = await client.PostAsync(a3RestRequest);
 
-                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                                _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+                            var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
+                            _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
 
-                                contentReturned.Add(a3Response.Content);
-                            }
-                            else
-                            {
-                                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                                _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
-                                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                            contentReturned.Add(a3Response.Content);
 
-                                var client = new RestClient(_config.BaseUrl);
-                                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                                    .AddHeader("Authorization", "Bearer " + access_token)
-                                    .AddHeader("Content-Type", "application/json")
-                                    .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
-                                    .AddJsonBody(_a3RequestBodyJsonElement);
-                                _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
-                                //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
-                                var a3Response = await client.PostAsync(a3RestRequest);
-
-                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                                _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
-
-                                contentReturned.Add(a3Response.Content);
-                            }
                         }
                         return contentReturned.Count>0 ? contentReturned : null;
                     }
@@ -363,27 +274,34 @@ namespace QuoteEngineAPI.Service
         /// </exception>
         string GetA3Token()
         {
+            int maxRetries = 5; int retryCount = 0;
+
+            string baseUrl; string userName; string password; string clientId; string clientSecret;
+
             try
             {
                 if (_isSIT && _useCustomEnv)
                 {
+                    baseUrl = Env_BaseUrl;
+                    userName = Env_Username;
+                    password = Env_Password;
+                    clientId = Env_ClientID;
+                    clientSecret = Env_ClientSecret;
+                }
+                else //Using default SFConfig _config
+                {
+                    baseUrl = _config.BaseUrl;
+                    userName = _config.Username;
+                    password = _config.Password;
+                    clientId = _config.ClientID;
+                    clientSecret = _config.ClientSecret;
+                }
 
+                while (retryCount < maxRetries)
+                {
 
-                    var baseUrl = "https://granitenet--vishnubox.sandbox.my.salesforce.com/";
-                    var userName = "a3devteam@granitenet.com.vishnubox";
-                    var password = "A3SFDC@2022gCS7LNtfPbtVaSytC36beGJhl";
-                    var clientId = "3MVG93MGy9V8hF9P5tOvZXvSk6WK7j.6WGR.T6Op_EVkHNHMEPj6a8tCSlEZ7_gG1ppXPaPW62zp6jP17lyBp";
-                    var clientSecret = "42796AC9D72B4DAFD96DF1FB4306352F6A17052BB8B2BB3B713C1E67A540E40A";
-
-                    //var baseUrl = Env_BaseUrl;
-                    //var userName = Env_Username;
-                    //var password = Env_Password;
-                    //var clientId = Env_ClientID;
-                    //var clientSecret = Env_ClientSecret;
-
-
+                    #region RestClient Request
                     var client = new RestClient(baseUrl);
-
                     var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
                         .AddParameter("grant_type", _config.GrantType)
                         .AddParameter("client_id", clientId)
@@ -399,37 +317,24 @@ namespace QuoteEngineAPI.Service
                         var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
                         var token = tokenResponse["access_token"].ToString();
                         return token;// tokenResponse["access_token"].toString();
-
                     }
-                }
-                else
-                {
-                    var client = new RestClient(_config.BaseUrl);
+                    #endregion
 
-                    var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                        .AddParameter("grant_type", _config.GrantType)
-                        .AddParameter("client_id", _config.ClientID)
-                        .AddParameter("client_secret", _config.ClientSecret)
-                        .AddParameter("username", _config.Username)
-                        .AddParameter("password", _config.Password);
-
-                    var restResponse = client.ExecuteAsync(restRequest);
-                    var restResult = restResponse.Result;
-
-                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    //Retry logic
+                    retryCount++;
+                    if (retryCount >= maxRetries)
                     {
-                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
-                        var token = tokenResponse["access_token"].ToString();
-                        return token;// tokenResponse["access_token"].toString();
-
+                        throw new Exception($"All {maxRetries} retry attempts failed for A3 token.");
                     }
                 }
             }
             catch (Exception e)
             {
                 _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
-
             }
+
+            
+            //Already retried above if still empty
             return string.Empty;
         }
 
@@ -603,6 +508,85 @@ namespace QuoteEngineAPI.Service
             return builder.ToString();
         }
         #endregion
+
+        string SetResponseUrl(string _environment, int quoteId)
+        {
+            try
+            {
+                if (!_isSIT || string.IsNullOrEmpty(_environment))
+                {
+                    return _config.BaseUrl;
+                }
+                else //   // if SIT env
+                {
+                    if (!string.IsNullOrEmpty(_environment))
+                    {
+                        string defaultSitUrl = _config.BaseUrl;
+                        if (!_environment.Equals(defaultSitUrl) )//(!_environment.Contains("--sit")) // any without --sit is Additional sit env
+                        {
+                            _useCustomEnv = true;
+
+                            if (_config.Env1_BaseUrl.StartsWith(_environment))
+                            {
+                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                _useCustomEnv = true;
+                                Env_BaseUrl = _config.Env1_BaseUrl;
+                                Env_ClientID = _config.Env1_ClientID;
+                                Env_ClientSecret = _config.Env1_ClientSecret;
+                                Env_Username = _config.Env1_Username;
+                                Env_Password = _config.Env1_Password;
+                            }
+                            else if (_config.Env2_BaseUrl.StartsWith(_environment))
+                            {
+                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+
+                                _useCustomEnv = true;
+                                Env_BaseUrl = _config.Env2_BaseUrl;
+                                Env_ClientID = _config.Env2_ClientID;
+                                Env_ClientSecret = _config.Env2_ClientSecret;
+                                Env_Username = _config.Env2_Username;
+                                Env_Password = _config.Env2_Password;
+                            }
+                            else if (_config.Env3_BaseUrl.StartsWith(_environment))
+                            {
+                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+
+                                _useCustomEnv = true;
+                                Env_BaseUrl = _config.Env3_BaseUrl;
+                                Env_ClientID = _config.Env3_ClientID;
+                                Env_ClientSecret = _config.Env3_ClientSecret;
+                                Env_Username = _config.Env3_Username;
+                                Env_Password = _config.Env3_Password;
+                            }
+
+                            //Not found any environemnt that matched to config: use to default
+                            if(String.IsNullOrEmpty(Env_BaseUrl)) 
+                            {
+                                _logger.LogInformation("QE- A3 Data Submission to use dyn env Not found quoteId:{0} env:{1} ", quoteId, _environment);
+                                _useCustomEnv = false;
+                            }
+                            else
+                                return Env_BaseUrl;
+                        }
+                        else
+                        {
+                            _logger.LogInformation("QE- A3 Data Submission quoteId:{0} env:{1} ", quoteId, _environment);
+                            _useCustomEnv = false;
+                            
+                        }
+
+                    }
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation("QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} stack:{2} ", quoteId, ex.Message, ex.StackTrace);
+            }
+
+            return _config.BaseUrl; //Only for _useCustomEnv = false
+
+        }
         #endregion
 
     }
