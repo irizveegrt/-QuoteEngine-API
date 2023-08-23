@@ -980,7 +980,7 @@ namespace ServiceAvailabilityAPI.Services
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
             //List Carrier related with MarketType
-            List<string> CarrierByMarket = new List<string>() { "Atlantic Broadband", "Windstream", "RCN", "WAVE", "WOW" };
+            List<string> CarrierByMarket = new List<string>() { "Atlantic Broadband", "Windstream", "RCN", "WAVE", "WOW", "GREAT PLAINS COMMUNICATIONS" };
             MarketTypeDtos marketType = null;
 
             await Task.Run(() =>
@@ -3982,7 +3982,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 7. If successful, saves the internal service response to the database.
         /// 8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiFor_OCMSTEAMS(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiFor_OCMSTEAMS(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiFor OCMSTEAMS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -4098,7 +4098,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
                                             );
 
                     //Update status

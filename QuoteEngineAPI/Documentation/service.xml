@@ -28354,7 +28354,7 @@
             6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.String,System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
             </summary>
