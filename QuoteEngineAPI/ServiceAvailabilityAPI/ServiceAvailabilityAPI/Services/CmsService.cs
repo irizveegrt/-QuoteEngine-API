@@ -1938,6 +1938,27 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
                             cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
+                        //4. OC MS Teams
+                        else if(cmsProductDetailsDto.ProductType.ToUpper() =="SERVICE" && cmsProductDetailsDto.ProductDesc =="OC MS TEAMS" && cmsProductDetailsDto.ProductDetail1 == "STEERING NUMBER")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "OC MS TEAMS";
+                            cmsRequest.BundleProductCodeDescription = "Operator Connect for Microsoft Teams";
+                            cmsRequest.ProductElementType = "STEERING NUMBER";
+                        }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "FEATURE" && cmsProductDetailsDto.ProductDesc == "OC MS TEAMS" && cmsProductDetailsDto.ProductDetail1 == "USAGE")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "OC MS TEAMS";
+                            cmsRequest.BundleProductCodeDescription = "Operator Connect for Microsoft Teams";
+                            cmsRequest.ProductAccessType = "USAGE";
+                        }
 
                         // For Equipments
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
