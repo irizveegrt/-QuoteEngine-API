@@ -28354,10 +28354,11 @@
             6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.String,System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
             </summary>
+            <param name="quoteBusinessUnit">BusinessUnit of Quote.</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <param name="product">The product details from the database.</param>
             <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>

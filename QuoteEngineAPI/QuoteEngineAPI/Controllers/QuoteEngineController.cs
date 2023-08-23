@@ -364,6 +364,7 @@ namespace QuoteEngineAPI.Controllers
 
         }
 
+        #region Related to A3 - Submit Response to A3 and Get Result and Call A3 link
         /// <summary>
         /// This is a HTTP POST method that retrieves A3 quote response result and also send to A3. This call is via _quoteAutoResponseService
         /// </summary>
@@ -375,7 +376,8 @@ namespace QuoteEngineAPI.Controllers
         /// This method logs information about the quote request and any potential errors that occur during the process.
         /// </remarks>
         /// <exception cref="Exception">Thrown when there is an error in retrieving the quote response.</exception>
-        [HttpPost("{quoteId}")]
+        //[HttpPost("{quoteId}")]
+        [HttpPost("A3Output/quoteId/{quoteId}")]
         public Object Quote(Int32 quoteId)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quote ID: {0} ", quoteId);
@@ -393,63 +395,6 @@ namespace QuoteEngineAPI.Controllers
 
             return new { Error ="Requested Quote Response Failed", hasError=true };
            
-        }
-
-        #region GetOutput
-        /// <summary>
-        /// This asynchronous method is used to get the output of a specific quote by its ID.
-        /// </summary>
-        /// <param name="companyID">A string representing the unique identifier of the company.</param>
-        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
-        /// <returns>
-        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
-        /// </returns>
-        /// <remarks>
-        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
-        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
-        /// </remarks>
-        [HttpGet("company/{companyID}/quoteId/{quoteId}")]
-        [Produces("application/json")]
-        public async Task<ActionResult> GetQuoteOutputByCompanyID(string companyID, int quoteId)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(companyID))
-                {
-                    return BadRequest(new { error = "CompanyID is NULL or Empty. CompanyID is REQUIRED." });
-                }
-
-                var details = await _quoteRepository.GetQuoteOutput(quoteId);
-                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
-                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
-
-                if (firstRecord == null)
-                {
-                    return NotFound(new { error = "Requested Quote was Not Found." });
-                }
-                else
-                {
-                    if ((firstRecord.CompanyID == null || !firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase)) || string.IsNullOrEmpty(firstRecord.CompanyID))
-                    {
-                        return StatusCode(StatusCodes.Status403Forbidden, new { error = "The provided CompanyID is Invalid for the requested Quote." });
-                    }
-                    else
-                    {
-                        return new JsonResult(externalOutput);
-                    }
-                }
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}");
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
-            }
-
         }
 
         /// <summary>
@@ -472,7 +417,6 @@ namespace QuoteEngineAPI.Controllers
             var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
             return Ok(_a3RequestJson);
         }
-        #endregion
 
         /// <summary>
         /// This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
@@ -528,6 +472,67 @@ namespace QuoteEngineAPI.Controllers
             return null;
 
         }
+
+        #endregion
+
+        #region Company
+
+        /// <summary>
+        /// This asynchronous method is used to get the output of a specific quote by its ID.
+        /// </summary>
+        /// <param name="companyID">A string representing the unique identifier of the company.</param>
+        /// <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+        /// <returns>
+        /// An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+        /// </returns>
+        /// <remarks>
+        /// This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+        /// Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
+        /// </remarks>
+        [HttpGet("company/{companyID}/quoteId/{quoteId}")]
+        [Produces("application/json")]
+        public async Task<ActionResult> GetQuoteOutputByCompanyID(string companyID, int quoteId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(companyID))
+                {
+                    return BadRequest(new { error = "CompanyID is NULL or Empty. CompanyID is REQUIRED." });
+                }
+
+                var details = await _quoteRepository.GetQuoteOutput(quoteId);
+                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
+                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+
+                if (firstRecord == null)
+                {
+                    return NotFound(new { error = "Requested Quote was Not Found." });
+                }
+                else
+                {
+                    if ((firstRecord.CompanyID == null || !firstRecord.CompanyID.Equals(companyID, StringComparison.InvariantCultureIgnoreCase)) || string.IsNullOrEmpty(firstRecord.CompanyID))
+                    {
+                        return StatusCode(StatusCodes.Status403Forbidden, new { error = "The provided CompanyID is Invalid for the requested Quote." });
+                    }
+                    else
+                    {
+                        return new JsonResult(externalOutput);
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator." });
+            }
+
+        }
+        #endregion
 
         #region HealthCheck APIS call
         /// <summary>

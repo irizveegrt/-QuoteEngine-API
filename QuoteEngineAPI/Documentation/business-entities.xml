@@ -299,6 +299,11 @@
             Represents the street suffix of the address (e.g., St., Ave., Blvd.).
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.AddressSuite">
+            <summary>
+            Represents the suite of the address, if applicable. (e.g., Ste 2a)
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.AddressSuiteName">
             <summary>
             Represents the suite name of the address, if applicable.
@@ -739,7 +744,7 @@
             Represents the street suffix of the address (e.g., St., Ave., Blvd.).
             </summary>
         </member>
-        <member name="P:QE.Business.Entities.BaseRecord.Address_Suite__c">
+        <member name="P:QE.Business.Entities.BaseRecord.AddressSuite">
             <summary>
             Represents the suite of the address, if applicable. (e.g., Ste 2a)
             </summary>

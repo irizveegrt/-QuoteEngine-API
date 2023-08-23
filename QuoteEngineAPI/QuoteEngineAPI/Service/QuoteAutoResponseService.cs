@@ -224,13 +224,15 @@ namespace QuoteEngineAPI.Service
                             using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
                             JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
-                            var client = new RestClient(_config.BaseUrl);
+                            var client = new RestClient(baseUrl);
                             var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                                 .AddHeader("Authorization", "Bearer " + access_token)
                                 .AddHeader("Content-Type", "application/json")
                                 .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
                                 .AddJsonBody(_a3RequestBodyJsonElement);
-                            _logger.LogInformation("QE- A3 Data Submission calling: base:{0} service:{1} ", _config.BaseUrl, _config.ServiceRoute);
+
+                            _logger.LogInformation("QE- A3 Data Submission calling: BaseUrl:{0} ---- ServiceRoute:{1} ", baseUrl.ToString(), _config.ServiceRoute);
+
                             //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                             var a3Response = await client.PostAsync(a3RestRequest);
 
@@ -523,14 +525,14 @@ namespace QuoteEngineAPI.Service
                     if (!string.IsNullOrEmpty(_environment))
                     {
                         string defaultSitUrl = _config.BaseUrl;
-                        if (!_environment.Equals(defaultSitUrl) )//(!_environment.Contains("--sit")) // any without --sit is Additional sit env
+                        if (!_environment.Equals(defaultSitUrl) )// Checks if it's Original SIT or additional SIT A3 sandbox
                         {
                             _useCustomEnv = true;
                             _logger.LogInformation("Environment 1- _config.Env1_BaseUrl -- {0}", _config.Env1_BaseUrl.ToString());
                             _logger.LogInformation("Environments 2- _environment -- {0}", _environment.ToString());
                             
 
-                            if (_config.Env1_BaseUrl.ToString().StartsWith(_environment))
+                            if (_config.Env1_BaseUrl.StartsWith(_environment))
                             {
                                 _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
                                 _useCustomEnv = true;
