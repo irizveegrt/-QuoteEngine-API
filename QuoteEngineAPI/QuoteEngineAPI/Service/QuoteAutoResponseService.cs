@@ -511,6 +511,7 @@ namespace QuoteEngineAPI.Service
 
         string SetResponseUrl(string _environment, int quoteId)
         {
+            _logger.LogInformation("IsSIT -- {0}", _isSIT.ToString());
             try
             {
                 if (!_isSIT || string.IsNullOrEmpty(_environment))
@@ -525,8 +526,11 @@ namespace QuoteEngineAPI.Service
                         if (!_environment.Equals(defaultSitUrl) )//(!_environment.Contains("--sit")) // any without --sit is Additional sit env
                         {
                             _useCustomEnv = true;
+                            _logger.LogInformation("Environment 1- _config.Env1_BaseUrl -- {0}", _config.Env1_BaseUrl.ToString());
+                            _logger.LogInformation("Environments 2- _environment -- {0}", _environment.ToString());
+                            
 
-                            if (_config.Env1_BaseUrl.StartsWith(_environment))
+                            if (_config.Env1_BaseUrl.ToString().StartsWith(_environment))
                             {
                                 _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
                                 _useCustomEnv = true;
@@ -582,6 +586,7 @@ namespace QuoteEngineAPI.Service
             catch (Exception ex)
             {
                 _logger.LogInformation("QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} stack:{2} ", quoteId, ex.Message, ex.StackTrace);
+                _useCustomEnv = false; //revert to default
             }
 
             return _config.BaseUrl; //Only for _useCustomEnv = false
