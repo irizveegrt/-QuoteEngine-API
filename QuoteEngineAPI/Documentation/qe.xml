@@ -121,20 +121,6 @@
             </remarks>
             <exception cref="T:System.Exception">Thrown when there is an error in retrieving the quote response.</exception>
         </member>
-        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetQuoteOutputByCompanyID(System.String,System.Int32)">
-            <summary>
-            This asynchronous method is used to get the output of a specific quote by its ID.
-            </summary>
-            <param name="companyID">A string representing the unique identifier of the company.</param>
-            <param name="quoteId">An integer representing the unique identifier of the quote.</param>
-            <returns>
-            An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
-            </returns>
-            <remarks>
-            This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
-            Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
-            </remarks>
-        </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetA3QuoteOutput(System.Int32)">
             <summary>
             This asynchronous method is used to get A3 output of a specific quote by its ID. - Request Payload to send to A3 
@@ -160,6 +146,20 @@
             This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method. 
             If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service. 
             The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetQuoteOutputByCompanyID(System.String,System.Int32)">
+            <summary>
+            This asynchronous method is used to get the output of a specific quote by its ID.
+            </summary>
+            <param name="companyID">A string representing the unique identifier of the company.</param>
+            <param name="quoteId">An integer representing the unique identifier of the quote.</param>
+            <returns>
+            An ActionResult that contains the details of the quote output. If the operation is successful, it will return an HTTP 200 status code along with the quote details.
+            </returns>
+            <remarks>
+            This method uses HTTP GET and is part of the QuoteController. It uses the _quoteRepository to fetch the quote output.
+            Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
             </remarks>
         </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController})">
