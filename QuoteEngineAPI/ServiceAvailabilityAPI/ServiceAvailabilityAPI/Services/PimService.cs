@@ -1420,6 +1420,10 @@ namespace ServiceAvailabilityAPI.Services
                                 .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .ToList();
                         }
+                        else
+                        {
+                            pimResponseData.RemoveAll(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps);
+                        }
 
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
@@ -1655,6 +1659,10 @@ namespace ServiceAvailabilityAPI.Services
                             _multipleRecords = _multipleRecords
                                 .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .ToList();
+                        }
+                        else
+                        {
+                            pimResponseData.RemoveAll(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps);
                         }
 
                         var _recordFilteredBySpeed = _multipleRecords
@@ -3968,6 +3976,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
         /// </summary>
+        /// <param name="quoteBusinessUnit">BusinessUnit of Quote.</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <param name="product">The product details from the database.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
