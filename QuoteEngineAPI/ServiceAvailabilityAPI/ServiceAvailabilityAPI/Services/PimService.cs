@@ -1413,9 +1413,10 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
                         var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
-                        
-                        //Remove those that have speed more than Carrier offered
-                        _multipleRecords.RemoveAll(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps);
+
+                        // Remove those that have speed more than Carrier offered
+                        foreach (var item in MorethanCarrier)
+                            pimResponseData.Remove(item);
 
                         bool blnExistsCarrierSpeedMatch = _multipleRecords
                           .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
@@ -1660,8 +1661,8 @@ namespace ServiceAvailabilityAPI.Services
                         var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
 
                         // Remove those that have speed more than Carrier offered
-                        _multipleRecords.RemoveAll(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps);
-                        
+                        foreach (var item in MorethanCarrier)
+                            pimResponseData.Remove(item);
 
                         bool blnExistsCarrierSpeedMatch = _multipleRecords
                            .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
