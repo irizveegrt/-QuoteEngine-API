@@ -4528,7 +4528,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.UserInfo.Password = _config.WindstreamAPIConfig.ClientPwd;
 
             windstreamRequest.Address = new EbondedCarrierRequest.Windstream.Address();
-            windstreamRequest.Address.AddressLine = RequestLocation.Street + (string.IsNullOrEmpty(RequestLocation.Street2) ? "" : ", " + RequestLocation.Street2);
+            windstreamRequest.Address.AddressLine = RequestLocation.Street;
             windstreamRequest.Address.City = RequestLocation.City;
             windstreamRequest.Address.State = RequestLocation.State;
             windstreamRequest.Address.Zip = RequestLocation.Zip;
