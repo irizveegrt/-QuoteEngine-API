@@ -1468,6 +1468,13 @@ namespace ServiceAvailabilityAPI.Services
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
+                        var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
+                        var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
+
+                        // Remove those that have speed more than Carrier offered
+                        foreach (var item in MorethanCarrier)
+                            pimResponseData.Remove(item);
+
                         bool blnExistsCarrierSpeedMatch = _multipleRecords
                           .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
 
@@ -1699,11 +1706,20 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
-                    //1. Find Right min speed - MRC
+                    pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
+
+                    //1. Find Right min speed - MRC
                     var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
                     if (_multipleRecords != null && _multipleRecords.Count() > 0)
                     {
+                        var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
+                        var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
+
+                        // Remove those that have speed more than Carrier offered
+                        foreach (var item in MorethanCarrier)
+                            pimResponseData.Remove(item);
+
                         bool blnExistsCarrierSpeedMatch = _multipleRecords
                            .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
 
