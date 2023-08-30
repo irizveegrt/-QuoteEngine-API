@@ -4528,7 +4528,7 @@ namespace EbondedCarrier.Services
             windstreamRequest.UserInfo.Password = _config.WindstreamAPIConfig.ClientPwd;
 
             windstreamRequest.Address = new EbondedCarrierRequest.Windstream.Address();
-            windstreamRequest.Address.AddressLine = RequestLocation.Street + (string.IsNullOrEmpty(RequestLocation.Street2) ? "" : ", " + RequestLocation.Street2);
+            windstreamRequest.Address.AddressLine = RequestLocation.Street;
             windstreamRequest.Address.City = RequestLocation.City;
             windstreamRequest.Address.State = RequestLocation.State;
             windstreamRequest.Address.Zip = RequestLocation.Zip;
@@ -4617,7 +4617,7 @@ namespace EbondedCarrier.Services
                 dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
                 dr["Chipset"] = Response.Qualification.Chipset;
 
-                dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath.ToString();
+                dr["Address"] = Response.AddressInfo[0].Sano.ToString() + " " + Response.AddressInfo[0].Sasn.ToString() + " " + Response.AddressInfo[0].Sath?.ToString();
                 dr["streetPrefix"] = Response.AddressInfo[0].Sasd != null ? Response.AddressInfo[0].Sasd.ToString() : "";
                 dr["StreetNumber"] = Response.AddressInfo[0].Sano;
                 dr["streetName"] = Response.AddressInfo[0].Sasn;
