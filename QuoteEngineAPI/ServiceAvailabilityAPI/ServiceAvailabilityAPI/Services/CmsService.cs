@@ -1205,7 +1205,6 @@ namespace ServiceAvailabilityAPI.Services
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     int numTerm = 0;
-                    var pimIdCMSProductType = new List<(string pimId, string cmsProductType)>();
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
@@ -1233,7 +1232,6 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
                         cmsApiRequests.Add(cmsRequest);
-                        pimIdCMSProductType.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.CMSProductType.ToString()));
                     }
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -1245,12 +1243,12 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = new();
 
 
-                        foreach (var item in pimIdCMSProductType)
+                        foreach (var item in cmsProductDetailsDtos)
                         {
 
-                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType))
+                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.PIMResponseId.ToString() && s.HasErrors == false && s.ProductName == item.CMSProductType))
                             {
-                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType).FirstOrDefault();
+                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.PIMResponseId.ToString() && s.HasErrors == false && s.ProductName == item.CMSProductType).FirstOrDefault();
                                 if (!string.IsNullOrEmpty(response.ProductName))
                                 {
                                     if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
@@ -1266,6 +1264,14 @@ namespace ServiceAvailabilityAPI.Services
                                         else
                                         {
                                             _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        }
+                                    }
+                                    else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        decimal result;
+                                        if (Decimal.TryParse(item.ProductDesc, out result))
+                                        {
+                                            response.Cost = response.Cost * result;
                                         }
                                     }
                                 }
