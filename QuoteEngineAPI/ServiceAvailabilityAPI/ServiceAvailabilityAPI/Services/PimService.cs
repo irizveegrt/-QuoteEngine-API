@@ -255,7 +255,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (_edgeBootDIA.Count > 0)
                         {
                             var _edgeBootDescItem = _searchList.FirstOrDefault();
-                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();//: ProductDec = edgeboot||a126378yasd
+                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();//: ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd
                             _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID );
 
                         }
@@ -531,6 +531,7 @@ namespace ServiceAvailabilityAPI.Services
                                 AccessType = "ACCESS REMEDIATION",
                                 ProductDesc = "Managed PDU",
                                 ProductDetail1 = "MANAGED SERVICES",
+                                ProductCodeDesc = "EDGEBOOT",
                                 ContractTerm = "3 YR"
                             });
 
@@ -546,6 +547,24 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDesc = "Managed PDU",
                                 ProductDetail1 = "DEVICE"
                             });
+
+                        // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
+                        var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
+                        if(_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
+                        {
+                            listPimSearch.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "Access",
+                                ProductType = "Professional Service",
+                                ProductGroup = "MANAGED SERVICE",
+                                AccessType = "ACCESS REMEDIATION",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "MANAGED SERVICES",
+                                ProductCodeDesc = "EDGEBOOT PORT",
+                                ContractTerm = "3 YR"
+                            });
+                        }
                     }
                     #endregion
                 }
@@ -1174,6 +1193,7 @@ namespace ServiceAvailabilityAPI.Services
                                     AccessType = "ACCESS REMEDIATION",
                                     ProductDesc = "Managed PDU",
                                     ProductDetail1 = "MANAGED SERVICES",
+                                    ProductCodeDesc = "EDGEBOOT",
                                     ContractTerm = "3 YR"
                                 });
 
@@ -1189,6 +1209,24 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDesc = "Managed PDU",
                                     ProductDetail1 = "DEVICE"
                                 });
+
+                            // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
+                            var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
+                            if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
+                            {
+                                listPimSearch.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "BROADBAND",
+                                    ProductType = "Professional Service",
+                                    ProductGroup = "MANAGED SERVICE",
+                                    AccessType = "ACCESS REMEDIATION",
+                                    ProductDesc = "Managed PDU",
+                                    ProductDetail1 = "MANAGED SERVICES",
+                                    ProductCodeDesc = "EDGEBOOT PORT",
+                                    ContractTerm = "3 YR"
+                                });
+                            }
                         }
                     }
                     #endregion
@@ -1316,6 +1354,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = "ACCESS REMEDIATION",
                             ProductDesc = "Managed PDU",
                             ProductDetail1 = "MANAGED SERVICES",
+                            ProductCodeDesc = "EDGEBOOT",
                             ContractTerm = "3 YR"
                         });
 
@@ -1331,6 +1370,24 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDesc = "Managed PDU",
                             ProductDetail1 = "DEVICE"
                         });
+
+                    // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
+                    var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
+                    if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
+                    {
+                        listPimSearch.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND",
+                            ProductType = "Professional Service",
+                            ProductGroup = "MANAGED SERVICE",
+                            AccessType = "ACCESS REMEDIATION",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "MANAGED SERVICES",
+                            ProductCodeDesc = "EDGEBOOT PORT",
+                            ContractTerm = "3 YR"
+                        });
+                    }
                 }
                 #endregion
             });
@@ -1427,7 +1484,6 @@ namespace ServiceAvailabilityAPI.Services
                                 .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .ToList();
                         }
-                        
 
                         var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
@@ -1469,8 +1525,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
-                     s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                     && s.productDesc.ToUpper() != "MANAGED PDU"
+                     s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                     && s.productDesc?.ToUpper() != "MANAGED PDU"
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -1626,7 +1682,7 @@ namespace ServiceAvailabilityAPI.Services
                 A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
 
                 A3ipQuantity = connectedResponse.A3IpQuantity;
-                graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias) ? graniteProductAlias : connectedResponse.GraniteProductAlias; //: N/A or FTTB
+                graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias) ? graniteProductAlias : connectedResponse.GraniteProductAlias;
 
                 #region Get RequestID
                 //2.Request Saving
@@ -1673,7 +1729,6 @@ namespace ServiceAvailabilityAPI.Services
                                 .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
                                 .ToList();
                         }
-                       
 
                         var _recordFilteredBySpeed = _multipleRecords
                            .Where(r =>
@@ -1718,8 +1773,8 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                         pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
-                                 s.vendorName.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                 && s.productDesc.ToUpper() != "MANAGED PDU"
+                                 s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                 && s.productDesc?.ToUpper() != "MANAGED PDU"
                                 );
 
                     }
@@ -6115,8 +6170,27 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "ACCESS REMEDIATION",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "MANAGED SERVICES",
+                    ProductCodeDesc = "EDGEBOOT",
                     ContractTerm = "3 YR"
                 });
+
+                // Port Service (condidition Qty)
+                var iQty = Convert.ToInt16(product.ProductCodeDesc?.ToString());
+                if (iQty >= 2)
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Access",
+                        ProductType = "Professional Service",
+                        ProductGroup = "MANAGED SERVICE",
+                        AccessType = "ACCESS REMEDIATION",
+                        ProductDesc = "Managed PDU",
+                        ProductDetail1 = "MANAGED SERVICES",
+                        ProductCodeDesc = "EDGEBOOT PORT",
+                        ContractTerm = "3 YR"
+                    });
+                }
 
                 // Equipment (Default)
                 _pimSearchList.Add(new PimSearch()
@@ -6127,7 +6201,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductGroup = "RENTAL",
                     AccessType = "N/A",
                     ProductDesc = "Managed PDU",
-                    ProductDetail1 = "DEVICE"
+                    ProductDetail1 = "DEVICE",
                 });
 
                 // Installation: When the ServiceLevelTier is Yes
@@ -6161,6 +6235,8 @@ namespace ServiceAvailabilityAPI.Services
                         //ProductCode = "GGS-AR-EB+G001"
                     });
                 }
+
+                
                 #endregion
 
                 #region Get RequestID

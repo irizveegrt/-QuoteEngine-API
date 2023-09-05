@@ -784,7 +784,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.ProductLayer = "Equipment";
                             cmsRequest.ProductType = cmsProductDetailsDto.ProductDesc;
                             cmsRequest.IpType = null;
-                            
+                           
                             product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
                         }
@@ -1205,7 +1205,6 @@ namespace ServiceAvailabilityAPI.Services
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     int numTerm = 0;
-                    var pimIdCMSProductType = new List<(string pimId, string cmsProductType)>();
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
@@ -1233,7 +1232,6 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         #endregion
                         cmsApiRequests.Add(cmsRequest);
-                        pimIdCMSProductType.Add((cmsProductDetailsDto.PIMResponseId.ToString(), cmsProductDetailsDto.CMSProductType.ToString()));
                     }
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -1245,12 +1243,12 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = new();
 
 
-                        foreach (var item in pimIdCMSProductType)
+                        foreach (var item in cmsProductDetailsDtos)
                         {
 
-                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType))
+                            if (cmsApiResponseWrapper.Data.Exists(s => s.CallerQueryId == item.PIMResponseId.ToString() && s.HasErrors == false && s.ProductName == item.CMSProductType))
                             {
-                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.pimId && s.HasErrors == false && s.ProductName == item.cmsProductType).FirstOrDefault();
+                                var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.PIMResponseId.ToString() && s.HasErrors == false && s.ProductName == item.CMSProductType).FirstOrDefault();
                                 if (!string.IsNullOrEmpty(response.ProductName))
                                 {
                                     if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
@@ -1266,6 +1264,14 @@ namespace ServiceAvailabilityAPI.Services
                                         else
                                         {
                                             _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                        }
+                                    }
+                                    else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        decimal result;
+                                        if (Decimal.TryParse(item.ProductDesc, out result))
+                                        {
+                                            response.Cost = response.Cost * result;
                                         }
                                     }
                                 }
@@ -1938,6 +1944,27 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequest.BundleProductCodeDescription = "Merged Voice - Emulated POTS";
                             cmsRequest.ProductAccessType = null;// "Metaswitch License";
                         }
+                        //4. OC MS Teams
+                        else if(cmsProductDetailsDto.ProductType.ToUpper() =="SERVICE" && cmsProductDetailsDto.ProductDesc =="OC MS TEAMS" && cmsProductDetailsDto.ProductDetail1 == "STEERING NUMBER")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "OC MS TEAMS";
+                            cmsRequest.BundleProductCodeDescription = "Operator Connect for Microsoft Teams";
+                            cmsRequest.ProductElementType = "STEERING NUMBER";
+                        }
+                        else if (cmsProductDetailsDto.ProductType.ToUpper() == "FEATURE" && cmsProductDetailsDto.ProductDesc == "OC MS TEAMS" && cmsProductDetailsDto.ProductDetail1 == "USAGE")
+                        {
+                            cmsRequest = new();
+                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+
+                            cmsRequest.BundleProductType = "VOIP";
+                            cmsRequest.BundleProductDescription = "OC MS TEAMS";
+                            cmsRequest.BundleProductCodeDescription = "Operator Connect for Microsoft Teams";
+                            cmsRequest.ProductAccessType = "USAGE";
+                        }
 
                         // For Equipments
                         if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
@@ -2081,7 +2108,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //MainLine cms request
                         if (cmsProductDetailsDto.ProductFamily == "VoIP" &&
-                            cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "MAIN LINE")
+                            cmsProductDetailsDto.ProductType.ToUpper() == "SERVICE" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "MAIN LINE")  
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -2108,8 +2135,8 @@ namespace ServiceAvailabilityAPI.Services
                                 cmsRequest.ProductType = "VOIP";
                                 cmsRequest.ProductAccessType = "CABLE";
                                 cmsRequest.ProductElementType = "MAIN LINE";
-                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ? "SPECTRUM"
-                                                : cmsProductDetailsDto.VendorName.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ? "COX"
+                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName.Contains("Spectrum",StringComparison.InvariantCultureIgnoreCase) ? "SPECTRUM"
+                                                : cmsProductDetailsDto.VendorName.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ? "COX" 
                                                 : cmsProductDetailsDto.VendorName;
                                 //Tier Filter with tier= 3 
                             }
@@ -2117,7 +2144,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsApiRequests.Add(cmsRequest);
                         }
                         //VoiceMail
-                        else if (cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
+                        else if(cmsProductDetailsDto.ProductFamily == "VoIP" && cmsProductDetailsDto.ProductCodeDesc.ToUpper() == "STANDALONE VOICEMAIL")
                         {
                             cmsRequest = new();
                             cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -2139,14 +2166,14 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Call - CMS VOC API
                     cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "VOIP");
-
+                    
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
                         #region Response - Filter
 
                         //ProductName ='Voice Over Cable - Business Voice Mobility Line' from Comcast MainLine
-                        dto.RemoveAll(r => r.BundleProductCodeDescription?.ToUpper() == "MAIN LINE" && r.VendorName.ToUpper() == "COMCAST" && r.ProductName?.ToUpper() != "VOICE OVER CABLE - BUSINESS VOICE MOBILITY LINE");
+                        dto.RemoveAll(r=> r.BundleProductCodeDescription?.ToUpper() == "MAIN LINE" && r.VendorName.ToUpper() == "COMCAST" && r.ProductName?.ToUpper() != "VOICE OVER CABLE - BUSINESS VOICE MOBILITY LINE");
 
                         //ProductName ='Voice Over Cable' and Tier 3  from Cox and Spectrum [Individual] MainLine
                         dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier.ToString() != "3");
