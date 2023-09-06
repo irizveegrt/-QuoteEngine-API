@@ -6175,7 +6175,7 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 // Port Service (condidition Qty)
-                var iQty = Convert.ToInt16(product.ProductCodeDesc?.ToString());
+                var iQty = Convert.ToInt16(product.ProductDesc?.ToString());
                 if (iQty >= 2)
                 {
                     _pimSearchList.Add(new PimSearch()
@@ -6220,6 +6220,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }
 
+                /* Commeneted : not needed
                 // Add On: When the ProdDesc is ADD ON
                 if (product.ProductDesc?.Equals("Add On", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
@@ -6235,8 +6236,9 @@ namespace ServiceAvailabilityAPI.Services
                         //ProductCode = "GGS-AR-EB+G001"
                     });
                 }
+                */
 
-                
+
                 #endregion
 
                 #region Get RequestID
