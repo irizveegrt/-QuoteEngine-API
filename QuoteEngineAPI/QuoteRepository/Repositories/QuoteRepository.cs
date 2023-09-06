@@ -1031,6 +1031,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 					{
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus= item.QuoteRequestStatus,
+                        CompanyID = item?.CompanyID,
 						customerInfo = new customerInfo_DB() {
 							company = item.QuoteCustomerName,
 							contact = item.QuoteContactName,
