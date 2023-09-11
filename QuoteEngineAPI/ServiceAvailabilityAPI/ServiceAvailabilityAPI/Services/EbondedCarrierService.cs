@@ -74,8 +74,15 @@ namespace EbondedCarrier.Services
         /// </summary>
         private readonly NAPServicePort _napServicePort;
 
+
+        /// <summary>
+        /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+        /// </summary>
         private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);
 
+        /// <summary>
+        /// The Semaphore lock for Ziply that is limited to 1 thread at any given time
+        /// </summary>
         private static SemaphoreSlim _ziplyLock = new SemaphoreSlim(1, 1);
 
         //private readonly NAPServicePortChannel _napPort;
