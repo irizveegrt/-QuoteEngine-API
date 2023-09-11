@@ -28026,7 +28026,7 @@
             The method also calculates the contract term and sets various properties of the PimSearch objects accordingly.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMDetailResponseParameter(System.String,System.Int32,System.Collections.Generic.List{QE.Business.Entities.PimProduct},Domain.Model.GraniteDefaultRateAndCost)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMDetailResponseParameter(System.String,System.Int32,System.Collections.Generic.List{QE.Business.Entities.PimProduct},Domain.Model.GraniteDefaultRateAndCost,System.Boolean)">
             <summary>
             Generates a list of SqlDataRecord objects containing PIM product details and pricing information.
             </summary>
@@ -28034,6 +28034,7 @@
             <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
             <param name="pimProducts">A list of PimProduct objects containing product information.</param>
             <param name="graniteDefaultRateAndCost">A GraniteDefaultRateAndCost object containing default rate and cost information.</param>
+            <param name="HasPartnerResponse"> Tells information that depend on Serviceability APIs like MasterStream and NI, BS APIs. True for products like DIA, BB, VOC, Grid. Used to store PartnerResonseLocationProductID in PIMResponse table </param>
             <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
