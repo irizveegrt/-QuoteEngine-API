@@ -82,7 +82,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to validate.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
-        /// The task result contains a boolean value indicating whether a carrier is found (true) or not (false).
+        /// The task quantity contains a boolean value indicating whether a carrier is found (true) or not (false).
         /// </returns>
         /// <remarks>
         /// This method checks if there is a connected fiber response for the given quote request location product ID.
@@ -1253,7 +1253,15 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        response.Cost /= 36;
+                                        decimal quantity;
+                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
+                                        {
+                                            response.Cost = (response.Cost / 36) * Math.Ceiling(quantity / 4);
+                                        } 
+                                        else
+                                        {
+                                            response.Cost = (response.Cost / 36);
+                                        }                                       
                                     }
                                     else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
                                     {
@@ -1268,10 +1276,10 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                     else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        decimal result;
-                                        if (Decimal.TryParse(item.ProductDesc, out result))
+                                        decimal quantity;
+                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
                                         {
-                                            response.Cost = response.Cost * result;
+                                            response.Cost = response.Cost * quantity;
                                         }
                                     }
                                 }
@@ -2029,7 +2037,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
 
-                            //Update Equipment result
+                            //Update Equipment quantity
                             cmsApiResponseWrapper2.Data = dto2;
 
                             #region Combine both cmsApiResponseWrappers into 1, where cmsApiResponseWrapper1.data couple by multiple for one single PimResponseID that we sum up in quote final response in db proc.
