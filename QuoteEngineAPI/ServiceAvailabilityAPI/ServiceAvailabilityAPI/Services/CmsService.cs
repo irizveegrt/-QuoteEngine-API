@@ -1253,7 +1253,15 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        response.Cost /= 36;
+                                        decimal quantity;
+                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
+                                        {
+                                            response.Cost = (response.Cost / 36) * Math.Ceiling(quantity / 4);
+                                        } 
+                                        else
+                                        {
+                                            response.Cost = (response.Cost / 36);
+                                        }                                       
                                     }
                                     else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
                                     {
@@ -1268,10 +1276,10 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                     else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        decimal result;
-                                        if (Decimal.TryParse(item.ProductDesc, out result))
+                                        decimal quantity;
+                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
                                         {
-                                            response.Cost = response.Cost * result;
+                                            response.Cost = response.Cost * quantity;
                                         }
                                     }
                                 }
