@@ -31,6 +31,7 @@ using System.Text.RegularExpressions;
 using SpectrumSVC;
 using Domain.Model;
 using System.Reflection;
+using System.Threading;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -72,6 +73,17 @@ namespace EbondedCarrier.Services
         /// The service port for the Network Access Point (NAP).
         /// </summary>
         private readonly NAPServicePort _napServicePort;
+
+
+        /// <summary>
+        /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+        /// </summary>
+        private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);
+
+        /// <summary>
+        /// The Semaphore lock for Ziply that is limited to 1 thread at any given time
+        /// </summary>
+        private static SemaphoreSlim _ziplyLock = new SemaphoreSlim(1, 1);
 
         //private readonly NAPServicePortChannel _napPort;
 
@@ -785,9 +797,16 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QuerySpectrumPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                await _spectrumLock.WaitAsync();
 
-
+                try
+                {
+                    dto = await QuerySpectrumPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                }
+                finally
+                {
+                    _spectrumLock.Release();
+                }
             }
             catch (NullReferenceException ex)
             {
@@ -1551,7 +1570,16 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                await _ziplyLock.WaitAsync();
+
+                try
+                {
+                    dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                }
+                finally
+                {
+                    _ziplyLock.Release();
+                }
             }
             catch (NullReferenceException ex)
             {
