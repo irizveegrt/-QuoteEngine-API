@@ -318,7 +318,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									QuoteRequestLocationProductId			= sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
 									QuoteRequestLocationId							= sqlDataReader.GetInt32("QuoteRequestLocationId"),
 									ResponseId												= sqlDataReader.GetInt32("ResponseId"),
-									PartnerResponseLocationProductId		= sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
+									//PartnerResponseLocationProductId		= sqlDataReader.GetInt32("PartnerResponseLocationProductId"),
 									PIMResponseId										= sqlDataReader.GetInt32("PIMResponseId"),
 									PimProductPricingId								= sqlDataReader.IsDBNull("PimProductPricingId") ? null : sqlDataReader.GetInt32("PimProductPricingId"),
 									PimHasError												= sqlDataReader.GetBoolean("HasError"),
