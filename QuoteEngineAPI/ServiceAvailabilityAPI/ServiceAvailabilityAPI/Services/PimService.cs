@@ -893,8 +893,8 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("BBIsAdditionalSpeed"), pp.BBIsAdditionalSpeed);
 
                     record.SetValue(record.GetOrdinal("mcu_utilities_id"), 
-                        ( quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? pp.whsl_utilities_id 
-                         : pp.std_utilities_id == null ? null : pp.std_utilities_id ) );
+                         (quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? pp.whsl_utilities_id
+                          : pp.std_utilities_id == null ? null : pp.std_utilities_id) );
 
                     dataTable.Add(record);
                 }
