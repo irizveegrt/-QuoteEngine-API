@@ -311,7 +311,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), _graniteDefaultRateAndCost)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), _graniteDefaultRateAndCost, HasPartnerResponse : true)
                                             );
 
                     //Update status
@@ -760,10 +760,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="pimProducts">A list of PimProduct objects containing product information.</param>
         /// <param name="graniteDefaultRateAndCost">A GraniteDefaultRateAndCost object containing default rate and cost information.</param>
+        /// <param name="HasPartnerResponse"> Tells information that depend on Serviceability APIs like MasterStream and NI, BS APIs. True for products like DIA, BB, VOC, Grid. Used to store PartnerResonseLocationProductID in PIMResponse table </param>
         /// <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(string quoteBusinessUnit, int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(string quoteBusinessUnit, int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost, bool HasPartnerResponse = false )
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -830,7 +831,7 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
                     record.SetValue(record.GetOrdinal("RowError"), pp.errors.Length > 0 ? pp.errors[0].ToString() : "");
 
-                    record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), Convert.ToInt32(pp.callerQueryId.Split('-')[0]));
+                    record.SetValue(record.GetOrdinal("PartnerResponseLocationProductID"), HasPartnerResponse ? Convert.ToInt32(pp.callerQueryId.Split('-')[0]) : null );
                     record.SetValue(record.GetOrdinal("QuoteLocationProductID"), quoteRequestLocationProductId);
 
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
@@ -1223,7 +1224,7 @@ namespace ServiceAvailabilityAPI.Services
                                 listPimSearch.Add(new PimSearch()
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "BROADBAND",
+                                    ProductFamily = "Access", // Bug 74466 "BROADBAND",
                                     ProductType = "Professional Service",
                                     ProductGroup = "MANAGED SERVICE",
                                     AccessType = "ACCESS REMEDIATION",
@@ -1384,7 +1385,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = "BROADBAND",
+                            ProductFamily = "Access", // Bug 74466 "BROADBAND",
                             ProductType = "Professional Service",
                             ProductGroup = "MANAGED SERVICE",
                             AccessType = "ACCESS REMEDIATION",
@@ -1615,7 +1616,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
                                 );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -1869,7 +1870,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
                                 );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -2340,7 +2341,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
                                 );
 
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
@@ -2474,7 +2475,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status : CMS Call to made
@@ -2546,6 +2547,7 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
+                List<(string optionalDesc, string optionalId)> parsedOptionalServices = null;
                 bool isOptionalServices = !string.IsNullOrEmpty(product.ProductDesc);
                 var callerIdOptionalDesc = new List<(string callerId, string optionalDesc, string optionalId)>();
 
@@ -2557,7 +2559,7 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> ProductFamilies = new List<string>() { "ACCESS", "BROADBAND", "VoIP", "Wireless Mobility" };
-                int count = 10;
+                int count = 1;
                 foreach (var pf in ProductFamilies)
                 {
                     _pimSearchList.Add(new PimSearch()
@@ -2582,24 +2584,28 @@ namespace ServiceAvailabilityAPI.Services
                         foreach (string item in splitInput)
                         {
                             string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
-                            values.Add((keyValue[0], keyValue[1]));
+                            values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
                         }
 
                         return values;
                     }
 
-                    List<(string optionalDesc, string optionalId)> parsedOptionalServices = ParseGuardianOptionalServices(product.ProductDesc);
+                    parsedOptionalServices =  ParseGuardianOptionalServices(product.ProductDesc);
 
-                    foreach (var optionalService in parsedOptionalServices)
+                    //Iterate for other PFs too but default will be Access in response
+                    foreach (var pf in ProductFamilies)
                     {
-                        var callerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count));
-                        _pimSearchList.Add(new PimSearch()
+                        foreach (var optionalService in parsedOptionalServices)
                         {
-                            CallerQueryId = callerQueryId,
-                            ProductFamily = "ACCESS",
-                            ProductCodeDesc = optionalService.optionalDesc
-                        });
-                        callerIdOptionalDesc.Add((callerQueryId, optionalService.optionalDesc, optionalService.optionalId));
+                            var callerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count));
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = callerQueryId,
+                                ProductFamily = pf,//"ACCESS",
+                                ProductCodeDesc = optionalService.optionalDesc
+                            });
+                            callerIdOptionalDesc.Add((callerQueryId, optionalService.optionalDesc, optionalService.optionalId));
+                        }
                     }
                 }
                 #endregion
@@ -2629,19 +2635,36 @@ namespace ServiceAvailabilityAPI.Services
                     // Adds any selected back into pim data before saving
                     if (isOptionalServices)
                     {
-                        foreach (var optionalRequest in callerIdOptionalDesc)
+                        //foreach (var optionalRequest in callerIdOptionalDesc) 
+                        foreach (var optionalService in parsedOptionalServices)
                         {
                             var optionalItemList = pimResponseData.Where(p => p.hasErrors == false &&
-                                                                                                                  p.productFamily.ToUpper() == "ACCESS" &&
-                                                                                                                  p.productCodeDesc == optionalRequest.optionalDesc &&
-                                                                                                                  p.callerQueryId == optionalRequest.callerId).ToList();
+                                                                                                      p.productCodeDesc == optionalService.optionalDesc).ToList();
+
                             if (optionalItemList != null && optionalItemList.Count() > 0)
                             {
+                                var _orderList = optionalItemList.GroupBy(p => p.productFamily).ToList().OrderBy(pf => ProductFamilies).FirstOrDefault();
+                                var _selectedItem = _orderList.Where(o => o.contractTerm == _term).FirstOrDefault();
+                                if (_selectedItem != null)
+                                {
+                                    _selectedItem.externalQuoteLocationProductID = callerIdOptionalDesc.Where(c => c.callerId == _selectedItem.callerQueryId).FirstOrDefault().optionalId;
+
+                                }
+                                else
+                                {
+                                    _selectedItem = _orderList.Where(o => o.contractTerm == "N/A").FirstOrDefault();
+                                    _selectedItem.externalQuoteLocationProductID = callerIdOptionalDesc.Where(c => c.callerId == _selectedItem.callerQueryId).FirstOrDefault().optionalId;
+
+                                }
+                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId != _selectedItem.callerQueryId);
+                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId == _selectedItem.callerQueryId && s.index != _selectedItem.index);
+
+                                /*
                                 bool hasNonNullTerm = optionalItemList.Any(x => !string.IsNullOrEmpty(x.contractTerm) && x.contractTerm != "N/A");
 
                                 if (hasNonNullTerm)
                                 {
-                                    var optionalItemSelected = optionalItemList.Where(o => o.contractTerm == _term).FirstOrDefault();
+                                    var optionalItemSelected = optionalItemList.Where(o => o.productFamily.ToUpper() == "ACCESS" &&  o.contractTerm == _term).FirstOrDefault();
                                     if (optionalItemSelected != null)
                                     {
                                         optionalItemSelected.externalQuoteLocationProductID = optionalRequest.optionalId;
@@ -2660,57 +2683,64 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                     pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
                                 }
+
+                                */
                             }
                             else
                             {
                                 // Remove error optional service
-                                pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
+                                pimResponseData.RemoveAll(s => s.productCodeDesc == optionalService.optionalDesc);
                             }
                         }
                     }
                     #endregion
 
-                    var itemSelect = pimResponseData.Where(p => p.hasErrors == false && p.productFamily.ToUpper() == "ACCESS").FirstOrDefault();
-                    if (itemSelect == null)
+                    //p.productCodeDesc == product.ProductCodeDesc and always first Default  p.productFamily.ToUpper() == "ACCESS" 
+                                                                                                                                                        
+                    //If none found then Remove PF that has hasError = true
+                    pimResponseData.RemoveAll(s => s.hasErrors == true && s.productCodeDesc == product.ProductCodeDesc);
+
+                    var _listProductCodeDesc = pimResponseData.Where(p => p.hasErrors == false && p.productCodeDesc == product.ProductCodeDesc).ToList();//.FirstOrDefault();
+                    if (_listProductCodeDesc != null && _listProductCodeDesc.Count > 0 )
                     {
-                        itemSelect = pimResponseData.Where(h => h.hasErrors == false).OrderBy(pf => pf.productFamily).FirstOrDefault(); //anything order by ProductFamilies list
-                    }
-                    if (itemSelect != null)
-                    {
-                        pimResponseData.RemoveAll(s => s.callerQueryId != itemSelect.callerQueryId);
-                    }
-                    else
-                    {
-                        pimResponseData.RemoveAll(p => p.productFamily.ToUpper() != "ACCESS");
+
+                        PimProduct itemSelected = null;
+
+                        //:Special Case: If multiple result exists, take by price order or by 1Device for Managed -wifi only - Pick Volume Tier = 1 Device
+                        var itemsByFinalSelect = pimResponseData.Where(p =>
+                                                    p.productCodeDesc == product.ProductCodeDesc &&
+                                                    p.productCodeDesc == product.ProductCodeDesc)
+                                                    .OrderBy(pf => pf.productFamily)
+                                                    .OrderByDescending(s => s.price).ToList();
+
+                        if (pimResponseData.Any(s => s.productCodeDesc == product.ProductCodeDesc && s.productCodeDesc == "Managed - WiFi"))
+                        {
+                             itemSelected = itemsByFinalSelect.Where(s => s.volumeTier == "1 DEVICE").FirstOrDefault();
+                        }
+                        else
+                        {
+                            itemSelected = itemsByFinalSelect.FirstOrDefault();
+                        }
+                        //Final Remove other than itemSelected
+                        pimResponseData.RemoveAll(s => s.productCodeDesc == product.ProductCodeDesc && s.callerQueryId != itemSelected.callerQueryId);
+                        pimResponseData.RemoveAll(s => s.productCodeDesc == product.ProductCodeDesc && s.callerQueryId == itemSelected.callerQueryId && s.index != itemSelected.index);
+
+
                     }
 
-                    if (pimResponseData.Count > 1) //: If multiple result exists, take by price order or by 1Device for Managed -wifi only.
-                    {
-                        var itemByFinalSelect = pimResponseData.OrderByDescending(s => s.price).FirstOrDefault();
-
-                        if (pimResponseData.Any(s => s.productCodeDesc == "Managed - WiFi"))
-                            itemByFinalSelect = pimResponseData.Where(s => s.volumeTier == "1 DEVICE").FirstOrDefault();
-
-                        pimResponseData.RemoveAll(s => s.index != itemByFinalSelect.index);
-                    }
-
-                    // Adding Optional Services to PIM Data
-                    if (pimResponseData.Count() > 0)
-                    {
-                        pimResponseData.AddRange(optionalServices);
-                    }
+                    
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.Count > 0)
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -2855,7 +2885,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -3003,7 +3033,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -3277,7 +3307,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -3999,7 +4029,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -4178,7 +4208,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -4370,7 +4400,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -4945,7 +4975,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -5627,7 +5657,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -5771,7 +5801,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
@@ -6107,7 +6137,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
                                 );
 
                     //Update status : see Parent Method QueryForVOC() for ProductID:CompletedPIM, ProductandPricingPending
@@ -6243,7 +6273,8 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }
                 */
-                
+
+
                 #endregion
 
                 #region Get RequestID
@@ -6268,7 +6299,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null)
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
                                             );
 
                     //Update status
