@@ -1218,7 +1218,7 @@ namespace ServiceAvailabilityAPI.Services
                                 listPimSearch.Add(new PimSearch()
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "BROADBAND",
+                                    ProductFamily = "Access", // Bug 74466 "BROADBAND",
                                     ProductType = "Professional Service",
                                     ProductGroup = "MANAGED SERVICE",
                                     AccessType = "ACCESS REMEDIATION",
@@ -1379,7 +1379,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = "BROADBAND",
+                            ProductFamily = "Access", // Bug 74466 "BROADBAND",
                             ProductType = "Professional Service",
                             ProductGroup = "MANAGED SERVICE",
                             AccessType = "ACCESS REMEDIATION",
