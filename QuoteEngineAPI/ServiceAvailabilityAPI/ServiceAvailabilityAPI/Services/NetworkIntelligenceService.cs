@@ -200,7 +200,9 @@ namespace NetworkIntelligence.Services
                     _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: " + isCoaxHFC);
 
 
-                    if (isCableCo && isCoaxHFC == null)
+                    if ( (isCableCo && isCoaxHFC == null) //: CableCo exists but not any CoaxHFC
+                        || (isCableCo && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
+                        ) //Adding record to save in NI Response
                     {
                         var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
                         NIResponseBrodbandResult.AccessMedia = "Coax/HFC";
@@ -221,6 +223,7 @@ namespace NetworkIntelligence.Services
                         dto.Body.Data.Broadband.Result = result;
                         _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
                     }
+                   
 
                     var _isCable = false;
                     #region  Perform by ProductType to find if Cable if available. Only save the Cable providers from NI Broadband reponse
