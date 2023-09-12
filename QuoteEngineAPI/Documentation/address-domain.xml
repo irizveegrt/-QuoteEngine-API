@@ -889,6 +889,11 @@
             Gets or sets the order type.
             </summary>
         </member>
+        <member name="P:Domain.Model.CmsApiRequest.ContractType">
+            <summary>
+            ContractType for Mobility
+            </summary>
+        </member>
         <member name="T:Domain.Model.CmsApiResponseWrapper">
             <summary>
             This class is a wrapper for the CMS API response. It contains the status, error message, timestamp, and data of the response.
