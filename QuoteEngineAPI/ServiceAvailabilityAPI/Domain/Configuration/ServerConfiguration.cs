@@ -244,43 +244,28 @@ namespace Domain.Configuration
             public string APIUrl { get; set; }
 
             /// <summary>
-            /// Gets or sets the token URL for the Verizon API.
+            /// Gets or sets the client certificate for the Verizon API.
             /// </summary>
             /// <value>
-            /// A string representing the token URL for the Verizon API.
+            /// A string representing the certificate name for the Verizon API.
             /// </value>
-            public string TokenUrl { get; set; }
+            public string CertName { get; set; }
 
             /// <summary>
-            /// Gets or sets the client ID for the Verizon API.
+            /// Gets or sets the apiKey for the Verizon API.
             /// </summary>
             /// <value>
-            /// A string representing the client ID for the Verizon API.
+            /// A string representing the apiKey for the Verizon API.
             /// </value>
-            public string ClientId { get; set; }
+            public string apiKey { get; set; }
 
             /// <summary>
-            /// Gets or sets the client secret for the Verizon API.
+            /// Gets or sets the authorization type for the Verizon API.
             /// </summary>
             /// <value>
-            /// A string representing the client secret for the Verizon API.
+            /// A string representing the authType for the Verizon API.
             /// </value>
-            public string ClientSecret { get; set; }
-            /// <summary>
-            /// Gets or sets the scope for the Verizon API.
-            /// </summary>
-            /// <value>
-            /// A string representing the scope for the Verizon API.
-            /// </value>
-            public string Scope { get; set; }
-
-            /// <summary>
-            /// Gets or sets the grant type for the Verizon API.
-            /// </summary>
-            /// <value>
-            /// A string representing the grant type for the Verizon API.
-            /// </value>
-            public string GrantType { get; set; }
+            public string authType { get; set; }
         }
 
         /// <summary>
