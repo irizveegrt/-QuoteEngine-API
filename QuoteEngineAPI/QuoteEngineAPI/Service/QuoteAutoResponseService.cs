@@ -163,14 +163,17 @@ namespace QuoteEngineAPI.Service
 
                         #region Auto Push to A3
 
-                        var result = await GetQuoteA3Response(quoteId);
-                        if (result != null)
+                        if (quoteDbContext.All(x => string.IsNullOrEmpty(x.CompanyID)))
                         {
-                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
-                            return "SentToA3";
-                        }
-                        else
-                            return "SendingtoA3Error";
+                            var result = await GetQuoteA3Response(quoteId);
+                            if (result != null)
+                            {
+                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
+                                return "SentToA3";
+                            }
+                            else
+                                return "SendingtoA3Error";
+                        }                        
 
                         #endregion
                     }
