@@ -1251,35 +1251,49 @@ namespace ServiceAvailabilityAPI.Services
                                 var response = cmsApiResponseWrapper.Data.Where(s => s.CallerQueryId == item.PIMResponseId.ToString() && s.HasErrors == false && s.ProductName == item.CMSProductType).FirstOrDefault();
                                 if (!string.IsNullOrEmpty(response.ProductName))
                                 {
-                                    if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
+                                    decimal quantity;
+                                    if (Decimal.TryParse(item.ProductDesc, out quantity))
                                     {
-                                        decimal quantity;
-                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
+                                        if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
                                         {
                                             response.Cost = (response.Cost / 36) * Math.Ceiling(quantity / 4);
-                                        } 
-                                        else
-                                        {
-                                            response.Cost = (response.Cost / 36);
-                                        }                                       
-                                    }
-                                    else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        if (numTerm != 0)
-                                        {
-                                            response.Cost = response.Cost / (numTerm * 12);
                                         }
-                                        else
+                                        else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
                                         {
-                                            _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                            if (numTerm != 0)
+                                            {
+                                                response.Cost = (response.Cost / (numTerm * 12)) * Math.Ceiling(quantity / 4);
+                                            }
+                                            else
+                                            {
+                                                _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                            }
                                         }
-                                    }
-                                    else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        decimal quantity;
-                                        if (Decimal.TryParse(item.ProductDesc, out quantity))
+                                        else if (response.ProductName.Contains("Wireless Cost", StringComparison.InvariantCultureIgnoreCase))
+                                        {
+                                            response.Cost = response.Cost * Math.Ceiling(quantity / 4);
+                                        }
+                                        else if (response.ProductName.Contains("DID", StringComparison.InvariantCultureIgnoreCase))
                                         {
                                             response.Cost = response.Cost * quantity;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (response.ProductName.Contains("4PTL0/A", StringComparison.InvariantCultureIgnoreCase))
+                                        {
+                                            response.Cost = response.Cost / 36;
+                                        }
+                                        else if (response.ProductName.Contains("Install", StringComparison.InvariantCultureIgnoreCase))
+                                        {
+                                            if (numTerm != 0)
+                                            {
+                                                response.Cost = response.Cost / (numTerm * 12);
+                                            }
+                                            else
+                                            {
+                                                _logger.LogInformation("CMSService: QueryCmsApiForEpik(" + quoteRequestLocationProductId + "), could not calculate cost for ProductName: Install, the term value was 0");
+                                            }
                                         }
                                     }
                                 }
