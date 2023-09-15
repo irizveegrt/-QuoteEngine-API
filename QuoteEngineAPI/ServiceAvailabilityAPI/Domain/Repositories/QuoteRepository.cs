@@ -600,7 +600,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                 dtos.Add(new VendorMappingDto
                                 {
                                     QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
-                                    GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor")
+                                    GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
+                                    ProductType = sqlDataReader.GetStringEx("ProductType")
                                 });
                             }
                         }

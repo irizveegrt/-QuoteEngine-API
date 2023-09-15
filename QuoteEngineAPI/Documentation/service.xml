@@ -27462,11 +27462,12 @@
             <param name="cmsService">The CMS service.</param>
             <param name="publishEndpoint">The publish endpoint.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(EventBus.Messages.Events.IBBRequest)">
+        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
             Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
             </summary>
             <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
+            <param name="SourcType"> Represents ProductType </param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
             <remarks>
             This method performs the following steps:
