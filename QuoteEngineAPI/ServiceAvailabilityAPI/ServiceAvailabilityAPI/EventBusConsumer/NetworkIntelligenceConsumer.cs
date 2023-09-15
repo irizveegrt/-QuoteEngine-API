@@ -227,7 +227,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
                 {
 
-                    await _carrierService.QueryEbondedVendors(connectedToFiberBroadbandEvent);
+                    await _carrierService.QueryEbondedVendors(connectedToFiberBroadbandEvent, "Broadband");
 
                     #region pim - FindCheapeastProduct and cms invocation
 

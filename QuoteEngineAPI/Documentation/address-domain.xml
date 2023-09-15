@@ -4298,6 +4298,11 @@
             Gets or sets the Granite vendor. This is the name of the vendor as recognized in the Granite system.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.ProductType">
+            <summary>
+            Get Product Type 
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Model.MarketTypeDtos">
             <summary>
             The MarketTypeDtos class is a data transfer object (DTO) that represents the market type information for a specific carrier.
