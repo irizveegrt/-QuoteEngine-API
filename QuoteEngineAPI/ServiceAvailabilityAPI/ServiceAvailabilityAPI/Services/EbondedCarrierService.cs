@@ -1594,7 +1594,6 @@ namespace EbondedCarrier.Services
                 }
                 finally
                 {
-                    Thread.Sleep(60000);
                     _ziplyLock.Release();
                 }
             }
