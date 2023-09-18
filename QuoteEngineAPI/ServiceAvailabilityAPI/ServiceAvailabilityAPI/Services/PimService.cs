@@ -820,6 +820,8 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("secondarySimIndicator",  SqlDbType.Bit),
                         new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
                         new SqlMetaData("BBIsAdditionalSpeed",  SqlDbType.Bit),
+
+                        new SqlMetaData("MCU_Utilities_ID",  SqlDbType.Int)
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -890,6 +892,10 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("CostCode"), string.IsNullOrEmpty(pp.CostCode) ? null : pp.CostCode);
                     
                     record.SetValue(record.GetOrdinal("BBIsAdditionalSpeed"), pp.BBIsAdditionalSpeed);
+
+                    record.SetValue(record.GetOrdinal("mcu_utilities_id"), 
+                         (quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? pp.whsl_utilities_id
+                          : pp.std_utilities_id == null ? null : pp.std_utilities_id) );
 
                     dataTable.Add(record);
                 }

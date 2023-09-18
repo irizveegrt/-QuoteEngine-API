@@ -985,6 +985,16 @@
             Gets or sets the channel rate price of the product.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.PimProduct.std_utilities_id">
+            <summary>
+            Gets or sets the std_utilities_id of the product- not pots
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.whsl_utilities_id">
+            <summary>
+            Gets or sets the whsl_utilities_id of the product- not pots
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.PimProduct.errors">
             <summary>
             Gets or sets the array of error objects. If there are no errors, this property will be null.

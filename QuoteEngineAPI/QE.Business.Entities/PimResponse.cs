@@ -73,6 +73,15 @@ namespace QE.Business.Entities
         public float? price_Channel_Rate { get; set; }
 
         /// <summary>
+        /// Gets or sets the std_utilities_id of the product- not pots
+        /// </summary>
+        public int? std_utilities_id { get; set; }
+        /// <summary>
+        /// Gets or sets the whsl_utilities_id of the product- not pots
+        /// </summary>
+        public int? whsl_utilities_id { get; set; }
+
+        /// <summary>
         /// Gets or sets the array of error objects. If there are no errors, this property will be null.
         /// </summary>
         public object[] errors { get; set; }
