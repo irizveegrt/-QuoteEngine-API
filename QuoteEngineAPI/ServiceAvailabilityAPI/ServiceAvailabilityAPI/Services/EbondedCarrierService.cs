@@ -367,7 +367,7 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
             //Results tables
-            DataTable verzionResponse = _ebondedCarrierRepository.VerizonReponse();
+            DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
             DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
@@ -387,81 +387,98 @@ namespace EbondedCarrier.Services
                 //map verizon request
                 verizonPrequalRequest = VerizonRequestMapper(location, 1, quoteRequestLocationProductId);
 
-                //get Access Token     
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
-                    _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                store.Open(OpenFlags.ReadOnly);
+                X509Certificate2 cert = null;
+                X509Certificate2Collection certCollection = store.Certificates.Find(X509FindType.FindBySubjectName, _config.VerizonAPIConfig.CertName, true);
+                store.Close();
 
-                if (access_token == null)
+                if (certCollection.Count > 0)
                 {
-                    System.Threading.Thread.Sleep(30000);
-                    access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret,
-                    _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
+                    cert = certCollection[0];
+                }
+                else
+                {
+                    throw new Exception($"The Verizon Certificate was not found: {_config.VerizonAPIConfig.CertName}");
                 }
 
+                var handler = new HttpClientHandler();
+                handler.ClientCertificates.Add(cert);
+                string apiResult = "";
+
                 //Call Verizon API
-                var client = new HttpClient();
-                var verizonRequest = new HttpRequestMessage
+                using (var client = new HttpClient(handler))
                 {
-                    Method = HttpMethod.Post,
-                    RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
-                    Headers =
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var verizonRequest = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                        Headers =
                         {
-                            {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
-                            {  "authType", "OAUTH" },
-                            {   "CC", "GIM" }
+                            {  "authType", _config.VerizonAPIConfig.authType },
+                            {  "apiKey", _config.VerizonAPIConfig.apiKey }
                         },
-                    Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
-                };
+                        Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json"),
+                    };
 
-                ServicePointManager.Expect100Continue = true;
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                var verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+                    verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
-                if (HelperClass.IsValidJson(verizonResponse))
+                    apiResult = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+                }
+
+                if (HelperClass.IsValidJson(apiResult))
                 {
-                    VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
-                    verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+                    VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(apiResult);
+                    verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
 
                     if (result.exactMatchAddressIndicator == "No")
                     {
                         System.Threading.Thread.Sleep(10000);
-                        access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(_config.VerizonAPIConfig.TokenUrl, _config.VerizonAPIConfig.ClientId, _config.VerizonAPIConfig.ClientSecret, _config.VerizonAPIConfig.Scope, _config.VerizonAPIConfig.GrantType);
                         verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
-                        client = new HttpClient();
-                        verizonRequest = new HttpRequestMessage
-                        {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
-                            Headers =
-                        {
-                            {  HttpRequestHeader.Authorization.ToString(), "Bearer " + access_token },
-                            {  "authType", "OAUTH" },
-                            {   "CC", "GIM" }
-                        },
-                            Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json")
-                        };
+                        handler = new HttpClientHandler();
+                        handler.ClientCertificates.Add(cert);
 
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                        verizonResponse = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
-
-                        if (HelperClass.IsValidJson(verizonResponse))
+                        // Call Verizon API
+                        using (var client = new HttpClient(handler))
                         {
-                            result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(verizonResponse);
+                            ServicePointManager.Expect100Continue = true;
+                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                            var verizonRequest = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                                Headers =
+                                {
+                                    {  "authType", _config.VerizonAPIConfig.authType },
+                                    {  "apiKey", _config.VerizonAPIConfig.apiKey }
+                                },
+                                Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json"),
+                            };
+
+                            verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+                            apiResult = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+                        }
+
+                        if (HelperClass.IsValidJson(apiResult))
+                        {
+                            result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(apiResult);
                             alternateAddressIn.Merge(alternateAddressOut);
-                            verzionResponse = _ebondedCarrierRepository.VerizonReponse();
-                            verzionResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
-                        }                        
+                            verizonResponse = _ebondedCarrierRepository.VerizonReponse();
+                            verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+                        }
                     }
 
                     //Save Verizon Response      
-                    if (await _ebondedCarrierRepository.SaveVerizonReponse(verzionResponse, alternateAddressOut))
+                    if (await _ebondedCarrierRepository.SaveVerizonReponse(verizonResponse, alternateAddressOut))
                     {
                         dto = new();
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = verizonResponse;
+                        dto.PrequalResponse = apiResult;
                         //dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
