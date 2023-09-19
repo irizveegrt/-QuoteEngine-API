@@ -100,11 +100,9 @@ namespace ServiceAvailabilityAPI
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:VerizonAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:VerizonAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:VerizonAPIConfig")["ClientSecret"],
-                    Scope = Configuration.GetSection("Server:VerizonAPIConfig")["Scope"],
-                    GrantType = Configuration.GetSection("Server:VerizonAPIConfig")["GrantType"],
+                    CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
+                    apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
+                    authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"]
                 };
                 options.AttAPIConfig = new ServerConfiguration.AttAPI
                 {
