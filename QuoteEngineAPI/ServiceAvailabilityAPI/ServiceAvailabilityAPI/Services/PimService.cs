@@ -420,6 +420,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                         _A3AccessType: item.GraniteAccessType.ToString(),
+                                        _IPType: "STATIC",
                                         countPimCallId: ++countMrc)
                                     );
                     }
@@ -1063,6 +1064,7 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         _A3AccessType: "FE TAIL",
+                                        _IPType: "STATIC",
                                         countPimCallId: ++countPimCall)
                                     );
 
@@ -1976,10 +1978,11 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
         /// <param name="_A3Term">The contract term for the IP block.</param>
-        /// <param name="_A3AccessType">The access type for the IP block.</param>
+        /// <param name="_A3AccessType">The access type for the IP block : FE Tail or GE Tail. Standalone Grid it's GE Tail.</param>
+        /// <param name="_IPType">productDetail1 that could be either Static or Dynamic  </param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
         /// <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
-        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridIPBlock(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, string _IPType, int countPimCallId = 0)
         {
             string GraniteVendor = "Granite";
 
@@ -1994,7 +1997,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductGroup = "LAYER 3",
                     AccessType = _A3AccessType,
                     ProductDesc = "DIA",
-                    ProductDetail1 = "STATIC",
+                    ProductDetail1 = _IPType, //: "STATIC" or Dynamic
                     ProductDetail2 = "IP BLOCK",
 
                     VendorName = GraniteVendor,
@@ -2137,12 +2140,12 @@ namespace ServiceAvailabilityAPI.Services
                                         countPimCallId: ++countPimCall)
                                     );
 
-                    //3.IP Block - For Static Only
-                    if (item.IpType.ToUpper().Equals("STATIC"))
+                    //3.IP Block - For Static and Dynamic
                         listPimSearch.Add(
                                 GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: _term,
                                     _A3AccessType: item.GraniteAccessType,
+                                    _IPType: item.IpType.ToUpper(),
                                     countPimCallId: ++countPimCall)
                                 );
 

@@ -773,7 +773,7 @@
             Gets or sets the product access type.
             </summary>
         </member>
-        <member name="P:Domain.Model.CmsApiRequest.ProductAccessSubType">
+        <member name="P:Domain.Model.CmsApiRequest.AccessSubType">
             <summary>
             Gets or sets the product access subtype.
             </summary>
@@ -871,6 +871,11 @@
         <member name="P:Domain.Model.CmsApiRequest.OrderType">
             <summary>
             Gets or sets the order type.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CmsApiRequest.ContractType">
+            <summary>
+            ContractType for Mobility
             </summary>
         </member>
         <member name="T:Domain.Model.CmsApiResponseWrapper">
