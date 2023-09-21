@@ -136,7 +136,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerzionPrequal(VerizonPrequal);
 
-            _logger.LogInformation("EbondedCarrierController:Frontier ", result);
+            _logger.LogInformation("EbondedCarrierController:Verizon ", result);
 
 
             return result;
