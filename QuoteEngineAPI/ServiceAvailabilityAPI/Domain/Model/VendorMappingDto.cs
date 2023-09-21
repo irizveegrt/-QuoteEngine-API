@@ -20,5 +20,9 @@ namespace ServiceAvailabilityAPI.Models
         /// Gets or sets the Granite vendor. This is the name of the vendor as recognized in the Granite system.
         /// </summary>
         public string GraniteVendor { get; set; }
+        /// <summary>
+        /// Get Product Type 
+        /// </summary>
+        public string ProductType { get; set; }
     }
 }

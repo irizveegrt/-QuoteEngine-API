@@ -103,6 +103,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
         /// </summary>
         /// <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
+        /// <param name="SourcType"> Represents ProductType </param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -112,7 +113,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Iterates through the list of vendors and makes asynchronous calls to their respective prequalification APIs.
         /// 5. Logs the success or failure of each API call.
         /// </remarks>
-        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent)
+        public async Task<bool> QueryEbondedVendors(IBBRequest ebondedCarrierEvent, string SourcType)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", ebondedCarrierEvent.QuoteRequestLocationId);
 
@@ -121,7 +122,7 @@ namespace ServiceAvailabilityAPI.Services
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
             
-            foreach (var vendor in VendorMapping)
+            foreach (var vendor in VendorMapping.Where(v=>v.ProductType.Equals(SourcType,StringComparison.InvariantCultureIgnoreCase) ) )
             {
                 int productId = vendor.QuoteRequestLocationProductId;
 
