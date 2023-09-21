@@ -155,7 +155,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
                                     {
-                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
 
                                     //Find by closet speed - Main Service
@@ -195,7 +195,7 @@ namespace ServiceAvailabilityAPI.Services
                                     };
                                     if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
                                     {
-                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
                                 }
                                 #endregion
@@ -453,7 +453,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
                                     {
-                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
 
                                     //Find by closet speed - Main Service
@@ -493,7 +493,7 @@ namespace ServiceAvailabilityAPI.Services
                                     };
                                     if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
                                     {
-                                        cmsRequest.ProductAccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
                                 }
                                 #endregion
@@ -1382,7 +1382,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            if (requestType == "Data" && 
+                            if (requestType == "Data" &&
                                 ((dataPlanUnit == "GB" && dataPlanValue > 20) || dataPlanUnit == "Unlimited") &&
                                 (vendorName == "EOD" || vendorName == "VPP"))
                             {
@@ -1391,11 +1391,11 @@ namespace ServiceAvailabilityAPI.Services
                             else
                             {
                                 return true;
-                            }                            
+                            }
                         }
                     }
 
-                    Tuple<decimal,string> GetDatPlanValueAndUnit(string _dataPlan)
+                    Tuple<decimal, string> GetDatPlanValueAndUnit(string _dataPlan)
                     {
                         #region Data plan calculation
                         var dataPlanUnit = string.Empty;
@@ -1422,8 +1422,8 @@ namespace ServiceAvailabilityAPI.Services
                             dataPlanUnit = "Unlimited";
                         }
                         #endregion
-                    
-                        return  new Tuple<decimal, string>(dataPlanValue, dataPlanUnit);  
+
+                        return new Tuple<decimal, string>(dataPlanValue, dataPlanUnit);
                     }
                     #endregion
 
@@ -1474,15 +1474,15 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         //Collect Equipment Device for Smartphone and Basic Phone
-                        else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase) 
+                        else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase)
                             && (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
-                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase)) )
+                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase)))
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
                             cmsRequestEquipment.ProductType = cmsProductDetailsDto.ProductDesc.ToUpper();//:is Basic Cell Phone or Smart Phone
                             cmsRequestEquipment.ProductElementType = cmsProductDetailsDto.CMSProductElementType.ToUpper(); //:is Device
-                            cmsRequestEquipment.ProductPartNumber =  cmsProductDetailsDto.ProductCode.ToString();
+                            cmsRequestEquipment.ProductPartNumber = cmsProductDetailsDto.ProductCode.ToString();
 
                             product_billingType = cmsProductDetailsDto.ProductGroup?.ToUpper();
                             product_term = cmsProductDetailsDto.ContractTerm?.ToUpper();
@@ -1496,9 +1496,9 @@ namespace ServiceAvailabilityAPI.Services
                     //RequestID : include dataplan and phone PIMResponseID
                     List<int> _PIMResponseIds = cmsApiRequestsDataPlan.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     _PIMResponseIds.AddRange(cmsApiRequestsEquipment.Select(i => Convert.ToInt32(i.CallerQueryId)));
-                    
+
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
-                    
+
                     cmsApiResponseWrapperDataPlan = await _cmsApiClient.Query(cmsApiRequestsDataPlan, "MOBILITY");
                     cmsApiResponseWrapperEquipment = await _cmsApiClient.Query(cmsApiRequestsEquipment, "Equipment");
 
@@ -1508,8 +1508,8 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dtoEquipment = new();
 
                         #region Response Filter - Data
-                        if (cmsApiResponseWrapperDataPlan.Data != null && cmsApiResponseWrapperDataPlan.Data.Count >0 )
-                        {   
+                        if (cmsApiResponseWrapperDataPlan.Data != null && cmsApiResponseWrapperDataPlan.Data.Count > 0)
+                        {
                             foreach (var item in cmsRequestsData)
                             {
                                 var dataPlanValue = item.DataPlan.Value;
@@ -1583,8 +1583,8 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
                         #endregion
-                        
-                        if(cmsApiResponseWrapperEquipment.Data !=null && cmsApiResponseWrapperEquipment.Data.Count>0)
+
+                        if (cmsApiResponseWrapperEquipment.Data != null && cmsApiResponseWrapperEquipment.Data.Count > 0)
                         {
                             dtoEquipment = cmsApiResponseWrapperEquipment.Data.ToList();
                             //Remove duplicate by callerId and order by cost
@@ -1603,7 +1603,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
-                        if (dtoDataPlan.Count == 0 && dtoEquipment.Count == 0 )
+                        if (dtoDataPlan.Count == 0 && dtoEquipment.Count == 0)
                         {
                             _logger.LogInformation($"CMSService:QueryCmsApiForMobility ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
@@ -1625,7 +1625,7 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
                     }
-                    
+
 
 
                     //No returned from CMS Api or save failed

@@ -1048,7 +1048,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["State"]				= cmsApiResponse.State;
 				row["Country"]				= cmsApiResponse.Country;
 				row["IpType"]			    = cmsApiResponse.IpType;
-				row["ProductAccessSubType"] = cmsApiResponse.ProductAccessSubType;
+				row["ProductAccessSubType"] = cmsApiResponse.AccessSubType;
 
                 row["ProductName"] = cmsApiResponse.ProductName?.ToString();
                 row["ProductPartNumber"] = cmsApiResponse.ProductPartNumber?.ToString();
