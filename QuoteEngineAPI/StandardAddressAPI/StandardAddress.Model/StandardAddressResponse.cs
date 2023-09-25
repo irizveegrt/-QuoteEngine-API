@@ -109,5 +109,10 @@ namespace StandardAddress.Model
         /// Gets or sets the extras of the address.
         /// </summary>
         public string AddressExtras { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country Code of the address, IE: USA, CA
+        /// </summary>
+        public string CountryCode { get; set; }
     }
 }

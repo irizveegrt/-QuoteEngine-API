@@ -65,6 +65,8 @@ namespace EventBus.Messages.Events
         /// </summary>
         public string PostalCode { get; set; }
 
+        public string CountryCode { get; set; }
+
         /// <summary>
         /// Gets or sets the results of the address standardization operation.
         /// </summary>
