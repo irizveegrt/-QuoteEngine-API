@@ -239,6 +239,11 @@
             Gets or sets the postal code of the address.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.CountryCode">
+            <summary>
+            Gets or sets the country code of the address.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.Results">
             <summary>
             Gets or sets the results of the address standardization operation.

@@ -110,10 +110,6 @@ namespace QuoteEngineAPI.EventBusConsumer
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
             _env = env;
-            if ((bool)_env?.ContentRootPath.Contains("SIT", StringComparison.InvariantCultureIgnoreCase)) // Devs add: || true, to the if test Canada addresses locally
-            {
-                _env.EnvironmentName = "SIT";
-            }
             Dependencies = new Dictionary<string, string>(){
                 { "Address_Service", _config.AddressUrl},
                 { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
@@ -184,6 +180,12 @@ namespace QuoteEngineAPI.EventBusConsumer
 
 
                 _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
+                _logger.LogInformation($"Source: {context.SourceAddress.AbsoluteUri} | Host: {context.SourceAddress.Host}");
+
+                if (context.SourceAddress.AbsoluteUri.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || context.SourceAddress.Host.Contains("SIT", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _env.EnvironmentName = "SIT";
+                }
 
                 //check and wake up downstream APIs if not already awake. - this is case where Queue for addresses is backlogged for 20+ min address API will fall asleep.
                 AwakeDownstreamAPIs(_logger);
@@ -195,8 +197,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                 foreach (var e in _list)
                 {
-                    _logger.LogInformation($"Env Info | AppName: {_env.ApplicationName} | Content Root Path: {_env.ContentRootPath} | Web Root Path: {_env.WebRootPath}");
-                    _logger.LogInformation($"Env: ${_env.EnvironmentName} | Address Event Data: {e.AddressLine1}, {e.RecordID}, {e.Results}");
+                    _logger.LogInformation($"Address Event Data: {e.AddressLine1}, {e.RecordID}, {e.Results}");
 
                     //1. Get LocationQuotes
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
