@@ -110,7 +110,7 @@ namespace QuoteEngineAPI.EventBusConsumer
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
             _env = env;
-            if ((bool)_env?.ContentRootPath.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || true) // Devs add: || true, to the if test Canada addresses locally
+            if ((bool)_env?.ContentRootPath.Contains("SIT", StringComparison.InvariantCultureIgnoreCase)) // Devs add: || true, to the if test Canada addresses locally
             {
                 _env.EnvironmentName = "SIT";
             }
