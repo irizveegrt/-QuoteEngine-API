@@ -166,9 +166,10 @@ namespace StandardAddressDataAccess
 			if (p.Get<dynamic>("@ReturnCode") != null)
 			{
 				int errorCode = p.Get<int>("@ReturnCode");
+				var errorInfo = p.Get<dynamic>("@ErrInfo");
 				if (errorCode != 0)
 				{
-					_logger.LogError($"Error in Addresses.SaveStandardizationResponse, Return Code: {errorCode}");
+					_logger.LogError($"Error in Addresses.SaveStandardizationResponse, Return Code: {errorCode} | {errorInfo}");
 					return false;
 				}
 			}
@@ -206,6 +207,7 @@ namespace StandardAddressDataAccess
 				drow["City"] = item.City;
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
+				drow["Country"] = item.CountryCode;
 				drow["Notes"] = item.Results;
 				drow["ErrorMessage"] = GetResultCodeTranslated(item.Results);
 
@@ -264,7 +266,8 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("City", typeof(string));
 			dt.Columns.Add("State", typeof(string));
 			dt.Columns.Add("ZipCode", typeof(string));
-			dt.Columns.Add("IsValidAddress", typeof(string));  //bit
+            dt.Columns.Add("Country", typeof(string));
+            dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
 			dt.Columns.Add("ErrorMessage", typeof(string));
             dt.Columns.Add("HouseNumber", typeof(string));

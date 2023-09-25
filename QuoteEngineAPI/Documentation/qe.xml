@@ -408,7 +408,23 @@
             A dictionary to hold the dependencies of the process.
             </summary>
         </member>
-        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer},DomainQE.Repositories.QuoteRepository,MassTransit.ISendEndpointProvider)">
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer._env">
+            <summary>
+            Represents the current web hosting environment.
+            </summary>
+            <remarks>
+            This property is used to get information about the web hosting environment an application is running in.
+            </remarks>
+        </member>
+        <member name="F:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.canadaStates">
+            <summary>
+            Represents a list of Canadian states.
+            </summary>
+            <remarks>
+            This list is used to validate and standardize addresses in Canada. The list includes the abbreviations of all Canadian provinces and territories.
+            </remarks>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer},DomainQE.Repositories.QuoteRepository,MassTransit.ISendEndpointProvider,Microsoft.AspNetCore.Hosting.IWebHostEnvironment)">
             <summary>
             The AddressResponseEventConsumer constructor is used to initialize the IMapper, ILogger, QuoteRepository, ISendEndpointProvider, and ServerConfiguration objects.
             </summary>
@@ -417,6 +433,22 @@
             <param name="logger">The ILogger object used to log information about the application's runtime behavior.</param>
             <param name="repository">The QuoteRepository object used to interact with the database and perform CRUD operations on the Quote object.</param>
             <param name="sendEndpointProvider">The ISendEndpointProvider object used to send messages to the message bus.</param>
+            <param name="env">The current web hosting environment</param>
+        </member>
+        <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.IsAddressCanadian(EventBus.Messages.Events.AddressStandardizeResponseEvent,System.Boolean)">
+            <summary>
+            Checks if the provided address is Canadian.
+            </summary>
+            <param name="address">The address to be checked. This is an instance of the AddressStandardizeResponseEvent class.</param>
+            <param name="isExternalPartner">A boolean value indicating whether the address is associated with an external partner.</param>
+            <returns>
+            Returns a boolean value. If the address is Canadian, it returns true. Otherwise, it returns false.
+            </returns>
+            <remarks>
+            The function behaves based on the EnvironmentName, in Development, the code uses the external partner bool, otherwise it does not.
+            In Dev, even if the Address is Canadian, this returns false, so as to allow the address to be quoted for the product requested.
+            When NOT in Dev, if the address is Canadian, it returns true, which will not allow the address to be quoted for the requested products
+            </remarks>
         </member>
         <member name="M:QuoteEngineAPI.EventBusConsumer.AddressResponseEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.AddressStandardizeResponseEventList})">
             <summary>

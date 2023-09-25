@@ -15,6 +15,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RestSharp;
 using System.Collections;
+using Microsoft.AspNetCore.Hosting;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
@@ -69,6 +70,22 @@ namespace QuoteEngineAPI.EventBusConsumer
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
 
         /// <summary>
+        /// Represents the current web hosting environment.
+        /// </summary>
+        /// <remarks>
+        /// This property is used to get information about the web hosting environment an application is running in.
+        /// </remarks>
+        private readonly IWebHostEnvironment _env;
+
+        /// <summary>
+        /// Represents a list of Canadian states.
+        /// </summary>
+        /// <remarks>
+        /// This list is used to validate and standardize addresses in Canada. The list includes the abbreviations of all Canadian provinces and territories.
+        /// </remarks>
+        private List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
+
+        /// <summary>
         /// The AddressResponseEventConsumer constructor is used to initialize the IMapper, ILogger, QuoteRepository, ISendEndpointProvider, and ServerConfiguration objects.
         /// </summary>
         /// <param name="mapper">The IMapper object used to map one object to another.</param>
@@ -76,9 +93,15 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <param name="logger">The ILogger object used to log information about the application's runtime behavior.</param>
         /// <param name="repository">The QuoteRepository object used to interact with the database and perform CRUD operations on the Quote object.</param>
         /// <param name="sendEndpointProvider">The ISendEndpointProvider object used to send messages to the message bus.</param>
-        public AddressResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<AddressResponseEventConsumer> logger,
-            QuoteRepository repository,
-            ISendEndpointProvider sendEndpointProvider
+        /// <param name="env">The current web hosting environment</param>
+        public AddressResponseEventConsumer
+            (
+                IMapper mapper,
+                IOptionsMonitor<ServerConfiguration> config, 
+                ILogger<AddressResponseEventConsumer> logger, 
+                QuoteRepository repository, 
+                ISendEndpointProvider sendEndpointProvider,
+                 IWebHostEnvironment env
             )
         {
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
@@ -86,14 +109,58 @@ namespace QuoteEngineAPI.EventBusConsumer
             _repository = repository;
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
+            _env = env;
+            if ((bool)_env?.ContentRootPath.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || true) // Devs add: || true, to the if test Canada addresses locally
+            {
+                _env.EnvironmentName = "SIT";
+            }
             Dependencies = new Dictionary<string, string>(){
-            { "Address_Service", _config.AddressUrl},
-        { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-        };
+                { "Address_Service", _config.AddressUrl},
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
+            };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
+            }
+        }
+
+        /// <summary>
+        /// Checks if the provided address is Canadian.
+        /// </summary>
+        /// <param name="address">The address to be checked. This is an instance of the AddressStandardizeResponseEvent class.</param>
+        /// <param name="isExternalPartner">A boolean value indicating whether the address is associated with an external partner.</param>
+        /// <returns>
+        /// Returns a boolean value. If the address is Canadian, it returns true. Otherwise, it returns false.
+        /// </returns>
+        /// <remarks>
+        /// The function behaves based on the EnvironmentName, in Development, the code uses the external partner bool, otherwise it does not.
+        /// In Dev, even if the Address is Canadian, this returns false, so as to allow the address to be quoted for the product requested.
+        /// When NOT in Dev, if the address is Canadian, it returns true, which will not allow the address to be quoted for the requested products
+        /// </remarks>
+        private bool IsAddressCanadian(AddressStandardizeResponseEvent address, bool isExternalPartner) 
+        {
+            if (_env.EnvironmentName.Equals("SIT", StringComparison.InvariantCultureIgnoreCase))
+            {
+                if (address?.CountryCode != null && !string.IsNullOrEmpty(address.CountryCode))
+                {
+                    return address.CountryCode.Equals("CA", StringComparison.InvariantCultureIgnoreCase) && !isExternalPartner;
+                }
+                else
+                {
+                    return address.PostalCode.Any(x => char.IsLetter(x)) && canadaStates.Where(x => x.Contains(address.State)).Any() && !isExternalPartner;
+                }
+            } 
+            else
+            {
+                if (address?.CountryCode != null && !string.IsNullOrEmpty(address.CountryCode))
+                {
+                    return address.CountryCode.Equals("CA", StringComparison.InvariantCultureIgnoreCase);
+                }
+                else
+                {
+                    return address.PostalCode.Any(x => char.IsLetter(x)) && canadaStates.Where(x => x.Contains(address.State)).Any();
+                }
             }
         }
 
@@ -125,11 +192,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                 bool isCanada = false;
                 
                 var _list = context.Message.eventlist;
-                List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
 
                 foreach (var e in _list)
                 {
-                    _logger.LogInformation("event data: {1}, {2}, {0}", e.AddressLine1, e.RecordID, e.Results);
+                    _logger.LogInformation($"Env: ${_env.EnvironmentName} | Address Event Data: {e.AddressLine1}, {e.RecordID}, {e.Results}");
 
                     //1. Get LocationQuotes
                     var quoteServicableDbContext = _repository.GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID)).Result.ToList();
@@ -139,19 +205,13 @@ namespace QuoteEngineAPI.EventBusConsumer
                     // get products for quote - 
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
                     var isSuccess = e.Results.Contains("AS") || e.Results.Contains("AE02") || e.Results.Contains("AE10") ? true : false;
+                    bool isExternalPartner = quoteServicableDbContext.All(x => !string.IsNullOrEmpty(x.CompanyID)); // True = External Partner | False = A3
+                    isCanada = IsAddressCanadian(e, isExternalPartner);
 
                     // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                     await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.AddressStdComplete.ToString());
-
-                    //Canada Check
-                    if (e.PostalCode.Any(x => char.IsLetter(x)) || canadaStates.Where(x => x.Contains(e.State)).Any())
-                    {
-                        isCanada = true;
-                        isSuccess = false;
-                    }
-
                     
-                    bool hasAddressSkipProduct = false ;//Check Product that doenot need Address Std
+                    bool hasAddressSkipProduct = false ;//Check Product that does not need Address Std
                     bool hasAddressReqProduct = false;//Check Product that need Address Std
 
                     //Update all product status with same location
@@ -164,21 +224,26 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         else
                         {
-                            if (item.product.ProductType.ToUpper() == "EQUIPMENT" || item.product.ProductType.ToUpper() == "GUARDIAN"
-                             || item.product.ProductType.ToUpper() == "EPIK" || item.product.ProductType.ToUpper() == "POTS" ||
-                             (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP")
-                             || item.product.ProductType.ToUpper() == "MOBILITY" || item.product.ProductType.ToUpper() == "EDGEBOOT")
+                            if (
+                                item.product.ProductType.ToUpper() == "EQUIPMENT" || 
+                                item.product.ProductType.ToUpper() == "GUARDIAN" || 
+                                item.product.ProductType.ToUpper() == "EPIK" || 
+                                item.product.ProductType.ToUpper() == "POTS" ||
+                                (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") ||
+                                item.product.ProductType.ToUpper() == "MOBILITY" || 
+                                item.product.ProductType.ToUpper() == "EDGEBOOT"
+                                )
                             {
-                                hasAddressSkipProduct = true;
                                 //Product Status: Force AddressStdSuccess 
                                 await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.AddressStdSuccess.ToString());
                             }
-                            else //: if(!hasAddressSkipProduct && isSuccess)
+                            else
                             {
-                                hasAddressReqProduct = true;
                                 await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                                                             isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
                             }
+
+                            hasAddressReqProduct = true;
                         }
                     }
 
@@ -192,16 +257,14 @@ namespace QuoteEngineAPI.EventBusConsumer
                         {
                             QuoteRequestId = quoteRequestID
                         };
-                        ////if (isCanada) 
                             await _repository.UpdateQuoteStatus(quoteRequestID, QuoteLevelStatus.ManualReviewNeeded.ToString());
                         var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
                         await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnResponseEventData);
 
                         continue;// Move to next Location i.e e.RecordID
                     }
-                    //  :  else if (isSuccess)
+                   else if (isSuccess)
                     {
-
                         //2.1 Add Filter to get DIA
                         if (AllowProcessProduct)
                         {
