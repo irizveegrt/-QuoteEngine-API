@@ -195,6 +195,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                 foreach (var e in _list)
                 {
+                    _logger.LogInformation($"Env Info | AppName: {_env.ApplicationName} | Content Root Path: {_env.ContentRootPath} | Web Root Path: {_env.WebRootPath}");
                     _logger.LogInformation($"Env: ${_env.EnvironmentName} | Address Event Data: {e.AddressLine1}, {e.RecordID}, {e.Results}");
 
                     //1. Get LocationQuotes
