@@ -219,5 +219,10 @@
             Gets or sets the extras of the address.
             </summary>
         </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.CountryCode">
+            <summary>
+            Gets or sets the Country Code of the address, IE: USA, CA
+            </summary>
+        </member>
     </members>
 </doc>
