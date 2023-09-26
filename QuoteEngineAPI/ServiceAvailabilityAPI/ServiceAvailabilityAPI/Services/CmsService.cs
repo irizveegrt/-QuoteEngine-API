@@ -1435,8 +1435,16 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter: update from above db resultset
 
                         //Collect DataPlan
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) ||
-                            cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
+                        if(cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                            cmsRequestDataPlan.ProductElementType = "Individual Connection";
+                            cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
+                            cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
+                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
+                           ///Z cmsRequestDataPlan.ContractType = "Quote Book";
+                        }
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) )
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
@@ -1445,9 +1453,10 @@ namespace ServiceAvailabilityAPI.Services
 
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
-                            cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType;
-                            cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType;
+                            cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Data  OR 'Wireless Voice & Data'
+                            cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: Wireless Data has Cellular or M2M | Wireless Voice & Data has M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
+                           ///Z cmsRequestDataPlan.ContractType = "Quote Book";
 
                             if (isBundle)
                             {
@@ -1457,13 +1466,20 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                if (!string.IsNullOrEmpty(dataPlanUnit))
+                                if(cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR") )
                                 {
-                                    cmsRequestDataPlan.DataPlanUnit = dataPlanUnit;
-                                    if (dataPlanValue != 0)
+                                    if (!string.IsNullOrEmpty(dataPlanUnit))
                                     {
-                                        cmsRequestDataPlan.DataPlanValue = dataPlanValue;
+                                        cmsRequestDataPlan.DataPlanUnit = dataPlanUnit;
+                                        if (dataPlanValue != 0)
+                                        {
+                                            cmsRequestDataPlan.DataPlanValue = dataPlanValue;
+                                        }
                                     }
+                                }
+                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot")) //: only for Wireless Data
+                                {
+                                    // VolumeMin and VolumeMax 
                                 }
 
                                 cmsRequestDataPlan.OrderType = conversionType ?? null;
@@ -1543,6 +1559,7 @@ namespace ServiceAvailabilityAPI.Services
                                                 {
                                                     cmsResponse.Cost = dataPlanValue * cmsResponse.Cost;
                                                 }
+                                                //And other CostUnit is "Fixed"
                                                 totalCost += cmsResponse.Cost;
                                             }
                                             if (bundleGroup.Count() > 0)
@@ -1563,21 +1580,42 @@ namespace ServiceAvailabilityAPI.Services
                                                                                                                                     string.IsNullOrEmpty(x.BundleProductType) &&
                                                                                                                                     x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
                                                                                                                                     x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
+                                        if (singleItem != null)
+                                        {
+                                            dtoDataPlan.Add(singleItem); // : CostUnit here is always 'Fixed'
+                                        }
                                     }
-                                    else
+                                    else if(item.request.ProductAccessType.Equals("Cellular", StringComparison.InvariantCultureIgnoreCase)) //: is Data but can be 'Wireless Data'  OR 'Wireless Voice & Data'
                                     {
+                                        //TO Test to Confirm: //CostUnit: seeing onlu FIXED
                                         singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
-                                    }
 
-                                    if (singleItem != null)
+
+                                        if (singleItem != null)
+                                        {
+                                            //Can be commented -- to test
+                                            if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
+                                                singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
+                                                dataPlanValue >= 20)
+                                            {
+                                                singleItem.Cost = dataPlanValue * singleItem.Cost;
+                                            }
+                                            dtoDataPlan.Add(singleItem); 
+                                        }
+                                    }
+                                    else if (item.request.ProductAccessType.Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase))//: is Data , will be only 'Wireless Data' 
                                     {
-                                        if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
-                                            singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
-                                            dataPlanValue >= 20)
+                                        //CostUnit: GB+ FIXED
+                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).ToList();
+
+                                        singleItem = _lstItems.Where(x => x.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) && x.VolumeMin >= dataPlanValue && x.VolumeMax <= dataPlanValue).FirstOrDefault();
+
+                                        if (singleItem != null)
                                         {
                                             singleItem.Cost = dataPlanValue * singleItem.Cost;
+                                            dtoDataPlan.Add(singleItem);
                                         }
-                                        dtoDataPlan.Add(singleItem);
+
                                     }
                                 }
                             }
