@@ -236,16 +236,19 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 item.product.ProductType.ToUpper() == "EDGEBOOT"
                                 )
                             {
+                                hasAddressSkipProduct = true;
                                 //Product Status: Force AddressStdSuccess 
                                 await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId, QuoteDetailStatus.AddressStdSuccess.ToString());
                             }
                             else
                             {
+                                hasAddressReqProduct = true;
                                 await _repository.UpdateQuoteDetailStatus(item.product.QuoteRequestLocationProductId,
                                                             isSuccess ? QuoteDetailStatus.AddressStdSuccess.ToString() : QuoteDetailStatus.AddressStdError.ToString());
+                                
                             }
 
-                            hasAddressReqProduct = true;
+                            
                         }
                     }
 
@@ -265,7 +268,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         continue;// Move to next Location i.e e.RecordID
                     }
-                   else if (isSuccess)
+                   else //if (isSuccess)
                     {
                         //2.1 Add Filter to get DIA
                         if (AllowProcessProduct)
