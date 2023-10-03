@@ -28145,13 +28145,14 @@
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
             <summary>
             Retrieves a PIM search record for a Grid IP Block - Static
             </summary>
             <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
             <param name="_A3Term">The contract term for the IP block.</param>
-            <param name="_A3AccessType">The access type for the IP block.</param>
+            <param name="_A3AccessType">The access type for the IP block : FE Tail or GE Tail. Standalone Grid it's GE Tail.</param>
+            <param name="_IPType">productDetail1 that could be either Static or Dynamic  </param>
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
             <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
         </member>
