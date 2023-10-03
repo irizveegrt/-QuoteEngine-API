@@ -546,7 +546,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductGroup = "RENTAL",
                                 AccessType = "N/A",
                                 ProductDesc = "Managed PDU",
-                                ProductDetail1 = "DEVICE"
+                                ProductDetail1 = "DEVICE",
+                                ProductCode = "EDGEBOOT"
                             });
 
                         // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
@@ -1216,7 +1217,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductGroup = "RENTAL",
                                     AccessType = "N/A",
                                     ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "DEVICE"
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCode = "EDGEBOOT"
                                 });
 
                             // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
@@ -1377,7 +1379,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductGroup = "RENTAL",
                             AccessType = "N/A",
                             ProductDesc = "Managed PDU",
-                            ProductDetail1 = "DEVICE"
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = "EDGEBOOT"
                         });
 
                     // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
@@ -5521,6 +5524,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
                         #region DataPlan Filter Mobility Devices - No Device
+                        
                         var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
                         List<PimProduct> selectedDataPlan = new();
 
@@ -6241,6 +6245,7 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "N/A",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "DEVICE",
+                    ProductCode = "EDGEBOOT"
                 });
 
                 // Installation: When the ServiceLevelTier is Yes
