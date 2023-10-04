@@ -217,6 +217,10 @@ namespace QuoteEngineAPI.Controllers
 
                 }
 
+                if (!string.IsNullOrEmpty(request.CompanyID))
+                {
+                    resultMessage.CompanyID = request.CompanyID;
+                }
 
                 // SaveQuote in DB
                 var result = _quoteRepository.SaveQuoteRequest(request).Result;

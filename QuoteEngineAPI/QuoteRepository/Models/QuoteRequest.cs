@@ -35,6 +35,14 @@ namespace DomainQE.Models
         /// The error message associated with the quote request. This is typically a string containing a description of any errors that occurred during the request. If no errors occurred, this value is typically null or an empty string.
         /// </value>
         public string ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Company ID associated with the quote request.
+        /// </summary>
+        /// <value>
+        /// The value of the Company ID are generally formatted by a URN: urn:company:application. IE: urn:grt:g360
+        /// </value>
+        public string CompanyID { get; set; }
     }
 
     /// <summary>
