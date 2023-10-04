@@ -1385,7 +1385,7 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             if (requestType == "Data" &&
-                                ((dataPlanUnit == "GB" && dataPlanValue >= 20) || dataPlanUnit == "Unlimited") &&
+                                ((dataPlanUnit == "GB" && dataPlanValue > 20) || dataPlanUnit == "Unlimited") &&
                                 (vendorName == "EOD" || vendorName == "VPP"))
                             {
                                 return false;
