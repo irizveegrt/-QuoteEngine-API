@@ -66,6 +66,11 @@ namespace EventBus.Messages.Events
         public string PostalCode { get; set; }
 
         /// <summary>
+        /// Gets or sets the country code of the address.
+        /// </summary>
+        public string CountryCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the results of the address standardization operation.
         /// </summary>
         public string Results { get; set; }
