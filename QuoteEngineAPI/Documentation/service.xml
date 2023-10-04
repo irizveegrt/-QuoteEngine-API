@@ -34417,6 +34417,16 @@
             The service port for the Network Access Point (NAP).
             </summary>
         </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._spectrumLock">
+            <summary>
+            The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+            </summary>
+        </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._ziplyLock">
+            <summary>
+            The Semaphore lock for Ziply that is limited to 1 thread at any given time
+            </summary>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
