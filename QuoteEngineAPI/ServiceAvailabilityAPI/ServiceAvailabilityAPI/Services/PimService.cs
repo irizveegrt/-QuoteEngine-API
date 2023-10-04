@@ -5260,7 +5260,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = _ProductAccessType,
                             ProductDesc = "Data",
                             ProductDetail1 = "Static IP",
-                            //Fixed = "Y"
+                            //Fixed = "Y" and VendorName : Filter in response
                         });
                     if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Dynamic IP", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
@@ -5271,7 +5271,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = _ProductAccessType,
                             ProductDesc = "Data",
                             ProductDetail1 = "Dynamic IP",
-                            //Fixed = "Y"
+                            //Fixed = "Y" and VendorName : Filter in response
                         });
                     if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Security Compliance", StringComparer.InvariantCultureIgnoreCase)))
                         _pimSearchList.Add(new PimSearch()
@@ -5311,11 +5311,21 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Response Filter
 
-                    string TranslateVendor(string _simCarrierName)
+                    string TranslateVendor(string _simCarrierName, bool IsOptionalService = false)
                     {
                         string _vendor = string.Empty;
 
                         _simCarrierName = _simCarrierName.ToUpper();
+
+                        if (IsOptionalService)
+                        {
+                            _vendor = _simCarrierName == "ATT" ? "EOD"
+                               : _simCarrierName.Contains("VERIZON", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("GRANITE WIRELESS - VZW", StringComparison.InvariantCultureIgnoreCase) ? "VPP"
+                               : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                               : _simCarrierName;
+
+                            return _vendor;
+                        }
 
                         if (product.AccessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
                         {
@@ -5629,7 +5639,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (FilterResponse_OptionalService_AddExternalID("Static IP", "Static IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
-                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == product.SimCarrierName && c.Fixed == "YES").FirstOrDefault();
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Static IP" && c.vendorName == TranslateVendor(product.SimCarrierName,true) && c.Fixed == "YES").FirstOrDefault();
                             if (selectedIndex != null)
                             {
                                 pimResponseData.RemoveAll(p => p.productDetail1 == "Static IP" && p.index != selectedIndex.index);
@@ -5639,7 +5649,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (FilterResponse_OptionalService_AddExternalID("Dynamic IP", "Dynamic IP"))
                         {
                             //now filter vendor with primary simcarrier vendor
-                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == product.SimCarrierName && c.Fixed == "YES").FirstOrDefault();
+                            var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "Dynamic IP" && c.vendorName == TranslateVendor(product.SimCarrierName, true) && c.Fixed == "YES").FirstOrDefault();
                             if (selectedIndex != null)
                             {
                                 pimResponseData.RemoveAll(p => p.productDetail1 == "Dynamic IP" && p.index != selectedIndex.index);

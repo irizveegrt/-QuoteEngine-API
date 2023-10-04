@@ -1346,9 +1346,10 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for Mobility product details, filters the response, and saves the filtered results to the database.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID for which the CMS API is queried.</param>
+        /// <param name="productDesc"> ProductDesc is Mobility ProductDesc from Quote </param>
         /// <param name="conversionType">The type of conversion for the data plan (either "New Install" or "Conversion").</param>
         /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
-        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string conversionType)
+        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string productDesc, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapperDataPlan = null; CmsApiResponseWrapper cmsApiResponseWrapperEquipment = null;
@@ -1358,6 +1359,7 @@ namespace ServiceAvailabilityAPI.Services
             var product_billingType = string.Empty;
             var product_term = string.Empty;
 
+            string VPP_ProductDesc = string.Empty;
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
@@ -1374,8 +1376,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     bool getIsBundle(string vendorName, string requestType, decimal dataPlanValue, string dataPlanUnit)
                     {
-                        // True = Bundle
-                        // False = Single
+                        // True = Bundle : Plan less than 20GB or Unlimited for EOD and VPP
+                        // False = Individual Plan
                         if (vendorName == "APEX" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
                         {
                             return false;
@@ -1383,7 +1385,7 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             if (requestType == "Data" &&
-                                ((dataPlanUnit == "GB" && dataPlanValue > 20) || dataPlanUnit == "Unlimited") &&
+                                ((dataPlanUnit == "GB" && dataPlanValue >= 20) || dataPlanUnit == "Unlimited") &&
                                 (vendorName == "EOD" || vendorName == "VPP"))
                             {
                                 return false;
@@ -1435,16 +1437,30 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter: update from above db resultset
 
                         //Collect DataPlan
-                        if(cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
+                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
                         {
+                            Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
+                            var dataPlanUnit = dataPlanUnitAndValue.Item2;
+                            decimal dataPlanValue = dataPlanUnitAndValue.Item1;
+                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit); //:false
+
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                           ///Z cmsRequestDataPlan.ContractType = "Quote Book";
+                           cmsRequestDataPlan.ContractType = "Quote Book";
+
+                            cmsRequestDataPlan.OrderType = null;
+
+                            //Adding in collection
+                            cmsRequestsData.Add((cmsRequestDataPlan, false, (Unit: dataPlanUnit, Value: dataPlanValue)));
+                            cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
+
                         }
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase) )
+                        else if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase)
+                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
@@ -1456,7 +1472,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Data  OR 'Wireless Voice & Data'
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: Wireless Data has Cellular or M2M | Wireless Voice & Data has M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                           ///Z cmsRequestDataPlan.ContractType = "Quote Book";
+                            cmsRequestDataPlan.ContractType = "Quote Book";
 
                             if (isBundle)
                             {
@@ -1466,8 +1482,9 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                if(cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR") )
+                                if(cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR", StringComparison.InvariantCultureIgnoreCase) )
                                 {
+                                    cmsRequestDataPlan.OrderType = conversionType ?? null;
                                     if (!string.IsNullOrEmpty(dataPlanUnit))
                                     {
                                         cmsRequestDataPlan.DataPlanUnit = dataPlanUnit;
@@ -1477,14 +1494,22 @@ namespace ServiceAvailabilityAPI.Services
                                         }
                                     }
                                 }
-                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot")) //: only for Wireless Data
+                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot",StringComparison.InvariantCultureIgnoreCase)) //: only for Wireless Data
                                 {
-                                    // VolumeMin and VolumeMax 
+                                    // Use VolumeMin and VolumeMax in response
+                                    cmsRequestDataPlan.OrderType = null;
+                                    //cmsRequestDataPlan.DataPlanValue = null;
+                                    
                                 }
 
-                                cmsRequestDataPlan.OrderType = conversionType ?? null;
+                                
                             }
 
+                            if (cmsProductDetailsDto.VendorName.Equals("VPP"))
+                                VPP_ProductDesc = productDesc.Contains("ROUTER", StringComparison.InvariantCultureIgnoreCase) ? "ROUTER"
+                                                : productDesc.Contains("TABLET", StringComparison.InvariantCultureIgnoreCase) ? "TABLET" : null;
+
+                            //Adding in collection
                             cmsRequestsData.Add((cmsRequestDataPlan, isBundle, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
                         }
@@ -1593,12 +1618,12 @@ namespace ServiceAvailabilityAPI.Services
 
                                         if (singleItem != null)
                                         {
-                                            //Can be commented -- to test
+                                            //DataPlanValue can be Unlimited or other
                                             if (singleItem.ProductType.Equals("Wireless Data", StringComparison.InvariantCultureIgnoreCase) &&
                                                 singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
                                                 dataPlanValue >= 20)
                                             {
-                                                singleItem.Cost = dataPlanValue * singleItem.Cost;
+                                                singleItem.Cost = dataPlanValue * singleItem.Cost; 
                                             }
                                             dtoDataPlan.Add(singleItem); 
                                         }
@@ -1606,9 +1631,22 @@ namespace ServiceAvailabilityAPI.Services
                                     else if (item.request.ProductAccessType.Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase))//: is Data , will be only 'Wireless Data' 
                                     {
                                         //CostUnit: GB+ FIXED
-                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).ToList();
+                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit .Equals("GB") ).ToList();
 
-                                        singleItem = _lstItems.Where(x => x.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) && x.VolumeMin >= dataPlanValue && x.VolumeMax <= dataPlanValue).FirstOrDefault();
+                                        if (item.request.VendorName.Equals("VPP"))
+                                        {
+                                            if(string.IsNullOrEmpty(VPP_ProductDesc))
+                                                singleItem = _lstItems.Where(x => x.AccessSubType == null).FirstOrDefault();
+                                            else
+                                                singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && ( dataPlanValue >= x.VolumeMin)).FirstOrDefault();
+                                        }
+                                        else if (item.request.VendorName.Equals("EOD"))
+                                        {
+                                            singleItem = _lstItems.Where(x => (x.VolumeMin >0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
+
+                                        }
+                                        else
+                                            singleItem = _lstItems.FirstOrDefault();
 
                                         if (singleItem != null)
                                         {
