@@ -108,7 +108,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (_pimResponse != null)
                 {
-                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(context.Message.QuoteRequestLocationProductId, context.Message.Product.ConversionType ?? null);
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
+                        quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 
+                        productDesc: context.Message.Product.ProductDesc.ToUpper(),
+                        conversionType: context.Message.Product.ConversionType ?? null);
                 }
 
                 #region publish the response

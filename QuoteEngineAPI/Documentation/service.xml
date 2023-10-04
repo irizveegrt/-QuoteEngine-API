@@ -27671,11 +27671,12 @@
             6. If any errors occur during the process, logs the errors and updates the quote detail status accordingly.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForMobility(System.Int32,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForMobility(System.Int32,System.String,System.String)">
             <summary>
             Queries the CMS API for Mobility product details, filters the response, and saves the filtered results to the database.
             </summary>
             <param name="quoteRequestLocationProductId">The Quote Request Location Product ID for which the CMS API is queried.</param>
+            <param name="productDesc"> ProductDesc is Mobility ProductDesc from Quote </param>
             <param name="conversionType">The type of conversion for the data plan (either "New Install" or "Conversion").</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
         </member>

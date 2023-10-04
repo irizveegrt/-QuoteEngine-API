@@ -21,7 +21,7 @@ namespace Domain.Model
             ProductLayer = rhs.ProductLayer;
             ProductType = rhs.ProductType;
             ProductAccessType = rhs.ProductAccessType;
-            ProductAccessSubType = rhs.ProductAccessSubType;
+            AccessSubType = rhs.AccessSubType;
             ProductElementType = rhs.ProductElementType;
             VendorName = rhs.VendorName;
             Term = rhs.Term;
@@ -44,7 +44,7 @@ namespace Domain.Model
             ProductLayer = NaToNull(cmsProductDetailsDto.CMSProductLayer);
             ProductType = NaToNull(cmsProductDetailsDto.CMSProductType);
             ProductAccessType = NaToNull(cmsProductDetailsDto.ProductGroup);
-            ProductAccessSubType = null;
+            AccessSubType = null;
             ProductElementType = NaToNull(cmsProductDetailsDto.CMSProductElementType);
             VendorName = NaToNull(cmsProductDetailsDto.VendorName);
             Term = NaToNull(cmsProductDetailsDto.ContractTerm);
@@ -86,7 +86,7 @@ namespace Domain.Model
         /// <summary>
         /// Gets or sets the product access subtype.
         /// </summary>
-        public string ProductAccessSubType { get; set; }
+        public string AccessSubType { get; set; }
 
         /// <summary>
         /// Gets or sets the product element type.
@@ -182,5 +182,10 @@ namespace Domain.Model
         /// Gets or sets the order type.
         /// </summary>
         public string OrderType { get; set; }
+
+        /// <summary>
+        /// ContractType for Mobility
+        /// </summary>
+        public string ContractType { get; set; }
     }
 }
