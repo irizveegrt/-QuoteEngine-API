@@ -17,10 +17,11 @@ namespace StandardAddressAPI.Mapper
 			CreateMap<AddressStandardizeResponseEvent, Address>();
 			CreateMap<StandardAddressResponse, AddressStandardizeResponseEvent>();
 			CreateMap<AddressStandardizeResponseEventList, List<StandardAddressResponse>>();
-			
-			// TODO: resolve to command pattern
-			//CreateMap<AddressStandardizeEventList, AddressStandardizeEventList>().ReverseMap();
-		}
+            CreateMap<AddressStandardizeEvent, AddressStandardizeResponseEvent>();
+
+            // TODO: resolve to command pattern
+            //CreateMap<AddressStandardizeEventList, AddressStandardizeEventList>().ReverseMap();
+        }
 		//public AddressStandardizeProfile()
 		//{
 		//	// TODO: resolve to command pattern
