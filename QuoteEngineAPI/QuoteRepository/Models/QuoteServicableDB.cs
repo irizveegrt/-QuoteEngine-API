@@ -129,6 +129,16 @@ namespace DomainQE.Models
         /// Gets or sets the zip code of the location.
         /// </summary>
         public string zip { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country Code of the address, IE: USA, CA
+        /// </summary>
+        public string country { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country Name of the address, IE: United States of America, Canada
+        /// </summary>
+        public string countryName { get; set; }
     }
 
     /// <summary>

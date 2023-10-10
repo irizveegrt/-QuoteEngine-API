@@ -1136,8 +1136,10 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							street2 = item.StandardizedAddress2,
                             city = item.StandardizedCity, //City,
 							state = item.StandardizedState, //State,
-							zip = item.StandardizedZipCode //item.ZipCode
-						},
+							zip = item.StandardizedZipCode, //item.ZipCode
+                            country = item.StandardizedCountry,
+                            countryName = item.StandardizedCountryName
+                        },
 						product = new Models.Product_DB()
 						{
 							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
