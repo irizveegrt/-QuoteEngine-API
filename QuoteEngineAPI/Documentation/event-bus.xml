@@ -244,6 +244,11 @@
             Gets or sets the country code of the address.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.CountryName">
+            <summary>
+            Gets or sets the Country Name of the address, IE: United States of America, Canada
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.Results">
             <summary>
             Gets or sets the results of the address standardization operation.
