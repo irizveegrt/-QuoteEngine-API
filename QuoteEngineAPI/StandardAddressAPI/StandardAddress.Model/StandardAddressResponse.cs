@@ -114,5 +114,10 @@ namespace StandardAddress.Model
         /// Gets or sets the Country Code of the address, IE: USA, CA
         /// </summary>
         public string CountryCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country Name of the address, IE: United States of America, Canada
+        /// </summary>
+        public string CountryName { get; set; }
     }
 }
