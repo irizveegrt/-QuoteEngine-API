@@ -1455,8 +1455,8 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.OrderType = null;
 
                             //Adding in collection
-                            cmsRequestDataPlan.DownloadSpeedInKb = cmsProductDetailsDto.DownloadSpeedInKbps;
-                            cmsRequestDataPlan.UploadSpeedInKb = cmsProductDetailsDto.UploadSpeedInKbps;
+                            cmsRequestDataPlan.DownloadSpeedInKb = cmsProductDetailsDto.DownloadSpeedInKbps; //notUsed in CMS query
+                            cmsRequestDataPlan.UploadSpeedInKb = cmsProductDetailsDto.UploadSpeedInKbps;//notUsed in CMS query
                             cmsRequestsData.Add((cmsRequestDataPlan, false, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
 
