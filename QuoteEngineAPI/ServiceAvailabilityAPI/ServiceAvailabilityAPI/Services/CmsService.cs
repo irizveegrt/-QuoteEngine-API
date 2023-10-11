@@ -1438,7 +1438,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Collect DataPlan
                         if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
-                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
+                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
@@ -1455,12 +1455,14 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.OrderType = null;
 
                             //Adding in collection
+                            cmsRequestDataPlan.DownloadSpeedInKb = cmsProductDetailsDto.DownloadSpeedInKbps;
+                            cmsRequestDataPlan.UploadSpeedInKb = cmsProductDetailsDto.UploadSpeedInKbps;
                             cmsRequestsData.Add((cmsRequestDataPlan, false, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
 
                         }
                         else if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase)
-                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
+                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
