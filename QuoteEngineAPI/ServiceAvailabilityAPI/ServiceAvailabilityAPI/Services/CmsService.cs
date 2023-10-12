@@ -216,7 +216,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
@@ -514,7 +514,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
@@ -1437,8 +1437,8 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter: update from above db resultset
 
                         //Collect DataPlan
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
-                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase)
+                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
@@ -1450,17 +1450,19 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                           cmsRequestDataPlan.ContractType = "Quote Book";
+                            cmsRequestDataPlan.ContractType = "Quote Book";
 
                             cmsRequestDataPlan.OrderType = null;
 
                             //Adding in collection
+                            cmsRequestDataPlan.DownloadSpeedInKb = cmsProductDetailsDto.DownloadSpeedInKbps; //notUsed in CMS query
+                            cmsRequestDataPlan.UploadSpeedInKb = cmsProductDetailsDto.UploadSpeedInKbps;//notUsed in CMS query
                             cmsRequestsData.Add((cmsRequestDataPlan, false, (Unit: dataPlanUnit, Value: dataPlanValue)));
                             cmsApiRequestsDataPlan.Add(cmsRequestDataPlan);
 
                         }
                         else if (cmsProductDetailsDto.ProductDesc.Contains("Data", StringComparison.InvariantCultureIgnoreCase)
-                            && cmsProductDetailsDto.ProductType.Equals("Data", StringComparison.InvariantCultureIgnoreCase))
+                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
@@ -1482,7 +1484,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                if(cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR", StringComparison.InvariantCultureIgnoreCase) )
+                                if (cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     cmsRequestDataPlan.OrderType = conversionType ?? null;
                                     if (!string.IsNullOrEmpty(dataPlanUnit))
@@ -1494,15 +1496,15 @@ namespace ServiceAvailabilityAPI.Services
                                         }
                                     }
                                 }
-                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot",StringComparison.InvariantCultureIgnoreCase)) //: only for Wireless Data
+                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase)) //: only for Wireless Data
                                 {
                                     // Use VolumeMin and VolumeMax in response
                                     cmsRequestDataPlan.OrderType = null;
                                     //cmsRequestDataPlan.DataPlanValue = null;
-                                    
+
                                 }
 
-                                
+
                             }
 
                             if (cmsProductDetailsDto.VendorName.Equals("VPP"))
@@ -1610,7 +1612,7 @@ namespace ServiceAvailabilityAPI.Services
                                             dtoDataPlan.Add(singleItem); // : CostUnit here is always 'Fixed'
                                         }
                                     }
-                                    else if(item.request.ProductAccessType.Equals("Cellular", StringComparison.InvariantCultureIgnoreCase)) //: is Data but can be 'Wireless Data'  OR 'Wireless Voice & Data'
+                                    else if (item.request.ProductAccessType.Equals("Cellular", StringComparison.InvariantCultureIgnoreCase)) //: is Data but can be 'Wireless Data'  OR 'Wireless Voice & Data'
                                     {
                                         //TO Test to Confirm: //CostUnit: seeing onlu FIXED
                                         singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
@@ -1623,26 +1625,26 @@ namespace ServiceAvailabilityAPI.Services
                                                 singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
                                                 dataPlanValue >= 20)
                                             {
-                                                singleItem.Cost = dataPlanValue * singleItem.Cost; 
+                                                singleItem.Cost = dataPlanValue * singleItem.Cost;
                                             }
-                                            dtoDataPlan.Add(singleItem); 
+                                            dtoDataPlan.Add(singleItem);
                                         }
                                     }
                                     else if (item.request.ProductAccessType.Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase))//: is Data , will be only 'Wireless Data' 
                                     {
                                         //CostUnit: GB+ FIXED
-                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit .Equals("GB") ).ToList();
+                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit.Equals("GB")).ToList();
 
                                         if (item.request.VendorName.Equals("VPP"))
                                         {
-                                            if(string.IsNullOrEmpty(VPP_ProductDesc))
+                                            if (string.IsNullOrEmpty(VPP_ProductDesc))
                                                 singleItem = _lstItems.Where(x => x.AccessSubType == null).FirstOrDefault();
                                             else
-                                                singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && ( dataPlanValue >= x.VolumeMin)).FirstOrDefault();
+                                                singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && (dataPlanValue >= x.VolumeMin)).FirstOrDefault();
                                         }
                                         else if (item.request.VendorName.Equals("EOD"))
                                         {
-                                            singleItem = _lstItems.Where(x => (x.VolumeMin >0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
+                                            singleItem = _lstItems.Where(x => (x.VolumeMin > 0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
 
                                         }
                                         else
@@ -1771,9 +1773,11 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = cmsProductDetailsDto.CMSProductType,
                                 ProductAccessType = null,
                                 ProductElementType = null,
-                                State = null, //commented, in future might need getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
-                                DensityZone = null, //getStateIlecByTN.DensityZone,
-                                OperatingCompanyNumber = getStateIlecByTN.OCN
+                                State = cmsProductDetailsDto.StateCode, //  == getStateIlecByTN.StateCode)
+                                DensityZone = null, //getStateIlecByTN.DensityZone - filtering in response
+                                OperatingCompanyNumber = getStateIlecByTN.OCN ,
+                                ContractType ="Quote Book"
+
                             };
 
                             if (string.IsNullOrEmpty(vendorName))
@@ -1801,10 +1805,10 @@ namespace ServiceAvailabilityAPI.Services
 
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
-                        //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
-
-                        //Rule: ProductElementType should be only Port, Loop or Loop & port 
+                        //Rule1:ProductName logic - Only required is Wholesale Access Line
+                        dto.RemoveAll(s => s.ProductName.ToUpper() != "WHOLESALE ACCESS LINE");
+                        
+                        //Rule2: ProductElementType should be ONLY Port, Loop or Loop & port 
                         dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port");
 
                         if (dto.Count == 0)
@@ -1816,21 +1820,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         
                         List<CmsApiResponse> items = new();
-                        // Rule: For listed carriers, do not filter by state
-                        if (!string.IsNullOrEmpty(vendorName) && 
-                                (vendorName.Contains("Windstream", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("METRONET", StringComparison.InvariantCultureIgnoreCase) ||
-                                vendorName.Contains("BRIGHTSPEED", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("ALASKA COMMUNICATIONS", StringComparison.InvariantCultureIgnoreCase) ||
-                                vendorName.Contains("Shentel", StringComparison.InvariantCultureIgnoreCase)))
-                        {
-                            items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).ToList();
-                        }
-                        //Rule: Filter by DensityZone, if not found use DensityNull = null
-                        else
-                        {
-                            items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
-                            || (s.DensityZone == getStateIlecByTN.DensityZone && s.State == null))
-                            .ToList();
-                        }
+                        //Rule3: Filter by DensityZone, if not found use DensityNull = null
+                        items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone)).ToList();
+                        
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();
