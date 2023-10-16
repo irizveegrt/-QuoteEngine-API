@@ -110,5 +110,10 @@ namespace Domain.Model
         /// Gets or sets the market of the product.
         /// </summary>
         public string Market { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country for the product, eg: US or Canada.
+        /// </summary>
+        public string Country { get; set; }
     }
 }

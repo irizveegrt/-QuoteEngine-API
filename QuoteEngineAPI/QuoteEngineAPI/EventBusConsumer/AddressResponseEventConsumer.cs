@@ -426,6 +426,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                    Street = item_BB.location.street,
                                                    Street2 = item_BB.location.street2,
                                                    Zip = item_BB.location.zip,
+                                                   Country = item_BB.location.country,
+                                                   CountryName = item_BB.location.countryName,
                                                    Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                    IPQty = item_BB.product.IpQuantity ?? ""
                                                },
@@ -446,6 +448,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                     Street = item_BB.location.street,
                                                     Street2 = item_BB.location.street2,
                                                     Zip = item_BB.location.zip,
+                                                    Country = item_BB.location.country,
+                                                    CountryName = item_BB.location.countryName,
                                                     Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                     IPQty = item_BB.product.IpQuantity ?? ""
                                                 }
