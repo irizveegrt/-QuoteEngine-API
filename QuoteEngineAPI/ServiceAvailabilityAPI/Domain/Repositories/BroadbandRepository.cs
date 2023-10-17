@@ -299,7 +299,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
-					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
@@ -435,7 +435,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlag]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlag]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						DataTable dataTable = new DataTable();
 						dataTable.Columns.Add("ID", typeof(int));
@@ -471,7 +471,7 @@ namespace ServiceAvailabilityAPI.Repositories
             catch (NullReferenceException ex)
             {
                 requestId = -1;
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (197344ea-3f5f-437c-8469-4cf3a9674a30) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (FED8CB3C-965D-4A0B-8611-77BBAAF1384D) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 return requestId;
             }
@@ -508,7 +508,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
