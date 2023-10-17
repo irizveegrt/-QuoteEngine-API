@@ -248,7 +248,8 @@ namespace ServiceAvailabilityAPI.Repositories
 									CarrierMaxUploadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxUploadSpeed"),
 
 									State = sqlDataReader.GetStringEx("State"),
-									ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
+                                    Country = sqlDataReader.GetStringEx("Country"),
+                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
 									GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),

@@ -339,7 +339,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
+                               zip=item_DIA.location.zip,
+                               country=item_DIA.location.countryName
                            } },
 
                                             terms = item_DIA.product.Term
@@ -381,7 +382,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
+                               zip=item_DIA.location.zip,
+                               country=item_DIA.location.countryName
                            } },
 
                                             terms = item_DIA.product.Term
@@ -424,6 +426,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                    Street = item_BB.location.street,
                                                    Street2 = item_BB.location.street2,
                                                    Zip = item_BB.location.zip,
+                                                   Country = item_BB.location.country,
+                                                   CountryName = item_BB.location.countryName,
                                                    Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                    IPQty = item_BB.product.IpQuantity ?? ""
                                                },
@@ -444,6 +448,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                     Street = item_BB.location.street,
                                                     Street2 = item_BB.location.street2,
                                                     Zip = item_BB.location.zip,
+                                                    Country = item_BB.location.country,
+                                                    CountryName = item_BB.location.countryName,
                                                     Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                     IPQty = item_BB.product.IpQuantity ?? ""
                                                 }

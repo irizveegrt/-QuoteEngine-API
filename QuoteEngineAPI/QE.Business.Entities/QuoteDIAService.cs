@@ -109,6 +109,11 @@ namespace QE.Business.Entities
         /// Gets or sets the zip code.
         /// </summary>
         public string zip { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country of the address, IE: CA or Canada
+        /// </summary>
+        public string country { get; set; }
     }
 
     #region MSResponse - Post Response
