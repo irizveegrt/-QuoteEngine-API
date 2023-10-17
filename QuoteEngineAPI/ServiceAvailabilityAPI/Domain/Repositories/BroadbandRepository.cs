@@ -300,7 +300,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
-					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
@@ -436,7 +436,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlag]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlag]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						DataTable dataTable = new DataTable();
 						dataTable.Columns.Add("ID", typeof(int));
@@ -472,7 +472,7 @@ namespace ServiceAvailabilityAPI.Repositories
             catch (NullReferenceException ex)
             {
                 requestId = -1;
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (197344ea-3f5f-437c-8469-4cf3a9674a30) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (FED8CB3C-965D-4A0B-8611-77BBAAF1384D) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 return requestId;
             }
@@ -509,7 +509,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
 
-					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+					using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
@@ -851,44 +851,44 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,
 		/// and adds the DataTable and other required parameters to the SqlCommand object. It also handles specific conditions for the GRID product type.
 		/// </remarks>
-		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping, string productType )
-		{
-			#region Create dataTable
+		protected SqlParameter AppendParameters_BuildingSilver(SqlCommand sqlCommand, BuildingSilverResponseDto buildingSilverResponseDto, IEnumerable<ProviderMappingDto> providerMapping, string productType)
+        {
+            #region Create dataTable
             DataTable dataTable = new DataTable();
-			dataTable.Columns.Add("RequestID", typeof(int));
-			dataTable.Columns.Add("QuoteLocationID", typeof(int));
-			dataTable.Columns.Add("Address", typeof(string));
-			dataTable.Columns.Add("City", typeof(string));
-			dataTable.Columns.Add("State", typeof(string));
-			dataTable.Columns.Add("ZipCode", typeof(string));
-			dataTable.Columns.Add("MsaName", typeof(string));
-			dataTable.Columns.Add("Latitude", typeof(decimal));
-			dataTable.Columns.Add("Longitude", typeof(decimal));
-			dataTable.Columns.Add("BuildingCategory", typeof(string));
-			dataTable.Columns.Add("NetworkBuildStatus", typeof(string));
-			dataTable.Columns.Add("BuildingConnectionStatus", typeof(string));
-			dataTable.Columns.Add("ClliCode", typeof(string));
-			dataTable.Columns.Add("LataName", typeof(string));
-			dataTable.Columns.Add("AccessMedia", typeof(string));
-			dataTable.Columns.Add("Provider", typeof(string));
-			dataTable.Columns.Add("CustomProduct", typeof(string));
+            dataTable.Columns.Add("RequestID", typeof(int));
+            dataTable.Columns.Add("QuoteLocationID", typeof(int));
+            dataTable.Columns.Add("Address", typeof(string));
+            dataTable.Columns.Add("City", typeof(string));
+            dataTable.Columns.Add("State", typeof(string));
+            dataTable.Columns.Add("ZipCode", typeof(string));
+            dataTable.Columns.Add("MsaName", typeof(string));
+            dataTable.Columns.Add("Latitude", typeof(decimal));
+            dataTable.Columns.Add("Longitude", typeof(decimal));
+            dataTable.Columns.Add("BuildingCategory", typeof(string));
+            dataTable.Columns.Add("NetworkBuildStatus", typeof(string));
+            dataTable.Columns.Add("BuildingConnectionStatus", typeof(string));
+            dataTable.Columns.Add("ClliCode", typeof(string));
+            dataTable.Columns.Add("LataName", typeof(string));
+            dataTable.Columns.Add("AccessMedia", typeof(string));
+            dataTable.Columns.Add("Provider", typeof(string));
+            dataTable.Columns.Add("CustomProduct", typeof(string));
 
-			dataTable.Columns.Add("NPA", typeof(string));
-			dataTable.Columns.Add("NXX", typeof(string));
-			dataTable.Columns.Add("BuildingSilverUniqueKey", typeof(string));
-			dataTable.Columns.Add("BuildingSilverLocationID", typeof(string));
+            dataTable.Columns.Add("NPA", typeof(string));
+            dataTable.Columns.Add("NXX", typeof(string));
+            dataTable.Columns.Add("BuildingSilverUniqueKey", typeof(string));
+            dataTable.Columns.Add("BuildingSilverLocationID", typeof(string));
 
-			dataTable.Columns.Add("GraniteProductFamily", typeof(string));
-			dataTable.Columns.Add("GraniteProductType", typeof(string));
-			dataTable.Columns.Add("GraniteProductDescription", typeof(string));
-			dataTable.Columns.Add("GraniteProductGroup", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail1", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail2", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail3", typeof(string));
-			dataTable.Columns.Add("GraniteAccessType", typeof(string));
-			dataTable.Columns.Add("GraniteVendor", typeof(string));
-			dataTable.Columns.Add("GraniteSpeed", typeof(string));
-			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
+            dataTable.Columns.Add("GraniteProductFamily", typeof(string));
+            dataTable.Columns.Add("GraniteProductType", typeof(string));
+            dataTable.Columns.Add("GraniteProductDescription", typeof(string));
+            dataTable.Columns.Add("GraniteProductGroup", typeof(string));
+            dataTable.Columns.Add("GraniteProductDetail1", typeof(string));
+            dataTable.Columns.Add("GraniteProductDetail2", typeof(string));
+            dataTable.Columns.Add("GraniteProductDetail3", typeof(string));
+            dataTable.Columns.Add("GraniteAccessType", typeof(string));
+            dataTable.Columns.Add("GraniteVendor", typeof(string));
+            dataTable.Columns.Add("GraniteSpeed", typeof(string));
+            dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
             dataTable.Columns.Add("BuildingName", typeof(string));
             dataTable.Columns.Add("ReadFlag", typeof(string));
 
@@ -897,84 +897,95 @@ namespace ServiceAvailabilityAPI.Repositories
 
             void AddDataRow(ProviderMappingDto providerMap, BuildingSilverApiResponseResult bsResult)
             {
-				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
+                var row = dataTable.NewRow(); dataTable.Rows.Add(row);
 
-				row["RequestID"] = buildingSilverResponseDto.RequestId;
-				row["QuoteLocationID"] = buildingSilverResponseDto.QuoteRequestLocationId;
+                row["RequestID"] = buildingSilverResponseDto.RequestId;
+                row["QuoteLocationID"] = buildingSilverResponseDto.QuoteRequestLocationId;
 
-				row["Address"] = bsResult.street;
-				row["City"] = bsResult.city;
-				row["State"] = GetStateByName(bsResult.state.Trim());
-				row["ZipCode"] = bsResult.postal;
-				row["MsaName"] = bsResult.msaname;
-				row["Latitude"] = bsResult.latitude;
-				row["Longitude"] = bsResult.longitude;
-				row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
-				row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
-				row["BuildingConnectionStatus"] = bsResult.buildingConnectionStatus;
-				row["ClliCode"] = bsResult.cllicode;
-				row["LataName"] = bsResult.lata;
+                row["Address"] = bsResult.street;
+                row["City"] = bsResult.city;
+                row["State"] = GetStateByName(bsResult.state.Trim());
+                row["ZipCode"] = bsResult.postal;
+                row["MsaName"] = bsResult.msaname;
+                row["Latitude"] = bsResult.latitude;
+                row["Longitude"] = bsResult.longitude;
+                row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
+                row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
+                row["BuildingConnectionStatus"] = bsResult.buildingConnectionStatus;
+                row["ClliCode"] = bsResult.cllicode;
+                row["LataName"] = bsResult.lata;
 
-				row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
-				row["Provider"] = bsResult.provider;
-				row["CustomProduct"] = providerMap.CustomProducts;
+                row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
+                row["Provider"] = bsResult.provider;
+                row["CustomProduct"] = providerMap.CustomProducts;
 
-				row["NPA"] = bsResult.npa;
-				row["NXX"] = bsResult.nxx;
-				row["BuildingSilverUniqueKey"] = bsResult.uniqueKey;
-				row["BuildingSilverLocationID"] = bsResult.globalLocationId;
+                row["NPA"] = bsResult.npa;
+                row["NXX"] = bsResult.nxx;
+                row["BuildingSilverUniqueKey"] = bsResult.uniqueKey;
+                row["BuildingSilverLocationID"] = bsResult.globalLocationId;
 
-				row["GraniteAccessType"] = providerMap.GraniteAccessType;
-				row["GraniteVendor"] = providerMap.GraniteProvider;
-				row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
+                row["GraniteAccessType"] = providerMap.GraniteAccessType;
+                row["GraniteVendor"] = providerMap.GraniteProvider;
+                row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
 
                 // GRID Proper    ~ !bsResult.buildingname.StartsWith("CMTU")
                 // GRID Expansion ~ bsResult.buildingname.StartsWith("CMTU")) 
-                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") 
+                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     row["BuildingName"] = bsResult.buildingname;
-					row["ReadFlag"] = "t";                    
+                    row["ReadFlag"] = "t";
                 }
 
             }
-
+            bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
-			{
-				
-				var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider?.ToLower()
-				&& bsResult.accessMediums != null && p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower()
-				&& ( (bsResult.customField == null || string.IsNullOrEmpty(bsResult.customField.customproducts)) ? true 
-				: p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower())  /* check customeProduct too if not Null*/
-				).FirstOrDefault();
-				
-				if (providerMap == null)
-				{
-					continue;
-				}
+            {
 
-				_logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
-					+ (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
+                var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider?.ToLower()
+                && bsResult.accessMediums != null && p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower()
+                && ((bsResult.customField == null || string.IsNullOrEmpty(bsResult.customField.customproducts)) ? true
+                : p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower())  /* check customeProduct too if not Null*/
+                ).FirstOrDefault();
+
+                if (providerMap == null)
+                {
+                    continue;
+                }
+
+                _logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
+                    + (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
+
 
                 //Skip Adding Provider other than Granite Tel for Grid
-                if ( productType == "GRID" && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
-				{
+                if (productType == "GRID" && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
+                {
                     _logger.LogWarning("Provider already accounted for BS [\" + bsResult.provider + \"] is not Grid eligible");
-                    continue; 
-				}
-    
-				AddDataRow(providerMap, bsResult);
-			}
-                
+                    continue;
+                }
 
-			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
+                if (blnGraniteTelcomAdded && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
+                {
+                    _logger.LogWarning("GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" + bsResult.provider + \"] ");
+                    continue;
+                }
+
+                AddDataRow(providerMap, bsResult);
+
+                //Mark exists of GRANITE TELECOMMUNICATIONS LLC
+                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                    blnGraniteTelcomAdded = true;
+            }
+
+
+            sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
             sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-			SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-			sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 
-			return errInfoOut;
-		}
+            return errInfoOut;
+        }
 
         /// <summary>
 		/// Appends parameters to a SqlCommand object, populates a DataTable with the provided CmsApiResponseWrapper data, and adds the DataTable as a parameter to the SqlCommand.

@@ -216,7 +216,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
@@ -514,7 +514,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
@@ -1773,9 +1773,11 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductType = cmsProductDetailsDto.CMSProductType,
                                 ProductAccessType = null,
                                 ProductElementType = null,
-                                State = null, //commented, in future might need getStateIlecByTN.StateCode ?? serviceAvailabilityPOTSResponseEvent.QuoteLocationState,
-                                DensityZone = null, //getStateIlecByTN.DensityZone,
-                                OperatingCompanyNumber = getStateIlecByTN.OCN
+                                State = cmsProductDetailsDto.StateCode, //  == getStateIlecByTN.StateCode)
+                                DensityZone = null, //getStateIlecByTN.DensityZone - filtering in response
+                                OperatingCompanyNumber = getStateIlecByTN.OCN,
+                                ContractType = "Quote Book"
+
                             };
 
                             if (string.IsNullOrEmpty(vendorName))
@@ -1803,10 +1805,10 @@ namespace ServiceAvailabilityAPI.Services
 
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
-                        //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                        dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                        //Rule1:ProductName logic - Only required is Wholesale Access Line
+                        dto.RemoveAll(s => s.ProductName.ToUpper() != "WHOLESALE ACCESS LINE");
 
-                        //Rule: ProductElementType should be only Port, Loop or Loop & port 
+                        //Rule2: ProductElementType should be ONLY Port, Loop or Loop & port 
                         dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port");
 
                         if (dto.Count == 0)
@@ -1816,23 +1818,11 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
 
-                        
+
                         List<CmsApiResponse> items = new();
-                        // Rule: For listed carriers, do not filter by state
-                        if (!string.IsNullOrEmpty(vendorName) && 
-                                (vendorName.Contains("Windstream", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("METRONET", StringComparison.InvariantCultureIgnoreCase) ||
-                                vendorName.Contains("BRIGHTSPEED", StringComparison.InvariantCultureIgnoreCase) || vendorName.Contains("ALASKA COMMUNICATIONS", StringComparison.InvariantCultureIgnoreCase) ||
-                                vendorName.Contains("Shentel", StringComparison.InvariantCultureIgnoreCase)))
-                        {
-                            items = dto.Where(s => s.DensityZone == getStateIlecByTN.DensityZone).ToList();
-                        }
-                        //Rule: Filter by DensityZone, if not found use DensityNull = null
-                        else
-                        {
-                            items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone && s.State == getStateIlecByTN.StateCode)
-                            || (s.DensityZone == getStateIlecByTN.DensityZone && s.State == null))
-                            .ToList();
-                        }
+                        //Rule3: Filter by DensityZone, if not found use DensityNull = null
+                        items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone)).ToList();
+
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();
