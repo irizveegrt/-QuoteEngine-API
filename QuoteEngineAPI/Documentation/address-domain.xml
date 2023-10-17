@@ -1513,6 +1513,11 @@
             Gets or sets the market of the product.
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.Country">
+            <summary>
+            Gets or sets the Country for the product, eg: US or Canada.
+            </summary>
+        </member>
         <member name="T:Domain.Model.PimRequest">
             <summary>
             The PimRequest class is used to create a new instance of a PIM (Product Information Management) search request.

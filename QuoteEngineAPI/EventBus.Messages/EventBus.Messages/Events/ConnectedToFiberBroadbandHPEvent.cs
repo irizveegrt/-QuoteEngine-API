@@ -147,9 +147,17 @@ namespace EventBus.Messages.Events
         /// Gets or sets the Country property. This property represents the country of the location.
         /// </summary>
         /// <returns>
-        /// The country of the location.
+        /// The country of the location, eg: CA, USA
         /// </returns>
         public string Country { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country Name property. This property represents the country of the location.
+        /// </summary>
+        /// <returns>
+        /// The country of the location, eg: Canada or United States of America.
+        /// </returns>
+        public string CountryName { get; set; }
 
         /// <summary>
         /// Gets or sets the Zip property. This property represents the zip code of the location.
@@ -174,5 +182,7 @@ namespace EventBus.Messages.Events
         /// The quantity of IP addresses at the location.
         /// </returns>
         public string IPQty { get; set; }
+
+        
     }
 }

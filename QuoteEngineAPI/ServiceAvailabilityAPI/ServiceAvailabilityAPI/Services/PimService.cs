@@ -943,6 +943,7 @@ namespace ServiceAvailabilityAPI.Services
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
@@ -1100,7 +1101,8 @@ namespace ServiceAvailabilityAPI.Services
                         ContractTerm = _term,
                         //added market for Windstream pricing Tiers
                         Market = marketType == null || !CarrierByMarket.Contains(itemGrtVendor) ? item.Market : marketType.MarketType,
-                        CostLevelTier = itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null
+                        CostLevelTier = itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null,
+                        Country=item.Country
                     });
 
 
@@ -1122,6 +1124,7 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDetail2 = "IP BLOCK",
                                     VendorName = itemGrtVendor,
                                     ContractTerm = _term,
+                                    Country = item.Country
                                 });
                         }
                         else
@@ -1142,7 +1145,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ContractTerm = _term,
                                     //Get IpQuantity = item.A3IpQuantity or lower than this
 
-                                    StateCode = item.State
+                                    StateCode = item.State,
+                                    Country = item.Country
                                     //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
 
                                 });
@@ -1164,7 +1168,8 @@ namespace ServiceAvailabilityAPI.Services
                                       ProductDetail2 = "INSTALLATION",
                                       VendorName = itemGrtVendor, //item.GraniteVendor,
                                       ContractTerm = _term,
-                                      ProductAlias = null
+                                      ProductAlias = null,
+                                      Country = item.Country
                                   });
 
 
@@ -1181,7 +1186,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "DEVICE",
                             VendorName = itemGrtVendor, //item.GraniteVendor,
                             ContractTerm = _term,
-                            ProductCode = "BB-MO-001"
+                            ProductCode = item.Country.Equals("Canada", StringComparison.InvariantCultureIgnoreCase) ? "BB_MO-001" : "BB-MO-001",
+                            Country = item.Country
                         });
 
                     //5: Edgeboot bundle
@@ -1204,7 +1210,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDesc = "Managed PDU",
                                     ProductDetail1 = "MANAGED SERVICES",
                                     ProductCodeDesc = "EDGEBOOT",
-                                    ContractTerm = "3 YR"
+                                    ContractTerm = "3 YR",
+                                    Country = item.Country
                                 });
 
                             //6. Equipment (Default)
@@ -1218,7 +1225,8 @@ namespace ServiceAvailabilityAPI.Services
                                     AccessType = "N/A",
                                     ProductDesc = "Managed PDU",
                                     ProductDetail1 = "DEVICE",
-                                    ProductCode = "EDGEBOOT"
+                                    ProductCode = "EDGEBOOT",
+                                    Country = item.Country
                                 });
 
                             // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
@@ -1235,7 +1243,8 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDesc = "Managed PDU",
                                     ProductDetail1 = "MANAGED SERVICES",
                                     ProductCodeDesc = "EDGEBOOT PORT",
-                                    ContractTerm = "3 YR"
+                                    ContractTerm = "3 YR",
+                                    Country = item.Country
                                 });
                             }
                         }
@@ -1290,6 +1299,7 @@ namespace ServiceAvailabilityAPI.Services
                     VendorName = item.GraniteVendor,
                     ContractTerm = _term,
                     Market = item.Market,
+                    Country = item.Country
                     // Filter in response ProductAlias= item.GraniteProductAlias and Speed
                 });
 
@@ -1310,7 +1320,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail2 = "IP BLOCK",
                             VendorName = item.GraniteVendor, //item.GraniteVendor,
                             ContractTerm = _term,
-                            StateCode = item.State
+                            StateCode = item.State,
+                            Country = item.Country
                             //Get IpQuantity = item.A3IpQuantity or lower than this
                             // ProductAlias = null : Filter in Response
                         });
@@ -1330,7 +1341,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = item.IpType,
                             ProductDetail2 = "INSTALLATION",
                             VendorName = item.GraniteVendor,
-                            ContractTerm = _term
+                            ContractTerm = _term,
+                            Country = item.Country
                             // ProductAlias = null : Filter in Response
                         });
                 }
@@ -1346,7 +1358,8 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "DEVICE",
                         VendorName = item.GraniteVendor,
                         ContractTerm = _term,
-                        ProductCode = item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : "BB-MO-001"
+                        ProductCode =  item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : item.Country.Equals("Canada", StringComparison.InvariantCultureIgnoreCase) ? "BB_MO-001" : "BB-MO-001",
+                        Country = item.Country
                         // ProductAlias = null : Filter in Response
                     });
 
@@ -1366,7 +1379,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDesc = "Managed PDU",
                             ProductDetail1 = "MANAGED SERVICES",
                             ProductCodeDesc = "EDGEBOOT",
-                            ContractTerm = "3 YR"
+                            ContractTerm = "3 YR",
+                            Country = item.Country
                         });
 
                     //6. Equipment (Default)
@@ -1380,7 +1394,8 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = "N/A",
                             ProductDesc = "Managed PDU",
                             ProductDetail1 = "DEVICE",
-                            ProductCode = "EDGEBOOT"
+                            ProductCode = "EDGEBOOT",
+                            Country = item.Country
                         });
 
                     // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
@@ -1397,7 +1412,8 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDesc = "Managed PDU",
                             ProductDetail1 = "MANAGED SERVICES",
                             ProductCodeDesc = "EDGEBOOT PORT",
-                            ContractTerm = "3 YR"
+                            ContractTerm = "3 YR",
+                            Country = item.Country
                         });
                     }
                 }
