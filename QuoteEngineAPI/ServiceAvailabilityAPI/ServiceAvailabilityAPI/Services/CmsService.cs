@@ -216,7 +216,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
@@ -514,7 +514,7 @@ namespace ServiceAvailabilityAPI.Services
                             List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                             //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
-                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" && s.ProductName == "CTWI - TELEWORKER");
+                            dto.RemoveAll(s => s.ProductName == "TELEWORKER" || s.ProductName == "CTWI - TELEWORKER");
 
                             //Rule for Spectrum: User Story 43691: Serviceability Provider: [BB]Filter NEW order type for BB Cost
                             dto.RemoveAll(c => c.VendorName.ToUpper() == "SPECTRUM" && c.OrderType?.ToUpper() != "NEW");
