@@ -71,6 +71,11 @@ namespace EventBus.Messages.Events
         public string CountryCode { get; set; }
 
         /// <summary>
+        /// Gets or sets the Country Name of the address, IE: United States of America, Canada
+        /// </summary>
+        public string CountryName { get; set; }
+
+        /// <summary>
         /// Gets or sets the results of the address standardization operation.
         /// </summary>
         public string Results { get; set; }

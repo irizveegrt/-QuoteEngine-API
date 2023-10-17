@@ -339,7 +339,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
+                               zip=item_DIA.location.zip,
+                               country=item_DIA.location.countryName
                            } },
 
                                             terms = item_DIA.product.Term
@@ -381,7 +382,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                street=item_DIA.location.street,
                                city= item_DIA.location.city,
                                state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
+                               zip=item_DIA.location.zip,
+                               country=item_DIA.location.countryName
                            } },
 
                                             terms = item_DIA.product.Term

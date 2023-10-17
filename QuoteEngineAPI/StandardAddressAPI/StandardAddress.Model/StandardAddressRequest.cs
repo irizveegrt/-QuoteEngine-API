@@ -34,7 +34,7 @@ namespace StandardAddress.Model
         /// <summary>
         /// The additional columns to be included in the request.
         /// </summary>
-        public string Columns = "AddressHouseNumber,AddressStreetName,AddressStreetSuffix,AddressPreDirection,AddressPostDirection,AddressSuiteName,AddressSuiteNumber,AddressExtras,Suite,CountryCode";
+        public string Columns = "AddressHouseNumber,AddressStreetName,AddressStreetSuffix,AddressPreDirection,AddressPostDirection,AddressSuiteName,AddressSuiteNumber,AddressExtras,Suite,CountryCode,CountryName";
 
         /// <summary>
         /// The records to be included in the request. Defaults to a single, empty Address.

@@ -208,7 +208,8 @@ namespace StandardAddressDataAccess
 				drow["State"] = item.State;
 				drow["ZipCode"] = item.PostalCode;
 				drow["Country"] = item.CountryCode;
-				drow["Notes"] = item.Results;
+                drow["CountryName"] = item.CountryName;
+                drow["Notes"] = item.Results;
 				drow["ErrorMessage"] = GetResultCodeTranslated(item.Results);
 
                 drow["HouseNumber"] = item.AddressHouseNumber;
@@ -267,6 +268,7 @@ namespace StandardAddressDataAccess
 			dt.Columns.Add("State", typeof(string));
 			dt.Columns.Add("ZipCode", typeof(string));
             dt.Columns.Add("Country", typeof(string));
+            dt.Columns.Add("CountryName", typeof(string));
             dt.Columns.Add("IsValidAddress", typeof(string));  //bit
 			dt.Columns.Add("Notes", typeof(string));
 			dt.Columns.Add("ErrorMessage", typeof(string));
