@@ -298,6 +298,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestG360Event by processing the request, invoking necessary API calls,
+        /// and publishing the response to a specified queue.
+        /// </summary>
+        /// <param name="context">The ConsumeContext object containing the ServiceAvailabilityDIARequestG360Event message.</param>
+        /// <remarks>
+        /// This function performs the following steps:
+        /// 1. Logs entry and initialization.
+        /// 2. Creates a ServiceAvailabilityDIAResponseEvent object with required data from the context message.
+        /// 3. Calls MS Post RFQ API and updates the returnEventData object.
+        /// 4. If the response from MS Post is not null, calls MS Get RFQ API and updates the returnEventData object.
+        /// 5. If the returnPartnerResponseId is valid and the _msResponse field is not null, calls the PIM API and updates the returnEventData object.
+        /// 6. Wakes up downstream APIs if necessary.
+        /// 7. Publishes the response to the ServiceResponseDIAQueue.
+        /// 8. Responds to the context message with the "MessageAccepted" status.
+        /// 9. Logs exceptions and errors, as well as function exit.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Throws if encountering an unhandled null reference exception.</exception>
+        /// <exception cref="Exception">Throws if encountering any unhandled exceptions.</exception>
+        /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestG360Event> context)
         {
             try
