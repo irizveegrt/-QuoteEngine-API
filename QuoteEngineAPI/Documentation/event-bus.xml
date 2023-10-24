@@ -24,6 +24,11 @@
             Represents the name of the high priority DIA service queue.
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceDIAG360Queue">
+            <summary>
+            Represents the name for the interal G360 App in the DIA service queue.
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.AddressResponseQueue">
             <summary>
             Represents the name of the address response queue.
@@ -42,6 +47,11 @@
         <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceBBHPQueue">
             <summary>
             Represents the name of the high priority BB service queue.
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceBBG360Queue">
+            <summary>
+            Represents the name of the granite g360 BB service queue.
             </summary>
         </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceResponseBBQueue">
@@ -370,6 +380,54 @@
             The location information from the NetworkIntelligenceApiV6Location class.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit of the quote.
+            </summary>
+            <returns>
+            The business unit of the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteRequestLocationProductIds">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
+            </summary>
+            <returns>
+            A list of product identifiers associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.Locations">
+            <summary>
+            Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
+            </summary>
+            <returns>
+            The location information from the NetworkIntelligenceApiV6Location class.
+            </returns>
+        </member>
         <member name="T:EventBus.Messages.Events.IBBRequest">
             <summary>
             The IBBRequest interface defines the properties that a broadband request should have.
@@ -659,6 +717,14 @@
             The unique identifier of the quote request.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteRequestLocationId">
             <summary>
             Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
@@ -723,70 +789,6 @@
             The MS DIA request associated with the quote.
             </returns>
         </member>
-        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent">
-            <summary>
-            Represents a service availability request event for DIA (Direct Internet Access) with high priority.
-            This class inherits from the IntegrationBaseEvent class and implements the IDIARequest interface.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequesttId">
-            <summary>
-            Gets or sets the ID of the quote request.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.CompanyID">
-            <summary>
-            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
-            </summary>
-            <returns>
-            The unique company identifier for the quote request.
-            </returns>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationId">
-            <summary>
-            Gets or sets the ID of the quote request location.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationProductId">
-            <summary>
-            Gets or sets the ID of the quote request location product.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteBusinessUnit">
-            <summary>
-            Gets or sets the business unit of the quote.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.productFamily">
-            <summary>
-            Gets or sets the product family.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.ProductType">
-            <summary>
-            Gets or sets the type of the product.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.AccessType">
-            <summary>
-            Gets or sets the type of access.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.SpeedInMbps">
-            <summary>
-            Gets or sets the speed in Mbps.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.isHighPriority">
-            <summary>
-            Gets a value indicating whether this request is of high priority.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent._msDiaRquest">
-            <summary>
-            Gets or sets the MS DIA request.
-            </summary>
-        </member>
         <member name="T:EventBus.Messages.Events.IDIARequest">
             <summary>
             Defines the properties for a DIA (Direct Internet Access) request.
@@ -836,6 +838,183 @@
             <summary>
             Gets or sets the MS DIA request.
             </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent">
+            <summary>
+            Represents a service availability request event for DIA (Direct Internet Access) with high priority.
+            This class inherits from the IntegrationBaseEvent class and implements the IDIARequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequesttId">
+            <summary>
+            Gets or sets the QuoteRequesttId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductId property. This property represents the unique identifier of the product associated with the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the product associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit associated with the quote.
+            </summary>
+            <returns>
+            The business unit associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.productFamily">
+            <summary>
+            Gets or sets the productFamily property. This property represents the product family associated with the quote.
+            </summary>
+            <returns>
+            The product family associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.ProductType">
+            <summary>
+            Gets or sets the ProductType property. This property represents the type of the product associated with the quote.
+            </summary>
+            <returns>
+            The type of the product associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.AccessType">
+            <summary>
+            Gets or sets the AccessType property. This property represents the type of access associated with the quote.
+            </summary>
+            <returns>
+            The type of access associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.SpeedInMbps">
+            <summary>
+            Gets or sets the SpeedInMbps property. This property represents the speed in Mbps associated with the quote.
+            </summary>
+            <returns>
+            The speed in Mbps associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent._msDiaRquest">
+            <summary>
+            Gets or sets the _msDiaRquest property. This property represents the MS DIA request associated with the quote.
+            </summary>
+            <returns>
+            The MS DIA request associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.isHighPriority">
+            <summary>
+            Gets a value indicating whether this request is of high priority.
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event">
+            <summary>
+            The ServiceAvailabilityDIARequestEvent class represents a request event for checking the availability of a Dedicated Internet Access (DIA) service.
+            This class inherits from the IntegrationBaseEvent class and implements the IDIARequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.QuoteRequesttId">
+            <summary>
+            Gets or sets the QuoteRequesttId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductId property. This property represents the unique identifier of the product associated with the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the product associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit associated with the quote.
+            </summary>
+            <returns>
+            The business unit associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.productFamily">
+            <summary>
+            Gets or sets the productFamily property. This property represents the product family associated with the quote.
+            </summary>
+            <returns>
+            The product family associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.ProductType">
+            <summary>
+            Gets or sets the ProductType property. This property represents the type of the product associated with the quote.
+            </summary>
+            <returns>
+            The type of the product associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.AccessType">
+            <summary>
+            Gets or sets the AccessType property. This property represents the type of access associated with the quote.
+            </summary>
+            <returns>
+            The type of access associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.SpeedInMbps">
+            <summary>
+            Gets or sets the SpeedInMbps property. This property represents the speed in Mbps associated with the quote.
+            </summary>
+            <returns>
+            The speed in Mbps associated with the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event._msDiaRquest">
+            <summary>
+            Gets or sets the _msDiaRquest property. This property represents the MS DIA request associated with the quote.
+            </summary>
+            <returns>
+            The MS DIA request associated with the quote.
+            </returns>
         </member>
         <member name="T:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent">
             <summary>

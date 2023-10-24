@@ -27,6 +27,11 @@ namespace EventBus.Messages.Core
         public const string ServiceDIAHPQueue = "dia-queue-high-priority";
 
         /// <summary>
+        /// Represents the name for the interal G360 App in the DIA service queue.
+        /// </summary>
+        public const string ServiceDIAG360Queue = "dia-queue-g360";
+
+        /// <summary>
         /// Represents the name of the address response queue.
         /// </summary>
         public const string AddressResponseQueue = "address-queue-response";
@@ -45,6 +50,11 @@ namespace EventBus.Messages.Core
         /// Represents the name of the high priority BB service queue.
         /// </summary>
         public const string ServiceBBHPQueue = "bb-queue-high-priority";
+
+        /// <summary>
+        /// Represents the name of the granite g360 BB service queue.
+        /// </summary>
+        public const string ServiceBBG360Queue = "bb-queue-g360";
 
         /// <summary>
         /// Represents the name of the BB service response queue.
