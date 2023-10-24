@@ -308,7 +308,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 }
                                 
                                 //3. Publish
-                                if (item_DIA.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
+                                if (!string.IsNullOrEmpty(item_DIA.CompanyID) && item_DIA.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     ServiceAvailabilityDIARequestG360Event _objPublishDIAG360 = new ServiceAvailabilityDIARequestG360Event()
                                     {
@@ -450,7 +450,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             {
                                 var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
                                 //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId(s) for later use
-                                if (item_BB.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
+                                if (!string.IsNullOrEmpty(item_BB.CompanyID) && item_BB.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     var _objPublishBBG360 = new ConnectedToFiberBroadbandG360Event()
                                     {
