@@ -1312,6 +1312,16 @@
             Gets or sets the zip code of the location.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Location_DB.country">
+            <summary>
+            Gets or sets the Country Code of the address, IE: USA, CA
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location_DB.countryName">
+            <summary>
+            Gets or sets the Country Name of the address, IE: United States of America, Canada
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.Product_DB">
             <summary>
             Represents the product associated with a quote request in the database.

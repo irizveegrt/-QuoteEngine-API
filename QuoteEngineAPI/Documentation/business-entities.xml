@@ -1298,6 +1298,11 @@
             Gets or sets the zip code.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.LocationService.country">
+            <summary>
+            Gets or sets the Country of the address, IE: CA or Canada
+            </summary>
+        </member>
         <member name="T:QE.Business.Entities.MSPostResponse">
             <summary>
             Represents the response from the Melissa Data service after a post request.
