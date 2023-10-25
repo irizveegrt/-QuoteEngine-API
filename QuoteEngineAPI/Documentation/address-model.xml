@@ -224,5 +224,10 @@
             Gets or sets the Country Code of the address, IE: USA, CA
             </summary>
         </member>
+        <member name="P:StandardAddress.Model.StandardAddressResponse.CountryName">
+            <summary>
+            Gets or sets the Country Name of the address, IE: United States of America, Canada
+            </summary>
+        </member>
     </members>
 </doc>
