@@ -2266,7 +2266,7 @@ namespace ServiceAvailabilityAPI.Services
                         dto.RemoveAll(r=> r.BundleProductCodeDescription?.ToUpper() == "MAIN LINE" && r.VendorName.ToUpper() == "COMCAST" && r.ProductName?.ToUpper() != "VOICE OVER CABLE - BUSINESS VOICE MOBILITY LINE");
 
                         //ProductName ='Voice Over Cable' and Tier 3  from Cox and Spectrum [Individual] MainLine
-                        dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier.ToString() != "3");
+                        dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier?.ToString() != "3");
 
                         //Duplicate remove : For all cases
                         {
