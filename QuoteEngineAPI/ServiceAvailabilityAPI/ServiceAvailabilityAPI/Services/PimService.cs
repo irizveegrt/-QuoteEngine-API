@@ -3471,54 +3471,79 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
-                    #region Executive seat
-                    //4.Executive Seat : //Rule Executive seat: Using only for OptionId in the response to save in ExternalID field
-                    //4.Meeting Size Upgrade (25 participants)
-                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "SERVICE",
-                            ProductDesc = "HOSTED PBX",
-                            //AccessType = "HOSTED PBX",
-                            ProductDetail1 = "SUBSCRIBER",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
-                            ContractTerm = _term
-                        });
+                    #region 4. Executive seat
 
-                    //5.Meeting Size Upgrade (100 participants)
-                    if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "VoIP",
-                            ProductType = "SERVICE",
-                            ProductDesc = "HOSTED PBX",
-                            //AccessType = "HOSTED PBX",
-                            ProductDetail1 = "SUBSCRIBER",
-                            ProductDetail2 = "MONTHLY SERVICE",
-                            ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
-                            ContractTerm = _term
-                        });
-
-                    //2. Executive seat : Now include Executive Seat if Alone exists without 25/100 participants
+                    //4. Executive seat : Also include Executive Seat if Alone exists without 25/100 participants
                     if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants") || IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
                     {
-                        if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
+                        //4.Meeting Size Upgrade (25 participants)
+                        if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"))
                         {
-                            //do not add Executive seat
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                ProductDesc = "HOSTED PBX",
+                                //AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
+                                ContractTerm = _term
+                            });
+                            //Add Executive seat
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall), "25size"),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                ProductDesc = "HOSTED PBX",
+                                AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Merged Voice - Executive Seat",
+                                ContractTerm = _term
+                            });
+                        }
+
+                        //5.Meeting Size Upgrade (100 participants)
+                        if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
+                        {
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                ProductDesc = "HOSTED PBX",
+                                //AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
+                                ContractTerm = _term
+                            });
+                            //Add Executive seat
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall), "100size"),
+                                ProductFamily = "VoIP",
+                                ProductType = "SERVICE",
+                                ProductDesc = "HOSTED PBX",
+                                AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SUBSCRIBER",
+                                ProductDetail2 = "MONTHLY SERVICE",
+                                ProductCodeDesc = "Merged Voice - Executive Seat",
+                                ContractTerm = _term
+                            });
                         }
                     }
-                    else
+                    else //Only Executive Seat available
                     {
                         if (IsProductCodeAvailable(A3productDescpList, "Executive Seat"))
                         {
                             //Add Executive seat
                             _pimSearchList.Add(new PimSearch()
                             {
-                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                                CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall), "ExecSeat"),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
                                 ProductDesc = "HOSTED PBX",
@@ -3873,32 +3898,40 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Business Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Business Seat"));
 
-                        // Rule Executive seat: Get OptionID from Executive Seat for 25 / 100 participants
-                        if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat")))
-                        {
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
-                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
-                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
-                        }
-                        else //grab it own id
+                        #region Executive Seat
+                        // Rule Executive seat and Upgrade size: //grab it own id - for 25/100size and executive seat both
+                        if (IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants") || IsProductCodeAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"))
                         {
                             if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants")))
                             {
                                 pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-25 participants"));
+
+                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat" && c.callerQueryId.Contains("25size")).ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
+
                             }
                             if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants")))
                             {
-                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade-100 participants"));
+
+                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat" && c.callerQueryId.Contains("100size")).ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                 GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
                             }
                         }
+                        else
+                        {
+                            pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat" && c.callerQueryId.Contains("ExecSeat")).ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Executive Seat"));
+                        }
+                        #endregion
+
+                        #region Voice Operator
 
                         pimResponseData.Where(c => c.productCodeDesc == "Voice Operator Panel").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Voice Operator Panel"));
+                        #endregion
 
                         #region Addition Call Path
 
