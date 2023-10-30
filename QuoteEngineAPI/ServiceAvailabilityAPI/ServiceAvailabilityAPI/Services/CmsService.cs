@@ -1807,9 +1807,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Rule1:ProductName logic - Only required is Wholesale Access Line
                         dto.RemoveAll(s => s.ProductName.ToUpper() != "WHOLESALE ACCESS LINE");
-                        
+
                         //Rule2: ProductElementType should be ONLY Port, Loop or Loop & port 
-                        dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port");
+                        dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port" && s.ProductElementType != "Loop & Port & Port Surcharge");
 
                         if (dto.Count == 0)
                         {
@@ -2266,7 +2266,7 @@ namespace ServiceAvailabilityAPI.Services
                         dto.RemoveAll(r=> r.BundleProductCodeDescription?.ToUpper() == "MAIN LINE" && r.VendorName.ToUpper() == "COMCAST" && r.ProductName?.ToUpper() != "VOICE OVER CABLE - BUSINESS VOICE MOBILITY LINE");
 
                         //ProductName ='Voice Over Cable' and Tier 3  from Cox and Spectrum [Individual] MainLine
-                        dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier.ToString() != "3");
+                        dto.RemoveAll(r => r.ProductElementType.ToUpper() == "MAIN LINE" && (r.VendorName.ToUpper() != "COMCAST") && r.ProductName?.ToUpper() == "VOICE OVER CABLE" && r.Tier?.ToString() != "3");
 
                         //Duplicate remove : For all cases
                         {

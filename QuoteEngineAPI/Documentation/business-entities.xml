@@ -214,6 +214,11 @@
             Gets or sets the Contract Term.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.Market">
+            <summary>
+            Gets or sets the Market.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.CMSVendorTerm">
             <summary>
             Represents the term for the product returned from CMS.
@@ -662,6 +667,11 @@
         <member name="P:QE.Business.Entities.BaseRecord.ContractTerm">
             <summary>
             Gets or sets the Contract Term.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.BaseRecord.Market">
+            <summary>
+            Get or Sets Market from PimResponse
             </summary>
         </member>
         <member name="P:QE.Business.Entities.BaseRecord.CarrierAddress">
