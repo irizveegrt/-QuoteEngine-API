@@ -416,6 +416,7 @@ namespace QuoteEngineAPI.Service
                         UploadSpeedInKbps = o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A" ? null : o.UploadSpeedInKbps.ToString(),
                         IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         ContractTerm = o.ContractTerm,
+                        Market = o.Market,
                         CMSVendorTerm = o.CMSVendorTerm,
                         CarrierAddress = o.CarrierAddress,
                         CarrierCity = o.CarrierCity,

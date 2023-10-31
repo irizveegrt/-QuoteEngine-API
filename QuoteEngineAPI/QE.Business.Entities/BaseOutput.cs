@@ -199,6 +199,11 @@ namespace QE.Business.Entities
         public virtual string ContractTerm { get; set; }
 
         /// <summary>
+        /// Get or Sets Market from PimResponse
+        /// </summary>
+        public virtual string Market { get; set; }
+
+        /// <summary>
         /// Gets or sets the Carrier Address.
         /// </summary>
         public virtual string CarrierAddress { get; set; }
