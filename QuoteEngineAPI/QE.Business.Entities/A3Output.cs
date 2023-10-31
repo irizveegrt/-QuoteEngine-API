@@ -259,6 +259,12 @@ namespace QE.Business.Entities
         public override string ContractTerm { get; set; }
 
         /// <summary>
+        /// Gets or sets the Market.
+        /// </summary>
+        [JsonProperty("Market__c")]
+        public override string Market { get; set; }
+
+        /// <summary>
         /// Represents the term for the product returned from CMS.
         /// </summary>
         [JsonProperty("CMS_Vendor_Term__c")]
