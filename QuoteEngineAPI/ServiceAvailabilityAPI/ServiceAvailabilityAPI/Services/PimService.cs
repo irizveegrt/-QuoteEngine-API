@@ -3483,12 +3483,12 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                                 ProductFamily = "VoIP",
-                                ProductType = "SERVICE",
+                                ProductType = "FEATURE",
                                 ProductDesc = "HOSTED PBX",
-                                //AccessType = "HOSTED PBX",
-                                ProductDetail1 = "SUBSCRIBER",
+                                AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SWITCH FEATURES",
                                 ProductDetail2 = "MONTHLY SERVICE",
-                                ProductCodeDesc = "Merged Voice - Executive Seat w/25 Particpants",
+                                ProductCodeDesc = "Executive Meeting w/25 Participants",
                                 ContractTerm = _term
                             });
                             //Add Executive seat
@@ -3513,12 +3513,12 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
                                 ProductFamily = "VoIP",
-                                ProductType = "SERVICE",
+                                ProductType = "FEATURE",
                                 ProductDesc = "HOSTED PBX",
-                                //AccessType = "HOSTED PBX",
-                                ProductDetail1 = "SUBSCRIBER",
+                                AccessType = "HOSTED PBX",
+                                ProductDetail1 = "SWITCH FEATURES",
                                 ProductDetail2 = "MONTHLY SERVICE",
-                                ProductCodeDesc = "Merged Voice - Executive Seat w/100 Particpants",
+                                ProductCodeDesc = "Executive Meeting w/100 Participants",
                                 ContractTerm = _term
                             });
                             //Add Executive seat
@@ -3904,7 +3904,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade~Executive Seat-25 participants")))
                             {
-                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/25 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                pimResponseData.Where(c => c.productCodeDesc == "Executive Meeting w/25 Participants").ToList().ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade~Executive Seat-25 participants"));
 
                                 pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat" && c.callerQueryId.Contains("25size")).ToList().ForEach(i => i.externalQuoteLocationProductID =
@@ -3913,7 +3913,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             if (!string.IsNullOrEmpty(GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade~Executive Seat-100 participants")))
                             {
-                                pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat w/100 Particpants").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                                pimResponseData.Where(c => c.productCodeDesc == "Executive Meeting w/100 Participants").ToList().ForEach(i => i.externalQuoteLocationProductID =
                                  GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Meeting Size Upgrade~Executive Seat-100 participants"));
 
                                 pimResponseData.Where(c => c.productCodeDesc == "Merged Voice - Executive Seat" && c.callerQueryId.Contains("100size")).ToList().ForEach(i => i.externalQuoteLocationProductID =
