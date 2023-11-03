@@ -29,7 +29,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// <seealso cref="DIAService"/>
     /// <seealso cref="ServiceAvailabilityDIARequestEvent"/>
     /// <seealso cref="ServiceAvailabilityDIARequestHPEvent"/>
-    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>
+    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>, IConsumer<ServiceAvailabilityDIARequestG360Event>
     {
         #region Fields
         /// <summary>
@@ -299,15 +299,115 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         }
 
         /// <summary>
-        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// Asynchronously consumes a ServiceAvailabilityDIARequestG360Event by processing the request, invoking necessary API calls,
+        /// and publishing the response to a specified queue.
         /// </summary>
-        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <param name="context">The ConsumeContext object containing the ServiceAvailabilityDIARequestG360Event message.</param>
         /// <remarks>
-        /// This function serves to keep the downstream APIs alive and check their health regularly.
-        /// If the last call timestamp is not set, it calls the health checking API.
-        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// This function performs the following steps:
+        /// 1. Logs entry and initialization.
+        /// 2. Creates a ServiceAvailabilityDIAResponseEvent object with required data from the context message.
+        /// 3. Calls MS Post RFQ API and updates the returnEventData object.
+        /// 4. If the response from MS Post is not null, calls MS Get RFQ API and updates the returnEventData object.
+        /// 5. If the returnPartnerResponseId is valid and the _msResponse field is not null, calls the PIM API and updates the returnEventData object.
+        /// 6. Wakes up downstream APIs if necessary.
+        /// 7. Publishes the response to the ServiceResponseDIAQueue.
+        /// 8. Responds to the context message with the "MessageAccepted" status.
+        /// 9. Logs exceptions and errors, as well as function exit.
         /// </remarks>
-        public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
+        /// <exception cref="NullReferenceException">Throws if encountering an unhandled null reference exception.</exception>
+        /// <exception cref="Exception">Throws if encountering any unhandled exceptions.</exception>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestG360Event> context)
+        {
+            try
+            {
+                operationStopWatch = new Stopwatch();
+                operationStopWatch.Start();
+
+                _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
+                {
+                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                    QuoteRequestId = context.Message.QuoteRequesttId,
+                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                };
+
+                try
+                {
+                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                    returnEventData = returnEventData1;
+
+                    if (responseMSPost != null)
+                    {
+                        //Get MS Calll
+                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+
+                        returnEventData = returnEventData2;
+
+                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                        {
+                            #region PIM Call
+
+
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+
+                            #endregion
+                        }
+                    }
+
+                    //check and wake up downstream APIs if not already awake.
+                    AwakeDownstreamAPIs(_logger);
+
+                    //publish the response.
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (439d1e37-2fa3-4f30-8220-875cccb2b042) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (0612daf8-2131-494f-a949-278547a6e4d1) Exception: {ex.Message}");
+                }
+                finally
+                {
+                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (e3e03cc7-e0a8-4278-9117-d447afc84b64) Unhandled Null Reference Exception: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (c68ef763-26d8-4e46-a12d-5c7aacd0c304) Unhandled Exception: {ex.Message}");
+            }
+        }
+
+            /// <summary>
+            /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+            /// </summary>
+            /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+            /// <remarks>
+            /// This function serves to keep the downstream APIs alive and check their health regularly.
+            /// If the last call timestamp is not set, it calls the health checking API.
+            /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+            /// </remarks>
+            public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
             {
