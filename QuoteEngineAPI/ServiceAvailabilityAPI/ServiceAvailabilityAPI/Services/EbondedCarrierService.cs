@@ -3031,9 +3031,9 @@ namespace EbondedCarrier.Services
                         }
                     }
 
-                    if (attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") && !FTTBAdded)
+                    if ((attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("GPON")) && !FTTBAdded)
                     {
-                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF")).ToList();
+                        var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF") || x.name.Contains("GPON")).ToList();
                         decimal downloadSpeed = 0;
                         decimal uploadSpeed = 0;
                         string download = "";
