@@ -903,8 +903,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				row["Address"] = bsResult.street;
 				row["City"] = bsResult.city;
-				row["State"] = GetStateByName(bsResult.state.Trim());
-				row["ZipCode"] = bsResult.postal;
+                row["State"] = GetStateByName(bsResult.state.ToUpper().Trim());
+                row["ZipCode"] = bsResult.postal;
 				row["MsaName"] = bsResult.msaname;
 				row["Latitude"] = bsResult.latitude;
 				row["Longitude"] = bsResult.longitude;
@@ -1144,203 +1144,232 @@ namespace ServiceAvailabilityAPI.Repositories
 			return errInfoOut;
 		}
 
-		/// <summary>
-		/// GetStateByName is a protected method that returns the two-letter abbreviation of a given state or territory name.
-		/// </summary>
-		/// <param name="StateName">A string representing the full name of a state or territory in the United States.</param>
-		/// <returns>A string containing the two-letter abbreviation of the given state or territory name. If the input is already a valid two-letter abbreviation, it returns the input unchanged. If the input is not a valid state or territory name, an exception is thrown.</returns>
-		/// <exception cref="Exception">Thrown when the input is not a valid state or territory name.</exception>
-		protected string GetStateByName(string StateName)
+        /// <summary>
+        /// GetStateByName is a protected method that returns the two-letter abbreviation of a given state or territory name.
+        /// </summary>
+        /// <param name="StateName">A string representing the full name of a state or territory in the United States.</param>
+        /// <returns>A string containing the two-letter abbreviation of the given state or territory name. If the input is already a valid two-letter abbreviation, it returns the input unchanged. If the input is not a valid state or territory name, an exception is thrown.</returns>
+        /// <exception cref="Exception">Thrown when the input is not a valid state or territory name.</exception>
+        protected string GetStateByName(string StateName)
         {
-			if (!string.IsNullOrWhiteSpace(StateName) && StateName.Length == 2)
-				return StateName;
+            if (!string.IsNullOrWhiteSpace(StateName) && StateName.Length == 2)
+                return StateName;
 
-			switch (StateName.ToUpper())
-			{
-				case "ALABAMA":
-					return "AL";
+            switch (StateName.ToUpper())
+            {
+                case "ALABAMA":
+                    return "AL";
 
-				case "ALASKA":
-					return "AK";
+                case "ALASKA":
+                    return "AK";
 
-				case "AMERICAN SAMOA":
-					return "AS";
+                case "AMERICAN SAMOA":
+                    return "AS";
 
-				case "ARIZONA":
-					return "AZ";
+                case "ARIZONA":
+                    return "AZ";
 
-				case "ARKANSAS":
-					return "AR";
+                case "ARKANSAS":
+                    return "AR";
 
-				case "CALIFORNIA":
-					return "CA";
+                case "CALIFORNIA":
+                    return "CA";
 
-				case "COLORADO":
-					return "CO";
+                case "COLORADO":
+                    return "CO";
 
-				case "CONNECTICUT":
-					return "CT";
+                case "CONNECTICUT":
+                    return "CT";
 
-				case "DELAWARE":
-					return "DE";
+                case "DELAWARE":
+                    return "DE";
 
-				case "DISTRICT OF COLUMBIA":
-					return "DC";
+                case "DISTRICT OF COLUMBIA":
+                    return "DC";
 
-				case "FEDERATED STATES OF MICRONESIA":
-					return "FM";
+                case "FEDERATED STATES OF MICRONESIA":
+                    return "FM";
 
-				case "FLORIDA":
-					return "FL";
+                case "FLORIDA":
+                    return "FL";
 
-				case "GEORGIA":
-					return "GA";
+                case "GEORGIA":
+                    return "GA";
 
-				case "GUAM":
-					return "GU";
+                case "GUAM":
+                    return "GU";
 
-				case "HAWAII":
-					return "HI";
+                case "HAWAII":
+                    return "HI";
 
-				case "IDAHO":
-					return "ID";
+                case "IDAHO":
+                    return "ID";
 
-				case "ILLINOIS":
-					return "IL";
+                case "ILLINOIS":
+                    return "IL";
 
-				case "INDIANA":
-					return "IN";
+                case "INDIANA":
+                    return "IN";
 
-				case "IOWA":
-					return "IA";
+                case "IOWA":
+                    return "IA";
 
-				case "KANSAS":
-					return "KS";
+                case "KANSAS":
+                    return "KS";
 
-				case "KENTUCKY":
-					return "KY";
+                case "KENTUCKY":
+                    return "KY";
 
-				case "LOUISIANA":
-					return "LA";
+                case "LOUISIANA":
+                    return "LA";
 
-				case "MAINE":
-					return "ME";
+                case "MAINE":
+                    return "ME";
 
-				case "MARSHALL ISLANDS":
-					return "MH";
+                case "MARSHALL ISLANDS":
+                    return "MH";
 
-				case "MARYLAND":
-					return "MD";
+                case "MARYLAND":
+                    return "MD";
 
-				case "MASSACHUSETTS":
-					return "MA";
+                case "MASSACHUSETTS":
+                    return "MA";
 
-				case "MICHIGAN":
-					return "MI";
+                case "MICHIGAN":
+                    return "MI";
 
-				case "MINNESOTA":
-					return "MN";
+                case "MINNESOTA":
+                    return "MN";
 
-				case "MISSISSIPPI":
-					return "MS";
+                case "MISSISSIPPI":
+                    return "MS";
 
-				case "MISSOURI":
-					return "MO";
+                case "MISSOURI":
+                    return "MO";
 
-				case "MONTANA":
-					return "MT";
+                case "MONTANA":
+                    return "MT";
 
-				case "NEBRASKA":
-					return "NE";
+                case "NEBRASKA":
+                    return "NE";
 
-				case "NEVADA":
-					return "NV";
+                case "NEVADA":
+                    return "NV";
 
-				case "NEW HAMPSHIRE":
-					return "NH";
+                case "NEW HAMPSHIRE":
+                    return "NH";
 
-				case "NEW JERSEY":
-					return "NJ";
+                case "NEW JERSEY":
+                    return "NJ";
 
-				case "NEW MEXICO":
-					return "NM";
+                case "NEW MEXICO":
+                    return "NM";
 
-				case "NEW YORK":
-					return "NY";
+                case "NEW YORK":
+                    return "NY";
 
-				case "NORTH CAROLINA":
-					return "NC";
+                case "NORTH CAROLINA":
+                    return "NC";
 
-				case "NORTH DAKOTA":
-					return "ND";
+                case "NORTH DAKOTA":
+                    return "ND";
 
-				case "NORTHERN MARIANA ISLANDS":
-					return "MP";
+                case "NORTHERN MARIANA ISLANDS":
+                    return "MP";
 
-				case "OHIO":
-					return "OH";
+                case "OHIO":
+                    return "OH";
 
-				case "OKLAHOMA":
-					return "OK";
+                case "OKLAHOMA":
+                    return "OK";
 
-				case "OREGON":
-					return "OR";
+                case "OREGON":
+                    return "OR";
 
-				case "PALAU":
-					return "PW";
+                case "PALAU":
+                    return "PW";
 
-				case "PENNSYLVANIA":
-					return "PA";
+                case "PENNSYLVANIA":
+                    return "PA";
 
-				case "PUERTO RICO":
-					return "PR";
+                case "PUERTO RICO":
+                    return "PR";
 
-				case "RHODE ISLAND":
-					return "RI";
+                case "RHODE ISLAND":
+                    return "RI";
 
-				case "SOUTH CAROLINA":
-					return "SC";
+                case "SOUTH CAROLINA":
+                    return "SC";
 
-				case "SOUTH DAKOTA":
-					return "SD";
+                case "SOUTH DAKOTA":
+                    return "SD";
 
-				case "TENNESSEE":
-					return "TN";
+                case "TENNESSEE":
+                    return "TN";
 
-				case "TEXAS":
-					return "TX";
+                case "TEXAS":
+                    return "TX";
 
-				case "UTAH":
-					return "UT";
+                case "UTAH":
+                    return "UT";
 
-				case "VERMONT":
-					return "VT";
+                case "VERMONT":
+                    return "VT";
 
-				case "VIRGIN ISLANDS":
-					return "VI";
+                case "VIRGIN ISLANDS":
+                    return "VI";
 
-				case "VIRGINIA":
-					return "VA";
+                case "VIRGINIA":
+                    return "VA";
 
-				case "WASHINGTON":
-					return "WA";
+                case "WASHINGTON":
+                    return "WA";
 
-				case "WEST VIRGINIA":
-					return "WV";
+                case "WEST VIRGINIA":
+                    return "WV";
 
-				case "WISCONSIN":
-					return "WI";
+                case "WISCONSIN":
+                    return "WI";
 
-				case "WYOMING":
-					return "WY";
-			}
+                case "WYOMING":
+                    return "WY";
 
-			throw new Exception("Not Available");
-		}
-		#endregion
+                //Canada State Province
+                case "ALBERTA":
+                    return "AB";
+                case "BRITISH COLUMBIA":
+                    return "BC";
+                case "MANITOBA":
+                    return "MB";
+                case "NEW BRUNSWICK":
+                    return "NB";
+                case "NEWFOUNDLAND AND LABRADOR":
+                    return "NL";
+                case "NORTHWEST TERRITORIES":
+                    return "NT";
+                case "NOVA SCOTIA":
+                    return "NS";
+                case "NUNAVUT":
+                    return "NU";
+                case "ONTARIO":
+                    return "ON";
+                case "PRINCE EDWARD ISLAND":
+                    return "PE";
+                case "QUEBEC":
+                    return "QC";
+                case "SASKATCHEWAN":
+                    return "SK";
+                case "YUKON":
+                    return "YT";
 
-		#region Fields
-		private ILogger _logger;
+            }
+
+            throw new Exception("Not Available State");
+        }
+        #endregion
+
+        #region Fields
+        private ILogger _logger;
 		private DatabaseOptions _databaseOptions;
 		private QuoteRepository _quoteRepository;
 		private BroadbandRepositoryExtCaching _broadbandExt;
