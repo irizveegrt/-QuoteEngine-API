@@ -35,7 +35,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// - AwakeDownstreamAPIs(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Awakens and checks the health of downstream APIs if the last call timestamp is not set or if it has been more than 20 minutes since the last call.
     /// - callHealthCheckAPIS(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
     /// </remarks>
-    public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>
+    public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>, IConsumer<ConnectedToFiberBroadbandG360Event>
     {
         #region Fields
         /// <summary>
@@ -119,6 +119,35 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 stopWatch = new Stopwatch();
                 stopWatch.Start();
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously consumes ConnectedToFiberBroadbandG360Event messages from ConsumeContext, logs information about the event, processes the BroadBand and sends a MessageAccepted response.
+        /// </summary>
+        /// <param name="context">The ConsumeContext containing the ConnectedToFiberBroadbandG360Event message to be processed.</param>
+        /// <returns>A Task representing the asynchronous operation.</returns>
+        /// <exception cref="NullReferenceException">Thrown if a null reference is encountered while consuming the event.</exception>
+        /// <exception cref="Exception">Thrown if any other unhandled exception occurs while consuming the event.</exception>
+        public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandG360Event> context)
+        {
+            try
+            {
+                _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                await ProcessBroadBand(context.Message);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (bce715a6-1859-40ec-862f-7b1d4672d8d3) Unhandled Null Reference Exception: {ex.Message} | Stack tace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3449e0e3-04da-45e9-bf5d-4312fb536a29) Unhandled Exception: {ex.Message}");
             }
         }
 

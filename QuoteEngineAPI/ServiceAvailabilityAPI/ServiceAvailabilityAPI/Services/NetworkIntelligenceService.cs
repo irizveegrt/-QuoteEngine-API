@@ -652,7 +652,9 @@ namespace NetworkIntelligence.Services
             + "&city="
             + Location.City
             + "&state="
-            + Location.State;
+            + Location.State
+            + "&country="
+            + Location.Country;
 
         #endregion
 
