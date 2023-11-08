@@ -572,8 +572,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
             p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@CurrencyType", value: newQuote.currencyType.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
 
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
@@ -1119,6 +1120,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus = item.QuoteRequestStatus,
                         CompanyID = item.CompanyID,
+                        QuoteBusinessUnit = item.QuoteBusinessUnit,
+                        QuoteCurrencyType = item.CurrencyType,
+
 						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
@@ -1126,7 +1130,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-						QuoteBusinessUnit = item.QuoteBusinessUnit,
+						
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),

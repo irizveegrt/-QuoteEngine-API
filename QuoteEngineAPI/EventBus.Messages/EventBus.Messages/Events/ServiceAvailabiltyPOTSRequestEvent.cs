@@ -41,6 +41,11 @@ namespace EventBus.Messages.Events
         public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
+        /// Gets or sets the QuoteCurrencyType property.
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the identifier for the product of the quote request location associated with this event.
         /// </summary>
         /// <value>

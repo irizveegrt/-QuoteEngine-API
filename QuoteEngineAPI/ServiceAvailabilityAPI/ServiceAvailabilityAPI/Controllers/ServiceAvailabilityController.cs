@@ -204,7 +204,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// 7. Returns the PimResponse object containing the results of the PIM API query.
         /// </remarks>
         [HttpPost("PIMQueryForBroadband")]
-        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
+        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit, string quoteCurrencyType)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -227,12 +227,12 @@ namespace ServiceAvailabilityAPI.Controllers
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                 }
             }
@@ -277,7 +277,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
 
-            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
+            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", quoteCurrencyType: "USD", true);
 
             return pimResponse;
 
