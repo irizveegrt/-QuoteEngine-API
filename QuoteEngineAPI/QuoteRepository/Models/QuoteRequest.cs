@@ -430,15 +430,6 @@ namespace DomainQE.Models
     /// <summary>
     /// Currency Type
     /// </summary>
-    //public  class CurrencyType : System.IO.EnumerationOptions
-    //{
-    //    /// <remarks>US Dollar</remarks> 
-    //    public static readonly string USD = "USD";
-
-    //    /// <remarks>Canadian Dollar</remarks>
-    //    public static readonly string CAD = "CAD";
-    //}
-
     public enum CurrencyTypeEnum
     {
         /// <remarks>US Dollar</remarks> 
