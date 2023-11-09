@@ -621,7 +621,7 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId,productType);
+                pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId, productType: productType, quoteCurrencyType: returnEventData.QuoteCurrencyType);
 
             }
             catch (NullReferenceException ex)

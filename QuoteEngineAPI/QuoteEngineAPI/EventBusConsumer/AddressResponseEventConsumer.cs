@@ -317,6 +317,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                         QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                                         QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
+                                        QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                         productFamily = item_DIA.product.ProductFamily,
                                         ProductType = item_DIA.product.ProductType,
                                         AccessType = item_DIA.product.AccessType,
@@ -360,6 +361,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                             QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                                             QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
+                                            QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                             productFamily = item_DIA.product.ProductFamily,
                                             ProductType = item_DIA.product.ProductType,
                                             AccessType = item_DIA.product.AccessType,
@@ -400,6 +402,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
                                             QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
                                             QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
+                                            QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                             productFamily = item_DIA.product.ProductFamily,
                                             ProductType = item_DIA.product.ProductType,
                                             AccessType = item_DIA.product.AccessType,
@@ -459,6 +462,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteRequestId = item_BB.QuoteRequestID,
                                         CompanyID = item_BB.CompanyID,
                                         QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                        QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                         QuoteRequestLocationProductIds = new List<int>(),
                                         Locations =
                                                    new NetworkIntelligenceApiV6Location()
@@ -496,6 +500,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteRequestId = item_BB.QuoteRequestID,
                                             CompanyID = item_BB.CompanyID,
                                             QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                            QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                             QuoteRequestLocationProductIds = new List<int>(),
                                             Locations =
                                                    new NetworkIntelligenceApiV6Location()
@@ -530,6 +535,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteRequestId = item_BB.QuoteRequestID,
                                             CompanyID = item_BB.CompanyID,
                                             QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                            QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                             QuoteRequestLocationProductIds = new List<int>(),
                                             Locations =
                                                         new NetworkIntelligenceApiV6Location()
@@ -607,6 +613,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteRequestId = item_POTS.QuoteRequestID,
                                     CompanyID = item_POTS.CompanyID,
                                     QuoteBusinessUnit = item_POTS.QuoteBusinessUnit,
+                                    QuoteCurrencyType = item_POTS.QuoteCurrencyType,
                                     QuoteRequestLocationProductId = item_POTS.product.QuoteRequestLocationProductId,
                                     QuoteLocationState = item_POTS.location.state,
                                     QuoteRequestLocationPhoneNumber = item_POTS.location.npanxx,

@@ -55,6 +55,8 @@ namespace EventBus.Messages.Events
         /// Gets or sets the state of the quote location.
         /// </summary>
         public string QuoteLocationState { get; set; }
+
+        public string QuoteCurrencyType { get; set; }
     }
 
     /// <summary>

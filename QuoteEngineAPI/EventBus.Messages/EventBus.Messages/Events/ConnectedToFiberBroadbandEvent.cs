@@ -43,6 +43,11 @@ namespace EventBus.Messages.Events
         public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
+        /// Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
         /// </summary>
         /// <returns>

@@ -171,7 +171,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. Filters the response based on the product type and updates the quote detail status.
         /// 7. Returns the PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController = false)
+        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, string quoteCurrencyType = "USD", bool IsCallFromController = false)
         {
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -957,12 +957,14 @@ namespace ServiceAvailabilityAPI.Services
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit,quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType, 
+                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryForBB_ProcessResponse_BB(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType,
+                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
 
                     if (_pimResponse == null)
@@ -1442,7 +1444,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the processing result.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -1685,7 +1687,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 2. Saves the request and response data to the database.
         /// 3. Updates the quote detail status based on the success or failure of the PIM API call.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -2993,7 +2995,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Processes the PIM API response, updating the quote detail status and saving the internal service response to the database.
         /// 6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, int quoteRequestLocationProductId, PotsResponse pots)
+        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, PotsResponse pots)
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 

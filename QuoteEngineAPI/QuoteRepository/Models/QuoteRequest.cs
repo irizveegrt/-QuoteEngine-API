@@ -119,6 +119,12 @@ namespace DomainQE.Models
         public string businessUnit { get; set; }
 
         /// <summary>
+        /// Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
+        /// </summary>
+        //public CurrencyType currencyType { get; set; }
+        public CurrencyTypeEnum currencyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of locations associated with the products in the quote request.
         /// </summary>
         public List<Location> quoteLocationProducts { get; set; }
@@ -421,7 +427,25 @@ namespace DomainQE.Models
         public string serviceDesc { get; set; }
     }
 
+    /// <summary>
+    /// Currency Type
+    /// </summary>
+    //public  class CurrencyType : System.IO.EnumerationOptions
+    //{
+    //    /// <remarks>US Dollar</remarks> 
+    //    public static readonly string USD = "USD";
 
+    //    /// <remarks>Canadian Dollar</remarks>
+    //    public static readonly string CAD = "CAD";
+    //}
+
+    public enum CurrencyTypeEnum
+    {
+        /// <remarks>US Dollar</remarks> 
+       USD,
+        /// <remarks>Canadian Dollar</remarks> 
+        CAD
+    }
 
     /// <summary>
     /// The QuoteRequestUI class is a model that represents a quote request in the user interface. It contains properties that define the details of a quote request.
