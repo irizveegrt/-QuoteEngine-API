@@ -1648,12 +1648,12 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Currency Exchange
 
-                    if (pimResponseData.Any(x => x.currency.Equals("CAD", StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
                     {
                         decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                         if (cadToUsdRate > 0)
                         {
-                            foreach (var item in pimResponseData.Where(x => x.currency.Equals("CAD", StringComparison.InvariantCultureIgnoreCase)))
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                             {
                                 if (item.price != null && item.price > 0)
                                 {
@@ -1931,11 +1931,11 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region Currency Exchange
 
-                    if (pimResponseData.Any(x => x.currency.Equals("CAD", StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
                     {
                         decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                         if (cadToUsdRate > 0) { 
-                            foreach (var item in pimResponseData.Where(x => x.currency.Equals("CAD", StringComparison.InvariantCultureIgnoreCase)))
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                             {
                                 if (item.price != null && item.price > 0)
                                 {
