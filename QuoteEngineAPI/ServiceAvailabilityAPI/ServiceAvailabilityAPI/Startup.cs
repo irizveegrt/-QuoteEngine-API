@@ -60,6 +60,12 @@ namespace ServiceAvailabilityAPI
                 options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
                 options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
 
+                options.ExchangeAPIConfig = new ServerConfiguration.ExchangeAPI
+                {
+                    BaseUrl = Configuration.GetSection("Server:ExchangeAPI")["BaseUrl"],
+                    APIKey = Configuration.GetSection("Server:ExchangeAPI")["APIKey"]
+                };
+
                 options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
                 {
                     BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
@@ -315,6 +321,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<DIARepository>();
             services.AddScoped<NetworkIntelligenceService>();
             services.AddScoped<BroadbandRepository>();
+            services.AddScoped<CurrencyRespository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<PimService>();
             services.AddScoped<CmsApiClient>();
@@ -331,6 +338,8 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<EdgebootEventServiceConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();
+
+            services.AddHostedService<ExchangeRateHostedService>();
 
             services.AddControllers();
             services.AddSwaggerGen(c =>

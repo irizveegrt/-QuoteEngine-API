@@ -17,6 +17,7 @@ using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
+using Domain.Repositories;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -54,6 +55,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>
+        /// The repository used to get currency exchange values.
+        /// </summary>
+        private readonly CurrencyRespository _currencyRepository;
+
+        /// <summary>
         /// The repository used to manage and access DIA (Dedicated Internet Access) data.
         /// </summary>
         private readonly DIARepository _diaRepository;
@@ -73,13 +79,14 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
         /// <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
-            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
+            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository, CurrencyRespository currencyRespository)
         {
             _logger = logger;
             _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _diaRepository = diaRepository;
             _broadbandRepository = broadbandRepository;
+            _currencyRepository = currencyRespository;
         }
 
         #region Helper
@@ -1639,6 +1646,35 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    #region Currency Exchange
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
+
+                    #endregion
+
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
                                 GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
@@ -1890,6 +1926,34 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
+
+                    #endregion
+
+                    #region Currency Exchange
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0) { 
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
 
                     #endregion
 
