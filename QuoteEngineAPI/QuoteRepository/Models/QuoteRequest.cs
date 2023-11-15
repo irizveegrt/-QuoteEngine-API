@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using static DomainQE.Models.MobilityOptionService;
 
 namespace DomainQE.Models
 {
@@ -425,20 +424,18 @@ namespace DomainQE.Models
         /// A string representing the service description.
         /// </value>
         public string serviceDesc { get; set; }
-
-        /// <summary>
-        /// Currency Type
-        /// </summary>
-        public enum CurrencyTypeEnum
-        {
-            /// <remarks>US Dollar</remarks> 
-            USD,
-            /// <remarks>Canadian Dollar</remarks> 
-            CAD
-        }
     }
 
-
+    /// <summary>
+    /// Currency Type
+    /// </summary>
+    public enum CurrencyTypeEnum
+    {
+        /// <remarks>US Dollar</remarks> 
+        USD,
+        /// <remarks>Canadian Dollar</remarks> 
+        CAD
+    }
 
     /// <summary>
     /// The QuoteRequestUI class is a model that represents a quote request in the user interface. It contains properties that define the details of a quote request.

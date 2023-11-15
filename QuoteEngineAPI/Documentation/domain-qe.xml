@@ -682,15 +682,15 @@
             A string representing the service description.
             </value>
         </member>
-        <member name="T:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum">
+        <member name="T:DomainQE.Models.CurrencyTypeEnum">
             <summary>
             Currency Type
             </summary>
         </member>
-        <member name="F:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum.USD">
+        <member name="F:DomainQE.Models.CurrencyTypeEnum.USD">
             <remarks>US Dollar</remarks> 
         </member>
-        <member name="F:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum.CAD">
+        <member name="F:DomainQE.Models.CurrencyTypeEnum.CAD">
             <remarks>Canadian Dollar</remarks> 
         </member>
         <member name="T:DomainQE.Models.QuoteRequestUI">
