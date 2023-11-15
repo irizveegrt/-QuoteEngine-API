@@ -12,6 +12,7 @@ using Microsoft.OpenApi.Models;
 using QuoteEngineAPI.EventBusConsumer;
 using QuoteEngineAPI.Service;
 using System;
+using System.Text.Json.Serialization;
 
 namespace QuoteEngineAPI
 {
@@ -146,6 +147,10 @@ namespace QuoteEngineAPI
 
             services.AddHealthChecks()
                 .AddSqlServer(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+            services.AddControllers().AddJsonOptions(opts =>
+            {
+                opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
         }
 
         private object GetEnv(string v)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static DomainQE.Models.MobilityOptionService;
 
 namespace DomainQE.Models
 {
@@ -117,6 +118,11 @@ namespace DomainQE.Models
         /// Gets or sets the business unit associated with the quote request.
         /// </summary>
         public string businessUnit { get; set; }
+
+        /// <summary>
+        /// Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
+        /// </summary>
+        public CurrencyTypeEnum currencyType { get; set; }
 
         /// <summary>
         /// Gets or sets the list of locations associated with the products in the quote request.
@@ -419,6 +425,17 @@ namespace DomainQE.Models
         /// A string representing the service description.
         /// </value>
         public string serviceDesc { get; set; }
+
+        /// <summary>
+        /// Currency Type
+        /// </summary>
+        public enum CurrencyTypeEnum
+        {
+            /// <remarks>US Dollar</remarks> 
+            USD,
+            /// <remarks>Canadian Dollar</remarks> 
+            CAD
+        }
     }
 
 

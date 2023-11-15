@@ -386,6 +386,11 @@
             Gets or sets the business unit associated with the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteRequest.currencyType">
+            <summary>
+            Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteRequest.quoteLocationProducts">
             <summary>
             Gets or sets the list of locations associated with the products in the quote request.
@@ -676,6 +681,17 @@
             <value>
             A string representing the service description.
             </value>
+        </member>
+        <member name="T:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum">
+            <summary>
+            Currency Type
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum.USD">
+            <remarks>US Dollar</remarks> 
+        </member>
+        <member name="F:DomainQE.Models.MobilityOptionService.CurrencyTypeEnum.CAD">
+            <remarks>Canadian Dollar</remarks> 
         </member>
         <member name="T:DomainQE.Models.QuoteRequestUI">
             <summary>
@@ -1224,6 +1240,11 @@
         <member name="P:DomainQE.Models.QuoteServicableDB.QuoteBusinessUnit">
             <summary>
             Gets or sets the business unit associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
             </summary>
         </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.location">

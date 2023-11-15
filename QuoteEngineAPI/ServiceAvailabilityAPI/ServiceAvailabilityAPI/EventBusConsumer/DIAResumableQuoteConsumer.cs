@@ -157,6 +157,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                     QuoteRequestId = context.Message.QuoteRequesttId,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
+                    CompanyID = context.Message.CompanyID,
+                    QuoteCurrencyType = context.Message.QuoteCurrencyType
                 };
 
                 try
