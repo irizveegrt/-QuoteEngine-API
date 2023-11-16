@@ -166,8 +166,7 @@ namespace StandardAddressAPI.EventBusConsumer
 
                 while (retryCount < maxRetries)
                 {
-                    var response = client.PostAsync<object>(request);
-                    var result = response.Result;
+                    var result = await client.PostAsync<object>(request);
 
                     if (result == null || string.IsNullOrEmpty(result.ToString()))
                     {
