@@ -167,6 +167,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 while (retryCount < maxRetries)
                 {
                     var response = client.PostAsync<object>(request);
+                    _logger.LogInformation($"Melissa Data Response: {response}");
                     var result = response.Result;
 
                     if (result == null || string.IsNullOrEmpty(result.ToString()))
