@@ -6750,7 +6750,7 @@
             The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String,System.String)">
             <summary>
             Queries the PIM API for Broadband information based on the given parameters.
             </summary>
@@ -28003,7 +28003,7 @@
             9. Returns the PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean)">
             <summary>
             Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
             </summary>
@@ -28115,7 +28115,7 @@
             4. Modem: Always adds a modem.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
@@ -28134,7 +28134,7 @@
             6. Update the quote detail status based on the processing result.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>
@@ -28321,7 +28321,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
             <summary>
             Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
             </summary>
@@ -28692,7 +28692,7 @@
             3. Updates the quote detail status to SaveInternalPOTSResponse and then to PendingNPANXX using the UpdateQuoteDetailStatus method of the _quoteRepository.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse)">
             <summary>
             Calls the PIM API to query for POTS service availability and updates the return event data with the response.
             </summary>

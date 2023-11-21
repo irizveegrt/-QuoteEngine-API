@@ -49,6 +49,11 @@ namespace EventBus.Messages.Events
         public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
+        /// Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the productFamily property. This property represents the product family associated with the quote.
         /// </summary>
         /// <returns>
@@ -139,6 +144,11 @@ namespace EventBus.Messages.Events
         /// The business unit associated with the quote.
         /// </returns>
         public string QuoteBusinessUnit { get; set; }
+
+        /// <summary>
+        /// Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
 
         /// <summary>
         /// Gets or sets the productFamily property. This property represents the product family associated with the quote.

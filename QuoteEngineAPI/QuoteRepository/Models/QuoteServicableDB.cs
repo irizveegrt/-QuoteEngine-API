@@ -43,6 +43,11 @@ namespace DomainQE.Models
         public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
+        /// Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the location associated with the quote request.
         /// </summary>
         public Location_DB location { get; set; }
