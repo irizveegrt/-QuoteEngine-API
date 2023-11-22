@@ -55,6 +55,35 @@ namespace Domain.Configuration
         public string tokenSecret2 { get; set; }
 
         /// <summary>
+        /// Gets or sets the configuration for the ExchangeAPI.
+        /// </summary>
+        /// <value>
+        /// The configuration for the ExchangeAPI.
+        /// </value>
+        public ExchangeAPI ExchangeAPIConfig { get; set; }
+
+        /// <summary>
+        /// Represents the ExchangeAPI class which is used to interact with the external API.
+        /// </summary>
+        public class ExchangeAPI
+        {
+            /// <summary>
+            /// Gets or sets the base URL of the API.
+            /// </summary>
+            /// <value>
+            /// The base URL of the API.
+            /// </value>
+            public string BaseUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the API key used for authentication.
+            /// </summary>
+            /// <value>
+            /// The API key used for authentication.
+            /// </value>
+            public string APIKey { get; set; }
+        }
+        /// <summary>
         /// Gets or sets the configuration for the Network Intelligence API V6.
         /// </summary>
         /// <value>

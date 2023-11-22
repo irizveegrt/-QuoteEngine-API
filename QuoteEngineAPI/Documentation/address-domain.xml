@@ -102,6 +102,35 @@
             A string representing the secret of the second token for authentication.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ExchangeAPIConfig">
+            <summary>
+            Gets or sets the configuration for the ExchangeAPI.
+            </summary>
+            <value>
+            The configuration for the ExchangeAPI.
+            </value>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.ExchangeAPI">
+            <summary>
+            Represents the ExchangeAPI class which is used to interact with the external API.
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ExchangeAPI.BaseUrl">
+            <summary>
+            Gets or sets the base URL of the API.
+            </summary>
+            <value>
+            The base URL of the API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ExchangeAPI.APIKey">
+            <summary>
+            Gets or sets the API key used for authentication.
+            </summary>
+            <value>
+            The API key used for authentication.
+            </value>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.NetworkIntelligenceApiV6Config">
             <summary>
             Gets or sets the configuration for the Network Intelligence API V6.
@@ -1518,6 +1547,71 @@
             Gets or sets the Country for the product, eg: US or Canada.
             </summary>
         </member>
+        <member name="T:Domain.Model.CurrencyExchange">
+            <summary>
+            Represents a currency exchange information.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CurrencyExchange.Base">
+            <summary>
+            Gets or sets the base currency.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CurrencyExchange.Currency">
+            <summary>
+            Gets or sets the currency to which the base currency is being exchanged.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CurrencyExchange.ExchangeValue">
+            <summary>
+            Gets or sets the exchange value between the base currency and the currency being exchanged.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CurrencyExchange.LastUpdated">
+            <summary>
+            Gets or sets the date and time when the exchange value was last updated.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.ExchangeAPIResults">
+            <summary>
+            Represents the results from the exchange API.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.ExchangeAPIResults.meta">
+            <summary>
+            Gets or sets the metadata for the API results.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.ExchangeAPIResults.data">
+            <summary>
+            Gets or sets the data for the API results, which is a dictionary where the key is the currency code and the value is the currency information.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.Meta">
+            <summary>
+            Represents the metadata for the API results.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Meta.last_updated_at">
+            <summary>
+            Gets or sets the date and time when the API results were last updated.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.Currency">
+            <summary>
+            Represents a currency.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Currency.code">
+            <summary>
+            Gets or sets the currency code.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Currency.value">
+            <summary>
+            Gets or sets the value of the currency.
+            </summary>
+        </member>
         <member name="T:Domain.Model.PimRequest">
             <summary>
             The PimRequest class is used to create a new instance of a PIM (Product Information Management) search request.
@@ -1911,6 +2005,143 @@
             <exception cref="T:System.Exception">Thrown when an error occurs during the process.</exception>
         </member>
         <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.AppendParameters(System.Data.SqlClient.SqlCommand,System.Int32)">
+            <summary>
+            Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
+            </summary>
+            <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
+            <param name="quoteRequestLocationId">Optional parameter, default value is int.MinValue. If the value is greater than 0, a new SqlParameter with the name "QuoteRequestLocationID" will be added to the sqlCommand.</param>
+            <returns>Returns a SqlParameter object with the name "ErrInfo", which is an output parameter of SqlDbType.VarChar and has a size of -1.</returns>
+            <remarks>
+            The following parameters are added to the sqlCommand object:
+            - SessionID: Default value is 0.
+            - QuoteRequestLocationID: Only added if quoteRequestLocationId is greater than 0.
+            - MachineName: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
+            - AppCorrelationID: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
+            - ApplicationName: Value is _databaseOptions.ApplicationName, SqlDbType is SqlDbType.VarChar, Size is 100.
+            - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
+            - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
+            </remarks>
+        </member>
+        <member name="T:Domain.Repositories.CurrencyRespository">
+            <summary>
+            This class is part of the Quoting Engine API and is responsible for caching and retrieving currency exchange rates, namely CAD to USD
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CurrencyRespository._logger">
+            <summary>
+            An instance of ILogger used for logging.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CurrencyRespository._config">
+            <summary>
+            An instance of ServerConfiguration used to access the server configuration settings.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CurrencyRespository._databaseOptions">
+            <summary>
+            An instance of DatabaseOptions used for database connection settings.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CurrencyRespository._cacheSemaphore">
+            <summary>
+            A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CurrencyRespository._memoryCache">
+            <summary>
+            An instance of IMemoryCache used for caching data.
+            </summary>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.#ctor(Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CurrencyRespository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Caching.Memory.IMemoryCache,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Domain.Repositories.CurrencyRespository"/> class.
+            </summary>
+            <param name="logger">The logger used for logging events in the application.</param>
+            <param name="databaseOptions">The options for the database connection.</param>
+            <param name="memoryCache">The memory cache used for caching data.</param>
+            <param name="config">The server configuration options.</param>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.GetCADToUSDRate">
+            <summary>
+            Gets the exchange rate from Canadian Dollar (CAD) to United States Dollar (USD).
+            </summary>
+            <returns>The exchange rate from CAD to USD.</returns>
+            <remarks>
+            If the exchange rate is not in the cache, it fetches the exchange rate and stores it in the cache with a sliding expiration of 24 hours.
+            </remarks>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.FetchExchangeRate(System.String,System.String)">
+            <summary>
+            Asynchronously fetches the exchange rate between two specified currencies.
+            </summary>
+            <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
+            <param name="currency">The currency to which the base currency is to be converted.</param>
+            <returns>
+            A <see cref="T:System.Threading.Tasks.Task`1"/> representing the result of the asynchronous operation. 
+            The task result contains the exchange rate as a decimal.
+            </returns>
+            <remarks>
+            This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null, 
+            or if the exchange rate from the stored procedure is more than 30 days old, it fetches the exchange rate from an API.
+            If the exchange rate from the API is greater than 0, it saves the exchange rate to the database and returns it.
+            If the exchange rate from the stored procedure is less than or equal to 30 days old, it returns the exchange rate from the stored procedure.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs in the method.</exception>
+            <exception cref="T:System.Exception">Thrown when an exception that is not a <see cref="T:System.NullReferenceException"/> occurs in the method.</exception>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.FetchExchangeRateFromAPI(System.String,System.String)">
+            <summary>
+            Fetches the exchange rate from an external API.
+            </summary>
+            <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
+            <param name="currency">The currency to which the base currency is to be converted.</param>
+            <returns>
+            Returns the exchange rate as a decimal. If the exchange rate cannot be fetched, the method returns 0.
+            </returns>
+            <remarks>
+            This method uses the RestSharp library to send a GET request to the external API. The API key and base URL are fetched from the application's configuration.
+            The response from the API is expected to be in JSON format. If the response is valid JSON, it is deserialized into an ExchangeAPIResults object.
+            If the deserialized object contains the requested currency, the exchange rate is extracted and returned.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when the API response is null or does not contain the requested currency.</exception>
+            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the execution of the method.</exception>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.FetchExchangeFromProc(System.String,System.String)">
+            <summary>
+            Fetches the exchange rate from the stored procedure.
+            </summary>
+            <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
+            <param name="currency">The currency to which the base currency is to be converted.</param>
+            <returns>
+            Returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
+            </returns>
+            <remarks>
+            This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'. 
+            It uses the provided base currency and the currency to which it is to be converted as parameters for the stored procedure.
+            The method returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
+            If the method fails to fetch the exchange rate, it logs the error and returns null.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when the method fails to fetch the exchange rate due to a null reference.</exception>
+            <exception cref="T:System.Exception">Thrown when the method fails to fetch the exchange rate due to an unknown error.</exception>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.SaveExchangeToDB(System.String,System.String,System.Decimal)">
+            <summary>
+            This method is used to save the exchange rate to the database.
+            </summary>
+            <param name="baseCurrency">The base currency for the exchange rate.</param>
+            <param name="currency">The currency to which the base currency is being exchanged.</param>
+            <param name="exchangeValue">The value of the exchange rate.</param>
+            <returns>
+            Returns a boolean value indicating whether the exchange rate was successfully saved to the database.
+            </returns>
+            <remarks>
+            This method uses a stored procedure named "[InternalService].[SaveExchangeRate]" to save the exchange rate to the database.
+            The method also logs any exceptions that occur during the execution of the stored procedure.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs during the execution of the stored procedure.</exception>
+            <exception cref="T:System.Exception">Thrown when a general exception occurs during the execution of the stored procedure.</exception>
+        </member>
+        <member name="M:Domain.Repositories.CurrencyRespository.AppendParameters(System.Data.SqlClient.SqlCommand,System.Int32)">
             <summary>
             Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
             </summary>

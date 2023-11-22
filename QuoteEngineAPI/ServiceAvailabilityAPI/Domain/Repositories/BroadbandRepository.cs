@@ -904,7 +904,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 row["Address"] = bsResult.street;
                 row["City"] = bsResult.city;
-                row["State"] = GetStateByName(bsResult.state.Trim());
+                row["State"] = GetStateByName(bsResult.state.ToUpper().Trim());
                 row["ZipCode"] = bsResult.postal;
                 row["MsaName"] = bsResult.msaname;
                 row["Latitude"] = bsResult.latitude;
@@ -1334,9 +1334,37 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				case "WYOMING":
 					return "WY";
-			}
 
-			throw new Exception("Not Available");
+                //Canada State Province
+                case "ALBERTA":
+                    return "AB";
+                case "BRITISH COLUMBIA":
+                    return "BC";
+                case "MANITOBA":
+                    return "MB";
+                case "NEW BRUNSWICK":
+                    return "NB";
+                case "NEWFOUNDLAND AND LABRADOR":
+                    return "NL";
+                case "NORTHWEST TERRITORIES":
+                    return "NT";
+                case "NOVA SCOTIA":
+                    return "NS";
+                case "NUNAVUT":
+                    return "NU";
+                case "ONTARIO":
+                    return "ON";
+                case "PRINCE EDWARD ISLAND":
+                    return "PE";
+                case "QUEBEC":
+                    return "QC";
+                case "SASKATCHEWAN":
+                    return "SK";
+                case "YUKON":
+                    return "YT";
+            }
+
+			throw new Exception("Not Available State");
 		}
 		#endregion
 
