@@ -1550,13 +1550,13 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                            
-                             /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+
+                            /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                   && s.hasErrors == false
+                                   && s.index != _recordFilteredBySpeed.index);*/
+                            pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);*/
-                             pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                     && s.hasErrors == false
-                                     && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
+                                    && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
                         }
                     }
 
@@ -1635,7 +1635,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
                         var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
-                        var _remove= _edgeBootList.Except(_edgeBootGroupByPT.ToList());
+                        var _remove = _edgeBootList.Except(_edgeBootGroupByPT.ToList());
                         foreach (var item in _remove)
                             pimResponseData.RemoveAll(s => s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
 
@@ -1670,24 +1670,25 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
 
+                        #endregion
+
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                    RequestDbId,
+                                    GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
+                                    );
+
+                        //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+
+                    }
+                    else
+                    {
+                        pimResponse = null;
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                        //Update status : see Parent Method for ProductID:ErrorPIM
+                    }
                     #endregion
-
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
-                                );
-
-                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
-
                 }
-                else
-                {
-                    pimResponse = null;
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
-
-                    //Update status : see Parent Method for ProductID:ErrorPIM
-                }
-                #endregion
 
             }
             catch (NullReferenceException ex)
