@@ -1669,6 +1669,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                         }
+                    }
 
                         #endregion
 
@@ -1688,8 +1689,6 @@ namespace ServiceAvailabilityAPI.Services
                         //Update status : see Parent Method for ProductID:ErrorPIM
                     }
                     #endregion
-                }
-
             }
             catch (NullReferenceException ex)
             {
