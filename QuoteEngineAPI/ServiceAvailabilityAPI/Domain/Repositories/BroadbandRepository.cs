@@ -1335,9 +1335,9 @@ namespace ServiceAvailabilityAPI.Repositories
 				case "WYOMING":
 					return "WY";
 
-				//Canada State Province
-				case "ALBERTA":
-					return "AB";
+                //Canada State Province
+                case "ALBERTA":
+                    return "AB";
                 case "BRITISH COLUMBIA":
                     return "BC";
                 case "MANITOBA":
@@ -1362,10 +1362,9 @@ namespace ServiceAvailabilityAPI.Repositories
                     return "SK";
                 case "YUKON":
                     return "YT";
-
             }
 
-            throw new Exception("Not Available State");
+			throw new Exception("Not Available State");
 		}
 		#endregion
 

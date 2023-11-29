@@ -6713,7 +6713,7 @@
             The CMS service, which contains the business logic for handling and processing CMS data.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService,Domain.Repositories.CurrencyRespository)">
             <summary>
             Initializes a new instance of the ServiceAvailabilityController class.
             </summary>
@@ -6738,6 +6738,14 @@
             The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallGetCADtoUSD">
+            <summary>
+            Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
+            </summary>
+            <returns>
+            A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation. The task result contains the exchange rate from CAD to USD.
+            </returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
             <summary>
             This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
@@ -6750,7 +6758,7 @@
             The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String,System.String)">
             <summary>
             Queries the PIM API for Broadband information based on the given parameters.
             </summary>
@@ -27921,6 +27929,40 @@
             <param name="quoteId">The unique identifier of the quote to be updated.</param>
             <returns>A Task representing the asynchronous operation.</returns>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Services.ExchangeRateHostedService">
+            <summary>
+            A hosted service that retrieves exchange rate data when the application starts.
+            The service is meant to run in the background and make sure that the latest
+            exchange rate between Canadian Dollars (CAD) and United States Dollars (USD)
+            is retrieved and made available for the application.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.ExchangeRateHostedService._serviceProvider">
+            <summary>
+            The service provider for dependency injection.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.#ctor(System.IServiceProvider)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.ExchangeRateHostedService"/> class.
+            </summary>
+            <param name="serviceProvider">An instance of <see cref="T:System.IServiceProvider"/> used for dependency injection.</param>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.StartAsync(System.Threading.CancellationToken)">
+            <summary>
+            Starts the hosted service asynchronously. This method is called when the application starts.
+            It retrieves the current exchange rate between CAD and USD.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the start process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.StopAsync(System.Threading.CancellationToken)">
+            <summary>
+            Triggered when the application host is performing a graceful shutdown. Any cleanup can be implemented here.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.PimService">
             <summary>
             The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.
@@ -27953,6 +27995,11 @@
             The repository used to manage and access quote data.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PimService._currencyRepository">
+            <summary>
+            The repository used to get currency exchange values.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Services.PimService._diaRepository">
             <summary>
             The repository used to manage and access DIA (Dedicated Internet Access) data.
@@ -27963,7 +28010,7 @@
             The repository used to manage and access broadband data.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.PimService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.PimService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,Domain.Repositories.CurrencyRespository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> class.
             </summary>
@@ -28003,7 +28050,7 @@
             9. Returns the PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean)">
             <summary>
             Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
             </summary>
@@ -28115,7 +28162,7 @@
             4. Modem: Always adds a modem.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
@@ -28134,7 +28181,7 @@
             6. Update the quote detail status based on the processing result.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>
@@ -28321,7 +28368,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
             <summary>
             Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
             </summary>
@@ -28692,7 +28739,7 @@
             3. Updates the quote detail status to SaveInternalPOTSResponse and then to PendingNPANXX using the UpdateQuoteDetailStatus method of the _quoteRepository.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse)">
             <summary>
             Calls the PIM API to query for POTS service availability and updates the return event data with the response.
             </summary>

@@ -152,7 +152,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     CompanyID = context.Message.CompanyID,
                     QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
                     QuoteRequestLocationPhoneNumber = context.Message.QuoteRequestLocationPhoneNumber,
-                    QuoteLocationState = context.Message.QuoteLocationState
+                    QuoteLocationState = context.Message.QuoteLocationState,
+                    QuoteCurrencyType = context.Message.QuoteCurrencyType,
                 };
 
                 try
@@ -198,7 +199,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 #region PIM Call
 
 
-                                returnEventData = await _potsService.CallPIMAPI(context.Message.QuoteBusinessUnit, returnEventData, postPOTSdata);
+                                returnEventData = await _potsService.CallPIMAPI(context.Message.QuoteBusinessUnit, context.Message.QuoteCurrencyType, returnEventData, postPOTSdata);
 
                                 #endregion
                             }

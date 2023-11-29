@@ -302,6 +302,11 @@
             The business unit of the quote.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.QuoteRequestLocationProductIds">
             <summary>
             Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
@@ -355,6 +360,11 @@
             <returns>
             The business unit of the quote.
             </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
         </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandHPEvent.QuoteRequestLocationProductIds">
             <summary>
@@ -412,6 +422,11 @@
             The business unit of the quote.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event.QuoteRequestLocationProductIds">
             <summary>
             Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
@@ -454,6 +469,11 @@
         <member name="P:EventBus.Messages.Events.IBBRequest.QuoteBusinessUnit">
             <summary>
             Gets or sets the QuoteBusinessUnit property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IBBRequest.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property.
             </summary>
         </member>
         <member name="P:EventBus.Messages.Events.IBBRequest.QuoteRequestLocationProductIds">
@@ -749,6 +769,11 @@
             The business unit associated with the quote.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent.productFamily">
             <summary>
             Gets or sets the productFamily property. This property represents the product family associated with the quote.
@@ -885,6 +910,11 @@
             The business unit associated with the quote.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestHPEvent.productFamily">
             <summary>
             Gets or sets the productFamily property. This property represents the product family associated with the quote.
@@ -976,6 +1006,11 @@
             The business unit associated with the quote.
             </returns>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIARequestG360Event.productFamily">
             <summary>
             Gets or sets the productFamily property. This property represents the product family associated with the quote.
@@ -1034,6 +1069,11 @@
             <returns>
             The unique company identifier for the quote request.
             </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent.QuoteRequestLocationId">
             <summary>
@@ -1112,6 +1152,11 @@
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteLocationState">
             <summary>
             Gets or sets the state of the quote location.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
             </summary>
         </member>
         <member name="T:EventBus.Messages.Events.PotsResponse">
@@ -1324,6 +1369,11 @@
             <value>
             The business unit associated with the quote request.
             </value>
+        </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationProductId">
             <summary>

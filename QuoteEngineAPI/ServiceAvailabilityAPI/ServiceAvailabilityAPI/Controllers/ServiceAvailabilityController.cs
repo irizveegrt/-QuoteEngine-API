@@ -20,6 +20,7 @@ using DomainQE.Models;
 using NetworkIntelligence.Services;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using EventBus.Messages.Events;
+using Domain.Repositories;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -55,6 +56,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// The Quote Repository, which is responsible for managing and storing all the quote data.
         /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        private readonly CurrencyRespository _currencyRespository;
 
         /// <summary>
         /// The service responsible for managing network intelligence.
@@ -95,12 +98,13 @@ namespace ServiceAvailabilityAPI.Controllers
             IOptionsMonitor<ServerConfiguration> config,
             ILogger<ServiceAvailabilityController> logger, DIAService diaService, QuoteRepository quoteRepository,
             NetworkIntelligenceService networkIntelligenceService, BroadbandRepository broadbandRepository,
-            PimService pimService, CmsApiClient cmsApiClient, CmsService cmsService)
+            PimService pimService, CmsApiClient cmsApiClient, CmsService cmsService, CurrencyRespository currencyRespository)
         {
             _config = config.CurrentValue;
             _logger = logger;
             _serviceAvailabilityRepository = serviceAvailabilityRepository;
             _quoteRepository = quoteRepository;
+            _currencyRespository = currencyRespository;
             _networkIntelligenceService = networkIntelligenceService;
             _broadbandRepository = broadbandRepository;
 
@@ -147,6 +151,20 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return responseMSPost.Content;
 
+        }
+
+        /// <summary>
+        /// Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
+        /// </summary>
+        /// <returns>
+        /// A <see cref="Task"/> representing the asynchronous operation. The task result contains the exchange rate from CAD to USD.
+        /// </returns>
+        [HttpGet]
+        [Route("CADtoUSD")]
+        public async Task<decimal> CallGetCADtoUSD()
+        {
+            var result = await _currencyRespository.GetCADToUSDRate();
+            return result;
         }
 
         /// <summary>
@@ -204,7 +222,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// 7. Returns the PimResponse object containing the results of the PIM API query.
         /// </remarks>
         [HttpPost("PIMQueryForBroadband")]
-        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit)
+        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit, string quoteCurrencyType)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -227,12 +245,12 @@ namespace ServiceAvailabilityAPI.Controllers
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                 }
             }
@@ -277,7 +295,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
 
-            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", true);
+            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", quoteCurrencyType: "USD", true);
 
             return pimResponse;
 

@@ -17,6 +17,7 @@ using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
+using Domain.Repositories;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -54,6 +55,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>
+        /// The repository used to get currency exchange values.
+        /// </summary>
+        private readonly CurrencyRespository _currencyRepository;
+
+        /// <summary>
         /// The repository used to manage and access DIA (Dedicated Internet Access) data.
         /// </summary>
         private readonly DIARepository _diaRepository;
@@ -73,13 +79,14 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
         /// <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
         public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
-            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository)
+            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository, CurrencyRespository currencyRespository)
         {
             _logger = logger;
             _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _diaRepository = diaRepository;
             _broadbandRepository = broadbandRepository;
+            _currencyRepository = currencyRespository;
         }
 
         #region Helper
@@ -171,7 +178,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. Filters the response based on the product type and updates the quote detail status.
         /// 7. Returns the PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, bool IsCallFromController = false)
+        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, string quoteCurrencyType = "USD", bool IsCallFromController = false)
         {
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -955,12 +962,14 @@ namespace ServiceAvailabilityAPI.Services
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType,
+                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await QueryForBB_ProcessResponse_BB(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType,
+                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
                     }
 
                     if (_pimResponse == null)
@@ -1440,7 +1449,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the processing result.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -1541,13 +1550,13 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                            
-                             /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+
+                            /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                   && s.hasErrors == false
+                                   && s.index != _recordFilteredBySpeed.index);*/
+                            pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                     && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);*/
-                             pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                     && s.hasErrors == false
-                                     && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
+                                    && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
                         }
                     }
 
@@ -1626,7 +1635,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
                         var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
-                        var _remove= _edgeBootList.Except(_edgeBootGroupByPT.ToList());
+                        var _remove = _edgeBootList.Except(_edgeBootGroupByPT.ToList());
                         foreach (var item in _remove)
                             pimResponseData.RemoveAll(s => s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
 
@@ -1635,23 +1644,51 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
-                                );
+                    #region Currency Exchange
 
-                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
 
-                }
-                else
-                {
-                    pimResponse = null;
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
 
-                    //Update status : see Parent Method for ProductID:ErrorPIM
-                }
-                #endregion
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
 
+                        #endregion
+
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                    RequestDbId,
+                                    GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
+                                    );
+
+                        //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+
+                    }
+                    else
+                    {
+                        pimResponse = null;
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                        //Update status : see Parent Method for ProductID:ErrorPIM
+                    }
+                    #endregion
             }
             catch (NullReferenceException ex)
             {
@@ -1683,7 +1720,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 2. Saves the request and response data to the database.
         /// 3. Updates the quote detail status based on the success or failure of the PIM API call.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(string quoteBusinessUnit, int quoteRequestLocationProductID,
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
                         Connected2FiberResponseDto connectedResponse,
                         List<PimSearch> _pimSearchList)
         {
@@ -1886,6 +1923,35 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
+
+                    #endregion
+
+                    #region Currency Exchange
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
 
                     #endregion
 
@@ -2972,7 +3038,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Processes the PIM API response, updating the quote detail status and saving the internal service response to the database.
         /// 6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, int quoteRequestLocationProductId, PotsResponse pots)
+        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, PotsResponse pots)
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
