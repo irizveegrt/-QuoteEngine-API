@@ -80,6 +80,7 @@ namespace Domain.Repositories
         {
             if (!_memoryCache.TryGetValue("CADtoUSDRate", out decimal cadToUsdRate))
             {
+                _logger.LogInformation("Fetching CAD rate and saving to cache");
                 await _cacheSemaphore.WaitAsync();
                 try
                 {
@@ -91,6 +92,7 @@ namespace Domain.Repositories
                                 .SetSlidingExpiration(TimeSpan.FromHours(24));
 
                         _memoryCache.Set("CADtoUSDRate", cadToUsdRate, cacheOptions);
+                        _logger.LogInformation("Cached the CAD rate sucessfully");
                     }
                 }
                 finally
@@ -196,6 +198,7 @@ namespace Domain.Repositories
         {
             decimal result = 0;
             ExchangeAPIResults exchangeResults = new ExchangeAPIResults();
+            _logger.LogInformation($"Calling Exchange API for {currency} Rate");
             try
             {
                 var restClient = new RestClient();
@@ -214,6 +217,11 @@ namespace Domain.Repositories
                     if (exchangeResults?.data != null && exchangeResults.data.ContainsKey(currency))
                     {
                         result = exchangeResults.data[currency].value;
+                        _logger.LogInformation($"Received from the Exchange API the {currency} rate: {result}");
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"Did not receive {currency} rate from Exchange API");
                     }
                 }
             }
@@ -249,6 +257,7 @@ namespace Domain.Repositories
         {
             var dtos = new List<CurrencyExchange>();
             CurrencyExchange resultValue = null;
+            _logger.LogInformation($"Calling DB for {currency} Rate");
             try
             {
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -286,6 +295,10 @@ namespace Domain.Repositories
                             if (cadRate != null)
                             {
                                 resultValue = cadRate;
+                                _logger.LogInformation($"Received from the DB the {currency} rate: {resultValue.ExchangeValue}");
+                            } else
+                            {
+                                _logger.LogWarning($"Did not receive {currency} rate from the DB");
                             }
                         }
                         sqlConnection.Close();
@@ -322,6 +335,7 @@ namespace Domain.Repositories
         public async Task<bool> SaveExchangeToDB(string baseCurrency, string currency, decimal exchangeValue)
         {
             var result = false;
+            _logger.LogInformation($"Saving {currency} exchange rate: {exchangeValue}");
             try
             {
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
@@ -342,10 +356,12 @@ namespace Domain.Repositories
                         if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
                         {
                             result = false;
+                            _logger.LogWarning($"Failed to save {currency} exchange rate to the DB");
                         }
                         else 
                         { 
-                            result = true; 
+                            result = true;
+                            _logger.LogInformation($"Sucessfully saved {currency} rate to the DB");
                         }
                         sqlConnection.Close();
                     }
