@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
@@ -167,7 +168,9 @@ namespace StandardAddressAPI.EventBusConsumer
 
                 while (retryCount < maxRetries)
                 {
-                    var result = (await client.ExecuteAsync(request)).Content;
+                    var cancellationTokenSource = new CancellationTokenSource();
+                    var response = await client.ExecuteAsync(request, cancellationTokenSource.Token);
+                    var result = response.Content;
 
                     if (result == null || string.IsNullOrEmpty(result.ToString()) || !HelperClass.IsValidJson(result))
                     {
@@ -209,7 +212,14 @@ namespace StandardAddressAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                if (ex.GetType() == typeof(OperationCanceledException))
+                {
+                    _logger.LogCritical("HTTP Request Operation Was Cancelled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                } 
+                else
+                {
+                    _logger.LogCritical("Unhandled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                }                
 
                 #region Prepare Response Object
                 addressResponses = new AddressStandardizeResponseEventList();
