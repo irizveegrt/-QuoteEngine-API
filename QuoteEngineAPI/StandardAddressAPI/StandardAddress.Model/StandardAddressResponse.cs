@@ -4,19 +4,34 @@ using System.Collections.Generic;
 namespace StandardAddress.Model
 {
     /// <summary>
-    /// Represents a response from the standard address service.
+    /// Represents a response from the Melssa Data standard address service.
     /// </summary>
-    public partial class ResponseAddress
+    public class MelissaDataAddressResponse
     {
         /// <summary>
-        /// Gets or sets the request reference.
+        /// The total number of records/addresses returned form Melissa Data
         /// </summary>
-        public string requestRefernce { get; set; }
+        public string TotalRecords { get; set; }
+
+        /// <summary>
+        /// Reference ID from Melissa Data
+        /// </summary>
+        public string TransmissionReference { get; set; }
+
+        /// <summary>
+        /// Results of the transmission, not the address but the transmission
+        /// </summary>
+        public string TransmissionResults { get; set; }
+
+        /// <summary>
+        /// API Version from Melissa Data
+        /// </summary>
+        public string Version { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of standard address responses.
         /// </summary>
-        public ICollection<StandardAddressResponse> Addresses { get; set; }
+        public List<StandardAddressResponse> Records { get; set; }
     }
 
     /// <summary>
