@@ -417,6 +417,7 @@ namespace QuoteEngineAPI.Service
                         IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         ContractTerm = o.ContractTerm,
                         Market = o.Market,
+                        MCU_Utilities_ID = o.MCU_Utilities_ID,
                         CMSVendorTerm = o.CMSVendorTerm,
                         CarrierAddress = o.CarrierAddress,
                         CarrierCity = o.CarrierCity,
@@ -462,7 +463,7 @@ namespace QuoteEngineAPI.Service
                     }
                 );
 
-                //Batch by 100
+                //Batch by 200
                 if(_request.Count == 200)
                 {
                     A3Output a3Request = new A3Output();
