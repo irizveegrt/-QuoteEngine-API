@@ -930,6 +930,14 @@
             The unique company identifier for the quote request.
             </returns>
         </member>
+        <member name="P:QE.Business.Entities.ExternalRecord.CurrencyType">
+            <summary>
+            Gets or sets the Currency Type property. This property represents the currency for the quote, IE: USD or CAD
+            </summary>
+            <returns>
+            The currency of the quote request
+            </returns>
+        </member>
         <member name="T:QE.Business.Entities.PimResponse">
             <summary>
             Represents the response from the Product Information Management (PIM) system.

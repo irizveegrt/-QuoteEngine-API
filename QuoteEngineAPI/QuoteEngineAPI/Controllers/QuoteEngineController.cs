@@ -773,6 +773,7 @@ namespace QuoteEngineAPI.Controllers
                         Frequency = o.Frequency,
 
                         Rate = o.Rate == null ? null : o.Rate.ToString(),
+                        CurrencyType = o.CurrencyType,
 
                         ProductDetail1 = o.ProductDetail1,
                         ProductDetail2 = o.ProductDetail2,
