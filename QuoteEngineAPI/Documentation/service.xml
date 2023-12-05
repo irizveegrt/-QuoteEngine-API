@@ -27552,12 +27552,17 @@
             Represents the repository that contains POTS (Plain Old Telephone Service) data.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Services.CmsService._currencyRepository">
+            <summary>
+            The repository used to get currency exchange values.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Services.CmsService._cmsApiClient">
             <summary>
             Represents the client used to interact with the CMS (Cost Management System) API.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Repositories.POTSRepository)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Repositories.POTSRepository,Domain.Repositories.CurrencyRespository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> class.
             </summary>
@@ -27583,11 +27588,12 @@
             If no connected fiber response is found, it returns false, indicating that no carrier is found.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,System.Boolean)">
             <summary>
             Queries the CMS API for broadband products by a given quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
             <returns>A boolean value indicating whether the query was successful or not.</returns>
             <remarks>
