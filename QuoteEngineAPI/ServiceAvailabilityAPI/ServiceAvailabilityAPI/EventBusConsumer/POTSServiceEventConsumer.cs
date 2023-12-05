@@ -13,6 +13,7 @@ using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -158,12 +159,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 try
                 {
+                    List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
+                    bool isCanada = canadaStates.Where(x => x.Contains(context.Message.QuoteLocationState.ToUpper())).Any();
+
                     var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
                     if (isTelephoneNum)
                     {
                         NPANXXResponse returnEventData1 = new NPANXXResponse();
                         returnEventData1 =
-                            await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch);
+                            await _potsService.CallNPANXXInfo(returnEventData, operationStopWatch, isCanada );
 
                         // Checking whether the state and the carrier are null
                         //LEC is NOT NULL and State is null : take A3 send state

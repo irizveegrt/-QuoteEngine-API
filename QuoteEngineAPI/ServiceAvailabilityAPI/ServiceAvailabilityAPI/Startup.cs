@@ -48,6 +48,7 @@ namespace ServiceAvailabilityAPI
                 options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
                 options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
                 options.CornerstoneServerConnectionString = Configuration.GetConnectionString("CornerstoneServerConnectionString");
+                options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString("CanadaCornerstoneServerConnectionString");
             });
             services.AddMemoryCache();
             services.Configure<ServerConfiguration>(options =>

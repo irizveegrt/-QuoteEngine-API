@@ -50,5 +50,10 @@ namespace Domain.Configuration
         /// A string representing the server connection string for the Cornerstone database.
         /// </value>
         public string CornerstoneServerConnectionString { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server connection string for the Cornerstone database for Canada
+        /// </summary>
+        public string CanadaCornerstoneServerConnectionString { get; set; }
     }
 }

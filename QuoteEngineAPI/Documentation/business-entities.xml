@@ -214,6 +214,11 @@
             Gets or sets the Contract Term.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.MCU_Utilities_ID">
+            <summary>
+            Gets or sets the MCU_Utilities_ID.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.Market">
             <summary>
             Gets or sets the Market.
@@ -672,6 +677,11 @@
         <member name="P:QE.Business.Entities.BaseRecord.Market">
             <summary>
             Get or Sets Market from PimResponse
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.BaseRecord.MCU_Utilities_ID">
+            <summary>
+            Gets or sets the MCU_Utilities_ID.
             </summary>
         </member>
         <member name="P:QE.Business.Entities.BaseRecord.CarrierAddress">

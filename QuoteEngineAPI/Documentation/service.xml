@@ -28709,12 +28709,13 @@
             <param name="potsRepository">The repository where all the POTS (Plain Old Telephone Service) are stored.</param>
             <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Diagnostics.Stopwatch)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Diagnostics.Stopwatch,System.Boolean)">
             <summary>
             Asynchronously calls and retrieves NPANXX information for a given ServiceAvailabilityPOTSResponseEvent.
             </summary>
             <param name="returnEventData">The ServiceAvailabilityPOTSResponseEvent containing the necessary data for the NPANXX lookup.</param>
             <param name="operationStopWatch">A Stopwatch instance to measure the duration of the operation.</param>
+            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
             <returns>A Task that represents the asynchronous operation, containing the NPANXXResponse with the retrieved NPANXX information.</returns>
             <remarks>
             This method performs the following steps:
