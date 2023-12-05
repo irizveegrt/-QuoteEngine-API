@@ -1438,6 +1438,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
         /// </summary>
         /// <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
         /// <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
         /// <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
@@ -1713,6 +1714,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the PIM API for broadband products and processes the response for ATT business rules.
         /// </summary>
         /// <param name="quoteBusinessUnit">The quote business unit.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
         /// <param name="connectedResponse">The Connected2Fiber response DTO.</param>
         /// <param name="_pimSearchList">The list of PIM search objects.</param>
@@ -3048,6 +3050,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
         /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="pots">The POTS response object containing information about the POTS service.</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
@@ -3140,6 +3143,34 @@ namespace ServiceAvailabilityAPI.Services
                     // pimResponseData.RemoveAll(item => !selectedDistinctByPC.Contains(item));
                     #endregion
 
+                    #region Currency Exchange
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
+
+                    #endregion
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
                                             GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)

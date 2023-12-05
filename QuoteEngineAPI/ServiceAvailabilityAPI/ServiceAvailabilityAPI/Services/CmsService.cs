@@ -1822,6 +1822,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for POTS (Plain Old Telephone Service) product details and updates the quote detail status accordingly.
         /// </summary>
         /// <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
         /// <remarks>
@@ -1832,7 +1833,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Updates the quote detail status based on the response.
         /// 5. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, string quoteCurrencyType, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
@@ -1843,7 +1844,10 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
-                var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
+                List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
+                bool isCanada = canadaStates.Where(x => x.Contains(serviceAvailabilityPOTSResponseEvent.QuoteLocationState.ToUpper())).Any();
+
+                var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent, isCanada );
                 var vendorName = string.Empty;
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
@@ -1937,6 +1941,47 @@ namespace ServiceAvailabilityAPI.Services
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
+
+                        #region Currency Exchange
+
+                        // Converting currency if needed
+                        if (quoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                            cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                            if (cadToUsdRate > 0)
+                            {
+                                // USD to CAD - multiplication
+                                foreach (var _item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    if (_item?.Cost > 0)
+                                    {
+                                        _item.Cost = item.Cost * cadToUsdRate;
+                                        _item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                    }
+                                }
+                            }
+                        }
+                        else if (quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                            cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                            if (cadToUsdRate > 0)
+                            {
+                                // CAD to USD - division
+                                foreach (var _item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    if (_item?.Cost > 0)
+                                    {
+                                        _item.Cost = item.Cost / cadToUsdRate;
+                                        _item.Currency = CurrencyTypeEnum.USD.ToString();
+                                    }
+                                }
+                            }
+                        }
+
+                        #endregion
+
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());

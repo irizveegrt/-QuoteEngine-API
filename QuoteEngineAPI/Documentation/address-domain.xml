@@ -49,6 +49,11 @@
             A string representing the server connection string for the Cornerstone database.
             </value>
         </member>
+        <member name="P:Domain.Configuration.DatabaseOptions.CanadaCornerstoneServerConnectionString">
+            <summary>
+            Gets or sets the server connection string for the Cornerstone database for Canada
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration">
             <summary>
             The ServerConfiguration class is used to set and get the server configuration details for the Quoting Engine.
@@ -5634,11 +5639,12 @@
             <param name="databaseOptions">The options for the database used by the repository.</param>
             <param name="loggerFactory">The factory used to create the logger for the repository.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>
             Asynchronously retrieves NPANXX information for a given POTS service availability event.
             </summary>
             <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
+            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
             <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
             <remarks>
             This method performs the following steps:
@@ -5652,11 +5658,12 @@
             If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>
             Asynchronously retrieves the state ILEC (Incumbent Local Exchange Carrier) information for a given telephone number (TN) based on the provided ServiceAvailabilityPOTSResponseEvent object.
             </summary>
             <param name="newPOTSServiceAvailability">A ServiceAvailabilityPOTSResponseEvent object containing the details of the POTS (Plain Old Telephone Service) service availability.</param>
+            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
             <returns>A Task that represents the asynchronous operation, containing an NPANXXResponse object with the state ILEC information for the given TN.</returns>
             <remarks>
             This method executes the [SelfServiceQuoting].[GetStateIlecByTN] stored procedure in the database, passing the required parameters, and maps the results to an NPANXXResponse object.
