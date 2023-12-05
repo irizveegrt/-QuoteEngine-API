@@ -1,5 +1,7 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using Domain.Repositories;
+using DomainQE.Models;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
@@ -52,6 +54,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly POTSRepository _potsRepository;
 
         /// <summary>
+        /// The repository used to get currency exchange values.
+        /// </summary>
+        private readonly CurrencyRespository _currencyRepository;
+
+        /// <summary>
         /// Represents the client used to interact with the CMS (Cost Management System) API.
         /// </summary>
         private readonly CmsApiClient _cmsApiClient;
@@ -66,7 +73,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="broadbandRepository">The repository that contains broadband data.</param>
         /// <param name="cmsApiClient">The client used to interact with the CMS API.</param>
         /// <param name="potsRepository">The repository that contains POTS data.</param>
-        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
+        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository, CurrencyRespository currencyRespository)
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -74,6 +81,7 @@ namespace ServiceAvailabilityAPI.Services
             _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
             _potsRepository = potsRepository;
+            _currencyRepository = currencyRespository;
         }
 
         /// <summary>
@@ -110,6 +118,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for broadband products by a given quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
         /// <returns>A boolean value indicating whether the query was successful or not.</returns>
         /// <remarks>
@@ -121,7 +130,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Saves the CMS API response to the database and updates the quote detail status.
         /// 6. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
 
@@ -347,6 +356,47 @@ namespace ServiceAvailabilityAPI.Services
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
                                 cmsApiResponseWrapper.Data = dto;
+
+                                #region Currency Exchange
+
+                                // Converting currency if needed
+                                if (quoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // USD to CAD - multiplication
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost * cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+                                else if (quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // CAD to USD - division
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost / cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.USD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                #endregion
+
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
@@ -645,6 +695,47 @@ namespace ServiceAvailabilityAPI.Services
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
                                 cmsApiResponseWrapper.Data = dto;
+
+                                #region Currency Exchange
+
+                                // Converting currency if needed
+                                if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // USD to CAD - multiplication
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost * cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+                                else if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // CAD to USD - division
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost / cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.USD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                #endregion
+
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
