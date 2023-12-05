@@ -159,6 +159,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Calls the PIM API to query for POTS service availability and updates the return event data with the response.
         /// </summary>
         /// <param name="quoteBusinessUnit">The business unit for which the quote is being requested.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
         /// <param name="pots">The POTS response object containing the service availability information.</param>
         /// <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>

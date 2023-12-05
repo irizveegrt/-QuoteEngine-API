@@ -212,7 +212,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             // CMS API invocation :
                             if (returnEventData != null)
                             {
-                                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, true);
+                                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, context.Message.QuoteCurrencyType, true);
                             }
                         }
                         else

@@ -27725,11 +27725,12 @@
             <param name="conversionType">The type of conversion for the data plan (either "New Install" or "Conversion").</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForPOTS(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForPOTS(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.String,System.Boolean)">
             <summary>
             Queries the CMS API for POTS (Plain Old Telephone Service) product details and updates the quote detail status accordingly.
             </summary>
             <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
             <remarks>
@@ -28173,6 +28174,7 @@
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
             <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
             <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
             <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
@@ -28192,6 +28194,7 @@
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>
             <param name="quoteBusinessUnit">The quote business unit.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
             <param name="connectedResponse">The Connected2Fiber response DTO.</param>
             <param name="_pimSearchList">The list of PIM search objects.</param>
@@ -28380,6 +28383,7 @@
             </summary>
             <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
             <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="pots">The POTS response object containing information about the POTS service.</param>
             <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
             <remarks>
@@ -28751,6 +28755,7 @@
             Calls the PIM API to query for POTS service availability and updates the return event data with the response.
             </summary>
             <param name="quoteBusinessUnit">The business unit for which the quote is being requested.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
             <param name="pots">The POTS response object containing the service availability information.</param>
             <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>
