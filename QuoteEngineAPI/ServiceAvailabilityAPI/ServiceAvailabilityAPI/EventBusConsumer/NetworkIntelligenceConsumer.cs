@@ -269,7 +269,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             await _networkIntelligenceService.FindCheapestProduct(productId);
 
                             // CMS API invocation :
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, true);
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
                         }
                     }
 
