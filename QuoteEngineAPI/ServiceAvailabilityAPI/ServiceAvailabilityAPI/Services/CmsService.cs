@@ -361,7 +361,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 // Converting currency if needed
                                 if (quoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
-                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                                     if (cadToUsdRate > 0)
@@ -378,7 +378,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                 }
                                 else if (quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
-                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                                     if (cadToUsdRate > 0)
@@ -700,7 +700,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 // Converting currency if needed
                                 if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
-                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                                     if (cadToUsdRate > 0)
@@ -717,7 +717,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
                                 }
                                 else if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
-                                    cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
                                     if (cadToUsdRate > 0)
