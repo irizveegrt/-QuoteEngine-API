@@ -417,7 +417,7 @@ namespace QuoteEngineAPI.Service
                         IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         ContractTerm = o.ContractTerm,
                         Market = o.Market,
-                        MCU_Utilities_ID = o.MCU_Utilities_ID,
+                        MCU_Utilities_ID = o.MCU_Utilities_ID.ToString(),
                         CMSVendorTerm = o.CMSVendorTerm,
                         CarrierAddress = o.CarrierAddress,
                         CarrierCity = o.CarrierCity,
