@@ -801,27 +801,80 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    /// <summary>
+    /// Represents the response from Telus, has both Address and Service Qualification classes specific to Telus
+    /// </summary>
     public class TelusResponse
     {
+        /// <summary>
+        /// The address response from Telus class, used to query the Service Qualification API
+        /// </summary>
         public class AddressResponse
         {
+            /// <summary>
+            /// The action of the address API: query
+            /// </summary>
             public string action { get; set; }
+
+            /// <summary>
+            /// A message indicating success or failure
+            /// </summary>
             public string response { get; set; }
+
+            /// <summary>
+            /// The address wrapper in the response
+            /// </summary>
             public ResponseData responseData { get; set; }
 
+            /// <summary>
+            /// The response data wrapper class
+            /// </summary>
             public class ResponseData
             {
+                /// <summary>
+                /// How many hits for a given address
+                /// </summary>
                 public int numhits { get; set; }
+
+                /// <summary>
+                /// List of hit addresses returned from Telus
+                /// </summary>
                 public List<Hit> hit { get; set; }
             }
 
+            /// <summary>
+            /// Overview information of the address in the Telus API
+            /// </summary>
             public class Hit
             {
+                /// <summary>
+                /// Identifier for the hit address
+                /// </summary>
                 public string id { get; set; }
+
+                /// <summary>
+                /// Accuracy score, IE 99
+                /// </summary>
                 public string score { get; set; }
+
+                /// <summary>
+                /// 1 line address info, IE: 2800 RAMSDEN ROAD SOOKE BC V9Z0J9
+                /// </summary>
                 public string address { get; set; }
+
+                /// <summary>
+                /// Who the hit address came from, IE: Telus
+                /// </summary>
                 public string source { get; set; }
+
+                /// <summary>
+                /// When the address was last updated
+                /// </summary>
                 public DateTime lastUpdated { get; set; }
+
+                /// <summary>
+                /// Actual Address information
+                /// </summary>
                 public Payload payload { get; set; }
             }
 
@@ -832,75 +885,249 @@ namespace ServiceAvailabilityAPI.Models
                 public string locBuildingId { get; set; }
             }
 
+            /// <summary>
+            /// Location in lat/long coordinates
+            /// </summary>
             public class Location
             {
+                /// <summary>
+                /// Lattitude
+                /// </summary>
                 public double lat { get; set; }
+
+                /// <summary>
+                /// Longtitude
+                /// </summary>
                 public double lon { get; set; }
             }
 
+            /// <summary>
+            /// Payload class of the hit address information
+            /// </summary>
             public class Payload
             {
+                /// <summary>
+                /// Payload identifier
+                /// </summary>
                 public string id { get; set; }
+
+
                 public ReferenceId referenceId { get; set; }
+                
+                /// <summary>
+                /// For Suite, Bldg etc
+                /// </summary>
                 public string unit { get; set; }
+
+                /// <summary>
+                /// Floor 1 etc.
+                /// </summary>
                 public string floor { get; set; }
+
+                /// <summary>
+                /// Prefix to the street number
+                /// </summary>
                 public string streetNumberPrefix { get; set; }
+
+                /// <summary>
+                /// Street number of the address
+                /// </summary>
                 public string streetNumber { get; set; }
+
+                /// <summary>
+                /// Street number suffix
+                /// </summary>
                 public string streetNumberSuffix { get; set; }
+
+                /// <summary>
+                /// Direction prefix like N, E, S, SW etc.
+                /// </summary>
                 public string dirPrefix { get; set; }
+
+                /// <summary>
+                /// The type of street prefix
+                /// </summary>
                 public string streetTypePrefix { get; set; }
+
+                /// <summary>
+                /// Actual street name
+                /// </summary>
                 public string streetName { get; set; }
+
+                /// <summary>
+                /// Street Type Suffix
+                /// </summary>
                 public string streetTypeSuffix { get; set; }
+
+                /// <summary>
+                /// Direction suffix like the prefix values
+                /// </summary>
                 public string dirSuffix { get; set; }
+
+                /// <summary>
+                /// City on the address
+                /// </summary>
                 public string city { get; set; }
+
+                /// <summary>
+                /// Province, BC, ON etc.
+                /// </summary>
                 public string province { get; set; }
+
+                /// <summary>
+                /// The Canadian postal code
+                /// </summary>
                 public string postalCode { get; set; }
+
+                /// <summary>
+                /// The type of building if there is one
+                /// </summary>
                 public string buildingType { get; set; }
+
+                /// <summary>
+                /// Country, Ca/Canada
+                /// </summary>
                 public string country { get; set; }
+
+                /// <summary>
+                /// Location by lat/long coords
+                /// </summary>
                 public Location location { get; set; }
+
+                /// <summary>
+                /// The accuracy of the address return by a score IE 99
+                /// </summary>
                 public string locationAccuracyScore { get; set; }
+
+                /// <summary>
+                /// IE: ENCEPTA
+                /// </summary>
                 public string locationProvider { get; set; }
+
+                /// <summary>
+                /// Timestamp for location update
+                /// </summary>
                 public string locationUpdateTs { get; set; }
             }
         }
 
+        /// <summary>
+        /// The service qualification response from Telus given an address ID from the Address API
+        /// </summary>
         public class ServiceQualificationResponse
         {
+            /// <summary>
+            /// ID of the qualification result
+            /// </summary>
             public long Id { get; set; }
+
+            /// <summary>
+            /// qualified or not-qualified - if at least one service/product qualifies, this will be qualified
+            /// </summary>
             public string QualificationResult { get; set; }
+
+            /// <summary>
+            /// serviceQualification
+            /// </summary>
             public string ExternalId { get; set; }
+
+            /// <summary>
+            /// What the request was, Service Qualification
+            /// </summary>
             public string Description { get; set; }
+
+            /// <summary>
+            /// List of the services and their qualification results
+            /// </summary>
             public List<ServiceQualificationItemResult> ServiceQualificationItem { get; set; }
 
+            /// <summary>
+            /// A single service with wrapper information
+            /// </summary>
             public class ServiceQualificationItemResult
             {
+                /// <summary>
+                /// ID of the service
+                /// </summary>
                 public long Id { get; set; }
+
+                /// <summary>
+                /// Whether the service is qualified or not-qualified
+                /// </summary>
                 public string QualificationResult { get; set; }
+
+                /// <summary>
+                /// When the service is expected to become available
+                /// </summary>
                 public string ExpectedServiceAvailabilityDate { get; set; }
+
+                /// <summary>
+                /// The service specification/name object wrapper
+                /// </summary>
                 public ServiceSpecification ServiceSpecification { get; set; }
+
+                /// <summary>
+                /// Information about the service via place and charateristical data
+                /// </summary>
                 public Service Service { get; set; }
             }
 
+            /// <summary>
+            /// The name of the service specified
+            /// </summary>
             public class ServiceSpecification
             {
+                /// <summary>
+                /// Actual name, GPON, lte, wireless etc.
+                /// </summary>
                 public string Name { get; set; }
             }
 
+            /// <summary>
+            /// The different characteristics about the service and its place information
+            /// </summary>
             public class Service
             {
+                /// <summary>
+                /// List of the characteristics of the service
+                /// </summary>
                 public List<Characteristic> Characteristic { get; set; }
+
+                /// <summary>
+                /// List of the place information about the service
+                /// </summary>
                 public List<Place> Place { get; set; }
             }
 
+            /// <summary>
+            /// Characteristic information. IE: dropStatus = Constructed
+            /// </summary>
             public class Characteristic
             {
+                /// <summary>
+                /// Name of the Characteristic
+                /// </summary>
                 public string Name { get; set; }
+
+                /// <summary>
+                /// Value of the Characteristic
+                /// </summary>
                 public object Value { get; set; } // Using object to handle different types (string, bool, numeric)
             }
 
+            /// <summary>
+            /// Place information, usually just an installation address id
+            /// </summary>
             public class Place
             {
+                /// <summary>
+                /// The role, IE installationAddress
+                /// </summary>
                 public string Role { get; set; }
+
+                /// <summary>
+                /// The id for the role
+                /// </summary>
                 public object Id { get; set; } // Using object to handle both string and long types
             }
         }
