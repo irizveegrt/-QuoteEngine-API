@@ -313,8 +313,6 @@ namespace Domain.Configuration
             /// </value>
             public string CertName { get; set; }
 
-            public string CertKeyName { get; set; }
-
             public string APIKey { get; set; }
 
             public string AddressValidationUrl { get; set; }

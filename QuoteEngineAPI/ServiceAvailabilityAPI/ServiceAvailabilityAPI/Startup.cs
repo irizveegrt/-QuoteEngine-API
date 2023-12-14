@@ -107,7 +107,6 @@ namespace ServiceAvailabilityAPI
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI
                 {
                     CertName = Configuration.GetSection("Server:TelusAPIConfig")["CertName"],
-                    CertKeyName = Configuration.GetSection("Server:TelusAPIConfig")["CertKeyName"],
                     APIKey = Configuration.GetSection("Server:TelusAPIConfig")["APIKey"],
                     AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")["AddressValidationBaseURL"],
                     ServiceQualificationUrl = Configuration.GetSection("Server:TelusAPIConfig")["ServiceQualificationBaseURL"]
