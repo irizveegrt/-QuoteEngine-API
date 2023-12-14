@@ -115,11 +115,36 @@ namespace ServiceAvailabilityAPI.Controllers
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
         {
-            _logger.LogInformation("EbondedCarrierController:Frontier ", request.QuoteRequestLocationProductIds.ToString());
+            _logger.LogInformation("EbondedCarrierController:Comcast ", request.QuoteRequestLocationProductIds.ToString());
 
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(request);
 
-            _logger.LogInformation("EbondedCarrierController:Frontier ", result);
+            _logger.LogInformation("EbondedCarrierController:Comcast ", result);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Processes a Telus prequalification query for broadband services based on the provided request.
+        /// </summary>
+        /// <param name="request">The event containing the locations and product IDs for which the prequalification is requested.</param>
+        /// <returns>
+        /// An asynchronous task that, when completed, returns an <see cref="EbondedCarrierResponse"/> object containing the prequalification results.
+        /// </returns>
+        /// <remarks>
+        /// This method is an HTTP POST action that handles Telus prequalification queries. It logs the incoming request, 
+        /// invokes the <see cref="IEbondedCarrierService.QueryTelusPrequal"/> method to perform the actual query, logs the result, 
+        /// and then returns the result. The method expects a <see cref="ConnectedToFiberBroadbandEvent"/> object that includes 
+        /// the necessary information for the prequalification check.
+        /// </remarks>
+        [HttpPost("Telus")]
+        public async Task<EbondedCarrierResponse> TelusPrequalQuery(ConnectedToFiberBroadbandEvent request)
+        {
+            _logger.LogInformation("EbondedCarrierController:Telus ", request.QuoteRequestLocationProductIds.ToString());
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryTelusPrequal(request.Locations, request.QuoteRequestLocationProductIds[0]);
+
+            _logger.LogInformation("EbondedCarrierController:Telus ", result);
 
             return result;
         }

@@ -800,6 +800,112 @@ namespace ServiceAvailabilityAPI.Models
             public string postalCode { get; set; }
         }
     }
+
+    public class TelusResponse
+    {
+        public class AddressResponse
+        {
+            public string action { get; set; }
+            public string response { get; set; }
+            public ResponseData responseData { get; set; }
+
+            public class ResponseData
+            {
+                public int numhits { get; set; }
+                public List<Hit> hit { get; set; }
+            }
+
+            public class Hit
+            {
+                public string id { get; set; }
+                public string score { get; set; }
+                public string address { get; set; }
+                public string source { get; set; }
+                public DateTime lastUpdated { get; set; }
+                public Payload payload { get; set; }
+            }
+
+            public class ReferenceId
+            {
+                public string fmsId { get; set; }
+                public string locGrpId { get; set; }
+                public string locBuildingId { get; set; }
+            }
+
+            public class Location
+            {
+                public double lat { get; set; }
+                public double lon { get; set; }
+            }
+
+            public class Payload
+            {
+                public string id { get; set; }
+                public ReferenceId referenceId { get; set; }
+                public string unit { get; set; }
+                public string floor { get; set; }
+                public string streetNumberPrefix { get; set; }
+                public string streetNumber { get; set; }
+                public string streetNumberSuffix { get; set; }
+                public string dirPrefix { get; set; }
+                public string streetTypePrefix { get; set; }
+                public string streetName { get; set; }
+                public string streetTypeSuffix { get; set; }
+                public string dirSuffix { get; set; }
+                public string city { get; set; }
+                public string province { get; set; }
+                public string postalCode { get; set; }
+                public string buildingType { get; set; }
+                public string country { get; set; }
+                public Location location { get; set; }
+                public string locationAccuracyScore { get; set; }
+                public string locationProvider { get; set; }
+                public string locationUpdateTs { get; set; }
+            }
+        }
+
+        public class ServiceQualificationResponse
+        {
+            public long Id { get; set; }
+            public string QualificationResult { get; set; }
+            public string ExternalId { get; set; }
+            public string Description { get; set; }
+            public List<ServiceQualificationItemResult> ServiceQualificationItem { get; set; }
+
+            public class ServiceQualificationItemResult
+            {
+                public long Id { get; set; }
+                public string QualificationResult { get; set; }
+                public string ExpectedServiceAvailabilityDate { get; set; }
+                public ServiceSpecification ServiceSpecification { get; set; }
+                public Service Service { get; set; }
+            }
+
+            public class ServiceSpecification
+            {
+                public string Name { get; set; }
+            }
+
+            public class Service
+            {
+                public List<Characteristic> Characteristic { get; set; }
+                public List<Place> Place { get; set; }
+            }
+
+            public class Characteristic
+            {
+                public string Name { get; set; }
+                public object Value { get; set; } // Using object to handle different types (string, bool, numeric)
+            }
+
+            public class Place
+            {
+                public string Role { get; set; }
+                public object Id { get; set; } // Using object to handle both string and long types
+            }
+        }
+    }
+
     /// <summary>
     /// The SpectrumResponse class is a part of the Quoting Engine API. It is used to store and manage the response received from the Spectrum service after a quote request.
     /// </summary>

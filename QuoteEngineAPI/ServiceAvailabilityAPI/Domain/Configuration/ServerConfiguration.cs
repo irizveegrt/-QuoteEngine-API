@@ -297,6 +297,31 @@ namespace Domain.Configuration
             public string authType { get; set; }
         }
 
+
+        public TelusAPI TelusAPIConfig { get; set; }
+
+        /// <summary>
+        /// The VerizonAPI class is used to set and get the configuration details for the Verizon API.
+        /// </summary>
+        public class TelusAPI
+        {
+            /// <summary>
+            /// Gets or sets the client certificate for the Telus API.
+            /// </summary>
+            /// <value>
+            /// A string representing the certificate name for the Telus API.
+            /// </value>
+            public string CertName { get; set; }
+
+            public string CertKeyName { get; set; }
+
+            public string APIKey { get; set; }
+
+            public string AddressValidationUrl { get; set; }
+
+            public string ServiceQualificationUrl { get; set; }
+        }
+
         /// <summary>
         /// Gets or sets the configuration for the AT&amp;T API.
         /// </summary>
