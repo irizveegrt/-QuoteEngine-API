@@ -6537,6 +6537,21 @@
             <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.TelusPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+            <summary>
+            Processes a Telus prequalification query for broadband services based on the provided request.
+            </summary>
+            <param name="request">The event containing the locations and product IDs for which the prequalification is requested.</param>
+            <returns>
+            An asynchronous task that, when completed, returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> object containing the prequalification results.
+            </returns>
+            <remarks>
+            This method is an HTTP POST action that handles Telus prequalification queries. It logs the incoming request, 
+            invokes the <see cref="!:IEbondedCarrierService.QueryTelusPrequal"/> method to perform the actual query, logs the result, 
+            and then returns the result. The method expects a <see cref="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent"/> object that includes 
+            the necessary information for the prequalification check.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Verizon prequalification queries for connected to fiber broadband events.
@@ -34832,6 +34847,52 @@
             7. Saves the Windstream response in the database.
             8. Updates the EbondedCarrierResponse object with the appropriate status and prequal response information.
             9. Handles NullReferenceException and other exceptions, logging the error and updating the quote detail status to EbondedCarrierFailed.
+            </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryTelusPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+            <summary>
+            Queries the Telus prequalification service for broadband availability at a specific location.
+            </summary>
+            <param name="location">The location for which the service availability needs to be checked.</param>
+            <param name="quoteRequestLocationProductId">The identifier for the quote request location product.</param>
+            <returns>
+            An asynchronous task that, when completed, returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> object containing the prequalification results.
+            </returns>
+            <remarks>
+            This method performs a series of operations to determine if Telus broadband services are available at the given location.
+            It starts by updating the quote detail status to 'PendingDirectCarrier' and saving the query request. It then retrieves
+            the necessary certificate for the Telus API call and constructs the HTTP client with the appropriate headers.
+            
+            The method proceeds to build the address validation query and sends a GET request to the Telus API. If the address is successfully
+            validated, it then sends a POST request to check service qualification. Depending on the responses received, it constructs
+            and returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> with the appropriate status and prequalification result.
+            
+            If any exceptions are caught during the process, the quote detail status is updated to 'EbondedCarrierFailed', and a failed
+            response is returned.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
+            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.TelusResponseMapper(ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse,ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse,System.Int32,System.Int32)">
+            <summary>
+            Maps the Telus API responses for address and service qualification to a DataTable suitable for further processing or storage.
+            </summary>
+            <param name="addressResponse">The response from the Telus API containing address validation information.</param>
+            <param name="serviceQualificationResponse">The response from the Telus API containing service qualification information.</param>
+            <param name="RequestID">The unique identifier for the request.</param>
+            <param name="QuoteLocationProductID">The identifier for the quote location product.</param>
+            <returns>
+            A <see cref="T:System.Data.DataTable"/> populated with the mapped data from the Telus API responses.
+            </returns>
+            <remarks>
+            This method creates a new DataTable with the structure expected by the EbondedCarrierRepository's TelusTable.
+            It then populates a DataRow with the relevant data extracted from the Telus API responses, including address
+            components and service qualification results. The DataRow is added to the DataTable, which is then returned.
+            
+            If the service qualification indicates that the address is qualified for GPON service, the DataRow is populated
+            with the corresponding product type and status. If not, the DataRow indicates a failure and includes an error message.
+            Additional product-related information is also included in the DataRow, such as product family, type, description,
+            and vendor.
             </remarks>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32)">

@@ -182,7 +182,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                 _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
                 _logger.LogInformation($"Source: {context.SourceAddress.AbsoluteUri} | Host: {context.SourceAddress.Host}");
 
-                if (context.SourceAddress.AbsoluteUri.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || context.SourceAddress.Host.Contains("SIT", StringComparison.InvariantCultureIgnoreCase))
+                if (
+                    context.SourceAddress.AbsoluteUri.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || 
+                    context.SourceAddress.Host.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) ||
+                    context.SourceAddress.AbsoluteUri.Contains("localhost", StringComparison.InvariantCultureIgnoreCase) ||
+                    context.SourceAddress.Host.Contains("localhost", StringComparison.InvariantCultureIgnoreCase)
+                    )
                 {
                     _env.EnvironmentName = "SIT";
                 }

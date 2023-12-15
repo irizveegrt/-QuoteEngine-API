@@ -201,7 +201,7 @@ namespace NetworkIntelligence.Services
 
 
                     if ( (isCableCo && isCoaxHFC == null) //: CableCo exists but not any CoaxHFC
-                        || (isCableCo && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
+                        || (isCableCo && !string.IsNullOrEmpty(dto.Body.Data.CableCo.CableProvider) && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
                         ) //Adding record to save in NI Response
                     {
                         var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();

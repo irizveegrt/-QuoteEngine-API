@@ -241,6 +241,18 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
                         }
                         break;
+                    case string carrier when carrier.Contains("TELUS"):
+                        cc_result = await _ebondedCarrierService.QueryTelusPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume TELUS call was  SUCCESS result: {0} ", cc_result.Status);
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling TELUS Failed");
+                        }
+                        break;
                     default:
                         break;
                 }
