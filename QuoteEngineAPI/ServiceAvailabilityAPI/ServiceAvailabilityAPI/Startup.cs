@@ -104,6 +104,13 @@ namespace ServiceAvailabilityAPI
                     AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
                 };
 
+                options.TelusAPIConfig = new ServerConfiguration.TelusAPI
+                {
+                    CertName = Configuration.GetSection("Server:TelusAPIConfig")["CertName"],
+                    APIKey = Configuration.GetSection("Server:TelusAPIConfig")["APIKey"],
+                    AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")["AddressValidationBaseURL"],
+                    ServiceQualificationUrl = Configuration.GetSection("Server:TelusAPIConfig")["ServiceQualificationBaseURL"]
+                };
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
