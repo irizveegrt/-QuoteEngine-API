@@ -158,7 +158,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
-            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
         }
 
         #region Fields

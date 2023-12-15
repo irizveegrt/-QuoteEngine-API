@@ -1147,7 +1147,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							zip = item.StandardizedZipCode, //item.ZipCode
                             country = item.StandardizedCountry,
                             countryName = item.StandardizedCountryName,
-                            GridConsumer = Convert.ToBoolean(item.GridConsumer)
+                            GridConfirmed = Convert.ToBoolean(item.GridConfirmed)
                         },
 						product = new Models.Product_DB()
 						{

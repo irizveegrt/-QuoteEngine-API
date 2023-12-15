@@ -665,7 +665,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 IPQty = item_GRID.product.IpQuantity ?? "",
                                                 
                                             },
-                                    GridConsumer = item_GRID.location.GridConsumer
+                                    GridConsumer = item_GRID.location.GridConfirmed
                                 };
 
                                 foreach (var item in quoteServicableDbContext_GRID)

@@ -916,7 +916,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				row["ClliCode"] = bsResult.cllicode;
 				row["LataName"] = bsResult.lata;
 
-				row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
+				row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
 				row["Provider"] = bsResult.provider;
 				row["CustomProduct"] = providerMap.CustomProducts;
 
@@ -987,15 +987,24 @@ namespace ServiceAvailabilityAPI.Repositories
 
 				BuildingSilverApiResponseResult bsGraniteTelCom = new BuildingSilverApiResponseResult
 				{
-					street = bsFirst.street,
-					city= bsFirst.city,
-					state= bsFirst.state,
-					postal= bsFirst.postal,
+                    provider = "GRANITE TELECOMMUNICATIONS LLC",
+
+                    street = bsFirst.street,
+					city = bsFirst.city,
+					state = bsFirst.state,
+					postal = bsFirst.postal,
+
+					latitude = bsFirst.latitude,
+					longitude = bsFirst.longitude,
+					
 					networkBuildStatus= "Connected",
+					
 					//buildingConnectionStatus =""
 					buildingname= bsFirst.buildingname,
+
                 };
 
+				bsGraniteTelCom.buildingCategory = new String[1] { bsFirst.buildingCategory.FirstOrDefault().ToString() };
                 AddDataRow(providerMapGrt, bsGraniteTelCom);
                 
             }

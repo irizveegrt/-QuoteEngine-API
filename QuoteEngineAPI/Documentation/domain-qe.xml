@@ -1343,9 +1343,9 @@
             Gets or sets the Country Name of the address, IE: United States of America, Canada
             </summary>
         </member>
-        <member name="P:DomainQE.Models.Location_DB.GridConsumer">
+        <member name="P:DomainQE.Models.Location_DB.GridConfirmed">
             <summary>
-            Gets or sets GridConsumer boolean flag for Standalone Grid 
+            Gets or sets GridConfirmed boolean flag for Standalone Grid 
             </summary>
         </member>
         <member name="T:DomainQE.Models.Product_DB">
