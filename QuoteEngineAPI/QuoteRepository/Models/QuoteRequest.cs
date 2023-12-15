@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace DomainQE.Models
 {
@@ -207,10 +208,14 @@ namespace DomainQE.Models
         /// </summary>
         public string quoteLocationStoreNumber { get; set; }
 
+        [DefaultValue(false)]
+        public Boolean GridConfirmed { get; set; }
+
         /// <summary>
         /// Gets or sets the list of products available at the quote location.
         /// </summary>
         public List<Product> graniteQuoteLocationProducts { get; set; }
+        
     }
 
     /// <summary>

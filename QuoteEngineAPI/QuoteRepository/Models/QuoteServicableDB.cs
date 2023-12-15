@@ -144,6 +144,11 @@ namespace DomainQE.Models
         /// Gets or sets the Country Name of the address, IE: United States of America, Canada
         /// </summary>
         public string countryName { get; set; }
+
+        /// <summary>
+        /// Gets or sets GridConfirmed boolean flag for Standalone Grid 
+        /// </summary>
+        public bool GridConfirmed { get; set; }
     }
 
     /// <summary>
@@ -288,5 +293,7 @@ namespace DomainQE.Models
         /// Gets or sets the service level tier for the product.
         /// </summary>
         public string ServiceLevelTier { get; set; }
+
+
     }
 }

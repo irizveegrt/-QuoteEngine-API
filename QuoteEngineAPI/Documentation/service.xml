@@ -7349,7 +7349,7 @@
             <param name="quoteRepository">Provides a mechanism for interacting with the quote data in the database.</param>
             <param name="pimService">Provides a mechanism for interacting with the Product Information Management (PIM) service.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.GridConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberBroadbandEvent})">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.GridConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberGridEvent})">
             <summary>
             Asynchronously consumes ConnectedToFiberBroadbandEvent messages from the context and processes them accordingly.
             This function checks if the connected fiber broadband is from a GRID provider and handles consumption events

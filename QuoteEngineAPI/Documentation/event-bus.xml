@@ -633,6 +633,70 @@
             The response from the PIM (Product Information Management).
             </returns>
         </member>
+        <member name="T:EventBus.Messages.Events.ConnectedToFiberGridEvent">
+            <summary>
+            The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.
+            This class inherits from the IntegrationBaseEvent class and implements the IBBRequest interface.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit of the quote.
+            </summary>
+            <returns>
+            The business unit of the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.QuoteRequestLocationProductIds">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
+            </summary>
+            <returns>
+            A list of product identifiers associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.Locations">
+            <summary>
+            Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
+            </summary>
+            <returns>
+            The location information from the NetworkIntelligenceApiV6Location class.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.GridConsumer">
+            <summary>
+            Gets or sets the GridConsumer property. This property represents the GridConsumer information from the Quote Location. 
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.IntegrationBaseEvent">
             <summary>
             The IntegrationBaseEvent class is a base class for all integration events. 

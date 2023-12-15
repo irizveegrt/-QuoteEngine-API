@@ -666,6 +666,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
                 new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
                 new SqlMetaData("Notes",SqlDbType.VarChar, 255),
+                new SqlMetaData("GridConfirmed",SqlDbType.Bit),
             };
             SqlMetaData[] metaDataProduct =
             {
@@ -702,6 +703,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("SecondarySIM",SqlDbType.VarChar, 255),
                 new SqlMetaData("secondarySIMCarrierName",SqlDbType.VarChar, 255),
                 new SqlMetaData("OptionalServices",SqlDbType.VarChar, 500),
+                
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -735,6 +737,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 record.SetValue(10, location.quoteGLCode);
                 record.SetValue(11, location.quoteLocationStoreNumber);
                 //record.SetValue(13, location.Notes);
+                record.SetValue(14, location.GridConfirmed); //: default false and true
                 dataTableLocation.Add(record);
 
                 foreach (var product in location.graniteQuoteLocationProducts)
@@ -924,6 +927,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                         }
 
                     }
+                    
 
                     dataTableProduct.Add(recordP);
 
@@ -1142,7 +1146,8 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							state = item.StandardizedState, //State,
 							zip = item.StandardizedZipCode, //item.ZipCode
                             country = item.StandardizedCountry,
-                            countryName = item.StandardizedCountryName
+                            countryName = item.StandardizedCountryName,
+                            GridConfirmed = Convert.ToBoolean(item.GridConfirmed)
                         },
 						product = new Models.Product_DB()
 						{
@@ -1177,6 +1182,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                             SecondarySIM = item.SecondarySIM,
                             SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
+                            
                         }
 
 						
