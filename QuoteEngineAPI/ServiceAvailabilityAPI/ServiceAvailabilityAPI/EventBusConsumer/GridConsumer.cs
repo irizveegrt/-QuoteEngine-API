@@ -35,7 +35,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// - AwakeDownstreamAPIs: Awakens and checks the health of downstream APIs.
     /// - callHealthCheckAPIS: Calls the health check API for specified endpoints and logs the results.
     /// </remarks>
-    public class GridConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
+    public class GridConsumer : IConsumer<ConnectedToFiberGridEvent>
     {
         /// <summary>
         /// Represents a private read-only instance of the QuoteRepository class.
@@ -86,7 +86,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <returns>A task representing the asynchronous operation.</returns>
         /// <exception cref="NullReferenceException">Thrown when an unhandled null reference exception occurs.</exception>
         /// <exception cref="Exception">Thrown when any unhandled exception occurs.</exception>
-        public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
+        public async Task Consume(ConsumeContext<ConnectedToFiberGridEvent> context)
         {
             try
             {
@@ -98,8 +98,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationID = context.Message.QuoteRequestLocationId
                 };
 
-
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID");
+                var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forefully
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID-"+GridConsumeFlag);
                 SAresponse._buildingSilverResponse = resultsBS;
                 var isGrid = false;
                 if (resultsBS != null && resultsBS.Status == "success")
@@ -116,7 +116,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
 
-                if (!isGrid)
+                if (!isGrid && GridConsumeFlag == "false")
                 {
                     // SET footprint failed status
                     _logger.LogInformation("GRID not found");
@@ -126,6 +126,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 }
                 else
                 {
+                    
                     // PIM Call invocation: Granite Grid
                     foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                     {
