@@ -38,6 +38,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
+    <ProjectReference Include="..\..\ServiceAvailabilityAPI\Domain\Domain.csproj" />
     <ProjectReference Include="..\StandardAddress.Model\StandardAddress.Model.csproj" />
     <ProjectReference Include="..\StandardAddressDataAccess\StandardAddressDataAccess.csproj" />
   </ItemGroup>

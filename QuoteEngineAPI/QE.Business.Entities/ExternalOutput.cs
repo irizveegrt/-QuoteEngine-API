@@ -25,5 +25,13 @@ namespace QE.Business.Entities
         /// The unique company identifier for the quote request.
         /// </returns>
         public string CompanyID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Currency Type property. This property represents the currency for the quote, IE: USD or CAD
+        /// </summary>
+        /// <returns>
+        /// The currency of the quote request
+        /// </returns>
+        public string CurrencyType { get; set; }
     }
 }
