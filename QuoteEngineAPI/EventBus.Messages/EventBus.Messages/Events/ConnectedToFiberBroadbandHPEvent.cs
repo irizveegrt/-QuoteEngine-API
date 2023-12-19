@@ -152,14 +152,14 @@ namespace EventBus.Messages.Events
         public int QuoteRequestLocationId { get; set; }
 
         /// <summary>
-        /// Gets or sets the QuoteBusinessUnit property.
-        /// </summary>
-        public string QuoteBusinessUnit { get; set; }
-
-        /// <summary>
         /// Gets or sets the QuoteCurrencyType property.
         /// </summary>
         public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the QuoteBusinessUnit property.
+        /// </summary>
+        public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
         /// Gets or sets the QuoteRequestLocationProductIds property.

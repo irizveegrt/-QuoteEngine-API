@@ -298,6 +298,37 @@ namespace Domain.Configuration
         }
 
         /// <summary>
+        /// The configuration settings for the Telus API
+        /// </summary>
+        public TelusAPI TelusAPIConfig { get; set; }
+
+        /// <summary>
+        /// The TelusAPI class is used to set and get the configuration details for the Telus API.
+        /// </summary>
+        public class TelusAPI
+        {
+            /// <summary>
+            /// The certificate name from the appsettings for Telus
+            /// </summary>
+            public string CertName { get; set; }
+
+            /// <summary>
+            /// The API Key used for Authentication
+            /// </summary>
+            public string APIKey { get; set; }
+
+            /// <summary>
+            /// Telus Address API url
+            /// </summary>
+            public string AddressValidationUrl { get; set; }
+
+            /// <summary>
+            /// Telus Service Qualification API url
+            /// </summary>
+            public string ServiceQualificationUrl { get; set; }
+        }
+
+        /// <summary>
         /// Gets or sets the configuration for the AT&amp;T API.
         /// </summary>
         /// <value>

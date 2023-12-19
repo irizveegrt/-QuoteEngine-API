@@ -104,6 +104,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="returnEventData">The ServiceAvailabilityPOTSResponseEvent containing the necessary data for the NPANXX lookup.</param>
         /// <param name="operationStopWatch">A Stopwatch instance to measure the duration of the operation.</param>
+        /// <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
         /// <returns>A Task that represents the asynchronous operation, containing the NPANXXResponse with the retrieved NPANXX information.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -113,7 +114,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Calls the GetNPANXXInfo method from the _potsRepository with the provided returnEventData.
         /// 5. Returns the NPANXXResponse with the retrieved NPANXX information.
         /// </remarks>
-        public async Task<NPANXXResponse> CallNPANXXInfo(ServiceAvailabilityPOTSResponseEvent returnEventData, Stopwatch operationStopWatch)
+        public async Task<NPANXXResponse> CallNPANXXInfo(ServiceAvailabilityPOTSResponseEvent returnEventData, Stopwatch operationStopWatch, bool IsCanada = false)
         {
             _operationStopWatch = operationStopWatch;
             setupObservability();
@@ -123,7 +124,7 @@ namespace ServiceAvailabilityAPI.Services
             //Update status
             await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PendingNPANXX.ToString());
 
-            var result = await _potsRepository.GetNPANXXInfo(returnEventData);
+            var result = await _potsRepository.GetNPANXXInfo(returnEventData, IsCanada);
             NPANXX = result;
 
             return NPANXX;
@@ -158,6 +159,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Calls the PIM API to query for POTS service availability and updates the return event data with the response.
         /// </summary>
         /// <param name="quoteBusinessUnit">The business unit for which the quote is being requested.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
         /// <param name="pots">The POTS response object containing the service availability information.</param>
         /// <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>

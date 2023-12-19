@@ -48,6 +48,7 @@ namespace ServiceAvailabilityAPI
                 options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
                 options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
                 options.CornerstoneServerConnectionString = Configuration.GetConnectionString("CornerstoneServerConnectionString");
+                options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString("CanadaCornerstoneServerConnectionString");
             });
             services.AddMemoryCache();
             services.Configure<ServerConfiguration>(options =>
@@ -103,6 +104,13 @@ namespace ServiceAvailabilityAPI
                     AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
                 };
 
+                options.TelusAPIConfig = new ServerConfiguration.TelusAPI
+                {
+                    CertName = Configuration.GetSection("Server:TelusAPIConfig")["CertName"],
+                    APIKey = Configuration.GetSection("Server:TelusAPIConfig")["APIKey"],
+                    AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")["AddressValidationBaseURL"],
+                    ServiceQualificationUrl = Configuration.GetSection("Server:TelusAPIConfig")["ServiceQualificationBaseURL"]
+                };
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],

@@ -48,6 +48,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously retrieves NPANXX information for a given POTS service availability event.
 		/// </summary>
 		/// <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
+		/// <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
 		/// <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
 		/// <remarks>
 		/// This method performs the following steps:
@@ -60,7 +61,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// 
 		/// If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
 		/// </remarks>
-		public async Task<NPANXXResponse> GetNPANXXInfo(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability)
+		public async Task<NPANXXResponse> GetNPANXXInfo(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability, bool IsCanada = false)
 		{
 			NPANXXResponse NPANXX = new NPANXXResponse();
 			if (newPOTSServiceAvailability == null)
@@ -83,12 +84,13 @@ namespace ServiceAvailabilityAPI.Repositories
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 
-				using var cnn = new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+				using var cnn = IsCanada ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString) 
+								: new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
 
-				//await cnn.QueryAsync("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+                var results = IsCanada ? await cnn.QueryAsync<dynamic>("[dbo].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600)
+                   : await cnn.QueryAsync<dynamic>("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-				if (results != null)
+                if (results != null)
 				{
 					foreach (var item in results)
 					{
@@ -119,12 +121,13 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously retrieves the state ILEC (Incumbent Local Exchange Carrier) information for a given telephone number (TN) based on the provided ServiceAvailabilityPOTSResponseEvent object.
 		/// </summary>
 		/// <param name="newPOTSServiceAvailability">A ServiceAvailabilityPOTSResponseEvent object containing the details of the POTS (Plain Old Telephone Service) service availability.</param>
+		/// <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
 		/// <returns>A Task that represents the asynchronous operation, containing an NPANXXResponse object with the state ILEC information for the given TN.</returns>
 		/// <remarks>
 		/// This method executes the [SelfServiceQuoting].[GetStateIlecByTN] stored procedure in the database, passing the required parameters, and maps the results to an NPANXXResponse object.
 		/// In case of any exceptions, the method logs the error and returns an empty NPANXXResponse object.
 		/// </remarks>
-		public async Task<NPANXXResponse> GetStateIlecByTN(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability)
+		public async Task<NPANXXResponse> GetStateIlecByTN(ServiceAvailabilityPOTSResponseEvent newPOTSServiceAvailability, bool IsCanada = false)
 		{
 			NPANXXResponse NPANXX = new NPANXXResponse();
 			if (newPOTSServiceAvailability == null)
@@ -140,19 +143,20 @@ namespace ServiceAvailabilityAPI.Repositories
 				DataTable dtNPANXXTableType = GetNPANXXDataTable(newPOTSServiceAvailability);
 
 				p.Add("@SessionID", dbType: DbType.Int32, direction: ParameterDirection.Input);
-				p.Add("@POTsType", value: dtNPANXXTableType.AsTableValuedParameter("[SelfServiceQuoting].[A3POTsType]"));
+				p.Add("@POTsType", value: IsCanada ? dtNPANXXTableType.AsTableValuedParameter("[dbo].[A3POTsType]") : dtNPANXXTableType.AsTableValuedParameter("[SelfServiceQuoting].[A3POTsType]") );
 				p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 
-				using var cnn = new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+                using var cnn = IsCanada ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString)
+                                : new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
 
-				//await cnn.QueryAsync("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+                var results = IsCanada ? await cnn.QueryAsync<dynamic>("[dbo].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600)
+                    : await cnn.QueryAsync<dynamic>("[SelfServiceQuoting].[GetStateIlecByTN]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
-				if (results != null)
+                if (results != null)
 				{
 					foreach (var item in results)
 					{
@@ -258,7 +262,7 @@ namespace ServiceAvailabilityAPI.Repositories
 	/// </remarks>
 	public DataTable GetNPANXXDataTable(ServiceAvailabilityPOTSResponseEvent Ids)
 	{
-			DataTable dtTable = new DataTable("SelfServiceQuoting.A3POTsType");
+			DataTable dtTable = new DataTable("A3POTsType");
 			dtTable.Columns.Add("QuoteLocationProductID", typeof(int));
 			dtTable.Columns.Add("TN", typeof(string));
 

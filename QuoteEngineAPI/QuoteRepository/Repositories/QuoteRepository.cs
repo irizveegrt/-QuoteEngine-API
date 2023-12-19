@@ -548,7 +548,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
 			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
 
-            p.Add("@QuoteBusinessUnit", value: newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@QuoteBusinessUnit", value: string.IsNullOrEmpty(newQuote.businessUnit) ? "Standard" : newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
 
             p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -666,6 +666,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
                 new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
                 new SqlMetaData("Notes",SqlDbType.VarChar, 255),
+                new SqlMetaData("GridConfirmed",SqlDbType.Bit),
             };
             SqlMetaData[] metaDataProduct =
             {
@@ -702,6 +703,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("SecondarySIM",SqlDbType.VarChar, 255),
                 new SqlMetaData("secondarySIMCarrierName",SqlDbType.VarChar, 255),
                 new SqlMetaData("OptionalServices",SqlDbType.VarChar, 500),
+                
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -735,6 +737,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 record.SetValue(10, location.quoteGLCode);
                 record.SetValue(11, location.quoteLocationStoreNumber);
                 //record.SetValue(13, location.Notes);
+                record.SetValue(14, location.GridConfirmed); //: default false and true
                 dataTableLocation.Add(record);
 
                 foreach (var product in location.graniteQuoteLocationProducts)
@@ -924,6 +927,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                         }
 
                     }
+                    
 
                     dataTableProduct.Add(recordP);
 
@@ -1123,14 +1127,14 @@ where qr.QuoteRequestID = @QuoteRequestID");
                         QuoteBusinessUnit = item.QuoteBusinessUnit,
                         QuoteCurrencyType = item.CurrencyType,
 
-                        customerInfo = new customerInfo_DB()
+						customerInfo = new customerInfo_DB()
 						{
 							company = item.QuoteCustomerName,
 							contact = item.QuoteContactName,
 							email = item.QuoteContactEmail,
 							phone = item.QuoteContactNumber
 						},
-
+						
 						location = new Models.Location_DB()
 						{
 							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
@@ -1142,7 +1146,8 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							state = item.StandardizedState, //State,
 							zip = item.StandardizedZipCode, //item.ZipCode
                             country = item.StandardizedCountry,
-                            countryName = item.StandardizedCountryName
+                            countryName = item.StandardizedCountryName,
+                            GridConfirmed = Convert.ToBoolean(item.GridConfirmed)
                         },
 						product = new Models.Product_DB()
 						{
@@ -1177,6 +1182,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                             SecondarySIM = item.SecondarySIM,
                             SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
+                            
                         }
 
 						

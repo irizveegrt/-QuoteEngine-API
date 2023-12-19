@@ -49,6 +49,11 @@
             A string representing the server connection string for the Cornerstone database.
             </value>
         </member>
+        <member name="P:Domain.Configuration.DatabaseOptions.CanadaCornerstoneServerConnectionString">
+            <summary>
+            Gets or sets the server connection string for the Cornerstone database for Canada
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration">
             <summary>
             The ServerConfiguration class is used to set and get the server configuration details for the Quoting Engine.
@@ -339,6 +344,36 @@
             <value>
             A string representing the authType for the Verizon API.
             </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.TelusAPIConfig">
+            <summary>
+            The configuration settings for the Telus API
+            </summary>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.TelusAPI">
+            <summary>
+            The TelusAPI class is used to set and get the configuration details for the Telus API.
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.TelusAPI.CertName">
+            <summary>
+            The certificate name from the appsettings for Telus
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.TelusAPI.APIKey">
+            <summary>
+            The API Key used for Authentication
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.TelusAPI.AddressValidationUrl">
+            <summary>
+            Telus Address API url
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.TelusAPI.ServiceQualificationUrl">
+            <summary>
+            Telus Service Qualification API url
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.AttAPIConfig">
             <summary>
@@ -3550,6 +3585,316 @@
             Gets or sets the postal code of the alternate address.
             </summary>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse">
+            <summary>
+            Represents the response from Telus, has both Address and Service Qualification classes specific to Telus
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse">
+            <summary>
+            The address response from Telus class, used to query the Service Qualification API
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.action">
+            <summary>
+            The action of the address API: query
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.response">
+            <summary>
+            A message indicating success or failure
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.responseData">
+            <summary>
+            The address wrapper in the response
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.ResponseData">
+            <summary>
+            The response data wrapper class
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.ResponseData.numhits">
+            <summary>
+            How many hits for a given address
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.ResponseData.hit">
+            <summary>
+            List of hit addresses returned from Telus
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit">
+            <summary>
+            Overview information of the address in the Telus API
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.id">
+            <summary>
+            Identifier for the hit address
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.score">
+            <summary>
+            Accuracy score, IE 99
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.address">
+            <summary>
+            1 line address info, IE: 2800 RAMSDEN ROAD SOOKE BC V9Z0J9
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.source">
+            <summary>
+            Who the hit address came from, IE: Telus
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.lastUpdated">
+            <summary>
+            When the address was last updated
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Hit.payload">
+            <summary>
+            Actual Address information
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Location">
+            <summary>
+            Location in lat/long coordinates
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Location.lat">
+            <summary>
+            Lattitude
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Location.lon">
+            <summary>
+            Longtitude
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload">
+            <summary>
+            Payload class of the hit address information
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.id">
+            <summary>
+            Payload identifier
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.unit">
+            <summary>
+            For Suite, Bldg etc
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.floor">
+            <summary>
+            Floor 1 etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetNumberPrefix">
+            <summary>
+            Prefix to the street number
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetNumber">
+            <summary>
+            Street number of the address
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetNumberSuffix">
+            <summary>
+            Street number suffix
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.dirPrefix">
+            <summary>
+            Direction prefix like N, E, S, SW etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetTypePrefix">
+            <summary>
+            The type of street prefix
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetName">
+            <summary>
+            Actual street name
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.streetTypeSuffix">
+            <summary>
+            Street Type Suffix
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.dirSuffix">
+            <summary>
+            Direction suffix like the prefix values
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.city">
+            <summary>
+            City on the address
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.province">
+            <summary>
+            Province, BC, ON etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.postalCode">
+            <summary>
+            The Canadian postal code
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.buildingType">
+            <summary>
+            The type of building if there is one
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.country">
+            <summary>
+            Country, Ca/Canada
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.location">
+            <summary>
+            Location by lat/long coords
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.locationAccuracyScore">
+            <summary>
+            The accuracy of the address return by a score IE 99
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.locationProvider">
+            <summary>
+            IE: ENCEPTA
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse.Payload.locationUpdateTs">
+            <summary>
+            Timestamp for location update
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse">
+            <summary>
+            The service qualification response from Telus given an address ID from the Address API
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Id">
+            <summary>
+            ID of the qualification result
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.QualificationResult">
+            <summary>
+            qualified or not-qualified - if at least one service/product qualifies, this will be qualified
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ExternalId">
+            <summary>
+            serviceQualification
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Description">
+            <summary>
+            What the request was, Service Qualification
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItem">
+            <summary>
+            List of the services and their qualification results
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult">
+            <summary>
+            A single service with wrapper information
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult.Id">
+            <summary>
+            ID of the service
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult.QualificationResult">
+            <summary>
+            Whether the service is qualified or not-qualified
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult.ExpectedServiceAvailabilityDate">
+            <summary>
+            When the service is expected to become available
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult.ServiceSpecification">
+            <summary>
+            The service specification/name object wrapper
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceQualificationItemResult.Service">
+            <summary>
+            Information about the service via place and charateristical data
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceSpecification">
+            <summary>
+            The name of the service specified
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.ServiceSpecification.Name">
+            <summary>
+            Actual name, GPON, lte, wireless etc.
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Service">
+            <summary>
+            The different characteristics about the service and its place information
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Service.Characteristic">
+            <summary>
+            List of the characteristics of the service
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Service.Place">
+            <summary>
+            List of the place information about the service
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Characteristic">
+            <summary>
+            Characteristic information. IE: dropStatus = Constructed
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Characteristic.Name">
+            <summary>
+            Name of the Characteristic
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Characteristic.Value">
+            <summary>
+            Value of the Characteristic
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Place">
+            <summary>
+            Place information, usually just an installation address id
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Place.Role">
+            <summary>
+            The role, IE installationAddress
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse.Place.Id">
+            <summary>
+            The id for the role
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.SpectrumResponse">
             <summary>
             The SpectrumResponse class is a part of the Quoting Engine API. It is used to store and manage the response received from the Spectrum service after a quote request.
@@ -5198,6 +5543,36 @@
             6. Returns true if the save operation is successful.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveTelusResponse(System.Data.DataTable)">
+            <summary>
+            Asynchronously saves the Telus prequalification response to the database.
+            </summary>
+            <param name="TelusPrequalResponse">A DataTable containing the Telus prequalification response data.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a boolean value that is true if the response was saved successfully; otherwise, false.
+            </returns>
+            <remarks>
+            This method saves the Telus prequalification response to the database using a stored procedure. 
+            It logs an error if the input is null or if the stored procedure returns an error.
+            The stored procedure used is "Serviceability.SaveTelusPrequalResponse".
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.TelusTable">
+            <summary>
+            Creates and initializes a new DataTable with the structure required for storing Telus response data.
+            </summary>
+            <returns>
+            A <see cref="T:System.Data.DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
+            </returns>
+            <remarks>
+            This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
+            the Telus API response data and additional product information. The columns include identifiers, error messages,
+            address components, product names, types, statuses, and various other product details.
+            
+            The DataTable created by this method is typically used to aggregate data before it is persisted to a database
+            or used for further processing.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.ComcastTable">
             <summary>
             Creates and returns a DataTable with predefined columns for storing Comcast serviceability data.
@@ -5634,11 +6009,12 @@
             <param name="databaseOptions">The options for the database used by the repository.</param>
             <param name="loggerFactory">The factory used to create the logger for the repository.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>
             Asynchronously retrieves NPANXX information for a given POTS service availability event.
             </summary>
             <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
+            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
             <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
             <remarks>
             This method performs the following steps:
@@ -5652,11 +6028,12 @@
             If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>
             Asynchronously retrieves the state ILEC (Incumbent Local Exchange Carrier) information for a given telephone number (TN) based on the provided ServiceAvailabilityPOTSResponseEvent object.
             </summary>
             <param name="newPOTSServiceAvailability">A ServiceAvailabilityPOTSResponseEvent object containing the details of the POTS (Plain Old Telephone Service) service availability.</param>
+            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
             <returns>A Task that represents the asynchronous operation, containing an NPANXXResponse object with the state ILEC information for the given TN.</returns>
             <remarks>
             This method executes the [SelfServiceQuoting].[GetStateIlecByTN] stored procedure in the database, passing the required parameters, and maps the results to an NPANXXResponse object.

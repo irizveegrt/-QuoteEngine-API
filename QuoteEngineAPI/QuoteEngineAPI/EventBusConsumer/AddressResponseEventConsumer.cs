@@ -182,7 +182,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                 _logger.LogInformation("Address Standardize Event RESPONSE consume started. {0}", context.Message);
                 _logger.LogInformation($"Source: {context.SourceAddress.AbsoluteUri} | Host: {context.SourceAddress.Host}");
 
-                if (context.SourceAddress.AbsoluteUri.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || context.SourceAddress.Host.Contains("SIT", StringComparison.InvariantCultureIgnoreCase))
+                if (
+                    context.SourceAddress.AbsoluteUri.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) || 
+                    context.SourceAddress.Host.Contains("SIT", StringComparison.InvariantCultureIgnoreCase) ||
+                    context.SourceAddress.AbsoluteUri.Contains("localhost", StringComparison.InvariantCultureIgnoreCase) ||
+                    context.SourceAddress.Host.Contains("localhost", StringComparison.InvariantCultureIgnoreCase)
+                    )
                 {
                     _env.EnvironmentName = "SIT";
                 }
@@ -640,9 +645,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                             if (quoteServicableDbContext_GRID != null && quoteServicableDbContext_GRID.Count >= 1)
                             {
                                 var item_GRID = quoteServicableDbContext_GRID.FirstOrDefault();
-
+                                
                                 //Now Publish to grid-Queue  : Single Location but contains quoteLocationProductId for later use
-                                var _objPublishGRID = new ConnectedToFiberBroadbandEvent()
+                                var _objPublishGRID = new ConnectedToFiberGridEvent()
                                 {
                                     QuoteRequestLocationId = item_GRID.location.QuoteRequestLocationID,
                                     QuoteRequestId = item_GRID.QuoteRequestID,
@@ -657,8 +662,10 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 Street = item_GRID.location.street,
                                                 Zip = item_GRID.location.zip,
                                                 Bandwidth_needed = item_GRID.product.UploadCircuitSpeedinMbps ?? "",
-                                                IPQty = item_GRID.product.IpQuantity ?? ""
-                                            }
+                                                IPQty = item_GRID.product.IpQuantity ?? "",
+                                                
+                                            },
+                                    GridConsumer = item_GRID.location.GridConfirmed
                                 };
 
                                 foreach (var item in quoteServicableDbContext_GRID)
@@ -666,7 +673,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     _objPublishGRID.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                                 }
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceGridQueue));
-                                await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishGRID);
+                                await provider.Send<ConnectedToFiberGridEvent>(_objPublishGRID);
 
 
 
