@@ -4314,24 +4314,6 @@ namespace ServiceAvailabilityAPI.Services
                     ContractTerm = _term
                 });
 
-                //3.LD Usage:
-                foreach (var _productUsage in productCode)
-                {
-                    if(_productUsage.Contains("UNLIMITED",StringComparison.InvariantCultureIgnoreCase))
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "VoIP",
-                        ProductType = "FEATURE",
-                        AccessType = "OC MS TEAMS",
-                        ProductGroup = "INDIVIDUAL",
-                        ProductDesc = "OC MS TEAMS",
-                        ProductCodeDesc = "LD Usage Package",
-                        ProductDetail1 = "USAGE",
-                        ContractTerm = _term
-                    });
-                }
-
                 #endregion
 
                 #region Get RequestID
@@ -4350,20 +4332,6 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                     #region Response Filter 
-
-                    //Update externalQuoteLocationProductID for ProductDesc
-                    foreach (var _productUsage in productCode)
-                    {
-                        if (_productUsage.Contains("UNLIMITED", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            var _productUsageList = pimResponseData.Where(c => c.productDesc != null 
-                             && c.productDesc.Equals("OC MS TEAMS", StringComparison.InvariantCultureIgnoreCase) 
-                             && c.productDetail1.Equals("USAGE", StringComparison.InvariantCultureIgnoreCase)
-                            ).ToList();
-                            var _productUsageProductID = _productUsage.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            _productUsageList.ForEach(i => i.externalQuoteLocationProductID = _productUsageProductID);
-                        }
-                    }
 
                     // Duplicate remove
                     //Lastly again if still exists more for same id - For ALL incase
