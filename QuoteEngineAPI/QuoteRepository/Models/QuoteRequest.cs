@@ -122,7 +122,6 @@ namespace DomainQE.Models
         /// <summary>
         /// Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
         /// </summary>
-        //public CurrencyType currencyType { get; set; }
         public CurrencyTypeEnum currencyType { get; set; }
 
         /// <summary>
