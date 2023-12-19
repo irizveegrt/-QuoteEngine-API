@@ -32,6 +32,8 @@ using SpectrumSVC;
 using Domain.Model;
 using System.Reflection;
 using System.Threading;
+using System.Security.Cryptography;
+using System.Web;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -73,6 +75,7 @@ namespace EbondedCarrier.Services
         /// The service port for the Network Access Point (NAP).
         /// </summary>
         private readonly NAPServicePort _napServicePort;
+
 
         /// <summary>
         /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
@@ -1926,7 +1929,280 @@ namespace EbondedCarrier.Services
             return dto;
         }
         #endregion
+
+        #region Telus Prequal
+        /// <summary>
+        /// Queries the Telus prequalification service for broadband availability at a specific location.
+        /// </summary>
+        /// <param name="location">The location for which the service availability needs to be checked.</param>
+        /// <param name="quoteRequestLocationProductId">The identifier for the quote request location product.</param>
+        /// <returns>
+        /// An asynchronous task that, when completed, returns an <see cref="EbondedCarrierResponse"/> object containing the prequalification results.
+        /// </returns>
+        /// <remarks>
+        /// This method performs a series of operations to determine if Telus broadband services are available at the given location.
+        /// It starts by updating the quote detail status to 'PendingDirectCarrier' and saving the query request. It then retrieves
+        /// the necessary certificate for the Telus API call and constructs the HTTP client with the appropriate headers.
+        /// 
+        /// The method proceeds to build the address validation query and sends a GET request to the Telus API. If the address is successfully
+        /// validated, it then sends a POST request to check service qualification. Depending on the responses received, it constructs
+        /// and returns an <see cref="EbondedCarrierResponse"/> with the appropriate status and prequalification result.
+        /// 
+        /// If any exceptions are caught during the process, the quote detail status is updated to 'EbondedCarrierFailed', and a failed
+        /// response is returned.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected error occurs during the process.</exception>
+        public async Task<EbondedCarrierResponse> QueryTelusPrequal(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+            TelusResponse.AddressResponse addressResponse = null;
+            TelusResponse.ServiceQualificationResponse serviceQualificationResponse = null;
+
+            _logger.LogInformation("EbondedCarrierService:QueryTelusPrequal - " + quoteRequestLocationProductId);
+
+            try
+            {
+                //Update status: PendingDirectCarrier
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    quoteRequestLocationProductId);
+
+                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                X509Certificate2 cert = null;
+                store.Open(OpenFlags.ReadOnly);
+
+                var certs = store.Certificates.Find(X509FindType.FindBySubjectName, _config.TelusAPIConfig.CertName, true);
+                if (certs.Count > 0)
+                {
+                    cert = certs[0];
+
+                    if (!cert.HasPrivateKey)
+                    {
+                        throw new Exception($"The Telus Certificate Private Key was not found.");
+                    }
+                }
+                else
+                {
+                    throw new Exception($"The Telus Certificate was not found: {_config.TelusAPIConfig.CertName}");
+                }
+
+                HttpClientHandler handler = new HttpClientHandler();
+                handler.ClientCertificates.Add(cert);
+
+                HttpClient client = new HttpClient(handler);
+
+                // Add the developer key to the request header
+                client.DefaultRequestHeaders.Add("X-TELUS-SDF-Developer-Key", _config.TelusAPIConfig.APIKey);
+
+                // Construct the base URI from configuration
+                UriBuilder baseUri = new UriBuilder(_config.TelusAPIConfig.AddressValidationUrl);
+
+                // Create a collection to hold query parameters
+                var query = HttpUtility.ParseQueryString(baseUri.Query);
+
+                // Add query parameters
+                query["a"] = "query";
+                query["maxResults"] = "1";
+                query["src"] = "t";
+                query["searchType"] = "smart_match";
+
+                // Build single line address
+                // Address Line 1 Address Line 2, Town, State/Province Zip/Postal, Country Name
+                var addressText = location.Street;
+                if (!string.IsNullOrEmpty(location.Street2))
+                {
+                    addressText += " " + location.Street2;
+                }
+                addressText += ", " + location.City + ", " + location.Zip + ", " + location.CountryName;
+                query["text"] = addressText;
+
+                baseUri.Query = query.ToString();
+                HttpResponseMessage addressResponseMessage = await client.GetAsync(baseUri.Uri);
+
+                // Process the response
+                string addressResponseBody = await addressResponseMessage.Content.ReadAsStringAsync();
+                addressResponse = JsonConvert.DeserializeObject<TelusResponse.AddressResponse>(addressResponseBody);
+
+                if (!string.IsNullOrEmpty(addressResponse.response) &&
+                    addressResponse.response.Equals("SUCCESS", StringComparison.InvariantCultureIgnoreCase) &&
+                    addressResponse.responseData.hit.Count() > 0)
+                {
+                    // Grab the address ID and query the service qualification
+                    var addressId = addressResponse.responseData.hit[0].payload.id;
+
+                    // Create the request body
+                    var serviceQualificationRequestBody = new
+                    {
+                        serviceQualificationItem = new[]
+                        {
+                            new { id = addressId }
+                        }
+                    };
+
+                    // Serialize the request body to JSON
+                    var jsonContent = JsonConvert.SerializeObject(serviceQualificationRequestBody);
+                    var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                    HttpResponseMessage serviceQualificationResponseMessage = await client.PostAsync(_config.TelusAPIConfig.ServiceQualificationUrl, content);
+                    string serviceQualificationResponseBody = await serviceQualificationResponseMessage.Content.ReadAsStringAsync();
+
+                    serviceQualificationResponse = JsonConvert.DeserializeObject <TelusResponse.ServiceQualificationResponse>(serviceQualificationResponseBody);
+
+                    if (string.IsNullOrEmpty(serviceQualificationResponse.QualificationResult) || 
+                        serviceQualificationResponse.QualificationResult.Equals("not-qualified", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        // No serviceQualificationResponse from Telus or no Services Qualified
+                        dto = new();
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.PrequalResponse = false;
+                        dto.Status = "failed";
+                        return dto;
+                    }
+                }
+                else
+                {
+                    // Address not in Telus API/Coverage
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
+                }
+
+                //Save Telus Response                              
+                if (await _ebondedCarrierRepository.SaveTelusResponse(TelusResponseMapper(addressResponse, serviceQualificationResponse, requestId, quoteRequestLocationProductId)))
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = serviceQualificationResponse.ToString();
+                    dto.Status = "success";
+                }
+                else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
+                }
+
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (eba8480b-1353-4ccd-b251-cd44420030ba) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (5b3e1ee2-34b5-433c-8ecf-2f74ca03b569) Exception: {ex.Message}");
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                return dto;
+            }
+            return dto;
+        }
+        #endregion
         #region mappers
+
+        #region Telus
+        /// <summary>
+        /// Maps the Telus API responses for address and service qualification to a DataTable suitable for further processing or storage.
+        /// </summary>
+        /// <param name="addressResponse">The response from the Telus API containing address validation information.</param>
+        /// <param name="serviceQualificationResponse">The response from the Telus API containing service qualification information.</param>
+        /// <param name="RequestID">The unique identifier for the request.</param>
+        /// <param name="QuoteLocationProductID">The identifier for the quote location product.</param>
+        /// <returns>
+        /// A <see cref="DataTable"/> populated with the mapped data from the Telus API responses.
+        /// </returns>
+        /// <remarks>
+        /// This method creates a new DataTable with the structure expected by the EbondedCarrierRepository's TelusTable.
+        /// It then populates a DataRow with the relevant data extracted from the Telus API responses, including address
+        /// components and service qualification results. The DataRow is added to the DataTable, which is then returned.
+        /// 
+        /// If the service qualification indicates that the address is qualified for GPON service, the DataRow is populated
+        /// with the corresponding product type and status. If not, the DataRow indicates a failure and includes an error message.
+        /// Additional product-related information is also included in the DataRow, such as product family, type, description,
+        /// and vendor.
+        /// </remarks>
+        public DataTable TelusResponseMapper(TelusResponse.AddressResponse addressResponse, TelusResponse.ServiceQualificationResponse serviceQualificationResponse, int RequestID, int QuoteLocationProductID)
+        {
+            DataTable dt = _ebondedCarrierRepository.TelusTable();
+            DataRow dr = dt.NewRow();
+
+            dr["RequestID"] = RequestID;
+            dr["QuoteLocationProductID"] = QuoteLocationProductID;
+            dr["Address"] = addressResponse.responseData?.hit[0]?.address;
+            dr["StreetPrefix"] = addressResponse.responseData?.hit[0].payload.dirPrefix;
+            dr["StreetNumber"] = addressResponse.responseData?.hit[0].payload.streetNumber;
+            dr["StreetName"] = addressResponse.responseData?.hit[0].payload.streetName;
+            dr["StreetType"] = addressResponse.responseData?.hit[0].payload.streetTypePrefix + " " + addressResponse.responseData?.hit[0].payload.streetTypeSuffix;
+            dr["StreetSuffix"] = addressResponse.responseData?.hit[0].payload.dirSuffix;
+            dr["City"] = addressResponse.responseData?.hit[0].payload.city;
+            dr["State"] = addressResponse.responseData?.hit[0].payload.province;
+            dr["ZipCode"] = addressResponse.responseData?.hit[0].payload.postalCode;
+
+            dr["ProductName"] = "Fiber";
+
+            var gponService = serviceQualificationResponse.ServiceQualificationItem.Find(x => x.ServiceSpecification.Name.Equals("GPON", StringComparison.InvariantCultureIgnoreCase));
+            if (gponService != null)
+            {
+                dr["ProductType"] = gponService.ServiceSpecification.Name.ToUpper();
+                dr["PrequalStatus"] = gponService.QualificationResult.Equals("qualified", StringComparison.InvariantCultureIgnoreCase) ? "Passed" : "Failed";
+
+                var dropStatus = gponService.Service.Characteristic.Find(x => x.Name.Equals("dropStatus", StringComparison.InvariantCultureIgnoreCase));
+                
+                if (dropStatus != null)
+                {
+                    dr["DropStatus"] = dropStatus.Value;
+                }
+                else
+                {
+                    dr["DropStatus"] = "";
+                }
+
+                dr["ErrorMessage"] = "";
+            }
+            else
+            {
+                dr["ProductType"] = "";
+                dr["PrequalStatus"] = "Failed";
+                dr["DropStatus"] = "";
+                dr["ErrorMessage"] = "Address in Telus but not Qualified for any Granite Product";
+            }
+
+            dr["GraniteProductFamily"] = "Broadband";
+            dr["GraniteProductType"] = "";
+            dr["GraniteProductDescription"] = "INTERNET ACCESS";
+            dr["GraniteProductGroup"] = "Fiber";
+            dr["GraniteProductDetail1"] = "";
+            dr["GraniteProductDetail2"] = "";
+            dr["GraniteProductDetail3"] = "";
+            dr["GraniteAccessType"] = "Dry Loop";
+            dr["GraniteVendor"] = "Telus";
+
+            dt.Rows.Add(dr);
+
+            return dt;
+        }
+        #endregion
         #region Comcast
 
         /// <summary>
@@ -3031,7 +3307,7 @@ namespace EbondedCarrier.Services
                         }
                     }
 
-                    if ((attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("GPON")) && !FTTBAdded)
+                    if ((attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("ABF") || attResponse.site[0].serviceAvailability.service[0].serviceSpecification[i].name.Contains("GPON"))&& !FTTBAdded)
                     {
                         var speedlist = attResponse.site[0].serviceAvailability.service[0].serviceSpecification.Where(x => x.name.Contains("ABF") || x.name.Contains("GPON")).ToList();
                         decimal downloadSpeed = 0;

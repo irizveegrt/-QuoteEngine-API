@@ -259,6 +259,12 @@ namespace QE.Business.Entities
         public override string ContractTerm { get; set; }
 
         /// <summary>
+        /// Gets or sets the MCU_Utilities_ID.
+        /// </summary>
+        [JsonProperty("MCUID__c")]
+        public override string MCU_Utilities_ID { get; set; }
+
+        /// <summary>
         /// Gets or sets the Market.
         /// </summary>
         [JsonProperty("Market__c")]

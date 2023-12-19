@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -202,6 +203,11 @@ namespace QE.Business.Entities
         /// Get or Sets Market from PimResponse
         /// </summary>
         public virtual string Market { get; set; }
+
+        /// <summary>
+        /// Gets or sets the MCU_Utilities_ID.
+        /// </summary>
+        public virtual string MCU_Utilities_ID { get; set; }
 
         /// <summary>
         /// Gets or sets the Carrier Address.

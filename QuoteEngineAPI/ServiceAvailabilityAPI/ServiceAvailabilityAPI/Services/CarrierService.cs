@@ -121,8 +121,8 @@ namespace ServiceAvailabilityAPI.Services
 
             var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(ebondedCarrierEvent.QuoteRequestLocationId);
 
-
-            foreach (var vendor in VendorMapping.Where(v => v.ProductType.Equals(SourcType, StringComparison.InvariantCultureIgnoreCase)))
+            
+            foreach (var vendor in VendorMapping.Where(v=>v.ProductType.Equals(SourcType,StringComparison.InvariantCultureIgnoreCase) ) )
             {
                 int productId = vendor.QuoteRequestLocationProductId;
 
@@ -239,6 +239,18 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
+                        }
+                        break;
+                    case string carrier when carrier.Contains("TELUS"):
+                        cc_result = await _ebondedCarrierService.QueryTelusPrequal(ebondedCarrierEvent.Locations, productId);
+
+                        if (cc_result != null)
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume TELUS call was  SUCCESS result: {0} ", cc_result.Status);
+                        }
+                        else
+                        {
+                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling TELUS Failed");
                         }
                         break;
                     default:

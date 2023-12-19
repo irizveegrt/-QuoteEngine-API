@@ -431,9 +431,100 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			return true;
 		}
+
+        /// <summary>
+        /// Asynchronously saves the Telus prequalification response to the database.
+        /// </summary>
+        /// <param name="TelusPrequalResponse">A DataTable containing the Telus prequalification response data.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a boolean value that is true if the response was saved successfully; otherwise, false.
+        /// </returns>
+        /// <remarks>
+        /// This method saves the Telus prequalification response to the database using a stored procedure. 
+        /// It logs an error if the input is null or if the stored procedure returns an error.
+        /// The stored procedure used is "Serviceability.SaveTelusPrequalResponse".
+        /// </remarks>
+        public async Task<bool> SaveTelusResponse(DataTable TelusPrequalResponse)
+        {
+            if (TelusPrequalResponse == null)
+            {
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
+                return false;
+            }
+            var p = new DynamicParameters();
+
+            p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add("@ResponseDetails", TelusPrequalResponse.AsTableValuedParameter("[Serviceability].[TelusPrequal]"));
+            p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            await cnn.QueryAsync("Serviceability.SaveTelusPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+
+            if (p.Get<dynamic>("@ErrInfo") != null)
+            {
+                var errInfo = p.Get<dynamic>("@ErrInfo");
+                var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveTelusPrequalResponse:  {errCode} | {errInfo}");
+                return false;
+            }
+
+            return true;
+        }
         #endregion
         #endregion
         #region Tables
+
+        /// <summary>
+        /// Creates and initializes a new DataTable with the structure required for storing Telus response data.
+        /// </summary>
+        /// <returns>
+        /// A <see cref="DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
+        /// </returns>
+        /// <remarks>
+        /// This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
+        /// the Telus API response data and additional product information. The columns include identifiers, error messages,
+        /// address components, product names, types, statuses, and various other product details.
+        /// 
+        /// The DataTable created by this method is typically used to aggregate data before it is persisted to a database
+        /// or used for further processing.
+        /// </remarks>
+        public DataTable TelusTable()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("RequestID", typeof(int));
+            dt.Columns.Add("QuoteLocationProductID", typeof(int));
+            dt.Columns.Add("ErrorMessage", typeof(string));
+            dt.Columns.Add("Address", typeof(string));
+            dt.Columns.Add("StreetPrefix", typeof(string));
+            dt.Columns.Add("StreetNumber", typeof(string));
+            dt.Columns.Add("StreetName", typeof(string));
+            dt.Columns.Add("StreetType", typeof(string));
+            dt.Columns.Add("StreetSuffix", typeof(string));
+            dt.Columns.Add("City", typeof(string));
+            dt.Columns.Add("State", typeof(string));
+            dt.Columns.Add("ZipCode", typeof(string));
+
+            dt.Columns.Add("ProductName", typeof(string));
+            dt.Columns.Add("ProductType", typeof(string));
+            dt.Columns.Add("PrequalStatus", typeof(string));
+            dt.Columns.Add("DropStatus", typeof(string));
+            dt.Columns.Add("GraniteProductFamily", typeof(string));
+            dt.Columns.Add("GraniteProductType", typeof(string));
+            dt.Columns.Add("GraniteProductDescription", typeof(string));
+            dt.Columns.Add("GraniteProductGroup", typeof(string));
+            dt.Columns.Add("GraniteProductDetail1", typeof(string));
+            dt.Columns.Add("GraniteProductDetail2", typeof(string));
+            dt.Columns.Add("GraniteProductDetail3", typeof(string));
+            dt.Columns.Add("GraniteAccessType", typeof(string));
+            dt.Columns.Add("GraniteVendor", typeof(string));
+
+            return dt;
+        }
 
         /// <summary>
         /// Creates and returns a DataTable with predefined columns for storing Comcast serviceability data.

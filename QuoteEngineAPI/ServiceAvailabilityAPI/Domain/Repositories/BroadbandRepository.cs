@@ -16,6 +16,8 @@ using Domain.SARepositories.Extensions;
 using Domain.Model;
 using ServiceAvailabilityAPI.Model;
 using Domain.Repositories;
+using QE.Business.Entities;
+
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -915,9 +917,9 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["ClliCode"] = bsResult.cllicode;
                 row["LataName"] = bsResult.lata;
 
-                row["AccessMedia"] = bsResult.accessMediums.FirstOrDefault();
-                row["Provider"] = bsResult.provider;
-                row["CustomProduct"] = providerMap.CustomProducts;
+				row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
+				row["Provider"] = bsResult.provider;
+				row["CustomProduct"] = providerMap.CustomProducts;
 
                 row["NPA"] = bsResult.npa;
                 row["NXX"] = bsResult.nxx;
@@ -957,8 +959,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
 
                 //Skip Adding Provider other than Granite Tel for Grid
-                if (productType == "GRID" && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
-                {
+                if ( productType.Contains("GRID") && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
+				{
                     _logger.LogWarning("Provider already accounted for BS [\" + bsResult.provider + \"] is not Grid eligible");
                     continue;
                 }
@@ -975,6 +977,38 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                     blnGraniteTelcomAdded = true;
             }
+
+			#region "Special Case After checking still all result reponse  when No Granite Tel comm exist for ProductType Grid - Add forcefully
+			
+            if (productType.Contains("GRID") && productType.Contains("true") &&  blnGraniteTelcomAdded == false) //Grid+true 
+			{
+				var providerMapGrt = providerMapping.Where(p => p.ProviderName.ToLower() == "GRANITE TELECOMMUNICATIONS LLC".ToLower()).FirstOrDefault();
+                var bsFirst = buildingSilverResponseDto.Body.results.FirstOrDefault();
+
+				BuildingSilverApiResponseResult bsGraniteTelCom = new BuildingSilverApiResponseResult
+				{
+                    provider = "GRANITE TELECOMMUNICATIONS LLC",
+
+                    street = bsFirst.street,
+					city = bsFirst.city,
+					state = bsFirst.state,
+					postal = bsFirst.postal,
+
+					latitude = bsFirst.latitude,
+					longitude = bsFirst.longitude,
+					
+					networkBuildStatus= "Connected",
+					
+					//buildingConnectionStatus =""
+					buildingname= bsFirst.buildingname,
+
+                };
+
+				bsGraniteTelCom.buildingCategory = new String[1] { bsFirst.buildingCategory.FirstOrDefault().ToString() };
+                AddDataRow(providerMapGrt, bsGraniteTelCom);
+                
+            }
+            #endregion
 
 
             sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));

@@ -1,5 +1,7 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using Domain.Repositories;
+using DomainQE.Models;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
@@ -52,6 +54,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly POTSRepository _potsRepository;
 
         /// <summary>
+        /// The repository used to get currency exchange values.
+        /// </summary>
+        private readonly CurrencyRespository _currencyRepository;
+
+        /// <summary>
         /// Represents the client used to interact with the CMS (Cost Management System) API.
         /// </summary>
         private readonly CmsApiClient _cmsApiClient;
@@ -66,7 +73,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="broadbandRepository">The repository that contains broadband data.</param>
         /// <param name="cmsApiClient">The client used to interact with the CMS API.</param>
         /// <param name="potsRepository">The repository that contains POTS data.</param>
-        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository)
+        public CmsService(ILogger<NetworkIntelligenceService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository broadbandRepository, CmsApiClient cmsApiClient, POTSRepository potsRepository, CurrencyRespository currencyRespository)
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -74,6 +81,7 @@ namespace ServiceAvailabilityAPI.Services
             _broadbandRepository = broadbandRepository;
             _cmsApiClient = cmsApiClient;
             _potsRepository = potsRepository;
+            _currencyRepository = currencyRespository;
         }
 
         /// <summary>
@@ -110,6 +118,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for broadband products by a given quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
         /// <returns>A boolean value indicating whether the query was successful or not.</returns>
         /// <remarks>
@@ -121,7 +130,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Saves the CMS API response to the database and updates the quote detail status.
         /// 6. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
 
@@ -347,6 +356,47 @@ namespace ServiceAvailabilityAPI.Services
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
                                 cmsApiResponseWrapper.Data = dto;
+
+                                #region Currency Exchange
+
+                                // Converting currency if needed
+                                if (quoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // USD to CAD - multiplication
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost * cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+                                else if (quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // CAD to USD - division
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost / cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.USD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                #endregion
+
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
@@ -645,6 +695,47 @@ namespace ServiceAvailabilityAPI.Services
                             if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                             {
                                 cmsApiResponseWrapper.Data = dto;
+
+                                #region Currency Exchange
+
+                                // Converting currency if needed
+                                if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // USD to CAD - multiplication
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost * cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+                                else if (connectedToFiberBroadbandEvent.QuoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                                    cmsApiResponseWrapper.Data.Any(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                                    if (cadToUsdRate > 0)
+                                    {
+                                        // CAD to USD - division
+                                        foreach (var item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                        {
+                                            if (item?.Cost > 0)
+                                            {
+                                                item.Cost = item.Cost / cadToUsdRate;
+                                                item.Currency = CurrencyTypeEnum.USD.ToString();
+                                            }
+                                        }
+                                    }
+                                }
+
+                                #endregion
+
                                 if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
@@ -1437,7 +1528,7 @@ namespace ServiceAvailabilityAPI.Services
                         #region Apply Request Filter: update from above db resultset
 
                         //Collect DataPlan
-                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) 
+                        if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase)
                             && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
                         {
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
@@ -1450,7 +1541,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                           cmsRequestDataPlan.ContractType = "Quote Book";
+                            cmsRequestDataPlan.ContractType = "Quote Book";
 
                             cmsRequestDataPlan.OrderType = null;
 
@@ -1484,7 +1575,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                if(cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR", StringComparison.InvariantCultureIgnoreCase) )
+                                if (cmsProductDetailsDto.AccessType.ToUpper().Equals("CELLULAR", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     cmsRequestDataPlan.OrderType = conversionType ?? null;
                                     if (!string.IsNullOrEmpty(dataPlanUnit))
@@ -1496,15 +1587,15 @@ namespace ServiceAvailabilityAPI.Services
                                         }
                                     }
                                 }
-                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot",StringComparison.InvariantCultureIgnoreCase)) //: only for Wireless Data
+                                else if (cmsProductDetailsDto.AccessType.ToUpper().Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase)) //: only for Wireless Data
                                 {
                                     // Use VolumeMin and VolumeMax in response
                                     cmsRequestDataPlan.OrderType = null;
                                     //cmsRequestDataPlan.DataPlanValue = null;
-                                    
+
                                 }
 
-                                
+
                             }
 
                             if (cmsProductDetailsDto.VendorName.Equals("VPP"))
@@ -1612,7 +1703,7 @@ namespace ServiceAvailabilityAPI.Services
                                             dtoDataPlan.Add(singleItem); // : CostUnit here is always 'Fixed'
                                         }
                                     }
-                                    else if(item.request.ProductAccessType.Equals("Cellular", StringComparison.InvariantCultureIgnoreCase)) //: is Data but can be 'Wireless Data'  OR 'Wireless Voice & Data'
+                                    else if (item.request.ProductAccessType.Equals("Cellular", StringComparison.InvariantCultureIgnoreCase)) //: is Data but can be 'Wireless Data'  OR 'Wireless Voice & Data'
                                     {
                                         //TO Test to Confirm: //CostUnit: seeing onlu FIXED
                                         singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType)).FirstOrDefault();
@@ -1625,26 +1716,26 @@ namespace ServiceAvailabilityAPI.Services
                                                 singleItem.CostUnit.Equals("GB", StringComparison.InvariantCultureIgnoreCase) &&
                                                 dataPlanValue >= 20)
                                             {
-                                                singleItem.Cost = dataPlanValue * singleItem.Cost; 
+                                                singleItem.Cost = dataPlanValue * singleItem.Cost;
                                             }
-                                            dtoDataPlan.Add(singleItem); 
+                                            dtoDataPlan.Add(singleItem);
                                         }
                                     }
                                     else if (item.request.ProductAccessType.Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase))//: is Data , will be only 'Wireless Data' 
                                     {
                                         //CostUnit: GB+ FIXED
-                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit .Equals("GB") ).ToList();
+                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit.Equals("GB")).ToList();
 
                                         if (item.request.VendorName.Equals("VPP"))
                                         {
-                                            if(string.IsNullOrEmpty(VPP_ProductDesc))
+                                            if (string.IsNullOrEmpty(VPP_ProductDesc))
                                                 singleItem = _lstItems.Where(x => x.AccessSubType == null).FirstOrDefault();
                                             else
-                                                singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && ( dataPlanValue >= x.VolumeMin)).FirstOrDefault();
+                                                singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && (dataPlanValue >= x.VolumeMin)).FirstOrDefault();
                                         }
                                         else if (item.request.VendorName.Equals("EOD"))
                                         {
-                                            singleItem = _lstItems.Where(x => (x.VolumeMin >0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
+                                            singleItem = _lstItems.Where(x => (x.VolumeMin > 0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
 
                                         }
                                         else
@@ -1731,6 +1822,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for POTS (Plain Old Telephone Service) product details and updates the quote detail status accordingly.
         /// </summary>
         /// <param name="serviceAvailabilityPOTSResponseEvent">The ServiceAvailabilityPOTSResponseEvent object containing the quote request location product ID.</param>
+        /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="updateSql">Optional parameter to update the SQL database, default value is true.</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, returning true if the query is successful and false otherwise.</returns>
         /// <remarks>
@@ -1741,7 +1833,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Updates the quote detail status based on the response.
         /// 5. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, string quoteCurrencyType, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
@@ -1752,7 +1844,10 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
 
-                var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent);
+                List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
+                bool isCanada = canadaStates.Where(x => x.Contains(serviceAvailabilityPOTSResponseEvent.QuoteLocationState.ToUpper())).Any();
+
+                var getStateIlecByTN = await _potsRepository.GetStateIlecByTN(serviceAvailabilityPOTSResponseEvent, isCanada );
                 var vendorName = string.Empty;
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
@@ -1775,8 +1870,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductElementType = null,
                                 State = cmsProductDetailsDto.StateCode, //  == getStateIlecByTN.StateCode)
                                 DensityZone = null, //getStateIlecByTN.DensityZone - filtering in response
-                                OperatingCompanyNumber = getStateIlecByTN.OCN,
-                                ContractType = "Quote Book"
+                                OperatingCompanyNumber = getStateIlecByTN.OCN ,
+                                ContractType ="Quote Book"
 
                             };
 
@@ -1806,7 +1901,7 @@ namespace ServiceAvailabilityAPI.Services
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:ProductName logic - Only required is Wholesale Access Line
-                        dto.RemoveAll(s => s.ProductName?.ToUpper() != "WHOLESALE ACCESS LINE");
+                        dto.RemoveAll(s => s.ProductName.ToUpper() != "WHOLESALE ACCESS LINE");
 
                         //Rule2: ProductElementType should be ONLY Port, Loop or Loop & port 
                         dto.RemoveAll(s => s.ProductElementType != "Port" && s.ProductElementType != "Loop" && s.ProductElementType != "Loop & Port" && s.ProductElementType != "Loop & Port & Port Surcharge");
@@ -1818,11 +1913,11 @@ namespace ServiceAvailabilityAPI.Services
                             return false;
                         }
 
-
+                        
                         List<CmsApiResponse> items = new();
                         //Rule3: Filter by DensityZone, if not found use DensityNull = null
                         items = dto.Where(s => (s.DensityZone == getStateIlecByTN.DensityZone)).ToList();
-
+                        
                         if (items == null || items.Count == 0)
                         {
                             items = dto.Where(s => s.DensityZone == null).ToList();
@@ -1846,6 +1941,47 @@ namespace ServiceAvailabilityAPI.Services
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
+
+                        #region Currency Exchange
+
+                        // Converting currency if needed
+                        if (quoteCurrencyType.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                            cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                            if (cadToUsdRate > 0)
+                            {
+                                // USD to CAD - multiplication
+                                foreach (var _item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    if (_item?.Cost > 0)
+                                    {
+                                        _item.Cost = item.Cost * cadToUsdRate;
+                                        _item.Currency = CurrencyTypeEnum.CAD.ToString();
+                                    }
+                                }
+                            }
+                        }
+                        else if (quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString(), StringComparison.InvariantCultureIgnoreCase) &&
+                            cmsApiResponseWrapper.Data.Any(x => x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                            if (cadToUsdRate > 0)
+                            {
+                                // CAD to USD - division
+                                foreach (var _item in cmsApiResponseWrapper.Data.Where(x => !string.IsNullOrEmpty(x.Currency) && x.Currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                                {
+                                    if (_item?.Cost > 0)
+                                    {
+                                        _item.Cost = item.Cost / cadToUsdRate;
+                                        _item.Currency = CurrencyTypeEnum.USD.ToString();
+                                    }
+                                }
+                            }
+                        }
+
+                        #endregion
+
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());

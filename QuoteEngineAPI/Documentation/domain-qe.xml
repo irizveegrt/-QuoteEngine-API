@@ -1343,6 +1343,11 @@
             Gets or sets the Country Name of the address, IE: United States of America, Canada
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Location_DB.GridConfirmed">
+            <summary>
+            Gets or sets GridConfirmed boolean flag for Standalone Grid 
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.Product_DB">
             <summary>
             Represents the product associated with a quote request in the database.
