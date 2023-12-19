@@ -295,7 +295,7 @@ namespace Domain.Repositories
                             if (cadRate != null)
                             {
                                 resultValue = cadRate;
-                                _logger.LogInformation($"Received from the DB the {currency} rate: {resultValue.Currency}");
+                                _logger.LogInformation($"Received from the DB the {currency} rate: {resultValue.ExchangeValue}");
                             } else
                             {
                                 _logger.LogWarning($"Did not receive {currency} rate from the DB");

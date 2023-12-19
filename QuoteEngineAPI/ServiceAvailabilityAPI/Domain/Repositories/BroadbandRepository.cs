@@ -170,7 +170,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
-						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveBuildingSilverResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+						using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[SaveBuildingSilverResponse]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 						{
 							SqlParameter errInfoOut = AppendParameters_BuildingSilver(sqlCommand, dto, providerMapping, productType);
 
