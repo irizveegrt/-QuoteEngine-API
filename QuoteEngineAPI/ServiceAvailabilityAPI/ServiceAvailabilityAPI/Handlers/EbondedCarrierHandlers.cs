@@ -11,6 +11,9 @@ using System.Xml;
 using System.Xml.Serialization;
 using Microsoft.Extensions.Logging;
 using Domain.Model;
+using RestSharp;
+using Newtonsoft.Json.Linq;
+using System.Net.Http.Json;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
@@ -188,6 +191,51 @@ namespace ServiceAvailabilityAPI.Handlers
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3a21da77-b558-44ff-9d4a-7cf86db84b1d) Exception: {ex.Message}");
             }
             return verizonToken;
+        }
+
+        /// <summary>
+        /// Generate token using tokenUrl and clientid and clientSecret
+        /// </summary>
+        /// <param name="tokenURL"></param>
+        /// <param name="clientID"></param>
+        /// <param name="clientSecret"></param>
+        /// <returns></returns>
+        public async Task<string> GenerateTokenAsync(string tokenURL, string clientID, string clientSecret)
+        {
+            string returnToken = string.Empty;
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    var request = new HttpRequestMessage(HttpMethod.Post, tokenURL);
+                    //not worked-var content = new StringContent("{ email: "+ clientID +",password :" + clientSecret+ "}", null, "application/json");
+                    //working var content = new StringContent("{\r\n   \"email\" : \"mnewa@granitenet.com\",\r\n   \"password\" : \"kqnNTMRZtNZp12£$\"\r\n}", null, "application/json");
+                    //trying var content = new StringContent("{\r\n   \"email\" : \"+ +\",\r\n   \"password\" : \"kqnNTMRZtNZp12£$\"\r\n}", null, "application/json");
+
+                   object body = new { email = clientID, password = clientSecret };
+                    var bodyStr = JsonConvert.SerializeObject(body);
+                    var content = new StringContent(bodyStr, null, "application/json");
+
+                    request.Content = content;
+                    
+                    var response = await client.SendAsync(request);
+                    response.EnsureSuccessStatusCode();
+                    var result = await response.Content.ReadAsStringAsync();
+                    var resultDeSerialize = JsonConvert.DeserializeObject(result);
+
+                    
+
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3631490e-40e6-4dd6-a17e-a4944f7d5b09) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (de68d10a-a3b3-41cc-b45f-dab1ce0d0d19) Exception: {ex.Message}");
+            }
+            return returnToken;
         }
     }
 
