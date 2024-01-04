@@ -661,6 +661,48 @@
             A string representing the client password for the Windstream API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayConfig">
+            <summary>
+            Gets or sets the configuration form MobilityGateway API.
+            </summary>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.MobilityGatewayAPI">
+            <summary>
+            The MobilityGatewayAPI class is used to set and get the configuration details for the MobilityGateway API.
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayAPI.APIUrl">
+            <summary>
+            Gets or sets the API URL for the MobilityGateway API.
+            </summary>
+            <value>
+            A string representing the API URL for the MobilityGateway API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayAPI.TokenUrl">
+            <summary>
+            Gets or sets the token URL for the MobilityGateway API.
+            </summary>
+            <value>
+            A string representing the token URL for the MobilityGateway API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayAPI.Email">
+            <summary>
+            Gets or sets the Email ID for the MobilityGateway API.
+            </summary>
+            <value>
+            A string representing the Email ID for the MobilityGateway API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayAPI.Password">
+            <summary>
+            Gets or sets the client secret for the MobilityGateway API.
+            </summary>
+            <value>
+            A string representing the password for the MobilityGateway API.
+            </value>
+        </member>
         <member name="T:Domain.SARepositories.Extensions.IDataReaderExtensions">
             <summary>
             This class provides extension methods for the IDataReader interface.

@@ -913,7 +913,7 @@ namespace ServiceAvailabilityAPI.Models
 
 
                 public ReferenceId referenceId { get; set; }
-                
+
                 /// <summary>
                 /// For Suite, Bldg etc
                 /// </summary>
@@ -1468,4 +1468,72 @@ namespace ServiceAvailabilityAPI.Models
             public string Nrc { get; set; }
         }
     }
+
+    #region Mobility
+
+    public class MobilityGatewayResponse
+    {
+        public Responsedetail responseDetail { get; set; }
+        public string carrierKey { get; set; }
+        public string requestType { get; set; }
+        public DateTime transactionDateTime { get; set; }
+        public string transactionKey { get; set; }
+        public Result result { get; set; }
+
+        public class Responsedetail
+        {
+            public string latitude { get; set; }
+            public string longitude { get; set; }
+            public string roamingStatus { get; set; }
+            public string gmtDstOffset { get; set; }
+            public string siteDistance { get; set; }
+            public string distanceUnit { get; set; }
+            public Status status { get; set; }
+            public Bands bands { get; set; }
+            public int callbackCount { get; set; }
+            public int maxCallbackThreshold { get; set; }
+            public object[] domesticCoverages { get; set; }
+            public object[] fwaCoverages { get; set; }
+        }
+
+        public class Status
+        {
+            public string status3G { get; set; }
+            public string status4G { get; set; }
+            public string status5G { get; set; }
+        }
+
+        public class Bands
+        {
+            public string gsmSignal { get; set; }
+            public string umtsSignal { get; set; }
+            public string nbiotMidBand { get; set; }
+            public string bandU1900 { get; set; }
+            public string bandU2100 { get; set; }
+            public string bandL600 { get; set; }
+            public string nbiotLowBand { get; set; }
+            public string lteband4Signal { get; set; }
+            public string lteband2Signal { get; set; }
+            public string lteband12Signal { get; set; }
+            public string bandN600_5Gnsa { get; set; }
+            public string bandN2500_5Gsa { get; set; }
+            public string bandN600_5Gsa { get; set; }
+        }
+
+        public class Result
+        {
+            public string status { get; set; }
+            public Message[] messages { get; set; }
+        }
+
+        public class Message
+        {
+            public string code { get; set; }
+            public string gatewayMessage { get; set; }
+        }
+    }
+
+
+
+    #endregion
 }

@@ -1244,7 +1244,7 @@
         </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.QuoteCurrencyType">
             <summary>
-            Gets or sets the currency type of the quote request.
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
             </summary>
         </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.location">
