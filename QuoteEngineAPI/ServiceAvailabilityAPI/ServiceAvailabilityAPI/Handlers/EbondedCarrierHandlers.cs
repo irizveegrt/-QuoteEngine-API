@@ -220,6 +220,7 @@ namespace ServiceAvailabilityAPI.Handlers
                     var result = await response.Content.ReadAsStringAsync();
                     returnToken = JObject.Parse(result)["data"]["token"].ToString();
                     
+                    
                 }
             }
             catch (NullReferenceException ex)
