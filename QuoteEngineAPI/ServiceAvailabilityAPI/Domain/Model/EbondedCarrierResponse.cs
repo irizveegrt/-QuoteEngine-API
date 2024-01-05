@@ -1470,7 +1470,9 @@ namespace ServiceAvailabilityAPI.Models
     }
 
     #region Mobility
-
+    /// <summary>
+    /// MobilityGatewayResponse is used to store and manage the respose received from the Confluence API aka GEMM Api
+    /// </summary>
     public class MobilityGatewayResponse
     {
         public Responsedetail responseDetail { get; set; }

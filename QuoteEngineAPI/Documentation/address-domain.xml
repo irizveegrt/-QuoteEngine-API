@@ -4237,6 +4237,11 @@
             Gets or sets the non-recurring charge (NRC).
             </summary>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Models.MobilityGatewayResponse">
+            <summary>
+            MobilityGatewayResponse is used to store and manage the respose received from the Confluence API aka GEMM Api
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto">
             <summary>
             The NetworkIntelligenceResponseDto class is a Data Transfer Object (DTO) that represents the response from the Network Intelligence API.

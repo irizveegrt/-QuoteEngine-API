@@ -2167,7 +2167,10 @@ namespace EbondedCarrier.Services
                         var result = await response.Content.ReadAsStringAsync();
 
                         //Desearlise the result to it's Response object
-                        var resultDeSerailaizeToObject = JsonConvert.DeserializeObject<MobilityGatewayResponse>(result);
+                        var resultDeSerailaizeToResponseObject = JsonConvert.DeserializeObject<MobilityGatewayResponse>(result);
+
+                        dto = new();
+                        dto.PrequalResponse = resultDeSerailaizeToResponseObject;
                     }
 
                     /*
@@ -2221,7 +2224,7 @@ namespace EbondedCarrier.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
+                dto.PrequalResponse = "False - "+ ex.Message;
                 dto.Status = "failed";
                 
             }
