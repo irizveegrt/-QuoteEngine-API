@@ -2138,7 +2138,7 @@ namespace EbondedCarrier.Services
             {
                 //get Access Token     
                 var access_token = await _EbondedCarrierHandlers.GenerateTokenAsync(_config.MobilityGatewayConfig.TokenUrl, _config.MobilityGatewayConfig.Email, _config.MobilityGatewayConfig.Password);
-                
+
                 if (access_token != null)
                 {
                     using (var client = new HttpClient())
@@ -2154,7 +2154,7 @@ namespace EbondedCarrier.Services
                                                         locationType = "address",
                                                         address  = new { addressLine1 =location.Street, city = location.City, zipCode = location.Zip, state = location.State }
                                                     }
-                                                } 
+                                                }
                         };
 
                         var bodyStr = JsonConvert.SerializeObject(body);
@@ -2171,28 +2171,41 @@ namespace EbondedCarrier.Services
 
                         dto = new();
                         dto.PrequalResponse = resultDeSerailaizeToResponseObject;
-                    }
 
-                    /*
-                    //Save Response                           
-                    if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
-                    {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
-                        dto.Status = "success";
+
+
+                        /*
+                         if(quoteRequestLocationProductId > 0 && dto !=null )
+                        {
+                        
+                         //Update status: PendingDirectCarrier
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                        int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                            quoteRequestLocationProductId);
+
+                        //Save Response                           
+                        if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                        {
+                            dto = new();
+                            //dto.QuoteRequestId = requestId;
+                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                            dto.RequestId = requestId;
+                            dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                            dto.Status = "success";
+                        }
+                        else
+                        {
+                            dto = new();
+                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                            dto.RequestId = requestId;
+                            dto.PrequalResponse = false;
+                            dto.Status = "failed";
+                            return dto;
+                        }
+                        }
+                        */
                     }
-                    else
-                    {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = false;
-                        dto.Status = "failed";
-                        return dto;
-                    }*/
                 }
                 else
                 {
