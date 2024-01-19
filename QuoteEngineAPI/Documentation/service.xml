@@ -8027,6 +8027,15 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during token generation.</exception>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers.GenerateTokenAsync(System.String,System.String,System.String)">
+            <summary>
+            Generate token using tokenUrl and clientid and clientSecret
+            </summary>
+            <param name="tokenURL"></param>
+            <param name="clientID"></param>
+            <param name="clientSecret"></param>
+            <returns></returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Handlers.Serializer">
             <summary>
             Serialize objects of different types to string.
@@ -34872,6 +34881,14 @@
             </remarks>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+            <summary>
+            Queries Mobility Gateway Prequal for a given location and quote request location product ID.
+            </summary>
+            <param name="location"></param>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns></returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.TelusResponseMapper(ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse,ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse,System.Int32,System.Int32)">
             <summary>

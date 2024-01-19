@@ -291,5 +291,17 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
+        [HttpPost("MobilityGateway")]
+        public async Task<EbondedCarrierResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request)
+        {
+            _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", request.QuoteRequestLocationProductIds.ToString());
+
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryMobilityGateway(request.Locations, request.QuoteRequestLocationProductIds[0]);
+
+            _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", result);
+
+            return result;
+        }
+
     }
 }

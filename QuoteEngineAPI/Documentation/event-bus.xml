@@ -1218,6 +1218,11 @@
             Gets or sets the state of the quote location.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.PotsResponse">
             <summary>
             Represents a response for a POTS (Plain Old Telephone Service) request.
@@ -1431,7 +1436,7 @@
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteCurrencyType">
             <summary>
-            Gets or sets the QuoteCurrencyType property.
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
             </summary>
         </member>
         <member name="P:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent.QuoteRequestLocationProductId">

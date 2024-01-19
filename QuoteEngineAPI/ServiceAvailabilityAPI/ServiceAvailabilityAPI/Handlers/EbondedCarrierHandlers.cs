@@ -11,6 +11,9 @@ using System.Xml;
 using System.Xml.Serialization;
 using Microsoft.Extensions.Logging;
 using Domain.Model;
+using RestSharp;
+using Newtonsoft.Json.Linq;
+using System.Net.Http.Json;
 
 namespace ServiceAvailabilityAPI.Handlers
 {
@@ -110,24 +113,24 @@ namespace ServiceAvailabilityAPI.Handlers
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 using (var client = new HttpClient())
-                {           
-               
-                        var postData = new List<KeyValuePair<string, string>>();
-                        postData.Add(new KeyValuePair<string, string>("client_id", clientID));
-                        postData.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-                        postData.Add(new KeyValuePair<string, string>("grant_type", grant));
+                {
+
+                    var postData = new List<KeyValuePair<string, string>>();
+                    postData.Add(new KeyValuePair<string, string>("client_id", clientID));
+                    postData.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
+                    postData.Add(new KeyValuePair<string, string>("grant_type", grant));
 
 
-                        HttpContent content = new FormUrlEncodedContent(postData);
-                        content.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+                    HttpContent content = new FormUrlEncodedContent(postData);
+                    content.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
-                        var jsonResult = client.PostAsync(tokenURL, content).Result.Content.ReadAsStringAsync().Result;
+                    var jsonResult = client.PostAsync(tokenURL, content).Result.Content.ReadAsStringAsync().Result;
 
-                          var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
-         
-                        //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
-                        returnToken = token?.Access_token;
-                    
+                    var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+
+                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
+                    returnToken = token?.Access_token;
+
                 }
             }
             catch (NullReferenceException ex)
@@ -188,6 +191,47 @@ namespace ServiceAvailabilityAPI.Handlers
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3a21da77-b558-44ff-9d4a-7cf86db84b1d) Exception: {ex.Message}");
             }
             return verizonToken;
+        }
+
+        /// <summary>
+        /// Generate token using tokenUrl and clientid and clientSecret
+        /// </summary>
+        /// <param name="tokenURL"></param>
+        /// <param name="clientID"></param>
+        /// <param name="clientSecret"></param>
+        /// <returns></returns>
+        public async Task<string> GenerateTokenAsync(string tokenURL, string clientID, string clientSecret)
+        {
+            string returnToken = string.Empty;
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    var request = new HttpRequestMessage(HttpMethod.Post, tokenURL);
+
+                    object body = new { email = clientID, password = clientSecret };
+                    var bodyStr = JsonConvert.SerializeObject(body);
+                    var content = new StringContent(bodyStr, null, "application/json");
+
+                    request.Content = content;
+
+                    var response = await client.SendAsync(request);
+                    response.EnsureSuccessStatusCode();
+                    var result = await response.Content.ReadAsStringAsync();
+                    returnToken = JObject.Parse(result)["data"]["token"].ToString();
+                    
+                    
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3B908164-5BAF-4086-834E-C16DD7C9D3DC) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (52940141-1216-41A2-822C-EC68792EC70C) Exception: {ex.Message}");
+            }
+            return returnToken;
         }
     }
 
@@ -250,4 +294,5 @@ namespace ServiceAvailabilityAPI.Handlers
         }
 
     }
+
 }

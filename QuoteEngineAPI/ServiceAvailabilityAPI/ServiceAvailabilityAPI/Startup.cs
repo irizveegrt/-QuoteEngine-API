@@ -162,6 +162,13 @@ namespace ServiceAvailabilityAPI
                     ClientUN = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientUN"],
                     ClientPwd = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientPwd"],
                 };
+                options.MobilityGatewayConfig = new ServerConfiguration.MobilityGatewayAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["TokenUrl"],
+                    Email = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Email"],
+                    Password = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Password"]
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>

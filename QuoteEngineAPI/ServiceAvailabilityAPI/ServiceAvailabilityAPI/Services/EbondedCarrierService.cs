@@ -34,6 +34,7 @@ using System.Reflection;
 using System.Threading;
 using System.Security.Cryptography;
 using System.Web;
+using Automatonymous;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -2119,6 +2120,132 @@ namespace EbondedCarrier.Services
             return dto;
         }
         #endregion
+
+        #region MobilityGateway
+
+        /// <summary>
+        /// Queries Mobility Gateway Prequal for a given location and quote request location product ID.
+        /// </summary>
+        /// <param name="location"></param>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <returns></returns>
+        public async Task<EbondedCarrierResponse> QueryMobilityGateway(Location location, int quoteRequestLocationProductId)
+        {
+            EbondedCarrierResponse dto = null;
+            _logger.LogInformation("EbondedCarrierService:QueryMobilityGateway - " + quoteRequestLocationProductId);
+
+            try
+            {
+                //get Access Token     
+                var access_token = await _EbondedCarrierHandlers.GenerateTokenAsync(_config.MobilityGatewayConfig.TokenUrl, _config.MobilityGatewayConfig.Email, _config.MobilityGatewayConfig.Password);
+
+                if (access_token != null)
+                {
+                    using (var client = new HttpClient())
+                    {
+                        var request = new HttpRequestMessage(HttpMethod.Post, _config.MobilityGatewayConfig.APIUrl);
+                        request.Headers.Add("Authorization", access_token);
+
+                        var body = new
+                        {
+                            header = new { carrierKey = "TMO", callbackRequired = false },
+                            requestDetail = new[] {
+                                                    new{
+                                                        locationType = "address",
+                                                        address  = new { addressLine1 =location.Street, city = location.City, zipCode = location.Zip, state = location.State }
+                                                    }
+                                                }
+                        };
+
+                        var bodyStr = JsonConvert.SerializeObject(body);
+                        var content = new StringContent(bodyStr, null, "application/json");
+
+                        request.Content = content;
+
+                        var response = await client.SendAsync(request);
+                        response.EnsureSuccessStatusCode();
+                        var result = await response.Content.ReadAsStringAsync();
+
+                        //Desearlise the result to it's Response object
+                        var resultDeSerailaizeToResponseObject = JsonConvert.DeserializeObject<MobilityGatewayResponse>(result);
+
+                        dto = new();
+                        dto.PrequalResponse = resultDeSerailaizeToResponseObject;
+
+
+
+                        /*
+                         if(quoteRequestLocationProductId > 0 && dto !=null )
+                        {
+                        
+                         //Update status: PendingDirectCarrier
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
+
+                        int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                            quoteRequestLocationProductId);
+
+                        //Save Response                           
+                        if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
+                        {
+                            dto = new();
+                            //dto.QuoteRequestId = requestId;
+                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                            dto.RequestId = requestId;
+                            dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                            dto.Status = "success";
+                        }
+                        else
+                        {
+                            dto = new();
+                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                            dto.RequestId = requestId;
+                            dto.PrequalResponse = false;
+                            dto.Status = "failed";
+                            return dto;
+                        }
+                        }
+                        */
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("EbondedCarrierService Confluence API Token failed");
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (DEE5570B-8FAA-4367-8174-800AC8FA21CE) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = false;
+                dto.Status = "failed";
+                
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4F0B3FB5-9E20-4269-9211-4D78B11216E7) Exception: {ex.Message}");
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = "False - "+ ex.Message;
+                dto.Status = "failed";
+                
+            }
+
+            return dto;
+        }
+        #endregion
+
         #region mappers
 
         #region Telus

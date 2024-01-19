@@ -619,5 +619,53 @@ namespace Domain.Configuration
             /// </value>
             public string ClientPwd { get; set; }
         }
+
+        #region Mobility Gateway
+        /// <summary>
+        /// Gets or sets the configuration form MobilityGateway API.
+        /// </summary>
+        public MobilityGatewayAPI MobilityGatewayConfig { get; set; }
+
+        /// <summary>
+        /// The MobilityGatewayAPI class is used to set and get the configuration details for the MobilityGateway API.
+        /// </summary>
+        public class MobilityGatewayAPI
+        {
+            /// <summary>
+            /// Gets or sets the API URL for the MobilityGateway API.
+            /// </summary>
+            /// <value>
+            /// A string representing the API URL for the MobilityGateway API.
+            /// </value>
+            public string APIUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the token URL for the MobilityGateway API.
+            /// </summary>
+            /// <value>
+            /// A string representing the token URL for the MobilityGateway API.
+            /// </value>
+            public string TokenUrl { get; set; }
+
+            /// <summary>
+            /// Gets or sets the Email ID for the MobilityGateway API.
+            /// </summary>
+            /// <value>
+            /// A string representing the Email ID for the MobilityGateway API.
+            /// </value>
+            public string Email { get; set; }
+
+            /// <summary>
+            /// Gets or sets the client secret for the MobilityGateway API.
+            /// </summary>
+            /// <value>
+            /// A string representing the password for the MobilityGateway API.
+            /// </value>
+            public string Password { get; set; }
+
+           
+        }
+        #endregion
+
     }
 }
