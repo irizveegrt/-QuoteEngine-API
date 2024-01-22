@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://qemgrsit.granitenet.com',
+  apiUrl: 'https://qemgr.granitenet.com',
   //reportServer: "http://reportcenter.granitenet.com"
 };
