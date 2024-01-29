@@ -2322,7 +2322,6 @@ namespace ServiceAvailabilityAPI.Services
 
 
                         #endregion
-                        //cmsBBApiResponseWrapper.Data = dto;
                         if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper1))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
