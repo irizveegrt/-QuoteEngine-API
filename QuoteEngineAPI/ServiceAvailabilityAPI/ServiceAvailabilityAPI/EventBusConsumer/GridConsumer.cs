@@ -99,8 +99,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 };
 
                 var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forefully
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(context.Message, "GRID-"+GridConsumeFlag);
-                SAresponse._buildingSilverResponse = resultsBS;
+                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(
+                    context.Message.QuoteRequestId,
+                    context.Message.QuoteRequestLocationId,
+                    context.Message.QuoteRequestLocationProductIds,
+                    context.Message.Locations,
+                    "GRID-" +GridConsumeFlag
+                );
+
                 var isGrid = false;
                 if (resultsBS != null && resultsBS.Status == "success")
                 {

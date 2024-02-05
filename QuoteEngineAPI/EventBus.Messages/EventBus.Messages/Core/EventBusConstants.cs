@@ -120,5 +120,10 @@ namespace EventBus.Messages.Core
         /// Represents the name of the edge boot queue.
         /// </summary>
         public const string EdgeBootQueue = "edge-boot-queue";
+
+        /// <summary>
+        /// Represents the name for the Epik queue in Rabbit MQ
+        /// </summary>
+        public const string EpikQueue = "epik-queue";
     }
 }

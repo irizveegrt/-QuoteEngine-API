@@ -214,6 +214,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<EpikEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 config.AddConsumer<VocConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
@@ -301,6 +306,12 @@ namespace ServiceAvailabilityAPI
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.EpikQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<EpikEventConsumer>(ctx);
                     });
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceVOCQueue, c =>
                     {

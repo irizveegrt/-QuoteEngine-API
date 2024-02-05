@@ -248,7 +248,5 @@ namespace EventBus.Messages.Events
         /// The quantity of IP addresses at the location.
         /// </returns>
         public string IPQty { get; set; }
-
-        
     }
 }
