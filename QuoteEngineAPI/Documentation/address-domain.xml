@@ -2912,6 +2912,11 @@
             </summary>
             <value>The prequalification response from the carrier.</value>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierResponse.Carrier">
+            <summary>
+            Sets the carrier for the ebonded response, Comcast, ATT etc.
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.VerizonResponse">
             <summary>
             The VerizonResponse class is a part of the Quoting Engine API. It is used to handle the responses from Verizon when checking for service availability.
