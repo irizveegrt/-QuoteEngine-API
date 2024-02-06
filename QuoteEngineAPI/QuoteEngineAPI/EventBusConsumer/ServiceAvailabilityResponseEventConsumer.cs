@@ -120,12 +120,12 @@ namespace QuoteEngineAPI.EventBusConsumer
                     return;
                 }
 
-                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message);
+                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message.QuoteRequestLocationId);
 
                 var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
 
                 _logger.LogInformation("Service Availability Response Event consumed successfully :{0}",
-                                    context.Message.QuoteRequestId);
+                                    context.Message.QuoteRequestLocationId);
                 
             });
             }
