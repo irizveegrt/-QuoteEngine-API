@@ -572,12 +572,54 @@ namespace QuoteEngineAPI.EventBusConsumer
                             #endregion
                         }
 
-                        //2.3 Add Filter for Equipment, GUARDIAN and EPIK
+                        //2.3 Add Filter for Epik
+                        #region Epik
+
+                        var quoteServicableDbContext_Epik = quoteServicableDbContext
+                                .Where(p => p.product.ProductType.ToUpper() == "EPIK")
+                                .ToList<QuoteServicableDB>();
+
+                        foreach (var epikItem in quoteServicableDbContext_Epik)
+                        {
+                            var _objPublishEpik = new EpikEvent()
+                            {
+                                QuoteRequestLocationId = epikItem.location.QuoteRequestLocationID,
+
+                                QuoteRequestId = epikItem.QuoteRequestID,
+                                CompanyID = epikItem.CompanyID,
+                                QuoteBusinessUnit = epikItem.QuoteBusinessUnit,
+                                QuoteCurrencyType = epikItem.QuoteCurrencyType,
+                                QuoteRequestLocationProductId = epikItem.product.QuoteRequestLocationProductId,
+                                AccessType = epikItem.product.AccessType ?? "",
+                                Term = epikItem.product.Term ?? "",
+                                Locations =
+                                    new NetworkIntelligenceApiV6Location()
+                                    {
+                                        City = epikItem.location.city,
+                                        State = epikItem.location.state,
+                                        Street = epikItem.location.street,
+                                        Street2 = epikItem.location.street2,
+                                        Zip = epikItem.location.zip,
+                                        Country = epikItem.location.country,
+                                        CountryName = epikItem.location.countryName,
+                                        Bandwidth_needed = epikItem.product.UploadCircuitSpeedinMbps ?? "",
+                                        IPQty = epikItem.product.IpQuantity ?? ""
+                                    }
+                            };
+
+                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.EpikQueue));
+                            await provider.Send<EpikEvent>(_objPublishEpik);
+                            await _repository.UpdateQuoteStatus(epikItem.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                        }
+
+                        #endregion
+
+                        //2.4 Add Filter for Equipment & GUARDIAN
                         #region Access Equipment
 
                         var quoteServicableDbContext_Equp = quoteServicableDbContext
                                 .Where(p => p.product.ProductType.ToUpper() == "EQUIPMENT"
-                                            || p.product.ProductType.ToUpper() == "GUARDIAN" || p.product.ProductType.ToUpper() == "EPIK")
+                                            || p.product.ProductType.ToUpper() == "GUARDIAN")
                                 .ToList<QuoteServicableDB>();
 
                         foreach (var item in quoteServicableDbContext_Equp)
@@ -600,7 +642,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         #endregion
 
-                        //2.4 Add Filter to get POTS Standalone
+                        //2.5 Add Filter to get POTS Standalone
                         #region POTS Process
                         var quoteServicableDbContext_POTS = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "POTS")
                             .ToList<QuoteServicableDB>();
@@ -635,7 +677,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        //2.5 Add Filter to get GRID Standalone
+                        //2.6 Add Filter to get GRID Standalone
                         if (AllowProcessProduct)
                         {
                             #region GRID standalone Process
@@ -682,7 +724,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             #endregion
                         }
 
-                        //2.6 Add Filter to get ProductFamily=Voip - Epots, hbpx, business sip, Operator contract MS Team
+                        //2.7 Add Filter to get ProductFamily=Voip - Epots, hbpx, business sip, Operator contract MS Team
                         #region VOIP - ePOTS Process
                         var quoteServicableDbContext_voip = quoteServicableDbContext.Where(p => !string.IsNullOrEmpty(p.product.ProductFamily) && p.product.ProductFamily.ToUpper() == "VOIP")
                             .ToList<QuoteServicableDB>();
@@ -709,7 +751,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        //2.7 Add Filter to get Mobility Standalone
+                        //2.8 Add Filter to get Mobility Standalone
                         #region Mobility Process
                         var quoteServicableDbContext_Mobility = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "MOBILITY")
                             .ToList<QuoteServicableDB>();
@@ -738,7 +780,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         }
                         #endregion
 
-                        //2.8 Add Filter to get VOC Standalone
+                        //2.9 Add Filter to get VOC Standalone
                         if (AllowProcessProduct)
                         {
                             #region VOC standalone Process
@@ -783,7 +825,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             #endregion
                         }
 
-                        //2.9 Edgeboot
+                        //2.10 Edgeboot
                         #region Edgoeboot process
                         var quoteServicableDbContext_Edgeboot = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "EDGEBOOT")
                             .ToList<QuoteServicableDB>();

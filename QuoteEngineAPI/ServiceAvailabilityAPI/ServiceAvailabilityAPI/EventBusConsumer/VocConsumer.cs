@@ -157,13 +157,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 };
 
 
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(context.Message, "VOC");
-                SAresponse._networkIntelligenceResponse = resultsNI;
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
+                    context.Message.QuoteRequestId,
+                    context.Message.QuoteRequestLocationId,
+                    context.Message.QuoteRequestLocationProductIds,
+                    context.Message.Locations,
+                    "VOC"
+                 );
 
                 //User Story 57446: Serviceability provider: Call Ebonded Carrier based on Footprint -VOC   and  User Story 57508: Serviceability Provider: Get Product Details for VOC
                 if (resultsNI.Status == "success")
-                {
-                    await _carrierService.QueryEbondedVendors(context.Message, "VOC");
+                {   
+                    await _carrierService.QueryEbondedVendors(
+                        context.Message.QuoteRequestLocationId,
+                        context.Message.Locations,
+                        "VOC"
+                    );
 
                     #region PIM and CMS Call invocation for each Product
 

@@ -119,6 +119,11 @@
             Represents the name of the edge boot queue.
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.EpikQueue">
+            <summary>
+            Represents the name for the Epik queue in Rabbit MQ
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.AddressStandardizeEventList">
             <summary>
             Represents a list of AddressStandardizeEvent objects for integration events. This class is derived from the IntegrationBaseEvent class.
@@ -593,46 +598,6 @@
             The unique identifier of the location of the quote request.
             </returns>
         </member>
-        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._networkIntelligenceResponse">
-            <summary>
-            Gets or sets the _networkIntelligenceResponse property. This property represents the response from the network intelligence.
-            </summary>
-            <returns>
-            The response from the network intelligence.
-            </returns>
-        </member>
-        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._buildingSilverResponse">
-            <summary>
-            Gets or sets the _buildingSilverResponse property. This property represents the response from the building silver.
-            </summary>
-            <returns>
-            The response from the building silver.
-            </returns>
-        </member>
-        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._gridResponse">
-            <summary>
-            Gets or sets the _gridResponse property. This property represents the response from the grid.
-            </summary>
-            <returns>
-            The response from the grid.
-            </returns>
-        </member>
-        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._carrierResponse">
-            <summary>
-            Gets or sets the _carrierResponse property. This property represents the response from the carrier.
-            </summary>
-            <returns>
-            The response from the carrier.
-            </returns>
-        </member>
-        <member name="P:EventBus.Messages.Events.ConnectedToFiberBroadbandResponseEvent._pimResponse">
-            <summary>
-            Gets or sets the _pimResponse property. This property represents the response from the PIM (Product Information Management).
-            </summary>
-            <returns>
-            The response from the PIM (Product Information Management).
-            </returns>
-        </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberGridEvent">
             <summary>
             The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.
@@ -696,6 +661,112 @@
             <summary>
             Gets or sets the GridConsumer property. This property represents the GridConsumer information from the Quote Location. 
             </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.IEpikRequest">
+            <summary>
+            The IBBRequest interface defines the properties that a broadband request should have.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.Term">
+            <summary>
+            Represent the term for the product
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.IEpikRequest.Locations">
+            <summary>
+            Gets or sets the Locations property.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.QuoteRequestId">
+            <summary>
+            Gets or sets the QuoteRequestId property. This property represents the unique identifier of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.CompanyID">
+            <summary>
+            Gets or sets the Company ID property. This property represents the unique identifier of the company associated with the quote request
+            </summary>
+            <returns>
+            The unique company identifier for the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.QuoteRequestLocationId">
+            <summary>
+            Gets or sets the QuoteRequestLocationId property. This property represents the unique identifier of the location of the quote request.
+            </summary>
+            <returns>
+            The unique identifier of the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.QuoteBusinessUnit">
+            <summary>
+            Gets or sets the QuoteBusinessUnit property. This property represents the business unit of the quote.
+            </summary>
+            <returns>
+            The business unit of the quote.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.QuoteCurrencyType">
+            <summary>
+            Gets or sets the QuoteCurrencyType property. This property represents the currency Type of the quote.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.QuoteRequestLocationProductId">
+            <summary>
+            Gets or sets the QuoteRequestLocationProductIds property. This property represents a list of product identifiers associated with the location of the quote request.
+            </summary>
+            <returns>
+            A list of product identifiers associated with the location of the quote request.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.AccessType">
+            <summary>
+            Used to set the access type for Epik products namely
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.Locations">
+            <summary>
+            Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
+            </summary>
+            <returns>
+            The location information from the NetworkIntelligenceApiV6Location class.
+            </returns>
         </member>
         <member name="T:EventBus.Messages.Events.IntegrationBaseEvent">
             <summary>

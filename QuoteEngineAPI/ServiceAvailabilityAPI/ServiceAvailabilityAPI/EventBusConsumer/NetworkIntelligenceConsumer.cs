@@ -25,7 +25,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 {
     /// <summary>
     /// NetworkIntelligenceConsumer class implements IConsumer interfaces for ConnectedToFiberBroadbandEvent and ConnectedToFiberBroadbandHPEvent.
-    /// It is responsible for consuming and processing ConnectedToFiberBroadbandEvent and ConnectedToFiberBroadbandHPEvent messages, and interacting with various services such as NetworkIntelligenceService, CarriersService, PimService, and CmsService.
+    /// It is responsible for consuming and processing ConnectedToFiberBroadbandEvent and ConnectedToFiberBroadbandHPEvent messages, and interacting with various services such as NetworkIntelligenceService.
     /// </summary>
     /// <remarks>
     /// The class contains the following methods:
@@ -59,21 +59,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly NetworkIntelligenceService _networkIntelligenceService;
 
         /// <summary>
-        /// The carriers service used to interact with the carriers.
-        /// </summary>
-        private readonly CarriersService _carrierService;
-
-        /// <summary>
-        /// The PIM service used to interact with the Product Information Management system.
-        /// </summary>
-        private readonly PimService _pimService;
-
-        /// <summary>
-        /// The CMS service used to interact with the Content Management System.
-        /// </summary>
-        private readonly CmsService _cmsService;
-
-        /// <summary>
         /// The stopwatch used to measure the time taken for operations.
         /// </summary>
         private static Stopwatch stopWatch;
@@ -96,19 +81,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="config">The server configuration.</param>
         /// <param name="sendEndpointProvider">The send endpoint provider.</param>
         /// <param name="networkIntelligenceService">The network intelligence service.</param>
-        /// <param name="carrierService">The carriers service.</param>
-        /// <param name="pimService">The PIM service.</param>
-        /// <param name="cmsService">The CMS service.</param>
         public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, CarriersService carrierService, PimService pimService, CmsService cmsService)
+            NetworkIntelligenceService networkIntelligenceService)
         {
             _logger = logger;
             _config = config.CurrentValue;
             _sendEndpointProvider = sendEndpointProvider;
             _networkIntelligenceService = networkIntelligenceService;
-            _carrierService = carrierService;
-            _pimService = pimService;
-            _cmsService = cmsService;
 
             // Initialize the dependencies.
             Dependencies = new Dictionary<string, string>(){
@@ -135,7 +114,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                await ProcessBroadBand(context.Message);
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+                {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                };
+
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
+                    context.Message.QuoteRequestId,
+                    context.Message.QuoteRequestLocationId,
+                    context.Message.QuoteRequestLocationProductIds,
+                    context.Message.Locations,
+                    productType: "Broadband"
+                );
+
+                if (resultsNI.Status == "success")
+                {
+                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
+                }
+
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
@@ -163,8 +163,29 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                
-                await ProcessBroadBand( context.Message);
+
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+                {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                };
+
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
+                    context.Message.QuoteRequestId,
+                    context.Message.QuoteRequestLocationId,
+                    context.Message.QuoteRequestLocationProductIds,
+                    context.Message.Locations,
+                    productType: "Broadband"
+                );
+
+                if (resultsNI.Status == "success")
+                {
+                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
+                }
+
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
@@ -199,7 +220,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                await ProcessBroadBand(context.Message);
+                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+                {
+                    QuoteRequestId = context.Message.QuoteRequestId,
+                    CompanyID = context.Message.CompanyID,
+                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
+                };
+
+                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
+                    context.Message.QuoteRequestId,
+                    context.Message.QuoteRequestLocationId,
+                    context.Message.QuoteRequestLocationProductIds,
+                    context.Message.Locations,
+                    productType: "Broadband"
+                );
+
+                if (resultsNI.Status == "success")
+                {
+                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
+                }
+
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
@@ -213,77 +255,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadnad Unhanlded Exception: {ex.Message}");
             }
-        }
-
-        /// <summary>
-        /// Processes the broadband request by querying various APIs, finding the cheapest product, and invoking CMS API for each product in NI, BS and CarrierService.
-        /// Once NI with carrier is there; PIM and CMS call is performed by productwise of that location. 
-        /// It also includes to set ReadFlag (aka Default flag) to set to 't' among multiple existence of carriers
-        /// </summary>
-        /// <param name="connectedToFiberBroadbandEvent">An object implementing the IBBRequest interface, containing information about the broadband request.</param>
-        /// <returns>A Task representing the asynchronous operation.</returns>
-        /// <remarks>
-        /// This function performs the following steps:
-        /// 1. Creates a ConnectedToFiberBroadbandResponseEvent object and populates it with data from the input IBBRequest object.
-        /// 2. Queries the Network Intelligence API for broadband information.
-        /// 3. Queries the BB Market Type based on the location's zip code.
-        /// 4. If the Network Intelligence API query is successful, queries the Building Silver API for broadband information.
-        /// 5. If the Building Silver API query is successful, queries the Ebonded Vendors.
-        /// 6. For each product ID in the QuoteRequestLocationProductIds, queries the PIM service for broadband information and finds the cheapest product.
-        /// 7. Invokes the CMS API for each product ID with the cheapest product flag set to true.
-        /// 8. Logs the exit information.
-        /// 9. Sends the ConnectedToFiberBroadbandResponseEvent object to the ServiceResponseBBQueue.
-        /// </remarks>
-        public async Task ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent )
-        {
-            var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-            {
-                QuoteRequestId = connectedToFiberBroadbandEvent.QuoteRequestId,
-                CompanyID = connectedToFiberBroadbandEvent.CompanyID,
-                QuoteRequestLocationID = connectedToFiberBroadbandEvent.QuoteRequestLocationId
-            };
-
-            var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(connectedToFiberBroadbandEvent, productType :"Broadband");
-            SAresponse._networkIntelligenceResponse = resultsNI;
-
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip);
-
-            if (resultsNI.Status == "success")
-            {
-                var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(connectedToFiberBroadbandEvent, "BROADBAND");
-                SAresponse._buildingSilverResponse = resultsBS;
-
-                // No BS mapped still continue with ebonded carrier if (resultsBS.Status == "success")
-                {
-
-                    await _carrierService.QueryEbondedVendors(connectedToFiberBroadbandEvent, "Broadband");
-
-                    #region pim - FindCheapeastProduct and cms invocation
-
-                    //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
-                    foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
-                    {
-                        var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent, productId, marketType);
-                        if (_pimResponse != null)
-                        {
-                            await _networkIntelligenceService.FindCheapestProduct(productId);
-
-                            // CMS API invocation :
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
-                        }
-                    }
-
-                    #endregion
-
-
-                }
-            }
-            _logger.LogInformation("BroadbandServiceConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(connectedToFiberBroadbandEvent));
-
-
-            // return data- but mostly for status changes.
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-            await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
         }
 
         /// <summary>

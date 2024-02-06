@@ -51,6 +51,11 @@ namespace ServiceAvailabilityAPI.Models
         /// </summary>
         /// <value>The prequalification response from the carrier.</value>
         public object PrequalResponse { get; set; }
+
+        /// <summary>
+        /// Sets the carrier for the ebonded response, Comcast, ATT etc.
+        /// </summary>
+        public string Carrier { get; set; }
     }
     /// <summary>
     /// The VerizonResponse class is a part of the Quoting Engine API. It is used to handle the responses from Verizon when checking for service availability.
