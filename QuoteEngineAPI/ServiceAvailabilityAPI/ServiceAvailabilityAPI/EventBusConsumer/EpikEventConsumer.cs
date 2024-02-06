@@ -185,10 +185,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit);
                 }
 
-                //var SAresponse = await _networkIntelligenceService.ProcessBroadBand(context.Message);
+                ServiceAvailabilityResponseEvent saResponse = new ServiceAvailabilityResponseEvent();
+                saResponse.QuoteRequestId = context.Message.QuoteRequestId;
+                saResponse.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                saResponse.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-                await provider.Send<ServiceAvailabilityResponseEvent>(context);
+                await provider.Send<ServiceAvailabilityResponseEvent>(saResponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }

@@ -7264,6 +7264,61 @@
             <param name="config"></param>
             <param name="sendEndpointProvider"></param>
         </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.EpikEvent})">
+            <summary>
+            Consumes an <see cref="T:EventBus.Messages.Events.EpikEvent"/> message to process quoting information
+            for broadband services and relays the necessary commands to various services
+            and repositories to fulfill and respond to the quote request.
+            </summary>
+            <param name="context">The consume context with the message <see cref="T:EventBus.Messages.Events.EpikEvent"/> 
+            which contains information about the quote request and associated products.</param>
+            <remarks>
+            This method primarily checks if the access type specified in the message is "Granite Provided".
+            If so, it queries the network intelligence API for broadband service availability at the provided locations.
+            Depending on the response, this may lead to further calls to query building API, check carriers
+            and vendors, and a decision on whether to invoke processing for broadband PIM/CMS or mobility PIM/CMS.
+            
+            Any unhandled exceptions during consumption, including null reference exceptions, are logged as critical.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when attempting to access a member on a null object reference.</exception>
+            <exception cref="T:System.Exception">General exception thrown for unexpected errors during processing.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikMobilityPIMCMS(System.Int32,System.String,System.String)">
+            <summary>
+            Processes the Epik mobility Product Information Management (PIM) and Cost Management System (CMS)
+            flow for a given quote request location product ID, term, and business unit.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID used to query the PIM service.</param>
+            <param name="term">The term associated with the quote request for querying the PIM service.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote request for querying the PIM service.</param>
+            <returns>
+            A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, with a value of <c>true</c> indicating
+            the operation completed successfully.
+            </returns>
+            <remarks>
+            This method asynchronously invokes the PIM service with the provided parameters, and if a response is returned,
+            it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String)">
+            <summary>
+            Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
+            </summary>
+            <param name="quoteRequestLocationProductId">The product ID of the quote request location used to query the PIM service.</param>
+            <param name="term">The term associated with the quote request for querying the PIM service.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote request for querying the PIM service.</param>
+            <param name="carrier">The carrier associated with the broadband service for querying the PIM service.</param>
+            <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
+            <returns>
+            A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
+            always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
+            </returns>
+            <remarks>
+            This asynchronous method invokes the PIM service with specific parameters related to broadband offers
+            including the quote request location product ID, term, business unit, carrier, and state code.
+            The method is currently implemented to assume success without evaluating the PIM service response.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer})">
             <summary>
             Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
