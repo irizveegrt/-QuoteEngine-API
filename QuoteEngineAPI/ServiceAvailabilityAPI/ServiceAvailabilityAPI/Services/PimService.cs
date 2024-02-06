@@ -1501,7 +1501,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region RuleNo_BB001 
                     pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
-                    pimResponseData.RemoveAll(s => s.productAlias == "EPIK Wireline Access");
+                    pimResponseData.RemoveAll(s => s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
 
                     //1. Find Right min speed - MRC: looks for Carrier offer speed(less or equal) and Then greater than what A3 asked(QuoteRequest product)
 
@@ -1775,7 +1775,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
-                    pimResponseData.RemoveAll(s => s.productAlias == "EPIK Wireline Access");
+                    pimResponseData.RemoveAll(s => s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
                     pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
 
