@@ -53,6 +53,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly DIAService _diaService;
 
         /// <summary>
+        /// Represents the DIA service.
+        /// </summary>
+        private readonly CmsService _cmsService;
+
+        /// <summary>
         /// Represents a stopwatch that measures elapsed time for intervals.
         /// </summary>
         private static Stopwatch stopWatch;
@@ -85,12 +90,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<DIAServiceEventConsumer> logger,
-            DIAService diaService)
+            DIAService diaService,
+            CmsService cmsService
+            )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _diaService = diaService;
+            _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
+
+
             Dependencies = new Dictionary<string, string>(){
                 { "QE_Service", _config.QEUrl},
             };
@@ -156,6 +166,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+
+                            if (returnEventData._pimResponse != null)
+                            {
+                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                            }
 
                             #endregion
                         }
@@ -258,6 +273,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
+                            if (returnEventData._pimResponse != null)
+                            {
+                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                            }
                             #endregion
                         }
                     }
@@ -359,6 +378,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+
+                            if (returnEventData._pimResponse != null)
+                            {
+                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                            }
 
                             #endregion
                         }
