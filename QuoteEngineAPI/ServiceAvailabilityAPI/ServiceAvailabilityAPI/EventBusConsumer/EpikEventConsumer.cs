@@ -146,38 +146,34 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         productType: "Broadband"
                     );
 
-                    if (networkIntelResponse.Status == "success")
-                    {
-                         await _networkIntelligenceService.QueryBuildingSilverApi(
-                            context.Message.QuoteRequestId,
-                            context.Message.QuoteRequestLocationId,
-                            new List<int>(context.Message.QuoteRequestLocationProductId),
-                            context.Message.Locations,
-                            "BROADBAND"
-                        );
+                    await _networkIntelligenceService.QueryBuildingSilverApi(
+                        context.Message.QuoteRequestId,
+                        context.Message.QuoteRequestLocationId,
+                        new List<int>(context.Message.QuoteRequestLocationProductId),
+                        context.Message.Locations,
+                        "BROADBAND"
+                    );
 
-                        await _carriersService.QueryEbondedVendors(
-                            context.Message.QuoteRequestLocationId,
-                            context.Message.Locations,
-                            "Broadband"
-                        );
+                    await _carriersService.QueryEbondedVendors(
+                        context.Message.QuoteRequestLocationId,
+                        context.Message.Locations,
+                        "Broadband"
+                    );
 
-                        var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
+                    var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
 
-                        await EpikBBPIMCMS(
-                            context.Message.QuoteRequestLocationProductId, 
-                            context.Message.Term, 
-                            context.Message.QuoteBusinessUnit, 
-                            bbVendors.FirstOrDefault().GraniteVendor, 
-                            context.Message.Locations.State,
-                            bbVendors.Any(x =>
-                                    x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                                    x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                    x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
-                                )
-                        );
-                        
-                    }
+                    await EpikBBPIMCMS(
+                        context.Message.QuoteRequestLocationProductId, 
+                        context.Message.Term, 
+                        context.Message.QuoteBusinessUnit, 
+                        bbVendors.FirstOrDefault().GraniteVendor, 
+                        context.Message.Locations.State,
+                        bbVendors.Any(x =>
+                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                         )
+                    );
                 } 
                 else
                 {
