@@ -7305,7 +7305,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.Boolean)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
