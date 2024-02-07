@@ -115,6 +115,100 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
+        /// Builds a list of CmsApiRequest objects specific to 'edgeboot' product code from a list of CmsProductDetailsDto objects.
+        /// </summary>
+        /// <param name="cmsProductDetailsDtos">List of CmsProductDetailsDto objects containing product details to be processed.</param>
+        /// <returns>List of CmsApiRequest objects constructed for edgeboot product requests.</returns>
+        /// <remarks>
+        /// The method iterates through the list of CmsProductDetailsDto objects and checks for the 'edgeboot' product code.
+        /// Based on the product group type being 'Managed Service' or 'Rental', it creates and configures distinct CmsApiRequest objects,
+        /// and adds them to the resulting list. This method specifically differentiates the processing of 'Managed Service' and 'Rental' product groups.
+        /// </remarks>
+        public List<CmsApiRequest> BuildEdgebootRequests(List<CmsProductDetailsDto> cmsProductDetailsDtos)
+        {
+            var cmsEdgebootApiRequests = new List<CmsApiRequest>();
+
+            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+            {
+                // Edgeboot
+                if (cmsProductDetailsDto.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    CmsApiRequest cmsEdgebootRequest = new CmsApiRequest();
+                    if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        // Main Service
+                        cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                        cmsEdgebootRequest.ProductLayer = "Access";
+                        cmsEdgebootRequest.ProductType = "Managed PDU";
+                        cmsEdgebootRequest.ProductAccessType = "Access Remediation";
+                        cmsEdgebootRequest.VendorName = "Granite";
+                        cmsEdgebootApiRequests.Add(cmsEdgebootRequest);
+                    }
+                    else if (cmsProductDetailsDto.ProductGroup.Equals("Rental", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        // Equip
+                        cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                        cmsEdgebootRequest.ProductLayer = "Equipment";
+                        cmsEdgebootRequest.ProductType = "Managed PDU";
+                        cmsEdgebootRequest.ProductAccessType = "N/A";
+                        cmsEdgebootRequest.ProductElementType = "Device";
+                        cmsEdgebootRequest.VendorName = "Granite";
+                        cmsEdgebootApiRequests.Add(cmsEdgebootRequest);
+                    }
+                }
+            }
+
+            return cmsEdgebootApiRequests;
+        }
+
+        /// <summary>
+        /// Filters the edgeboot product responses based on the provided requests and a wrapper containing response data.
+        /// </summary>
+        /// <param name="cmsEdgebootApiRequests">List of CmsApiRequest objects representing the edgeboot requests to match with responses.</param>
+        /// <param name="cmsEdgebootApiResponseWrapper">Wrapper object containing list of CmsApiResponse which needs to be filtered.</param>
+        /// <returns>List of CmsApiResponse objects filtered based on the provided requests matching specific criteria.</returns>
+        /// <remarks>
+        /// This method processes the responses wrapped in CmsApiResponseWrapper based on the requests made.
+        /// It looks for the 'Access' or 'Equipment' product layer within the requests and finds the matching responses without errors, 
+        /// then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
+        /// </remarks>
+        public List<CmsApiResponse> FilterEdgebootResponse(List<CmsApiRequest> cmsEdgebootApiRequests, CmsApiResponseWrapper cmsEdgebootApiResponseWrapper)
+        {
+            List<CmsApiResponse> response = new List<CmsApiResponse>();
+            foreach (CmsApiRequest cmsRequest in cmsEdgebootApiRequests)
+            {
+                if (cmsRequest.ProductLayer.Equals("Access", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    List<CmsApiResponse> serviceList = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductAccessType.Equals("Access Remediation", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).ToList();
+
+                    if (serviceList.Count > 0)
+                    {
+                        CmsApiResponse serviceToAdd = serviceList[0];
+                        serviceList.RemoveAt(0);
+
+                        foreach (var service in serviceList)
+                        {
+                            serviceToAdd.Cost += service.Cost;
+                        }
+
+                        response.Add(serviceToAdd);
+                    }
+                }
+                else if (cmsRequest.ProductLayer.Equals("Equipment", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    CmsApiResponse equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
+                    if (equipmentToAdd != null)
+                    {
+                        if (equipmentToAdd.Cost != 0) equipmentToAdd.Cost /= 36;
+                        response.Add(equipmentToAdd);
+                    }
+                }
+            }
+
+            return response;
+        }
+
+        /// <summary>
         /// Queries the CMS API for broadband products by a given quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
@@ -155,84 +249,57 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             string _term = null;
                             //Request 
-                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                            cmsEdgebootApiRequests.AddRange(BuildEdgebootRequests(cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCode) && x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)).ToList()));
+                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos.Where(x => x.ProductCode == null || !x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)))
                             {
                                 CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
                                 #region Apply Request Filter: update from above db resultset
-                                // Edgeboot
-                                if (cmsProductDetailsDto.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                
+                                //Rule : Main Service
+                                if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE")
                                 {
-                                    CmsApiRequest cmsEdgebootRequest = new CmsApiRequest();
-                                    if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase))
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
                                     {
-                                        // Main Service
-                                        cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                                        cmsEdgebootRequest.ProductLayer = "Access";
-                                        cmsEdgebootRequest.ProductType = "Managed PDU";
-                                        cmsEdgebootRequest.ProductAccessType = "Access Remediation";
-                                        cmsEdgebootRequest.VendorName = "Granite";
-                                        cmsEdgebootApiRequests.Add(cmsEdgebootRequest);
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
-                                    else if (cmsProductDetailsDto.ProductGroup.Equals("Rental", StringComparison.InvariantCultureIgnoreCase))
+
+                                    //Find by closet speed - Main Service
+                                    cmsRequest.DownloadSpeedInKb = null;
+                                    cmsRequest.UploadSpeedInKb = null;
+                                }
+                                //Rule : Main Service and IP
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
+                                {
+                                    cmsRequest.ElementQuantity = null;
+                                }
+                                //Rule3 : Installation
+                                else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
+                                {
+                                    _term = cmsProductDetailsDto.ContractTerm;
+                                    cmsRequest.Term = null;
+                                }
+                                //Rule4: Equipment: Modem
+                                else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
+                                {
+                                    //Reassigned as new cmsRequest to make irrelevant field to null
+                                    cmsRequest = new CmsApiRequest()
                                     {
-                                        // Equip
-                                        cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                                        cmsEdgebootRequest.ProductLayer = "Equipment";
-                                        cmsEdgebootRequest.ProductType = "Managed PDU";
-                                        cmsEdgebootRequest.ProductAccessType = "N/A";
-                                        cmsEdgebootRequest.ProductElementType = "Device";
-                                        cmsEdgebootRequest.VendorName = "Granite";
-                                        cmsEdgebootApiRequests.Add(cmsEdgebootRequest);
+                                        CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
+                                        ProductLayer = cmsProductDetailsDto.CMSProductLayer,
+                                        ProductType = cmsProductDetailsDto.CMSProductType,
+                                        ProductAccessType = cmsProductDetailsDto.ProductGroup,
+                                        ProductElementType = cmsProductDetailsDto.CMSProductElementType,
+                                        VendorName = cmsProductDetailsDto.VendorName
+                                    };
+                                    if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
+                                    {
+                                        cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
                                     }
                                 }
-                                else
-                                {
-                                    //Rule : Main Service
-                                    if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "MAIN SERVICE")
-                                    {
-                                        if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
-                                        {
-                                            cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
-                                        }
+                                #endregion
 
-                                        //Find by closet speed - Main Service
-                                        cmsRequest.DownloadSpeedInKb = null;
-                                        cmsRequest.UploadSpeedInKb = null;
-                                    }
-                                    //Rule : Main Service and IP
-                                    else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "IP")
-                                    {
-                                        cmsRequest.ElementQuantity = null;
-                                    }
-                                    //Rule3 : Installation
-                                    else if (cmsProductDetailsDto.CMSProductElementType.ToUpper() == "INSTALL")
-                                    {
-                                        _term = cmsProductDetailsDto.ContractTerm;
-                                        cmsRequest.Term = null;
-                                    }
-                                    //Rule4: Equipment: Modem
-                                    else if (cmsProductDetailsDto.ProductType.ToUpper() == "EQUIPMENT")
-                                    {
-                                        //Reassigned as new cmsRequest to make irrelevant field to null
-                                        cmsRequest = new CmsApiRequest()
-                                        {
-                                            CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString(),
-                                            ProductLayer = cmsProductDetailsDto.CMSProductLayer,
-                                            ProductType = cmsProductDetailsDto.CMSProductType,
-                                            ProductAccessType = cmsProductDetailsDto.ProductGroup,
-                                            ProductElementType = cmsProductDetailsDto.CMSProductElementType,
-                                            VendorName = cmsProductDetailsDto.VendorName
-                                        };
-                                        if (cmsProductDetailsDto.VendorName.ToUpper() == "VERIZON" || cmsProductDetailsDto.VendorName.ToUpper() == "FAIRPOINT" || cmsProductDetailsDto.VendorName.ToUpper() == "LUMEN")
-                                        {
-                                            cmsRequest.AccessSubType = cmsProductDetailsDto.AccessType == "N/A" ? null : cmsProductDetailsDto.AccessType;
-                                        }
-                                    }
-                                    #endregion
-
-                                    cmsBBApiRequests.Add(cmsRequest);
-                                }
+                                cmsBBApiRequests.Add(cmsRequest);
                             }
 
                             //RequestID
@@ -379,35 +446,7 @@ namespace ServiceAvailabilityAPI.Services
                             // Edgeboot filter
                             if (cmsEdgebootApiResponseWrapper.Data.Count > 0)
                             {
-                                foreach (CmsApiRequest cmsRequest in cmsEdgebootApiRequests)
-                                {
-                                    if (cmsRequest.ProductLayer.Equals("Access", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        List<CmsApiResponse> serviceList = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductAccessType.Equals("Access Remediation", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).ToList();
-
-                                        if (serviceList.Count > 0)
-                                        {
-                                            CmsApiResponse serviceToAdd = serviceList[0];
-                                            serviceList.RemoveAt(0);
-
-                                            foreach (var service in serviceList)
-                                            {
-                                                serviceToAdd.Cost += service.Cost;
-                                            }
-
-                                            dto.Add(serviceToAdd);
-                                        }
-                                    }
-                                    else if (cmsRequest.ProductLayer.Equals("Equipment", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        CmsApiResponse equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
-                                        if (equipmentToAdd != null)
-                                        {
-                                            if (equipmentToAdd.Cost != 0) equipmentToAdd.Cost /= 36;
-                                            dto.Add(equipmentToAdd);
-                                        }
-                                    }
-                                }
+                                dto.AddRange(FilterEdgebootResponse(cmsEdgebootApiRequests, cmsEdgebootApiResponseWrapper));
                             }
                             #endregion
 
@@ -1214,34 +1253,8 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    foreach (CmsProductDetailsDto cmsProductDetailsDto in cmsProductDetailsDtos)
-                    {
-                        #region Apply Request Filter: update from above db resultset
-                        if (cmsProductDetailsDto.ProductType.Equals("PROFESSIONAL SERVICE", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            // Main Service
-                            CmsApiRequest cmsRequest = new CmsApiRequest();
-                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            cmsRequest.ProductLayer = "Access";
-                            cmsRequest.ProductType = "Managed PDU";
-                            cmsRequest.ProductAccessType = "Access Remediation";
-                            cmsRequest.VendorName = "Granite";
-                            cmsApiRequests.Add(cmsRequest);
-                        }
-                        else if (cmsProductDetailsDto.ProductType.Equals("EQUIPMENT", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            // Equipment
-                            CmsApiRequest cmsRequest = new CmsApiRequest();
-                            cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            cmsRequest.ProductLayer = "Equipment";
-                            cmsRequest.ProductType = "Managed PDU";
-                            cmsRequest.ProductAccessType = "N/A";
-                            cmsRequest.ProductElementType = "Device";
-                            cmsRequest.VendorName = "Granite";
-                            cmsApiRequests.Add(cmsRequest);
-                        }
-                        #endregion
-                    }
+
+                    cmsApiRequests.AddRange(BuildEdgebootRequests(cmsProductDetailsDtos));
 
                     //RequestID
                     List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
@@ -1252,36 +1265,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter
                         List<CmsApiResponse> dto = new();
-
-                        foreach (CmsApiRequest cmsRequest in cmsApiRequests)
-                        {
-                            if (cmsRequest.ProductLayer.Equals("Access", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                List<CmsApiResponse> serviceList = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductAccessType.Equals("Access Remediation", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).ToList();
-
-                                if (serviceList.Count > 0)
-                                {
-                                    CmsApiResponse serviceToAdd = serviceList[0];
-                                    serviceList.RemoveAt(0);
-
-                                    foreach (var service in serviceList)
-                                    {
-                                        serviceToAdd.Cost += service.Cost;
-                                    }
-
-                                    dto.Add(serviceToAdd);
-                                }
-                            }
-                            else if (cmsRequest.ProductLayer.Equals("Equipment", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                CmsApiResponse equipmentToAdd = cmsApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
-                                if (equipmentToAdd != null)
-                                {
-                                    if (equipmentToAdd.Cost != 0) equipmentToAdd.Cost /= 36;
-                                    dto.Add(equipmentToAdd);
-                                }
-                            }
-                        }
+                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper));
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
@@ -1498,7 +1482,9 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string productDesc, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapperDataPlan = null; CmsApiResponseWrapper cmsApiResponseWrapperEquipment = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
+            CmsApiResponseWrapper cmsApiResponseWrapperDataPlan = null; 
+            CmsApiResponseWrapper cmsApiResponseWrapperEquipment = null;
             var cmsApiRequestsDataPlan = new List<CmsApiRequest>();
             var cmsApiRequestsEquipment = new List<CmsApiRequest>();
 

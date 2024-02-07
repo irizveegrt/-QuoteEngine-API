@@ -6991,6 +6991,11 @@
             Represents the DIA service.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer._cmsService">
+            <summary>
+            Represents the DIA service.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.stopWatch">
             <summary>
             Represents a stopwatch that measures elapsed time for intervals.
@@ -7011,7 +7016,7 @@
             Represents a collection of dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.CmsService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer"/> class.
             </summary>
