@@ -146,39 +146,34 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         productType: "Broadband"
                     );
 
-                    if (networkIntelResponse.Status == "success")
-                    {
-                         await _networkIntelligenceService.QueryBuildingSilverApi(
-                            context.Message.QuoteRequestId,
-                            context.Message.QuoteRequestLocationId,
-                            new List<int>(context.Message.QuoteRequestLocationProductId),
-                            context.Message.Locations,
-                            "BROADBAND"
-                        );
+                    await _networkIntelligenceService.QueryBuildingSilverApi(
+                        context.Message.QuoteRequestId,
+                        context.Message.QuoteRequestLocationId,
+                        new List<int>(context.Message.QuoteRequestLocationProductId),
+                        context.Message.Locations,
+                        "BROADBAND"
+                    );
 
-                        await _carriersService.QueryEbondedVendors(
-                            context.Message.QuoteRequestLocationId,
-                            context.Message.Locations,
-                            "Broadband"
-                        );
+                    await _carriersService.QueryEbondedVendors(
+                        context.Message.QuoteRequestLocationId,
+                        context.Message.Locations,
+                        "Broadband"
+                    );
 
-                        var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
+                    var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
 
-                        if (
-                            bbVendors.Any(x => 
-                                    x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                                    x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                    x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
-                                )
-                            )
-                        {
-                            await EpikBBPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit, bbVendors.FirstOrDefault().GraniteVendor, context.Message.Locations.State);
-                        } 
-                        else
-                        {
-                            await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit);
-                        }
-                    }
+                    await EpikBBPIMCMS(
+                        context.Message.QuoteRequestLocationProductId, 
+                        context.Message.Term, 
+                        context.Message.QuoteBusinessUnit, 
+                        bbVendors.FirstOrDefault().GraniteVendor, 
+                        context.Message.Locations.State,
+                        bbVendors.Any(x =>
+                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                         )
+                    );
                 } 
                 else
                 {
@@ -251,10 +246,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string carrier, string stateCode)
+        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string carrier, string stateCode, bool addBB = false)
         {
-            // BB PIM Epik Flow
-            var _pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, carrier, stateCode);
+            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit);
+
+            if (addBB)
+            {
+                await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, carrier, stateCode);
+            }
 
             return true;
         }
