@@ -82,6 +82,11 @@ namespace DomainQE.Configuration
         public string QuoteSubmissionRoute { get; set; }
 
         /// <summary>
+        /// The route in SF to submit the status of a quote after sending all batches to A3
+        /// </summary>
+        public string QuoteStatusRoute {  get ; set; }
+
+        /// <summary>
         /// Gets or sets the name of the first environment.
         /// </summary>
         public string Env1_Name { get; set; }
