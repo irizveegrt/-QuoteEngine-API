@@ -111,6 +111,11 @@
             Gets or sets the server's quote submission route.
             </summary>
         </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.QuoteStatusRoute">
+            <summary>
+            The route in SF to submit the status of a quote after sending all batches to A3
+            </summary>
+        </member>
         <member name="P:DomainQE.Configuration.ServerConfiguration.Env1_Name">
             <summary>
             Gets or sets the name of the first environment.
