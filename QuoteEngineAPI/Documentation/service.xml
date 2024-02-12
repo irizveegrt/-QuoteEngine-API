@@ -27685,6 +27685,31 @@
             If no connected fiber response is found, it returns false, indicating that no carrier is found.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.BuildEdgebootRequests(System.Collections.Generic.List{Domain.Model.CmsProductDetailsDto})">
+            <summary>
+            Builds a list of CmsApiRequest objects specific to 'edgeboot' product code from a list of CmsProductDetailsDto objects.
+            </summary>
+            <param name="cmsProductDetailsDtos">List of CmsProductDetailsDto objects containing product details to be processed.</param>
+            <returns>List of CmsApiRequest objects constructed for edgeboot product requests.</returns>
+            <remarks>
+            The method iterates through the list of CmsProductDetailsDto objects and checks for the 'edgeboot' product code.
+            Based on the product group type being 'Managed Service' or 'Rental', it creates and configures distinct CmsApiRequest objects,
+            and adds them to the resulting list. This method specifically differentiates the processing of 'Managed Service' and 'Rental' product groups.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.FilterEdgebootResponse(System.Collections.Generic.List{Domain.Model.CmsApiRequest},Domain.Model.CmsApiResponseWrapper)">
+            <summary>
+            Filters the edgeboot product responses based on the provided requests and a wrapper containing response data.
+            </summary>
+            <param name="cmsEdgebootApiRequests">List of CmsApiRequest objects representing the edgeboot requests to match with responses.</param>
+            <param name="cmsEdgebootApiResponseWrapper">Wrapper object containing list of CmsApiResponse which needs to be filtered.</param>
+            <returns>List of CmsApiResponse objects filtered based on the provided requests matching specific criteria.</returns>
+            <remarks>
+            This method processes the responses wrapped in CmsApiResponseWrapper based on the requests made.
+            It looks for the 'Access' or 'Equipment' product layer within the requests and finds the matching responses without errors, 
+            then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,System.Boolean)">
             <summary>
             Queries the CMS API for broadband products by a given quote request location product ID.

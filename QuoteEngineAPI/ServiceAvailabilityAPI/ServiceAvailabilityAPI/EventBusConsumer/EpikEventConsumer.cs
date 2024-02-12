@@ -162,17 +162,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
 
+                    bool addBB = bbVendors.Count() > 0 &&
+                        bbVendors.Any(x =>
+                            x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                     );
+
+                    string vendor = string.Empty;
+
+                    if (bbVendors.FirstOrDefault() != null && addBB)
+                    {
+                        vendor = bbVendors.FirstOrDefault().GraniteVendor ?? "";
+                    } 
+
                     await EpikBBPIMCMS(
                         context.Message.QuoteRequestLocationProductId, 
                         context.Message.Term, 
                         context.Message.QuoteBusinessUnit, 
-                        bbVendors.FirstOrDefault().GraniteVendor ?? "", 
                         context.Message.Locations.State,
-                        bbVendors.Any(x =>
-                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
-                         )
+                        vendor,
+                        addBB
                     );
                 } 
                 else
@@ -246,7 +256,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string carrier, string stateCode, bool addBB = false)
+        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string stateCode, string carrier, bool addBB = false)
         {
             await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit);
 
