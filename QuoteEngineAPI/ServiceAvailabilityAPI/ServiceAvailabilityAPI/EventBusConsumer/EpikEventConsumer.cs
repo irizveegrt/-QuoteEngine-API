@@ -166,7 +166,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.QuoteRequestLocationProductId, 
                         context.Message.Term, 
                         context.Message.QuoteBusinessUnit, 
-                        bbVendors.FirstOrDefault().GraniteVendor, 
+                        bbVendors.FirstOrDefault().GraniteVendor ?? "", 
                         context.Message.Locations.State,
                         bbVendors.Any(x =>
                                 x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
