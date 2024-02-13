@@ -617,14 +617,12 @@ namespace ServiceAvailabilityAPI.Services
         /// <exception cref="Exception">Thrown when any other exception occurs during the PIM API call.</exception>
         public async Task<ServiceAvailabilityDIAResponseEvent> CallPIMAPI(ServiceAvailabilityDIAResponseEvent returnEventData, int partnerResponseId, string productType)
         {
-            PimResponse pimResponse = null;
 
             _logger.LogInformation("DIAService.CallPIMAPI Start Pim call - QuoteLocationProductId: {0} and PartnerResponseID: {1} " , returnEventData.QuoteRequestLocationProductID, partnerResponseId);
 
             try
             {
-                pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId, productType: productType, quoteCurrencyType: returnEventData.QuoteCurrencyType);
-
+               returnEventData._pimResponse = await _pimService.QueryForDIA(returnEventData.QuoteRequestLocationProductID, partnerResponseId, productType: productType, quoteCurrencyType: returnEventData.QuoteCurrencyType);
             }
             catch (NullReferenceException ex)
             {
@@ -635,10 +633,6 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (86c2dd84-cf76-46ee-b3a3-5b93106b5998) Exception: {ex.Message}");
                 returnEventData.comment = "PIM " + "Failed";
-            }
-            finally
-            {
-
             }
 
             return returnEventData;
