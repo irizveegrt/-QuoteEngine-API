@@ -64,12 +64,12 @@ namespace Domain.Model
         /// <summary>
         /// Gets or sets the download speed of the circuit in Mbps.
         /// </summary>
-        public decimal DownloadCircuitSpeedinMbps { get; set; }
+        public decimal? DownloadCircuitSpeedinMbps { get; set; }
 
         /// <summary>
         /// Gets or sets the upload speed of the circuit in Mbps.
         /// </summary>
-        public decimal UploadCircuitSpeedinMbps { get; set; }
+        public decimal? UploadCircuitSpeedinMbps { get; set; }
 
         /// <summary>
         /// Gets or sets the maximum download speed of the carrier in Kbps.
