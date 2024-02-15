@@ -41,7 +41,7 @@ namespace ServiceAvailabilityAPI.Model
         /// <value>
         /// The requested download speed.
         /// </value>
-        public decimal RequestedDownloadSpeed { get; set; }
+        public decimal? RequestedDownloadSpeed { get; set; }
 
         /// <summary>
         /// Gets or sets the requested upload speed.
@@ -49,7 +49,7 @@ namespace ServiceAvailabilityAPI.Model
         /// <value>
         /// The requested upload speed.
         /// </value>
-        public decimal RequestedUploadSpeed { get; set; }
+        public decimal? RequestedUploadSpeed { get; set; }
 
         /// <summary>
         /// Gets or sets the vendor name.

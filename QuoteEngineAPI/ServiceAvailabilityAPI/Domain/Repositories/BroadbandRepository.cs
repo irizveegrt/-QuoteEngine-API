@@ -242,8 +242,8 @@ namespace ServiceAvailabilityAPI.Repositories
 									A3IpQuantity = sqlDataReader.GetInt32("A3IpQuantity"),
 									IpType = sqlDataReader.GetStringEx("IpType"),
 									Term = sqlDataReader.GetStringEx("Term"),
-									DownloadCircuitSpeedinMbps = sqlDataReader.GetDecimal("DownloadCircuitSpeedinMbps"),
-									UploadCircuitSpeedinMbps = sqlDataReader.GetDecimal("UploadCircuitSpeedinMbps"),
+									DownloadCircuitSpeedinMbps = sqlDataReader.GetNullableDecimal("DownloadCircuitSpeedinMbps"),
+									UploadCircuitSpeedinMbps = sqlDataReader.GetNullableDecimal("UploadCircuitSpeedinMbps"),
 
 									CarrierMaxDownloadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxDownloadSpeed"),
 									CarrierMaxUploadSpeedInKbps = sqlDataReader.GetNullableDecimal("MaxUploadSpeed"),
@@ -599,9 +599,9 @@ namespace ServiceAvailabilityAPI.Repositories
 								{
 									PartnerResponseLocationProductID = sqlDataReader.GetInt32("PartnerResponseLocationProductID"),
 									PerferredProduct1 = sqlDataReader.GetStringEx("PerferredProduct1"),
-									PerferredProduct2 = sqlDataReader.GetStringEx("PerferredProduct2"),
-									RequestedDownloadSpeed = sqlDataReader.GetDecimal("RequestedDownloadSpeed"),
-									RequestedUploadSpeed = sqlDataReader.GetDecimal("RequestedUploadSpeed"),
+									PerferredProduct2 = sqlDataReader.GetStringEx("PerferredProduct2") ?? "",
+									RequestedDownloadSpeed = sqlDataReader.GetNullableDecimal("RequestedDownloadSpeed"),
+									RequestedUploadSpeed = sqlDataReader.GetNullableDecimal("RequestedUploadSpeed"),
 									VendorName = sqlDataReader.GetStringEx("VendorName"),
 									ProductGroup = sqlDataReader.GetStringEx("ProductGroup"),
 									AccessType = sqlDataReader.GetStringEx("AccessType"),

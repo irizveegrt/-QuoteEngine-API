@@ -591,6 +591,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteCurrencyType = epikItem.QuoteCurrencyType,
                                 QuoteRequestLocationProductId = epikItem.product.QuoteRequestLocationProductId,
                                 AccessType = epikItem.product.AccessType ?? "",
+                                ProductCodeDesc = epikItem.product.ProductCodeDesc ?? "",
                                 Term = epikItem.product.Term ?? "",
                                 Locations =
                                     new NetworkIntelligenceApiV6Location()
