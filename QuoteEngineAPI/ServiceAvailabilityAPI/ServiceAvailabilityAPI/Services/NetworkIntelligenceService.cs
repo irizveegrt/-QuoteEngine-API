@@ -209,8 +209,9 @@ namespace NetworkIntelligence.Services
                 _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: " + isCoaxHFC);
 
 
-                if ( (isCableCo && isCoaxHFC == null) //: CableCo exists but not any CoaxHFC
-                    || (isCableCo && !string.IsNullOrEmpty(dto.Body.Data.CableCo.CableProvider) && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
+                if (
+                    (isCableCo && isCoaxHFC != null) || //: CableCo exists but not any CoaxHFC
+                    (isCableCo && !string.IsNullOrEmpty(dto.Body.Data.CableCo.CableProvider) && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
                     ) //Adding record to save in NI Response
                 {
                     var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
@@ -497,12 +498,47 @@ namespace NetworkIntelligence.Services
         {
             PreferredProductDtos selectedItem= await FindPreferredProduct(quoteRequestLocationProductId);
             if (selectedItem != null)
+            {
                 await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+            }
             else
             {
                 await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
             }
             return true;
+        }
+
+        public async Task<bool> FindCheapestEpikProduct(int quoteRequestLocationProductId)
+        {
+            PreferredProductDtos selectedItem = await FindPreferredEpikProduct(quoteRequestLocationProductId);
+            if (selectedItem != null)
+            {
+                await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+            }
+            else
+            {
+                await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Finds the cheapest PIM product for the Epik Wireline Access Broadband quote, the cheapest product
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <returns>The PIM item that is the cheapest</returns>
+        public async Task<PreferredProductDtos> FindPreferredEpikProduct(int quoteRequestLocationProductId)
+        {
+            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
+
+            if (listProduct.Count() == 0)
+            {
+                return null;
+            }
+
+            listProduct = listProduct.OrderBy(x => x.Price).ToList();
+
+            return listProduct.FirstOrDefault();
         }
 
         /// <summary>
@@ -550,8 +586,8 @@ namespace NetworkIntelligence.Services
             PreferredProductDtos requestedSpeed = new PreferredProductDtos()
             {
                 PerferredProduct1 = "Requested",
-                DownloadSpeedInKbps = givenProductInfo.RequestedDownloadSpeed * 1024,
-                UploadSpeedInKbps = givenProductInfo.RequestedUploadSpeed * 1024
+                DownloadSpeedInKbps = (decimal)(givenProductInfo.RequestedDownloadSpeed * 1024),
+                UploadSpeedInKbps = (decimal)(givenProductInfo.RequestedUploadSpeed * 1024)
             };
 
 
@@ -725,7 +761,7 @@ namespace NetworkIntelligence.Services
             //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
             {
-                var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent, productId, marketType);
+                var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType);
                 if (_pimResponse != null)
                 {
                     await FindCheapestProduct(productId);

@@ -109,6 +109,8 @@ namespace EventBus.Messages.Events
 
         public string Term { get; set; }
 
+        public string ProductCodeDesc { get; set; }
+
         /// <summary>
         /// Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
         /// </summary>

@@ -942,7 +942,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Processes the Connected2FiberResponse list, querying the PIM API for each item and updating the quote detail status accordingly.
         /// 5. Returns the final PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        public async Task<PimResponse> QueryForBB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null, bool isEpik = false)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -952,6 +952,19 @@ namespace ServiceAvailabilityAPI.Services
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
             var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (isEpik && _connectFiberResponseList.Any(x =>
+                    x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                    x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                    x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                )
+            {
+                _connectFiberResponseList.RemoveAll(x =>
+                    !x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                    !x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                    !x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                );     
+            }
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
@@ -963,14 +976,28 @@ namespace ServiceAvailabilityAPI.Services
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit,quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType, 
-                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(
+                            quoteBusinessUnit: quoteBusinessUnit,
+                            quoteCurrencyType: quoteCurrencyType, 
+                            quoteRequestLocationProductId,
+                            dto,
+                            _listPimSearchRecord,
+                            isEpik
+                        );
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await QueryForBB_ProcessResponse_BB(quoteBusinessUnit: connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteCurrencyType: connectedToFiberBroadbandEvent.QuoteCurrencyType,
-                                                quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                        _pimResponse = await QueryForBB_ProcessResponse_BB(
+                            quoteBusinessUnit: quoteBusinessUnit,
+                            quoteCurrencyType: quoteCurrencyType,
+                            quoteRequestLocationProductId,
+                            dto,
+                            _listPimSearchRecord,
+                            isEpik
+                        );
                     }
 
                     if (_pimResponse == null)
@@ -991,7 +1018,10 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    if (!isEpik)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
 
                 }
             }
@@ -1104,7 +1134,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductGroup = item.GraniteProductGroup,
                         AccessType = item.GraniteAccessType,//cable
                         ProductDesc = "INTERNET ACCESS",
-                        ProductDetail1 = item.IpType, //static or dynamic
+                        ProductDetail1 = !string.IsNullOrEmpty(item.IpType) ? item.IpType : "Dynamic", //static or dynamic
                         ProductDetail2 = "MONTHLY SERVICE",
                         StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND") ? null : item.State, // No State available for GRT Rural
                         VendorName = itemGrtVendor,// item.GraniteVendor,
@@ -1148,17 +1178,12 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductGroup = item.GraniteProductGroup,
                                     AccessType = item.GraniteAccessType,
                                     ProductDesc = "INTERNET ACCESS",
-                                    ProductDetail1 = item.IpType,
+                                    ProductDetail1 = !string.IsNullOrEmpty(item.IpType) ? item.IpType : "Dynamic",
                                     ProductDetail2 = "IP BLOCK",
-
-                                    VendorName = itemGrtVendor, //item.GraniteVendor,
+                                    VendorName = itemGrtVendor,
                                     ContractTerm = _term,
-                                    //Get IpQuantity = item.A3IpQuantity or lower than this
-
                                     StateCode = item.State,
                                     Country = item.Country
-                                    //ProductCode = string.Format("BB-CC-IP{0}-001", item.A3IpQuantity)//todo: remove later after Jillian remove duplicate
-
                                 });
                         }
                     }
@@ -1181,8 +1206,6 @@ namespace ServiceAvailabilityAPI.Services
                                       ProductAlias = null,
                                       Country = item.Country
                                   });
-
-
                     }
 
                     //4: Modem : Always Added
@@ -1303,7 +1326,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductGroup = item.GraniteProductGroup,
                     AccessType = item.GraniteAccessType,//e.g dryloop
                     ProductDesc = "INTERNET ACCESS",
-                    ProductDetail1 = item.IpType, //static or dynamic
+                    ProductDetail1 = !string.IsNullOrEmpty(item.IpType) ? item.IpType : "Dynamic", //static or dynamic
                     ProductDetail2 = "MONTHLY SERVICE",
                     StateCode = item.State,
                     VendorName = item.GraniteVendor,
@@ -1451,17 +1474,27 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the processing result.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
-                        Connected2FiberResponseDto connectedResponse,
-                        List<PimSearch> _pimSearchList)
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB(
+                string quoteBusinessUnit, 
+                string quoteCurrencyType,
+                int quoteRequestLocationProductID,
+                Connected2FiberResponseDto connectedResponse,
+                List<PimSearch> _pimSearchList,
+                bool isEpik = false
+            )
         {
-            PimResponse pimResponse = null; int RequestDbId;
-            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
-            decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
-            int? A3ipQuantity = null;
-            string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
+            PimResponse pimResponse = null; 
+            int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps;
+            decimal _CarrierMaxUploadSpeedInKbps;
 
+            decimal? A3DownloadSpeedInKbps = null;
+            decimal? A3UploadSpeedInKbps = null;
+            int? A3ipQuantity = null;
+
+            string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
             string strConvertUnit = string.Empty;
+
             try
             {
                 //1. Get A4 Speeds, IpQuantity
@@ -1472,11 +1505,21 @@ namespace ServiceAvailabilityAPI.Services
                 _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
 
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
-                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedDownload = !string.IsNullOrEmpty(connectedResponse.DownloadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
+                    connectedResponse.DownloadCircuitSpeedinMbps.ToString(),
+                    out strConvertUnit
+                ) : string.Empty;
 
-                A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                string strConvertSpeedUpload = !string.IsNullOrEmpty(connectedResponse.UploadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
+                   connectedResponse.UploadCircuitSpeedinMbps.ToString(), 
+                    out strConvertUnit
+                ) : string.Empty;
+
+                if (!isEpik)
+                {
+                    A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                    A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                }
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
                 #region Get RequestID
@@ -1505,63 +1548,82 @@ namespace ServiceAvailabilityAPI.Services
 
                     //1. Find Right min speed - MRC: looks for Carrier offer speed(less or equal) and Then greater than what A3 asked(QuoteRequest product)
 
-                    var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
-                    if (_multipleRecords != null && _multipleRecords.Count() > 0)
+                    if (isEpik)
                     {
-                        var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
-                        var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
+                        // Lowest Cost for EPIK
+                        var cheapestRecord = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).OrderBy(x => x.price).FirstOrDefault();
 
-                        // Remove those that have speed more than Carrier offered
-                        foreach (var item in MorethanCarrier)
-                            pimResponseData.Remove(item);
-
-                        bool blnExistsCarrierSpeedMatch = _multipleRecords
-                          .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
-
-                        if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                        if (cheapestRecord != null)
                         {
-                            _multipleRecords = _multipleRecords
-                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
-                                .ToList();
+                            pimResponseData.RemoveAll(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
                         }
+                    }
+                    else
+                    {
+                        // Multiple Speeds for BB
+                        var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
+                        if (_multipleRecords != null && _multipleRecords.Count() > 0)
+                        {
+                            var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
+                            var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
 
-                        var _recordFilteredBySpeed = _multipleRecords
+                            // Remove those that have speed more than Carrier offered
+                            foreach (var item in MorethanCarrier)
+                                pimResponseData.Remove(item);
+
+                            bool blnExistsCarrierSpeedMatch = _multipleRecords
+                              .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
+
+                            if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                            {
+                                _multipleRecords = _multipleRecords
+                                    .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
+                                    .ToList();
+                            }
+
+                            var _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
                             .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
-                        if (_recordFilteredBySpeed == null)
-                        {
-                            _recordFilteredBySpeed = _multipleRecords
-                           .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                           .GroupBy(data => data.callerQueryId)
-                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
-
-                            //if No greater than or Equal found pick lowest closet rule : Worst Case
                             if (_recordFilteredBySpeed == null)
                             {
                                 _recordFilteredBySpeed = _multipleRecords
-                                .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                                .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                                .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                                //if No greater than or Equal found pick lowest closet rule : Worst Case
+                                if (_recordFilteredBySpeed == null)
+                                {
+                                    _recordFilteredBySpeed = _multipleRecords
+                                    .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                    .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                                    .GroupBy(data => data.callerQueryId)
+                                    .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                                }
+                            }
+
+                            if (_recordFilteredBySpeed != null)
+                            {
+                                grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
+
+
+                                /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                        && s.hasErrors == false
+                                        && s.index != _recordFilteredBySpeed.index);*/
+                                pimResponseData.Where(
+                                    s => s.productType.ToUpper() == "SERVICE" &&
+                                    s.productDetail2 == "MONTHLY SERVICE" &&
+                                    s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                                    s.hasErrors == false &&
+                                    s.index != _recordFilteredBySpeed.index
+                                ).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
                             }
                         }
-
-                        if (_recordFilteredBySpeed != null)
-                        {
-                            grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
-
-                            
-                             /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);*/
-                             pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                     && s.hasErrors == false
-                                     && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
-                        }
                     }
+                    
 
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
@@ -1725,13 +1787,21 @@ namespace ServiceAvailabilityAPI.Services
         /// 2. Saves the request and response data to the database.
         /// 3. Updates the quote detail status based on the success or failure of the PIM API call.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductID,
-                        Connected2FiberResponseDto connectedResponse,
-                        List<PimSearch> _pimSearchList)
+        public async Task<PimResponse> QueryForBB_ProcessResponse_BB_ATT(
+            string quoteBusinessUnit, 
+            string quoteCurrencyType,
+            int quoteRequestLocationProductID,
+            Connected2FiberResponseDto connectedResponse,
+            List<PimSearch> _pimSearchList,
+            bool isEpik = false
+        )
         {
-            PimResponse pimResponse = null; int RequestDbId;
-            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
-            decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
+            PimResponse pimResponse = null;
+            int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps;
+            decimal _CarrierMaxUploadSpeedInKbps;
+            decimal? A3DownloadSpeedInKbps = null; 
+            decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
             string graniteProductAlias = "N/A"; //default for Null we grt from Pim
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
@@ -1745,11 +1815,21 @@ namespace ServiceAvailabilityAPI.Services
                 _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
 
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
-                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedDownload = !string.IsNullOrEmpty(connectedResponse.DownloadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
+                    connectedResponse.DownloadCircuitSpeedinMbps.ToString(),
+                    out strConvertUnit
+                ) : string.Empty;
 
-                A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                string strConvertSpeedUpload = !string.IsNullOrEmpty(connectedResponse.UploadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
+                   connectedResponse.UploadCircuitSpeedinMbps.ToString(),
+                    out strConvertUnit
+                ) : string.Empty;
+
+                if (!isEpik)
+                {
+                    A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                    A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                }
 
                 A3ipQuantity = connectedResponse.A3IpQuantity;
                 graniteProductAlias = string.IsNullOrEmpty(connectedResponse.GraniteProductAlias) ? graniteProductAlias : connectedResponse.GraniteProductAlias;
@@ -1781,74 +1861,87 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     //1. Find Right min speed - MRC
-                    var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
-                    if (_multipleRecords != null && _multipleRecords.Count() > 0)
+                    if (isEpik)
                     {
-                        var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
-                        var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
+                        // Lowest Cost for EPIK
+                        var cheapestRecord = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).OrderBy(x => x.price).FirstOrDefault();
 
-                        // Remove those that have speed more than Carrier offered
-                        foreach (var item in MorethanCarrier)
-                            pimResponseData.Remove(item);
-
-                        bool blnExistsCarrierSpeedMatch = _multipleRecords
-                           .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
-
-                        if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                        if (cheapestRecord != null)
                         {
-                            _multipleRecords = _multipleRecords
-                                .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
-                                .ToList();
+                            pimResponseData.RemoveAll(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
                         }
-
-                        var _recordFilteredBySpeed = _multipleRecords
-                           .Where(r =>
-                                   r.productAlias == graniteProductAlias &&
-                                   r.downloadSpeedInKbps >= A3DownloadSpeedInKbps &&
-                                   r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
-                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                           .GroupBy(data => data.callerQueryId)
-                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
-                        if (_recordFilteredBySpeed == null)
+                    }
+                    else
+                    {
+                        var _multipleRecords = pimResponseData.Where(r => r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
+                        if (_multipleRecords != null && _multipleRecords.Count() > 0)
                         {
-                            _recordFilteredBySpeed = _multipleRecords
-                           .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                           .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                           .GroupBy(data => data.callerQueryId)
-                           .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                            var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
+                            var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
 
-                            //if No greater than or Equal found pick lowest closet rule : Worst Case
+                            // Remove those that have speed more than Carrier offered
+                            foreach (var item in MorethanCarrier)
+                                pimResponseData.Remove(item);
+
+                            bool blnExistsCarrierSpeedMatch = _multipleRecords
+                               .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
+
+                            if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
+                            {
+                                _multipleRecords = _multipleRecords
+                                    .Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps)
+                                    .ToList();
+                            }
+
+                            var _recordFilteredBySpeed = _multipleRecords
+                               .Where(r =>
+                                       r.productAlias == graniteProductAlias &&
+                                       r.downloadSpeedInKbps >= A3DownloadSpeedInKbps &&
+                                       r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
+                               .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                               .GroupBy(data => data.callerQueryId)
+                               .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
                             if (_recordFilteredBySpeed == null)
                             {
                                 _recordFilteredBySpeed = _multipleRecords
-                                .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                                .GroupBy(data => data.callerQueryId)
-                                .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                               .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
+                               .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                               .GroupBy(data => data.callerQueryId)
+                               .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+
+                                //if No greater than or Equal found pick lowest closet rule : Worst Case
+                                if (_recordFilteredBySpeed == null)
+                                {
+                                    _recordFilteredBySpeed = _multipleRecords
+                                    .Where(r => r.productAlias == graniteProductAlias && r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
+                                    .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
+                                    .GroupBy(data => data.callerQueryId)
+                                    .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
+                                }
                             }
+
+                            if (_recordFilteredBySpeed != null)
+                            {
+                                grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
+
+                                /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
+                                        && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                        && s.hasErrors == false
+                                        && s.index != _recordFilteredBySpeed.index);*/
+                                pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
+                                        && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
+                                        && s.hasErrors == false
+                                        && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
+                            }
+
+                            //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
+                            pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
+                                     s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
+                                     && s.productDesc?.ToUpper() != "MANAGED PDU"
+                                    );
+
                         }
-
-                        if (_recordFilteredBySpeed != null)
-                        {
-                            grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
-
-                            /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
-                                    && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredBySpeed.index);*/
-                              pimResponseData.Where(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
-                                      && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                      && s.hasErrors == false
-                                      && s.index != _recordFilteredBySpeed.index).ToList().ForEach(update => update.BBIsAdditionalSpeed = true); 
-                        }
-
-                        //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
-                        pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
-                                 s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                 && s.productDesc?.ToUpper() != "MANAGED PDU"
-                                );
-
-                    }
+                    }                    
 
                     //2. Find IP Block IPQuantity - lower than or equal
                     var _multipleRecordsIPqty = pimResponseData
@@ -3048,6 +3141,10 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <param name="term">The term string for the product.</param>
         /// <param name="quoteBusinessUnit">The quote business unit.</param>
+        /// <param name="quoteCurrencyType">The currency of the Quote, USD OR CAD</param>
+        /// <param name="carrier">The carrier, comcast etc</param>
+        /// <param name="stateCode">The State of the quote</param>
+        /// <param name="country">The Country requested, US or Canada</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -3059,7 +3156,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. If the response is successful and has no errors, continues with CMS invocation.
         /// 7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
         /// </remarks>
-        public async Task<PimResponse> QueryForEpikBB(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string carrier, string stateCode)
+        public async Task<PimResponse> QueryForEpikBB(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string carrier, string stateCode, string country)
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpikBB QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -3079,33 +3176,81 @@ namespace ServiceAvailabilityAPI.Services
                             : term.ToLower().Contains("mtm")
                             ? term.ToUpper() : string.Concat(term.Trim(), " YR");
 
-                // Monthly Service Rate
-                _pimSearchList.Add(new PimSearch()
+                if (string.IsNullOrEmpty(carrier))
                 {
-                    CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
-                    ProductFamily = "Broadband",
-                    AccessType = "Cable",
-                    ProductGroup = "Coax",
-                    ProductAlias = "Epik Wireline Access",
-                    ProductDetail1 = "Dynamic",
-                    ProductDetail2 = "Monthly Service",
-                    VendorName = carrier,
-                    ContractTerm = _term,
-                    StateCode = stateCode
-                });
+                    // MRC
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Broadband",
+                        AccessType = "Cable",
+                        ProductGroup = "Coax",
+                        ProductAlias = "Epik Wireline Access",
+                        ProductDetail1 = "Dynamic",
+                        ProductDetail2 = "Monthly Service",
+                        ContractTerm = _term,
+                        StateCode = stateCode,
+                        Country = country
+                    });
 
-                // Install PIM ID (Save as 0 rate)
-                _pimSearchList.Add(new PimSearch()
+                    // Install
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Broadband",
+                        AccessType = "Cable",
+                        ProductGroup = "Coax",
+                        ProductDetail1 = "Dynamic",
+                        ProductDetail2 = "INSTALLATION",
+                        ContractTerm = _term,
+                        Country = country
+                    });
+
+                    //Modem
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "BROADBAND",
+                        ProductType = "EQUIPMENT",
+                        ProductDesc = "MODEM",
+                        ProductDetail1 = "DEVICE",
+                        ContractTerm = _term,
+                        ProductCode = country.Equals("Canada", StringComparison.InvariantCultureIgnoreCase) ? "BB_MO-001" : "BB-MO-001",
+                        Country = country
+                    });
+                } 
+                else
                 {
-                    CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
-                    ProductFamily = "Broadband",
-                    AccessType = "Cable",
-                    ProductGroup = "Coax",
-                    ProductDetail1 = "Dynamic",
-                    ProductDetail2 = "INSTALLATION",
-                    VendorName = carrier,
-                    ContractTerm = _term
-                });
+                    // Monthly Service Rate
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Broadband",
+                        AccessType = "Cable",
+                        ProductGroup = "Coax",
+                        ProductAlias = "Epik Wireline Access",
+                        ProductDetail1 = "Dynamic",
+                        ProductDetail2 = "Monthly Service",
+                        VendorName = carrier,
+                        ContractTerm = _term,
+                        StateCode = stateCode,
+                        Country = country
+                    });
+
+                    // Install PIM ID (Save as 0 rate)
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Broadband",
+                        AccessType = "Cable",
+                        ProductGroup = "Coax",
+                        ProductDetail1 = "Dynamic",
+                        ProductDetail2 = "INSTALLATION",
+                        VendorName = carrier,
+                        ContractTerm = _term,
+                        Country = country
+                    });
+                }                
 
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -3123,12 +3268,50 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = _pimResponse.data.Where(x => !x.hasErrors).ToList();
 
                     #region Response Filter 
-                    foreach (var installRow in pimResponseData.Where(x => !string.IsNullOrEmpty(x.productDetail2) && x.productDetail2.Equals("Installation", StringComparison.InvariantCultureIgnoreCase)))
+
+                    pimResponseData.RemoveAll(s => 
+                        !string.IsNullOrEmpty(s.productAlias) &&
+                        !string.IsNullOrEmpty(s.productDetail2) &&
+                        s.productAlias == "Teleworker" &&
+                        s.productDetail2.Equals("Installation", StringComparison.InvariantCultureIgnoreCase)
+                    );
+
+                    if (!string.IsNullOrEmpty(carrier))
                     {
-                        installRow.price = 0;
-                        installRow.price_wholesale = 0;
-                        installRow.price_Channel_Rate = 0;
+                        foreach (var installRow in pimResponseData.Where(x => !string.IsNullOrEmpty(x.productDetail2) && x.productDetail2.Equals("Installation", StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            installRow.price = 0;
+                            installRow.price_wholesale = 0;
+                            installRow.price_Channel_Rate = 0;
+                        }
                     }
+
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
+
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(

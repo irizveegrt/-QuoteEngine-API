@@ -135,8 +135,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 _logger.LogInformation("EpikEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-                if (!string.IsNullOrEmpty(context.Message.AccessType) && context.Message.AccessType.Equals("Granite Provided", StringComparison.InvariantCultureIgnoreCase))
+                // TODO: Product Code Desc = Yes
+                if (
+                    !string.IsNullOrEmpty(context.Message.AccessType) &&
+                    !string.IsNullOrEmpty(context.Message.ProductCodeDesc) &&
+                    context.Message.AccessType.Equals("Granite Provided", StringComparison.InvariantCultureIgnoreCase) && 
+                    context.Message.ProductCodeDesc.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
                 {
                     var networkIntelResponse = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
                         context.Message.QuoteRequestId, 
@@ -162,17 +166,35 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
 
+                    bool isEpikBB = bbVendors.Count() > 0 &&
+                        bbVendors.Any(x =>
+                            x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                     );
+
+                    string vendor = string.Empty;
+
+                    if (bbVendors.FirstOrDefault() != null && isEpikBB)
+                    {
+                        bbVendors = bbVendors.Where(x =>
+                            x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                        );
+                        vendor = bbVendors.FirstOrDefault().GraniteVendor ?? "";
+                    } 
+
                     await EpikBBPIMCMS(
                         context.Message.QuoteRequestLocationProductId, 
                         context.Message.Term, 
                         context.Message.QuoteBusinessUnit, 
-                        bbVendors.FirstOrDefault().GraniteVendor, 
+                        context.Message.QuoteCurrencyType,
+                        context.Message.Locations.Zip,
                         context.Message.Locations.State,
-                        bbVendors.Any(x =>
-                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
-                         )
+                        context.Message.Locations.Country,
+                        vendor,
+                        isEpikBB
                     );
                 } 
                 else
@@ -235,8 +257,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="quoteRequestLocationProductId">The product ID of the quote request location used to query the PIM service.</param>
         /// <param name="term">The term associated with the quote request for querying the PIM service.</param>
         /// <param name="quoteBusinessUnit">The business unit associated with the quote request for querying the PIM service.</param>
+        /// <param name="quoteCurrencyType">Currency type, CAD OR USD</param>
+        /// <param name="zip">Zip code</param>
         /// <param name="carrier">The carrier associated with the broadband service for querying the PIM service.</param>
+        /// <param name="country">US or Canada</param>
         /// <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
+        /// <param name="isEpikBB">Determing which PIM calls to do</param>
         /// <returns>
         /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion, 
         /// always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -246,14 +272,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string carrier, string stateCode, bool addBB = false)
+        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB)
         {
-            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit);
-
-            if (addBB)
-            {
-                await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, carrier, stateCode);
+            // If Comcast/Cox/Spectrum
+            if (isEpikBB) {
+                await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
             }
+            else
+            {
+                var marketType = await _networkIntelligenceService.QueryBBMarketType(zip);
+                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, true);
+                if (pimResponse != null)
+                {
+                    await _networkIntelligenceService.FindCheapestEpikProduct(quoteRequestLocationProductId);
+                }
+            }
+            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit);
 
             return true;
         }

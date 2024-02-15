@@ -7305,15 +7305,19 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
             <param name="quoteRequestLocationProductId">The product ID of the quote request location used to query the PIM service.</param>
             <param name="term">The term associated with the quote request for querying the PIM service.</param>
             <param name="quoteBusinessUnit">The business unit associated with the quote request for querying the PIM service.</param>
+            <param name="quoteCurrencyType">Currency type, CAD OR USD</param>
+            <param name="zip">Zip code</param>
             <param name="carrier">The carrier associated with the broadband service for querying the PIM service.</param>
+            <param name="country">US or Canada</param>
             <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
+            <param name="isEpikBB">Determing which PIM calls to do</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -28257,7 +28261,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(EventBus.Messages.Events.IBBRequest,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
             </summary>
@@ -28300,7 +28304,7 @@
             4. Modem: Always adds a modem.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean)">
             <summary>
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
@@ -28320,7 +28324,7 @@
             6. Update the quote detail status based on the processing result.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean)">
             <summary>
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>
@@ -28508,13 +28512,17 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
             <summary>
             Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <param name="term">The term string for the product.</param>
             <param name="quoteBusinessUnit">The quote business unit.</param>
+            <param name="quoteCurrencyType">The currency of the Quote, USD OR CAD</param>
+            <param name="carrier">The carrier, comcast etc</param>
+            <param name="stateCode">The State of the quote</param>
+            <param name="country">The Country requested, US or Canada</param>
             <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
             <remarks>
             This method performs the following steps:
@@ -34588,6 +34596,13 @@
             </summary>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindPreferredEpikProduct(System.Int32)">
+            <summary>
+            Finds the cheapest PIM product for the Epik Wireline Access Broadband quote, the cheapest product
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns>The PIM item that is the cheapest</returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindPreferredProduct(System.Int32)">
             <summary>
