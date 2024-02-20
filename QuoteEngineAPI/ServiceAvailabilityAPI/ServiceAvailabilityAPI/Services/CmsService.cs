@@ -2357,7 +2357,8 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForVOC(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi VOC ProductLocationID - {0}", quoteRequestLocationProductId);
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
 
             try
@@ -2498,6 +2499,117 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (214EAD34-6943-4067-B53D-E9BC0826AD3F) Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            return true;
+        }
+
+        public async Task<bool> QueryCmsApiForEpikWireline(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApi Epik Wireline Access ProductLocationID - {0}", quoteRequestLocationProductId);
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsApiRequests = new List<CmsApiRequest>();
+
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+
+                    foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+                    {
+                        CmsApiRequest cmsRequest = new CmsApiRequest();
+
+                        #region Apply Request Filter 
+
+                        if (cmsProductDetailsDto.ProductFamily.Equals("Broadband", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            if (cmsProductDetailsDto.ProductDetail2.Equals("MONTHLY SERVICE", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                // Main Service
+                                cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                                cmsRequest.ProductAccessType = "Coax";
+                                cmsRequest.ProductElementType = "Main Service";
+                                cmsRequest.ProductLayer = "Access";
+                                cmsRequest.ProductType = "Broadband";
+                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName;
+                                cmsRequest.Term = cmsProductDetailsDto.ContractTerm;
+                                cmsApiRequests.Add(cmsRequest);
+                            }
+                            else if (cmsProductDetailsDto.ProductDetail2.Equals("INSTALLATION", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                // Install
+                                cmsRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                                cmsRequest.ProductAccessType = "Coax";
+                                cmsRequest.ProductElementType = "Install";
+                                cmsRequest.ProductLayer = "Access";
+                                cmsRequest.ProductType = "Broadband";
+                                cmsRequest.VendorName = cmsProductDetailsDto.VendorName;
+                                cmsApiRequests.Add(cmsRequest);
+                            }
+                        }
+
+                        #endregion
+                    }
+                    //RequestID
+                    List<int> _PIMResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    //Call - CMS Broadband API
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Broadband");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+                        List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                        #region Response - Filter
+                        dto.RemoveAll(x => x.HasErrors || string.IsNullOrEmpty(x.ContractName));
+                        dto.RemoveAll(x => !x.ContractName.Contains("Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase));
+                        #endregion
+
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation($"CMSService:QueryCmsApiForEpikWireline ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            throw new Exception("CMS Save Failed RequestID- " + RequestDbId);
+                        }
+                    }
+                    //No returned from CMS Api or save failed
+                    {
+                        throw new Exception("CMS Response Error RequestID- " + RequestDbId);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct] for Epik Wireline Access (" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (ab47dd55-80d2-455b-940a-890db337047f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (95f1d268-2eb2-4fc4-b2e7-3e819c541394) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }

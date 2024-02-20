@@ -179,6 +179,16 @@ namespace Domain.Model
         public string CostUnit { get; set; }
 
         /// <summary>
+        /// The contract name for the cost record
+        /// </summary>
+        public string ContractName {  get; set; }  
+
+        /// <summary>
+        /// Contract type for the cost record
+        /// </summary>
+        public string ContractType { get; set; }
+
+        /// <summary>
         /// Checks if there are errors in the CMS API response.
         /// </summary>
         public bool HasErrors { get { return Errors.Count > 0; } }
