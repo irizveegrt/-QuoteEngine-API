@@ -161,7 +161,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     await _carriersService.QueryEbondedVendors(
                         context.Message.QuoteRequestLocationId,
                         context.Message.Locations,
-                        "Broadband"
+                        "EPIK"
                     );
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
