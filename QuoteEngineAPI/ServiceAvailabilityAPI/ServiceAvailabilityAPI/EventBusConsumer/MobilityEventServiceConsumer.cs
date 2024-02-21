@@ -93,25 +93,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogInformation("Calling PIM");
 
                 var _pimResponse =
-                    ( context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Contains("ROUTER", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Equals("MODEM", StringComparison.InvariantCultureIgnoreCase)
-                         || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
+                    context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product) 
+                    : (
+                        context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
+                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                        || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
+                        || context.Message.Product.ProductDesc.Contains("ROUTER", StringComparison.InvariantCultureIgnoreCase)
+                        || context.Message.Product.ProductDesc.Equals("MODEM", StringComparison.InvariantCultureIgnoreCase)
+                        || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("HOTSPOT", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase))
-                     ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit,context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                    : context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase)
-                    ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                    : null;
+                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
+                    )  ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit,context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        : context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase)
+                        ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        : null;
 
-                if (_pimResponse != null)
+                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
                         quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 
                         productDesc: context.Message.Product.ProductDesc.ToUpper(),
-                        conversionType: context.Message.Product.ConversionType ?? null);
+                        conversionType: context.Message.Product.ConversionType ?? null
+                    );
                 }
 
                 #region publish the response
