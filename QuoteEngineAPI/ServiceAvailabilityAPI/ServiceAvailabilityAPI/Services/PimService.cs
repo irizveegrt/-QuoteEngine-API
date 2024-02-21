@@ -3201,35 +3201,41 @@ namespace ServiceAvailabilityAPI.Services
                 } 
                 else
                 {
-                    // Monthly Service Rate
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Broadband",
-                        AccessType = "Cable",
-                        ProductGroup = "Coax",
-                        ProductAlias = "Epik Wireline Access",
-                        ProductDetail1 = "Dynamic",
-                        ProductDetail2 = "Monthly Service",
-                        VendorName = carrier,
-                        ContractTerm = _term,
-                        StateCode = stateCode,
-                        Country = country
-                    });
+                    string[] grtVendors = carrier.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
 
-                    // Install PIM ID (Save as 0 rate)
-                    _pimSearchList.Add(new PimSearch()
+                    //iterate by Vendor
+                    foreach (var itemGrtVendor in grtVendors)
                     {
-                        CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Broadband",
-                        AccessType = "Cable",
-                        ProductGroup = "Coax",
-                        ProductDetail1 = "Dynamic",
-                        ProductDetail2 = "INSTALLATION",
-                        VendorName = carrier,
-                        ContractTerm = _term,
-                        Country = country
-                    });
+                        // Monthly Service Rate
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "Broadband",
+                            AccessType = "Cable",
+                            ProductGroup = "Coax",
+                            ProductAlias = "Epik Wireline Access",
+                            ProductDetail1 = "Dynamic",
+                            ProductDetail2 = "Monthly Service",
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            StateCode = stateCode,
+                            Country = country
+                        });
+
+                        // Install PIM ID (Save as 0 rate)
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "Broadband",
+                            AccessType = "Cable",
+                            ProductGroup = "Coax",
+                            ProductDetail1 = "Dynamic",
+                            ProductDetail2 = "INSTALLATION",
+                            VendorName = itemGrtVendor,
+                            ContractTerm = _term,
+                            Country = country
+                        });
+                    }                    
                 }                
 
                 #region Get RequestID
