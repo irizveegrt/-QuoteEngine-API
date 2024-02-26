@@ -276,7 +276,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             // If Comcast/Cox/Spectrum
             if (isEpikBB) {
-                await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
+                var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
+
+                if (pimResponse != null)
+                {
+                    await _cmsService.QueryCmsApiForEpikWireline(quoteRequestLocationProductId);
+                }                
             }
             else
             {
