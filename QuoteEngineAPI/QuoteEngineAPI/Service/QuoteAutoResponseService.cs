@@ -213,15 +213,21 @@ namespace QuoteEngineAPI.Service
                   
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result);
+                    var totalRecords = 0;
 
-                    string baseUrl = SetResponseUrl(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
+                    foreach(var item in a3RequestBatch)
+                    {
+                        totalRecords += item.records.Count();
+                    }
+
+                    string baseUrl = SetDataSubmissionURL(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
                     var access_token = GetA3Token();
 
                     if (!string.IsNullOrEmpty(access_token))
                     {
                         foreach (A3Output a3Request in a3RequestBatch)
                         {
-
+                            //totalRecords += a3Request.records.Count();
                             var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
                             _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                             using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
@@ -245,6 +251,26 @@ namespace QuoteEngineAPI.Service
                             contentReturned.Add(a3Response.Content);
 
                         }
+
+                        // After all A3 Batches have finished sending and looping, send the status update
+                        var clientStatus = new RestClient(baseUrl);
+                        var a3StatusUpdate = new RestRequest($"{_config.QuoteStatusRoute}/{quoteId}", Method.Patch)
+                            .AddHeader("Authorization", "Bearer " + access_token)
+                            .AddHeader("Content-Type", "application/json")
+                            .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                            .AddJsonBody(new
+                                {
+                                    Status__c = "Load Complete",
+                                    Number_of_Records_to_Process__c = totalRecords
+                                }
+                            );
+
+                        _logger.LogInformation($"QE- A3 Status Submission calling: BaseUrl:{baseUrl} ---- StatusRoute:{_config.QuoteStatusRoute}/{quoteId}");
+                        var statusResponse = await clientStatus.PatchAsync(a3StatusUpdate);
+
+                        var statusTmp = JsonConvert.DeserializeObject<dynamic>(statusResponse.Content);
+                        _logger.LogInformation("A3 Status Response Content: {0}", statusResponse.Content.ToString());
+
                         return contentReturned.Count>0 ? contentReturned : null;
                     }
                     
@@ -515,7 +541,7 @@ namespace QuoteEngineAPI.Service
         }
         #endregion
 
-        string SetResponseUrl(string _environment, int quoteId)
+        string SetDataSubmissionURL(string _environment, int quoteId)
         {
             _logger.LogInformation("IsSIT -- {0}", _isSIT.ToString());
             try

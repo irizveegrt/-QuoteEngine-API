@@ -50,6 +50,7 @@ namespace QuoteEngineAPI
                 options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
                 options.SFOrigin = Configuration.GetSection("Server:SFConfig")["SFOrigin"];
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
+                options.QuoteStatusRoute = Configuration.GetSection("Server:SFConfig")["quoteStatusRoute"];
 
                 //Dyn Env if available.
 

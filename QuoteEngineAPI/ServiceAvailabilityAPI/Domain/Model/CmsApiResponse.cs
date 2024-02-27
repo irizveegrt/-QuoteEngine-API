@@ -178,6 +178,10 @@ namespace Domain.Model
         /// </summary>
         public string CostUnit { get; set; }
 
+        public string ContractName {  get; set; }  
+
+        public string ContractType { get; set; }
+
         /// <summary>
         /// Checks if there are errors in the CMS API response.
         /// </summary>
