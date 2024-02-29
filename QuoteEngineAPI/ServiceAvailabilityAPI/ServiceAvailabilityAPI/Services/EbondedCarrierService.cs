@@ -2148,6 +2148,8 @@ namespace EbondedCarrier.Services
 
                         var body = new
                         {
+                            // TODO
+                            // TMO/VZE?
                             header = new { carrierKey = "TMO", callbackRequired = false },
                             requestDetail = new[] {
                                                     new{
