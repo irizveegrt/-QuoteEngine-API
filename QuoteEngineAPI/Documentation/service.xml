@@ -28707,6 +28707,49 @@
             7. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.BuildMobilityOptionalPIMSearch(System.Int32@,System.Collections.Generic.List{System.String},System.String,System.Int32)">
+            <summary>
+            Constructs a list of PimSearch objects to represent mobility optional services for a quote request.
+            </summary>
+            <param name="countPimCall">Reference to the running total of PIM API calls made.</param>
+            <param name="OptionalServices">List of optional services required for a quote.</param>
+            <param name="_ProductAccessType">Access type for the product, e.g., Cellular or M2M/IOT.</param>
+            <param name="QuoteRequestLocationProductId">Unique identifier for the quote request location product.</param>
+            <returns>A list of PimSearch objects to define the optional services search criteria.</returns>
+            <remarks>
+            Optional services are identified by their descriptive names, such as "Noverage - Overage Protection Plan"
+            or "Static IP". These services are requested by splitting the input strings and looking for matches.
+            Each found service results in a PimSearch object being added to the returned list.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+            <summary>
+            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+            </summary>
+            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+            <remarks>
+            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+            The method uses a series of conditional checks to determine the correct vendor identifier to return.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterMobilityOptionalPIMResponse(System.Collections.Generic.List{System.String},System.Collections.Generic.List{QE.Business.Entities.PimProduct}@,System.String,System.String)">
+            <summary>
+            Filters the PIM response data for mobility optional services, ensuring only relevant products are included.
+            </summary>
+            <param name="OptionalServices">List of optional services for which the PIM response should be filtered.</param>
+            <param name="pimResponseData">Reference to the list of PimProduct objects from the PIM response to be filtered.</param>
+            <param name="simCarrierName">The name of the SIM carrier to use for additional filtering criteria.</param>
+            <param name="accessType">The access type related to the SIM carrier, affecting the filtering process.</param>
+            <returns>A boolean indicating if the filtering operation was successful.</returns>
+            <remarks>
+            The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services 
+            and uses its output to execute conditional filtering on the response data. It aims to narrow down responses 
+            to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband

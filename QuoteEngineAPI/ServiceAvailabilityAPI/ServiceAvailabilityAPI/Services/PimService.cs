@@ -6391,7 +6391,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         VendorName = "Granite",
                         ContractTerm = _term,
-                        ProductCodeDesc = "Granite Unlimited Router"
+                        ProductCodeDesc = "Granite Unmatched Router"
                     });
                 }
 
@@ -6403,7 +6403,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         VendorName = "Granite",
                         ContractTerm = _term,
-                        ProductCodeDesc = "Granite Unlimited Tablet"
+                        ProductCodeDesc = "Granite Unmatched Tablet"
                     });
                 }
 

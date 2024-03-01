@@ -215,11 +215,6 @@ namespace QuoteEngineAPI.Service
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result);
                     var totalRecords = 0;
 
-                    foreach(var item in a3RequestBatch)
-                    {
-                        totalRecords += item.records.Count();
-                    }
-
                     string baseUrl = SetDataSubmissionURL(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
                     var access_token = GetA3Token();
 
@@ -227,7 +222,7 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (A3Output a3Request in a3RequestBatch)
                         {
-                            //totalRecords += a3Request.records.Count();
+                            totalRecords += a3Request.records.Count();
                             var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
                             _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
                             using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
