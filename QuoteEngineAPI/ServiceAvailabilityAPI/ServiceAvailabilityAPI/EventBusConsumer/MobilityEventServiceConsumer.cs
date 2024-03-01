@@ -93,7 +93,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogInformation("Calling PIM");
 
                 var _pimResponse =
-                    context.Message.Product.AccessType.Equals("Granite Unlimited", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product) 
+                    context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product) 
                     : (
                         context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
                         || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
