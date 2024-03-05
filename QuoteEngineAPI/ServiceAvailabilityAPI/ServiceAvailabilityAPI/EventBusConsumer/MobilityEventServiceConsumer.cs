@@ -108,7 +108,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
                         : null;
 
-                if (_pimResponse != null)
+                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
                         quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 
