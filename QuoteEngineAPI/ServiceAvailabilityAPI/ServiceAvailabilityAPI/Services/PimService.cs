@@ -6371,6 +6371,7 @@ namespace ServiceAvailabilityAPI.Services
                     string.Empty;
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
+                        : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
                         : string.Concat(product.Term.Trim(), " YR");
 
                 string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
