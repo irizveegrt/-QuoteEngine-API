@@ -3358,6 +3358,143 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
 
+        /// <summary>
+        /// Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
+        /// <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+        /// <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
+        /// <param name="carrier">The carrier for the internet service.</param>
+        /// <param name="stateCode">The state code of the service location.</param>
+        /// <param name="country">The country of the service location.</param>
+        /// <returns>A <see cref="Task{PimResponse}"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
+        /// <remarks>
+        /// This method performs several key operations:
+        /// - Updates the quote detail status to <c>ProductandPricingPending</c>.
+        /// - Constructs a search query for the PIM API based on the provided parameters.
+        /// - Submits the query to the PIM API and processes the response.
+        /// - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
+        /// - Converts currency from CAD to USD if necessary, based on the response data.
+        /// - Saves the request and response data to the database.
+        /// This method handles <see cref="NullReferenceException"/> and <see cref="Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected error occurs during the operation.</exception>
+        public async Task<PimResponse> QueryForEpikGrid(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string carrier, string stateCode, string country)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForEpikGrid QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+
+                int countPimCall = 0;
+
+                var _term = term == null ? null
+                            : term.ToLower().Contains("mtm")
+                            ? term.ToUpper() : string.Concat(term.Trim(), " YR");
+
+                // MRC
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductDesc = "DIA",
+                    ProductFamily = "Access",
+                    AccessType = "GE Tail",
+                    ProductDetail1 = "Monthly Service",
+                    ContractTerm = _term
+                });
+                
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response EpikGrid");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    // Get the cheapest record without errors
+                    List<PimProduct> pimResponseData = new List<PimProduct>() { _pimResponse.data.Where(x => !x.hasErrors).OrderBy(x => x.price).ToList().FirstOrDefault() };
+
+                    #region Response Filter 
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
+
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
+
+            }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3c0fd93e-8396-4a53-88fe-473a19e48b9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (7d20895d-bd99-4297-869a-9f96b40bd937) Exception: {ex.Message}");
+            }
+            return _pimResponse;
+        }
+
         #endregion
 
         #region POTS

@@ -7305,7 +7305,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -7318,6 +7318,7 @@
             <param name="country">US or Canada</param>
             <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
             <param name="isEpikBB">Determing which PIM calls to do</param>
+            <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -28534,6 +28535,31 @@
             6. If the response is successful and has no errors, continues with CMS invocation.
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
+            <param name="carrier">The carrier for the internet service.</param>
+            <param name="stateCode">The state code of the service location.</param>
+            <param name="country">The country of the service location.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task`1"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
+            <remarks>
+            This method performs several key operations:
+            - Updates the quote detail status to <c>ProductandPricingPending</c>.
+            - Constructs a search query for the PIM API based on the provided parameters.
+            - Submits the query to the PIM API and processes the response.
+            - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
+            - Converts currency from CAD to USD if necessary, based on the response data.
+            - Saves the request and response data to the database.
+            This method handles <see cref="T:System.NullReferenceException"/> and <see cref="T:System.Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the operation.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
             <summary>

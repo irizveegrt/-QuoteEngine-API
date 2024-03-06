@@ -135,7 +135,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 _logger.LogInformation("EpikEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                // TODO: Product Code Desc = Yes
+
                 if (
                     !string.IsNullOrEmpty(context.Message.AccessType) &&
                     !string.IsNullOrEmpty(context.Message.ProductCodeDesc) &&
@@ -158,6 +158,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         "BROADBAND"
                     );
 
+                    await _networkIntelligenceService.QueryBuildingSilverApi(
+                        context.Message.QuoteRequestId,
+                        context.Message.QuoteRequestLocationId,
+                        new List<int>(context.Message.QuoteRequestLocationProductId),
+                        context.Message.Locations,
+                        "GRID-false"
+                    );
+
                     await _carriersService.QueryEbondedVendors(
                         context.Message.QuoteRequestLocationId,
                         context.Message.Locations,
@@ -165,13 +173,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     );
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
+                    bool isGrid = bbVendors.Any(x => x.GraniteVendor.Equals("Granite", StringComparison.InvariantCultureIgnoreCase));
 
                     bool isEpikBB = bbVendors.Count() > 0 &&
                         bbVendors.Any(x =>
-                            x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                            (
+                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                            ) 
+                            && !isGrid
                      );
+
+                    
 
                     string vendor = string.Empty;
 
@@ -194,7 +208,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.Locations.State,
                         context.Message.Locations.Country,
                         vendor,
-                        isEpikBB
+                        isEpikBB,
+                        isGrid
                     );
                 } 
                 else
@@ -263,6 +278,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="country">US or Canada</param>
         /// <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
         /// <param name="isEpikBB">Determing which PIM calls to do</param>
+        /// <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
         /// <returns>
         /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion, 
         /// always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -272,10 +288,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB)
+        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB, bool isGrid)
         {
-            // If Comcast/Cox/Spectrum
-            if (isEpikBB) {
+            if (isGrid)
+            {
+                var pimResponse = await _pimService.QueryForEpikGrid(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
+            }
+            else if (isEpikBB) {
                 var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
 
                 if (pimResponse != null)
