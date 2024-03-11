@@ -6017,7 +6017,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false && p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.vendorName.ToUpper() == this.MobilityTranslateVendor(_simCarrierSelected[i].compatibleServiceProviderName, _ProductAccessType)).FirstOrDefault();
+                                         .Where(s => s.vendorName.ToUpper() == this.MobilityTranslateVendor(_simCarrierSelected[i].compatibleServiceProviderName, product.AccessType)).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
