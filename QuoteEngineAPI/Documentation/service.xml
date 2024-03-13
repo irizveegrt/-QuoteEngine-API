@@ -28757,19 +28757,6 @@
             Each found service results in a PimSearch object being added to the returned list.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
-            <summary>
-            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
-            </summary>
-            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
-            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
-            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
-            <remarks>
-            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
-            The method uses a series of conditional checks to determine the correct vendor identifier to return.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterMobilityOptionalPIMResponse(System.Collections.Generic.List{System.String},System.Collections.Generic.List{QE.Business.Entities.PimProduct}@,System.String,System.String)">
             <summary>
             Filters the PIM response data for mobility optional services, ensuring only relevant products are included.
@@ -28783,6 +28770,19 @@
             The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services 
             and uses its output to execute conditional filtering on the response data. It aims to narrow down responses 
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+            <summary>
+            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+            </summary>
+            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+            <remarks>
+            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+            The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB)">
