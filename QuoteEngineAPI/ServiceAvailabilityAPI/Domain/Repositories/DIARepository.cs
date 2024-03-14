@@ -387,9 +387,15 @@ namespace ServiceAvailabilityAPI.Repositories
 								record.SetValue(record.GetOrdinal("PromotionCode"), sku.promotion_code);
 
 								//To Granite Transformation
-								var strTransform = sku.subgroup.Split(" "); //e.g: "subgroup": "100M FastE",
-								var strAccess = strTransform[0];  //e.g  exceptional:  "subgroup": "Standard"
-								var strSpeed = string.Empty;
+								string[] strTransform = new string[] { }; //e.g: "subgroup": "100M FastE",
+                                var strAccess = string.Empty;
+
+                                var strSpeed = string.Empty;
+								if (!string.IsNullOrEmpty(sku.subgroup))
+								{
+                                    strTransform = sku.subgroup.Split(" ");
+                                    strAccess = strTransform.Length > 0 ? strTransform[0] : string.Empty;  //e.g  exceptional:  "subgroup": "Standard"
+                                }
 
 								if (strTransform.Length == 2)
 								{
@@ -406,14 +412,14 @@ namespace ServiceAvailabilityAPI.Repositories
 
 									
 								}
-								else if (sku.subgroup.Equals("DS-1")) //e.g "subgroup": "DS-1",
+								else if (!string.IsNullOrEmpty(sku.subgroup) && sku.subgroup.Equals("DS-1")) //e.g "subgroup": "DS-1",
 								{
 									strAccess = "T1";
 									strSpeed = sku.type;
 								}
 								else
 								{ 
-									continue;  //skip todo : confirm with Boyan
+									continue;
                                 }
 
 								/* Pim Category: Granite* fields used in Pim inputs */
