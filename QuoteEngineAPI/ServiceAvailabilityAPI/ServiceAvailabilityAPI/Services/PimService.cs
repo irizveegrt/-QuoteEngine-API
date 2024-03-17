@@ -431,7 +431,7 @@ namespace ServiceAvailabilityAPI.Services
                                         countPimCallId: ++countMrc)
                                     );
                     }
-                    else if (item.AmountType == "MRC" && item.GraniteVendor != "Granite")
+                    else if (item.AmountType == "MRC")
                     {
                         //1.Circuit
                         listPimSearch.Add(
@@ -444,7 +444,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = item.GraniteAccessType,
                             ProductDesc = "DIA",
                             ProductDetail1 = "MONTHLY SERVICE",
-                            VendorName = item.GraniteVendor,
+                            VendorName = "Granite",
                             ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                             DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps,
                             UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) // : is in Kbps
@@ -465,7 +465,7 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductDetail1 = "STATIC",  // IP type = "STATIC" / dynamic
                                     ProductDetail2 = "IP BLOCK",
                                     ProductAlias = null, //not WAN 
-                                    VendorName = item.GraniteVendor,
+                                    VendorName = "Granite",
                                     ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                     IpQuantity = item.A3IpQuantity,
 
