@@ -333,7 +333,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="productType"></param>
         /// <returns></returns>
-        protected string MSProductType(string productType) => productType == "DIA" ? "Internet" : "GSE";
+        protected string MSProductType(string productType) => productType == "DIA" ? "GSE" : "Internet";
 
         /// <summary>
         /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
