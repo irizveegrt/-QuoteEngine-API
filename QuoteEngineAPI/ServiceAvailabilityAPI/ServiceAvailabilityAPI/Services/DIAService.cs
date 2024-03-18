@@ -341,14 +341,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns></returns>
         protected string ConfigString(string productFamily, string productType, string productAccess, string speed, string businessUnit)
         {
-            //For productFamily.Equals("Access", StringComparison.OrdinalIgnoreCase)
             var speedAndUnit = HelperClass.GetSpeedAndUnit(speed);
-            var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1,speedAndUnit.Item2);
-
-            if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1, speedAndUnit.Item2);
+            if (businessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase))
             {
-                string config = businessUnit.Equals("wholesale",StringComparison.InvariantCultureIgnoreCase) ? "PLT/INT/{0}/{1}/N/N"
-                            : "FPA/INT/{0}/{1}/N/N";
+                string config = "PLT/INT/{0}/{1}/N/N";
 
 
                 config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
@@ -358,17 +355,13 @@ namespace ServiceAvailabilityAPI.Services
                     : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
                     : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
                     : (productAccess == "10GE" || productAccess == "100GE") ? string.Format(config, "GIGE", ispeed)
-                    //: (productAccess == "na") ? string.Format(config, "FIBPLS", ispeed)
                     : string.Empty;
 
                 return config;
-
             }
-            else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
-                productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
+            else
             {
                 string config = "FPA/GSE/{0}/{1}";
-               // var ispeed = Convert.ToDouble(speed);
                 config =
                      (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
@@ -377,13 +370,10 @@ namespace ServiceAvailabilityAPI.Services
                     : string.Empty;
 
                 return config;
-
             }
-            
-            return string.Empty;
         }
 
-       /// <summary>
+        /// <summary>
         /// Converts a given speed value to Megabits per second (Mbps) based on the provided unit.
         /// </summary>
         /// <param name="speedValue">The speed value to be converted.</param>
