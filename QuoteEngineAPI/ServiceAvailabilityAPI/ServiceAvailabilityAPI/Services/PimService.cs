@@ -643,7 +643,7 @@ namespace ServiceAvailabilityAPI.Services
                                 AccessType = item.GraniteAccessType,
                                 ProductDesc = item.ProductDesc, //POINT-TO-POINT/MULTIPOINT-TO-MULTIPOINT" ?
                                 ProductDetail1 = "MONTHLY SERVICE",
-                                VendorName = item.GraniteVendor,
+                                VendorName = "Granite",
                                 ContractTerm = _term,
                                 DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
                                 UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
@@ -730,7 +730,7 @@ namespace ServiceAvailabilityAPI.Services
                                 AccessType = item.GraniteAccessType,
                                 ProductDesc = "PIP",
                                 ProductDetail1 = "MONTHLY SERVICE",
-                                VendorName = item.GraniteVendor,
+                                VendorName = "Granite",
                                 ContractTerm = _term,
                                 DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
                                 UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed), //: is in Kbps
