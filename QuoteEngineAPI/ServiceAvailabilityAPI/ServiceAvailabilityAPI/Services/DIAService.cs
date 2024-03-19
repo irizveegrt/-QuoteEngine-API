@@ -333,7 +333,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="productType"></param>
         /// <returns></returns>
-        protected string MSProductType(string productType) => productType == "DIA" ? "GSE" : "Internet";
+        protected string MSProductType(string productType) => productType == "DIA" ? "Internet" : "GSE";
 
         /// <summary>
         /// config: (FPA/productType/Access Type/Speed/Surcharge/Router)
@@ -343,10 +343,12 @@ namespace ServiceAvailabilityAPI.Services
         {
             var speedAndUnit = HelperClass.GetSpeedAndUnit(speed);
             var ispeed = this.ConvertToMBPSMS(speedAndUnit.Item1, speedAndUnit.Item2);
-            if (businessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase))
-            {
-                string config = "PLT/INT/{0}/{1}/N/N";
+            string config = string.Empty;
 
+            if (productType.Equals("DIA", StringComparison.OrdinalIgnoreCase))
+            {
+                config = businessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? "PLT/INT/{0}/{1}/N/N"
+                            : "FPA/INT/{0}/{1}/N/N";
 
                 config = (productAccess == "T1") ? string.Format(config, "DS1", ispeed)
                     : (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
@@ -357,20 +359,21 @@ namespace ServiceAvailabilityAPI.Services
                     : (productAccess == "10GE" || productAccess == "100GE") ? string.Format(config, "GIGE", ispeed)
                     : string.Empty;
 
-                return config;
             }
-            else
+            else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
+                productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
             {
-                string config = "FPA/GSE/{0}/{1}";
+                config = "FPA/GSE/{0}/{1}";
+
                 config =
                      (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
                     : (productAccess == "FE" || productAccess == "FE TAIL") ? string.Format(config, "FASTE", ispeed)
                     : (productAccess == "GE" || productAccess == "GE TAIL") ? string.Format(config, "GIGE", ispeed)
                     : (productAccess == "10GE" || productAccess == "100GE") ? string.Format(config, "GIGE", ispeed)
                     : string.Empty;
-
-                return config;
             }
+
+            return config;
         }
 
         /// <summary>
