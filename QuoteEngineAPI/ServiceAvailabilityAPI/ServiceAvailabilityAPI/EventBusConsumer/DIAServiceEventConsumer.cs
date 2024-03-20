@@ -167,7 +167,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null)
+                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                             }
@@ -273,7 +273,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null)
+                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                             }
@@ -379,7 +379,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null)
+                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                             }

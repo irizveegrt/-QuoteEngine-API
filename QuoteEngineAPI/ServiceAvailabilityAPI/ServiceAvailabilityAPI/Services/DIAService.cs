@@ -363,7 +363,8 @@ namespace ServiceAvailabilityAPI.Services
             else if (productType.Equals("GSE", StringComparison.OrdinalIgnoreCase) ||
                 productType.Equals("PIP", StringComparison.OrdinalIgnoreCase))
             {
-                config = "FPA/GSE/{0}/{1}";
+                config = businessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? "PLT/GSE/{0}/{1}"
+                            : "FPA/GSE/{0}/{1}";
 
                 config =
                      (productAccess == "ANY") ? string.Format(config, "ANY", ispeed)
