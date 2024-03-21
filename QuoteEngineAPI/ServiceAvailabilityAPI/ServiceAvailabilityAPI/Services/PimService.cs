@@ -6526,7 +6526,7 @@ namespace ServiceAvailabilityAPI.Services
                 string _ProductAccessType = product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular" : 
                     product.AccessType.Replace(" ", "").Contains("Data", StringComparison.InvariantCultureIgnoreCase) || 
                     product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : 
-                    string.Empty;
+                    string.Empty;           
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
                         : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
@@ -6549,7 +6549,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (countPimCall)), //e.g xxxxx-000
                         ProductFamily = "Wireless Mobility",
                         VendorName = "Granite",
-                        ContractTerm = _term,
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : _term, // US# 95031                        
                         ProductCodeDesc = "Granite Unmatched Router"
                     });
                 }
