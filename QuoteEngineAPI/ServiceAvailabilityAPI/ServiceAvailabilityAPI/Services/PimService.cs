@@ -6526,10 +6526,11 @@ namespace ServiceAvailabilityAPI.Services
                 string _ProductAccessType = product.AccessType.Replace(" ", "").Equals("VOICE", StringComparison.InvariantCultureIgnoreCase) ? "Cellular" : 
                     product.AccessType.Replace(" ", "").Contains("Data", StringComparison.InvariantCultureIgnoreCase) || 
                     product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase) ? "M2M/Iot" : 
-                    string.Empty;
+                    string.Empty;           
 
                 var _term = product.Term == null || String.IsNullOrEmpty(product.Term) ? null
-                        : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "MTM"
+                        : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? 
+                          (product.AccessType.Replace(" ", "").Equals("GraniteUnmatched", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : "MTM") // US# 95031
                         : string.Concat(product.Term.Trim(), " YR");
 
                 string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
