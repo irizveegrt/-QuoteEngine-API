@@ -6548,8 +6548,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (countPimCall)), //e.g xxxxx-000
                         ProductFamily = "Wireless Mobility",
-                        VendorName = "Granite",                        
-                        ContractTerm = product.AccessType.Replace(" ", "").Equals("GraniteUnmatched", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : _term, // US# 95031                        
+                        VendorName = "Granite",
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : _term, // US# 95031                        
                         ProductCodeDesc = "Granite Unmatched Router"
                     });
                 }
