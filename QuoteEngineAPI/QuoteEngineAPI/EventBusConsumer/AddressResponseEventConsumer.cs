@@ -325,6 +325,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                         productFamily = item_DIA.product.ProductFamily,
                                         ProductType = item_DIA.product.ProductType,
+                                        ProductDesc = item_DIA.product.ProductDesc,
                                         AccessType = item_DIA.product.AccessType,
                                         SpeedInMbps = item_DIA.product.DisplaySpeed,
 
@@ -369,6 +370,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                             productFamily = item_DIA.product.ProductFamily,
                                             ProductType = item_DIA.product.ProductType,
+                                            ProductDesc = item_DIA.product.ProductDesc,
                                             AccessType = item_DIA.product.AccessType,
                                             SpeedInMbps = item_DIA.product.DisplaySpeed,
 
@@ -410,6 +412,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteCurrencyType = item_DIA.QuoteCurrencyType,
                                             productFamily = item_DIA.product.ProductFamily,
                                             ProductType = item_DIA.product.ProductType,
+                                            ProductDesc = item_DIA.product.ProductDesc,
                                             AccessType = item_DIA.product.AccessType,
                                             SpeedInMbps = item_DIA.product.DisplaySpeed,
 
