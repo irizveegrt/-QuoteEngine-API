@@ -167,9 +167,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                            if (returnEventData._pimResponse != null)
                             {
-                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                                {
+                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                    }
+
+                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
+                                    }
+                                }
                             }
 
                             #endregion
@@ -273,9 +284,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                            if (returnEventData._pimResponse != null)
                             {
-                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                                {
+                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                    }
+
+                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
+                                    }
+                                }
                             }
                             #endregion
                         }
@@ -379,9 +401,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null && !string.IsNullOrEmpty(context.Message.ProductDesc) && context.Message.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                            if (returnEventData._pimResponse != null)
                             {
-                                await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                                {
+                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                    }
+
+                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
+                                    }
+                                }
                             }
 
                             #endregion

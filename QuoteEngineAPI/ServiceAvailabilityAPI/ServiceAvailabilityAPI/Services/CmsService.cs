@@ -1287,6 +1287,92 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        public async Task<bool> QueryCmsApiForGuardianDIAAddon(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApiFor Guardian DIA Addon ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    var guardianDetails = cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCodeDesc) && x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var mainGuardianItem = guardianDetails.FirstOrDefault();
+                    cmsApiRequests.AddRange(BuildBroadbandGuardianAddon(guardianDetails));
+
+
+                    //RequestID
+                    List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Guardian");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+
+                        #region Response Filter
+
+                        List<CmsApiResponse> dto = new List<CmsApiResponse>();
+
+                        dto.AddRange(FilterBBGuardianResponse(cmsApiRequests, cmsApiResponseWrapper, mainGuardianItem));
+
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation($"CMSService:QueryCmsApiFor Guardian DIA Addon ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
+                        #endregion
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            return false;
+                        }
+                    }
+
+                    //No returned from CMS Api or save failed
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (735f3267-800e-4b3e-a358-007396b3ac5a) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a15935f5-7180-4cc7-8573-c7132022854b) Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+
+            return true;
+        }
+
         /// <summary>
         /// This asynchronous method queries the CMS API for Edgeboot product details based on the provided quote request location product ID.
         /// </summary>
