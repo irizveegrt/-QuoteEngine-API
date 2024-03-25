@@ -98,7 +98,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationID = context.Message.QuoteRequestLocationId
                 };
 
-                var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forefully
+                var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forcefully
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(
                     context.Message.QuoteRequestId,
                     context.Message.QuoteRequestLocationId,

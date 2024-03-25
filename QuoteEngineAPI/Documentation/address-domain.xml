@@ -1092,6 +1092,16 @@
             The cost unit of the CMS API response.
             </summary>
         </member>
+        <member name="P:Domain.Model.CmsApiResponse.ContractName">
+            <summary>
+            The contract name for the cost record
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CmsApiResponse.ContractType">
+            <summary>
+            Contract type for the cost record
+            </summary>
+        </member>
         <member name="P:Domain.Model.CmsApiResponse.HasErrors">
             <summary>
             Checks if there are errors in the CMS API response.
