@@ -114,6 +114,23 @@ namespace ServiceAvailabilityAPI.Services
             }
         }
 
+        public List<CmsApiRequest> BuildBroadbandGuardianAddon(List<CmsProductDetailsDto> cmsProductDetailsDtos)
+        {
+            var cmsGdnRequests = new List<CmsApiRequest>();
+
+            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
+            {
+                CmsApiRequest cmsGdnRequest = new CmsApiRequest();
+                cmsGdnRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
+                cmsGdnRequest.ProductLayer = "Guardian";
+                cmsGdnRequest.ProductElementType = "MANAGED SERVICES";
+                cmsGdnRequest.VendorName = "Granite";
+                cmsGdnRequests.Add(cmsGdnRequest);
+            }
+
+            return cmsGdnRequests;
+        }
+
         /// <summary>
         /// Builds a list of CmsApiRequest objects specific to 'edgeboot' product code from a list of CmsProductDetailsDto objects.
         /// </summary>
@@ -161,6 +178,26 @@ namespace ServiceAvailabilityAPI.Services
             return cmsEdgebootApiRequests;
         }
 
+        public List<CmsApiResponse> FilterBBGuardianResponse(List<CmsApiRequest> cmsGuardianApiRequests, CmsApiResponseWrapper cmsGuardianApiResponseWrapper, CmsProductDetailsDto mainItem)
+        {
+            List<CmsApiResponse> response = new List<CmsApiResponse>();
+
+            foreach (CmsApiRequest cmsRequest in cmsGuardianApiRequests)
+            {
+                var cmsRecord = cmsGuardianApiResponseWrapper.Data.Where(x => x.CallerQueryId == cmsRequest.CallerQueryId && !x.HasErrors && !string.IsNullOrEmpty(x.ProductName) && x.ProductName.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                
+                if (cmsRecord != null)
+                {
+                    if (mainItem != null && mainItem.Price > 0)
+                    {
+                        cmsRecord.Cost = calculateGuardianCost(cmsRecord.Cost, mainItem.Price);
+                    }                    
+                    response.Add(cmsRecord);
+                }
+            }
+
+            return response;
+        }
         /// <summary>
         /// Filters the edgeboot product responses based on the provided requests and a wrapper containing response data.
         /// </summary>
@@ -231,8 +268,10 @@ namespace ServiceAvailabilityAPI.Services
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
             CmsApiResponseWrapper cmsBBApiResponseWrapper = null;
             CmsApiResponseWrapper cmsEdgebootApiResponseWrapper = null;
+            CmsApiResponseWrapper cmsGuardianApiResponseWrapper = null;
             var cmsBBApiRequests = new List<CmsApiRequest>();
             var cmsEdgebootApiRequests = new List<CmsApiRequest>();
+            var cmsGuardianApiRequests = new List<CmsApiRequest>();
 
             try
             {
@@ -249,8 +288,19 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             string _term = null;
                             //Request 
+                            //Advanced Monitoring - Access
                             cmsEdgebootApiRequests.AddRange(BuildEdgebootRequests(cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCode) && x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)).ToList()));
-                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos.Where(x => x.ProductCode == null || !x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)))
+                            var guardianDetails = cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCodeDesc) && x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                            var mainGuardianItem = guardianDetails.FirstOrDefault();
+                            cmsGuardianApiRequests.AddRange(BuildBroadbandGuardianAddon(guardianDetails));
+                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos.Where(x => 
+                                (x.ProductCode == null || 
+                                !x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                &&
+                                (x.ProductCodeDesc == null ||
+                                !x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase))
+                                )
+                            )
                             {
                                 CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
@@ -308,12 +358,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 _PIMResponseIds.AddRange(cmsEdgebootApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList());
                             }
+
+                            if (cmsGuardianApiRequests.Count > 0)
+                            {
+                                _PIMResponseIds.AddRange(cmsGuardianApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList());
+                            }
+
                             int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_PIMResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                             //Response
                             _logger.LogDebug("CmsService.QueryCmsApiForBroadBand Query Request for Product {0}", quoteRequestLocationProductId);
                             cmsBBApiResponseWrapper = await _cmsApiClient.Query(cmsBBApiRequests, callType: "Broadband");
                             cmsEdgebootApiResponseWrapper = await _cmsApiClient.Query(cmsEdgebootApiRequests, callType: "EDGEBOOT");
+                            cmsGuardianApiResponseWrapper = await _cmsApiClient.Query(cmsGuardianApiRequests, callType: "Guardian");
 
                             #region Response Filter
                             List<CmsApiResponse> dto = cmsBBApiResponseWrapper.Data.ToList();
@@ -447,6 +504,11 @@ namespace ServiceAvailabilityAPI.Services
                             if (cmsEdgebootApiResponseWrapper.Data.Count > 0)
                             {
                                 dto.AddRange(FilterEdgebootResponse(cmsEdgebootApiRequests, cmsEdgebootApiResponseWrapper));
+                            }
+
+                            if (cmsGuardianApiResponseWrapper.Data.Count > 0)
+                            {
+                                dto.AddRange(FilterBBGuardianResponse(cmsGuardianApiRequests, cmsGuardianApiResponseWrapper, mainGuardianItem));
                             }
                             #endregion
 
@@ -1062,6 +1124,18 @@ namespace ServiceAvailabilityAPI.Services
             return true;
         }
 
+        protected decimal calculateGuardianCost(decimal cost, decimal price)
+        {
+            decimal result = cost;
+
+            if (result > 0)
+            {
+                result = price * (result / 100);
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// Queries the CMS API for Guardian product details and updates the SQL database if specified.
         /// </summary>
@@ -1085,7 +1159,8 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
 
-            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
@@ -1112,20 +1187,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Response Filter
 
-                        #region Helper Functions
-                        decimal calculateCost(decimal cost, decimal price)
-                        {
-                            decimal result = cost;
-
-                            if (result > 0)
-                            {
-                                result = price * (result / 100);
-                            }
-
-                            return result;
-                        }
-                        #endregion
-
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
 
                         //Rule1:Product Name logic - filter out teleworker and other rules for ALL different carriers. 
@@ -1145,7 +1206,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (mainCostItem != null)
                             {
-                                mainCostItem.Cost = calculateCost(mainCostItem.Cost, mainService.Price);
+                                mainCostItem.Cost = calculateGuardianCost(mainCostItem.Cost, mainService.Price);
 
                                 cmsProductDetailsDtos.Remove(mainService);
 
@@ -1157,7 +1218,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     if (optionalCostItem != null)
                                     {
-                                        optionalCostItem.Cost = calculateCost(optionalCostItem.Cost, cmsProductDetailsDto.Price);
+                                        optionalCostItem.Cost = calculateGuardianCost(optionalCostItem.Cost, cmsProductDetailsDto.Price);
                                     }
                                     else
                                     {
@@ -1219,6 +1280,92 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (9fd9ed38-c4f9-4f78-8d9f-37c92bee71be) Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+
+            return true;
+        }
+
+        public async Task<bool> QueryCmsApiForGuardianDIAAddon(int quoteRequestLocationProductId, bool updateSql = true)
+        {
+            _logger.LogInformation("CMSService:QueryCmsApiFor Guardian DIA Addon ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+
+            var cmsApiRequests = new List<CmsApiRequest>();
+            try
+            {
+                cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
+                {
+                    var guardianDetails = cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCodeDesc) && x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var mainGuardianItem = guardianDetails.FirstOrDefault();
+                    cmsApiRequests.AddRange(BuildBroadbandGuardianAddon(guardianDetails));
+
+
+                    //RequestID
+                    List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
+
+                    cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Guardian");
+
+                    if (RequestDbId != -1 || cmsApiResponseWrapper != null)
+                    {
+
+                        #region Response Filter
+
+                        List<CmsApiResponse> dto = new List<CmsApiResponse>();
+
+                        dto.AddRange(FilterBBGuardianResponse(cmsApiRequests, cmsApiResponseWrapper, mainGuardianItem));
+
+                        if (dto.Count == 0)
+                        {
+                            _logger.LogInformation($"CMSService:QueryCmsApiFor Guardian DIA Addon ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                            return false;
+                        }
+                        #endregion
+
+                        cmsApiResponseWrapper.Data = dto;
+                        if (await _broadbandRepository.SaveCmsApiResponse(RequestDbId, cmsApiResponseWrapper))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedCMS.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            return true;
+                        }
+                        else //saved failed
+                        {
+                            return false;
+                        }
+                    }
+
+                    //No returned from CMS Api or save failed
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                    }
+
+                }
+                else
+                {
+                    _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
+                    //update status- Final 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (735f3267-800e-4b3e-a358-007396b3ac5a) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                return false;
+            }
+            catch (Exception ex)
+            {
+                cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a15935f5-7180-4cc7-8573-c7132022854b) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }

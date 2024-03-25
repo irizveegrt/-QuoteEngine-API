@@ -69,6 +69,8 @@ namespace EventBus.Messages.Events
         /// </returns>
         public string ProductType { get; set; }
 
+        public string ProductDesc { get; set; }
+
         /// <summary>
         /// Gets or sets the AccessType property. This property represents the type of access associated with the quote.
         /// </summary>
