@@ -256,14 +256,27 @@ namespace ServiceAvailabilityAPI.Services
                                         && s.index != _recordFilteredByIpQty.index);
                         }
 
-
+                        var _firstItem = _searchList.FirstOrDefault();
+                        var _optionalServicesArray = ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                        
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         if (_edgeBootDIA.Count > 0)
                         {
-                            var _edgeBootDescItem = _searchList.FirstOrDefault();
-                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();//: ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd
+                            var _edgeBootArray = _optionalServicesArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var _edgeBootProductID = _edgeBootArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                             _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID );
+
+                        }
+                        #endregion
+
+                        #region Gdn Bundle : DIA
+                        var _gdnDIA = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        if (_gdnDIA.Count > 0)
+                        {
+                            var _gdnArray = _optionalServicesArray.Where(x => x.Contains("gdn", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var _gdnProductID = _gdnArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            _gdnDIA.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
                         }
                         #endregion
@@ -529,8 +542,22 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    #region EdgeBoot Bundle : DIA ReadFlag = true
-                    if(item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        listPimSearch.Add(
+                           new PimSearch()
+                           {
+                               CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                               ProductFamily = "Access",
+                               AccessType = "ACCESS REMEDIATION",
+                               ProductCodeDesc = "Advanced Monitoring - Access",
+                               ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR")
+                           });
+                    }
+
+                #region EdgeBoot Bundle : DIA ReadFlag = true
+                var optionalServicesArray = ((string[])((dynamic)item).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                     {
                         //5. Main Service (Default)
                         listPimSearch.Add(
@@ -562,8 +589,10 @@ namespace ServiceAvailabilityAPI.Services
                             });
 
                         // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                        var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
-                        if(_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
+
+                        var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                        var _edgeBootArray = edgebootIndex.Split("||");
+                        if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
                         {
                             listPimSearch.Add(new PimSearch()
                             {
@@ -1662,7 +1691,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productType.Equals("Professional Service", StringComparison.InvariantCultureIgnoreCase)
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
