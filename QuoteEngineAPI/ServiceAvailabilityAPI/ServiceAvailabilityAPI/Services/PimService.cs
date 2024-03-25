@@ -256,14 +256,27 @@ namespace ServiceAvailabilityAPI.Services
                                         && s.index != _recordFilteredByIpQty.index);
                         }
 
-
+                        var _firstItem = _searchList.FirstOrDefault();
+                        var _optionalServicesArray = ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                        
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         if (_edgeBootDIA.Count > 0)
                         {
-                            var _edgeBootDescItem = _searchList.FirstOrDefault();
-                            var _edgeBootProductID = ((string[])((dynamic)_edgeBootDescItem).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries)).LastOrDefault();//: ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd
+                            var _edgeBootArray = _optionalServicesArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var _edgeBootProductID = _edgeBootArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                             _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID );
+
+                        }
+                        #endregion
+
+                        #region Gdn Bundle : DIA
+                        var _gdnDIA = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                        if (_gdnDIA.Count > 0)
+                        {
+                            var _gdnArray = _optionalServicesArray.Where(x => x.Contains("gdn", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var _gdnProductID = _gdnArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                            _gdnDIA.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
                         }
                         #endregion
@@ -529,8 +542,22 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    #region EdgeBoot Bundle : DIA ReadFlag = true
-                    if(item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        listPimSearch.Add(
+                           new PimSearch()
+                           {
+                               CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                               ProductFamily = "Access",
+                               AccessType = "ACCESS REMEDIATION",
+                               ProductCodeDesc = "Advanced Monitoring - Access",
+                               ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR")
+                           });
+                    }
+
+                #region EdgeBoot Bundle : DIA ReadFlag = true
+                var optionalServicesArray = ((string[])((dynamic)item).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                     {
                         //5. Main Service (Default)
                         listPimSearch.Add(
@@ -562,8 +589,10 @@ namespace ServiceAvailabilityAPI.Services
                             });
 
                         // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                        var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
-                        if(_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
+
+                        var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                        var _edgeBootArray = edgebootIndex.Split("||");
+                        if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
                         {
                             listPimSearch.Add(new PimSearch()
                             {
@@ -1057,6 +1086,7 @@ namespace ServiceAvailabilityAPI.Services
                 int countPimCall = 0;
 
                 var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+                var optionalServicesArray = item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries);
 
                 string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
 
@@ -1225,8 +1255,25 @@ namespace ServiceAvailabilityAPI.Services
 
                     //5: Edgeboot bundle
                     AddEdgeBoot();
+                    AddGdn();
+                    
 
-                    #region EdgeBoot Bundle : BB 
+                    #region BB Bundles
+                    void AddGdn()
+                    {
+                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            listPimSearch.Add(
+                               new PimSearch()
+                               {
+                                   CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                   ProductFamily = "Broadband",
+                                   AccessType = "ACCESS REMEDIATION",
+                                   ProductCodeDesc = "Advanced Monitoring - Access",
+                                   ContractTerm = _term
+                               });
+                        }
+                    }
                     void AddEdgeBoot()
                     {
                         if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
@@ -1263,7 +1310,8 @@ namespace ServiceAvailabilityAPI.Services
                                 });
 
                             // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                            var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
+                            var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                            var _edgeBootArray = edgebootIndex.Split("||");
                             if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
                             {
                                 listPimSearch.Add(new PimSearch()
@@ -1313,6 +1361,7 @@ namespace ServiceAvailabilityAPI.Services
                 int countPimCall = 0;
 
                 var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+                var optionalServicesArray = item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries);
 
                 //ATT : RuleNo_BB002 
 
@@ -1396,6 +1445,19 @@ namespace ServiceAvailabilityAPI.Services
                         // ProductAlias = null : Filter in Response
                     });
 
+                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    listPimSearch.Add(
+                       new PimSearch()
+                       {
+                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                           ProductFamily = "Broadband",
+                           AccessType = "ACCESS REMEDIATION",
+                           ProductCodeDesc = "Advanced Monitoring - Access",
+                           ContractTerm = _term
+                       });
+                }
+
                 //5: Edgeboot bundle
                 #region EdgeBoot Bundle : BB 
                 if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
@@ -1432,7 +1494,8 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                    var _edgeBootArray = ((string[])((dynamic)item).ProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries));
+                    var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                    var _edgeBootArray = edgebootIndex.Split("||");
                     if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
                     {
                         listPimSearch.Add(new PimSearch()
@@ -1628,7 +1691,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                     && s.productDesc?.ToUpper() != "MANAGED PDU"
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -1688,13 +1751,14 @@ namespace ServiceAvailabilityAPI.Services
                                 && s.index != _recordFilteredByProductModem.index);
 
                     }
+                    var productDescArray = connectedResponse.ProductDesc.Split(",", StringSplitOptions.TrimEntries);
 
                     //5 EdgeBoot Bundle :BB - Update externalQuoteLocationProductID and Remove Duplicates
                     #region EdgeBoot Bundle : BB
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -1706,6 +1770,21 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
                     #endregion
+
+                    var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    if (_gdnList.Count > 0)
+                    {
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("gdn", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+
+                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
+                        var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        var _remove = _gdnList.Except(_gdnByPT.ToList());
+                        foreach (var item in _remove)
+                            pimResponseData.RemoveAll(s => s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
+
+                    }
 
                     #endregion
 
@@ -1936,7 +2015,7 @@ namespace ServiceAvailabilityAPI.Services
                             //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                             pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
                                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                     && s.productDesc?.ToUpper() != "MANAGED PDU"
+                                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productType.Equals("Professional Service", StringComparison.InvariantCultureIgnoreCase)
                                     );
 
                         }
@@ -2002,13 +2081,13 @@ namespace ServiceAvailabilityAPI.Services
                                 );
                     }
 
-
+                    var productDescArray = connectedResponse.ProductDesc.Split(",", StringSplitOptions.TrimEntries);
                     //5 EdgeBoot Bundle :BB
                     #region EdgeBoot Bundle : BB
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = connectedResponse.ProductDesc.ToString(); //: ProductDec = edgeboot||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -2021,6 +2100,21 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
+                    var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    if (_gdnList.Count > 0)
+                    {
+                        
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("gdn", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+
+                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
+                        var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        var _remove = _gdnList.Except(_gdnByPT.ToList());
+                        foreach (var item in _remove)
+                            pimResponseData.RemoveAll(s => s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
+
+                    }
 
                     #endregion
 
@@ -3334,6 +3428,143 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}");
+            }
+            return _pimResponse;
+        }
+
+        /// <summary>
+        /// Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+        /// <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
+        /// <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+        /// <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
+        /// <param name="carrier">The carrier for the internet service.</param>
+        /// <param name="stateCode">The state code of the service location.</param>
+        /// <param name="country">The country of the service location.</param>
+        /// <returns>A <see cref="Task{PimResponse}"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
+        /// <remarks>
+        /// This method performs several key operations:
+        /// - Updates the quote detail status to <c>ProductandPricingPending</c>.
+        /// - Constructs a search query for the PIM API based on the provided parameters.
+        /// - Submits the query to the PIM API and processes the response.
+        /// - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
+        /// - Converts currency from CAD to USD if necessary, based on the response data.
+        /// - Saves the request and response data to the database.
+        /// This method handles <see cref="NullReferenceException"/> and <see cref="Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
+        /// </remarks>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+        /// <exception cref="Exception">Thrown when an unexpected error occurs during the operation.</exception>
+        public async Task<PimResponse> QueryForEpikGrid(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string carrier, string stateCode, string country)
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForEpikGrid QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            try
+            {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                List<PimSearch> _pimSearchList = new();
+
+                int countPimCall = 0;
+
+                var _term = term == null ? null
+                            : term.ToLower().Contains("mtm")
+                            ? term.ToUpper() : string.Concat(term.Trim(), " YR");
+
+                // MRC
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
+                    ProductDesc = "DIA",
+                    ProductFamily = "Access",
+                    AccessType = "GE Tail",
+                    ProductDetail1 = "Monthly Service",
+                    ContractTerm = _term
+                });
+                
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response EpikGrid");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    // Get the cheapest record without errors
+                    List<PimProduct> pimResponseData = new List<PimProduct>() { _pimResponse.data.Where(x => !x.hasErrors).OrderBy(x => x.price).ToList().FirstOrDefault() };
+
+                    #region Response Filter 
+
+                    if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
+                    {
+                        decimal cadToUsdRate = await _currencyRepository.GetCADToUSDRate();
+                        if (cadToUsdRate > 0)
+                        {
+                            foreach (var item in pimResponseData.Where(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                            {
+                                if (item.price != null && item.price > 0)
+                                {
+                                    item.price = item.price / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_wholesale != null && item.price_wholesale > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale / ((float)cadToUsdRate);
+                                }
+
+                                if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
+                                }
+                            }
+                        }
+                    }
+
+                    #endregion
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                            RequestDbId,
+                                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
+                                            );
+
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+
+                }
+                else
+                {
+                    //Update status
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+
+                    _pimResponse = null;
+                    //comment = "PIM " + "Failed";
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+
+                }
+                #endregion
+
+            }
+            catch (NullReferenceException ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3c0fd93e-8396-4a53-88fe-473a19e48b9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                //Update status
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (7d20895d-bd99-4297-869a-9f96b40bd937) Exception: {ex.Message}");
             }
             return _pimResponse;
         }
@@ -5522,61 +5753,18 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "MOBILE SECURITY/COMPLIANCE",
                         //Fixed = "Y"
                     });
+                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Wireless GDN BB", StringComparer.InvariantCultureIgnoreCase)))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        AccessType = "ACCESS REMEDIATION",
+                        ProductCodeDesc = "Advanced Monitoring – Wireless Broadband/IoT Access",
+                        ContractTerm = "3 YR"
+                    });
             }
 
             return _pimSearchList;
-        }
-
-        /// <summary>
-        /// Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
-        /// </summary>
-        /// <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-        /// <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
-        /// <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
-        /// <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
-        /// <remarks>
-        /// Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
-        /// The method uses a series of conditional checks to determine the correct vendor identifier to return.
-        /// </remarks>
-        protected string MobilityTranslateVendor(string _simCarrierName, string accessType, bool IsOptionalService = false)
-        {
-            string _vendor = string.Empty;
-
-            _simCarrierName = _simCarrierName.ToUpper();
-
-            if (IsOptionalService)
-            {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
-                   : _simCarrierName.Contains("VERIZON", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("GRANITE WIRELESS - VZW", StringComparison.InvariantCultureIgnoreCase) ? "VPP"
-                   : _simCarrierName == "TMOBILE" ? "TMOBILE"
-                   : _simCarrierName;
-
-                return _vendor;
-            }
-
-            if (accessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
-            {
-                _vendor = _simCarrierName == "ATT" ? "APEX"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
-                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
-                    : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
-            }
-            else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
-            {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
-                    : _simCarrierName;
-            }
-            else if (accessType == "Wireless Broadband")
-            {
-                _vendor = _simCarrierName == "ATT" ? "APEX"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                    //no TMobile for Wirless BB
-                    : _simCarrierName;
-            }
-
-            return _vendor;
         }
 
         /// <summary>
@@ -5647,7 +5835,69 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
+            if (FilterResponse_OptionalService_AddExternalID("Wireless GDN BB", "MANAGED SERVICES", pimResponseData))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "MANAGED SERVICES" && c.productCodeDesc == "Advanced Monitoring – Wireless Broadband/IoT Access").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productDetail1 == "MANAGED SERVICES" && p.productCodeDesc == "Advanced Monitoring – Wireless Broadband/IoT Access" && p.index != selectedIndex.index);
+                }
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+        /// </summary>
+        /// <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+        /// <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+        /// <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+        /// <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+        /// <remarks>
+        /// Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+        /// The method uses a series of conditional checks to determine the correct vendor identifier to return.
+        /// </remarks>
+        protected string MobilityTranslateVendor(string _simCarrierName, string accessType, bool IsOptionalService = false)
+        {
+            string _vendor = string.Empty;
+
+            _simCarrierName = _simCarrierName.ToUpper();
+
+            if (IsOptionalService)
+            {
+                _vendor = _simCarrierName == "ATT" ? "EOD"
+                   : _simCarrierName.Contains("VERIZON", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("GRANITE WIRELESS - VZW", StringComparison.InvariantCultureIgnoreCase) ? "VPP"
+                   : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                   : _simCarrierName;
+
+                return _vendor;
+            }
+
+            if (accessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
+            {
+                _vendor = _simCarrierName == "ATT" ? "APEX"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
+                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
+                    : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
+            }
+            else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
+            {
+                _vendor = _simCarrierName == "ATT" ? "EOD"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                    : _simCarrierName;
+            }
+            else if (accessType == "Wireless Broadband")
+            {
+                _vendor = _simCarrierName == "ATT" ? "APEX"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                    //no TMobile for Wirless BB
+                    : _simCarrierName;
+            }
+
+            return _vendor;
         }
 
         /// <summary>
@@ -6394,7 +6644,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (countPimCall)), //e.g xxxxx-000
                         ProductFamily = "Wireless Mobility",
                         VendorName = "Granite",
-                        ContractTerm = _term,
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : _term, // US# 95031
                         ProductCodeDesc = "Granite Unmatched Router"
                     });
                 }

@@ -7305,7 +7305,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -7318,6 +7318,7 @@
             <param name="country">US or Canada</param>
             <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
             <param name="isEpikBB">Determing which PIM calls to do</param>
+            <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -28526,6 +28527,31 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
+            <param name="carrier">The carrier for the internet service.</param>
+            <param name="stateCode">The state code of the service location.</param>
+            <param name="country">The country of the service location.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task`1"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
+            <remarks>
+            This method performs several key operations:
+            - Updates the quote detail status to <c>ProductandPricingPending</c>.
+            - Constructs a search query for the PIM API based on the provided parameters.
+            - Submits the query to the PIM API and processes the response.
+            - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
+            - Converts currency from CAD to USD if necessary, based on the response data.
+            - Saves the request and response data to the database.
+            This method handles <see cref="T:System.NullReferenceException"/> and <see cref="T:System.Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the operation.</exception>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
             <summary>
             Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
@@ -28722,19 +28748,6 @@
             Each found service results in a PimSearch object being added to the returned list.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
-            <summary>
-            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
-            </summary>
-            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
-            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
-            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
-            <remarks>
-            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
-            The method uses a series of conditional checks to determine the correct vendor identifier to return.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterMobilityOptionalPIMResponse(System.Collections.Generic.List{System.String},System.Collections.Generic.List{QE.Business.Entities.PimProduct}@,System.String,System.String)">
             <summary>
             Filters the PIM response data for mobility optional services, ensuring only relevant products are included.
@@ -28748,6 +28761,19 @@
             The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services 
             and uses its output to execute conditional filtering on the response data. It aims to narrow down responses 
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+            <summary>
+            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+            </summary>
+            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+            <remarks>
+            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+            The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB)">
