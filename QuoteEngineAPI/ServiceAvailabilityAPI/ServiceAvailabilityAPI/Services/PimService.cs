@@ -5659,61 +5659,18 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "MOBILE SECURITY/COMPLIANCE",
                         //Fixed = "Y"
                     });
+                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Wireless GDN BB", StringComparer.InvariantCultureIgnoreCase)))
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        AccessType = "ACCESS REMEDIATION",
+                        ProductCodeDesc = "Advanced Monitoring – Wireless Broadband/IoT Access",
+                        ContractTerm = "3 YR"
+                    });
             }
 
             return _pimSearchList;
-        }
-
-        /// <summary>
-        /// Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
-        /// </summary>
-        /// <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-        /// <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
-        /// <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
-        /// <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
-        /// <remarks>
-        /// Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
-        /// The method uses a series of conditional checks to determine the correct vendor identifier to return.
-        /// </remarks>
-        protected string MobilityTranslateVendor(string _simCarrierName, string accessType, bool IsOptionalService = false)
-        {
-            string _vendor = string.Empty;
-
-            _simCarrierName = _simCarrierName.ToUpper();
-
-            if (IsOptionalService)
-            {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
-                   : _simCarrierName.Contains("VERIZON", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("GRANITE WIRELESS - VZW", StringComparison.InvariantCultureIgnoreCase) ? "VPP"
-                   : _simCarrierName == "TMOBILE" ? "TMOBILE"
-                   : _simCarrierName;
-
-                return _vendor;
-            }
-
-            if (accessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
-            {
-                _vendor = _simCarrierName == "ATT" ? "APEX"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
-                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
-                    : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
-            }
-            else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
-            {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
-                    : _simCarrierName;
-            }
-            else if (accessType == "Wireless Broadband")
-            {
-                _vendor = _simCarrierName == "ATT" ? "APEX"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
-                    //no TMobile for Wirless BB
-                    : _simCarrierName;
-            }
-
-            return _vendor;
         }
 
         /// <summary>
@@ -5784,7 +5741,69 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
+            if (FilterResponse_OptionalService_AddExternalID("Wireless GDN BB", "MANAGED SERVICES", pimResponseData))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productDetail1 == "MANAGED SERVICES" && c.productCodeDesc == "Advanced Monitoring – Wireless Broadband/IoT Access").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productDetail1 == "MANAGED SERVICES" && p.productCodeDesc == "Advanced Monitoring – Wireless Broadband/IoT Access" && p.index != selectedIndex.index);
+                }
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+        /// </summary>
+        /// <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+        /// <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+        /// <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+        /// <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+        /// <remarks>
+        /// Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+        /// The method uses a series of conditional checks to determine the correct vendor identifier to return.
+        /// </remarks>
+        protected string MobilityTranslateVendor(string _simCarrierName, string accessType, bool IsOptionalService = false)
+        {
+            string _vendor = string.Empty;
+
+            _simCarrierName = _simCarrierName.ToUpper();
+
+            if (IsOptionalService)
+            {
+                _vendor = _simCarrierName == "ATT" ? "EOD"
+                   : _simCarrierName.Contains("VERIZON", StringComparison.InvariantCultureIgnoreCase) || _simCarrierName.Contains("GRANITE WIRELESS - VZW", StringComparison.InvariantCultureIgnoreCase) ? "VPP"
+                   : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                   : _simCarrierName;
+
+                return _vendor;
+            }
+
+            if (accessType == "Voice") //product.AccessType = Voice: Cellular - Smartphone and BasicPhone
+            {
+                _vendor = _simCarrierName == "ATT" ? "APEX"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "READY WIRELESS"
+                    : _simCarrierName == "TMOBILE" ? "TMOBILE@WORK"
+                    : _simCarrierName; //e.g "GRANITE WIRELESS - VZW"
+            }
+            else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
+            {
+                _vendor = _simCarrierName == "ATT" ? "EOD"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                    : _simCarrierName == "TMOBILE" ? "TMOBILE"
+                    : _simCarrierName;
+            }
+            else if (accessType == "Wireless Broadband")
+            {
+                _vendor = _simCarrierName == "ATT" ? "APEX"
+                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                    //no TMobile for Wirless BB
+                    : _simCarrierName;
+            }
+
+            return _vendor;
         }
 
         /// <summary>
