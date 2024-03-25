@@ -6739,11 +6739,11 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (_pimResponse.status == "success")
                 {
-                    List<PimProduct> pimResponseData = _pimResponse.data.Where(x => !x.hasErrors).ToList();
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                     #region Response Filter 
 
-                    pimResponseData.RemoveAll(x =>
+                    pimResponseData.RemoveAll(x => !string.IsNullOrEmpty(x.productCodeDesc) && !string.IsNullOrEmpty(x.compatibleServiceProviderName) &&
                         (
                         x.productCodeDesc.Equals("Granite Unmatched Tablet", StringComparison.InvariantCultureIgnoreCase) || 
                         x.productCodeDesc.Equals("Granite Unmatched Router", StringComparison.InvariantCultureIgnoreCase)
