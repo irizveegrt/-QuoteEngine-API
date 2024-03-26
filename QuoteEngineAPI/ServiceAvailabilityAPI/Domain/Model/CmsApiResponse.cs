@@ -178,8 +178,14 @@ namespace Domain.Model
         /// </summary>
         public string CostUnit { get; set; }
 
-        public string ContractName {  get; set; }  
+        /// <summary>
+        /// The contract name for the cost record
+        /// </summary>
+        public string ContractName {  get; set; }
 
+        /// <summary>
+        /// Contract type for the cost record
+        /// </summary>
         public string ContractType { get; set; }
 
         /// <summary>
