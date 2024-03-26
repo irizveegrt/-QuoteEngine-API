@@ -257,8 +257,8 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         var _firstItem = _searchList.FirstOrDefault();
-                        var _optionalServicesArray = ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
-                        
+                        string[] _optionalServicesArray = !string.IsNullOrEmpty(_firstItem.ProductDesc) ? ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)) : System.Array.Empty<string>();
+
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         if (_edgeBootDIA.Count > 0)
@@ -556,7 +556,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                 #region EdgeBoot Bundle : DIA ReadFlag = true
-                var optionalServicesArray = ((string[])((dynamic)item).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc) ? ((string[])((dynamic)item).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)) : System.Array.Empty<string>();
                     if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc!=null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                     {
                         //5. Main Service (Default)
@@ -589,24 +589,26 @@ namespace ServiceAvailabilityAPI.Services
                             });
 
                         // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-
                         var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
-                        var _edgeBootArray = edgebootIndex.Split("||");
-                        if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >=2 )
+                        if (edgebootIndex != null)
                         {
-                            listPimSearch.Add(new PimSearch()
+                            var _edgeBootArray = edgebootIndex.Split("||");
+                            if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
                             {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                ProductFamily = "Access",
-                                ProductType = "Professional Service",
-                                ProductGroup = "MANAGED SERVICE",
-                                AccessType = "ACCESS REMEDIATION",
-                                ProductDesc = "Managed PDU",
-                                ProductDetail1 = "MANAGED SERVICES",
-                                ProductCodeDesc = "EDGEBOOT PORT",
-                                ContractTerm = "3 YR"
-                            });
-                        }
+                                listPimSearch.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "Access",
+                                    ProductType = "Professional Service",
+                                    ProductGroup = "MANAGED SERVICE",
+                                    AccessType = "ACCESS REMEDIATION",
+                                    ProductDesc = "Managed PDU",
+                                    ProductDetail1 = "MANAGED SERVICES",
+                                    ProductCodeDesc = "EDGEBOOT PORT",
+                                    ContractTerm = "3 YR"
+                                });
+                            }
+                        }                        
                     }
                     #endregion
                 }
@@ -1086,7 +1088,7 @@ namespace ServiceAvailabilityAPI.Services
                 int countPimCall = 0;
 
                 var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
-                var optionalServicesArray = item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries);
+                string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc) ? item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries) : System.Array.Empty<string>();
 
                 string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
 
@@ -1311,23 +1313,27 @@ namespace ServiceAvailabilityAPI.Services
 
                             // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
                             var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
-                            var _edgeBootArray = edgebootIndex.Split("||");
-                            if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
+                            
+                            if (edgebootIndex != null)
                             {
-                                listPimSearch.Add(new PimSearch()
+                                var _edgeBootArray = edgebootIndex.Split("||");
+                                if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
                                 {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "Access", // Bug 74466 "BROADBAND",
-                                    ProductType = "Professional Service",
-                                    ProductGroup = "MANAGED SERVICE",
-                                    AccessType = "ACCESS REMEDIATION",
-                                    ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "MANAGED SERVICES",
-                                    ProductCodeDesc = "EDGEBOOT PORT",
-                                    ContractTerm = "3 YR",
-                                    Country = item.Country
-                                });
-                            }
+                                    listPimSearch.Add(new PimSearch()
+                                    {
+                                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                        ProductFamily = "Access", // Bug 74466 "BROADBAND",
+                                        ProductType = "Professional Service",
+                                        ProductGroup = "MANAGED SERVICE",
+                                        AccessType = "ACCESS REMEDIATION",
+                                        ProductDesc = "Managed PDU",
+                                        ProductDetail1 = "MANAGED SERVICES",
+                                        ProductCodeDesc = "EDGEBOOT PORT",
+                                        ContractTerm = "3 YR",
+                                        Country = item.Country
+                                    });
+                                }
+                            }                            
                         }
                     }
                     #endregion
