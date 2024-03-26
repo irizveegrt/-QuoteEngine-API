@@ -1696,8 +1696,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
-                     s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)
+                     s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
+                     && s.productDesc?.ToUpper() != "MANAGED PDU"  && s.productCodeDesc?.ToUpper() != "ADVANCED MONITORING - ACCESS"
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -2019,10 +2019,10 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
-                            pimResponseData.RemoveAll(s => //s.productType == "Service" && s.productDetail2 == "MONTHLY SERVICE" &&
-                                     s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productType.Equals("Professional Service", StringComparison.InvariantCultureIgnoreCase)
-                                    );
+                            pimResponseData.RemoveAll(s =>
+                                s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
+                                && s.productDesc?.ToUpper() != "MANAGED PDU" && s.productCodeDesc?.ToUpper() != "ADVANCED MONITORING - ACCESS"
+                            );
 
                         }
                     }                    
