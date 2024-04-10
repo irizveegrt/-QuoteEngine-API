@@ -6650,7 +6650,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (countPimCall)), //e.g xxxxx-000
                         ProductFamily = "Wireless Mobility",
                         VendorName = "Granite",
-                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) ? "1 YR" : _term, // US# 95031
+                        ContractTerm = _term,
                         ProductCodeDesc = "Granite Unmatched Router"
                     });
                 }
@@ -6675,7 +6675,9 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Equipment",
                         ProductCode = product.MobilityDevice,
-                        ContractTerm = _term,
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.MobilityDevice.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
+                                                        ? "1 YR" 
+                                                        : _term, // US# 95031
                     });
                 }
                 #endregion
