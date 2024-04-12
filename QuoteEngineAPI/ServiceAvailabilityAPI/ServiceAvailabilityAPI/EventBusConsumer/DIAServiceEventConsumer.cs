@@ -176,7 +176,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }
@@ -293,7 +293,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }
@@ -410,7 +410,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }
