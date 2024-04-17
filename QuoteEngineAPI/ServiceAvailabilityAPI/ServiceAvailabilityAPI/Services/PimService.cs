@@ -6675,7 +6675,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Equipment",
                         ProductCode = product.MobilityDevice,
-                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.MobilityDevice.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
                                                         ? "1 YR" 
                                                         : _term, // US# 95031
                     });
