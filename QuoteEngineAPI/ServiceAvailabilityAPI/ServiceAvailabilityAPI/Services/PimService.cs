@@ -2584,8 +2584,11 @@ namespace ServiceAvailabilityAPI.Services
                     //2. Find IP Block IPQuantity - lower than or equal
                     #region Filter by IPQuantity - lower than or equal (1,5,16)
                     var _multipleRecordsIPqty = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
-                                                        && r.hasErrors == false).ToList();
+                                                    .Where(r =>
+                                                        r.hasErrors == false &&
+                                                        !string.IsNullOrEmpty(r.productType) && !string.IsNullOrEmpty(r.productDetail2) &&
+                                                        r.productType.Equals("FEATURE", StringComparison.InvariantCultureIgnoreCase) && r.productDetail2.Equals("IP BLOCK", StringComparison.InvariantCultureIgnoreCase)
+                                                    ).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
