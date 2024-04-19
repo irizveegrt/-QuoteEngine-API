@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredByIpQty != null)
                                 pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == "GRANITE"
                                         && s.hasErrors == false
-                                        && s.callerQueryId != _recordFilteredByIpQty.callerQueryId);
+                                        && s.index != _recordFilteredByIpQty.index);
                         }
 
                         var _firstItem = _searchList.FirstOrDefault();
