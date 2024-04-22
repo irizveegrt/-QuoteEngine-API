@@ -2324,7 +2324,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "Emulated POTS",
                     ProductCodeDesc = "Merged Voice - Emulated POTS",
                     ProductDetail1 = "Subscriber",
-                    ProductCode = "VP-BG-EPOTS-001",
+                    ProductCode = "VP-BG-EPOTS-002",
                     ContractTerm = _A3Term,
                     //IPQuantity : item.A3IpQuantity or lower than this
                 };
@@ -2601,8 +2601,11 @@ namespace ServiceAvailabilityAPI.Services
                     //2. Find IP Block IPQuantity - lower than or equal
                     #region Filter by IPQuantity - lower than or equal (1,5,16)
                     var _multipleRecordsIPqty = pimResponseData
-                                                    .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
-                                                        && r.hasErrors == false).ToList();
+                                                    .Where(r =>
+                                                        r.hasErrors == false &&
+                                                        !string.IsNullOrEmpty(r.productType) && !string.IsNullOrEmpty(r.productDetail2) &&
+                                                        r.productType.Equals("FEATURE", StringComparison.InvariantCultureIgnoreCase) && r.productDetail2.Equals("IP BLOCK", StringComparison.InvariantCultureIgnoreCase)
+                                                    ).ToList();
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
@@ -3830,7 +3833,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "SERVICE",
                     ProductDesc = "EMULATED POTS",
                     ProductDetail1 = "SUBSCRIBER",
-                    ProductCode = "VP-BG-EPOTS-001",
+                    ProductCode = "VP-BG-EPOTS-002",
                     ContractTerm = _term
                 });
 
@@ -3844,7 +3847,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- Local Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UL-001",
+                        ProductCode = "VP-BG-EP-UL-002",
                         ContractTerm = _term
                     });
 
@@ -3859,7 +3862,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- LD Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-ULD-001",
+                        ProductCode = "VP-BG-EP-ULD-002",
                         ContractTerm = _term
                     });
 
@@ -3873,7 +3876,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- Domestic Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UD-001",
+                        ProductCode = "VP-BG-EP-ULD-002",
                         ContractTerm = _term
                     });
 
@@ -5312,7 +5315,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "HOSTED PBX",
                     ProductCodeDesc = "Multi-Line Hunt Group Pilot",
                     ProductDetail1 = "MLHG",
-                    ProductCode = "VP-BG-HPBX-MLHG-001"
+                    ProductCode = "VP-BG-HPBX-MLHG-002"
                 };
         }
         #endregion
@@ -5510,7 +5513,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "SIP Bursting",
                             ProductDetail1 = "USAGE",
                             ProductDetail2 = "BURSTING",
-                            ProductCode = "VP-PBX-BST-BUR-001",
+                            ProductCode = "VP-PBX-BST-BUR-002",
                             ContractTerm = _term
                         });
 
@@ -6709,7 +6712,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Equipment",
                         ProductCode = product.MobilityDevice,
-                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.MobilityDevice.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
+                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
                                                         ? "1 YR" 
                                                         : _term, // US# 95031
                     });
