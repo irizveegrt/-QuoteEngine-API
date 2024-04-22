@@ -2324,7 +2324,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "Emulated POTS",
                     ProductCodeDesc = "Merged Voice - Emulated POTS",
                     ProductDetail1 = "Subscriber",
-                    ProductCode = "VP-BG-EPOTS-001",
+                    ProductCode = "VP-BG-EPOTS-002",
                     ContractTerm = _A3Term,
                     //IPQuantity : item.A3IpQuantity or lower than this
                 };
@@ -3830,7 +3830,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductType = "SERVICE",
                     ProductDesc = "EMULATED POTS",
                     ProductDetail1 = "SUBSCRIBER",
-                    ProductCode = "VP-BG-EPOTS-001",
+                    ProductCode = "VP-BG-EPOTS-002",
                     ContractTerm = _term
                 });
 
@@ -3844,7 +3844,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- Local Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UL-001",
+                        ProductCode = "VP-BG-EP-UL-002",
                         ContractTerm = _term
                     });
 
@@ -3859,7 +3859,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- LD Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-ULD-001",
+                        ProductCode = "VP-BG-EP-ULD-002",
                         ContractTerm = _term
                     });
 
@@ -3873,7 +3873,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EMULATED POTS",
                         ProductCodeDesc = "Merged Voice- Domestic Unlimited Usage",
                         ProductDetail1 = "USAGE",
-                        ProductCode = "VP-BG-EP-UD-001",
+                        ProductCode = "VP-BG-EP-ULD-002",
                         ContractTerm = _term
                     });
 
@@ -5312,7 +5312,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "HOSTED PBX",
                     ProductCodeDesc = "Multi-Line Hunt Group Pilot",
                     ProductDetail1 = "MLHG",
-                    ProductCode = "VP-BG-HPBX-MLHG-001"
+                    ProductCode = "VP-BG-HPBX-MLHG-002"
                 };
         }
         #endregion
@@ -5510,7 +5510,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "SIP Bursting",
                             ProductDetail1 = "USAGE",
                             ProductDetail2 = "BURSTING",
-                            ProductCode = "VP-PBX-BST-BUR-001",
+                            ProductCode = "VP-PBX-BST-BUR-002",
                             ContractTerm = _term
                         });
 
