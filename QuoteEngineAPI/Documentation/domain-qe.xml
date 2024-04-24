@@ -1386,6 +1386,11 @@
             Gets or sets the access type of the product.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product_DB.AccessType2">
+            <summary>
+            Gets or sets the access type of the product.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.Product_DB.DownloadCircuitSpeedinMbps">
             <summary>
             Gets or sets the download speed of the product in Mbps.

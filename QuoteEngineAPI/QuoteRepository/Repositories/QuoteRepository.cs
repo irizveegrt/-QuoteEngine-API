@@ -1156,6 +1156,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							ProductFamily = item.ProductFamily,
 							ProductType = item.ProductType,
 							AccessType = item.AccessType,
+                            AccessType2 = item.AccessType2,
 							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
 							DisplaySpeed = item.DisplaySpeed,
