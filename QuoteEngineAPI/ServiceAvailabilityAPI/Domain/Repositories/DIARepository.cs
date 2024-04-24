@@ -483,18 +483,24 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase):
 					return "ATT";
 
-				case string s when s.StartsWith("Comcast", StringComparison.InvariantCultureIgnoreCase):
-					return "Comcast";
+				case string s when s.StartsWith("Alta", StringComparison.InvariantCultureIgnoreCase):
+					return "Alta Fiber";
 
-				case string s when s.StartsWith("Cox",StringComparison.InvariantCultureIgnoreCase):
+                case string s when s.StartsWith("Comcast", StringComparison.InvariantCultureIgnoreCase):
+                    return "Comcast";
+
+                case string s when s.StartsWith("Cox",StringComparison.InvariantCultureIgnoreCase):
 					return "COX";
 
 				case "Consolidated Legacy":
 				case "FairPoint":
 				case "Consolidated Communications":
 					return "CONSOLIDATED";
-				
-				case string s when s.StartsWith("Beyond Reach", StringComparison.InvariantCultureIgnoreCase):
+
+                case "FairPoint PRI":
+                    return "FAIRPOINT";
+
+                case string s when s.StartsWith("Beyond Reach", StringComparison.InvariantCultureIgnoreCase):
 					return "BEYONDREACH";
 
 				case string s when s.StartsWith("Frontier", StringComparison.InvariantCultureIgnoreCase):
@@ -554,7 +560,16 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("C Spire", StringComparison.InvariantCultureIgnoreCase):
 					return "CSPIRE";
 
-				default:
+                case string s when s.StartsWith("Shaw", StringComparison.InvariantCultureIgnoreCase):
+                    return "SHAW";
+
+                case string s when s.StartsWith("Uniti", StringComparison.InvariantCultureIgnoreCase):
+                    return "UNITI";
+
+                case string s when s.StartsWith("Zayo", StringComparison.InvariantCultureIgnoreCase):
+                    return "ZAYO";
+
+                default:
 					return providerName.ToUpper();
 			} 
         }
@@ -566,9 +581,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>	
 		public string DoMapVendorToGrtNewtork(string providerName)
 		{
-			List<string> strOnNet = new List<string>() { "Alpheus", "Altice", "Arvig", "AT&T ASE", "AT&T Blitz", "AT&T Promo Tier", "Atlantic Broadband", "Bell Canada", "C Spire", "CenturyLink MOE", "CenturyLink+", "Cincinnati Bell", "Comcast Fiber", "Comcast HFC", "Consolidated Legacy", "Cox", "Cox HFC", "Crown Castle", "Everstream", "FairPoint", "FiberLight", "FirstLight", "Frontier - EPATH", "Granite Fiber", "Granite Grid", "Hargray", "IndaTel", "Level 3 (TWT)", "Lightpath", "LS Networks", "Mediacom", "MetroNet", "Midco", "Midco HFC", "Pilot Fiber", "Rogers", "Rogers - HFC", "Segra", "Shaw - EoD", "Shentel", "Sparklight", "Spectrum", "SPECTRUM FIA", "Telus", "Uniti", "UNITI DIA", "UPN", "Verizon", "Verizon TLS", "Wave", "WOW HFC", "WOW!", "Zayo", "Ziply" };
+			List<string> strOnNet = new List<string>() { "Alpheus", " AltaFiber", "Altice", "Arvig", "AT&T ASE", "AT&T Blitz", "AT&T Promo Tier", "Atlantic Broadband", "Bell Canada", "Comcast Fiber", "Comcast HFC", "Consolidated Legacy", "Cox", "Cox HFC", "Crown Castle", "C Spire", "CenturyLink MOE", "CenturyLink+", "Cincinnati Bell", , "Everstream", "FairPoint", "FiberLight", "FirstLight", "Frontier - EPATH", "Granite Fiber", "Granite Grid", "Hargray", "IndaTel", "Level 3 (TWT)", "Lightpath", "Logix", "LS Networks", "Mediacom", "MetroNet", "Midco", "Midco HFC", "Pilot Fiber", "Rogers", "Rogers - HFC", "Segra", "Shaw - EoD", "Shentel", "Sparklight", "Spectrum", "Telus", "Uniti", "UPN", "Verizon", "Verizon TLS", "Vyve", "Wave", "Windstream", "Windstream API", "WOW HFC", "WOW!", "Zayo", "Ziply" };
 
-			List<string> strOffNet = new List<string>() { "123Net", "2pifi", "AireSpring", "Allstream", "AT&T ADI", "Beyond Reach", "Brightspeed", "CenturyLink", "Centurylink Fiber+", "Cogent", "Conterra", "COX DIA Essentials", "Dobson", "Frontier -EIA", "GeoLinks", "GTT", "Hawaii Telecom", "Level 3 (Legacy)", "McDonough Telco", "Nex-Tech", "Nitel", "Shaw", "Southern Light", "Summit", "Towerstream", "TPx", "TPx Communications", "Verizon - IDE Essentials", "Verizon IDE", "Verizon PRI", "Vexus", "Windstream", "Windstream Fixed Wireless" };
+			List<string> strOffNet = new List<string>() { "Accelecom", "123Net", "2pifi", "AireSpring", "Alaska Communications", "Allstream", "Altafiber (DIA)", "AT&T ADI", "Beyond Reach", "Breezeline", "Brightspeed", "Claro", "CenturyLink", "Centurylink Fiber+", "Cogent", "Comcast EDI", "Conterra", "COX DIA Essentials", "Dobson", "Frontier", "Frontier -EIA", "GCI", "GeoLinks", "Great Plains", "GTT", "Hawaii Telecom", "Hunter Communications", "Level 3 (Legacy)", "Liberty", "McDonough Telco", "Nex-Tech", "Nitel", "Paxio", "PenTel", "Ritter", "Shaw", "Skywire", "SPECTRUM FIA", "Southern Light", "Summit", "Towerstream", "UNITI DIA", "TPx", "TPx Communications", "Verizon - IDE Essentials", "Verizon IDE", "Verizon PRI", "Fairpoint PRI", "Vexus", "Windstream Fixed Wireless" };
 
 
 			if (strOnNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
