@@ -285,6 +285,28 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         #endregion
+
+                        #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.               
+
+                        string quantityString = _optionalServicesArray // E.g. "productDesc": "Managed Network Services - Enhanced||7||b9MD20000008yMbmao,edgeboot||3||a9MD20000008yMZMAY",
+                                                   .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                                                   .Split("||", StringSplitOptions.TrimEntries).ToList()[1] ?? "";
+
+                        var parsedQuantity = float.TryParse(quantityString, out float parsedValue) ? parsedValue : 1;
+
+                        if (parsedQuantity > 1)
+                        {
+                            foreach (var item in pimResponseData)
+                            {
+                                if (item.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && item.hasErrors == false)
+                                {
+                                    float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
+                                    item.price = (float)Math.Round(totalPrice, 2);
+                                }
+                            }
+                        }
+
+                        #endregion
                     }
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
@@ -332,7 +354,7 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     }
-                    #endregion
+                    #endregion                   
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
@@ -1704,7 +1726,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist //&& s.hasErrors == true
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -1828,6 +1850,28 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
                                 }
+                            }
+                        }
+                    }
+
+                    #endregion
+
+                    #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.
+
+                    var quantityString = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||3||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
+                                    .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                                    .Split("||", StringSplitOptions.TrimEntries).ToList()[1];
+
+                    var parsedQuantity = float.TryParse(quantityString, out float parsedValue) ? parsedValue : 1;
+
+                    if (parsedQuantity > 1)
+                    {
+                        foreach (var item in pimResponseData)
+                        {
+                            if (item.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && item.hasErrors == false)
+                            {
+                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
+                                item.price = (float)Math.Round(totalPrice, 2);
                             }
                         }
                     }
@@ -3020,7 +3064,7 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     //p.productCodeDesc == product.ProductCodeDesc and always first Default  p.productFamily.ToUpper() == "ACCESS" 
-                                                                                                                                                        
+
                     //If none found then Remove PF that has hasError = true
                     pimResponseData.RemoveAll(s => s.hasErrors == true && s.productCodeDesc == product.ProductCodeDesc);
 
@@ -3039,7 +3083,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (pimResponseData.Any(s => s.productCodeDesc == product.ProductCodeDesc && s.productCodeDesc == "Managed - WiFi"))
                         {
-                             itemSelected = itemsByFinalSelect.Where(s => s.volumeTier == "1 DEVICE").FirstOrDefault();
+                            itemSelected = itemsByFinalSelect.Where(s => s.volumeTier == "1 DEVICE").FirstOrDefault();
                         }
                         else
                         {
@@ -3052,7 +3096,25 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
 
-                    
+
+                    #endregion
+
+                    #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.                
+
+                    var parsedQuantity = float.TryParse(product.AccessType2, out float parsedValue) ? parsedValue : 1;
+
+                    if (parsedQuantity > 1)
+                    {
+                        foreach (var item in pimResponseData)
+                        {
+                            if (item.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && item.hasErrors == false)
+                            {
+                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
+                                item.price = (float)Math.Round(totalPrice, 2);
+                            }
+                        }
+                    }
+
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
