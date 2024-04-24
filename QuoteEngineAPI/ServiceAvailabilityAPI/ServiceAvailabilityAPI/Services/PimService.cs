@@ -232,13 +232,13 @@ namespace ServiceAvailabilityAPI.Services
 
                         //1. Find IP Block  : ProductAlias should be N/A[null]
                         var _multipleRecordsIPBlock = pimResponseData
-                                                       .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK"
+                                                       .Where(r => r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.productAlias == "N/A" && r.accessType == "N/A"
                                                            && r.hasErrors == false).ToList();
                         if (_multipleRecordsIPBlock != null && _multipleRecordsIPBlock.Count > 1)
                         {
                             //First Remove irrelevant records
                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
-                                            && s.hasErrors == false && s.productAlias != "N/A");
+                                            && s.hasErrors == false && s.productAlias != "N/A" && s.accessType != "N/A");
 
 
 
@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredByIpQty != null)
                                 pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == "GRANITE"
                                         && s.hasErrors == false
-                                        && s.index != _recordFilteredByIpQty.index);
+                                        && (s.index != _recordFilteredByIpQty.index || s.callerQueryId != _recordFilteredByIpQty.callerQueryId));
                         }
 
                         var _firstItem = _searchList.FirstOrDefault();
