@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Domain.Model;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -16,6 +17,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
@@ -158,18 +160,19 @@ namespace StandardAddressAPI.EventBusConsumer
                 using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
                 JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
 
-                var client = new RestClient(_config.MelissaDataClientBaseUrl);
-                var request = new RestRequest();
+                var client = new RestClient();
+                var request = new RestRequest(_config.MelissaDataClientBaseUrl, Method.Post);
                 request.AddJsonBody(requestBodyJsonElement);
 
                 _logger.LogInformation("Address Request : " + requestBodyJsonElement.ToString());
 
                 while (retryCount < maxRetries)
                 {
-                    var response = client.PostAsync<object>(request);
-                    var result = response.Result;
+                    var cancellationTokenSource = new CancellationTokenSource();
+                    var response = await client.ExecuteAsync(request, cancellationTokenSource.Token);
+                    var result = response.Content;
 
-                    if (result == null || string.IsNullOrEmpty(result.ToString()))
+                    if (result == null || string.IsNullOrEmpty(result.ToString()) || !HelperClass.IsValidJson(result))
                     {
                         _logger.LogInformation("Address Response Invalid");
 
@@ -185,20 +188,17 @@ namespace StandardAddressAPI.EventBusConsumer
                     //else below:
                     _logger.LogInformation("Response : " + result.ToString());
 
-                    JObject resultObj = JsonConvert.DeserializeObject<JObject>(result.ToString());
-
-                    var items = (resultObj["Records"]);
-                    var lstResponse = items.ToObject<List<StandardAddressResponse>>();
+                    MelissaDataAddressResponse resultObj = JsonConvert.DeserializeObject<MelissaDataAddressResponse>(result);
 
                     //Write to database
-                    var returned = await _repository.SaveResponse(lstResponse, requestID);
+                    var returned = await _repository.SaveResponse(resultObj.Records, requestID);
                     #endregion
 
                     //send response back to Queue to QuoteEngineAPI
                     // SEND a request to process response to rabbit mq
                     addressResponses = new AddressStandardizeResponseEventList();
 
-                    foreach (var add in lstResponse)
+                    foreach (var add in resultObj.Records)
                     {
                         var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
                         addressResponses.eventlist.Add(addressEvent);
@@ -212,7 +212,14 @@ namespace StandardAddressAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical("Unhandled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                if (ex.GetType() == typeof(OperationCanceledException))
+                {
+                    _logger.LogCritical("HTTP Request Operation Was Cancelled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                } 
+                else
+                {
+                    _logger.LogCritical("Unhandled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
+                }                
 
                 #region Prepare Response Object
                 addressResponses = new AddressStandardizeResponseEventList();

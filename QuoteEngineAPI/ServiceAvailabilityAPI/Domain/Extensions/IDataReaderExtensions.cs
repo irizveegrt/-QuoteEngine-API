@@ -206,7 +206,9 @@ namespace Domain.SARepositories.Extensions
                 const string Separator = ",";
 
                 StreamWriter streamWriter = new StreamWriter(fileName);
+
                 StringBuilder sb = null;
+
                 if (includeHeaderAsFirstRow)
                 {
                     sb = new StringBuilder();
@@ -214,11 +216,13 @@ namespace Domain.SARepositories.Extensions
                     {
                         if (dataReader.GetName(index) != null)
                             sb.Append(dataReader.GetName(index));
+
                         if (index < dataReader.FieldCount - 1)
                             sb.Append(Separator);
                     }
                     streamWriter.WriteLine(sb.ToString());
                 }
+
                 while (dataReader.Read())
                 {
                     sb = new StringBuilder();
@@ -231,16 +235,20 @@ namespace Domain.SARepositories.Extensions
                             {
                                 if (value.IndexOf("\"") >= 0)
                                     value = value.Replace("\"", "\"\"");
+
                                 if (value.IndexOf(Separator) >= 0)
                                     value = "\"" + value + "\"";
                             }
                             sb.Append(value);
                         }
+
                         if (index < dataReader.FieldCount - 1)
                             sb.Append(Separator);
                     }
+
                     if (!dataReader.IsDBNull(dataReader.FieldCount - 1))
                         sb.Append(dataReader.GetValue(dataReader.FieldCount - 1).ToString().Replace(Separator, " "));
+
                     streamWriter.WriteLine(sb.ToString());
                 }
                 dataReader.Close();

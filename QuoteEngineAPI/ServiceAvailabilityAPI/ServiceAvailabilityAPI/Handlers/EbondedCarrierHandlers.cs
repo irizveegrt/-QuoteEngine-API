@@ -137,6 +137,10 @@ namespace ServiceAvailabilityAPI.Handlers
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2a12e81d-74d3-45cd-92a4-90cf0846f4ae) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2a12e81d-74d3-45cd-92a4-90cf0846f4ae) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3b915eab-6a0e-4a54-9344-5ea6f38255c0) Exception: {ex.Message}");
@@ -192,6 +196,7 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return verizonToken;
         }
+    }
 
         /// <summary>
         /// Generate token using tokenUrl and clientid and clientSecret

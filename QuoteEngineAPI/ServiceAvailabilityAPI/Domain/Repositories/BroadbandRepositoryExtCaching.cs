@@ -112,6 +112,7 @@ namespace Domain.Repositories
         /// <exception cref="Exception">Thrown when an error occurs during the process.</exception>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMappingsFromStoredProc()
         {
+
             var dtos = new List<ProviderMappingDto>();
             try
             {
@@ -153,6 +154,7 @@ namespace Domain.Repositories
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (77ab1c59-081f-4516-9eb6-1b136984b947) Exception: {ex.Message}");
             }
+
 
             return dtos;
         }

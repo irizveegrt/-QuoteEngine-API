@@ -918,7 +918,7 @@ namespace ServiceAvailabilityAPI.Models
 
 
                 public ReferenceId referenceId { get; set; }
-
+                
                 /// <summary>
                 /// For Suite, Bldg etc
                 /// </summary>
