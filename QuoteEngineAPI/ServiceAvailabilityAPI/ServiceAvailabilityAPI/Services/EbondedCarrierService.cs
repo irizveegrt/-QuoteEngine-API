@@ -1811,15 +1811,6 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
                 return dto;
             }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (ad5c450a-c36f-41b9-86b8-1dbafc93a1a0) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                dto = new();
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
-                dto.Status = "failed";
-                return dto;
-            }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d66b51b8-0d84-44ee-9f9a-c2711e3c5682) Exception: {ex.Message}");
