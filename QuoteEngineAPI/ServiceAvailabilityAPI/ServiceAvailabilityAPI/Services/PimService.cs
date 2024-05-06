@@ -277,7 +277,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         var _firstItem = _searchList.FirstOrDefault();
-                        var _optionalServicesArray = ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries));
+                        string[] _optionalServicesArray = !string.IsNullOrEmpty(_firstItem.ProductDesc) ? ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)) : System.Array.Empty<string>();
 
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
@@ -7008,7 +7008,6 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "MAIN LINE",
                             ProductDetail1 = "SUBSCRIBER",
                             ProductDetail2 = "MONTHLY SERVICE",
-
                             VendorName = itemGrtVendor,
                             ContractTerm = _term,
                             StateCode = item.State,
@@ -7025,9 +7024,7 @@ namespace ServiceAvailabilityAPI.Services
                         AccessType = "CABLE",
                         ProductGroup = "INDIVIDUAL",
                         ProductDesc = "VOICE OVER CABLE",
-
                         ProductDetail1 = "EUCL",
-
                         VendorName = itemGrtVendor,
                         StateCode = item.State,
                     });
@@ -7042,9 +7039,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = "CABLE",
                             ProductGroup = "INDIVIDUAL",
                             ProductDesc = "VOICE OVER CABLE",
-
                             ProductDetail1 = "ARC",
-
                             VendorName = itemGrtVendor,
                             StateCode = null,
                         });
@@ -7059,9 +7054,7 @@ namespace ServiceAvailabilityAPI.Services
                             AccessType = "CABLE",
                             ProductGroup = "INDIVIDUAL",
                             ProductDesc = "VOICE OVER CABLE",
-
                             ProductDetail1 = "LNP",
-
                             VendorName = itemGrtVendor,
                             StateCode = null,
                         });
