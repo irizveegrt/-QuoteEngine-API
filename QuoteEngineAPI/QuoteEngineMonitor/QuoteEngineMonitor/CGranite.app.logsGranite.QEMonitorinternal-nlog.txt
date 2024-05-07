@@ -1,0 +1,8 @@
+2023-01-25 11:58:00.9659 Info Message Template Auto Format enabled
+2023-01-25 11:58:01.1408 Info Loading assembly: NLog.Web.AspNetCore
+2023-01-25 11:58:01.2013 Info Adding target FileTarget(Name=allfile)
+2023-01-25 11:58:01.2103 Info Adding target FileTarget(Name=ownFile-web)
+2023-01-25 11:58:01.2103 Info Adding target NullTarget(Name=blackhole)
+2023-01-25 11:58:01.2223 Info Adding target ColoredConsoleTarget(Name=consoleLog)
+2023-01-25 11:58:01.3197 Info LogManager.ThrowExceptions = true can crash the application! Use only for unit-testing and last resort troubleshooting.
+2023-01-25 11:58:01.3875 Info Validating config: TargetNames=allfile, consoleLog, blackhole, ownFile-web, ConfigItems=75, FilePath=/mnt/c/qe/QuoteEngine-API/QuoteEngineAPI/QuoteEngineMonitor/QuoteEngineMonitor/bin/Debug/net6.0/nlog.config

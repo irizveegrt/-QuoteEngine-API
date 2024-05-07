@@ -101,7 +101,7 @@ namespace ServiceAvailabilityAPI
                 options.ComastAPIConfig = new ServerConfiguration.ComastAPI
                 {
                     AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],         
+                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI
@@ -141,14 +141,14 @@ namespace ServiceAvailabilityAPI
                     APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],               
+                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],
                     GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
                 };
                 options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
                 {
                     APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
-                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],                
+                    CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],
                 };
                 options.ZiplyAPIConfig = new ServerConfiguration.ZiplyAPI
                 {
@@ -162,6 +162,13 @@ namespace ServiceAvailabilityAPI
                     ClientUN = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientUN"],
                     ClientPwd = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientPwd"],
                 };
+                options.MobilityGatewayConfig = new ServerConfiguration.MobilityGatewayAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["APIUrl"],
+                    TokenUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["TokenUrl"],
+                    Email = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Email"],
+                    Password = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Password"]
+                };
             });
 
             //services.Configure<ServerConfiguration>(options =>
@@ -173,10 +180,10 @@ namespace ServiceAvailabilityAPI
             services.AddMassTransit(config => {
 
                 config.AddConsumer<DIAResumableQuoteConsumer>().Endpoint(e =>
-                   {
-                       e.ConcurrentMessageLimit = 8;
-                       e.PrefetchCount = 8;
-                   });
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
                 {
                     e.ConcurrentMessageLimit = 8;
@@ -346,7 +353,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<CmsApiClient>();
             services.AddScoped<CmsService>();
             services.AddScoped<CarriersService>();
-     
+
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();
             services.AddScoped<EbondedCarrierService>();
@@ -373,10 +380,10 @@ namespace ServiceAvailabilityAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-       
+
             app.UseDeveloperExceptionPage();
-            app.UseSwagger();            
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));        
+            app.UseSwagger();
+            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));
 
             app.UseHttpsRedirection();
 

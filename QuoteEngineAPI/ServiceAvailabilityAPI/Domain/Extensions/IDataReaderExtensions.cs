@@ -200,11 +200,9 @@ namespace Domain.SARepositories.Extensions
                 //    using (SqlDataReader sqlDataReaderForLogging = await cmd.ExecuteReaderAsync())
                 //    {
                 //        sqlDataReaderForLogging.ToCsv(csvfileName, true);
-
                 //    }
                 //}
                 #endregion How_to_use_this_CALLER_COPYTHISCODE_to_write_data_received_from_database_to_File
-
                 const string Separator = ",";
 
                 StreamWriter streamWriter = new StreamWriter(fileName);

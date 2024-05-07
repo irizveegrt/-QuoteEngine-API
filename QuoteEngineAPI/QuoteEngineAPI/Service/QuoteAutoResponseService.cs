@@ -133,7 +133,6 @@ namespace QuoteEngineAPI.Service
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoProviderMappingFound.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingDirectCarrier.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.FootprintFailed.ToString()) //ebonded carriers
-                //    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NotGridEligibleLocation.ToString()) //GRID response
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.EbondedCarrierFailed.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNPANXX.ToString()) //POTS
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.SaveInternalPOTSResponse.ToString())
@@ -438,6 +437,7 @@ namespace QuoteEngineAPI.Service
                         IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         ContractTerm = o.ContractTerm,
                         Market = o.Market,
+                        MCU_Utilities_ID = o.MCU_Utilities_ID?.ToString(),
                         CMSVendorTerm = o.CMSVendorTerm,
                         CarrierAddress = o.CarrierAddress,
                         CarrierCity = o.CarrierCity,
@@ -483,7 +483,7 @@ namespace QuoteEngineAPI.Service
                     }
                 );
 
-                //Batch by 100
+                //Batch by 200
                 if(_request.Count == 200)
                 {
                     A3Output a3Request = new A3Output();

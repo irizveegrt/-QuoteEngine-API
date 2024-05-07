@@ -156,7 +156,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         //Get MS Calll
                         (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum,
+                                operationStopWatch);
 
                         returnEventData = returnEventData2;
 
@@ -165,20 +166,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             #region PIM Call
 
 
-                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId,
+                                context.Message.ProductType);
 
                             if (returnEventData._pimResponse != null)
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("edgeboot",
+                                            StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData
+                                            .QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services",
+                                            StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
+                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData
+                                            .QuoteRequestLocationProductID);
                                     }
                                 }
                             }
@@ -186,9 +192,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             #endregion
                         }
                     }
+                
 
-                    //check and wake up downstream APIs if not already awake.
-                    AwakeDownstreamAPIs(_logger);
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
 
                     //publish the response.
                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
@@ -293,7 +300,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }
@@ -410,7 +417,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("gdn", StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }

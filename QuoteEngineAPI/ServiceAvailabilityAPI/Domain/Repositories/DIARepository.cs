@@ -90,9 +90,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				var errCode = p.Get<dynamic>("@ReturnCode");
 			}
 
-
 			return (p.Get<dynamic>("@PartnerRequestID") == null) ? 0 : p.Get<int>("@PartnerRequestID");
-
 		}
 
         /// <summary>
@@ -102,7 +100,6 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <returns>A list of SqlDataRecord objects with a single record containing the ID of the ServiceAvailabilityRequest.</returns>
 		private List<SqlDataRecord> GetIDsTableParameter(ServiceAvailabilityRequest req)
 		{
-
 			var dataTable = new List<SqlDataRecord>();
 			SqlMetaData[] metaData =
 			{
@@ -112,7 +109,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			var record = new SqlDataRecord(metaData);
 			record.SetValue(0, req.QuoteRequestLocationProductID);
 			dataTable.Add(record);
-
 
 			return dataTable;
 		}
@@ -174,9 +170,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				var errCode = p.Get<dynamic>("@ReturnCode");
 			}
 
-
 			return (p.Get<dynamic>("@PartnerResponseID") == null) ? 0 : p.Get<int>("@PartnerResponseID");
-
 		}
 
         /// <summary>
@@ -237,9 +231,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				var errCode = p.Get<dynamic>("@ReturnCode");
 			}
 
-
 			return (p.Get<dynamic>("@ResponseID") == null) ? 0 : p.Get<int>("@ResponseID");
-
 		}
 
         /// <summary>
@@ -261,8 +253,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
 			try
 			{
-
-
                 SqlMetaData[] metaData =
                 {
                     new SqlMetaData("RowID", SqlDbType.Int),
@@ -429,7 +419,7 @@ namespace ServiceAvailabilityAPI.Repositories
 								}
 								else
 								{ 
-									continue;  //skip todo : confirm with Boyan
+									continue;
                                 }
 
 								/* Pim Category: Granite* fields used in Pim inputs */
@@ -459,7 +449,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			{
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (882e3d75-4085-41d9-90a1-7f044b98ae7c) Exception: {ex.Message}");
             }
-
 
 			return dataTable;
 		}
@@ -596,8 +585,6 @@ namespace ServiceAvailabilityAPI.Repositories
 			}
 
 			return "OffNet";
-
-			
 		}
 
 		/// <summary>
@@ -738,7 +725,6 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// </remarks>
 		public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet )> GetServiceabilityResponse(int partnerResponseID)
 		{
-
 			var p = new DynamicParameters();
 
 			p.Add("@PartnerResponseID", value: partnerResponseID, dbType: DbType.Int32, direction: ParameterDirection.Input);
@@ -756,9 +742,5 @@ namespace ServiceAvailabilityAPI.Repositories
 			return
 				results==null ? (0, null,null) : (2, result1, result2.ToList());               
         }
-
-
-
-
 	}
 }
