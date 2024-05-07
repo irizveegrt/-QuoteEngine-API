@@ -2192,7 +2192,7 @@ namespace ServiceAvailabilityAPI.Services
                                      .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
-                    var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_gdnList.Count > 0)
                     {
 
