@@ -23,7 +23,7 @@
     <PackageReference Include="MassTransit.RabbitMQ" Version="7.3.1" />
     <PackageReference Include="MediatR" Version="10.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.HealthChecks" Version="2.2.0" />
-    <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="7.0.0">
+	<PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="7.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -38,6 +38,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
+    <ProjectReference Include="..\..\ServiceAvailabilityAPI\Domain\Domain.csproj" />
     <ProjectReference Include="..\StandardAddress.Model\StandardAddress.Model.csproj" />
     <ProjectReference Include="..\StandardAddressDataAccess\StandardAddressDataAccess.csproj" />
   </ItemGroup>

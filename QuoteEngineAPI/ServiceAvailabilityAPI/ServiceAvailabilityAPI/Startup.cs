@@ -333,7 +333,7 @@ namespace ServiceAvailabilityAPI
                         c.ConfigureConsumer<EdgebootEventServiceConsumer>(ctx);
                     });
                 });
-
+                
                 #endregion
             });
             services.AddMassTransitHostedService();

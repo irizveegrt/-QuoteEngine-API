@@ -114,17 +114,32 @@
             The postal code of the address.
             </summary>
         </member>
-        <member name="T:StandardAddress.Model.ResponseAddress">
+        <member name="T:StandardAddress.Model.MelissaDataAddressResponse">
             <summary>
-            Represents a response from the standard address service.
+            Represents a response from the Melssa Data standard address service.
             </summary>
         </member>
-        <member name="P:StandardAddress.Model.ResponseAddress.requestRefernce">
+        <member name="P:StandardAddress.Model.MelissaDataAddressResponse.TotalRecords">
             <summary>
-            Gets or sets the request reference.
+            The total number of records/addresses returned form Melissa Data
             </summary>
         </member>
-        <member name="P:StandardAddress.Model.ResponseAddress.Addresses">
+        <member name="P:StandardAddress.Model.MelissaDataAddressResponse.TransmissionReference">
+            <summary>
+            Reference ID from Melissa Data
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.MelissaDataAddressResponse.TransmissionResults">
+            <summary>
+            Results of the transmission, not the address but the transmission
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.MelissaDataAddressResponse.Version">
+            <summary>
+            API Version from Melissa Data
+            </summary>
+        </member>
+        <member name="P:StandardAddress.Model.MelissaDataAddressResponse.Records">
             <summary>
             Gets or sets the collection of standard address responses.
             </summary>

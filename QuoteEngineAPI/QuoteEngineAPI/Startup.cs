@@ -152,8 +152,6 @@ namespace QuoteEngineAPI
             {
                 opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
-
-
         }
 
         private object GetEnv(string v)

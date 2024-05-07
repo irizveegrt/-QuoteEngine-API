@@ -438,6 +438,7 @@ namespace ServiceAvailabilityAPI.Repositories
 							}
 						}
 					}
+
 				}
 			}
             catch (NullReferenceException ex)
@@ -572,6 +573,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			List<string> strOnNet = new List<string>() { "Alpheus", " AltaFiber", "Altice", "Arvig", "AT&T ASE", "AT&T Blitz", "AT&T Promo Tier", "Atlantic Broadband", "Bell Canada", "Comcast Fiber", "Comcast HFC", "Consolidated Legacy", "Cox", "Cox HFC", "Crown Castle", "C Spire", "CenturyLink MOE", "CenturyLink+", "Cincinnati Bell", "Everstream", "FairPoint", "FiberLight", "FirstLight", "Frontier - EPATH", "Granite Fiber", "Granite Grid", "Hargray", "IndaTel", "Level 3 (TWT)", "Lightpath", "Logix", "LS Networks", "Mediacom", "MetroNet", "Midco", "Midco HFC", "Pilot Fiber", "Rogers", "Rogers - HFC", "Segra", "Shaw - EoD", "Shentel", "Sparklight", "Spectrum", "Telus", "Uniti", "UPN", "Verizon", "Verizon TLS", "Vyve", "Wave", "Windstream", "Windstream - API", "Windstream API", "WOW HFC", "WOW!", "Zayo", "Ziply" };
 
 			List<string> strOffNet = new List<string>() { "Accelecom", "123Net", "2pifi", "AireSpring", "Alaska Communications", "Allstream", "Altafiber (DIA)", "AT&T ADI", "Beyond Reach", "Breezeline", "Brightspeed", "Claro", "CenturyLink", "Centurylink Fiber+", "Cogent", "Comcast EDI", "Conterra", "COX DIA Essentials", "Dobson", "Frontier", "Frontier -EIA", "GCI", "GeoLinks", "Great Plains", "GTT", "Hawaii Telecom", "Hunter Communications", "Level 3 (Legacy)", "Liberty", "McDonough Telco", "Nex-Tech", "Nitel", "Paxio", "PenTel", "Ritter", "Shaw", "Skywire", "SPECTRUM FIA", "Southern Light", "Summit", "Towerstream", "UNITI DIA", "TPx", "TPx Communications", "Verizon - IDE Essentials", "Verizon IDE", "Verizon PRI", "Fairpoint PRI", "Vexus", "Windstream Fixed Wireless" };
+
 
 			if (strOnNet.Exists(i => i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)))
 			{
