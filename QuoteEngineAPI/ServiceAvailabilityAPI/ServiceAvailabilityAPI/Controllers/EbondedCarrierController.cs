@@ -291,7 +291,7 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
-        [HttpPost("MobilityGateway")]
+        /*[HttpPost("MobilityGateway")]
         public async Task<EbondedCarrierResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request)
         {
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", request.QuoteRequestLocationProductIds.ToString());
@@ -301,7 +301,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", result);
 
             return result;
-        }
+        }*/
         /*[HttpPost("BB Pim Call")]
         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
         {
