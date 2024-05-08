@@ -71,11 +71,7 @@ namespace ServiceAvailabilityAPI
             }
 
             return accesstoken;
-
-
         }
-
-
     }
 
     record TokenResponse
@@ -85,6 +81,5 @@ namespace ServiceAvailabilityAPI
         public string expires_in { get; set; }
         public string status { get; set; }
     }
-
 
 }

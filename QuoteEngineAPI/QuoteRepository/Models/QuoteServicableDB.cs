@@ -185,6 +185,11 @@ namespace DomainQE.Models
         public string AccessType { get; set; }
 
         /// <summary>
+        /// Gets or sets the access type of the product.
+        /// </summary>
+        public string AccessType2 { get; set; }
+
+        /// <summary>
         /// Gets or sets the download speed of the product in Mbps.
         /// </summary>
         public string DownloadCircuitSpeedinMbps { get; set; }

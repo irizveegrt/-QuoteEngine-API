@@ -181,7 +181,7 @@ namespace Domain.Model
         /// <summary>
         /// The contract name for the cost record
         /// </summary>
-        public string ContractName {  get; set; }
+        public string ContractName {  get; set; }  
 
         /// <summary>
         /// Contract type for the cost record
@@ -192,6 +192,7 @@ namespace Domain.Model
         /// Checks if there are errors in the CMS API response.
         /// </summary>
         public bool HasErrors { get { return Errors.Count > 0; } }
+        
 
         /// <summary>
         /// The list of errors in the CMS API response.
