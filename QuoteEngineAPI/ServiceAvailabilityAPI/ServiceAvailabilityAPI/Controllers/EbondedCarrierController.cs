@@ -291,7 +291,7 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
-        [HttpPost("MobilityGateway")]
+        /*[HttpPost("MobilityGateway")]
         public async Task<EbondedCarrierResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request)
         {
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", request.QuoteRequestLocationProductIds.ToString());
@@ -301,7 +301,46 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", result);
 
             return result;
-        }
+        }*/
+        /*[HttpPost("BB Pim Call")]
+        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        {
+            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+
+            PimResponse _pimResponse = null;
+
+            //Update status: ProductandPricingPending
+            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+
+            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            {
+                int i = 0;
+                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                {
+                    ++i;
+
+                    if (dto.GraniteVendor.ToUpper() == "ATT")
+                    {
+                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB_ATT(dto);
+                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                    else
+                    {
+                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                    }
+                }
+            }
+            else
+            {
+                //Update status: NoCarrierFound - no saved of required Data
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+
+            }
+            return _pimResponse;
+        }*/
 
     }
 }

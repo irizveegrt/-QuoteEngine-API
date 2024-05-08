@@ -1,4 +1,4 @@
-﻿using Domain.Configuration;
+using Domain.Configuration;
 using Domain.Model;
 using Microsoft.SqlServer.Server;
 using Microsoft.Extensions.Logging;
@@ -2090,10 +2090,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
-                                /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
-                                        && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                        && s.hasErrors == false
-                                        && s.index != _recordFilteredBySpeed.index);*/
+                                
                                 pimResponseData.Where(s => !string.IsNullOrEmpty(s.productType) && s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE"
                                         && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                         && s.hasErrors == false
@@ -3028,33 +3025,6 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                                 pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId != _selectedItem.callerQueryId);
                                 pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId == _selectedItem.callerQueryId && s.index != _selectedItem.index);
-
-                                /*
-                                bool hasNonNullTerm = optionalItemList.Any(x => !string.IsNullOrEmpty(x.contractTerm) && x.contractTerm != "N/A");
-
-                                if (hasNonNullTerm)
-                                {
-                                    var optionalItemSelected = optionalItemList.Where(o => o.productFamily.ToUpper() == "ACCESS" &&  o.contractTerm == _term).FirstOrDefault();
-                                    if (optionalItemSelected != null)
-                                    {
-                                        optionalItemSelected.externalQuoteLocationProductID = optionalRequest.optionalId;
-                                        optionalServices.Add(optionalItemSelected);
-                                    }
-                                    pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
-                                }
-                                else
-                                {
-                                    var optionalItemSelectedNullTerm = optionalItemList.OrderBy(r => r.price).FirstOrDefault();
-
-                                    if (optionalItemSelectedNullTerm != null)
-                                    {
-                                        optionalItemSelectedNullTerm.externalQuoteLocationProductID = optionalRequest.optionalId;
-                                        optionalServices.Add(optionalItemSelectedNullTerm);
-                                    }
-                                    pimResponseData.RemoveAll(s => s.callerQueryId == optionalRequest.callerId);
-                                }
-
-                                */
                             }
                             else
                             {
@@ -3717,7 +3687,6 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     CallerQueryId = pots.QuoteRequestLocationProductID.ToString(),
                     ProductFamily = pots.GraniteProductFamily.ToUpper(), //: "VOICE"
-                                                                         //ProductCode = pots.USOC, //: ACCEL
                     RateGroup = pots.RateGroup,
                     UsageGroup = pots.UsageGroup,
                     VendorName = pots.GraniteVendor,
@@ -3769,7 +3738,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     var selectedDistinctByProductCode = pimResponseData.GroupBy(s => s.productCode).OrderBy(k => k.Key)
                         .Select(r => r.Where(p => p.price == r.Min(c => c.price))).ToList();
-                    //.ToList<PimProduct>();
 
                     foreach (var itemgroup in selectedDistinctByProductCode)
                     {

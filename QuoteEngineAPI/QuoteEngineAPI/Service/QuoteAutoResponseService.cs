@@ -133,7 +133,6 @@ namespace QuoteEngineAPI.Service
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoProviderMappingFound.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingDirectCarrier.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.FootprintFailed.ToString()) //ebonded carriers
-                //    || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NotGridEligibleLocation.ToString()) //GRID response
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.EbondedCarrierFailed.ToString())
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNPANXX.ToString()) //POTS
                     || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.SaveInternalPOTSResponse.ToString())
@@ -215,7 +214,7 @@ namespace QuoteEngineAPI.Service
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result);
                     var totalRecords = 0;
 
-                    string baseUrl = SetA3BaseUrl(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
+                    string baseUrl = SetDataSubmissionURL(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
                     var access_token = GetA3Token();
 
                     if (!string.IsNullOrEmpty(access_token))
@@ -537,7 +536,7 @@ namespace QuoteEngineAPI.Service
         }
         #endregion
 
-        string SetA3BaseUrl(string _environment, int quoteId)
+        string SetDataSubmissionURL(string _environment, int quoteId)
         {
             _logger.LogInformation("IsSIT -- {0}", _isSIT.ToString());
             try

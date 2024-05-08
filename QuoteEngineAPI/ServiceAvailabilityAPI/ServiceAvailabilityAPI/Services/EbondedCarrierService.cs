@@ -730,7 +730,6 @@ namespace EbondedCarrier.Services
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
                         dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
-                        //dto.PrequalResponse = true;
                         dto.Status = "success";
                     } else
                     {
@@ -3060,6 +3059,9 @@ namespace EbondedCarrier.Services
                                 responseRow["GraniteVendor"] = "Verizon";
                                 responseRow["GraniteSpeed"] = "";
                                 responseRow["GraniteSpeedUnit"] = "";
+
+
+
 
                                 if (verizonMappedResponse.address != null)
                                 {

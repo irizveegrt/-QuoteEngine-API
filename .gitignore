@@ -12,7 +12,4 @@ node_modules
 dist
 .angular
 publish
-/QuoteEngineAPI/Core/obj/Release/net5.0/Core.csproj.AssemblyReference.cache
-/QuoteEngineAPI/Core/obj/Release/net5.0/Core.GeneratedMSBuildEditorConfig.editorconfig
-/QuoteEngineAPI/QuoteEngineMonitor/QuoteEngineMonitor/ClientApp/package-lock.json
-/.gitignore
+.idea

@@ -192,6 +192,7 @@ namespace Domain.Model
         /// Checks if there are errors in the CMS API response.
         /// </summary>
         public bool HasErrors { get { return Errors.Count > 0; } }
+        
 
         /// <summary>
         /// The list of errors in the CMS API response.
