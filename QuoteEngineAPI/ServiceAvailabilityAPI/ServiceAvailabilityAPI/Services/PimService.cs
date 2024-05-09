@@ -308,11 +308,16 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.               
 
-                        string quantityString = _optionalServicesArray // E.g. "productDesc": "Managed Network Services - Enhanced||7||b9MD20000008yMbmao,edgeboot||3||a9MD20000008yMZMAY",
+                        var quantityString = _optionalServicesArray // E.g. "productDesc": "Managed Network Services - Enhanced||7||b9MD20000008yMbmao,edgeboot||3||a9MD20000008yMZMAY",
                                                    .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                                   .Split("||", StringSplitOptions.TrimEntries).ToList()[1] ?? "";
+                                                   .Split("||", StringSplitOptions.TrimEntries).ToList();
 
-                        var parsedQuantity = float.TryParse(quantityString, out float parsedValue) ? parsedValue : 1;
+                        float parsedQuantity = 1;
+                       
+                        if (quantityString.Count > 1)
+                        {
+                            parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
+                        }
 
                         if (parsedQuantity > 1)
                         {
@@ -1827,7 +1832,7 @@ namespace ServiceAvailabilityAPI.Services
                         var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
                         var _remove = _edgeBootList.Except(_edgeBootGroupByPT.ToList());
                         foreach (var item in _remove)
-                            pimResponseData.RemoveAll(s => s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
+                            pimResponseData.RemoveAll(s => s.productDesc != null && s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
 
                     }
                     #endregion
@@ -1847,7 +1852,7 @@ namespace ServiceAvailabilityAPI.Services
                         var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
                         var _remove = _gdnList.Except(_gdnByPT.ToList());
                         foreach (var item in _remove)
-                            pimResponseData.RemoveAll(s => s.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
+                            pimResponseData.RemoveAll(s => s.productCodeDesc != null && s.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
 
                     }
 
@@ -1885,10 +1890,15 @@ namespace ServiceAvailabilityAPI.Services
                     #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.
 
                     var quantityString = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||3||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
-                                    .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                    .Split("||", StringSplitOptions.TrimEntries).ToList()[1];
+                                  .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                                  .Split("||", StringSplitOptions.TrimEntries).ToList();
 
-                    var parsedQuantity = float.TryParse(quantityString, out float parsedValue) ? parsedValue : 1;
+                    float parsedQuantity = 1;
+
+                    if (quantityString.Count > 1)
+                    {
+                        parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
+                    }
 
                     if (parsedQuantity > 1)
                     {
