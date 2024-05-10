@@ -314,7 +314,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         float parsedQuantity = 1;
                        
-                        if (quantityString.Count > 1)
+                        if (quantityString?.Count > 1)
                         {
                             parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
                         }
@@ -1895,7 +1895,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     float parsedQuantity = 1;
 
-                    if (quantityString.Count > 1)
+                    if (quantityString?.Count > 1)
                     {
                         parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
                     }
