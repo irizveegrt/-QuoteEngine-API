@@ -6304,7 +6304,7 @@ namespace ServiceAvailabilityAPI.Services
                                     }
 
                                     var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.vendorName.ToUpper() == _simCarrierSelected[i].vendorName.ToUpper()).FirstOrDefault();
+                                         .Where(s => s.compatibleServiceProviderName.ToUpper() == _simCarrierSelected[i].compatibleServiceProviderName.ToUpper()).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
                                     {
