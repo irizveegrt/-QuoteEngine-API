@@ -5968,7 +5968,6 @@ namespace ServiceAvailabilityAPI.Services
         {
             bool FilterResponse_OptionalService_AddExternalID(string optionService, string pimSearchString, List<PimProduct> pimResponseData, bool isESIM = false)
             {
-                //var pc = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(optionService, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
                 var pc = OptionalServices.Where(p => p.Contains(optionService, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
                 if (pc != null)
                 {
