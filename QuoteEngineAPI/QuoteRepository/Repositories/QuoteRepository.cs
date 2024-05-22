@@ -604,43 +604,101 @@ where qr.QuoteRequestID = @QuoteRequestID");
 				);
 		}
 
-        //public async Task<(int, List<QuoteProductLocation>)> GetQuoteProductLocationsByQuoteLocationId(string recordID)
-        //      {
-        //	using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-        //          {
-        //		var parameters = new { RecordId = recordID };
-        //		var query = string.Format(@"select * from [Quoting].[Quote].[QuoteRequestLocationProduct]
-        //		where QuoteRequestLocationId IN(
-        //		select QuoteRequestLocationID from[Quoting].[Quote].[QuoteRequestLocation] where
-        //		QuoteRequestID in (
-        //		select QuoteRequestId from[Quoting].[Quote].[QuoteRequestLocationProduct] qlp
-        //		join[Quoting].[Quote].[QuoteRequestLocation] qrp on qrp.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-        //		where qlp.QuoteRequestLocationID = @RecordId
-        //		))");
+        public async Task<bool> ValidateUpdateQuoteRequest(QuoteUpdate updateQuote)
+        {
+            bool result = false;
+            var dataTableLocation = new List<SqlDataRecord>();
+            var dataTableProduct = new List<SqlDataRecord>();
+            GetUpdateLocationAndProductTableParameter(updateQuote, out dataTableLocation, out dataTableProduct);
 
-        //		var productList =  await cnn.QueryAsync<QuoteProductLocation>(query, parameters);
+            var p = new DynamicParameters();
+            p.Add("@QuoteRequestID", value: int.Parse(updateQuote.quoteRequestID), dbType: DbType.Int32, direction: ParameterDirection.Input);
 
-        //		return (
-        //		(productList == null ? 0 : productList.Count(),
-        //		productList == null ? null : productList.ToList()
-        //		));
-        //	}
-        //}
+            p.Add("@QuoteRequestLocationIDs", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteRequestUpdateLocationIDs]"));
+            p.Add("@QuoteRequestLocationProductIDs", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteRequestUpdateLocationProductIDs]"));
 
-        /// <summary>
-        /// This method is used to get the location and product table parameters from a quote request.
-        /// </summary>
-        /// <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
-        /// <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
-        /// <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
-        /// <remarks>
-        /// This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
-        /// It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
-        /// It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
-        /// The method then adds the location and product records to their respective data tables.
-        /// </remarks>
-        /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
-        private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            var isValid = await cnn.QueryAsync<bool>("Quoting.Quote.ValidateQuoteRequestUpdate", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            int errorCode = 0;
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0 && errorCode != 7)
+                {
+                    _logger.LogError($"Error in ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                }
+                else if (errorCode == 7)
+                {
+                    _logger.LogError($"Duplicate ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                }
+            }
+            else
+            {
+                if (isValid.Count() > 0)
+                {
+                    result = isValid.FirstOrDefault();
+                }
+            }
+
+            return result;
+        }
+
+        private void GetUpdateLocationAndProductTableParameter(QuoteUpdate upd, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        {
+
+            dataTableLocation = new List<SqlDataRecord>();
+            dataTableProduct = new List<SqlDataRecord>();
+
+            SqlMetaData[] locationIDs =
+            {
+                new SqlMetaData("QuoteRequestLocationID", SqlDbType.Int),
+            };
+            SqlMetaData[] locationProductIDs =
+            {
+                new SqlMetaData("QuoteRequestLocationProductID", SqlDbType.Int),
+            };
+
+            foreach (var location in upd.quoteLocationProducts)
+            {
+                if (int.TryParse(location.quoteLocationID, out int locationID))
+                {
+                    var locationRecord = new SqlDataRecord(locationIDs);
+                    locationRecord.SetValue(0, locationID);
+                    dataTableLocation.Add(locationRecord);
+
+                    foreach (var locationProduct in location.graniteQuoteLocationProducts)
+                    {
+                        if (int.TryParse(locationProduct.graniteQuoteLocationProductID, out int productID))
+                        {
+                            var productRecord = new SqlDataRecord(locationProductIDs);
+                            productRecord.SetValue(0, productID);
+                            dataTableProduct.Add(productRecord);
+                        }
+                    }
+                }
+            }
+        }
+
+            /// <summary>
+            /// This method is used to get the location and product table parameters from a quote request.
+            /// </summary>
+            /// <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
+            /// <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
+            /// <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
+            /// <remarks>
+            /// This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
+            /// It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
+            /// It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
+            /// The method then adds the location and product records to their respective data tables.
+            /// </remarks>
+            /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
+            private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
         {
 
             dataTableLocation = new List<SqlDataRecord>();

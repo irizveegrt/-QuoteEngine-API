@@ -806,5 +806,40 @@ namespace NetworkIntelligence.Services
 
             return true;
         }
-    }
+
+        public async Task<bool> ProcessBroadbandUpdate(UpdateBroadbandEvent updateEvent)
+        {
+            // Get from
+            foreach (var location in updateEvent.QuoteRequestLocations)
+            {
+                foreach (var locationProduct in location.QuoteRequestLocationProducts)
+                {
+                    // GET PIM DETAILS FOR UPDATE QUOTE
+                    var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
+                        int.Parse(locationProduct.QuoteLocationProductID), 
+                        locationProduct.Vendor,
+                        decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0]),
+                        decimal.Parse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
+                    );
+
+                    foreach (var details in pimDetails)
+                    {
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
+
+                        var pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                            details.BusinessUnit, 
+                            details.CurrencyType,
+                            details.QuoteLocationProductID,
+                            details,
+                            _listPimSearchRecord,
+                            false,
+                            true
+                        );
+                    }
+                    
+                }
+            }
+            return true;
+        }
+    }    
 }

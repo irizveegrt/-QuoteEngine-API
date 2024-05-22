@@ -1626,7 +1626,22 @@
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Market">
             <summary>
-            Gets or sets the market of the product.
+            Gets or sets the market of the product for Windstream Tiers
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.MarketType">
+            <summary>
+            The Broadband Market Type determined by the locations zip code
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.BusinessUnit">
+            <summary>
+            The business unit of the quote to determine which rate to get from PIM, Standard, Wholesale, or Channels
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.CurrencyType">
+            <summary>
+            The currency type for the quote, defaults to USD
             </summary>
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Country">
