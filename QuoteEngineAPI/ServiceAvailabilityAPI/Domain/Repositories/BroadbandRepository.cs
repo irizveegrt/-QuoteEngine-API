@@ -278,6 +278,81 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
+        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, decimal downloadSpeedInMbps, decimal uploadSpeedInMbps)
+        {
+            var dtos = new List<Connected2FiberResponseDto>();
+            try
+            {
+                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetPIMDetailsForUpdateQuote]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    {
+                        sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
+                        sqlCommand.Parameters.Add(new SqlParameter("Vendor", vendor));
+                        sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+                        sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+                        sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+                        SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+                        sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await sqlDataReader.ReadAsync())
+                            {
+                                var zip = sqlDataReader.GetStringEx("ZipCode");
+                                var marketType = await GetBroadBandMarketType(zip);
+
+                                dtos.Add(new Connected2FiberResponseDto
+                                {
+                                    PartnerResponseLocationProductID = sqlDataReader.GetInt32("QuoteLocationProductID"),
+                                    QuoteLocationProductID = sqlDataReader.GetInt32("QuoteLocationProductID"),
+                                    ProductDesc = sqlDataReader.GetStringEx("ProductDesc"),
+                                    ProviderName = sqlDataReader.GetStringEx("ProviderName"),
+                                    ProductName = sqlDataReader.GetStringEx("ProductName"),
+                                    ProductType = sqlDataReader.GetStringEx("ProductType"),
+                                    A3IpQuantity = sqlDataReader.GetInt32("IpQuantity"),
+                                    IpType = sqlDataReader.GetStringEx("IpType"),
+                                    Term = sqlDataReader.GetStringEx("Term"),
+                                    DownloadCircuitSpeedinMbps = downloadSpeedInMbps,
+                                    UploadCircuitSpeedinMbps = uploadSpeedInMbps,
+
+                                    State = sqlDataReader.GetStringEx("State"),
+                                    Country = sqlDataReader.GetStringEx("Country"),
+                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
+                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
+                                    GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
+                                    GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
+                                    //GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
+
+                                    //market needed for windstream tiers
+                                    //Market = sqlDataReader.GetStringEx("GraniteMarket")
+									MarketType = marketType,
+									BusinessUnit = sqlDataReader.GetStringEx("QuoteBusinessUnit"),
+									CurrencyType = sqlDataReader.GetStringEx("CurrencyType")
+                                });								
+                            }
+                        }
+
+                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (cb6961cd-d51f-449e-86d5-0194d14fb216) [{quoteRequestLocationProductId}], Null Reference Exception: ${ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (5c289c5f-a5a0-45ea-8c68-a4be87ba8f0f) [{quoteRequestLocationProductId}], Exception: ${ex.Message}");
+            }
+
+            return dtos;
+        }
+
         /// <summary>
 		/// Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
 		/// </summary>

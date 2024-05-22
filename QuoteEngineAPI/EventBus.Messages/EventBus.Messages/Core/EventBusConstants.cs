@@ -62,6 +62,11 @@ namespace EventBus.Messages.Core
         public const string ServiceResponseBBQueue = "bb-queue-response";
 
         /// <summary>
+        /// The queue used to update quote request in BB
+        /// </summary>
+        public const string ServiceBBUpdateQueue = "bb-update-queue";
+
+        /// <summary>
         /// Represents the name of the POTS service queue.
         /// </summary>
         public const string ServicePOTSQueue = "POTS-queue";

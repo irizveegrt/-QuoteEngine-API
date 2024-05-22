@@ -283,6 +283,12 @@ namespace ServiceAvailabilityAPI
                         c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
                     });
 
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBUpdateQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                    });
+
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
                     {
                         c.ConcurrentMessageLimit = 8;

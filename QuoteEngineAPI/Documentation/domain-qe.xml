@@ -278,138 +278,27 @@
             The zip code of the location.
             </value>
         </member>
-        <member name="T:DomainQE.Models.QuoteRequestResult">
-            <summary>
-            The QuoteRequestResult class represents the result of a quote request operation.
-            </summary>
-            <remarks>
-            This class is used to encapsulate the result of a quote request operation, including the unique identifier of the request, the status of the request, and any error messages that may have occurred during the request.
-            </remarks>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequestResult.QuoteRequestId">
-            <summary>
-            Gets or sets the unique identifier of the quote request.
-            </summary>
-            <value>
-            The unique identifier of the quote request.
-            </value>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequestResult.Status">
-            <summary>
-            Gets or sets the status of the quote request.
-            </summary>
-            <value>
-            The status of the quote request. This is typically a string indicating whether the request was successful or not.
-            </value>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequestResult.ErrorMessage">
-            <summary>
-            Gets or sets the error message associated with the quote request.
-            </summary>
-            <value>
-            The error message associated with the quote request. This is typically a string containing a description of any errors that occurred during the request. If no errors occurred, this value is typically null or an empty string.
-            </value>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequestResult.CompanyID">
-            <summary>
-            Gets or sets the Company ID associated with the quote request.
-            </summary>
-            <value>
-            The value of the Company ID are generally formatted by a URN: urn:company:application. IE: urn:grt:g360
-            </value>
-        </member>
-        <member name="T:DomainQE.Models.QuoteRequest">
-            <summary>
-            The QuoteRequest class represents a request for a quote in a business context. It contains various properties that provide information about the quote request.
-            </summary>
-            <remarks>
-            This class is typically used in scenarios where a customer or client is requesting a quote for a product or service.
-            </remarks>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.quoteRequestID">
+        <member name="P:DomainQE.Models.QuoteBase.quoteRequestID">
             <summary>
             Gets or sets the unique identifier for the quote request.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.QuoteRequest.CompanyID">
-            <summary>
-            Gets or sets the Company ID associated with the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
-            <summary>
-            Gets or sets the status of the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.ExternalQRNumber">
+        <member name="P:DomainQE.Models.QuoteBase.ExternalQRNumber">
             <summary>
             Gets or sets the external quote request number.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.QuoteRequest.CustomerName">
-            <summary>
-            Gets or sets the name of the customer making the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.ParentMacnum">
-            <summary>
-            Gets or sets the parent Macnum.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.GrandParentMacnum">
-            <summary>
-            Gets or sets the grandparent Macnum.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.ContactName">
-            <summary>
-            Gets or sets the name of the contact person for the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.Email">
-            <summary>
-            Gets or sets the email address of the contact person for the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.phone">
-            <summary>
-            Gets or sets the phone number of the contact person for the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.UserEmail">
-            <summary>
-            Gets or sets the email address of the user making the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.Environment">
+        <member name="P:DomainQE.Models.QuoteBase.Environment">
             <summary>
             Gets or sets the environment in which the quote request is being made.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.QuoteRequest.businessUnit">
-            <summary>
-            Gets or sets the business unit associated with the quote request.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.currencyType">
-            <summary>
-            Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.QuoteRequest.quoteLocationProducts">
+        <member name="P:DomainQE.Models.QuoteBase.quoteLocationProducts">
             <summary>
             Gets or sets the list of locations associated with the products in the quote request.
             </summary>
         </member>
-        <member name="M:DomainQE.Models.QuoteRequest.#ctor">
-            <summary>
-            Initializes a new instance of the QuoteRequest class.
-            </summary>
-            <remarks>
-            This constructor initializes the quoteLocationProducts property to a new list of Location objects.
-            </remarks>
-        </member>
-        <member name="T:DomainQE.Models.Location">
+        <member name="T:DomainQE.Models.LocationBase">
             <summary>
             The Location class represents a location where a quote can be generated. It contains information about the location such as its ID, name, telephone number, address, city, state, zip code, GL code, store number, and a list of products available at the location.
             </summary>
@@ -417,62 +306,17 @@
             This class is used to store and manage information about a specific location.
             </remarks>
         </member>
-        <member name="M:DomainQE.Models.Location.#ctor">
+        <member name="M:DomainQE.Models.LocationBase.#ctor">
             <summary>
             Initializes a new instance of the Location class. It also initializes the graniteQuoteLocationProducts list.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.Location.quoteLocationID">
+        <member name="P:DomainQE.Models.LocationBase.quoteLocationID">
             <summary>
             Gets or sets the ID of the quote location.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.Location.quoteLocationName">
-            <summary>
-            Gets or sets the name of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteTelephone">
-            <summary>
-            Gets or sets the telephone number of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteAddress1">
-            <summary>
-            Gets or sets the first line of the address of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteAddress2">
-            <summary>
-            Gets or sets the second line of the address of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteCity">
-            <summary>
-            Gets or sets the city of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteState">
-            <summary>
-            Gets or sets the state of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteZipCode">
-            <summary>
-            Gets or sets the zip code of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteGLCode">
-            <summary>
-            Gets or sets the GL code of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.quoteLocationStoreNumber">
-            <summary>
-            Gets or sets the store number of the quote location.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Location.graniteQuoteLocationProducts">
+        <member name="P:DomainQE.Models.LocationBase.graniteQuoteLocationProducts">
             <summary>
             Gets or sets the list of products available at the quote location.
             </summary>
@@ -686,6 +530,172 @@
             <value>
             A string representing the service description.
             </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequestResult">
+            <summary>
+            The QuoteRequestResult class represents the result of a quote request operation.
+            </summary>
+            <remarks>
+            This class is used to encapsulate the result of a quote request operation, including the unique identifier of the request, the status of the request, and any error messages that may have occurred during the request.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.QuoteRequestId">
+            <summary>
+            Gets or sets the unique identifier of the quote request.
+            </summary>
+            <value>
+            The unique identifier of the quote request.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.Status">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+            <value>
+            The status of the quote request. This is typically a string indicating whether the request was successful or not.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.ErrorMessage">
+            <summary>
+            Gets or sets the error message associated with the quote request.
+            </summary>
+            <value>
+            The error message associated with the quote request. This is typically a string containing a description of any errors that occurred during the request. If no errors occurred, this value is typically null or an empty string.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequestResult.CompanyID">
+            <summary>
+            Gets or sets the Company ID associated with the quote request.
+            </summary>
+            <value>
+            The value of the Company ID are generally formatted by a URN: urn:company:application. IE: urn:grt:g360
+            </value>
+        </member>
+        <member name="T:DomainQE.Models.QuoteRequest">
+            <summary>
+            The QuoteRequest class represents a request for a quote in a business context. It contains various properties that provide information about the quote request.
+            </summary>
+            <remarks>
+            This class is typically used in scenarios where a customer or client is requesting a quote for a product or service.
+            </remarks>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.CompanyID">
+            <summary>
+            Gets or sets the Company ID associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
+            <summary>
+            Gets or sets the status of the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.CustomerName">
+            <summary>
+            Gets or sets the name of the customer making the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.ParentMacnum">
+            <summary>
+            Gets or sets the parent Macnum.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.GrandParentMacnum">
+            <summary>
+            Gets or sets the grandparent Macnum.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.ContactName">
+            <summary>
+            Gets or sets the name of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.Email">
+            <summary>
+            Gets or sets the email address of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.phone">
+            <summary>
+            Gets or sets the phone number of the contact person for the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.UserEmail">
+            <summary>
+            Gets or sets the email address of the user making the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.businessUnit">
+            <summary>
+            Gets or sets the business unit associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.currencyType">
+            <summary>
+            Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.quoteLocationProducts">
+            <summary>
+            Gets or sets the list of locations associated with the products in the quote request.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Location">
+            <summary>
+            The Location class represents a location where a quote can be generated. It contains information about the location such as its ID, name, telephone number, address, city, state, zip code, GL code, store number, and a list of products available at the location.
+            </summary>
+            <remarks>
+            This class is used to store and manage information about a specific location.
+            </remarks>
+        </member>
+        <member name="M:DomainQE.Models.Location.#ctor">
+            <summary>
+            Initializes a new instance of the Location class. It also initializes the graniteQuoteLocationProducts list.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteLocationName">
+            <summary>
+            Gets or sets the name of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteTelephone">
+            <summary>
+            Gets or sets the telephone number of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteAddress1">
+            <summary>
+            Gets or sets the first line of the address of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteAddress2">
+            <summary>
+            Gets or sets the second line of the address of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteCity">
+            <summary>
+            Gets or sets the city of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteState">
+            <summary>
+            Gets or sets the state of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteZipCode">
+            <summary>
+            Gets or sets the zip code of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteGLCode">
+            <summary>
+            Gets or sets the GL code of the quote location.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.Location.quoteLocationStoreNumber">
+            <summary>
+            Gets or sets the store number of the quote location.
+            </summary>
         </member>
         <member name="T:DomainQE.Models.CurrencyTypeEnum">
             <summary>

@@ -35,7 +35,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// - AwakeDownstreamAPIs(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Awakens and checks the health of downstream APIs if the last call timestamp is not set or if it has been more than 20 minutes since the last call.
     /// - callHealthCheckAPIS(ILogger&lt;NetworkIntelligenceConsumer&gt; _logger): Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
     /// </remarks>
-    public class NetworkIntelligenceConsumer : IConsumer<ConnectedToFiberBroadbandEvent>, IConsumer<ConnectedToFiberBroadbandHPEvent>, IConsumer<ConnectedToFiberBroadbandG360Event>
+    public class NetworkIntelligenceConsumer : 
+        IConsumer<ConnectedToFiberBroadbandEvent>, 
+        IConsumer<ConnectedToFiberBroadbandHPEvent>,
+        IConsumer<ConnectedToFiberBroadbandG360Event>,
+        IConsumer<UpdateBroadbandEvent>
     {
         #region Fields
         /// <summary>
@@ -253,20 +257,29 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadnad Unhanlded Exception: {ex.Message}");
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadband Unhanlded Exception: {ex.Message}");
             }
         }
 
-        /// <summary>
-        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
-        /// </summary>
-        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
-        /// <remarks>
-        /// This function serves to keep the downstream APIs alive and check their health regularly.
-        /// If the last call timestamp is not set, it calls the health checking API.
-        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
-        /// </remarks>
-        public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
+        public async Task Consume(ConsumeContext<UpdateBroadbandEvent> context)
+        {
+            _logger.LogInformation($"Received: {context.Message}");
+
+            await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
+
+            await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+        }
+
+            /// <summary>
+            /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+            /// </summary>
+            /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+            /// <remarks>
+            /// This function serves to keep the downstream APIs alive and check their health regularly.
+            /// If the last call timestamp is not set, it calls the health checking API.
+            /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+            /// </remarks>
+            public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
             {

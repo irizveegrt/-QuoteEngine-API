@@ -108,6 +108,13 @@
             <exception cref="T:System.Exception">Thrown when a general error occurs.</exception>
             <exception cref="T:System.ComponentModel.DataAnnotations.ValidationException">Thrown when a validation error occurs.</exception>
         </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.UpdateQuote(DomainQE.Models.QuoteUpdate)">
+            <summary>
+            
+            </summary>
+            <param name="update"></param>
+            <returns></returns>
+        </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.Quote(System.Int32)">
             <summary>
             This is a HTTP POST method that retrieves A3 quote response result and also send to A3. This call is via _quoteAutoResponseService
