@@ -1805,7 +1805,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && (string.IsNullOrEmpty(s.productCodeDesc) || !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
