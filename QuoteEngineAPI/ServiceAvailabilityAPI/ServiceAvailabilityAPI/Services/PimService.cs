@@ -1757,7 +1757,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && (string.IsNullOrEmpty(s.productCodeDesc) || !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
@@ -2949,6 +2949,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }
 
+
                 #region Optional Service Requests
                 if (isOptionalServices)
                 {
@@ -2961,7 +2962,19 @@ namespace ServiceAvailabilityAPI.Services
                         foreach (string item in splitInput)
                         {
                             string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
-                            values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
+                            if (keyValue.Length > 0)
+                            {
+                                if (keyValue[0].Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && keyValue.Length == 3)
+                                {
+                                    values.Add((keyValue[0].Trim(), keyValue[2].Trim()));
+                                } 
+                                else if (keyValue.Length == 2)
+                                {
+                                    values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
+                                }
+                                
+                            }
+                            
                         }
 
                         return values;
