@@ -2997,6 +2997,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }
 
+
                 #region Optional Service Requests
                 if (isOptionalServices)
                 {
@@ -3009,7 +3010,19 @@ namespace ServiceAvailabilityAPI.Services
                         foreach (string item in splitInput)
                         {
                             string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
-                            values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
+                            if (keyValue.Length > 0)
+                            {
+                                if (keyValue[0].Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && keyValue.Length == 3)
+                                {
+                                    values.Add((keyValue[0].Trim(), keyValue[2].Trim()));
+                                } 
+                                else
+                                {
+                                    values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
+                                }
+                                
+                            }
+                            
                         }
 
                         return values;
