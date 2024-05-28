@@ -3016,7 +3016,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     values.Add((keyValue[0].Trim(), keyValue[2].Trim()));
                                 } 
-                                else
+                                else if (keyValue.Length == 2)
                                 {
                                     values.Add((keyValue[0].Trim(), keyValue[1].Trim()));
                                 }
