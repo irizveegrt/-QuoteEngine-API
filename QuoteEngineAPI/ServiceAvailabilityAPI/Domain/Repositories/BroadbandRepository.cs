@@ -255,6 +255,7 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
 									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
+									ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
 
 									//market needed for windstream tiers
 									Market = sqlDataReader.GetStringEx("GraniteMarket")

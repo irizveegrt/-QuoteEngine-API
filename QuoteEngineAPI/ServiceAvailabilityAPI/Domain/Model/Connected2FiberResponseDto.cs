@@ -28,6 +28,11 @@ namespace Domain.Model
         public string ProductDesc { get; set; }
 
         /// <summary>
+        /// Namely for wether or not to add install charge for MNS bundled with BB
+        /// </summary>
+        public string ProductServiceLevelTier { get; set; }
+
+        /// <summary>
         /// Gets or sets the state where the product is located.
         /// </summary>
         public string State { get; set; }

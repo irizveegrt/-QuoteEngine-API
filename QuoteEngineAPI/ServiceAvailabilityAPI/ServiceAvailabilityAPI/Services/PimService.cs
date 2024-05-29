@@ -2997,6 +2997,21 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }
 
+                if (!string.IsNullOrEmpty(product.ServiceLevelTier) && product.ServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                        ProductFamily = "ACCESS",
+                        ProductType = "SERVICE",
+                        AccessType = "FE TAIL",
+                        ProductDesc = "DIA",
+                        ProductCodeDesc = "ACTIVATION",
+                        ProductDetail1 = "SERVICE ACTIVATION",
+                        ContractTerm = "3 YR"
+                    });
+                }                
+
 
                 #region Optional Service Requests
                 if (isOptionalServices)
