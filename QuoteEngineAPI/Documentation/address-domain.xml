@@ -1544,6 +1544,11 @@
              Gets or sets the ProductDesc of the product in the quote location product.
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.ProductServiceLevelTier">
+            <summary>
+            Namely for wether or not to add install charge for MNS bundled with BB
+            </summary>
+        </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.State">
             <summary>
             Gets or sets the state where the product is located.
