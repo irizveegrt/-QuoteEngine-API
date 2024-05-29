@@ -300,8 +300,10 @@ namespace ServiceAvailabilityAPI.Services
                         if (_gdnDIA.Count > 0)
                         {
                             var _gdnArray = _optionalServicesArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                            var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                             var _gdnProductID = _gdnArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                             _gdnDIA.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+                            _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
                         }
                         #endregion
@@ -614,6 +616,25 @@ namespace ServiceAvailabilityAPI.Services
                                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR")
                            });
+                    }
+                    else if (!string.IsNullOrEmpty(item.ProductDesc) &&
+                                item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && 
+                                !string.IsNullOrEmpty(item.ProductServiceLevelTier) && 
+                                item.ProductServiceLevelTier.ToString().Equals("Yes", StringComparison.InvariantCultureIgnoreCase) &&
+                                item.ReadFlag == "t"
+                    )
+                    {
+                        listPimSearch.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}-MNS-Install", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                            ProductFamily = "ACCESS",
+                            ProductType = "SERVICE",
+                            AccessType = "FE TAIL",
+                            ProductDesc = "DIA",
+                            ProductCodeDesc = "ACTIVATION",
+                            ProductDetail1 = "SERVICE ACTIVATION",
+                            ContractTerm = "3 YR"
+                        });
                     }
 
                     #region EdgeBoot Bundle : DIA ReadFlag = true
@@ -1337,6 +1358,21 @@ namespace ServiceAvailabilityAPI.Services
                                                     .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                                    ContractTerm = _term
                                });
+
+                            if (!string.IsNullOrEmpty(item.ProductServiceLevelTier) && item.ProductServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                listPimSearch.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "SERVICE",
+                                    AccessType = "FE TAIL",
+                                    ProductDesc = "DIA",
+                                    ProductCodeDesc = "ACTIVATION",
+                                    ProductDetail1 = "SERVICE ACTIVATION",
+                                    ContractTerm = "3 YR"
+                                });
+                            }                            
                         }
                     }
                     void AddEdgeBoot()
@@ -1527,6 +1563,21 @@ namespace ServiceAvailabilityAPI.Services
                                             .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                            ContractTerm = _term
                        });
+
+                    if (!string.IsNullOrEmpty(item.ProductServiceLevelTier) && item.ProductServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        listPimSearch.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "ACCESS",
+                            ProductType = "SERVICE",
+                            AccessType = "FE TAIL",
+                            ProductDesc = "DIA",
+                            ProductCodeDesc = "ACTIVATION",
+                            ProductDetail1 = "SERVICE ACTIVATION",
+                            ContractTerm = "3 YR"
+                        });
+                    }
                 }
 
                 //5: Edgeboot bundle
@@ -1810,7 +1861,12 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && (string.IsNullOrEmpty(s.productCodeDesc) || !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" && 
+                     (
+                         string.IsNullOrEmpty(s.productCodeDesc) || 
+                         !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && 
+                         !s.productCodeDesc.Equals("ACTIVATION", StringComparison.InvariantCultureIgnoreCase)
+                     )
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
