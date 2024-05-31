@@ -307,38 +307,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         }
                         #endregion
-
-                        #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.               
-
-                        var quantityString = _optionalServicesArray // E.g. "productDesc": "Managed Network Services - Enhanced||7||b9MD20000008yMbmao,edgeboot||3||a9MD20000008yMZMAY",
-                                                   .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                                   .Split("||", StringSplitOptions.TrimEntries).ToList();
-
-                        float parsedQuantity = 1;
-                       
-                        if (quantityString?.Count > 1)
-                        {
-                            parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
-                        }
-
-                        if (parsedQuantity > 1)
-                        {
-                            foreach (var item in pimResponseData.Where(x => x.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && x.hasErrors == false))
-                            {
-                                if (item.productCodeDesc.Contains("Essential", StringComparison.InvariantCultureIgnoreCase))
-                                {
-                                    float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                    item.price = (float)Math.Round(totalPrice, 2);
-                                }
-                                else if (item.productCodeDesc.Contains("Enhanced", StringComparison.InvariantCultureIgnoreCase) && parsedQuantity > 2)
-                                {
-                                    float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                    item.price = (float)Math.Round(totalPrice, 2);
-                                }
-                            }
-                        }
-
-                        #endregion
                     }
 
                     if (productType == "GSE" || productType == "PIP") //COS FILTER APPLY with nearest speed
@@ -1996,38 +1964,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
-                    #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.
-
-                    var quantityString = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||3||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
-                                  .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                  .Split("||", StringSplitOptions.TrimEntries).ToList();
-
-                    float parsedQuantity = 1;
-
-                    if (quantityString?.Count > 1)
-                    {
-                        parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
-                    }
-
-                    if (parsedQuantity > 1)
-                    {
-                        foreach (var item in pimResponseData.Where(x => x.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && x.hasErrors == false))
-                        {
-                            if (item.productCodeDesc.Contains("Essential", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                            else if (item.productCodeDesc.Contains("Enhanced", StringComparison.InvariantCultureIgnoreCase) && parsedQuantity > 2)
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                        }
-                    }
-
-                    #endregion
-
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
                                 GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
@@ -2327,38 +2263,6 @@ namespace ServiceAvailabilityAPI.Services
                         foreach (var item in _remove)
                             pimResponseData.RemoveAll(s => s.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
 
-                    }
-
-                    #endregion
-
-                    #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.
-
-                    var quantityString = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||3||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
-                                  .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                  .Split("||", StringSplitOptions.TrimEntries).ToList();
-
-                    float parsedQuantity = 1;
-
-                    if (quantityString?.Count > 1)
-                    {
-                        parsedQuantity = float.TryParse(quantityString[1], out float parsedValue) ? parsedValue : 1;
-                    }
-
-                    if (parsedQuantity > 1)
-                    {
-                        foreach (var item in pimResponseData.Where(x => x.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && x.hasErrors == false))
-                        {
-                            if (item.productCodeDesc.Contains("Essential", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                            else if (item.productCodeDesc.Contains("Enhanced", StringComparison.InvariantCultureIgnoreCase) && parsedQuantity > 2)
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                        }
                     }
 
                     #endregion
@@ -3252,29 +3156,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     }
 
-
-                    #endregion
-
-                    #region - Price Calculation: PIM Price + (Port Qty * 5.99). Default 1 port is free.                
-
-                    var parsedQuantity = float.TryParse(product.AccessType2, out float parsedValue) ? parsedValue : 1;
-
-                    if (parsedQuantity > 1)
-                    {
-                        foreach (var item in pimResponseData.Where(x => x.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && x.hasErrors == false))
-                        {
-                            if (item.productCodeDesc.Contains("Essential", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                            else if (item.productCodeDesc.Contains("Enhanced", StringComparison.InvariantCultureIgnoreCase) && parsedQuantity > 2)
-                            {
-                                float totalPrice = (float)(item.price + (parsedQuantity * 5.99f)); // Calculate total price
-                                item.price = (float)Math.Round(totalPrice, 2);
-                            }
-                        }
-                    }
 
                     #endregion
 
