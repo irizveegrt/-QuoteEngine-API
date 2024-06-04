@@ -1331,7 +1331,7 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 listPimSearch.Add(new PimSearch()
                                 {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    CallerQueryId = string.Format("{0}-{1}-MNS-Install", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                     ProductFamily = "ACCESS",
                                     ProductType = "SERVICE",
                                     AccessType = "FE TAIL",
@@ -1536,7 +1536,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         listPimSearch.Add(new PimSearch()
                         {
-                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            CallerQueryId = string.Format("{0}-{1}-MNS-Install", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
                             AccessType = "FE TAIL",
@@ -1874,8 +1874,11 @@ namespace ServiceAvailabilityAPI.Services
                     if (_gdnList.Count > 0)
                     {
                         var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+
                         _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+                        _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
                         var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
@@ -2206,8 +2209,10 @@ namespace ServiceAvailabilityAPI.Services
                     {
 
                         var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+                        _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
                         var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
