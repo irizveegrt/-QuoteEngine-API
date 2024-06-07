@@ -239,6 +239,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<ConnectBaseMappingConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 #endregion
 
 
@@ -341,6 +346,12 @@ namespace ServiceAvailabilityAPI
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<EdgebootEventServiceConsumer>(ctx);
                     });
+                    cfg.ReceiveEndpoint(EventBusConstants.ConnectBaseMappingQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<ConnectBaseMappingConsumer>(ctx);
+                    });
                 });
                 
                 #endregion
@@ -371,6 +382,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<POTSRepository>();
             services.AddScoped<VocConsumer>();
             services.AddScoped<EdgebootEventServiceConsumer>();
+            services.AddScoped<ConnectBaseMappingConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();
 

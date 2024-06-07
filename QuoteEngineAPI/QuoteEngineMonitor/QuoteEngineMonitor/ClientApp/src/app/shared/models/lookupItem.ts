@@ -1,9 +1,14 @@
 export class LookupItem {
-    constructor(public type: string = "", public valueId: string = "", public value: string = "", public displayValue: string = "")
-    {
-        // NOP.
-    }
-}
+   public type: string = "";
+    disabled?: boolean;
+    displayValue?: string;
+    employeeId?: string;
+    key?: boolean;
+    name: string | undefined;
+    relatedNameValue?: LookupItem[];
+    value: string | undefined;
+    valueId?: string;
+  }  
 
 class Descendants {
   constructor(public type: string = "", public valueIds: string[])

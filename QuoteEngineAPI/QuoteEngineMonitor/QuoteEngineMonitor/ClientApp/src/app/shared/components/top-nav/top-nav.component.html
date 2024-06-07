@@ -29,12 +29,20 @@
     </div>
     <div
       class="nav-link nav-link mx-3"
+      [ngClass]="selectedTab === 4 ? 'active' : ''"
+      (click)="selectTab(4)"
+      style="white-space: nowrap"
+    >
+      CONNECT BASE MAPPING
+    </div>
+    <div
+      class="nav-link nav-link mx-3"
       [ngClass]="selectedTab === 5 ? 'active' : ''"
       (click)="selectTab(3)"
       [style.visibility]=""
     >
       SETTINGS
-    </div>
+    </div>    
     <div class="nav-item nav-right">
       <span>Welcome </span><span class="navbar-user">{{ userName }}</span>
     </div>

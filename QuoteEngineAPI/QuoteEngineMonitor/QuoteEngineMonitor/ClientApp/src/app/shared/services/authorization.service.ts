@@ -34,7 +34,7 @@ export class AuthorizationService {
           return null;
         }
 
-        this.user = new User(user); console.log("USER", this.user);
+        this.user = new User(user);
 
         return this.user;       
       });
