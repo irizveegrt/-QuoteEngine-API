@@ -1633,13 +1633,14 @@ namespace ServiceAvailabilityAPI.Services
                 int quoteRequestLocationProductID,
                 Connected2FiberResponseDto connectedResponse,
                 List<PimSearch> _pimSearchList,
-                bool isEpik = false
+                bool isEpik = false,
+                bool isUpdate = false
             )
         {
             PimResponse pimResponse = null;
             int RequestDbId;
-            decimal _CarrierMaxDownloadSpeedInKbps;
-            decimal _CarrierMaxUploadSpeedInKbps;
+            decimal? _CarrierMaxDownloadSpeedInKbps = null;
+            decimal? _CarrierMaxUploadSpeedInKbps = null;
 
             decimal? A3DownloadSpeedInKbps = null;
             decimal? A3UploadSpeedInKbps = null;
@@ -1653,10 +1654,12 @@ namespace ServiceAvailabilityAPI.Services
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
 
-                //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
-                _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
-                _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
-
+                if (!isUpdate)
+                {
+                    //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
+                    _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
+                    _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
+                }
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = !string.IsNullOrEmpty(connectedResponse.DownloadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
                     connectedResponse.DownloadCircuitSpeedinMbps.ToString(),
@@ -1704,28 +1707,73 @@ namespace ServiceAvailabilityAPI.Services
                     if (isEpik)
                     {
                         // Lowest Cost for EPIK
-                        var cheapestRecord = pimResponseData.Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).OrderBy(x => x.price).FirstOrDefault();
+                        var cheapestRecord = pimResponseData.Where(r => 
+                            !string.IsNullOrEmpty(r.productType) && 
+                            r.productType.ToUpper() == "SERVICE" &&
+                            r.productDetail2 == "MONTHLY SERVICE" &&
+                            r.hasErrors == false
+                        ).OrderBy(x => x.price).FirstOrDefault();
 
                         if (cheapestRecord != null)
                         {
-                            pimResponseData.RemoveAll(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
+                            pimResponseData.RemoveAll(r => 
+                                !string.IsNullOrEmpty(r.productType) &&
+                                r.productType.ToUpper() == "SERVICE" &&
+                                r.productDetail2 == "MONTHLY SERVICE" &&
+                                r.pricingId != cheapestRecord.pricingId
+                            );
                         }
+                    }
+                    else if (isUpdate)
+                    {
+                        var monthlyRecord = pimResponseData.Where(r =>
+                            !string.IsNullOrEmpty(r.productType) &&
+                            r.productType.ToUpper() == "SERVICE" &&
+                            r.productDetail2 == "MONTHLY SERVICE" &&
+                            r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
+                            r.hasErrors == false
+                        ).FirstOrDefault();
+                        // Remove other MRC
+                        if (monthlyRecord != null)
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE" &&
+                                x.index != monthlyRecord.index
+                            );
+                        }                        
                     }
                     else
                     {
                         // Multiple Speeds for BB
-                        var _multipleRecords = pimResponseData.Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).ToList();
+                        var _multipleRecords = pimResponseData.Where(r => 
+                            !string.IsNullOrEmpty(r.productType) && 
+                            r.productType.ToUpper() == "SERVICE" &&
+                            r.productDetail2 == "MONTHLY SERVICE" && 
+                            r.hasErrors == false
+                        ).ToList();
+
                         if (_multipleRecords != null && _multipleRecords.Count() > 0)
                         {
-                            var MorethanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps).ToList();
-                            var LessAndEqualthanCarrier = _multipleRecords.Where(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps).ToList();
+                            var MorethanCarrier = _multipleRecords.Where(c => 
+                                c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps &&
+                                c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps
+                            ).ToList();
+
+                            var LessAndEqualthanCarrier = _multipleRecords.Where(c =>
+                                c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps &&
+                                c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps
+                            ).ToList();
 
                             // Remove those that have speed more than Carrier offered
                             foreach (var item in MorethanCarrier)
                                 pimResponseData.Remove(item);
 
-                            bool blnExistsCarrierSpeedMatch = _multipleRecords
-                              .Exists(c => c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps);
+                            bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c => 
+                                c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps &&
+                                c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps
+                            );
 
                             if (blnExistsCarrierSpeedMatch) //Match with MaxCarrierSpeed 
                             {
@@ -1921,7 +1969,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
                                 );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -5811,10 +5859,10 @@ namespace ServiceAvailabilityAPI.Services
         protected List<PimSearch> BuildMobilityOptionalPIMSearch(ref int countPimCall, List<string> OptionalServices, string _ProductAccessType, int QuoteRequestLocationProductId)
         {
             List<PimSearch> _pimSearchList = new List<PimSearch>();
-
-            if (OptionalServices.Count > 0)
+            for (int i = 0; i < OptionalServices.Count(); i++)
             {
-                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Noverage - Overage Protection Plan", StringComparer.InvariantCultureIgnoreCase)))
+                if (OptionalServices[i].Contains("Noverage - Overage Protection Plan", StringComparison.InvariantCultureIgnoreCase))
+                {
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -5825,7 +5873,12 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "Data Overage",
                         DataPlan = "1 GB"
                     });
-                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Static IP", StringComparer.InvariantCultureIgnoreCase)))
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("Static IP", StringComparison.InvariantCultureIgnoreCase))
+                {
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -5833,10 +5886,14 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "FEATURE",
                         AccessType = _ProductAccessType,
                         ProductDesc = "Data",
-                        ProductDetail1 = "Static IP",
-                        //Fixed = "Y" and VendorName : Filter in response
+                        ProductDetail1 = "Static IP"
                     });
-                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Dynamic IP", StringComparer.InvariantCultureIgnoreCase)))
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("Dynamic IP", StringComparison.InvariantCultureIgnoreCase))
+                {
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -5844,10 +5901,14 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "FEATURE",
                         AccessType = _ProductAccessType,
                         ProductDesc = "Data",
-                        ProductDetail1 = "Dynamic IP",
-                        //Fixed = "Y" and VendorName : Filter in response
+                        ProductDetail1 = "Dynamic IP"
                     });
-                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Security Compliance", StringComparer.InvariantCultureIgnoreCase)))
+
+                    continue;
+                }
+                        
+                if (OptionalServices[i].Contains("Security Compliance", StringComparison.InvariantCultureIgnoreCase))
+                { 
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -5855,10 +5916,14 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "Enhanced Feature",
                         AccessType = _ProductAccessType,
                         ProductDesc = "Data",
-                        ProductDetail1 = "MOBILE SECURITY/COMPLIANCE",
-                        //Fixed = "Y"
+                        ProductDetail1 = "MOBILE SECURITY/COMPLIANCE"
                     });
-                if (OptionalServices.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains("Wireless GDN BB", StringComparer.InvariantCultureIgnoreCase)))
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("Wireless GDN BB", StringComparison.InvariantCultureIgnoreCase))
+                {
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
@@ -5867,6 +5932,85 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCodeDesc = "Advanced Monitoring – Wireless Broadband/IoT Access",
                         ContractTerm = "3 YR"
                     });
+
+                    continue;
+                }
+
+                // Granite eSIM
+                if (OptionalServices[i].Contains("eSIM Throttle", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Enhanced Feature",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "MOBILE DATA USAGE CONTROL",
+                        ProductCodeDesc = "Granite eSIM Throttle - 100GB"
+                    });
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("eSIM Traffic Block", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Enhanced Feature",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "MOBILE DATA USAGE CONTROL",
+                        ProductCodeDesc = "Granite eSIM Traffic Block - 100GB"
+                    });
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("Business Only", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Enhanced Feature",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "CONTENT CONTROL",
+                        ProductCodeDesc = "Business Only"
+                    });
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("No Adult Content", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Enhanced Feature",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "CONTENT CONTROL",
+                        ProductCodeDesc = "No Adult Content"
+                    });
+
+                    continue;
+                }
+
+                if (OptionalServices[i].Contains("No Entertainment", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Enhanced Feature",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "CONTENT CONTROL",
+                        ProductCodeDesc = "No Entertainment"
+                    });
+
+                    continue;
+                }
             }
 
             return _pimSearchList;
@@ -5887,14 +6031,25 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         protected bool FilterMobilityOptionalPIMResponse(List<string> OptionalServices, ref List<PimProduct> pimResponseData, string simCarrierName, string accessType)
         {
-            bool FilterResponse_OptionalService_AddExternalID(string optionService, string detail1, List<PimProduct> pimResponseData)
+            bool FilterResponse_OptionalService_AddExternalID(string optionService, string pimSearchString, List<PimProduct> pimResponseData, bool isESIM = false)
             {
-                var pc = OptionalServices.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(optionService, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+                var pc = OptionalServices.Where(p => p.Contains(optionService, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
                 if (pc != null)
                 {
                     string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                    pimResponseData.Where(c => c.productDetail1 == detail1).ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
-                    return true;
+                    if (A3ID != null)
+                    {
+                        if (!isESIM)
+                        {
+                            pimResponseData.Where(c => c.productDetail1 == pimSearchString).ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                        }
+                        else
+                        {
+                            pimResponseData.Where(c => c.productCodeDesc == pimSearchString).ToList().ForEach(i => i.externalQuoteLocationProductID = A3ID);
+                        }
+
+                        return true;
+                    }
                 }
                 return false;
             }
@@ -5947,6 +6102,57 @@ namespace ServiceAvailabilityAPI.Services
                 if (selectedIndex != null)
                 {
                     pimResponseData.RemoveAll(p => p.productDetail1 == "MANAGED SERVICES" && p.productCodeDesc == "Advanced Monitoring – Wireless Broadband/IoT Access" && p.index != selectedIndex.index);
+                }
+            }
+
+            // eSIM
+            if (FilterResponse_OptionalService_AddExternalID("eSIM Throttle", "Granite eSIM Throttle - 100GB", pimResponseData, true))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Throttle - 100GB").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productCodeDesc == "Granite eSIM Throttle - 100GB" && p.index != selectedIndex.index);
+                }
+            }
+
+            if (FilterResponse_OptionalService_AddExternalID("eSIM Traffic Block", "Granite eSIM Traffic Block - 100GB", pimResponseData, true))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Traffic Block - 100GB").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productCodeDesc == "Granite eSIM Traffic Block - 100GB" && p.index != selectedIndex.index);
+                }
+            }
+
+            if (FilterResponse_OptionalService_AddExternalID("Business Only", "Business Only", pimResponseData, true))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Business Only").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productCodeDesc == "Business Only" && p.index != selectedIndex.index);
+                }
+            }
+
+            if (FilterResponse_OptionalService_AddExternalID("No Adult Content", "No Adult Content", pimResponseData, true))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "No Adult Content").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productCodeDesc == "No Adult Content" && p.index != selectedIndex.index);
+                }
+            }
+
+            if (FilterResponse_OptionalService_AddExternalID("No Entertainment", "No Entertainment", pimResponseData, true))
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "No Entertainment").FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p => p.productCodeDesc == "No Entertainment" && p.index != selectedIndex.index);
                 }
             }
 

@@ -59,6 +59,11 @@
             Represents the name of the BB service response queue.
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceBBUpdateQueue">
+            <summary>
+            The queue used to update quote request in BB
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.ServicePOTSQueue">
             <summary>
             Represents the name of the POTS service queue.
@@ -122,6 +127,11 @@
         <member name="F:EventBus.Messages.Core.EventBusConstants.EpikQueue">
             <summary>
             Represents the name for the Epik queue in Rabbit MQ
+            </summary>
+        </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ConnectBaseMappingQueue">
+            <summary>
+            Represents the name for the Connect Base Mapping queue in Rabbit MQ
             </summary>
         </member>
         <member name="T:EventBus.Messages.Events.AddressStandardizeEventList">
@@ -268,6 +278,17 @@
             <summary>
             Gets or sets the results of the address standardization operation.
             </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.ConnectBaseMappingEvent">
+            <summary>
+            The ConnectBaseMappingEvent class represents a event that occurs after a update is made to Connect Base Mapping record.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectBaseMappingEvent.RefreshCache">
+            <summary>
+            Gets or sets the RefreshCache property. This property represents request to refresh cache.
+            </summary>       
         </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
             <summary>

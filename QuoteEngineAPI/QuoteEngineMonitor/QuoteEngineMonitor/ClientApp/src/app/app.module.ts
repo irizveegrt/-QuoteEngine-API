@@ -18,6 +18,7 @@ import { HealthcheckModule } from './components/healthcheck/healthcheck.module';
 import { QuoteModule } from './components/quote/quote.module';
 
 import { RouteEventsService } from './shared/services/route-events.service';
+import { ConnectBaseMappingModule } from './components/connectBaseMapping/connect-base-mapping.module';
 
 @NgModule({
   declarations: [
@@ -26,6 +27,8 @@ import { RouteEventsService } from './shared/services/route-events.service';
   exports: [
     MaterialModule,
     SharedModule,
+    FormsModule,
+    ReactiveFormsModule,
   ],
   imports: [
     FormsModule,    
@@ -38,7 +41,8 @@ import { RouteEventsService } from './shared/services/route-events.service';
     LandingModule,
     HealthcheckModule,
     QuoteModule,
-    MaterialModule
+    MaterialModule,
+    ConnectBaseMappingModule
   ],
   providers: [
     { provide: "BASE_API_URL", useValue: environment.apiUrl },    

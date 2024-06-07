@@ -23,6 +23,8 @@ using System.Timers;
 using System.Diagnostics;
 using EventBus.Messages.Core;
 using Domain.Model;
+using System.Security.Cryptography;
+using MassTransit.Testing;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -367,6 +369,99 @@ namespace QuoteEngineAPI.Controllers
             }
 
         }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="update"></param>
+        /// <returns></returns>
+        [HttpPost("updateQuote")]
+        async public Task<IActionResult> UpdateQuote(QuoteUpdate update)
+        {
+            var resultMessage = new QuoteRequestResult();
+            try
+            {
+                // Validate:
+                // Quote ID
+                // Quote Request ID
+                // Quote Location Product ID
+
+                // Product Validation?
+                // New Queues
+                // BB Update Queue and Consumer
+
+                
+
+                _logger.LogInformation("Quote Update Received {0}", System.Text.Json.JsonSerializer.Serialize(update));
+
+                // Validate update request by ensuring the IDs are present on all needed fields
+                if (update == null)
+                {
+                    _logger.LogError($"Error in UpdateQuoteRequest");
+                    throw new Exception("Empty Quote Update");
+                }
+                else if (string.IsNullOrEmpty(update.quoteRequestID))
+                {
+                    throw new Exception("QuoteRequestID is required");
+                }
+                else if (update.quoteLocationProducts.Any(x => string.IsNullOrEmpty(x.quoteLocationID)))
+                {
+                    throw new Exception("QuoteLocationIDs are required");
+                }
+                else if (update.quoteLocationProducts.Any(x => x.graniteQuoteLocationProducts.Any(z => string.IsNullOrEmpty(z.graniteQuoteLocationProductID))))
+                {
+                    throw new Exception("QuoteLocationProductIDs are required");
+                }
+                var isValid = await _quoteRepository.ValidateUpdateQuoteRequest(update);
+
+                if (!isValid)
+                {
+                    resultMessage.Status = "Failed";
+                    resultMessage.ErrorMessage = "Could not validate Update Quote Request: The IDs present in the Update Quote are not Valid";
+                    return Ok(resultMessage);
+                } 
+                else
+                {
+                    //TODO: Update this to handle DIA in the future
+                    var updateJob = new UpdateBroadbandEvent();
+
+                    foreach (var location in update.quoteLocationProducts)
+                    {
+                        foreach (var locationProduct in location.graniteQuoteLocationProducts)
+                        {
+                            updateJob.QuoteRequestID = update.quoteRequestID;
+                            updateJob.QuoteRequestLocations = new List<UpdateBBLocationIDs>()
+                            {
+                                new UpdateBBLocationIDs()
+                                {
+                                    QuoteLocationID = location.quoteLocationID,
+                                    QuoteRequestLocationProducts = new List<UpdateBBLocationProducts>()
+                                    {
+                                        new UpdateBBLocationProducts()
+                                        {
+                                            QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
+                                            Vendor = locationProduct.updatedVendor.vendor,
+                                            DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
+                                            UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed
+                                        }
+                                    }
+                                }
+                            };
+                        }                        
+                    }
+
+                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBUpdateQueue));
+                    await provider.Send<UpdateBroadbandEvent>(updateJob);
+
+                    resultMessage.Status = "Success";
+                    return Ok(resultMessage);
+                }
+            } catch (Exception ex)
+            {
+                resultMessage.ErrorMessage = ex.Message;
+                resultMessage.Status = "error";
+                return Ok(resultMessage);
+            }
+        }
 
         #region Related to A3 - Submit Response to A3 and Get Result and Call A3 link
         /// <summary>
@@ -478,7 +573,7 @@ namespace QuoteEngineAPI.Controllers
         }
 
         #endregion
-
+        
         #region Company
 
         /// <summary>

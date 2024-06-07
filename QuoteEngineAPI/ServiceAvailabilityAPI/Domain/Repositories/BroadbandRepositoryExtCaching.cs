@@ -62,6 +62,7 @@ namespace Domain.Repositories
         /// <summary>
         /// Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
         /// </summary>
+        ///<param name="refreshCache">Bool value representing to refresh cache whenever Connect Base Mapping record is updated.</param>
         /// <remarks>
         /// This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
         /// If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
@@ -70,7 +71,7 @@ namespace Domain.Repositories
         /// <returns>
         /// A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
         /// </returns>
-        public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping()
+        public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping(bool refreshCache = false)
         {
 
             IEnumerable<ProviderMappingDto> dtos;
@@ -81,7 +82,7 @@ namespace Domain.Repositories
 
             try
             {
-                if (!_memoryCache.TryGetValue("ProviderMapping", out dtos))
+                if (!_memoryCache.TryGetValue("ProviderMapping", out dtos) || refreshCache)
                 {
                     dtos = await GetProviderMappingsFromStoredProc();
 

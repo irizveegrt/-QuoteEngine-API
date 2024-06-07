@@ -481,6 +481,22 @@
             A string representing the client password for the Spectrum API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenClientId">
+            <summary>
+            Gets or sets the TokenClientId used for generating the token.
+            </summary>
+            <value>
+            A string representing the TokenClientId used for generating the token.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenClientPwd">
+            <summary>
+            Gets or sets the TokenClientPwd used for generating the token.
+            </summary>
+            <value>
+            A string representing the TokenClientPwd used for generating the token.
+            </value>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.Scope">
             <summary>
             Gets or sets the scope for the Spectrum API.
@@ -495,6 +511,14 @@
             </summary>
             <value>
             A string representing the grant type for the Spectrum API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenValidityInSeconds">
+            <summary>
+            Gets or sets the TokenValidityInSeconds for the Spectrum API.
+            </summary>
+            <value>
+            A int representing the TokenValidityInSeconds for the Spectrum API.
             </value>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPIConfig">
@@ -1631,7 +1655,22 @@
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Market">
             <summary>
-            Gets or sets the market of the product.
+            Gets or sets the market of the product for Windstream Tiers
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.MarketType">
+            <summary>
+            The Broadband Market Type determined by the locations zip code
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.BusinessUnit">
+            <summary>
+            The business unit of the quote to determine which rate to get from PIM, Standard, Wholesale, or Channels
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.CurrencyType">
+            <summary>
+            The currency type for the quote, defaults to USD
             </summary>
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Country">
@@ -2073,18 +2112,19 @@
             <param name="databaseOptions">An instance of IOptions of type DatabaseOptions used for database connection settings.</param>
             <param name="memoryCache">An instance of IMemoryCache used for caching data.</param>
         </member>
-        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMapping">
-            <summary>
-            Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
-            </summary>
-            <remarks>
-            This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
-            If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
-            The retrieved data is then cached with a sliding expiration of 2 hours.
-            </remarks>
-            <returns>
-            A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
-            </returns>
+        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMapping(System.Boolean)">
+             <summary>
+             Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
+             </summary>
+            <param name="refreshCache">Bool value representing to refresh cache whenever Connect Base Mapping record is updated.</param>
+             <remarks>
+             This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
+             If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
+             The retrieved data is then cached with a sliding expiration of 2 hours.
+             </remarks>
+             <returns>
+             A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
+             </returns>
         </member>
         <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMappingsFromStoredProc">
             <summary>

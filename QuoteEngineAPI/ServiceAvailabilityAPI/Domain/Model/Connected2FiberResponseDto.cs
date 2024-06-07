@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ServiceAvailabilityAPI.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -112,9 +113,24 @@ namespace Domain.Model
         public string GraniteProductAlias { get; set; }
 
         /// <summary>
-        /// Gets or sets the market of the product.
+        /// Gets or sets the market of the product for Windstream Tiers
         /// </summary>
         public string Market { get; set; }
+
+        /// <summary>
+        /// The Broadband Market Type determined by the locations zip code
+        /// </summary>
+        public IEnumerable<MarketTypeDtos> MarketType { get; set; }
+
+        /// <summary>
+        /// The business unit of the quote to determine which rate to get from PIM, Standard, Wholesale, or Channels
+        /// </summary>
+        public string BusinessUnit { get; set; }
+
+        /// <summary>
+        /// The currency type for the quote, defaults to USD
+        /// </summary>
+        public string CurrencyType { get; set; }
 
         /// <summary>
         /// Gets or sets the Country for the product, eg: US or Canada.
