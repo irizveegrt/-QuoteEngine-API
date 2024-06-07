@@ -22,7 +22,8 @@ export class TopNavComponent implements OnInit {
 
         this.selectedTab = this.url.startsWith('/healthcheck') ? 1:
                            this.url.startsWith('/quotes')      ? 2:
-                           this.url.startsWith('/setting')     ? 3: 1;
+                           this.url.startsWith('/connectbasemapping')     ? 4:
+                           this.url.startsWith('/setting')     ? 3: 1;                           
 
       }
     });
@@ -54,6 +55,7 @@ export class TopNavComponent implements OnInit {
        case 1: url = "healthcheck"; break;
        case 2: url = "quotes"; break;
        case 3: url = "setting"; break;
+       case 4: url = "connectbasemapping"; break;
         default:
           url = "healthcheck";
     }

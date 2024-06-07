@@ -1,0 +1,67 @@
+<div class="page-header">
+  <div class="title">
+    Connect Base Mapping ({{ dataSourceForConnectBaseMapping?.filteredData.length }})
+  </div>
+</div>
+
+<div class="filter-wrapper">  
+  <mat-form-field class="filter">
+    <mat-label>Filter</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Search Connect Base Mapping" 
+           autocomplete="off" #filterInput>
+  </mat-form-field>
+</div>
+
+<div class="table-wrapper">
+  <div class="mat-elevation-z10">
+    <mat-table #table [dataSource]="dataSourceForConnectBaseMapping" matSort>
+      <ng-container matColumnDef="providerMappingID">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Provider Mapping ID</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.providerMappingID}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="providerName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Provider Name</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.providerName | splitCamelCase}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="productName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Product Name</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.productName}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="productTech">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Product Tech</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.productTech}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="graniteProvider">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Provider</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.graniteProvider}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="graniteProductGroup">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Product Group</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.graniteProductGroup}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="graniteAccessType">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Access Type</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.graniteAccessType}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="notes">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Notes</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.notes}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="inactiveDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+        (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+        #tableRow></mat-row>
+    </mat-table>
+  </div>
+</div>

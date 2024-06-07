@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using QuoteEngineMonitor.Model;
 using QuoteEngineMonitor.Repository;
+using MassTransit;
 #endregion
 
 namespace QuoteEngineMonitor
@@ -83,10 +84,20 @@ namespace QuoteEngineMonitor
             });
 
             services.AddScoped<EmployeeRepository>();
-            services.AddScoped<QuoteRepository>(); 
+            services.AddScoped<QuoteRepository>();
+            services.AddScoped<BroadbandRepository>();
             services.AddHealthChecksUI().AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString"));
 
             services.AddSwaggerGen();
+
+            // MassTransit-RabbitMQ Configuration
+            services.AddMassTransit(config =>
+            {                
+                config.UsingRabbitMq((ctx, cfg) =>
+                {
+                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);                    
+                });
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)

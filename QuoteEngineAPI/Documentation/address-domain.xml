@@ -2112,18 +2112,19 @@
             <param name="databaseOptions">An instance of IOptions of type DatabaseOptions used for database connection settings.</param>
             <param name="memoryCache">An instance of IMemoryCache used for caching data.</param>
         </member>
-        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMapping">
-            <summary>
-            Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
-            </summary>
-            <remarks>
-            This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
-            If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
-            The retrieved data is then cached with a sliding expiration of 2 hours.
-            </remarks>
-            <returns>
-            A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
-            </returns>
+        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMapping(System.Boolean)">
+             <summary>
+             Asynchronously retrieves a collection of ProviderMappingDto objects from the cache or, if not present in the cache, from the stored procedure.
+             </summary>
+            <param name="refreshCache">Bool value representing to refresh cache whenever Connect Base Mapping record is updated.</param>
+             <remarks>
+             This method first attempts to retrieve the ProviderMappingDto collection from the memory cache using the key "ProviderMapping".
+             If the collection is not found in the cache, it retrieves the data from the stored procedure by calling GetProviderMappingsFromStoredProc() method.
+             The retrieved data is then cached with a sliding expiration of 2 hours.
+             </remarks>
+             <returns>
+             A Task that represents the asynchronous operation, containing an IEnumerable of ProviderMappingDto objects.
+             </returns>
         </member>
         <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.GetProviderMappingsFromStoredProc">
             <summary>
