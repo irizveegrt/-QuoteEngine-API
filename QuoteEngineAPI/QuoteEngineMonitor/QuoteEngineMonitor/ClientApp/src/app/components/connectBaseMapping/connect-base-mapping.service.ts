@@ -26,7 +26,7 @@ export class ConnectBaseMappingService extends ComponentBaseService {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     
     return this._http
-      .put('/api/connectBaseMapping/updateMappingDetails/', savedDetails , { headers })
+      .post('/api/connectBaseMapping/updateMappingDetails/', savedDetails , { headers })
       .pipe(catchError(this.handleError));
 
   }  

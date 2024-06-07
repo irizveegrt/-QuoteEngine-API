@@ -32,7 +32,7 @@ namespace QuoteEngineMonitor.Controllers
             return await _broadbandRepository.GetProviderMappingsFromStoredProc();
         }   
 
-        [HttpPut("updateMappingDetails")]
+        [HttpPost("updateMappingDetails")]
         public async Task<Boolean> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)
         {
             bool updateSuccessful = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
