@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, NavigationStart, Event as NavigationEvent  } from '@angular/router';
 
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,7 +12,9 @@ import { AuthorizationService } from '../../services/authorization.service';
     styleUrls: ['./top-nav.component.css']
 })
 export class TopNavComponent implements OnInit {
-  constructor(protected authorizationService: AuthorizationService, private router: Router, private snackBar: MatSnackBar) { 
+  constructor(protected authorizationService: AuthorizationService, private router: Router, private snackBar: MatSnackBar,
+    private readonly changeDetectorRef: ChangeDetectorRef
+  ) { 
 
     this.router.events.subscribe((event: NavigationEvent) => {
       if (event instanceof NavigationStart) {
@@ -40,6 +42,10 @@ export class TopNavComponent implements OnInit {
 
   hasPermission(permission: AppPermissions) {
     return true;
+  }
+
+  ngAfterContentChecked(): void {
+    this.changeDetectorRef.detectChanges();
   }
 
   showSnackbar(msg: string) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', duration:(1000*4) }); }

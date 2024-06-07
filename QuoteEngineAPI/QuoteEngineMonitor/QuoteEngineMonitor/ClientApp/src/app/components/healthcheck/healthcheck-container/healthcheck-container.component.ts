@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, NgZone } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, ViewChild, NgZone, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -20,7 +20,9 @@ import { PersistanceService } from '../../../shared/services/persistance.service
   styleUrls: [ '../../../app-granite.component.css', './healthcheck-container.component.css']
 })
 export class HealthcheckContainerComponent implements OnInit, OnDestroy {
-  constructor(public sanitizer: DomSanitizer, public authorizationService: AuthorizationService, public persistanceService: PersistanceService, protected progressBarService: ProgressBarService, private dialog: MatDialog, private datePipe: DatePipe, private ngZone: NgZone, private router: Router, private snackBar: MatSnackBar) {
+  constructor(public sanitizer: DomSanitizer, public authorizationService: AuthorizationService, public persistanceService: PersistanceService, protected progressBarService: ProgressBarService, private dialog: MatDialog, private datePipe: DatePipe, private ngZone: NgZone, private router: Router, private snackBar: MatSnackBar,
+    private readonly changeDetectorRef: ChangeDetectorRef
+  ) {
       // NOP.
   }
 
@@ -33,6 +35,10 @@ export class HealthcheckContainerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void { this.urlSafe = this.sanitizer.bypassSecurityTrustResourceUrl(this.url); }
   ngOnDestroy() { this.destroyed$.next(true); this.destroyed$.complete(); }
+
+  ngAfterContentChecked(): void {
+    this.changeDetectorRef.detectChanges();
+  }
 
   // #region Utlity functions
    // #endregion
