@@ -5937,7 +5937,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 // Granite eSIM
-                if (OptionalServices[i].Contains("eSIM Throttle", StringComparison.InvariantCultureIgnoreCase))
+                if (OptionalServices[i].Contains("Throttle Control", StringComparison.InvariantCultureIgnoreCase))
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -5952,7 +5952,7 @@ namespace ServiceAvailabilityAPI.Services
                     continue;
                 }
 
-                if (OptionalServices[i].Contains("eSIM Traffic Block", StringComparison.InvariantCultureIgnoreCase))
+                if (OptionalServices[i].Contains("Traffic Control", StringComparison.InvariantCultureIgnoreCase))
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -6106,7 +6106,7 @@ namespace ServiceAvailabilityAPI.Services
             }
 
             // eSIM
-            if (FilterResponse_OptionalService_AddExternalID("eSIM Throttle", "Granite eSIM Throttle - 100GB", pimResponseData, true))
+            if (FilterResponse_OptionalService_AddExternalID("Throttle Control", "Granite eSIM Throttle - 100GB", pimResponseData, true))
             {
                 //now filter vendor with primary simcarrier vendor
                 var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Throttle - 100GB").FirstOrDefault();
@@ -6116,7 +6116,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
-            if (FilterResponse_OptionalService_AddExternalID("eSIM Traffic Block", "Granite eSIM Traffic Block - 100GB", pimResponseData, true))
+            if (FilterResponse_OptionalService_AddExternalID("Traffic Control", "Granite eSIM Traffic Block - 100GB", pimResponseData, true))
             {
                 //now filter vendor with primary simcarrier vendor
                 var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Traffic Block - 100GB").FirstOrDefault();

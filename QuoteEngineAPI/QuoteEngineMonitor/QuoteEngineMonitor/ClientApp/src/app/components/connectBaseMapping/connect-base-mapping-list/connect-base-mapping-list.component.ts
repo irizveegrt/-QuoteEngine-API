@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -16,7 +16,7 @@ import { ConnectBaseMappingEditModel } from '../models/connect-base-mapping-edit
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
   constructor(private connectBaseMappingService: ConnectBaseMappingService, 
-              private dialog: MatDialog, private snackBar: MatSnackBar) {  }  
+              private dialog: MatDialog, private snackBar: MatSnackBar, private readonly changeDetectorRef: ChangeDetectorRef) {  }  
 
   @ViewChild(MatSort) sort!: MatSort; 
 
@@ -25,9 +25,16 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   displayedColumns:string[] =  ['providerName', 'productName', 'productTech', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'notes', 'inactiveDate'];
   filterValue = "";
 
-  ngOnInit() { } 
+  ngOnInit() {
+    this.fetchMappingDetails();
+  } 
 
-  ngAfterViewInit() { this.fetchMappingDetails(); }
+  ngAfterContentChecked(): void {
+    this.changeDetectorRef.detectChanges();
+  }
+
+
+  ngAfterViewInit() {  }
 
   applyFilter(event: Event) {
     this.filterValue = (event.target as HTMLInputElement).value;
@@ -41,7 +48,8 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
         this.allConnectBaseMappingList = data;  
         this.dataSourceForConnectBaseMapping = new MatTableDataSource<IConnectBaseMappingList>(this.allConnectBaseMappingList);
         this.dataSourceForConnectBaseMapping.sort = this.sort;
-        this.dataSourceForConnectBaseMapping.filter = this.filterValue.trim().toLowerCase();    
+        this.dataSourceForConnectBaseMapping.filter = this.filterValue.trim().toLowerCase(); 
+        this.changeDetectorRef.detectChanges();   
       },
       error => { console.log("connectbasemapping-service.fetchMappingDetails failed", error); }
     );  
