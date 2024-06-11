@@ -1036,13 +1036,13 @@ namespace ServiceAvailabilityAPI.Repositories
                 //Skip Adding Provider other than Granite Tel for Grid
                 if ( productType.Contains("GRID") && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
 				{
-                    _logger.LogWarning("Provider already accounted for BS [\" + bsResult.provider + \"] is not Grid eligible");
+                    _logger.LogWarning($"Provider already accounted for BS [\" {bsResult.provider} \"] is not Grid eligible");
                     continue;
                 }
 
                 if (blnGraniteTelcomAdded && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
                 {
-                    _logger.LogWarning("GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" + bsResult.provider + \"] ");
+                    _logger.LogWarning($"GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" {bsResult.provider} \"] ");
                     continue;
                 }
 

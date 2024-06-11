@@ -5937,7 +5937,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 // Granite eSIM
-                if (OptionalServices[i].Contains("eSIM Throttle", StringComparison.InvariantCultureIgnoreCase))
+                if (OptionalServices[i].Contains("Throttle Control", StringComparison.InvariantCultureIgnoreCase))
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -5952,7 +5952,7 @@ namespace ServiceAvailabilityAPI.Services
                     continue;
                 }
 
-                if (OptionalServices[i].Contains("eSIM Traffic Block", StringComparison.InvariantCultureIgnoreCase))
+                if (OptionalServices[i].Contains("Traffic Control", StringComparison.InvariantCultureIgnoreCase))
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
