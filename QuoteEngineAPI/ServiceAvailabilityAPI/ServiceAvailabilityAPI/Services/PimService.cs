@@ -6106,7 +6106,7 @@ namespace ServiceAvailabilityAPI.Services
             }
 
             // eSIM
-            if (FilterResponse_OptionalService_AddExternalID("eSIM Throttle", "Granite eSIM Throttle - 100GB", pimResponseData, true))
+            if (FilterResponse_OptionalService_AddExternalID("Throttle Control", "Granite eSIM Throttle - 100GB", pimResponseData, true))
             {
                 //now filter vendor with primary simcarrier vendor
                 var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Throttle - 100GB").FirstOrDefault();
@@ -6116,7 +6116,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
-            if (FilterResponse_OptionalService_AddExternalID("eSIM Traffic Block", "Granite eSIM Traffic Block - 100GB", pimResponseData, true))
+            if (FilterResponse_OptionalService_AddExternalID("Traffic Control", "Granite eSIM Traffic Block - 100GB", pimResponseData, true))
             {
                 //now filter vendor with primary simcarrier vendor
                 var selectedIndex = pimResponseData.Where(c => c.productCodeDesc == "Granite eSIM Traffic Block - 100GB").FirstOrDefault();
