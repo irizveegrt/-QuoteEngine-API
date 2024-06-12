@@ -6642,7 +6642,7 @@ namespace ServiceAvailabilityAPI.Services
                                 if (i > 0) secondaryDataPlanIndicatorFlag = true;
 
                                 var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                        .Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
+                                        .Where(s => s.compatibleServiceProviderName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
 
                                 if (DataPlanGroupInd != null)
                                 {
