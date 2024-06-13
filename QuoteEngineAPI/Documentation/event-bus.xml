@@ -29,6 +29,11 @@
             Represents the name for the interal G360 App in the DIA service queue.
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ServiceDIAUpdateQueue">
+            <summary>
+            The queue used to update quote request in DIA
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.AddressResponseQueue">
             <summary>
             Represents the name of the address response queue.

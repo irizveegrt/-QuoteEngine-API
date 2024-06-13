@@ -32,6 +32,11 @@ namespace EventBus.Messages.Core
         public const string ServiceDIAG360Queue = "dia-queue-g360";
 
         /// <summary>
+        /// The queue used to update quote request in DIA
+        /// </summary>
+        public const string ServiceDIAUpdateQueue = "dia-update-queue";
+
+        /// <summary>
         /// Represents the name of the address response queue.
         /// </summary>
         public const string AddressResponseQueue = "address-queue-response";

@@ -742,5 +742,26 @@ namespace ServiceAvailabilityAPI.Repositories
 			return
 				results==null ? (0, null,null) : (2, result1, result2.ToList());               
         }
-	}
+
+        public async Task<(int, IEnumerable<dynamic> resultSet, List<GraniteDefaultRateAndCost> resultGraniteRateSet)> GetDIAUpdateDetails(int quoteLocationProductID, string vendor, decimal speedInMbps)
+        {
+            var p = new DynamicParameters();
+			var mappedVendor = DoMapVendor(vendor, "");
+            p.Add("@QuoteLocationProductID", value: quoteLocationProductID, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add("@Vendor", value: mappedVendor, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@Speed", value: speedInMbps, dbType: DbType.Decimal, direction: ParameterDirection.Input);
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            var results = await cnn.QueryMultipleAsync("InternalService.GetPIMDetailsForDIAUpdateQuote", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            var result1 = results.Read<dynamic>();
+            var result2 = results.Read<GraniteDefaultRateAndCost>();
+            return
+                results == null ? (0, null, null) : (2, result1, result2.ToList());
+        }
+    }
 }
