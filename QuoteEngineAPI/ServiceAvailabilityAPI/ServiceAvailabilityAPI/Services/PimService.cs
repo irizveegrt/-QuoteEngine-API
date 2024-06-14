@@ -6456,6 +6456,16 @@ namespace ServiceAvailabilityAPI.Services
                         if (__MobilityDeviceList?.Count > 0)
                         {
                             _MobilityDevice = __MobilityDeviceList.FirstOrDefault();
+
+                            if (_MobilityDevice != null && __MobilityDeviceList.Count > 1)
+                            {
+                                var mobilityDevicesToRemove = pimResponseData.Where(p => p.productDesc.Equals(_ProductDescription, StringComparison.InvariantCultureIgnoreCase) && p.hasErrors == false).Except(new List<PimProduct>() { _MobilityDevice }).ToList();
+
+                                foreach (var device in mobilityDevicesToRemove)
+                                {
+                                    pimResponseData.Remove(device);
+                                }
+                            }
                         }
                         else if (__MobilityDeviceList?.Count == 0) //No Equipement Found
                         {
