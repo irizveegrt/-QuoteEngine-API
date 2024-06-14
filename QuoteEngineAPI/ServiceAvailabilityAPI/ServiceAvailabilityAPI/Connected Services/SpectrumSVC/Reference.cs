@@ -13,7 +13,7 @@ namespace SpectrumSVC
     
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ChannelpartnerapiUser_channelPartnerCoaxCheck_Out", Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/")]
     public partial class ChannelpartnerapiUser_channelPartnerCoaxCheck_Out : object
     {
@@ -50,7 +50,7 @@ namespace SpectrumSVC
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Runtime.Serialization.DataContractAttribute(Name="GisapichannelpartnerresponseUser", Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/")]
     public partial class GisapichannelpartnerresponseUser : SpectrumSVC.GisapichannelpartnerresponseBase
     {
@@ -327,7 +327,7 @@ namespace SpectrumSVC
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Runtime.Serialization.DataContractAttribute(Name="GisapisearchUser", Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/")]
     public partial class GisapisearchUser : SpectrumSVC.GisapisearchBase
     {
@@ -484,7 +484,7 @@ namespace SpectrumSVC
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Runtime.Serialization.DataContractAttribute(Name="GisapichannelpartnerresponseBase", Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/")]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(SpectrumSVC.GisapichannelpartnerresponseUser))]
     public partial class GisapichannelpartnerresponseBase : object
@@ -492,70 +492,146 @@ namespace SpectrumSVC
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Runtime.Serialization.DataContractAttribute(Name="GisapisearchBase", Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/")]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(SpectrumSVC.GisapisearchUser))]
     public partial class GisapisearchBase : object
     {
     }
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl", ConfigurationName="SpectrumSVC.channelpartnerapi")]
-    public interface channelpartnerapi
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="http://charter.com/", ConfigurationName="SpectrumSVC.CPPServiceabilitySoap")]
+    public interface CPPServiceabilitySoap
     {
         
-        [System.ServiceModel.OperationContractAttribute(Action="http://com/chartercom/gis/Channelpartnerapi.wsdl/channelPartnerCoaxCheck", ReplyAction="*")]
-        System.Threading.Tasks.Task<SpectrumSVC.channelPartnerCoaxCheckResponse> channelPartnerCoaxCheckAsync(SpectrumSVC.channelPartnerCoaxCheckRequest request);
+        [System.ServiceModel.OperationContractAttribute(Action="http://charter.com/PartnerCoaxCheck", ReplyAction="*")]
+        System.Threading.Tasks.Task<SpectrumSVC.PartnerCoaxCheckResponse> PartnerCoaxCheckAsync(SpectrumSVC.PartnerCoaxCheckRequest request);
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-    public partial class channelPartnerCoaxCheckRequest
+    public partial class PartnerCoaxCheckRequest
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/", Order=0)]
-        public SpectrumSVC.GisapisearchUser channelPartnerCoaxCheckElement;
+        [System.ServiceModel.MessageBodyMemberAttribute(Name="PartnerCoaxCheck", Namespace="http://charter.com/", Order=0)]
+        public SpectrumSVC.PartnerCoaxCheckRequestBody Body;
         
-        public channelPartnerCoaxCheckRequest()
+        public PartnerCoaxCheckRequest()
         {
         }
         
-        public channelPartnerCoaxCheckRequest(SpectrumSVC.GisapisearchUser channelPartnerCoaxCheckElement)
+        public PartnerCoaxCheckRequest(SpectrumSVC.PartnerCoaxCheckRequestBody Body)
         {
-            this.channelPartnerCoaxCheckElement = channelPartnerCoaxCheckElement;
+            this.Body = Body;
         }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace="http://charter.com/")]
+    public partial class PartnerCoaxCheckRequestBody
+    {
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
+        public string organizationname;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+        public string username;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+        public string securitytoken;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+        public string sourcedesc;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+        public string searchaddress;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+        public string searchcity;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+        public string searchstate;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=7)]
+        public string searchzip5;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=8)]
+        public string customlatitude;
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=9)]
+        public string customlongitude;
+        
+        public PartnerCoaxCheckRequestBody()
+        {
+        }
+        
+        public PartnerCoaxCheckRequestBody(string organizationname, string username, string securitytoken, string sourcedesc, string searchaddress, string searchcity, string searchstate, string searchzip5, string customlatitude, string customlongitude)
+        {
+            this.organizationname = organizationname;
+            this.username = username;
+            this.securitytoken = securitytoken;
+            this.sourcedesc = sourcedesc;
+            this.searchaddress = searchaddress;
+            this.searchcity = searchcity;
+            this.searchstate = searchstate;
+            this.searchzip5 = searchzip5;
+            this.customlatitude = customlatitude;
+            this.customlongitude = customlongitude;
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-    public partial class channelPartnerCoaxCheckResponse
+    public partial class PartnerCoaxCheckResponse
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://com/chartercom/gis/Channelpartnerapi.wsdl/types/", Order=0)]
-        public SpectrumSVC.ChannelpartnerapiUser_channelPartnerCoaxCheck_Out channelPartnerCoaxCheckResponseElement;
+        [System.ServiceModel.MessageBodyMemberAttribute(Name="PartnerCoaxCheckResponse", Namespace="http://charter.com/", Order=0)]
+        public SpectrumSVC.PartnerCoaxCheckResponseBody Body;
         
-        public channelPartnerCoaxCheckResponse()
+        public PartnerCoaxCheckResponse()
         {
         }
         
-        public channelPartnerCoaxCheckResponse(SpectrumSVC.ChannelpartnerapiUser_channelPartnerCoaxCheck_Out channelPartnerCoaxCheckResponseElement)
+        public PartnerCoaxCheckResponse(SpectrumSVC.PartnerCoaxCheckResponseBody Body)
         {
-            this.channelPartnerCoaxCheckResponseElement = channelPartnerCoaxCheckResponseElement;
+            this.Body = Body;
         }
     }
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    public interface channelpartnerapiChannel : SpectrumSVC.channelpartnerapi, System.ServiceModel.IClientChannel
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace="http://charter.com/")]
+    public partial class PartnerCoaxCheckResponseBody
+    {
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
+        public SpectrumSVC.ChannelpartnerapiUser_channelPartnerCoaxCheck_Out PartnerCoaxCheckResult;
+        
+        public PartnerCoaxCheckResponseBody()
+        {
+        }
+        
+        public PartnerCoaxCheckResponseBody(SpectrumSVC.ChannelpartnerapiUser_channelPartnerCoaxCheck_Out PartnerCoaxCheckResult)
+        {
+            this.PartnerCoaxCheckResult = PartnerCoaxCheckResult;
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    public interface CPPServiceabilitySoapChannel : SpectrumSVC.CPPServiceabilitySoap, System.ServiceModel.IClientChannel
     {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    public partial class channelpartnerapiClient : System.ServiceModel.ClientBase<SpectrumSVC.channelpartnerapi>, SpectrumSVC.channelpartnerapi
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    public partial class CPPServiceabilitySoapClient : System.ServiceModel.ClientBase<SpectrumSVC.CPPServiceabilitySoap>, SpectrumSVC.CPPServiceabilitySoap
     {
         
         /// <summary>
@@ -565,50 +641,53 @@ namespace SpectrumSVC
         /// <param name="clientCredentials">The client credentials</param>
         static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
         
-        public channelpartnerapiClient() : 
-                base(channelpartnerapiClient.GetDefaultBinding(), channelpartnerapiClient.GetDefaultEndpointAddress())
-        {
-            this.Endpoint.Name = EndpointConfiguration.channelpartnerapiPort.ToString();
-            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
-        }
-        
-        public channelpartnerapiClient(EndpointConfiguration endpointConfiguration) : 
-                base(channelpartnerapiClient.GetBindingForEndpoint(endpointConfiguration), channelpartnerapiClient.GetEndpointAddress(endpointConfiguration))
+        public CPPServiceabilitySoapClient(EndpointConfiguration endpointConfiguration) : 
+                base(CPPServiceabilitySoapClient.GetBindingForEndpoint(endpointConfiguration), CPPServiceabilitySoapClient.GetEndpointAddress(endpointConfiguration))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
         
-        public channelpartnerapiClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
-                base(channelpartnerapiClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
+        public CPPServiceabilitySoapClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
+                base(CPPServiceabilitySoapClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
         
-        public channelpartnerapiClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(channelpartnerapiClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
+        public CPPServiceabilitySoapClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(CPPServiceabilitySoapClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
         
-        public channelpartnerapiClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+        public CPPServiceabilitySoapClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
                 base(binding, remoteAddress)
         {
         }
         
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-        System.Threading.Tasks.Task<SpectrumSVC.channelPartnerCoaxCheckResponse> SpectrumSVC.channelpartnerapi.channelPartnerCoaxCheckAsync(SpectrumSVC.channelPartnerCoaxCheckRequest request)
+        System.Threading.Tasks.Task<SpectrumSVC.PartnerCoaxCheckResponse> SpectrumSVC.CPPServiceabilitySoap.PartnerCoaxCheckAsync(SpectrumSVC.PartnerCoaxCheckRequest request)
         {
-            return base.Channel.channelPartnerCoaxCheckAsync(request);
+            return base.Channel.PartnerCoaxCheckAsync(request);
         }
         
-        public System.Threading.Tasks.Task<SpectrumSVC.channelPartnerCoaxCheckResponse> channelPartnerCoaxCheckAsync(SpectrumSVC.GisapisearchUser channelPartnerCoaxCheckElement)
+        public System.Threading.Tasks.Task<SpectrumSVC.PartnerCoaxCheckResponse> PartnerCoaxCheckAsync(string organizationname, string username, string securitytoken, string sourcedesc, string searchaddress, string searchcity, string searchstate, string searchzip5, string customlatitude, string customlongitude)
         {
-            SpectrumSVC.channelPartnerCoaxCheckRequest inValue = new SpectrumSVC.channelPartnerCoaxCheckRequest();
-            inValue.channelPartnerCoaxCheckElement = channelPartnerCoaxCheckElement;
-            return ((SpectrumSVC.channelpartnerapi)(this)).channelPartnerCoaxCheckAsync(inValue);
+            SpectrumSVC.PartnerCoaxCheckRequest inValue = new SpectrumSVC.PartnerCoaxCheckRequest();
+            inValue.Body = new SpectrumSVC.PartnerCoaxCheckRequestBody();
+            inValue.Body.organizationname = organizationname;
+            inValue.Body.username = username;
+            inValue.Body.securitytoken = securitytoken;
+            inValue.Body.sourcedesc = sourcedesc;
+            inValue.Body.searchaddress = searchaddress;
+            inValue.Body.searchcity = searchcity;
+            inValue.Body.searchstate = searchstate;
+            inValue.Body.searchzip5 = searchzip5;
+            inValue.Body.customlatitude = customlatitude;
+            inValue.Body.customlongitude = customlongitude;
+            return ((SpectrumSVC.CPPServiceabilitySoap)(this)).PartnerCoaxCheckAsync(inValue);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()
@@ -616,16 +695,33 @@ namespace SpectrumSVC
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
         }
         
+        public virtual System.Threading.Tasks.Task CloseAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
+        }
+        
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {
-            if ((endpointConfiguration == EndpointConfiguration.channelpartnerapiPort))
+            if ((endpointConfiguration == EndpointConfiguration.CPPServiceabilitySoap))
             {
                 System.ServiceModel.BasicHttpBinding result = new System.ServiceModel.BasicHttpBinding();
                 result.MaxBufferSize = int.MaxValue;
                 result.ReaderQuotas = System.Xml.XmlDictionaryReaderQuotas.Max;
                 result.MaxReceivedMessageSize = int.MaxValue;
                 result.AllowCookies = true;
-                result.Security.Mode = System.ServiceModel.BasicHttpSecurityMode.Transport;
+                return result;
+            }
+            if ((endpointConfiguration == EndpointConfiguration.CPPServiceabilitySoap12))
+            {
+                System.ServiceModel.Channels.CustomBinding result = new System.ServiceModel.Channels.CustomBinding();
+                System.ServiceModel.Channels.TextMessageEncodingBindingElement textBindingElement = new System.ServiceModel.Channels.TextMessageEncodingBindingElement();
+                textBindingElement.MessageVersion = System.ServiceModel.Channels.MessageVersion.CreateVersion(System.ServiceModel.EnvelopeVersion.Soap12, System.ServiceModel.Channels.AddressingVersion.None);
+                result.Elements.Add(textBindingElement);
+                System.ServiceModel.Channels.HttpTransportBindingElement httpBindingElement = new System.ServiceModel.Channels.HttpTransportBindingElement();
+                httpBindingElement.AllowCookies = true;
+                httpBindingElement.MaxBufferSize = int.MaxValue;
+                httpBindingElement.MaxReceivedMessageSize = int.MaxValue;
+                result.Elements.Add(httpBindingElement);
                 return result;
             }
             throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
@@ -633,27 +729,23 @@ namespace SpectrumSVC
         
         private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
         {
-            if ((endpointConfiguration == EndpointConfiguration.channelpartnerapiPort))
+            if ((endpointConfiguration == EndpointConfiguration.CPPServiceabilitySoap))
             {
-                return new System.ServiceModel.EndpointAddress("https://gis-uat.corp.chartercom.com/CharterGIS/channelpartnerapi");
+                return new System.ServiceModel.EndpointAddress("http://apps.charter-business.com/eDocuments/ws/CPPServiceability.asmx");
+            }
+            if ((endpointConfiguration == EndpointConfiguration.CPPServiceabilitySoap12))
+            {
+                return new System.ServiceModel.EndpointAddress("http://apps.charter-business.com/eDocuments/ws/CPPServiceability.asmx");
             }
             throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
-        }
-        
-        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
-        {
-            return channelpartnerapiClient.GetBindingForEndpoint(EndpointConfiguration.channelpartnerapiPort);
-        }
-        
-        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
-        {
-            return channelpartnerapiClient.GetEndpointAddress(EndpointConfiguration.channelpartnerapiPort);
         }
         
         public enum EndpointConfiguration
         {
             
-            channelpartnerapiPort,
+            CPPServiceabilitySoap,
+            
+            CPPServiceabilitySoap12,
         }
     }
 }
