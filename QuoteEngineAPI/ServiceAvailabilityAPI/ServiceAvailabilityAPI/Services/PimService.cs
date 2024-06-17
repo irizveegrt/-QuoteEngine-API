@@ -18,6 +18,7 @@ using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
 using Domain.Repositories;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -166,7 +167,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <param name="partnerResponseId">The partner response ID.</param>
         /// <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
+        /// <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
         /// <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
+        /// <param name="isUpdateQuote">Optional flag to dictate if the request is an update quote request or not</param>
+        /// <param name="updateVendor">If it is an update quote request, the vendor is sent for the specific update</param>
+        /// <param name="updateSpeed">The requested speed if an update quote request</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -178,7 +183,16 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. Filters the response based on the product type and updates the quote detail status.
         /// 7. Returns the PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, string quoteCurrencyType = "USD", bool IsCallFromController = false)
+        public async Task<PimResponse> QueryForDIA(
+            int quoteRequestLocationProductId, 
+            int partnerResponseId,
+            string productType, 
+            string quoteCurrencyType = "USD",
+            bool IsCallFromController = false, 
+            bool isUpdateQuote = false,
+            string updateVendor = "",
+            decimal updateSpeed = 0.0M
+        )
         {
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -187,15 +201,25 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                //Update status: ProductandPricingPending
-                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-                (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList)
-                    = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
-
-                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                int count;
+                IEnumerable<dynamic> _searchList = null;
+                List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList = new List<GraniteDefaultRateAndCost>();
                 List<PimSearch> _pimSearchList = null;
                 GraniteDefaultRateAndCost _graniteDefaultRateAndCost = null;
+
+                if (!IsCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                }
+
+                if (!isUpdateQuote)
+                {
+                    (count, _searchList, graniteDefaultRateAndCostList) = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
+                }
+                else
+                {
+                    (count, _searchList, graniteDefaultRateAndCostList) = await _diaRepository.GetDIAUpdateDetails(quoteRequestLocationProductId, updateVendor, updateSpeed);
+                }
 
                 if (productType == "DIA")
                 {
@@ -357,9 +381,15 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion                   
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                            RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), _graniteDefaultRateAndCost, HasPartnerResponse: true)
-                                            );
+                        RequestDbId,
+                       GetPIMDetailResponseParameter(
+                           quoteBusinessUnit: string.Empty,
+                           quoteRequestLocationProductId,
+                           pimResponseData.ToList(), 
+                           _graniteDefaultRateAndCost, 
+                           HasPartnerResponse: isUpdateQuote == false ? true : false
+                        )
+                    );
 
                     //Update status
                     status = "success";

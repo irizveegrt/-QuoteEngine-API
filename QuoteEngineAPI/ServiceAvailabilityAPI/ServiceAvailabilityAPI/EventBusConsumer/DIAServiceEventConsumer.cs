@@ -29,7 +29,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// <seealso cref="DIAService"/>
     /// <seealso cref="ServiceAvailabilityDIARequestEvent"/>
     /// <seealso cref="ServiceAvailabilityDIARequestHPEvent"/>
-    public class DIAServiceEventConsumer : IConsumer<ServiceAvailabilityDIARequestEvent>, IConsumer<ServiceAvailabilityDIARequestHPEvent>, IConsumer<ServiceAvailabilityDIARequestG360Event>
+    public class DIAServiceEventConsumer : 
+        IConsumer<ServiceAvailabilityDIARequestEvent>, 
+        IConsumer<ServiceAvailabilityDIARequestHPEvent>, 
+        IConsumer<ServiceAvailabilityDIARequestG360Event>, 
+        IConsumer<UpdateDIAEvent>
     {
         #region Fields
         /// <summary>
@@ -56,6 +60,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// Represents the DIA service.
         /// </summary>
         private readonly CmsService _cmsService;
+
+        /// <summary>
+        /// PIM service variable
+        /// </summary>
+        private readonly PimService _pimService;
 
         /// <summary>
         /// Represents a stopwatch that measures elapsed time for intervals.
@@ -85,18 +94,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="sendEndpointProvider">The send endpoint provider.</param>
         /// <param name="logger">The logger.</param>
         /// <param name="diaService">The DIA service.</param>
+        /// <param name="pimService">The service for PIM</param>
+        /// <param name="cmsService">The cost service</param>
         /// <exception cref="ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         public DIAServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<DIAServiceEventConsumer> logger,
             DIAService diaService,
+            PimService pimService,
             CmsService cmsService
             )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _diaService = diaService;
+            _pimService = pimService;
             _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
@@ -466,16 +479,79 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
-            /// <summary>
-            /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
-            /// </summary>
-            /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
-            /// <remarks>
-            /// This function serves to keep the downstream APIs alive and check their health regularly.
-            /// If the last call timestamp is not set, it calls the health checking API.
-            /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
-            /// </remarks>
-            public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
+        public async Task Consume(ConsumeContext<UpdateDIAEvent> context)
+        {
+            try
+            {
+                operationStopWatch = new Stopwatch();
+                operationStopWatch.Start();
+
+                _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                try
+                {
+                    #region PIM Call
+
+                    if (context.Message != null)
+                    {
+                        foreach (var location in context.Message.QuoteRequestLocations)
+                        {
+                            foreach (var locationProduct in location.QuoteRequestLocationProducts)
+                            {
+                                var pimData = await _pimService.QueryForDIA(
+                                    int.Parse(locationProduct.QuoteLocationProductID),
+                                    0,
+                                    locationProduct.ProductType,
+                                    "USD",
+                                    true,
+                                    true,
+                                    locationProduct.Vendor,
+                                    decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
+                                );
+                            }
+                        }
+                    }
+                    #endregion
+
+                    await context.RespondAsync<MessageAccepted>(new
+                    {
+                        Value = $"Received: {context.Message.Id}"
+                    });
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (29391749-706d-4307-b362-9e57cd863a50) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (2af3c89d-1f41-47f6-a65e-fa292fe7ed09) Exception: {ex.Message}");
+                }
+                finally
+                {
+                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled null ref exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (4751d69f-13f4-4461-8bce-4462abbec072) Unhandled Null Reference Exception: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (45d1dc9d-3099-45aa-96f3-5a7e1a6040a3) Unhandled Exception: {ex.Message}");
+            }
+        }
+        /// <summary>
+        /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+        /// </summary>
+        /// <param name="_logger">An ILogger instance for logging information related to MobilityEventServiceConsumer.</param>
+        /// <remarks>
+        /// This function serves to keep the downstream APIs alive and check their health regularly.
+        /// If the last call timestamp is not set, it calls the health checking API.
+        /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+        /// </remarks>
+        public static void AwakeDownstreamAPIs(ILogger<DIAServiceEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
             {

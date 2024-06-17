@@ -197,7 +197,6 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Brightspeed Failed");
                         }
                         break;
-
                     case string carrier when carrier.Contains("FRONTIER"):
                         cc_result = await _ebondedCarrierService.QueryFrontierPrequal(locations, productId);
 
