@@ -34,7 +34,7 @@ namespace QuoteEngineMonitor.Controllers
 		#region Fields
 		protected readonly ILogger _logger;
 		protected readonly IServiceProvider _serviceProvider;
-		static private UserDto _user;
+		private UserDto _user;
 		#endregion
 	}
 }
