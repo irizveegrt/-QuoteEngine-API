@@ -601,7 +601,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                 {
                                     QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
                                     GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-                                    ProductType = sqlDataReader.GetStringEx("ProductType")
+                                    ProductType = sqlDataReader.GetStringEx("ProductType"),
+                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup")
                                 });
                             }
                         }

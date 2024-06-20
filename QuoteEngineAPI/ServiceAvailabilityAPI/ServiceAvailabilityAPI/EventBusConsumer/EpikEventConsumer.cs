@@ -180,7 +180,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             (
                                 x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
                                 x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ||
+                                x.GraniteVendor.Replace(" ","").Contains("Altice - Suddenlink/Altice - Cablevision".Replace(" ",""), StringComparison.InvariantCultureIgnoreCase)
                             ) 
                             && !isGrid
                      );
@@ -194,7 +195,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         bbVendors = bbVendors.Where(x =>
                             x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
                             x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
+                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.GraniteVendor.Replace(" ", "").Contains("Altice - Suddenlink/Altice - Cablevision".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
                         );
                         vendor = bbVendors.FirstOrDefault().GraniteVendor ?? "";
                     } 

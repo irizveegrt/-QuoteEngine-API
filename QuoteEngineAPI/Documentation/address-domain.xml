@@ -4975,6 +4975,11 @@
             Get Product Type 
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.GraniteProductGroup">
+            <summary>
+            Get Granite Product Group 
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Model.MarketTypeDtos">
             <summary>
             The MarketTypeDtos class is a data transfer object (DTO) that represents the market type information for a specific carrier.
