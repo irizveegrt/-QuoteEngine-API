@@ -589,7 +589,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 {
                     await sqlConnection.OpenAsync();
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseVendors]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetBroadbandResponseVendors_LV]", sqlConnection) { CommandType = CommandType.StoredProcedure })
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand, quoteRequestLocationId);
 
@@ -601,7 +601,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                 {
                                     QuoteRequestLocationProductId = sqlDataReader.GetInt32("QuoteRequestLocationProductId"),
                                     GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-                                    ProductType = sqlDataReader.GetStringEx("ProductType")
+                                    ProductType = sqlDataReader.GetStringEx("ProductType"),
+                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup")
                                 });
                             }
                         }
