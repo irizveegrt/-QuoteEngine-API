@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QuoteEngineMonitor.Model;
@@ -15,7 +16,7 @@ namespace QuoteEngineMonitor.Controllers
     [Authorize, Route("api/quote")]
 	public class QuoteController : BaseController
 	{
-		public QuoteController(ILogger<UserController> logger, IServiceProvider serviceProvider, QuoteRepository quoteRepository) : base(logger, serviceProvider)
+		public QuoteController(ILogger<UserController> logger, IServiceProvider serviceProvider, QuoteRepository quoteRepository, IMemoryCache cache) : base(logger, serviceProvider, cache)
 		{
 			_quoteRepository = quoteRepository; 
 		}

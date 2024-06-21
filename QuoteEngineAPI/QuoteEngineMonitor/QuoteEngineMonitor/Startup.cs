@@ -98,6 +98,8 @@ namespace QuoteEngineMonitor
                     cfg.Host(Configuration["EventBusSettings:HostAddress"]);                    
                 });
             });
+
+            services.AddMemoryCache();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)

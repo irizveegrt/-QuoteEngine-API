@@ -3,6 +3,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QuoteEngineMonitor.Model;
@@ -14,7 +15,7 @@ namespace QuoteEngineMonitor.Controllers
     [Authorize, Route("api/User")]
 	public class UserController : BaseController
 	{
-		public UserController(ILogger<UserController> logger, IServiceProvider serviceProvider, EmployeeRepository employeeRepository): base(logger, serviceProvider)
+		public UserController(ILogger<UserController> logger, IServiceProvider serviceProvider, EmployeeRepository employeeRepository, IMemoryCache cache): base(logger, serviceProvider, cache)
 		{
 			_employeeRepository = employeeRepository; 
 		}
