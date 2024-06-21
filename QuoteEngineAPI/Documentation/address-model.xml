@@ -9,7 +9,7 @@
             Represents a request for Melissa Data, a service for standardizing and validating addresses.
             </summary>
         </member>
-        <member name="F:StandardAddress.Model.MelisaDataRequest.CustomerID">
+        <member name="P:StandardAddress.Model.MelisaDataRequest.CustomerID">
             <summary>
             The default Granite Customer License Key.
             </summary>

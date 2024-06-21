@@ -181,6 +181,11 @@
             The base URL for the Melissa Data Client.
             </value>
         </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.MelissaDataCustomerID">
+            <summary>
+            The Customer ID for Melissa Data for Authentication
+            </summary>
+        </member>
         <member name="P:StandardAddressAPI.Models.ServerConfiguration.QEUrl">
             <summary>
             Gets or sets the URL for the Quote Engine (QE). 

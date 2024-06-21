@@ -14,7 +14,7 @@ namespace StandardAddress.Model
         /// <summary>
         /// The default Granite Customer License Key.
         /// </summary>
-        public string CustomerID = "105119878";
+        public string CustomerID { get; set; }
 
         /// <summary>
         /// The reference for the transmission. Typically the RequestID.
