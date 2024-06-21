@@ -10,6 +10,7 @@ using QuoteEngineMonitor.Model;
 using EventBus.Messages.Events;
 using EventBus.Messages.Core;
 using MassTransit;
+using Microsoft.Extensions.Caching.Memory;
 
 #endregion
 
@@ -20,7 +21,7 @@ namespace QuoteEngineMonitor.Controllers
     {
         private readonly ISendEndpointProvider _sendEndpointProvider;
 
-        public ConnectBaseMappingController(ILogger<UserController> logger, IServiceProvider serviceProvider, BroadbandRepository broadbandRepository,ISendEndpointProvider sendEndpointProvider) : base(logger, serviceProvider)
+        public ConnectBaseMappingController(ILogger<UserController> logger, IServiceProvider serviceProvider, BroadbandRepository broadbandRepository,ISendEndpointProvider sendEndpointProvider, IMemoryCache cache) : base(logger, serviceProvider, cache)
         {
             _broadbandRepository = broadbandRepository;
             _sendEndpointProvider = sendEndpointProvider;
