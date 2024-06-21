@@ -157,6 +157,7 @@ namespace StandardAddressAPI.EventBusConsumer
 
                 #region Process to get StandardAddress- Direct MD 
                 MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
+                melissaDataRequest.CustomerID = _config.MelissaDataCustomerID;
                 melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
                 melissaDataRequest.Records = requestAddress.Addresses.ToArray();
 
