@@ -122,6 +122,11 @@ namespace StandardAddressAPI.EventBusConsumer
             try
             {
 
+                if (string.IsNullOrEmpty(_config.MelissaDataCustomerID))
+                {
+                    throw new Exception("Melissa Data Customer ID not found - cannot authenticate with Melissa Data");
+                }
+
                 var _list = context.Message.eventlist;
 
                 RequestAddress requestAddress = new RequestAddress();
