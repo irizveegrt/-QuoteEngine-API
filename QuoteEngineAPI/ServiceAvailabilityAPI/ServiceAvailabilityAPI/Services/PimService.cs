@@ -3698,8 +3698,6 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                     #region Response Filter 
-                    //MRC Filter
-
 
                     // IP Filter
                     var _multipleRecordsIPqty = pimResponseData
