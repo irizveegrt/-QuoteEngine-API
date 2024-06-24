@@ -1219,7 +1219,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
 							DisplaySpeed = item.DisplaySpeed,
 							Term = item.Term,
-							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
+							IpQuantity = item.IpQuantity != null ? item.IpQuantity?.ToString() : "",
 							IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
                             ProductDesc = item.ProductDesc,

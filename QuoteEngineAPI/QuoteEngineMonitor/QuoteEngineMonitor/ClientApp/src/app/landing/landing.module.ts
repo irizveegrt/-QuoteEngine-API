@@ -4,9 +4,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { SharedModule } from '../shared/shared.module';
 
-import { LandingRoutingModule } from './Landing.routing';
+import { LandingRoutingModule } from './landing.routing';
 import { BlockedComponent } from './blocked.component';
-import { LandingService } from './Landing.service';
+import { LandingService } from './landing.service';
 
 @NgModule({
   imports: [

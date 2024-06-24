@@ -1994,7 +1994,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
                     //update status- Final 
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                 }
             }
             catch (Exception ex)

@@ -584,6 +584,10 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                         foreach (var epikItem in quoteServicableDbContext_Epik)
                         {
+                            if (!float.TryParse(epikItem.product.IpQuantity, out float ipQuantity))
+                            {
+                                // No Ip quantity / NO-OP
+                            }
                             var _objPublishEpik = new EpikEvent()
                             {
                                 QuoteRequestLocationId = epikItem.location.QuoteRequestLocationID,
@@ -594,6 +598,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 QuoteCurrencyType = epikItem.QuoteCurrencyType,
                                 QuoteRequestLocationProductId = epikItem.product.QuoteRequestLocationProductId,
                                 AccessType = epikItem.product.AccessType ?? "",
+                                IpType = epikItem.product.IpType,
+                                IpQuantity = ipQuantity,
                                 ProductCodeDesc = epikItem.product.ProductCodeDesc ?? "",
                                 Term = epikItem.product.Term ?? "",
                                 Locations =

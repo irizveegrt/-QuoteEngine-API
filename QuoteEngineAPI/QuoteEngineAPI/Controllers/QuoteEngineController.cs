@@ -380,17 +380,6 @@ namespace QuoteEngineAPI.Controllers
             var resultMessage = new QuoteRequestResult();
             try
             {
-                // Validate:
-                // Quote ID
-                // Quote Request ID
-                // Quote Location Product ID
-
-                // Product Validation?
-                // New Queues
-                // BB Update Queue and Consumer
-
-                
-
                 _logger.LogInformation("Quote Update Received {0}", System.Text.Json.JsonSerializer.Serialize(update));
 
                 // Validate update request by ensuring the IDs are present on all needed fields
@@ -421,36 +410,90 @@ namespace QuoteEngineAPI.Controllers
                 } 
                 else
                 {
-                    //TODO: Update this to handle DIA in the future
-                    var updateJob = new UpdateBroadbandEvent();
+                    var broadbandUpdateJob = new UpdateBroadbandEvent();
+                    var diaUpdateJob = new UpdateDIAEvent();
 
                     foreach (var location in update.quoteLocationProducts)
                     {
                         foreach (var locationProduct in location.graniteQuoteLocationProducts)
                         {
-                            updateJob.QuoteRequestID = update.quoteRequestID;
-                            updateJob.QuoteRequestLocations = new List<UpdateBBLocationIDs>()
+                            #region Broadband Update Job
+                            if (
+                                (
+                                    !string.IsNullOrEmpty(locationProduct.productType) &&
+                                    locationProduct.productType.Equals("Broadband", StringComparison.InvariantCultureIgnoreCase)
+                                )
+                                ||
+                                (
+                                    !string.IsNullOrEmpty(locationProduct.productFamily) &&
+                                    locationProduct.productFamily.Equals("Broadband", StringComparison.InvariantCultureIgnoreCase)
+                                )
+                            )
                             {
-                                new UpdateBBLocationIDs()
+                                broadbandUpdateJob.QuoteRequestID = update.quoteRequestID;
+                                broadbandUpdateJob.QuoteRequestLocations = new List<UpdateBBLocationIDs>()
                                 {
-                                    QuoteLocationID = location.quoteLocationID,
-                                    QuoteRequestLocationProducts = new List<UpdateBBLocationProducts>()
+                                    new UpdateBBLocationIDs()
                                     {
-                                        new UpdateBBLocationProducts()
+                                        QuoteLocationID = location.quoteLocationID,
+                                        QuoteRequestLocationProducts = new List<UpdateBBLocationProducts>()
                                         {
-                                            QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
-                                            Vendor = locationProduct.updatedVendor.vendor,
-                                            DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
-                                            UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed
+                                            new UpdateBBLocationProducts()
+                                            {
+                                                QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
+                                                Vendor = locationProduct.updatedVendor.vendor,
+                                                DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
+                                                UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed
+                                            }
                                         }
                                     }
-                                }
-                            };
-                        }                        
+                                };
+                            }
+                            #endregion
+
+                            #region DIA Update Job
+                            if (
+                                locationProduct.productType.Equals("DIA", StringComparison.InvariantCultureIgnoreCase) ||
+                                locationProduct.productType.Equals("GSE", StringComparison.InvariantCultureIgnoreCase) ||
+                                locationProduct.productType.Equals("PIP", StringComparison.InvariantCultureIgnoreCase)
+                                )
+                            {
+                                diaUpdateJob.QuoteRequestID = update.quoteRequestID;
+                                diaUpdateJob.QuoteRequestLocations = new List<UpdateDIALocationIDs>()
+                                { 
+                                    new UpdateDIALocationIDs()
+                                    {
+                                        QuoteLocationID = location.quoteLocationID,
+                                        QuoteRequestLocationProducts = new List<UpdateDIALocationProducts>()
+                                        {
+                                            new UpdateDIALocationProducts()
+                                            {
+                                                QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
+                                                Vendor = locationProduct.updatedVendor.vendor,
+                                                DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
+                                                UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed,
+                                                ProductType = locationProduct.productType
+                                            }
+                                        }
+                                    }
+                                };
+                            }
+                            #endregion
+                        }
                     }
 
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBUpdateQueue));
-                    await provider.Send<UpdateBroadbandEvent>(updateJob);
+                    if (broadbandUpdateJob.QuoteRequestLocations?.Count() > 0)
+                    {
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBUpdateQueue));
+                        await provider.Send<UpdateBroadbandEvent>(broadbandUpdateJob);
+                    }
+
+                    if (diaUpdateJob.QuoteRequestLocations?.Count() > 0)
+                    {
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAUpdateQueue));
+                        await provider.Send<UpdateDIAEvent>(diaUpdateJob);
+                    }
+
 
                     resultMessage.Status = "Success";
                     return Ok(resultMessage);

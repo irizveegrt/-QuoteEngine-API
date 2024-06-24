@@ -24,5 +24,10 @@ namespace ServiceAvailabilityAPI.Models
         /// Get Product Type 
         /// </summary>
         public string ProductType { get; set; }
+
+        /// <summary>
+        /// Get Granite Product Group 
+        /// </summary>
+        public string GraniteProductGroup { get; set; }
     }
 }

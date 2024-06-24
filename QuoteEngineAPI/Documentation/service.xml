@@ -7018,6 +7018,11 @@
             Represents the DIA service.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer._pimService">
+            <summary>
+            PIM service variable
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.stopWatch">
             <summary>
             Represents a stopwatch that measures elapsed time for intervals.
@@ -7038,7 +7043,7 @@
             Represents a collection of dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer"/> class.
             </summary>
@@ -7046,6 +7051,8 @@
             <param name="sendEndpointProvider">The send endpoint provider.</param>
             <param name="logger">The logger.</param>
             <param name="diaService">The DIA service.</param>
+            <param name="pimService">The service for PIM</param>
+            <param name="cmsService">The cost service</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent})">
@@ -7327,7 +7334,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -28215,14 +28222,18 @@
             9. Returns the PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Decimal)">
             <summary>
             Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <param name="partnerResponseId">The partner response ID.</param>
             <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
+            <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
             <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
+            <param name="isUpdateQuote">Optional flag to dictate if the request is an update quote request or not</param>
+            <param name="updateVendor">If it is an update quote request, the vendor is sent for the specific update</param>
+            <param name="updateSpeed">The requested speed if an update quote request</param>
             <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
             <remarks>
             This method performs the following steps:
@@ -28558,7 +28569,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.Single)">
             <summary>
             Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
             </summary>

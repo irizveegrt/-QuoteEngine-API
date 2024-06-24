@@ -197,19 +197,21 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Brightspeed Failed");
                         }
                         break;
-
                     case string carrier when carrier.Contains("FRONTIER"):
-                        cc_result = await _ebondedCarrierService.QueryFrontierPrequal(locations, productId);
+                        if (vendor.GraniteProductGroup.ToUpper() != "FIBER")
+                        {
+                            cc_result = await _ebondedCarrierService.QueryFrontierPrequal(locations, productId);
 
-                        if (cc_result != null)
-                        {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
-                            cc_result.Carrier = EbondedCarriersEnum.FRONTIER.ToString();
-                            carrierResponses.Add(cc_result);
-                        }
-                        else
-                        {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
+                            if (cc_result != null)
+                            {
+                                _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
+                                cc_result.Carrier = EbondedCarriersEnum.FRONTIER.ToString();
+                                carrierResponses.Add(cc_result);
+                            }
+                            else
+                            {
+                                _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
+                            }
                         }
                         break;
                     case string carrier when carrier.Contains("NW FIBER"):

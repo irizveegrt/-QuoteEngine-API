@@ -21,6 +21,11 @@ namespace StandardAddressAPI.Models
         public string MelissaDataClientBaseUrl { get; set; }
 
         /// <summary>
+        /// The Customer ID for Melissa Data for Authentication
+        /// </summary>
+        public string MelissaDataCustomerID { get; set; }
+
+        /// <summary>
         /// Gets or sets the URL for the Quote Engine (QE). 
         /// The QE is used to generate quotes for the customer based on the product requested. 
         /// </summary>

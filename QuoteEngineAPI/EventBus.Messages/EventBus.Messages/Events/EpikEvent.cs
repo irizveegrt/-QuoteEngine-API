@@ -107,9 +107,26 @@ namespace EventBus.Messages.Events
         /// </summary>
         public string AccessType { get; set; }
 
+        /// <summary>
+        /// Represents the Term on the quote: 1 Yr, 2 Yr, etc.
+        /// </summary>
         public string Term { get; set; }
 
+        /// <summary>
+        /// The Product Code Description for the Epik Quote
+        /// </summary>
         public string ProductCodeDesc { get; set; }
+
+
+        /// <summary>
+        /// IP Type for the quote, Dynamic or Static
+        /// </summary>
+        public string IpType { get; set; }
+
+        /// <summary>
+        /// When the Ip Type is Static, then the Ip Quantity is set here
+        /// </summary>
+        public float IpQuantity { get; set; }
 
         /// <summary>
         /// Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.

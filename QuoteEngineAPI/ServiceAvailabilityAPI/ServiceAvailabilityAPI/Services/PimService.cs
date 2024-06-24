@@ -18,6 +18,7 @@ using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
 using Domain.Repositories;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -166,7 +167,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <param name="partnerResponseId">The partner response ID.</param>
         /// <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
+        /// <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
         /// <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
+        /// <param name="isUpdateQuote">Optional flag to dictate if the request is an update quote request or not</param>
+        /// <param name="updateVendor">If it is an update quote request, the vendor is sent for the specific update</param>
+        /// <param name="updateSpeed">The requested speed if an update quote request</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -178,7 +183,16 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. Filters the response based on the product type and updates the quote detail status.
         /// 7. Returns the PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForDIA(int quoteRequestLocationProductId, int partnerResponseId, string productType, string quoteCurrencyType = "USD", bool IsCallFromController = false)
+        public async Task<PimResponse> QueryForDIA(
+            int quoteRequestLocationProductId, 
+            int partnerResponseId,
+            string productType, 
+            string quoteCurrencyType = "USD",
+            bool IsCallFromController = false, 
+            bool isUpdateQuote = false,
+            string updateVendor = "",
+            decimal updateSpeed = 0.0M
+        )
         {
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -187,15 +201,25 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                //Update status: ProductandPricingPending
-                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-                (int count, IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList)
-                    = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
-
-                //Todo: CMS calls: Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+                int count;
+                IEnumerable<dynamic> _searchList = null;
+                List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList = new List<GraniteDefaultRateAndCost>();
                 List<PimSearch> _pimSearchList = null;
                 GraniteDefaultRateAndCost _graniteDefaultRateAndCost = null;
+
+                if (!IsCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                }
+
+                if (!isUpdateQuote)
+                {
+                    (count, _searchList, graniteDefaultRateAndCostList) = await _diaRepository.GetServiceabilityResponse(partnerResponseId);
+                }
+                else
+                {
+                    (count, _searchList, graniteDefaultRateAndCostList) = await _diaRepository.GetDIAUpdateDetails(quoteRequestLocationProductId, updateVendor, updateSpeed);
+                }
 
                 if (productType == "DIA")
                 {
@@ -357,9 +381,15 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion                   
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                            RequestDbId,
-                                            GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), _graniteDefaultRateAndCost, HasPartnerResponse: true)
-                                            );
+                        RequestDbId,
+                       GetPIMDetailResponseParameter(
+                           quoteBusinessUnit: string.Empty,
+                           quoteRequestLocationProductId,
+                           pimResponseData.ToList(), 
+                           _graniteDefaultRateAndCost, 
+                           HasPartnerResponse: isUpdateQuote == false ? true : false
+                        )
+                    );
 
                     //Update status
                     status = "success";
@@ -2427,7 +2457,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductGroup = "LAYER 3",
                     AccessType = _A3AccessType,
                     ProductDesc = "DIA",
-                    ProductDetail1 = _IPType, //: "STATIC" or Dynamic
+                    ProductDetail1 = _IPType, //: "STATIC" or Dynamic   
                     ProductDetail2 = "IP BLOCK",
 
                     VendorName = GraniteVendor,
@@ -3609,7 +3639,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
         /// <exception cref="Exception">Thrown when an unexpected error occurs during the operation.</exception>
-        public async Task<PimResponse> QueryForEpikGrid(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string carrier, string stateCode, string country)
+        public async Task<PimResponse> QueryForEpikGrid(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string ipType, float ipQuantity)
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpikGrid QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -3619,6 +3649,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+               // var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
 
                 List<PimSearch> _pimSearchList = new();
 
@@ -3636,9 +3667,19 @@ namespace ServiceAvailabilityAPI.Services
                     ProductFamily = "Access",
                     AccessType = "GE Tail",
                     ProductDetail1 = "Monthly Service",
+                    DownloadSpeedInKbps= 25600,
+                    ServiceLevelTier = "Tier 2",
                     ContractTerm = _term
                 });
 
+                // IP Block
+                _pimSearchList.Add(
+                    GetPIMSearchRecord_GridIPBlock(quoteRequestLocationProductId.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: "GE Tail",
+                                _IPType: ipType,
+                                countPimCallId: ++countPimCall)
+                );
 
                 #region Get RequestID
                 List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
@@ -3654,9 +3695,37 @@ namespace ServiceAvailabilityAPI.Services
                 if (_pimResponse.status == "success")
                 {
                     // Get the cheapest record without errors
-                    List<PimProduct> pimResponseData = new List<PimProduct>() { _pimResponse.data.Where(x => !x.hasErrors).OrderBy(x => x.price).ToList().FirstOrDefault() };
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                     #region Response Filter 
+
+                    // IP Filter
+                    var _multipleRecordsIPqty = pimResponseData
+                                                    .Where(r =>
+                                                        r.hasErrors == false &&
+                                                        !string.IsNullOrEmpty(r.productType) && !string.IsNullOrEmpty(r.productDetail2) &&
+                                                        r.productType.Equals("FEATURE", StringComparison.InvariantCultureIgnoreCase) && r.productDetail2.Equals("IP BLOCK", StringComparison.InvariantCultureIgnoreCase)
+                                                    ).ToList();
+                    if (_multipleRecordsIPqty != null)
+                    {
+                        var _recordFilteredByIpQty = _multipleRecordsIPqty
+                            .Where(i => i.ipQuantity <= ipQuantity && i.productAlias == "N/A")
+                            .OrderByDescending(or => or.ipQuantity)
+                            .FirstOrDefault();
+
+                        if (_recordFilteredByIpQty == null)
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                           .Where(i => i.ipQuantity <= ipQuantity)
+                           .OrderByDescending(or => or.ipQuantity)
+                           .FirstOrDefault();
+                        }
+
+                        if (_recordFilteredByIpQty != null)
+                            pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
+                                    && s.hasErrors == false
+                                    && s.index != _recordFilteredByIpQty.index);
+                    }
 
                     if (pimResponseData.Any(x => x.currency.Equals(CurrencyTypeEnum.CAD.ToString(), StringComparison.InvariantCultureIgnoreCase)) && quoteCurrencyType.Equals(CurrencyTypeEnum.USD.ToString()))
                     {
@@ -3683,7 +3752,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    #endregion
+                        #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
@@ -3694,19 +3763,19 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
 
-                }
-                else
-                {
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                    }
+                    else
+                    {
+                        //Update status
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
 
-                    _pimResponse = null;
-                    //comment = "PIM " + "Failed";
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
+                        _pimResponse = null;
+                        //comment = "PIM " + "Failed";
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error");
 
-                }
-                #endregion
-
+                    }
+                    #endregion
+                
             }
             catch (NullReferenceException ex)
             {
@@ -6456,6 +6525,16 @@ namespace ServiceAvailabilityAPI.Services
                         if (__MobilityDeviceList?.Count > 0)
                         {
                             _MobilityDevice = __MobilityDeviceList.FirstOrDefault();
+
+                            if (_MobilityDevice != null && __MobilityDeviceList.Count > 1)
+                            {
+                                var mobilityDevicesToRemove = pimResponseData.Where(p => p.productDesc.Equals(_ProductDescription, StringComparison.InvariantCultureIgnoreCase) && p.hasErrors == false).Except(new List<PimProduct>() { _MobilityDevice }).ToList();
+
+                                foreach (var device in mobilityDevicesToRemove)
+                                {
+                                    pimResponseData.Remove(device);
+                                }
+                            }
                         }
                         else if (__MobilityDeviceList?.Count == 0) //No Equipement Found
                         {

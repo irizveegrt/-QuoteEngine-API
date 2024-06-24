@@ -270,6 +270,12 @@ namespace ServiceAvailabilityAPI
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
                     });
 
+                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAUpdateQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                    });
+
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
