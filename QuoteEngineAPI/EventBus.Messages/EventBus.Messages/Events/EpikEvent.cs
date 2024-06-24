@@ -111,6 +111,10 @@ namespace EventBus.Messages.Events
 
         public string ProductCodeDesc { get; set; }
 
+        public string IpType { get; set; }
+
+        public float IpQuantity { get; set; }
+
         /// <summary>
         /// Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
         /// </summary>

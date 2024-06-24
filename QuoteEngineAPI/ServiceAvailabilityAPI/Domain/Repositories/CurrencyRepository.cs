@@ -84,16 +84,13 @@ namespace Domain.Repositories
                 await _cacheSemaphore.WaitAsync();
                 try
                 {
-                    if (!_memoryCache.TryGetValue("CADtoUSDRate", out cadToUsdRate))
-                    {
-                        cadToUsdRate = await FetchExchangeRate("USD", "CAD");
+                    cadToUsdRate = await FetchExchangeRate("USD", "CAD");
 
-                        var cacheOptions = new MemoryCacheEntryOptions()
-                                .SetSlidingExpiration(TimeSpan.FromHours(24));
+                    var cacheOptions = new MemoryCacheEntryOptions()
+                            .SetSlidingExpiration(TimeSpan.FromHours(24));
 
-                        _memoryCache.Set("CADtoUSDRate", cadToUsdRate, cacheOptions);
-                        _logger.LogInformation("Cached the CAD rate sucessfully");
-                    }
+                    _memoryCache.Set("CADtoUSDRate", cadToUsdRate, cacheOptions);
+                    _logger.LogInformation("Cached the CAD rate sucessfully");
                 }
                 finally
                 {

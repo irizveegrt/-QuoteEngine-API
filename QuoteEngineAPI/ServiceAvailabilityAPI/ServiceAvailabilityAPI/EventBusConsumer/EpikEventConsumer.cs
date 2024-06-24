@@ -211,7 +211,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.Locations.Country,
                         vendor,
                         isEpikBB,
-                        isGrid
+                        isGrid,
+                        isGrid ? context.Message.IpType : "",
+                        isGrid ? context.Message.IpQuantity : 0
                     );
                 } 
                 else
@@ -290,11 +292,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB, bool isGrid)
+        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB, bool isGrid, string ipType, float ipQuantity)
         {
             if (isGrid)
             {
-                var pimResponse = await _pimService.QueryForEpikGrid(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
+                var pimResponse = await _pimService.QueryForEpikGrid(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, ipType, ipQuantity);
             }
             else if (isEpikBB) {
                 var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
