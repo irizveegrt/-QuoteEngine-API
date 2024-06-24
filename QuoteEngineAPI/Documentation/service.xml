@@ -7334,7 +7334,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -28581,7 +28581,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.Single)">
             <summary>
             Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
             </summary>

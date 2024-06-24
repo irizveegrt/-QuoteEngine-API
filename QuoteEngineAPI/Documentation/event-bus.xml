@@ -786,6 +786,26 @@
             Used to set the access type for Epik products namely
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.Term">
+            <summary>
+            Represents the Term on the quote: 1 Yr, 2 Yr, etc.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.ProductCodeDesc">
+            <summary>
+            The Product Code Description for the Epik Quote
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.IpType">
+            <summary>
+            IP Type for the quote, Dynamic or Static
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.EpikEvent.IpQuantity">
+            <summary>
+            When the Ip Type is Static, then the Ip Quantity is set here
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.EpikEvent.Locations">
             <summary>
             Gets or sets the Locations property. This property represents the location information from the NetworkIntelligenceApiV6Location class.
