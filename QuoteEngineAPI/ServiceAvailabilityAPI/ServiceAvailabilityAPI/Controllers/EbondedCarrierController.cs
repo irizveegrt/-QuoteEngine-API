@@ -255,24 +255,7 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
-        /// <summary>
-        /// Handles Comcast prequalification queries for connected to fiber broadband events.
-        /// </summary>
-        /// <param name="ZiplyPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
-        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Ziply")]
-        public async Task<EbondedCarrierResponse> ZiplyPrequalQuery(ConnectedToFiberBroadbandEvent ZiplyPrequalRequest)
-        {
-
-            _logger.LogInformation("EbondedCarrierController:Ziply ", ZiplyPrequalRequest);
-
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryZiplyPrequal(ZiplyPrequalRequest);
-
-            _logger.LogInformation("EbondedCarrierController:Ziply ", result);
-
-            return result;
-        }
-
+        
         /// <summary>
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>

@@ -336,54 +336,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return true;
 		}
         #endregion
-        #region Ziply
-
-        /// <summary>
-        /// Asynchronously saves the Ziply Fiber Prequalification response to the database using a stored procedure.
-        /// </summary>
-        /// <param name="ZiplyPrequalResponse">A DataTable containing the Ziply Fiber Prequalification response data.</param>
-        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
-        /// <remarks>
-        /// This method performs the following steps:
-        /// 1. Checks if the ZiplyPrequalResponse parameter is null, logs an error and returns false if it is.
-        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
-        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
-        /// 4. Executes the "Serviceability.SaveZiplyFiberPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
-        /// 5. Checks if there are any errors returned from the stored procedure, logs the error and returns false if there are.
-        /// 6. Returns true if the save operation is successful.
-        /// </remarks>
-        public async Task<bool> SaveZiplyResponse(DataTable ZiplyPrequalResponse)
-		{
-			if (ZiplyPrequalResponse == null)
-			{
-				_logger.LogError($"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted.");
-				return false;
-			}
-			var p = new DynamicParameters();
-
-			p.Add("@SessionID", value: 0, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@ResponseDetails", ZiplyPrequalResponse.AsTableValuedParameter("[Serviceability].[ZiplyFiberPrequal]"));
-			p.Add("@MachineName", value: Environment.MachineName, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-			using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-			await cnn.QueryAsync("Serviceability.SaveZiplyFiberPrequalResponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-
-			if (p.Get<dynamic>("@ErrInfo") != null)
-			{
-				var errInfo = p.Get<dynamic>("@ErrInfo");
-				var errCode = p.Get<dynamic>("@ReturnCode");
-                _logger.LogError($"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveZiplyFiberPrequalResponse:  {errCode} | {errInfo}");
-				return false;
-            }
-
-			return true;
-		}
-        #endregion
+        
         #region Windstream
 
         /// <summary>
@@ -1027,92 +980,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
 
 			return dt;
-		}
-
-        /// <summary>
-		/// Creates a DataTable with predefined columns for storing Ziply response data.
-		/// </summary>
-		/// <returns>
-		/// A DataTable with the following columns:
-		/// - RequestID (int)
-		/// - QuoteLocationProductID (int)
-		/// - ErrorMessage (string)
-		/// - Address (string)
-		/// - streetPrefix (string)
-		/// - StreetNumber (string)
-		/// - streetName (string)
-		/// - streeType (string)
-		/// - streetSuffix (string)
-		/// - City (string)
-		/// - State (string)
-		/// - ZipCode (string)
-		/// - MessageID (string)
-		/// - InteractionDate (DateTime)
-		/// - CompanyCode (string)
-		/// - TXNUM (string)
-		/// - TXTYP (string)
-		/// - TXACT (string)
-		/// - lst (string)
-		/// - LoopStat (string)
-		/// - rtind (string)
-		/// - lsa (string)
-		/// - maximumDownloadSpeed (string)
-		/// - maximumUploadSpeed (string)
-		/// - PrequalStatus (string)
-		/// - GraniteProductFamily (string)
-		/// - GraniteProductType (string)
-		/// - GraniteProductDescription (string)
-		/// - GraniteProductGroup (string)
-		/// - GraniteProductDetail1 (string)
-		/// - GraniteProductDetail2 (string)
-		/// - GraniteProductDetail3 (string)
-		/// - GraniteAccessType (string)
-		/// - GraniteVendor (string)
-		/// - GraniteSpeed (string)
-		/// - GraniteSpeedUnit (string)
-		/// </returns>
-		public DataTable ZiplyResponse()
-		{
-			DataTable dt = new DataTable();
-			dt.Columns.Add("RequestID", typeof(int));
-			dt.Columns.Add("QuoteLocationProductID", typeof(int));
-			dt.Columns.Add("ErrorMessage", typeof(string));
-			dt.Columns.Add("Address", typeof(string));
-			dt.Columns.Add("streetPrefix", typeof(string));
-			dt.Columns.Add("StreetNumber", typeof(string));
-			dt.Columns.Add("streetName", typeof(string));
-			dt.Columns.Add("streeType", typeof(string));
-			dt.Columns.Add("streetSuffix", typeof(string));
-			dt.Columns.Add("City", typeof(string));
-			dt.Columns.Add("State", typeof(string));
-			dt.Columns.Add("ZipCode", typeof(string));
-			dt.Columns.Add("MessageID", typeof(string));
-			dt.Columns.Add("InteractionDate", typeof(DateTime));
-			dt.Columns.Add("CompanyCode", typeof(string));
-			dt.Columns.Add("TXNUM", typeof(string));
-			dt.Columns.Add("TXTYP", typeof(string));
-			dt.Columns.Add("TXACT", typeof(string));
-			dt.Columns.Add("lst", typeof(string));
-			dt.Columns.Add("LoopStat", typeof(string));
-			dt.Columns.Add("rtind", typeof(string));
-			dt.Columns.Add("lsa", typeof(string));
-			dt.Columns.Add("maximumDownloadSpeed", typeof(string));
-			dt.Columns.Add("maximumUploadSpeed", typeof(string));
-			dt.Columns.Add("PrequalStatus", typeof(string));
-			dt.Columns.Add("GraniteProductFamily", typeof(string));
-			dt.Columns.Add("GraniteProductType", typeof(string));
-			dt.Columns.Add("GraniteProductDescription", typeof(string));
-			dt.Columns.Add("GraniteProductGroup", typeof(string));
-			dt.Columns.Add("GraniteProductDetail1", typeof(string));
-			dt.Columns.Add("GraniteProductDetail2", typeof(string));
-			dt.Columns.Add("GraniteProductDetail3", typeof(string));
-			dt.Columns.Add("GraniteAccessType", typeof(string));
-			dt.Columns.Add("GraniteVendor", typeof(string));
-			dt.Columns.Add("GraniteSpeed", typeof(string));
-			dt.Columns.Add("GraniteSpeedUnit", typeof(string));
-
-			return dt;
-		}
+		}        
 
         /// <summary>
 		/// Creates a DataTable with predefined columns to store Windstream response data.
