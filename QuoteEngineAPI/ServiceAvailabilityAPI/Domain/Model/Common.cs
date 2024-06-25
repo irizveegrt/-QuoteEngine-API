@@ -174,10 +174,11 @@ namespace Domain.Model
         /// </summary>
         FrontierPrequal = 10,
 
-        /// <summary>
-        /// Represents a request for a Ziply prequalification.
-        /// </summary>
-        ZiplyPrequal = 11,
+        //Ziply has been decomissioned.
+        ///// <summary>
+        ///// Represents a request for a Ziply prequalification.
+        ///// </summary>
+        //ZiplyPrequal = 11,
 
         /// <summary>
         /// Represents a request for a Windstream prequalification.
