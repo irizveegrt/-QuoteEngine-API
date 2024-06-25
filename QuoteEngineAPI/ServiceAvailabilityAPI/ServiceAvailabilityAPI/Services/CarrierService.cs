@@ -214,20 +214,6 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
                         break;
-                    case string carrier when carrier.Contains("NW FIBER"):
-                        cc_result = await _ebondedCarrierService.QueryZiplyPrequal(locations, productId);
-
-                        if (cc_result != null)
-                        {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Ziply call was  SUCCESS result: {0} ", cc_result.Status);
-                            cc_result.Carrier = EbondedCarriersEnum.NW_FIBER.ToCarrierString();
-                            carrierResponses.Add(cc_result);
-                        }
-                        else
-                        {
-                            _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Ziply Failed");
-                        }
-                        break;
                     case string carrier when carrier.Contains("WINDSTREAM"):
                         cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(locations, productId);
 

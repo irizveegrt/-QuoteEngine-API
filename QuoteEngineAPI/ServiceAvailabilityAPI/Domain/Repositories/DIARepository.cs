@@ -515,10 +515,10 @@ namespace ServiceAvailabilityAPI.Repositories
 				case string s when s.StartsWith("WOW", StringComparison.InvariantCultureIgnoreCase):
 					return "WOW";
 
-				case string s when s.StartsWith("Ziply",StringComparison.InvariantCultureIgnoreCase):
-					return "ZIPLY FIBER";
+                case string s when s.StartsWith("Ziply", StringComparison.InvariantCultureIgnoreCase):
+                    return "ZIPLY FIBER";
 
-				case string s when s.StartsWith("Lightpath", StringComparison.InvariantCultureIgnoreCase):
+                case string s when s.StartsWith("Lightpath", StringComparison.InvariantCultureIgnoreCase):
 					return "Altice - Lightpath";
 
 				case string s when s.StartsWith("FirstLight", StringComparison.InvariantCultureIgnoreCase):

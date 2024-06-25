@@ -587,43 +587,6 @@
             A string representing the certificate name for the Frontier API.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ZiplyAPIConfig">
-            <summary>
-            Gets or sets the configuration for the Ziply API.
-            </summary>
-            <value>
-            An object of type ZiplyAPI representing the configuration for the Ziply API.
-            </value>
-        </member>
-        <member name="T:Domain.Configuration.ServerConfiguration.ZiplyAPI">
-            <summary>
-            The ZiplyAPI class is used to set and get the configuration details for the Ziply API.
-            </summary>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ZiplyAPI.APIUrl">
-            <summary>
-            Gets or sets the API URL for the Ziply API.
-            </summary>
-            <value>
-            A string representing the API URL for the Ziply API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ZiplyAPI.TokenUrl">
-            <summary>
-            Gets or sets the token URL for the Ziply API.
-            </summary>
-            <value>
-            A string representing the token URL for the Ziply API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ZiplyAPI.CertName">
-            <summary>
-            Gets or sets the certificate name for the Ziply API.
-            </summary>
-            <value>
-            A string representing the certificate name for the Ziply API.
-            </value>
-        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPIConfig">
             <summary>
             Gets or sets the configuration for the Windstream API.
@@ -5599,22 +5562,6 @@
             6. Returns true if the save operation is successful.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveZiplyResponse(System.Data.DataTable)">
-            <summary>
-            Asynchronously saves the Ziply Fiber Prequalification response to the database using a stored procedure.
-            </summary>
-            <param name="ZiplyPrequalResponse">A DataTable containing the Ziply Fiber Prequalification response data.</param>
-            <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Checks if the ZiplyPrequalResponse parameter is null, logs an error and returns false if it is.
-            2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
-            3. Opens a new SqlConnection using the QuotingConnectionString.
-            4. Executes the "Serviceability.SaveZiplyFiberPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
-            5. Checks if there are any errors returned from the stored procedure, logs the error and returns false if there are.
-            6. Returns true if the save operation is successful.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveWindstreamResponse(System.Data.DataTable)">
             <summary>
             Asynchronously saves the Windstream prequalification response to the database using a stored procedure.
@@ -5880,50 +5827,6 @@
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.FrontierResponse">
             <summary>
             Creates a new DataTable with predefined columns for storing Frontier response data.
-            </summary>
-            <returns>
-            A DataTable with the following columns:
-            - RequestID (int)
-            - QuoteLocationProductID (int)
-            - ErrorMessage (string)
-            - Address (string)
-            - streetPrefix (string)
-            - StreetNumber (string)
-            - streetName (string)
-            - streeType (string)
-            - streetSuffix (string)
-            - City (string)
-            - State (string)
-            - ZipCode (string)
-            - MessageID (string)
-            - InteractionDate (DateTime)
-            - CompanyCode (string)
-            - TXNUM (string)
-            - TXTYP (string)
-            - TXACT (string)
-            - lst (string)
-            - LoopStat (string)
-            - rtind (string)
-            - lsa (string)
-            - maximumDownloadSpeed (string)
-            - maximumUploadSpeed (string)
-            - PrequalStatus (string)
-            - GraniteProductFamily (string)
-            - GraniteProductType (string)
-            - GraniteProductDescription (string)
-            - GraniteProductGroup (string)
-            - GraniteProductDetail1 (string)
-            - GraniteProductDetail2 (string)
-            - GraniteProductDetail3 (string)
-            - GraniteAccessType (string)
-            - GraniteVendor (string)
-            - GraniteSpeed (string)
-            - GraniteSpeedUnit (string)
-            </returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.ZiplyResponse">
-            <summary>
-            Creates a DataTable with predefined columns for storing Ziply response data.
             </summary>
             <returns>
             A DataTable with the following columns:

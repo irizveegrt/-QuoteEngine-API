@@ -42,7 +42,7 @@ namespace EbondedCarrier.Services
     /// <summary>
     /// The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
     /// such as location, quote request location product ID, and product details. This class contains methods to query prequalification status
-    /// for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
+    /// for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, and Windstream. It also includes helper methods to map input parameters
     /// and carrier responses to the required data structures.
     /// </summary>
     public class EbondedCarrierService
@@ -81,12 +81,7 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
         /// </summary>
-        private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);
-
-        /// <summary>
-        /// The Semaphore lock for Ziply that is limited to 1 thread at any given time
-        /// </summary>
-        private static SemaphoreSlim _ziplyLock = new SemaphoreSlim(1, 1);
+        private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);        
 
         //private readonly NAPServicePortChannel _napPort;
 
@@ -1451,7 +1446,7 @@ namespace EbondedCarrier.Services
 
                 //Map request
                 localserviceporequestLoopqualificationdsl frontierRequest = new localserviceporequestLoopqualificationdsl();
-                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId, false);
+                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
@@ -1550,217 +1545,7 @@ namespace EbondedCarrier.Services
             }
             return dto;
         }
-        #endregion
-        #region ZiplyPrequal
-
-        /// <summary>
-        /// Queries Ziply prequalification status for a given ConnectedToFiberBroadbandEvent.
-        /// </summary>
-        /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information to query Ziply prequalification.</param>
-        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the prequalification status and other related information.</returns>
-        /// <remarks>
-        /// This method performs the following steps:
-        /// 1. Validates the input ConnectedToFiberBroadbandEvent for null values and required fields.
-        /// 2. Calls the QueryZiplyPrequal method with the appropriate parameters.
-        /// 3. Handles NullReferenceException and other exceptions, logging the errors and returning a failed EbondedCarrierResponse.
-        /// </remarks>
-        public async Task<EbondedCarrierResponse> QueryZiplyPrequal(ConnectedToFiberBroadbandEvent ebondedCarrierEvent)
-        {
-            EbondedCarrierResponse dto = null;
-            int quoteRequestLocationProductId = 0;
-            try
-            {
-                _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal {0}", ebondedCarrierEvent);
-                if (ebondedCarrierEvent == null || ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
-                {
-                    _logger.LogInformation("EbondedCarrierService:QueryZiplyPrequal - IS NULL");
-                    return dto;
-                }
-                if (ebondedCarrierEvent.Locations == null)
-                {
-                    _logger.LogInformation("EbondedCarrierService:Location - IS MISSING");
-                    return dto;
-                }
-                if (ebondedCarrierEvent.QuoteRequestLocationProductIds == null)
-                {
-                    _logger.LogInformation("EbondedCarrierService:QuoteRequestLocationProductIds - 1 quoteRequestLocationProductId IS REQUIRED");
-                    return dto;
-                }
-
-                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
-
-                await _ziplyLock.WaitAsync();
-
-                try
-                {
-                    dto = await QueryZiplyPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
-                }
-                finally
-                {
-                    _ziplyLock.Release();
-                }
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (2173a994-b022-42e4-9c79-9ac1a5b0694b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                dto = new();
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
-                dto.Status = "failed";
-                return dto;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (c2d827a8-1496-4ab0-85db-9a63b26df58c) Exception: {ex.Message}");
-                dto = new();
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
-                dto.Status = "failed";
-                return dto;
-            }
-            return dto;
-        }
-
-        /// <summary>
-        /// Queries Ziply Prequal service for a given location and quote request location product ID.
-        /// </summary>
-        /// <param name="location">The location object containing address information.</param>
-        /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-        /// <returns>
-        /// A task that represents the asynchronous operation.
-        /// The task result contains an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
-        /// </returns>
-        /// <remarks>
-        /// This method performs the following steps:
-        /// 1. Logs the start of the method execution.
-        /// 2. Updates the status of the quote detail to PendingDirectCarrier.
-        /// 3. Saves the query request in the database.
-        /// 4. Maps the request to a localserviceporequestLoopqualificationdsl object.
-        /// 5. Sets up the necessary headers and certificates for the API call.
-        /// 6. Calls the Ziply Prequal API and processes the response.
-        /// 7. Maps the response to a localserviceporesponseLoopqualificationdslresponse object.
-        /// 8. If the response contains alternate addresses, maps them to a DataTable.
-        /// 9. Saves the Ziply response in the database.
-        /// 10. Updates the status of the quote detail based on the success or failure of the API call.
-        /// 11. Returns an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
-        /// </remarks>
-        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
-        /// <exception cref="Exception">Thrown when an unexpected exception occurs during the execution of the method.</exception>
-        public async Task<EbondedCarrierResponse> QueryZiplyPrequal(Location location, int quoteRequestLocationProductId)
-        {
-            EbondedCarrierResponse dto = null;
-
-            _logger.LogInformation("EbondedCarrierService:QueryZipleyPrequal - {0}", quoteRequestLocationProductId);
-
-            try
-            {
-                //Update status: PendingDirectCarrier
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
-
-                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.ZiplyPrequal),
-                    quoteRequestLocationProductId);
-
-                //Map request
-                localserviceporequestLoopqualificationdsl ziplyRequest = new localserviceporequestLoopqualificationdsl();
-                ziplyRequest = frontierRequestMapper(location, quoteRequestLocationProductId, true);
-                localserviceporequest lsr = new localserviceporequest() { Item = ziplyRequest };
-                FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
-                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = ZiplyHeaderTml();
-
-                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
-                store.Open(OpenFlags.ReadOnly);
-
-                var binding = new BasicHttpsBinding();
-                var endpoint = new EndpointAddress(new Uri(_config.ZiplyAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
-
-
-                var cert = store.Certificates.Find(X509FindType.FindBySubjectName, _config.ZiplyAPIConfig.CertName, true);
-                if (cert.Count > 0)
-                {
-                    channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
-
-
-                    var serviceClient = channelFactory.CreateChannel();
-                    binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate;
-                    localserviceporesponse ZiplyResponse = new localserviceporesponse();
-
-                    using (new OperationContextScope((IClientChannel)serviceClient))
-                    {
-                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-
-                        MessageHeader SecurityHeader = MessageHeader.CreateHeader("Security", "http://schemas.xmlsoap.org/ws/2002/07/secext", securityHeader);
-                        OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
-
-
-                        MessageHeader _tmlHeader = MessageHeader.CreateHeader("tMLHeader", "http://tml.t1m1.org/tML.Transport.xsd", tmlHeader);
-                        OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
-                        var result = await serviceClient.processSyncRequestAsync(Serializer.SerializeToXmlString(lsr));
-                        ZiplyResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
-                    }
-
-
-                    localserviceporesponseLoopqualificationdslresponse objResponseItem = (localserviceporesponseLoopqualificationdslresponse)ZiplyResponse.Item;
-
-                    //frontier alt address
-                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    if (objResponseItem.location.Length > 1) { alternateAddress = MapFrontierAltAddress(objResponseItem.location); };
-                    //Save frontier Response                               
-                    if (await _ebondedCarrierRepository.SaveZiplyResponse(ZiplyResponseMapper(objResponseItem, requestId, quoteRequestLocationProductId)))
-                    {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = JsonConvert.SerializeObject(objResponseItem);
-                        dto.Status = "success";
-                    } else
-                    {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = false;
-                        dto.Status = "failed";
-                        return dto;
-                    }
-                }
-                else
-                {
-                    _logger.LogInformation("EbondedCarrierService Failed QueryZiplyPrequal: No Certificate Found " + _config.FrontierAPIConfig.CertName);
-                    dto = new();
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.PrequalResponse = false;
-                    dto.Status = "failed";
-                    return dto;
-                }
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (6899ddcb-3624-4b27-a133-63e40b5c9649) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-
-                //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
-                dto = new();
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
-                dto.Status = "failed";
-                return dto;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (ed5b5882-172f-420e-a094-9bcb061f4a9d) Exception: {ex.Message}");
-
-                //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
-                dto = new();
-                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
-                dto.Status = "failed";
-                return dto;
-            }
-            return dto;
-        }
-        #endregion
+        #endregion        
         #region WindstreamPrequal
 
         /// <summary>
@@ -4248,7 +4033,7 @@ namespace EbondedCarrier.Services
             return altAddress;
         }
         #endregion
-        #region Frontier/Ziply
+        #region Frontier
 
         /// <summary>
         /// Generates a Frontier tMLHeader object with predefined values and current timestamp.
@@ -4283,45 +4068,7 @@ namespace EbondedCarrier.Services
             };
 
             return _tmlHeader;
-        }
-
-        /// <summary>
-        /// Generates a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI.
-        /// </summary>
-        /// <returns>
-        /// A tMLHeader object with the following properties set:
-        /// - ApplicationType: "TMLAPP"
-        /// - CorrelationID: "1"
-        /// - ApplicationVersion: "1.0"
-        /// - TrackID: "1"
-        /// - TransportID: A unique string composed of "FTRPOGTFTRP", the current date and time in ISO 8601 format, and a padded random value.
-        /// - From: "GTNWFPO"
-        /// - To: "NWFPO"
-        /// - SendTimestamp: The current date and time.
-        /// - RetryCount: "0"
-        /// </returns>
-        /// <remarks>
-        /// This function is used to create a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI when communicating with Frontier.
-        /// </remarks>
-        public ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader ZiplyHeaderTml()
-        {
-            const int iRandomValue = 1;
-
-            var _tmlHeader = new ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader
-            {
-                ApplicationType = "TMLAPP",
-                CorrelationID = string.Format("{0}", 1),
-                ApplicationVersion = "1.0",
-                TrackID = string.Format("{0}", 1),
-                TransportID = "FTRPOGTFTRP" + DateTime.Now.ToString("o") + (iRandomValue + 1).ToString(CultureInfo.InvariantCulture).PadLeft(3, '0'),
-                From = "GTNWFPO",
-                To = "NWFPO",
-                SendTimestamp = DateTime.Now,
-                RetryCount = "0"
-            };
-
-            return _tmlHeader;
-        }
+        }        
 
         /// <summary>
         /// Creates and returns a FrontierSoapHeader.SecurityHeader object with pre-defined username and password.
@@ -4344,17 +4091,16 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
-        /// Maps a given location, request ID, and Ziply flag to a localserviceporequestLoopqualificationdsl object.
+        /// Maps a given location, request ID to a localserviceporequestLoopqualificationdsl object.
         /// </summary>
         /// <param name="location">A Location object containing address information.</param>
-        /// <param name="RequestID">An integer representing the request ID.</param>
-        /// <param name="isZiply">A boolean flag indicating if the request is for Ziply.</param>
+        /// <param name="RequestID">An integer representing the request ID.</param>        
         /// <returns>A localserviceporequestLoopqualificationdsl object with mapped values from the input parameters.</returns>
         /// <remarks>
-        /// This function takes a Location object, request ID, and Ziply flag as input and maps them to a new localserviceporequestLoopqualificationdsl object.
+        /// This function takes a Location object, request ID as input and maps them to a new localserviceporequestLoopqualificationdsl object.
         /// The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
         /// </remarks>
-        public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID, bool isZiply)
+        public localserviceporequestLoopqualificationdsl frontierRequestMapper(Location location, int RequestID)
         {
             localserviceporequestLoopqualificationdsl mappedRequest = new localserviceporequestLoopqualificationdsl();
             EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(location);
@@ -4369,14 +4115,7 @@ namespace EbondedCarrier.Services
             mappedRequest.txact = new localserviceporequestLoopqualificationdslTxact();
             mappedRequest.txact.Value = TXACT_VZE_Type.A;
             mappedRequest.cc = new localserviceporequestLoopqualificationdslCC();
-            if (isZiply)
-            {
-                mappedRequest.cc.Value = "595B";
-            }
-            else
-            {
-                mappedRequest.cc.Value = "969B";
-            }
+            mappedRequest.cc.Value = "969B";
 
 
             localserviceporequestLoopqualificationdslLocation requestLocation = new localserviceporequestLoopqualificationdslLocation();
@@ -4642,183 +4381,7 @@ namespace EbondedCarrier.Services
             }
 
             return dt;
-        }
-
-        /// <summary>
-        /// Maps the response from FrontierPrequalReponse to a DataTable containing the necessary information for further processing.
-        /// </summary>
-        /// <param name="FrontierPrequalReponse">The response object containing the prequalification data from Frontier.</param>
-        /// <param name="RequestID">The unique identifier for the request.</param>
-        /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
-        /// <returns>A DataTable containing the mapped response data.</returns>
-        /// <remarks>
-        /// This function processes the FrontierPrequalReponse object and extracts relevant information such as address, product details, and speed information.
-        /// It then maps this information to a new DataTable with the appropriate columns and returns the populated DataTable.
-        /// </remarks>
-        public DataTable ZiplyResponseMapper(localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse, int RequestID, int QuoteLocationProductID)
-        {
-            DataTable dt = _ebondedCarrierRepository.FrontierResponse();
-            DataRow dr = dt.NewRow();
-
-            string Carrier = "NW FIBER";
-
-
-            if (FrontierPrequalReponse.loopdata[0] != null)
-            {
-                if (FrontierPrequalReponse.loopdata[0].lsa != null)
-                {
-                    string[] products = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-');
-                    int productCount = products.Where(x => x.ToString() != "").Count();
-                    for (int i = 0; i <= productCount - 1; i++)
-                    {
-                        dr = dt.NewRow();
-                        dr["RequestID"] = RequestID;
-                        dr["QuoteLocationProductID"] = QuoteLocationProductID;
-                        dr["ErrorMessage"] = "";
-
-                        dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString() + " " + FrontierPrequalReponse.location[0].sasn.Value + " " + FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
-                        dr["streetPrefix"] = FrontierPrequalReponse.location[0].sasd != null ? FrontierPrequalReponse.location[0].sasd.Value : "";
-                        dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
-                        dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                        dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value.ToString() : "";
-                        dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
-                        dr["City"] = FrontierPrequalReponse.location[0].city.Value;
-                        dr["State"] = FrontierPrequalReponse.location[0].state.Value;
-                        dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
-                        dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
-                        dr["InteractionDate"] = DateTime.Now;
-                        dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
-                        dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
-                        dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
-                        dr["TXACT"] = FrontierPrequalReponse.txact.Value;
-                        dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
-                        dr["rtind"] = FrontierPrequalReponse.resid;
-                        dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa.Value;
-
-                        if (FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Contains("-"))
-                        {
-                            if (GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 == "Copper")
-                            {
-                                if (i == productCount - 1)
-                                {
-                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
-                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
-                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
-                                    dr["PrequalStatus"] = "Passed";
-                                    dr["GraniteProductFamily"] = "Broadband";
-                                    dr["GraniteProductType"] = "";
-                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                                    dr["GraniteProductGroup"] = "Copper";
-                                    dr["GraniteProductDetail1"] = "";
-                                    dr["GraniteProductDetail2"] = "";
-                                    dr["GraniteProductDetail3"] = "";
-                                    dr["GraniteAccessType"] = "Line Share";
-                                    dr["GraniteVendor"] = Carrier;
-                                    dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
-                                }
-                                else
-                                {
-                                    dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
-                                    dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
-                                    dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
-                                    dr["PrequalStatus"] = "Passed";
-                                    dr["GraniteProductFamily"] = "Broadband";
-                                    dr["GraniteProductType"] = "";
-                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                                    dr["GraniteProductGroup"] = "Copper";
-                                    dr["GraniteProductDetail1"] = "";
-                                    dr["GraniteProductDetail2"] = "";
-                                    dr["GraniteProductDetail3"] = "";
-                                    dr["GraniteAccessType"] = "Dry Loop";
-                                    dr["GraniteVendor"] = Carrier;
-                                    dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
-                                }
-                            }
-                            else
-                            {
-                                dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
-                                dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[0].ToString();
-                                dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('-')[0].ToString().Split('/')[1].ToString();
-                                dr["PrequalStatus"] = "Passed";
-                                dr["GraniteProductFamily"] = "Broadband";
-                                dr["GraniteProductType"] = "";
-                                dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                                dr["GraniteProductGroup"] = "Fiber";
-                                dr["GraniteProductDetail1"] = "";
-                                dr["GraniteProductDetail2"] = "";
-                                dr["GraniteProductDetail3"] = "";
-                                dr["GraniteAccessType"] = "Dry Loop";
-                                dr["GraniteVendor"] = Carrier;
-                                dr["GraniteSpeed"] = "";
-                                dr["GraniteSpeedUnit"] = "";
-                            }
-                        }
-                        else
-                        {
-                            dr["LoopStat"] = FrontierPrequalReponse.location[0].fe.Value.ToString();
-                            dr["maximumDownloadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[0].ToString();
-                            dr["maximumUploadSpeed"] = FrontierPrequalReponse.loopdata[0].lsa.Value.ToString().Split('/')[1].ToString();
-                            dr["PrequalStatus"] = "Passed";
-                            dr["GraniteProductFamily"] = "Broadband";
-                            dr["GraniteProductType"] = "";
-                            dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                            dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
-                            dr["GraniteProductDetail1"] = "";
-                            dr["GraniteProductDetail2"] = "";
-                            dr["GraniteProductDetail3"] = "";
-                            dr["GraniteAccessType"] = "Dry Loop";
-                            dr["GraniteVendor"] = Carrier;
-                            dr["GraniteSpeed"] = "";
-                            dr["GraniteSpeedUnit"] = "";
-                        }
-                        dt.Rows.Add(dr);
-                    }
-                }
-                else
-                {
-                    dr = dt.NewRow();
-                    dr["RequestID"] = RequestID;
-                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
-                    dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
-                    dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
-                    dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
-                    dr["streeType"] = FrontierPrequalReponse.location[0].sath != null ? FrontierPrequalReponse.location[0].sath.Value : "";
-                    dr["streetSuffix"] = FrontierPrequalReponse.location[0].sass != null ? FrontierPrequalReponse.location[0].sass.Value : "";
-                    dr["City"] = FrontierPrequalReponse.location[0].city.Value;
-                    dr["State"] = FrontierPrequalReponse.location[0].state.Value;
-                    dr["ZipCode"] = FrontierPrequalReponse.location[0].zip.Value;
-                    dr["MessageID"] = FrontierPrequalReponse.msgid != null ? FrontierPrequalReponse.msgid.Value : "";
-                    dr["InteractionDate"] = DateTime.Now;
-                    dr["CompanyCode"] = FrontierPrequalReponse.cc.Value;
-                    dr["TXNUM"] = FrontierPrequalReponse.txnum.Value;
-                    dr["TXTYP"] = FrontierPrequalReponse.txtyp.Value;
-                    dr["TXACT"] = FrontierPrequalReponse.txact.Value;
-                    dr["lst"] = FrontierPrequalReponse.fci != null ? FrontierPrequalReponse.fci.Value : "";
-                    dr["LoopStat"] = FrontierPrequalReponse.loopdata[0].loopstat.Value;
-                    dr["rtind"] = FrontierPrequalReponse.resid;
-                    dr["lsa"] = FrontierPrequalReponse.loopdata[0].lsa != null ? FrontierPrequalReponse.loopdata[0].lsa.Value : "";
-                    dr["maximumDownloadSpeed"] = "";
-                    dr["maximumUploadSpeed"] = "";
-                    dr["PrequalStatus"] = "Failed";
-                    dr["GraniteProductFamily"] = "Broadband";
-                    dr["GraniteProductType"] = "";
-                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                    dr["GraniteProductGroup"] = FrontierPrequalReponse.location[0].fe != null ? GetPrequalLoopStatDescription(FrontierPrequalReponse.location[0].fe.Value.ToString()).Item1 : "";
-                    dr["GraniteProductDetail1"] = "";
-                    dr["GraniteProductDetail2"] = "";
-                    dr["GraniteProductDetail3"] = "";
-                    dr["GraniteAccessType"] = "Dry Loop";
-                    dr["GraniteVendor"] = Carrier;
-                    dr["GraniteSpeed"] = "";
-                    dr["GraniteSpeedUnit"] = "";
-
-                }
-            }
-
-            return dt;
-        }
+        }        
 
         /// <summary>
         /// Maps the Frontier alternate address information from the given Locations array to a DataTable.

@@ -543,44 +543,7 @@ namespace Domain.Configuration
             /// </value>
             public string CertName { get; set; }
         }
-
-        /// <summary>
-        /// Gets or sets the configuration for the Ziply API.
-        /// </summary>
-        /// <value>
-        /// An object of type ZiplyAPI representing the configuration for the Ziply API.
-        /// </value>
-        public ZiplyAPI ZiplyAPIConfig { get; set; }
-
-        /// <summary>
-        /// The ZiplyAPI class is used to set and get the configuration details for the Ziply API.
-        /// </summary>
-        public class ZiplyAPI
-        {
-            /// <summary>
-            /// Gets or sets the API URL for the Ziply API.
-            /// </summary>
-            /// <value>
-            /// A string representing the API URL for the Ziply API.
-            /// </value>
-            public string APIUrl { get; set; }
-
-            /// <summary>
-            /// Gets or sets the token URL for the Ziply API.
-            /// </summary>
-            /// <value>
-            /// A string representing the token URL for the Ziply API.
-            /// </value>
-            public string TokenUrl { get; set; }
-
-            /// <summary>
-            /// Gets or sets the certificate name for the Ziply API.
-            /// </summary>
-            /// <value>
-            /// A string representing the certificate name for the Ziply API.
-            /// </value>
-            public string CertName { get; set; }
-        }
+        
 
         /// <summary>
         /// Gets or sets the configuration for the Windstream API.

@@ -6594,13 +6594,6 @@
             <param name="FrontierPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ZiplyPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
-            <summary>
-            Handles Comcast prequalification queries for connected to fiber broadband events.
-            </summary>
-            <param name="ZiplyPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
-            <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.WindstreamPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
@@ -34822,11 +34815,6 @@
             The Semaphore lock for Spectrum that is limited to 2 threads at any given time
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._ziplyLock">
-            <summary>
-            The Semaphore lock for Ziply that is limited to 1 thread at any given time
-            </summary>
-        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
@@ -35066,46 +35054,6 @@
             </remarks>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected exception occurs during processing.</exception>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryZiplyPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
-            <summary>
-            Queries Ziply prequalification status for a given ConnectedToFiberBroadbandEvent.
-            </summary>
-            <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent containing the necessary information to query Ziply prequalification.</param>
-            <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse with the prequalification status and other related information.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Validates the input ConnectedToFiberBroadbandEvent for null values and required fields.
-            2. Calls the QueryZiplyPrequal method with the appropriate parameters.
-            3. Handles NullReferenceException and other exceptions, logging the errors and returning a failed EbondedCarrierResponse.
-            </remarks>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryZiplyPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
-            <summary>
-            Queries Ziply Prequal service for a given location and quote request location product ID.
-            </summary>
-            <param name="location">The location object containing address information.</param>
-            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-            <returns>
-            A task that represents the asynchronous operation.
-            The task result contains an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
-            </returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the start of the method execution.
-            2. Updates the status of the quote detail to PendingDirectCarrier.
-            3. Saves the query request in the database.
-            4. Maps the request to a localserviceporequestLoopqualificationdsl object.
-            5. Sets up the necessary headers and certificates for the API call.
-            6. Calls the Ziply Prequal API and processes the response.
-            7. Maps the response to a localserviceporesponseLoopqualificationdslresponse object.
-            8. If the response contains alternate addresses, maps them to a DataTable.
-            9. Saves the Ziply response in the database.
-            10. Updates the status of the quote detail based on the success or failure of the API call.
-            11. Returns an EbondedCarrierResponse object with the status, request ID, quote request location product ID, and prequal response.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
-            <exception cref="T:System.Exception">Thrown when an unexpected exception occurs during the execution of the method.</exception>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryWindstreamPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
@@ -35449,26 +35397,6 @@
             - RetryCount: "0"
             </returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ZiplyHeaderTml">
-            <summary>
-            Generates a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI.
-            </summary>
-            <returns>
-            A tMLHeader object with the following properties set:
-            - ApplicationType: "TMLAPP"
-            - CorrelationID: "1"
-            - ApplicationVersion: "1.0"
-            - TrackID: "1"
-            - TransportID: A unique string composed of "FTRPOGTFTRP", the current date and time in ISO 8601 format, and a padded random value.
-            - From: "GTNWFPO"
-            - To: "NWFPO"
-            - SendTimestamp: The current date and time.
-            - RetryCount: "0"
-            </returns>
-            <remarks>
-            This function is used to create a tMLHeader object with predefined values for use in the ServiceAvailabilityAPI when communicating with Frontier.
-            </remarks>
-        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierHeaderSecurity">
             <summary>
             Creates and returns a FrontierSoapHeader.SecurityHeader object with pre-defined username and password.
@@ -35477,16 +35405,15 @@
             A FrontierSoapHeader.SecurityHeader object with the "grntuser" as the username and "grntpwd" as the password.
             </returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.frontierRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.Boolean)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.frontierRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>
-            Maps a given location, request ID, and Ziply flag to a localserviceporequestLoopqualificationdsl object.
+            Maps a given location, request ID to a localserviceporequestLoopqualificationdsl object.
             </summary>
             <param name="location">A Location object containing address information.</param>
-            <param name="RequestID">An integer representing the request ID.</param>
-            <param name="isZiply">A boolean flag indicating if the request is for Ziply.</param>
+            <param name="RequestID">An integer representing the request ID.</param>        
             <returns>A localserviceporequestLoopqualificationdsl object with mapped values from the input parameters.</returns>
             <remarks>
-            This function takes a Location object, request ID, and Ziply flag as input and maps them to a new localserviceporequestLoopqualificationdsl object.
+            This function takes a Location object, request ID as input and maps them to a new localserviceporequestLoopqualificationdsl object.
             The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
             </remarks>
         </member>
@@ -35502,19 +35429,6 @@
             This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.
             It then processes the response data and maps it to a DataTable with appropriate column names and values.
             The function handles different cases for the response data, such as when the response contains multiple products or when the prequalification status is "Failed".
-            </remarks>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ZiplyResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32)">
-            <summary>
-            Maps the response from FrontierPrequalReponse to a DataTable containing the necessary information for further processing.
-            </summary>
-            <param name="FrontierPrequalReponse">The response object containing the prequalification data from Frontier.</param>
-            <param name="RequestID">The unique identifier for the request.</param>
-            <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
-            <returns>A DataTable containing the mapped response data.</returns>
-            <remarks>
-            This function processes the FrontierPrequalReponse object and extracts relevant information such as address, product details, and speed information.
-            It then maps this information to a new DataTable with the appropriate columns and returns the populated DataTable.
             </remarks>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.MapFrontierAltAddress(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponseLocation[])">
