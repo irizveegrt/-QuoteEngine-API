@@ -98,9 +98,14 @@ namespace Domain.Model
         public string GraniteProductGroup { get; set; }
 
         /// <summary>
-        /// Gets or sets the type of access in Granite.
+        /// Gets or sets the type of access in Granite - this is the value returned from downstream APIs converted in access type for use in Granite PIM etc.
         /// </summary>
         public string GraniteAccessType { get; set; }
+
+        /// <summary>
+        /// The requested location product access type - primarily for use in Grid BB quote speeds
+        /// </summary>
+        public string AccessType { get; set; }
 
         /// <summary>
         /// Gets or sets the Granite vendor.
