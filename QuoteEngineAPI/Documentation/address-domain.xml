@@ -2517,6 +2517,11 @@
             Gets or sets the Sprint pricing zone.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.BuildingSilverApiResponseResult.customPricingZone">
+            <summary>
+            Gets or sets the Custom Pricing Zone (Service Level Tier in PIM).
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.Customfield">
             <summary>
             Represents a custom field in the Building Silver API response.

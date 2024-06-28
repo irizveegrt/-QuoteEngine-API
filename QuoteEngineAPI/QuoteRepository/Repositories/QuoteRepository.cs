@@ -820,10 +820,10 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                                 if (noSpaceSpeedArray.Length > 1)
                                 {
-                                    if (noSpaceSpeedArray[0].Contains("BB", StringComparison.InvariantCultureIgnoreCase))
+                                    if (noSpaceSpeedArray[0].Contains("BB-", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         isBBGrid = true;
-                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0].Replace("BB", "", StringComparison.InvariantCulture);
+                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0].Replace("BB-", "", StringComparison.InvariantCulture);
                                     }
                                     var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
                                     downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
