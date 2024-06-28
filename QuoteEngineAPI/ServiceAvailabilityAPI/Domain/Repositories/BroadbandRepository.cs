@@ -969,6 +969,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
             dataTable.Columns.Add("BuildingName", typeof(string));
             dataTable.Columns.Add("ReadFlag", typeof(string));
+            dataTable.Columns.Add("ServiceLevelTier", typeof(string));
 
 
             #endregion
@@ -1014,6 +1015,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["ReadFlag"] = "t";
                 }
 
+                row["ServiceLevelTier"] = bsResult.customPricingZone;
             }
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
