@@ -557,44 +557,46 @@ namespace ServiceAvailabilityAPI.Services
                             // #+1 If AccessType= T1, Add Default Router and Port 
                             #region AccessType =T1
                             listPimSearch.Add(
-                                       new PimSearch()
-                                       {
-                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                           ProductFamily = "ACCESS",
-                                           ProductType = "EQUIPMENT",
-                                           ProductGroup = "RENTAL",
-                                           ProductDesc = "ROUTER",
-                                           ProductDetail1 = "DEVICE",
-                                           ProductCode = item.RouterPartNumber,// "ISR4221/K9"
-                                       });
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
+                                    ProductDesc = "ROUTER",
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCode = item.RouterPartNumber,// "ISR4221/K9"
+                                }
+                            );
 
                             listPimSearch.Add(
-                                       new PimSearch()
-                                       {
-                                           CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                           ProductFamily = "ACCESS",
-                                           ProductType = "EQUIPMENT",
-                                           ProductGroup = "RENTAL",
-                                           ProductDesc = "ROUTER",
-                                           ProductDetail1 = "PORT CARD",
-                                           ProductCode = "NIM-1MFT-T1/E1="
-                                       });
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
+                                    ProductDesc = "ROUTER",
+                                    ProductDetail1 = "PORT CARD",
+                                    ProductCode = "NIM-1MFT-T1/E1="
+                                }
+                            );
                             #endregion
                         }
                         else
                         {
-
                             listPimSearch.Add(
-                                    new PimSearch()
-                                    {
-                                        CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
-                                        ProductFamily = "ACCESS",
-                                        ProductType = "EQUIPMENT",
-                                        ProductGroup = "RENTAL",
-                                        ProductDesc = "UCPE",
-                                        ProductDetail1 = "DEVICE",
-                                        ProductCode = item.RouterPartNumber
-                                    });
+                                new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
+                                    ProductDesc = "UCPE",
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCode = item.RouterPartNumber
+                                }
+                            );
 
                         }
                     }
@@ -2567,11 +2569,11 @@ namespace ServiceAvailabilityAPI.Services
 
             await Task.Run(() =>
             {
-            int countPimCall = 0;
+                int countPimCall = 0;
 
-            var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
-            //var _accessTerm =
-            string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
+                var _term = item.Term.ToLower().Contains("mtm") ? item.Term.ToUpper() : string.Concat(item.Term.Trim(), " YR");
+                //var _accessTerm =
+                string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
 
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
@@ -2621,16 +2623,18 @@ namespace ServiceAvailabilityAPI.Services
                                     GetPIMSearchRecord_GridHostedVoiceEPOTS(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: _term,
                                         countPimCallId: ++countPimCall)
-                                    );
+                        );
 
                         listPimSearch.Add(
                                 GetPIMSearchRecord_GridVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
                                 _routerPartNumber,
                                 countPimCallId: ++countPimCall)
-                            );
-                        if ((_productCode.FindIndex(x => x.Contains("NETVANTA", StringComparison.OrdinalIgnoreCase)) != -1) &&
+                        );
+
+                        if (
+                            (_productCode.FindIndex(x => x.Contains("NETVANTA", StringComparison.OrdinalIgnoreCase)) != -1) &&
                             (_routerPartNumber == "HT812" || _routerPartNumber == "HT814" || _routerPartNumber == "HT818")
-                            )
+                        )
                         {
                             listPimSearch.Add(
                                 GetPIMSearchRecord_GridNetvantaVoicePackageDevice(item.PartnerResponseLocationProductID.ToString(),
@@ -2641,7 +2645,6 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
                 }//end for loop
-
             });
 
             return listPimSearch;
@@ -2709,16 +2712,23 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Save the internal service response to the database.
         /// 6. Update the quote detail status based on the success or failure of the PIM API query.
         /// </remarks>
-        public async Task<PimResponse> QueryForGRID_ProcessResponse(string quoteBusinessUnit, int quoteRequestLocationProductID,
-                       Connected2FiberResponseDto connectedResponse,
-                       List<PimSearch> _pimSearchList)
+        public async Task<PimResponse> QueryForGRID_ProcessResponse
+        (
+            string quoteBusinessUnit, int quoteRequestLocationProductID,
+            Connected2FiberResponseDto connectedResponse,
+            List<PimSearch> _pimSearchList
+        )
         {
-            PimResponse pimResponse = null; int RequestDbId;
-            decimal _CarrierMaxDownloadSpeedInKbps; decimal _CarrierMaxUploadSpeedInKbps;
-            decimal? A3DownloadSpeedInKbps = null; decimal? A3UploadSpeedInKbps = null;
+            PimResponse pimResponse = null;
+            
+            int RequestDbId;
+            decimal _CarrierMaxDownloadSpeedInKbps; 
+            decimal _CarrierMaxUploadSpeedInKbps;
+            decimal? A3DownloadSpeedInKbps = null; 
+            decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
-
             string strConvertUnit = string.Empty;
+
             try
             {
                 //1. Get A4 Speeds, IpQuantity
@@ -2782,9 +2792,22 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         if (_recordFilteredByIpQty != null)
+                        {
                             pimResponseData.RemoveAll(s => s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK"
                                     && s.hasErrors == false
                                     && s.index != _recordFilteredByIpQty.index);
+
+                            if 
+                            (
+                                !string.IsNullOrEmpty(connectedResponse.AccessType) &&
+                                connectedResponse.AccessType.Equals("BB", StringComparison.InvariantCultureIgnoreCase) &&
+                                _recordFilteredByIpQty.productDetail1.Equals("STATIC", StringComparison.InvariantCultureIgnoreCase) &&
+                                _recordFilteredByIpQty.ipQuantity == 1
+                            )
+                            {
+                                _recordFilteredByIpQty.price = 0;
+                            }
+                        }
                     }
                     #endregion
                     //3. Find Installation ProductAlias=null

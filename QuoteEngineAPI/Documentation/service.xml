@@ -34788,7 +34788,7 @@
             <summary>
             The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
             such as location, quote request location product ID, and product details. This class contains methods to query prequalification status
-            for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
+            for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, and Windstream. It also includes helper methods to map input parameters
             and carrier responses to the required data structures.
             </summary>
         </member>
