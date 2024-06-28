@@ -283,6 +283,11 @@ namespace ServiceAvailabilityAPI.Models
         /// Gets or sets the Sprint pricing zone.
         /// </summary>
         public string sprintPricingZone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Custom Pricing Zone (Service Level Tier in PIM).
+        /// </summary>
+        public string customPricingZone { get; set; }
     }
 
     /// <summary>
