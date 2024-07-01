@@ -255,6 +255,7 @@ namespace ServiceAvailabilityAPI.Repositories
                             RouterRequested = item.RouterRequested.ToString(),
                             RouterPartNumber = item.RouterPartNumber,
                             RouterModel = item.RouterModel,
+                            GridLevelTier = item.GridLevelTier,
                         }
                     };
 
