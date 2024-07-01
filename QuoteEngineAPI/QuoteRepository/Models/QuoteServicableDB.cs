@@ -299,6 +299,9 @@ namespace DomainQE.Models
         /// </summary>
         public string ServiceLevelTier { get; set; }
 
-
+        /// <summary>
+        /// The tier related to Grid BB quotes - Tier 1 or Tier 2 to use when querying PIM
+        /// </summary>
+        public string GridLevelTier { get; set; }
     }
 }

@@ -2411,28 +2411,43 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
         /// <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+        /// <param name="gridLevelTier">The Tier if it is a GRID BB Product, IE Tier 1 or Tier 2</param>
         /// <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
-        public PimSearch GetPIMSearchRecord_GridMonthlyService(string PartnerResponseLocationProductID, string _A3Term, string _A3AccessType, decimal? _A3DownSpeedInKbps, decimal? _A3UpSpeedInKbps, int countPimCallId = 0)
+        public PimSearch GetPIMSearchRecord_GridMonthlyService
+        (
+            string PartnerResponseLocationProductID, 
+            string _A3Term, 
+            string _A3AccessType, 
+            decimal? _A3DownSpeedInKbps, 
+            decimal? _A3UpSpeedInKbps, 
+            int countPimCallId = 0, 
+            string gridLevelTier = ""
+        )
         {
             string GraniteVendor = "Granite";
 
             //2. MRC : Monthly Service
-            return
-                 new PimSearch()
-                 {
-                     CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
-                     ProductFamily = "ACCESS",
-                     ProductType = "SERVICE",
-                     ProductGroup = "LAYER 3",
-                     AccessType = "GE TAIL", //Not using _A3AccessType,Defaulting to GE TAIL as Fe tail also has same speed and new speed are being added to GE Tail instead of FE Tail in Grid 
-                     ProductDesc = "DIA",
-                     ProductDetail1 = "MONTHLY SERVICE",
-                     VendorName = GraniteVendor,
-                     ContractTerm = _A3Term,
-                     DownloadSpeedInKbps = _A3DownSpeedInKbps, //exact speed
-                     UploadSpeedInKbps = _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps : _A3UpSpeedInKbps //: User Story 68390: Serviceability API: Grid Asymmetric speeds : Download speed and upload speed was synching in this pim call. Addition uploadSpeed looked for not sysnced speed.
+            PimSearch monthlyRecord = new PimSearch()
+            {
+                CallerQueryId = string.Format("{0}-{1}", PartnerResponseLocationProductID.ToString(), (countPimCallId)),
+                ProductFamily = "ACCESS",
+                ProductType = "SERVICE",
+                ProductGroup = "LAYER 3",
+                AccessType = "GE TAIL", //Not using _A3AccessType,Defaulting to GE TAIL as Fe tail also has same speed and new speed are being added to GE Tail instead of FE Tail in Grid 
+                ProductDesc = "DIA",
+                ProductDetail1 = "MONTHLY SERVICE",
+                VendorName = GraniteVendor,
+                ContractTerm = _A3Term,
+                DownloadSpeedInKbps = _A3DownSpeedInKbps, //exact speed
+                UploadSpeedInKbps = _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps : _A3UpSpeedInKbps //: User Story 68390: Serviceability API: Grid Asymmetric speeds : Download speed and upload speed was synching in this pim call. Addition uploadSpeed looked for not sysnced speed.
+            };
 
-                 };
+            if (!string.IsNullOrEmpty(gridLevelTier))
+            {
+                monthlyRecord.ServiceLevelTier = gridLevelTier;
+            }
+
+            return monthlyRecord;
         }
 
         /// <summary>
@@ -2594,13 +2609,16 @@ namespace ServiceAvailabilityAPI.Services
 
                     //2. MRC 
                     listPimSearch.Add(
-                                    GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
-                                        _A3Term: _term,
-                                        _A3AccessType: item.GraniteAccessType,
-                                        _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
-                                        _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
-                                        countPimCallId: ++countPimCall)
-                                    );
+                        GetPIMSearchRecord_GridMonthlyService(
+                            item.PartnerResponseLocationProductID.ToString(),
+                            _A3Term: _term,
+                            _A3AccessType: item.GraniteAccessType,
+                            _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
+                            _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
+                            countPimCallId: ++countPimCall,
+                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier) ? product.GridLevelTier : ""
+                        )
+                    );
 
                     //3.IP Block - For Static and Dynamic
                     listPimSearch.Add(
