@@ -2710,9 +2710,132 @@ namespace ServiceAvailabilityAPI.Services
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
                         List<CmsApiResponse> dto = cmsApiResponseWrapper.Data.ToList();
+                        List<CmsApiResponse> mrcToRemove = new List<CmsApiResponse>();
+                        List<CmsApiResponse> installToRemove = new List<CmsApiResponse>();
                         #region Response - Filter
-                        dto.RemoveAll(x => x.HasErrors || string.IsNullOrEmpty(x.ContractName));
-                        dto.RemoveAll(x => !x.ContractName.Contains("Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase));
+
+                        foreach (var cmsRequest in cmsApiRequests)
+                        {
+                            if (cmsRequest.ProductElementType.Equals("Main Service", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                if (cmsRequest.VendorName.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    var comcastMrc = dto.Where(x =>
+                                        x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        x.ContractName.Equals("Comcast EPIK Wireline Quote Book Rate", StringComparison.InvariantCultureIgnoreCase) &&
+                                        x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
+                                        !x.HasErrors
+                                    ).FirstOrDefault();
+
+                                    if (comcastMrc != null)
+                                    {
+                                        mrcToRemove.AddRange(
+                                            dto.Where(z =>
+                                                z.CallerQueryId == cmsRequest.CallerQueryId &&
+                                                z.Index != comcastMrc.Index
+                                            ).ToList()
+                                        );
+                                    }
+                                }
+                                else if (cmsRequest.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    var spectrumMrc = dto.Where(x =>
+                                        x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        x.ContractName.Equals("Epik Wireline Cost", StringComparison.InvariantCultureIgnoreCase) &&
+                                        x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
+                                        !x.HasErrors
+                                    ).FirstOrDefault();
+
+                                    if (spectrumMrc != null)
+                                    {
+                                        mrcToRemove.AddRange(
+                                            dto.Where(z =>
+                                                z.CallerQueryId == cmsRequest.CallerQueryId &&
+                                                z.Index != spectrumMrc.Index
+                                            ).ToList()
+                                        );
+                                    }
+                                }
+                                else if (cmsRequest.VendorName.Contains("Cox", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    var coxMrc = dto.Where(x =>
+                                        x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        x.ContractName.Equals("Cox Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
+                                        x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
+                                        !x.HasErrors
+                                    ).FirstOrDefault();
+
+                                    if (coxMrc != null)
+                                    {
+                                        mrcToRemove.AddRange(
+                                            dto.Where(z =>
+                                                z.CallerQueryId == cmsRequest.CallerQueryId &&
+                                                z.Index != coxMrc.Index
+                                            ).ToList()
+                                        );
+                                    }
+                                }
+                            }
+                            else if (cmsRequest.ProductElementType.Equals("Install", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                if (cmsRequest.VendorName.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) || cmsRequest.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    var installItem = dto.Where(x =>
+                                        x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        x.ContractName.Contains($"{cmsRequest.VendorName} Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
+                                        x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
+                                        !x.HasErrors
+                                    ).FirstOrDefault();
+
+                                    if (installItem != null)
+                                    {
+                                        installToRemove.AddRange(
+                                            dto.Where(z =>
+                                                z.CallerQueryId == cmsRequest.CallerQueryId &&
+                                                z.Index != installItem.Index
+                                            ).ToList()
+                                        );
+                                    }
+                                }
+                                else if (cmsRequest.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    var spectrumInstall = dto.Where(x =>
+                                        x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        x.ContractName.Equals("VAR Low Cost Loops - EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
+                                        x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
+                                        !x.HasErrors
+                                    ).FirstOrDefault();
+
+                                    if (spectrumInstall != null)
+                                    {
+                                        installToRemove.AddRange(
+                                            dto.Where(z =>
+                                                z.CallerQueryId == cmsRequest.CallerQueryId &&
+                                                z.Index != spectrumInstall.Index
+                                            ).ToList()
+                                        );
+                                    }
+                                }
+                            }
+                        }
+
+                        if (mrcToRemove.Count > 0)
+                        {
+                            foreach (var cmsMrc in mrcToRemove)
+                            {
+                                dto.Remove(cmsMrc);
+                            }
+                        }
+
+                        if (installToRemove.Count > 0)
+                        {
+                            foreach (var cmsInstall in installToRemove)
+                            {
+                                dto.Remove(cmsInstall);
+                            }
+                        }
+
+                       
                         #endregion
 
                         if (dto.Count == 0)
