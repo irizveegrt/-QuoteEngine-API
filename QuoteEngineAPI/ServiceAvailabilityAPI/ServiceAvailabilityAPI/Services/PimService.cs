@@ -3564,20 +3564,20 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response EpikBB ");
+                _logger.LogInformation("Received PIM Response EpikBB");
 
                 #region Process For Response
 
                 if (_pimResponse.status == "success")
                 {
-                    List<PimProduct> pimResponseData = _pimResponse.data.Where(x => !x.hasErrors).ToList();
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                     #region Response Filter 
 
                     pimResponseData.RemoveAll(s =>
                         !string.IsNullOrEmpty(s.productAlias) &&
                         !string.IsNullOrEmpty(s.productDetail2) &&
-                        s.productAlias == "Teleworker" &&
+                        !s.productAlias.Equals("Epik Wireline Access", StringComparison.InvariantCultureIgnoreCase) && 
                         s.productDetail2.Equals("Installation", StringComparison.InvariantCultureIgnoreCase)
                     );
 
@@ -7625,25 +7625,6 @@ namespace ServiceAvailabilityAPI.Services
                         ContractTerm = "3 YR"
                     });
                 }
-
-                /* Commeneted : not needed
-                // Add On: When the ProdDesc is ADD ON
-                if (product.ProductDesc?.Equals("Add On", StringComparison.InvariantCultureIgnoreCase) == true)
-                {
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Access",
-                        ProductType = "Professional Service",
-                        ProductGroup = "MANAGED SERVICE",
-                        AccessType = "ACCESS REMEDIATION",
-                        ProductDesc = "Managed PDU",
-                        ProductDetail1 = "ADD-ON",
-                        //ProductCode = "GGS-AR-EB+G001"
-                    });
-                }
-                */
-
 
                 #endregion
 
