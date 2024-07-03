@@ -2778,7 +2778,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else if (cmsRequest.ProductElementType.Equals("Install", StringComparison.InvariantCultureIgnoreCase))
                             {
-                                if (cmsRequest.VendorName.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) || cmsRequest.VendorName.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                                if (cmsRequest.VendorName.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) || cmsRequest.VendorName.Contains("Cox", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     var installItem = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
