@@ -239,6 +239,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     ProviderName = sqlDataReader.GetStringEx("ProviderName"),
 									ProductName = sqlDataReader.GetStringEx("ProductName"),
 									ProductType = sqlDataReader.GetStringEx("ProductType"),
+									AccessType = sqlDataReader.GetStringEx("AccessType"),
 									A3IpQuantity = sqlDataReader.GetInt32("A3IpQuantity"),
 									IpType = sqlDataReader.GetStringEx("IpType"),
 									Term = sqlDataReader.GetStringEx("Term"),
@@ -968,6 +969,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
             dataTable.Columns.Add("BuildingName", typeof(string));
             dataTable.Columns.Add("ReadFlag", typeof(string));
+            dataTable.Columns.Add("GridLevelTier", typeof(string));
 
 
             #endregion
@@ -1013,6 +1015,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["ReadFlag"] = "t";
                 }
 
+                row["GridLevelTier"] = bsResult.customPricingZone;
             }
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)

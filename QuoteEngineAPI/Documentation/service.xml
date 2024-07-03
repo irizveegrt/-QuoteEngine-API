@@ -28383,7 +28383,7 @@
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String)">
             <summary>
             Generates a PimSearch object with the specified parameters for a monthly service.
             </summary>
@@ -28393,6 +28393,7 @@
             <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
             <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
             <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <param name="gridLevelTier">The Tier if it is a GRID BB Product, IE Tier 1 or Tier 2</param>
             <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
@@ -34776,7 +34777,7 @@
             <summary>
             The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
             such as location, quote request location product ID, and product details. This class contains methods to query prequalification status
-            for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, Ziply, and Windstream. It also includes helper methods to map input parameters
+            for Comcast, Verizon, AT&amp;T, Spectrum, Brightspeed, Lumen, Frontier, and Windstream. It also includes helper methods to map input parameters
             and carrier responses to the required data structures.
             </summary>
         </member>

@@ -1430,11 +1430,6 @@
             Represents a request for a Frontier prequalification.
             </summary>
         </member>
-        <member name="F:Domain.Model.ServiceRequestType.ZiplyPrequal">
-            <summary>
-            Represents a request for a Ziply prequalification.
-            </summary>
-        </member>
         <member name="F:Domain.Model.ServiceRequestType.WindstreamPrequal">
             <summary>
             Represents a request for a Windstream prequalification.
@@ -1579,7 +1574,12 @@
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteAccessType">
             <summary>
-            Gets or sets the type of access in Granite.
+            Gets or sets the type of access in Granite - this is the value returned from downstream APIs converted in access type for use in Granite PIM etc.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.AccessType">
+            <summary>
+            The requested location product access type - primarily for use in Grid BB quote speeds
             </summary>
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteVendor">
@@ -2491,6 +2491,11 @@
         <member name="P:ServiceAvailabilityAPI.Models.BuildingSilverApiResponseResult.sprintPricingZone">
             <summary>
             Gets or sets the Sprint pricing zone.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.BuildingSilverApiResponseResult.customPricingZone">
+            <summary>
+            Gets or sets the Custom Pricing Zone (Service Level Tier in PIM).
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.Customfield">

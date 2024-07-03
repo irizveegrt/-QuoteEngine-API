@@ -684,21 +684,22 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 }
             }
         }
+        
 
-            /// <summary>
-            /// This method is used to get the location and product table parameters from a quote request.
-            /// </summary>
-            /// <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
-            /// <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
-            /// <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
-            /// <remarks>
-            /// This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
-            /// It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
-            /// It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
-            /// The method then adds the location and product records to their respective data tables.
-            /// </remarks>
-            /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
-            private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        /// <summary>
+        /// This method is used to get the location and product table parameters from a quote request.
+        /// </summary>
+        /// <param name="req">The quote request object from which the location and product table parameters are to be extracted.</param>
+        /// <param name="dataTableLocation">The output parameter that will hold the list of SQL data records for the location table.</param>
+        /// <param name="dataTableProduct">The output parameter that will hold the list of SQL data records for the product table.</param>
+        /// <remarks>
+        /// This method first initializes the output parameters as new lists of SQL data records. It then defines the metadata for the location and product tables.
+        /// It then iterates over each location in the quote request, validates the telephone number, and creates a new SQL data record for the location.
+        /// It then iterates over each product in the location, validates the product speed, and creates a new SQL data record for the product.
+        /// The method then adds the location and product records to their respective data tables.
+        /// </remarks>
+        /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
+        private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
         {
 
             dataTableLocation = new List<SqlDataRecord>();
@@ -802,6 +803,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 {
                     var recordP = new SqlDataRecord(metaDataProduct);
                     var productSpeed = product.minSpeed;
+                    bool isBBGrid = false;
 
                     downloadSpeedInMBPS = 0;
                     uploadSpeedInMBPS = 0;
@@ -816,11 +818,20 @@ where qr.QuoteRequestID = @QuoteRequestID");
                             {
                                 var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
 
-                                var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-                                downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                if (noSpaceSpeedArray.Length > 1)
+                                {
+                                    if (noSpaceSpeedArray[0].Contains("BB-", StringComparison.InvariantCultureIgnoreCase))
+                                    {
+                                        isBBGrid = true;
+                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0].Replace("BB-", "", StringComparison.InvariantCulture);
+                                    }
+                                    var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
+                                    downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
 
-                                speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-                                uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                    speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
+                                    uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                }
+                                
 
                             }
                             else //Single speed e.g 1000MBPS 0r 1000M
@@ -859,7 +870,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     recordP.SetValue(2, product.graniteQuoteLocationProductID);
                     recordP.SetValue(3, product.productFamily);
                     recordP.SetValue(4, product.productType);
-                    recordP.SetValue(5, product.accessType);
+                    recordP.SetValue(5, !isBBGrid ? product.accessType : "BB");
                     recordP.SetValue(6, product.accessType2);
 
 
@@ -991,8 +1002,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                 }
             }
-
-
         }
 
         /// <summary>
