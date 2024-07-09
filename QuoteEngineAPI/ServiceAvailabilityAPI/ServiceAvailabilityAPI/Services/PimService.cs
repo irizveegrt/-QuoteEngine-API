@@ -2616,7 +2616,14 @@ namespace ServiceAvailabilityAPI.Services
                             _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
                             _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
                             countPimCallId: ++countPimCall,
-                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier) ? product.GridLevelTier : ""
+                            gridLevelTier: 
+                                !string.IsNullOrEmpty(product?.GridLevelTier) &&
+                                !string.IsNullOrEmpty(item.AccessType) &&
+                                item.AccessType.Equals("BB", StringComparison.InvariantCultureIgnoreCase)
+                                ?
+                                product.GridLevelTier 
+                                : 
+                                ""
                         )
                     );
 
