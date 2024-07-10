@@ -7617,33 +7617,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "DEVICE",
                     ProductCode = isProductEdgebootPRO ? "edgebootPro" : "EDGEBOOT"
-                });
-
-                if (isProductEdgebootPRO && iQty > 4)
-                {
-                    //For every 4 ports added -
-                    //4 ports = no edgeboot+ device.
-                    //5 - 8 ports = 1 edgeboot+ device.
-                    //9 - 12 ports = 2 edgeboot+ devices.
-                    //Will not have > 12 ports.
-                    
-                    int edgebootPlusDevicesToAdd = (iQty >= 5 && iQty <= 8) ? 1 : ((iQty >= 9 && iQty <= 12) ? 2 : 0);
-                                       
-                    for (int i = 0; i < edgebootPlusDevicesToAdd; ++i)
-                    {                        
-                        _pimSearchList.Add(new PimSearch()
-                        {
-                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                            ProductFamily = "Access",
-                            ProductType = "EQUIPMENT",
-                            ProductGroup = "RENTAL",
-                            AccessType = "N/A",
-                            ProductDesc = "Managed PDU",
-                            ProductDetail1 = "DEVICE",
-                            ProductCode = "edgeboot+"
-                        });                        
-                    }
-                }
+                });                
                 
                 // Installation: When the ServiceLevelTier is Yes
                 if (product.ServiceLevelTier?.Equals("Yes", StringComparison.InvariantCultureIgnoreCase) == true)
