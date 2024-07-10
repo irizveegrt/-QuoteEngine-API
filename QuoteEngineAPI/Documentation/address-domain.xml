@@ -1211,6 +1211,11 @@
             Gets or sets the access type of the product.
             </summary>
         </member>
+        <member name="P:Domain.Model.CmsProductDetailsDto.A3AccessType">
+            <summary>
+            Gets or sets the access type of the product in A3.
+            </summary>
+        </member>
         <member name="P:Domain.Model.CmsProductDetailsDto.ProductGroup">
             <summary>
             Gets or sets the product group.

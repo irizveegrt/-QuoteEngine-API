@@ -6456,7 +6456,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "Data",
                         ProductDetail1 = _MobilityPlan.Contains("Pooled") || _MobilityPlan.Contains("M2M") ? "Pooled Connection" : "Individual Connection",
                         ProductDetail2 = "Monthly Service",
-
+                        
                         DataPlan = _dataPlan,
                         ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "MTM" : _term,
                         //sim_Carrier_Name = //Filter in Response
@@ -7572,6 +7572,8 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region PIM Requests
 
+                var isProductEdgebootPRO = !string.IsNullOrEmpty(product.AccessType) && product.AccessType.Contains("pro", StringComparison.InvariantCultureIgnoreCase);
+
                 // Main Service (Default)
                 _pimSearchList.Add(new PimSearch()
                 {
@@ -7582,13 +7584,13 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "ACCESS REMEDIATION",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "MANAGED SERVICES",
-                    ProductCodeDesc = "EDGEBOOT",
+                    ProductCodeDesc = isProductEdgebootPRO ? "edgebootPro" : "EDGEBOOT",
                     ContractTerm = "3 YR"
                 });
 
                 // Port Service (condidition Qty)
                 var iQty = Convert.ToInt16(product.ProductDesc?.ToString());
-                if (iQty >= 2)
+                if  ((iQty >= 2 && !isProductEdgebootPRO) || (iQty > 4 && isProductEdgebootPRO))
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
@@ -7614,9 +7616,35 @@ namespace ServiceAvailabilityAPI.Services
                     AccessType = "N/A",
                     ProductDesc = "Managed PDU",
                     ProductDetail1 = "DEVICE",
-                    ProductCode = "EDGEBOOT"
+                    ProductCode = isProductEdgebootPRO ? "edgebootPro" : "EDGEBOOT"
                 });
 
+                if (isProductEdgebootPRO && iQty > 4)
+                {
+                    //For every 4 ports added -
+                    //4 ports = no edgeboot+ device.
+                    //5 - 8 ports = 1 edgeboot+ device.
+                    //9 - 12 ports = 2 edgeboot+ devices.
+                    //Will not have > 12 ports.
+                    
+                    int edgebootPlusDevicesToAdd = (iQty >= 5 && iQty <= 8) ? 1 : ((iQty >= 9 && iQty <= 12) ? 2 : 0);
+                                       
+                    for (int i = 0; i < edgebootPlusDevicesToAdd; ++i)
+                    {                        
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "Access",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "RENTAL",
+                            AccessType = "N/A",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = "edgeboot+"
+                        });                        
+                    }
+                }
+                
                 // Installation: When the ServiceLevelTier is Yes
                 if (product.ServiceLevelTier?.Equals("Yes", StringComparison.InvariantCultureIgnoreCase) == true)
                 {
@@ -7630,6 +7658,34 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCodeDesc = "ACTIVATION",
                         ProductDetail1 = "SERVICE ACTIVATION",
                         ContractTerm = "3 YR"
+                    });
+                }               
+
+                // Mobility Plan
+                if (isProductEdgebootPRO)
+                {
+                    int indexGB1 = product.MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
+                    var _dataPlan = "";
+                    if (indexGB1 > -1)
+                    {
+
+                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(product.MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                        _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+                    }
+
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Service",
+                        AccessType = "M2M/Iot",
+                        ProductDesc = "Data",
+                        ProductDetail1 = "Pooled Connection",
+                        ProductDetail2 = "Monthly Service",
+                        DataPlan = _dataPlan,
+                        ContractTerm = product.Term.ToUpper().Contains("MTM") ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR"),
+                        ProductCodeDesc = product.MobilityPlan.Replace(" ","").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Pooled Data Plan - Edgeboot Multi Carrier" : "Pooled Data Plan - Edgeboot T-Mobile",
+                        VendorName = product.MobilityPlan.Replace(" ", "").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Granite Multi Carrier SIM" : "TMOBILE"
                     });
                 }
 
