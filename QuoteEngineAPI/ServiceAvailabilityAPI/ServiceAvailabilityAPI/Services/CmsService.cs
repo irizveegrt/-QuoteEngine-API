@@ -236,7 +236,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     CmsApiResponse equipmentToAdd = null;
 
-                    if (A3AccessType.Contains("pro",StringComparison.InvariantCultureIgnoreCase))
+                    if (!string.IsNullOrEmpty(A3AccessType) && A3AccessType.Contains("pro",StringComparison.InvariantCultureIgnoreCase))
                     {
                         equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Replace(" ", "").Equals("edgeboot PRO - Device NRC".Replace(" ",""), StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
                     }
@@ -1410,7 +1410,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 // This is for identifying whether quote is for edgeboot or edgebootPro
-                var A3AccessType = cmsProductDetailsDtos.FirstOrDefault(x => !string.IsNullOrEmpty(x.A3AccessType) && x.A3AccessType.Contains("pro",StringComparison.InvariantCultureIgnoreCase))?.A3AccessType.ToString();
+                var A3AccessType = (cmsProductDetailsDtos.FirstOrDefault(x => !string.IsNullOrEmpty(x.A3AccessType) && x.A3AccessType.Contains("pro", StringComparison.InvariantCultureIgnoreCase))?.A3AccessType ?? "").ToString();
 
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
