@@ -148,7 +148,7 @@ namespace ServiceAvailabilityAPI.Services
             foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
             {
                 // Edgeboot
-                if (cmsProductDetailsDto.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                if (cmsProductDetailsDto.ProductCode.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                 {
                     CmsApiRequest cmsEdgebootRequest = new CmsApiRequest();
                     if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase))
@@ -203,13 +203,14 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="cmsEdgebootApiRequests">List of CmsApiRequest objects representing the edgeboot requests to match with responses.</param>
         /// <param name="cmsEdgebootApiResponseWrapper">Wrapper object containing list of CmsApiResponse which needs to be filtered.</param>
+        /// <param name="A3AccessType">This variable tells if request is for Edgeboot or EdgebootPro by having 'pro' keyword for EdgebootPro</param>
         /// <returns>List of CmsApiResponse objects filtered based on the provided requests matching specific criteria.</returns>
         /// <remarks>
         /// This method processes the responses wrapped in CmsApiResponseWrapper based on the requests made.
         /// It looks for the 'Access' or 'Equipment' product layer within the requests and finds the matching responses without errors, 
         /// then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
         /// </remarks>
-        public List<CmsApiResponse> FilterEdgebootResponse(List<CmsApiRequest> cmsEdgebootApiRequests, CmsApiResponseWrapper cmsEdgebootApiResponseWrapper)
+        public List<CmsApiResponse> FilterEdgebootResponse(List<CmsApiRequest> cmsEdgebootApiRequests, CmsApiResponseWrapper cmsEdgebootApiResponseWrapper, string A3AccessType = "")
         {
             List<CmsApiResponse> response = new List<CmsApiResponse>();
             foreach (CmsApiRequest cmsRequest in cmsEdgebootApiRequests)
@@ -233,7 +234,17 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else if (cmsRequest.ProductLayer.Equals("Equipment", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    CmsApiResponse equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
+                    CmsApiResponse equipmentToAdd = null;
+
+                    if (A3AccessType.Contains("pro",StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Replace(" ", "").Equals("edgeboot PRO - Device NRC".Replace(" ",""), StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
+                    }
+                    else
+                    {
+                        equipmentToAdd = cmsEdgebootApiResponseWrapper.Data.Where(x => !x.HasErrors && x.ProductName.Equals("edgeboot One - Device NRC", StringComparison.InvariantCultureIgnoreCase) && x.CallerQueryId == cmsRequest.CallerQueryId).FirstOrDefault();
+                    }
+
                     if (equipmentToAdd != null)
                     {
                         if (equipmentToAdd.Cost != 0) equipmentToAdd.Cost /= 36;
@@ -1398,6 +1409,9 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                // This is for identifying whether quote is for edgeboot or edgebootPro
+                var A3AccessType = cmsProductDetailsDtos.FirstOrDefault(x => !string.IsNullOrEmpty(x.A3AccessType) && x.A3AccessType.Contains("pro",StringComparison.InvariantCultureIgnoreCase))?.A3AccessType.ToString();
+
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
 
@@ -1412,7 +1426,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter
                         List<CmsApiResponse> dto = new();
-                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper));
+                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper, A3AccessType));
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
