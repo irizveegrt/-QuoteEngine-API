@@ -72,6 +72,11 @@ namespace Domain.Model
         public string AccessType { get; set; }
 
         /// <summary>
+        /// Gets or sets the access type of the product in A3.
+        /// </summary>
+        public string A3AccessType { get; set; }
+
+        /// <summary>
         /// Gets or sets the product group.
         /// </summary>
         public string ProductGroup { get; set; }
