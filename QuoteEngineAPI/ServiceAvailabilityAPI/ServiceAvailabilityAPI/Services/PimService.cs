@@ -7638,12 +7638,16 @@ namespace ServiceAvailabilityAPI.Services
                 // Mobility Plan
                 if (isProductEdgebootPRO)
                 {
-                    int indexGB1 = product.MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
+                    // Default Mobility Plan - "500MB T-Mobile Data Plan"
+                    string _MobilityPlan = !string.IsNullOrEmpty(product.MobilityPlan) ? product.MobilityPlan : "500MB T-Mobile Data Plan";
+
+                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
+                    
                     var _dataPlan = "";
                     if (indexGB1 > -1)
                     {
 
-                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(product.MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
                         _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
                     }
 
@@ -7658,8 +7662,8 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail2 = "Monthly Service",
                         DataPlan = _dataPlan,
                         ContractTerm = product.Term.ToUpper().Contains("MTM") ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR"),
-                        ProductCodeDesc = product.MobilityPlan.Replace(" ","").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Pooled Data Plan - Edgeboot Multi Carrier" : "Pooled Data Plan - Edgeboot T-Mobile",
-                        VendorName = product.MobilityPlan.Replace(" ", "").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Granite Multi Carrier SIM" : "TMOBILE"
+                        ProductCodeDesc = _MobilityPlan.Replace(" ","").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Pooled Data Plan - Edgeboot Multi Carrier" : "Pooled Data Plan - Edgeboot T-Mobile",
+                        VendorName = _MobilityPlan.Replace(" ", "").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Granite Multi Carrier SIM" : "TMOBILE"
                     });
                 }
 
