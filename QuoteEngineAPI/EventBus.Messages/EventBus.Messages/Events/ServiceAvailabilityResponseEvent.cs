@@ -55,5 +55,10 @@ namespace EventBus.Messages.Events
         /// The comment associated with this event.
         /// </value>
         public string comment { get; set; }
+
+        /// <summary>
+        /// Flag for wether the response event is or is not an update quote
+        /// </summary>
+        public bool IsUpdateQuote { get; set; }
     }
 }

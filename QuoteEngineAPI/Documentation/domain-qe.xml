@@ -1738,13 +1738,30 @@
             Asynchronously retrieves the output of a quote from the database using a stored procedure.
             </summary>
             <param name="quoteId">The ID of the quote to retrieve the output for.</param>
-            <param name="companyId">The ID of the company for the quote that it belongs to.</param>
             <returns>
             A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
             If an exception occurs during the execution of the method, the task result will be null.
             </returns>
             <remarks>
             This method uses Dapper's QueryAsync method to execute the "Quote.GetA3QuoteOutput" stored procedure in the database.
+            It uses a DynamicParameters object to pass parameters to the stored procedure. The parameters include the quote ID, an application correlation ID, a machine name, an error information string, and a return code.
+            The method logs any exceptions that occur during its execution.
+            </remarks>
+            <exception>
+            This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
+            </exception>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteUpdateOutput(System.Int32)">
+            <summary>
+            Asynchronously retrieves the output of a quote update from the database using a stored procedure.
+            </summary>
+            <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
+            If an exception occurs during the execution of the method, the task result will be null.
+            </returns>
+            <remarks>
+            This method uses Dapper's QueryAsync method to execute the "Quote.GetQuoteUdateOutput" stored procedure in the database.
             It uses a DynamicParameters object to pass parameters to the stored procedure. The parameters include the quote ID, an application correlation ID, a machine name, an error information string, and a return code.
             The method logs any exceptions that occur during its execution.
             </remarks>

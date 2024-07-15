@@ -481,66 +481,59 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<UpdateDIAEvent> context)
         {
+            _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+            var returnEventData = new ServiceAvailabilityResponseEvent()
+            {
+                QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
+                IsUpdateQuote = true
+            };
+
             try
             {
-                operationStopWatch = new Stopwatch();
-                operationStopWatch.Start();
+                #region PIM Call
 
-                _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-                try
+                if (context.Message != null)
                 {
-                    #region PIM Call
-
-                    if (context.Message != null)
+                    foreach (var location in context.Message.QuoteRequestLocations)
                     {
-                        foreach (var location in context.Message.QuoteRequestLocations)
+                        foreach (var locationProduct in location.QuoteRequestLocationProducts)
                         {
-                            foreach (var locationProduct in location.QuoteRequestLocationProducts)
-                            {
-                                var pimData = await _pimService.QueryForDIA(
-                                    int.Parse(locationProduct.QuoteLocationProductID),
-                                    0,
-                                    locationProduct.ProductType,
-                                    "USD",
-                                    true,
-                                    true,
-                                    locationProduct.Vendor,
-                                    decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
-                                );
-                            }
+                            var pimData = await _pimService.QueryForDIA(
+                                int.Parse(locationProduct.QuoteLocationProductID),
+                                0,
+                                locationProduct.ProductType,
+                                "USD",
+                                true,
+                                true,
+                                locationProduct.Vendor,
+                                decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
+                            );
                         }
                     }
-                    #endregion
+                }
+                #endregion
 
-                    await context.RespondAsync<MessageAccepted>(new
-                    {
-                        Value = $"Received: {context.Message.Id}"
-                    });
-                }
-                catch (NullReferenceException ex)
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
                 {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (29391749-706d-4307-b362-9e57cd863a50) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (2af3c89d-1f41-47f6-a65e-fa292fe7ed09) Exception: {ex.Message}");
-                }
-                finally
-                {
-                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-                }
+                    Value = $"Received: {context.Message.Id}"
+                });
             }
             catch (NullReferenceException ex)
             {
-                // unhandled null ref exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (4751d69f-13f4-4461-8bce-4462abbec072) Unhandled Null Reference Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (29391749-706d-4307-b362-9e57cd863a50) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (45d1dc9d-3099-45aa-96f3-5a7e1a6040a3) Unhandled Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2af3c89d-1f41-47f6-a65e-fa292fe7ed09) Exception: {ex.Message}");
             }
+            finally
+            {
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+            }
+            
         }
         /// <summary>
         /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.

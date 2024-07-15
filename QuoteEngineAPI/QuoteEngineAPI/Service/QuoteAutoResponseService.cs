@@ -114,7 +114,7 @@ namespace QuoteEngineAPI.Service
         /// If no response is received, "SendingtoA3Error" is returned. If an error occurs at any point during this process, "ReadyButError" is returned. If the quote is not ready to be added to the QuoteEngineAPI service, "NotReadyYet" is returned.
         /// </remarks>
         /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
-        public async Task<string> CheckAndSendQuoteResponse(int quoteId)
+        public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
             
                 var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
@@ -164,7 +164,7 @@ namespace QuoteEngineAPI.Service
 
                         if (quoteDbContext.All(x => string.IsNullOrEmpty(x.CompanyID)))
                         {
-                            var result = await GetQuoteA3Response(quoteId);
+                            var result = await GetQuoteA3Response(quoteId, isUpdateQuote);
                             if (result != null)
                             {
                                 await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
@@ -200,13 +200,13 @@ namespace QuoteEngineAPI.Service
         /// It also uses the Microsoft.Extensions.Logging library to log information and errors.
         /// </remarks>
         /// <exception cref="Exception">Thrown when an error occurs while retrieving the quote output, building the A3 request list, retrieving the A3 token, serializing the A3 request, sending the POST request, or deserializing the response.</exception>
-        public async Task<object> GetQuoteA3Response(int quoteId)
+        public async Task<object> GetQuoteA3Response(int quoteId, bool isUpdateQuote = false)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
 
             try
             {
-                var result = await _quoteRepository.GetQuoteOutput(quoteId);//.Result;
+                var result = !isUpdateQuote ? await _quoteRepository.GetQuoteOutput(quoteId) : await _quoteRepository.GetQuoteUpdateOutput(quoteId);//.Result;
                 if (result != null && result.Count() > 0)
                 {
                   

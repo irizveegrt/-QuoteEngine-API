@@ -814,6 +814,7 @@ namespace NetworkIntelligence.Services
             {
                 foreach (var locationProduct in location.QuoteRequestLocationProducts)
                 {
+                    await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
                     // GET PIM DETAILS FOR UPDATE QUOTE
                     var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
                         int.Parse(locationProduct.QuoteLocationProductID), 
@@ -835,6 +836,11 @@ namespace NetworkIntelligence.Services
                             false,
                             true
                         );
+
+                        if ( pimResponse != null )
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.CompletedPIM.ToString());
+                        }
                     }
                     
                 }
