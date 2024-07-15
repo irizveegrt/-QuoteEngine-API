@@ -265,7 +265,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _logger.LogInformation($"Received: {context.Message}");
 
+            var returnEventData = new ServiceAvailabilityResponseEvent()
+            {
+                QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
+                IsUpdateQuote = true
+            };
+
             await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
+
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+            await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
             await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
         }

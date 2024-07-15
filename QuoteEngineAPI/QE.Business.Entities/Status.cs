@@ -237,7 +237,7 @@ namespace QE.Business.Entities
         /// <summary>
         /// Location is not VOC eligible.
         /// </summary>
-        NotVOCEligibleLocation,
+        NotVOCEligibleLocation
     }
 
     /// <summary>

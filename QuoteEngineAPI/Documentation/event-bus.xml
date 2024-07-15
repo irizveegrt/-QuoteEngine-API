@@ -1513,6 +1513,11 @@
             The comment associated with this event.
             </value>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityResponseEvent.IsUpdateQuote">
+            <summary>
+            Flag for wether the response event is or is not an update quote
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.ServiceAvailabilityPOTSRequestEvent">
             <summary>
             Represents a service availability POTS (Plain Old Telephone Service) request event. This event is used to request the availability of a POTS service in the system.
