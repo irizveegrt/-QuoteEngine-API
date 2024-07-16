@@ -323,7 +323,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                                     State = sqlDataReader.GetStringEx("State"),
                                     Country = sqlDataReader.GetStringEx("Country"),
-                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily"),
+                                    ProductFamily = sqlDataReader.GetStringEx("ProductFamily") ?? "",
                                     GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
                                     GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
                                     GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
