@@ -311,7 +311,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                 {
                                     PartnerResponseLocationProductID = sqlDataReader.GetInt32("QuoteLocationProductID"),
                                     QuoteLocationProductID = sqlDataReader.GetInt32("QuoteLocationProductID"),
-                                    ProductDesc = sqlDataReader.GetStringEx("ProductDesc"),
+                                    ProductDesc = sqlDataReader.GetStringEx("ProductDesc") ?? "",
                                     ProviderName = sqlDataReader.GetStringEx("ProviderName"),
                                     ProductName = sqlDataReader.GetStringEx("ProductName"),
                                     ProductType = sqlDataReader.GetStringEx("ProductType"),
@@ -327,10 +327,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
                                     GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
                                     GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-                                    //GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
 
-                                    //market needed for windstream tiers
-                                    //Market = sqlDataReader.GetStringEx("GraniteMarket")
 									MarketType = marketType,
 									BusinessUnit = sqlDataReader.GetStringEx("QuoteBusinessUnit"),
 									CurrencyType = sqlDataReader.GetStringEx("CurrencyType")
