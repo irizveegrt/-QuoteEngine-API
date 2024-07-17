@@ -477,8 +477,8 @@ namespace QuoteEngineAPI.Service
 
                         SurchargePercentage = o.SurchargePercentage,
                         SurchargeValue = o.SurchargeValue,
-                        CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed,
-                        CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed,
+                        CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed == "" ? 0 : o.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed == "" ? 0 : o.CarrierMaxUploadSpeed,
                         BuildingName = o.BuildingName
                     }
                 );
