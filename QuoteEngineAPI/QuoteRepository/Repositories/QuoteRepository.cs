@@ -1428,7 +1428,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-                var results = await cnn.QueryAsync<dynamic>("Quote.GetQuoteUdateOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
+                var results = await cnn.QueryAsync<dynamic>("Quote.GetQuoteUpdateOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
                 return results;
             }
             catch (Exception ex)
