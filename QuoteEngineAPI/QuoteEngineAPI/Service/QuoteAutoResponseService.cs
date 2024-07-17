@@ -211,7 +211,7 @@ namespace QuoteEngineAPI.Service
                 {
                   
                     List<string> contentReturned = new();
-                    List<A3Output> a3RequestBatch = BuildQuoteResponseList(result);
+                    List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
 
                     string baseUrl = SetDataSubmissionURL(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
@@ -379,7 +379,7 @@ namespace QuoteEngineAPI.Service
         /// The method batches the A3Record objects into groups of 200 before converting them into A3Output objects. 
         /// This is done to limit the size of each A3Output object and improve performance.
         /// </remarks>
-        List<A3Output> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList)
+        List<A3Output> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList, bool isUpdateQuote)
         {
             List<A3Output> a3RequestBatch = new();
 
@@ -477,8 +477,8 @@ namespace QuoteEngineAPI.Service
 
                         SurchargePercentage = o.SurchargePercentage,
                         SurchargeValue = o.SurchargeValue,
-                        CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed == "" ? 0 : o.CarrierMaxDownloadSpeed,
-                        CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed == "" ? 0 : o.CarrierMaxUploadSpeed,
+                        CarrierMaxDownloadSpeed = isUpdateQuote ? 0 : o.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed = isUpdateQuote ? 0 : o.CarrierMaxUploadSpeed,
                         BuildingName = o.BuildingName
                     }
                 );
