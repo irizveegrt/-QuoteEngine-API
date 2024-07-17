@@ -7561,6 +7561,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForEdgeboot(int quoteRequestLocationProductId, Product_DB product)
         {
             PimResponse _pimResponse = null;
+            var _dataPlan = "";
 
             try
             {
@@ -7643,7 +7644,6 @@ namespace ServiceAvailabilityAPI.Services
 
                     int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
                     
-                    var _dataPlan = "";
                     if (indexGB1 > -1)
                     {
 
@@ -7688,6 +7688,14 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponseData = pimResponseData.Where(x => x.hasErrors == false).ToList();
                     #endregion
 
+                    if (isProductEdgebootPRO)
+                    {
+                        pimResponseData.RemoveAll(s => s.accessType.Replace(" ", "").Contains("ACCESS REMEDIATION".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.accessType) &&
+                                                       s.productGroup.Replace(" ", "").Contains("MANAGED SERVICE".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.productGroup) &&
+                                                       s.productCodeDesc.Replace(" ", "").Contains("pro", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.productCodeDesc) &&
+                                                       s.dataPlan.ToUpper().Replace(" ", "") != _dataPlan.ToUpper().Replace(" ", "") && !string.IsNullOrEmpty(s.dataPlan) && !string.IsNullOrEmpty(_dataPlan));
+
+                    }
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
