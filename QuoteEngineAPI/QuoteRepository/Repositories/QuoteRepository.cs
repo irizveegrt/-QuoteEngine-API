@@ -1366,7 +1366,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// Asynchronously retrieves the output of a quote from the database using a stored procedure.
         /// </summary>
         /// <param name="quoteId">The ID of the quote to retrieve the output for.</param>
-        /// <param name="companyId">The ID of the company for the quote that it belongs to.</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
         /// If an exception occurs during the execution of the method, the task result will be null.
@@ -1400,6 +1399,45 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
 			return null;
 		}
+
+        /// <summary>
+        /// Asynchronously retrieves the output of a quote update from the database using a stored procedure.
+        /// </summary>
+        /// <param name="quoteId">The ID of the quote to retrieve the output for.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains an IEnumerable of dynamic objects representing the quote output.
+        /// If an exception occurs during the execution of the method, the task result will be null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper's QueryAsync method to execute the "Quote.GetQuoteUdateOutput" stored procedure in the database.
+        /// It uses a DynamicParameters object to pass parameters to the stored procedure. The parameters include the quote ID, an application correlation ID, a machine name, an error information string, and a return code.
+        /// The method logs any exceptions that occur during its execution.
+        /// </remarks>
+        /// <exception>
+        /// This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
+        /// </exception>
+        public async Task<IEnumerable<dynamic>> GetQuoteUpdateOutput(Int32 quoteId)
+        {
+            try
+            {
+                var p = new DynamicParameters();
+
+                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+                p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+                p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+                var results = await cnn.QueryAsync<dynamic>("Quote.GetQuoteUpdateOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
+                return results;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex);
+            }
+
+            return null;
+        }
 
         /// <summary>
         /// This asynchronous method is used to retrieve the Quote Request ID from the database using the provided quote ID.

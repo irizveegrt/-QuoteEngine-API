@@ -965,7 +965,7 @@
             <param name="config">The configuration to be used by the service.</param>
             <param name="quoteRepository">The quote repository to be used by the service.</param>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.CheckAndSendQuoteResponse(System.Int32)">
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.CheckAndSendQuoteResponse(System.Int32,System.Boolean)">
             <summary>
             This asynchronous method checks the status of a quote and sends a response based on the status.
             </summary>
@@ -987,7 +987,7 @@
             </remarks>
             <exception cref="T:System.Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetQuoteA3Response(System.Int32)">
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetQuoteA3Response(System.Int32,System.Boolean)">
             <summary>
             This asynchronous method is used to get the A3 response for a given quote. It first logs the request, then attempts to retrieve the quote output from the repository.
             If the quote output is found, it builds a list of A3 requests from the quote output and retrieves an A3 token.
