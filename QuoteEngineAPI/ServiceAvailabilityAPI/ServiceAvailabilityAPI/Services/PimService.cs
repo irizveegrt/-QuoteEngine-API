@@ -7589,6 +7589,29 @@ namespace ServiceAvailabilityAPI.Services
                     ContractTerm = "3 YR"
                 });
 
+                // Mobility Plan
+                if (isProductEdgebootPRO)
+                {
+                    // Default Mobility Plan - "500MB T-Mobile Data Plan"
+                    string _MobilityPlan = !string.IsNullOrEmpty(product.MobilityPlan) ? product.MobilityPlan : "500MB T-Mobile Data Plan";
+
+                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
+
+                    if (indexGB1 > -1)
+                    {
+
+                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
+                        _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
+                    }
+
+                    var edgeBootRequest = _pimSearchList.Where(s => s.ProductCodeDesc.Equals("edgebootPro", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+
+                    if (edgeBootRequest != null)
+                    {
+                        edgeBootRequest.DataPlan = _dataPlan;
+                    }
+                }
+
                 // Port Service (condidition Qty)
                 var iQty = Convert.ToInt16(product.ProductDesc?.ToString());
                 if  ((iQty >= 2 && !isProductEdgebootPRO) || (iQty > 4 && isProductEdgebootPRO))
@@ -7636,36 +7659,7 @@ namespace ServiceAvailabilityAPI.Services
                     });
                 }               
 
-                // Mobility Plan
-                if (isProductEdgebootPRO)
-                {
-                    // Default Mobility Plan - "500MB T-Mobile Data Plan"
-                    string _MobilityPlan = !string.IsNullOrEmpty(product.MobilityPlan) ? product.MobilityPlan : "500MB T-Mobile Data Plan";
-
-                    int indexGB1 = _MobilityPlan.Split(' ').ToList().FindIndex(s => s.Contains("GB", StringComparison.OrdinalIgnoreCase) || s.Contains("MB", StringComparison.OrdinalIgnoreCase));
-                    
-                    if (indexGB1 > -1)
-                    {
-
-                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(_MobilityPlan.Split(' ')[indexGB1].ToString()); // 3GB :converts to 3 GB
-                        _dataPlan = string.Format(speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2);
-                    }
-
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
-                        ProductFamily = "Wireless Mobility",
-                        ProductType = "Service",
-                        AccessType = "M2M/Iot",
-                        ProductDesc = "Data",
-                        ProductDetail1 = "Pooled Connection",
-                        ProductDetail2 = "Monthly Service",
-                        DataPlan = _dataPlan,
-                        ContractTerm = product.Term.ToUpper().Contains("MTM") ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR"),
-                        ProductCodeDesc = _MobilityPlan.Replace(" ","").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Pooled Data Plan - Edgeboot Multi Carrier" : "Pooled Data Plan - Edgeboot T-Mobile",
-                        VendorName = _MobilityPlan.Replace(" ", "").Contains("Multi-Carrier Data Plan".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) ? "Granite Multi Carrier SIM" : "TMOBILE"
-                    });
-                }
+                
 
                 #endregion
 
@@ -7683,19 +7677,6 @@ namespace ServiceAvailabilityAPI.Services
                 if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                    #region PIM Filter
-                    pimResponseData = pimResponseData.Where(x => x.hasErrors == false).ToList();
-                    #endregion
-
-                    if (isProductEdgebootPRO)
-                    {
-                        pimResponseData.RemoveAll(s => s.accessType.Replace(" ", "").Contains("ACCESS REMEDIATION".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.accessType) &&
-                                                       s.productGroup.Replace(" ", "").Contains("MANAGED SERVICE".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.productGroup) &&
-                                                       s.productCodeDesc.Replace(" ", "").Contains("pro", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(s.productCodeDesc) &&
-                                                       s.dataPlan.ToUpper().Replace(" ", "") != _dataPlan.ToUpper().Replace(" ", "") && !string.IsNullOrEmpty(s.dataPlan) && !string.IsNullOrEmpty(_dataPlan));
-
-                    }
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
