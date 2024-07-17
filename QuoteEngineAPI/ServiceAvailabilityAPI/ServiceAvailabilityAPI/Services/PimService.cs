@@ -6631,9 +6631,15 @@ namespace ServiceAvailabilityAPI.Services
 
                             //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
                             #region DataPlan Filter Mobility Devices
+
+                            //Bug # 112028 - Fix. Edgeboot plans being pulled into Mobility Quotes
+                            pimResponseData.RemoveAll(p => p.productDesc.Equals("Data", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productDesc) &&
+                                                           p.productType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productType) &&
+                                                           p.productCodeDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productCodeDesc));
+
                             var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service").GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
-
+                            
                             if (_DataPlansGroupList?.Count > 0 && _simCarrierSelected?.Count > 0)
                             {
 
