@@ -6559,6 +6559,11 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
+                    //Bug # 112028 - Fix. Edgeboot plans being pulled into Mobility Quotes
+                    pimResponseData.RemoveAll(p => p.productDesc.Equals("Data", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productDesc) &&
+                                                   p.productType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productType) &&
+                                                   p.productCodeDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productCodeDesc));
+
                     List<PimProduct> _simCarrierSelected = new();
 
                     #region Response Filter
@@ -6630,12 +6635,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             //Step3: Find Right DataPlan from SimCard.VendorName(s) and by MobilityPlan/SecondarySim
-                            #region DataPlan Filter Mobility Devices
-
-                            //Bug # 112028 - Fix. Edgeboot plans being pulled into Mobility Quotes
-                            pimResponseData.RemoveAll(p => p.productDesc.Equals("Data", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productDesc) &&
-                                                           p.productType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productType) &&
-                                                           p.productCodeDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productCodeDesc));
+                            #region DataPlan Filter Mobility Devices                           
 
                             var _DataPlansGroupList = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service").GroupBy(s => s.callerQueryId).ToList();
                             List<PimProduct> selectedDataPlan = new();
