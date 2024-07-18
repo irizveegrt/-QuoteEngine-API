@@ -141,8 +141,8 @@ namespace QuoteEngineAPI.Service
 
             if (IsAllPimCallDone || IsAnyPending == false)
             {
-                 bool isAdded = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
-                if (isAdded) //Queue Replicate Issue: If newlyAdded then only send to A3: This is to send Only one time
+                bool firstSubmission = QuoteEngineAPI.Service.tempQuote.AddQuote(quoteId);
+                if (firstSubmission || isUpdateQuote) //Only send Quote Requests Once - Quote Updates as many as requested
                     try
                     {
                         if (IsAllPimCallDone)
