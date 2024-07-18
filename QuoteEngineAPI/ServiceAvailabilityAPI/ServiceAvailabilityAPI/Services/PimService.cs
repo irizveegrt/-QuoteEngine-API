@@ -19,6 +19,7 @@ using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
 using Domain.Repositories;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using System.Reflection;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -206,6 +207,7 @@ namespace ServiceAvailabilityAPI.Services
                 List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList = new List<GraniteDefaultRateAndCost>();
                 List<PimSearch> _pimSearchList = null;
                 GraniteDefaultRateAndCost _graniteDefaultRateAndCost = null;
+                List<string> _vendorsList = null;
 
                 if (!IsCallFromController)
                 {
@@ -223,7 +225,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (productType == "DIA")
                 {
-                    (_pimSearchList, _graniteDefaultRateAndCost) = await QueryForDIA_GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
+                    (_pimSearchList, _graniteDefaultRateAndCost, _vendorsList) = await QueryForDIA_GetPIMSearchRecord_DIA(_searchList, graniteDefaultRateAndCostList);
                 }
                 else if (productType == "GSE")
                 {
@@ -297,6 +299,49 @@ namespace ServiceAvailabilityAPI.Services
                                     s.hasErrors == false &&
                                     (s.index != _recordFilteredByIpQty.index || s.callerQueryId != _recordFilteredByIpQty.callerQueryId)
                                 );
+                            }                            
+                        }
+
+                        var filterIPBlockRecords = pimResponseData.Where(s => s != null &&
+                                                                              !string.IsNullOrEmpty(s.productType) &&
+                                                                              !string.IsNullOrEmpty(s.productDetail2) &&
+                                                                              s.productType.ToUpper() == "FEATURE" &&
+                                                                              s.productDetail2 == "IP BLOCK").ToList();
+
+                        if (filterIPBlockRecords?.Count > 0 && _vendorsList != null && _vendorsList?.Count > 0)
+                        {
+                            var IPBlocksWithAdditionalVendors = filterIPBlockRecords
+                                                                .SelectMany(p => _vendorsList, (p, vendor) =>
+                                                                {
+                                                                    var clonedProduct = ClonePimProduct(p);
+                                                                    if (clonedProduct != null)
+                                                                    {
+                                                                        clonedProduct.vendorName = vendor;
+                                                                    }                                                                    
+                                                                    return clonedProduct;
+                                                                }).Where(clonedProduct => clonedProduct != null)
+                                                                .ToList();
+
+                            pimResponseData.AddRange(IPBlocksWithAdditionalVendors);
+
+                            PimProduct ClonePimProduct(PimProduct original)
+                            {
+                                if (original == null)
+                                {
+                                    return null;
+                                }
+
+                                PimProduct clone = new PimProduct();
+                                PropertyInfo[] properties = typeof(PimProduct).GetProperties();
+
+                                foreach (PropertyInfo property in properties)
+                                {
+                                    if (property.CanWrite)
+                                    {
+                                        property.SetValue(clone, property.GetValue(original));
+                                    }
+                                }
+                                return clone;
                             }
                         }
 
@@ -440,10 +485,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
         /// <returns></returns>
-        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
+        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost, List<string>)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
+            List<string> vendorsList = new List<string>();
             await Task.Run(() =>
             {
 
@@ -544,6 +590,7 @@ namespace ServiceAvailabilityAPI.Services
                             //Filter IP Block Cost
                             var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
                             selGraniteCost = graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
+                            vendorsList.Add(item.ProviderName);
                         }
 
                     }
@@ -698,7 +745,7 @@ namespace ServiceAvailabilityAPI.Services
 
             });
 
-            return (listPimSearch, selGraniteCost);
+            return (listPimSearch, selGraniteCost, vendorsList);
 
         }
 
@@ -7568,7 +7615,7 @@ namespace ServiceAvailabilityAPI.Services
         {
             PimResponse _pimResponse = null;
             var _dataPlan = "";
-
+            
             try
             {
                 //Update status: ProductandPricingPending
