@@ -1020,7 +1020,7 @@
             Logs any exception that occurs during the execution of the method and returns an empty string.
             </exception>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.BuildQuoteResponseList(System.Collections.Generic.IEnumerable{System.Object})">
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.BuildQuoteResponseList(System.Collections.Generic.IEnumerable{System.Object},System.Boolean)">
             <summary>
             This method is used to build a list of A3Output objects from a given list of dynamic objects (_quoteList). 
             Each dynamic object in the list is converted into an A3Record object and added to a temporary list (_request). 
