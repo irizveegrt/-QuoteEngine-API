@@ -543,7 +543,7 @@ namespace ServiceAvailabilityAPI.Services
                                                             item.ProviderName : "",
                                         productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
                                                             item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                                            "Tenant Ethernet Access" : null)
+                                                            "Tenant Ethernet Access" : "")
                                     );
 
                         //2.IP Block
