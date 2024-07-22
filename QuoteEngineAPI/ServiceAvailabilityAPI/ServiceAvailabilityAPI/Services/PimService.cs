@@ -4601,6 +4601,34 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
+                    if (IsProductCodeAvailable(A3productDescpList, "Toll Free Number"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            AccessType = "HOSTED PBX",
+                            ProductDesc = "TOLL-FREE NUMBER",
+                            ProductGroup = "BUSINESS GROUP",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ContractTerm = _term
+                        });
+
+                    if (IsProductCodeAvailable(A3productDescpList, "DID"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "Service",
+                            ProductDesc = "HOSTED PBX",
+                            ProductCodeDesc = "Direct Inward Dialing",
+                            ProductGroup= "BUSINESS GROUP",
+                            ProductDetail1 = "DID NEW",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ContractTerm = _term
+                        });
+
                     #endregion
 
                     #region Granite Connector
@@ -4939,6 +4967,12 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Basic Toll Free Subscriber").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Toll Free Number"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Direct Inward Dialing").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "DID"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Click to Dial").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Click to Dial"));
@@ -5800,6 +5834,21 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
+                    if (IsProductCodeAvailable(A3productDescpList, "RCF"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "Service",
+                            AccessType = "BUSINESS SIP TRUNK",
+                            ProductDesc = "RCF",
+                            ProductGroup = "PBX OBJECT",
+                            ProductCodeDesc = "RCF Plus",
+                            ProductDetail1 = "MONTHLY SERVICE",
+                            ProductCode = "VP-PBX-RCF-001",
+                            ContractTerm = _term
+                        });
+
                     #region Cloud contact Center
 
                     //1. ACD Steering
@@ -5919,6 +5968,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.Where(c => c.productCodeDesc == "SIP Bursting").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Bursting SIP Call Path"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "RCF Plus").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "RCF"));
 
                         #region Cloud contact center
                         //Cloud contact center
