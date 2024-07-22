@@ -474,6 +474,11 @@ namespace Domain.Configuration
             /// A int representing the TokenValidityInSeconds for the Spectrum API.
             /// </value>
             public int TokenValidityInSeconds { get; set; }
+
+            /// <summary>
+            /// Temporary enabled variable to turn on/off the Spectrum API while Granite/Spectrum sort out connectivity issues
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         /// <summary>
