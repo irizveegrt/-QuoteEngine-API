@@ -436,6 +436,22 @@ namespace Domain.Configuration
             public string ClientPwd { get; set; }
 
             /// <summary>
+            /// Gets or sets the TokenClientId used for generating the token.
+            /// </summary>
+            /// <value>
+            /// A string representing the TokenClientId used for generating the token.
+            /// </value>
+            public string TokenClientId { get; set; }
+
+            /// <summary>
+            /// Gets or sets the TokenClientPwd used for generating the token.
+            /// </summary>
+            /// <value>
+            /// A string representing the TokenClientPwd used for generating the token.
+            /// </value>
+            public string TokenClientPwd { get; set; }
+
+            /// <summary>
             /// Gets or sets the scope for the Spectrum API.
             /// </summary>
             /// <value>
@@ -450,6 +466,14 @@ namespace Domain.Configuration
             /// A string representing the grant type for the Spectrum API.
             /// </value>
             public string GrantType { get; set; }
+
+            /// <summary>
+            /// Gets or sets the TokenValidityInSeconds for the Spectrum API.
+            /// </summary>
+            /// <value>
+            /// A int representing the TokenValidityInSeconds for the Spectrum API.
+            /// </value>
+            public int TokenValidityInSeconds { get; set; }
         }
 
         /// <summary>

@@ -157,7 +157,7 @@ namespace ServiceAvailabilityAPI.Services
                     case string carrier when carrier.Contains("SPECTRUM"):
                         cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(locations, productId);
 
-                        if (cc_result != null)
+                        if (cc_result != null && cc_result?.Status != "failed")
                         {
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
                             cc_result.Carrier = EbondedCarriersEnum.SPECTRUM.ToString();

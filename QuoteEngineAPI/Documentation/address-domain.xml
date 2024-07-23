@@ -481,6 +481,22 @@
             A string representing the client password for the Spectrum API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenClientId">
+            <summary>
+            Gets or sets the TokenClientId used for generating the token.
+            </summary>
+            <value>
+            A string representing the TokenClientId used for generating the token.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenClientPwd">
+            <summary>
+            Gets or sets the TokenClientPwd used for generating the token.
+            </summary>
+            <value>
+            A string representing the TokenClientPwd used for generating the token.
+            </value>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.Scope">
             <summary>
             Gets or sets the scope for the Spectrum API.
@@ -495,6 +511,14 @@
             </summary>
             <value>
             A string representing the grant type for the Spectrum API.
+            </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.TokenValidityInSeconds">
+            <summary>
+            Gets or sets the TokenValidityInSeconds for the Spectrum API.
+            </summary>
+            <value>
+            A int representing the TokenValidityInSeconds for the Spectrum API.
             </value>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPIConfig">

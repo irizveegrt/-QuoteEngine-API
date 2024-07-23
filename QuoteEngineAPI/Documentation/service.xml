@@ -8104,6 +8104,16 @@
             Represents an instance of the ILogger interface used for logging.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers._spectrum_TokenExpirationTime">
+            <summary>
+            Represents an instance of the _spectrum_TokenExpirationTime used for keeping track of token expiration time.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers._spectrum_Token">
+            <summary>
+            Represents an instance of the _spectrum_Token used for keeping latest generated token.
+            </summary>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers.#ctor(Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers"/> class.
@@ -8141,15 +8151,17 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
             <exception cref="T:System.Exception">Thrown when any other exception occurs during token generation.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(System.String,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(System.String,System.String,System.String,System.String,System.String,System.Int32,System.Boolean)">
             <summary>
             Generates an OAuth 2.0 token for the specified client and scope using the provided token URL, client ID, client password, and grant type.
             </summary>
             <param name="tokenURL">The URL to request the OAuth 2.0 token from.</param>
-            <param name="clientID">The client ID for the application requesting the token.</param>
-            <param name="clientPassword">The client password for the application requesting the token.</param>
+            <param name="tokenClientID">This variable tokenClientID is used for generating a token.</param>
+            <param name="tokenClientPassword">This variable tokenClientPassword is used for generating a token.</param>
             <param name="scope">The scope of the requested token.</param>
             <param name="grant">The grant type for the token request.</param>
+            <param name="tokenValidityInSeconds">The tokenValidityInSeconds parameter defines the duration (in seconds) for which a generated token remains valid. After this period, the token will expire, requiring the generation of a new one.</param>
+            <param name="regenerateToken">This flag is used to determine whether the token should be regenerated. If set to true, the system will generate a new token. If set to false, the existing token will be reused until it expires or becomes invalid.</param>
             <returns>A string containing the generated OAuth 2.0 token, or an empty string if an error occurs.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during token generation.</exception>
@@ -35277,21 +35289,21 @@
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
-            Maps a Location object to a PartnerCoaxCheckRequest object for use with the Spectrum API.
+            Maps a Location object to a channelPartnerCoaxCheckRequest object for use with the Spectrum API.
             </summary>
             <param name="location">A Location object containing the address information to be mapped.</param>
-            <returns>A PartnerCoaxCheckRequest object containing the mapped address information and necessary API credentials.</returns>
+            <returns>A channelPartnerCoaxCheckRequest object containing the mapped address information and necessary API credentials.</returns>
             <remarks>
-            This function creates a new PartnerCoaxCheckRequest object and populates its properties with the necessary API credentials
-            and address information from the provided Location object. The resulting PartnerCoaxCheckRequest object can then be used
+            This function creates a new channelPartnerCoaxCheckRequest object and populates its properties with the necessary API credentials
+            and address information from the provided Location object. The resulting channelPartnerCoaxCheckRequest object can then be used
             to make a request to the Spectrum API.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.PartnerCoaxCheckResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32)">
             <summary>
             Maps the Spectrum prequalification response to a DataTable object.
             </summary>
-            <param name="spectrumPrequalReponse">The PartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
+            <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
             <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
