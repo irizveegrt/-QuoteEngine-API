@@ -860,7 +860,7 @@ namespace EbondedCarrier.Services
         {            
             EbondedCarrierResponse dto = null;
 
-            _logger.LogInformation("EbondedCarrierSer  vice:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
