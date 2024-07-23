@@ -138,6 +138,7 @@ namespace ServiceAvailabilityAPI
                     Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
                     TokenValidityInSeconds = Convert.ToInt32(Configuration.GetSection("Server:SpectrumAPIConfig")["tokenValidityInSeconds"]),
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:SpectrumAPIConfig")["Enabled"]),
                 };
                 options.LumenAPIConfig = new ServerConfiguration.LumenAPI
                 {

@@ -521,6 +521,11 @@
             A int representing the TokenValidityInSeconds for the Spectrum API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.Enabled">
+            <summary>
+            Temporary enabled variable to turn on/off the Spectrum API while Granite/Spectrum sort out connectivity issues
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPIConfig">
             <summary>
             Gets or sets the configuration for the Lumen API.

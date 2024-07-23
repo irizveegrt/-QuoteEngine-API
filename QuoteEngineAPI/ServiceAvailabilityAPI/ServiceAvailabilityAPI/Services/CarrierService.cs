@@ -154,7 +154,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation("BroadbandServiceConsumer.Consume Calling ATT Failed");
                         }
                         break;
-                    case string carrier when carrier.Contains("SPECTRUM"):
+                    case string carrier when carrier.Contains("SPECTRUM") && _config.SpectrumAPIConfig.Enabled:
                         cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(locations, productId);
 
                         if (cc_result != null && cc_result?.Status != "failed")
