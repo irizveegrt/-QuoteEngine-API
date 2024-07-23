@@ -1,21 +1,16 @@
-﻿{
-  "ProviderId": "Microsoft.VisualStudio.ConnectedService.Wcf",
-  "Version": "15.0.40203.910",
-  "GettingStartedDocument": {
-    "Uri": "https://go.microsoft.com/fwlink/?linkid=858517"
-  },
-    "ExtendedData": {
-        "inputs": [
-            "https://apps.charter-business.com/eDocuments/ws/CPPServiceability.asmx?WSDL"
-        ],
-        "collectionTypes": [
-            "System.Array",
-            "System.Collections.Generic.Dictionary`2"
-        ],
-        "namespaceMappings": [
-            "*, SpectrumSVC"
-        ],
-        "targetFramework": "net6.0",
-        "typeReuseMode": "None"
-    }
+{
+  "ExtendedData": {
+    "inputs": [
+      "../../../../../../../../Spectrum/Spectrum.wsdl"
+    ],
+    "collectionTypes": [
+      "System.Array",
+      "System.Collections.Generic.Dictionary`2"
+    ],
+    "namespaceMappings": [
+      "*, SpectrumSVC"
+    ],
+    "targetFramework": "net6.0",
+    "typeReuseMode": "None"
+  }
 }

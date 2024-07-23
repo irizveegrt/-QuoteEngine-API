@@ -32,6 +32,16 @@ namespace ServiceAvailabilityAPI.Handlers
         private ILogger _logger;
 
         /// <summary>
+        /// Represents an instance of the _spectrum_TokenExpirationTime used for keeping track of token expiration time.
+        /// </summary>
+        private static DateTime _spectrum_TokenExpirationTime;
+
+        /// <summary>
+        /// Represents an instance of the _spectrum_Token used for keeping latest generated token.
+        /// </summary>
+        private static string _spectrum_Token;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierHandlers"/> class.
         /// </summary>
         /// <param name="loggerFactory">The factory used to create instances of the ILogger interface.</param>
@@ -148,38 +158,52 @@ namespace ServiceAvailabilityAPI.Handlers
         /// Generates an OAuth 2.0 token for the specified client and scope using the provided token URL, client ID, client password, and grant type.
         /// </summary>
         /// <param name="tokenURL">The URL to request the OAuth 2.0 token from.</param>
-        /// <param name="clientID">The client ID for the application requesting the token.</param>
-        /// <param name="clientPassword">The client password for the application requesting the token.</param>
+        /// <param name="tokenClientID">This variable tokenClientID is used for generating a token.</param>
+        /// <param name="tokenClientPassword">This variable tokenClientPassword is used for generating a token.</param>
         /// <param name="scope">The scope of the requested token.</param>
         /// <param name="grant">The grant type for the token request.</param>
+        /// <param name="tokenValidityInSeconds">The tokenValidityInSeconds parameter defines the duration (in seconds) for which a generated token remains valid. After this period, the token will expire, requiring the generation of a new one.</param>
+        /// <param name="regenerateToken">This flag is used to determine whether the token should be regenerated. If set to true, the system will generate a new token. If set to false, the existing token will be reused until it expires or becomes invalid.</param>
         /// <returns>A string containing the generated OAuth 2.0 token, or an empty string if an error occurs.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during token generation.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs during token generation.</exception>
-        public string GenerateOAuth2TokenSpectrum(string tokenURL, string clientID, string clientPassword, string scope, string grant)
+        public string GenerateOAuth2TokenSpectrum(string tokenURL, string tokenClientID, string tokenClientPassword, string scope, string grant, int tokenValidityInSeconds, bool regenerateToken)
         {
-            string verizonToken = string.Empty;
+
             try
             {
-                using (var client = new HttpClient())
+                if (DateTime.Now > _spectrum_TokenExpirationTime || regenerateToken || _spectrum_Token == null)
                 {
+                    using (var client = new HttpClient())
+                    {
 
-                    var settings = new List<KeyValuePair<string, string>>();
-                    settings.Add(new KeyValuePair<string, string>("client_id", clientID));
-                    settings.Add(new KeyValuePair<string, string>("client_password", clientPassword));
-                    settings.Add(new KeyValuePair<string, string>("scope", scope));
-                    settings.Add(new KeyValuePair<string, string>("grant_type", grant));
+                        var settings = new List<KeyValuePair<string, string>>
+                                            {
+                                                new("client_id", tokenClientID),
+                                                new("client_secret", tokenClientPassword),
+                                                new("scope", scope),
+                                                new("grant_type", grant)
+                                            };
 
-                    HttpContent httpContent = new FormUrlEncodedContent(settings);
+                        HttpContent httpContent = new FormUrlEncodedContent(settings);
 
-                    httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+                        httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
 
-                    var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;
+                        var jsonResult = client.PostAsync(tokenURL, httpContent).Result;
+                        var responseContent = jsonResult.Content.ReadAsStringAsync().Result;
 
-                    var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
-
-                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
-                    verizonToken = token?.Access_token;
-
+                        if (jsonResult.IsSuccessStatusCode)
+                        {
+                            var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(responseContent);
+                            _spectrum_Token = tokenResponse?.Access_token;
+                            _spectrum_TokenExpirationTime = DateTime.Now.AddSeconds(int.TryParse(tokenResponse?.expires_in, out int parsedValidity) && parsedValidity > 0 ? parsedValidity : tokenValidityInSeconds);
+                        }
+                        else
+                        {
+                            _spectrum_Token = null;
+                            throw new Exception("Failed to obtain token for Spectrum. Response: " + responseContent);
+                        }
+                    }
                 }
             }
             catch (NullReferenceException ex)
@@ -190,7 +214,7 @@ namespace ServiceAvailabilityAPI.Handlers
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3a21da77-b558-44ff-9d4a-7cf86db84b1d) Exception: {ex.Message}");
             }
-            return verizonToken;
+            return _spectrum_Token;
         }
 
         /// <summary>

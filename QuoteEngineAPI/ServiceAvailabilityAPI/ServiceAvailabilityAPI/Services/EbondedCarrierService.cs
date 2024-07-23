@@ -857,7 +857,7 @@ namespace EbondedCarrier.Services
         /// <exception cref="NullReferenceException">Thrown when the result of the PartnerCoaxCheckAsync call is null.</exception>
         /// <exception cref="Exception">Thrown when all retry attempts fail for the PartnerCoaxCheckAsync call due to timeout or communication issues.</exception>
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(Location location, int quoteRequestLocationProductId)
-        {
+        {            
             EbondedCarrierResponse dto = null;
 
             _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
@@ -870,7 +870,7 @@ namespace EbondedCarrier.Services
                 int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.SpectrumPrequal),
                     quoteRequestLocationProductId);
 
-                PartnerCoaxCheckRequest SpectrumRequest = new PartnerCoaxCheckRequest();
+                channelPartnerCoaxCheckRequest SpectrumRequest = new channelPartnerCoaxCheckRequest();
                 if (location == null)
                 {
                     throw new ArgumentNullException(nameof(location));
@@ -883,21 +883,49 @@ namespace EbondedCarrier.Services
                 binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
                 binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
                 var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<CPPServiceabilitySoap>(binding, endpoint);
+                dynamic channelFactory = new ChannelFactory<channelpartnerapiChannel>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
 
                 // Implement retry logic
                 int maxRetries = 5;
                 int retryCount = 0;
                 bool success = false;
-                PartnerCoaxCheckResponse result = null;
+                channelPartnerCoaxCheckResponse result = null;                
 
                 while (!success && retryCount < maxRetries)
                 {
                     try
                     {
-                        result = await serviceClient.PartnerCoaxCheckAsync(SpectrumRequest);
-                        success = true;
+                        using (new OperationContextScope((IClientChannel)serviceClient))
+                        {
+                            var BearerToken = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(_config.SpectrumAPIConfig.TokenUrl,
+                            _config.SpectrumAPIConfig.TokenClientId, _config.SpectrumAPIConfig.TokenClientPwd,
+                            _config.SpectrumAPIConfig.Scope, _config.SpectrumAPIConfig.GrantType,
+                            _config.SpectrumAPIConfig.TokenValidityInSeconds, retryCount > 1);
+
+                            if (BearerToken != null && BearerToken != "")
+                            {
+                                var requestMessage = new HttpRequestMessageProperty();
+                                requestMessage.Headers["Authorization"] = string.Format("Bearer {0}", BearerToken);
+                                requestMessage.Headers["Content-Type"] = "text/xml; charset=utf-8";
+                                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = requestMessage;
+                                result = await serviceClient.channelPartnerCoaxCheckAsync(SpectrumRequest);
+                                if (result == null || result.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatusmsg.Contains("Not authorized to use this service", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    success = false;
+                                    retryCount++;
+                                }
+                                else
+                                {
+                                    success = true;
+                                }
+                            }
+                            else
+                            {
+                                success = false;
+                                retryCount++;
+                            }
+                        }
                     }
                     catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
                     {
@@ -3421,37 +3449,37 @@ namespace EbondedCarrier.Services
         }
         #endregion
         #region Spectrum
-
+        
         /// <summary>
-        /// Maps a Location object to a PartnerCoaxCheckRequest object for use with the Spectrum API.
+        /// Maps a Location object to a channelPartnerCoaxCheckRequest object for use with the Spectrum API.
         /// </summary>
         /// <param name="location">A Location object containing the address information to be mapped.</param>
-        /// <returns>A PartnerCoaxCheckRequest object containing the mapped address information and necessary API credentials.</returns>
+        /// <returns>A channelPartnerCoaxCheckRequest object containing the mapped address information and necessary API credentials.</returns>
         /// <remarks>
-        /// This function creates a new PartnerCoaxCheckRequest object and populates its properties with the necessary API credentials
-        /// and address information from the provided Location object. The resulting PartnerCoaxCheckRequest object can then be used
+        /// This function creates a new channelPartnerCoaxCheckRequest object and populates its properties with the necessary API credentials
+        /// and address information from the provided Location object. The resulting channelPartnerCoaxCheckRequest object can then be used
         /// to make a request to the Spectrum API.
         /// </remarks>
-        private PartnerCoaxCheckRequest SpectrumRequestMapper(Location location)
+        private channelPartnerCoaxCheckRequest SpectrumRequestMapper(Location location)
         {
-            PartnerCoaxCheckRequest MapperSpectrumRequest = new PartnerCoaxCheckRequest();
-            MapperSpectrumRequest.Body = new PartnerCoaxCheckRequestBody();
-            MapperSpectrumRequest.Body.organizationname = "GIS";
-            MapperSpectrumRequest.Body.username = _config.SpectrumAPIConfig.ClientId;
-            MapperSpectrumRequest.Body.securitytoken = _config.SpectrumAPIConfig.ClientPwd;
-            MapperSpectrumRequest.Body.sourcedesc = "Channel Partner API";
-            MapperSpectrumRequest.Body.searchaddress = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
-            MapperSpectrumRequest.Body.searchcity = location.City;
-            MapperSpectrumRequest.Body.searchstate = location.State;
-            MapperSpectrumRequest.Body.searchzip5 = location.Zip;
+            channelPartnerCoaxCheckRequest MapperSpectrumRequest = new channelPartnerCoaxCheckRequest();
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement = new GisapisearchUser();
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.organizationname = "GIS";
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.username = _config.SpectrumAPIConfig.ClientId;
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.securitytoken = _config.SpectrumAPIConfig.ClientPwd;
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.sourcedesc = "Channel Partner API";
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.searchaddress = location.Street + (string.IsNullOrEmpty(location.Street2) ? "" : " " + location.Street2);
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.searchcity = location.City;
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.searchstate = location.State;
+            MapperSpectrumRequest.channelPartnerCoaxCheckElement.searchzip5 = location.Zip;
 
             return MapperSpectrumRequest;
-        }
+        }        
 
         /// <summary>
         /// Maps the Spectrum prequalification response to a DataTable object.
         /// </summary>
-        /// <param name="spectrumPrequalReponse">The PartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
+        /// <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
         /// <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
@@ -3461,7 +3489,7 @@ namespace EbondedCarrier.Services
         /// The function then populates the DataRow object with the relevant data from the Spectrum prequalification response.
         /// The DataRow object is then added to the DataTable, and the DataTable is returned.
         /// </remarks>
-        private DataTable SpectrumResponseMapper(PartnerCoaxCheckResponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
+        private DataTable SpectrumResponseMapper(channelPartnerCoaxCheckResponse spectrumPrequalReponse, int RequestID, int QuoteLocationProductID)
         {
             DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
             DataRow dr = dt.NewRow();
@@ -3470,19 +3498,19 @@ namespace EbondedCarrier.Services
             dr["RequestID"] = RequestID;
             dr["QuoteLocationProductID"] = QuoteLocationProductID;
 
-            dr["ResponseCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg.Contains("Success") ? 1 : 0;
-            dr["ResponseMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatusmsg;
-            dr["AddressStatusCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode != null ? spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.coaxstatuscode : string.Empty;
-            dr["AddressStatusMessage"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servreasontext;
-            dr["Address1"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdaddr;
+            dr["ResponseCode"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatusmsg.Contains("succeeded",StringComparison.InvariantCultureIgnoreCase) ? 1 : 0;
+            dr["ResponseMessage"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatusmsg;
+            dr["AddressStatusCode"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatuscode != null ? spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatuscode : string.Empty;
+            dr["AddressStatusMessage"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servreasontext;
+            dr["Address1"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.gisstdaddr;
             dr["Address2"] = "";
-            dr["City"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdcity;
-            dr["State"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdstate;
-            dr["ZipCode"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.gisstdzip5;
-            dr["FiberStatus"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servicesavailable;
-            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator;
-            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator, spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc);
-            dr["PrequalResults"] = spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.servindicator.ToString() + ": " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.locationdesc;
+            dr["City"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.gisstdcity;
+            dr["State"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.gisstdstate;
+            dr["ZipCode"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.gisstdzip5;
+            dr["FiberStatus"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servicesavailable;
+            dr["CoaxServiceabilityColor"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator;
+            dr["PrequalMappedStatus"] = spectrumMappedStatus(spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator, spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc);
+            dr["PrequalResults"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator.ToString() + ": " + spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc;
 
 
             dr["GraniteProductFamily"] = "Broadband";
@@ -3493,7 +3521,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDetail2"] = "";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.Body.PartnerCoaxCheckResult.partnerresponseOut.cableprovider?.ToString();
+            dr["GraniteVendor"] = "Spectrum - " + spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider?.ToString();
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
 
