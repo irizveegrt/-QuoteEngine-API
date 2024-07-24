@@ -863,8 +863,7 @@ namespace QuoteEngineAPI.Controllers
                         SurchargeValue = o.SurchargeValue,
                         CarrierMaxDownloadSpeed = o.CarrierMaxDownloadSpeed,
                         CarrierMaxUploadSpeed = o.CarrierMaxUploadSpeed,
-                        BuildingName = o.BuildingName,
-                        GridLevelTier = o.GridLevelTier
+                        BuildingName = o.BuildingName
                     }
                 );
             }
