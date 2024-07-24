@@ -511,7 +511,7 @@ namespace QE.Business.Entities
         ///// Gets or sets the Grid Level Tier.
         ///// </summary>
         //[JsonProperty("Grid_Level_Tier__c")]
-        //public override string GridLevelTier { get; set; }
+        //public string GridLevelTier { get; set; }
     }
 
     /// <summary>

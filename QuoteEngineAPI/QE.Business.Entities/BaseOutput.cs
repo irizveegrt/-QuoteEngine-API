@@ -320,11 +320,6 @@ namespace QE.Business.Entities
         public virtual string AddressExtras { get; set; }
 
         /// <summary>
-        /// Represents the Gird Level Address Tier, related to address.
-        /// </summary>
-        public virtual string GridLevelTier { get; set; }
-
-        /// <summary>
         /// Represents the error code returned from Melissa Data during address standardization.
         /// </summary>
         /// <remarks>
