@@ -506,6 +506,12 @@ namespace QE.Business.Entities
         /// </summary>
         [JsonProperty("Carrier_Max_Upload_Speed__c")]
         public override decimal? CarrierMaxUploadSpeed { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Grid Level Tier.
+        /// </summary>
+        [JsonProperty("Grid_Level_Tier__c")]
+        public override string GridLevelTier { get; set; }
     }
 
     /// <summary>
