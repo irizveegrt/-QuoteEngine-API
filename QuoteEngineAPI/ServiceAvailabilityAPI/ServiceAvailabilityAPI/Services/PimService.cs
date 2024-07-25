@@ -207,7 +207,7 @@ namespace ServiceAvailabilityAPI.Services
                 List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList = new List<GraniteDefaultRateAndCost>();
                 List<PimSearch> _pimSearchList = null;
                 GraniteDefaultRateAndCost _graniteDefaultRateAndCost = null;
-                List<string> _vendorsList = null;
+                List<(string ProviderName, string GraniteAccessType)> _vendorsList = null;
 
                 if (!IsCallFromController)
                 {
@@ -252,6 +252,11 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
+                    pimResponseData.RemoveAll(z =>
+                        !string.IsNullOrEmpty(z.productAlias) &&
+                        z.productAlias.Equals("Epik Wireline Access", StringComparison.InvariantCultureIgnoreCase)
+                    );
+
                     #region Response Filter - DIA
                     if (productType == "DIA")
                     {
@@ -260,10 +265,10 @@ namespace ServiceAvailabilityAPI.Services
                         var _multipleRecordsIPBlock = pimResponseData
                                                        .Where(r =>
                                                             !string.IsNullOrEmpty(r.productType) &&
-                                                            !string.IsNullOrEmpty(r.accessType) &&
+                                                            !string.IsNullOrEmpty(r.productAlias) &&
                                                             r.productType.ToUpper() == "FEATURE" &&
                                                             r.productDetail2 == "IP BLOCK" &&
-                                                            r.accessType == "N/A" &&
+                                                            r.productAlias == "N/A" &&
                                                             r.hasErrors == false
                                                         ).ToList();
                         if (_multipleRecordsIPBlock != null && _multipleRecordsIPBlock.Count > 1)
@@ -271,78 +276,53 @@ namespace ServiceAvailabilityAPI.Services
                             //First Remove irrelevant records
                             pimResponseData.RemoveAll(s =>
                                 !string.IsNullOrEmpty(s.productType) &&
-                                !string.IsNullOrEmpty(s.accessType) &&
+                                !string.IsNullOrEmpty(s.productAlias) &&
                                 s.productType.ToUpper() == "FEATURE" &&
                                 s.productDetail2 == "IP BLOCK" &&
                                 s.hasErrors == false &&
-                                s.productAlias != "N/A" &&
-                                s.accessType != "N/A"
+                                s.productAlias != "N/A"
                             );
 
 
 
                             //Granite Grid: Find IP Block IPQuantity - lower than or equal
                             int? A3ipQuantity = _searchList.FirstOrDefault().A3IpQuantity;
-
-                            var _recordFilteredByIpQty = _multipleRecordsIPBlock
-                                  .Where(i => i.vendorName.ToUpper() == "GRANITE" && i.ipQuantity <= A3ipQuantity)
-                                  .OrderByDescending(or => or.ipQuantity)
-                                  .FirstOrDefault();
-
-                            if (_recordFilteredByIpQty != null)
+                            List<PimProduct> ipBlocks = new List<PimProduct>();
+                            foreach ((string ProviderName, string GraniteAccessType) in _vendorsList)
                             {
-                                pimResponseData.RemoveAll(s =>
+                                bool isGrid = ProviderName.Equals("Granite Grid", StringComparison.InvariantCultureIgnoreCase);
+                                var _ipBlockRecord = _multipleRecordsIPBlock
+                                    .Where(i => 
+                                        i.vendorName.ToUpper() == "GRANITE" && 
+                                        i.ipQuantity <= A3ipQuantity &&
+                                        !string.IsNullOrEmpty(i.accessType) &&
+                                        i.accessType.Equals(isGrid ? GraniteAccessType : "N/A", StringComparison.InvariantCultureIgnoreCase)
+                                    )
+                                    .OrderByDescending(or => or.ipQuantity)
+                                    .FirstOrDefault();
+
+                                if (_ipBlockRecord != null)
+                                {
+                                    _ipBlockRecord.vendorName = ProviderName;
+                                    ipBlocks.Add(_ipBlockRecord);
+                                }                                
+                            }
+
+                            if (ipBlocks.Count > 0)
+                            {
+                                var ipToRemove = pimResponseData.Where(s =>
                                     !string.IsNullOrEmpty(s.productType) &&
                                     s.productType.ToUpper() == "FEATURE" &&
                                     s.productDetail2 == "IP BLOCK" &&
                                     s.vendorName.ToUpper() == "GRANITE" &&
-                                    s.hasErrors == false &&
-                                    (s.index != _recordFilteredByIpQty.index || s.callerQueryId != _recordFilteredByIpQty.callerQueryId)
-                                );
-                            }                            
-                        }
-
-                        var filterIPBlockRecords = pimResponseData.Where(s => s != null &&
-                                                                              !string.IsNullOrEmpty(s.productType) &&
-                                                                              !string.IsNullOrEmpty(s.productDetail2) &&
-                                                                              s.productType.ToUpper() == "FEATURE" &&
-                                                                              s.productDetail2 == "IP BLOCK").ToList();
-
-                        if (filterIPBlockRecords?.Count > 0 && _vendorsList != null && _vendorsList?.Count > 0)
-                        {
-                            var IPBlocksWithAdditionalVendors = filterIPBlockRecords
-                                                                .SelectMany(p => _vendorsList, (p, vendor) =>
-                                                                {
-                                                                    var clonedProduct = ClonePimProduct(p);
-                                                                    if (clonedProduct != null)
-                                                                    {
-                                                                        clonedProduct.vendorName = vendor;
-                                                                    }                                                                    
-                                                                    return clonedProduct;
-                                                                }).Where(clonedProduct => clonedProduct != null)
-                                                                .ToList();
-
-                            pimResponseData.AddRange(IPBlocksWithAdditionalVendors);
-
-                            PimProduct ClonePimProduct(PimProduct original)
-                            {
-                                if (original == null)
+                                    s.hasErrors == false
+                                ) .Except(ipBlocks).ToList();
+                                foreach (var ipRecord in ipToRemove)
                                 {
-                                    return null;
+                                    pimResponseData.Remove(ipRecord);
                                 }
-
-                                PimProduct clone = new PimProduct();
-                                PropertyInfo[] properties = typeof(PimProduct).GetProperties();
-
-                                foreach (PropertyInfo property in properties)
-                                {
-                                    if (property.CanWrite)
-                                    {
-                                        property.SetValue(clone, property.GetValue(original));
-                                    }
-                                }
-                                return clone;
                             }
+                            
                         }
 
                         var _firstItem = _searchList.FirstOrDefault();
@@ -485,11 +465,19 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_searchList"></param>
         /// <param name="graniteDefaultRateAndCost"></param>
         /// <returns></returns>
-        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost, List<string>)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
+        public async Task<(List<PimSearch>, GraniteDefaultRateAndCost, List<(string ProviderName, string GraniteAccessType)>)> QueryForDIA_GetPIMSearchRecord_DIA(IEnumerable<dynamic> _searchList, List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
             GraniteDefaultRateAndCost selGraniteCost = new GraniteDefaultRateAndCost();
-            List<string> vendorsList = new List<string>();
+            List<(string ProviderName, string GraniteAccessType)> vendorsList = new List<(string ProviderName, string GraniteAccessType)>();
+
+            var distinctVendors = _searchList
+                .Select(x => (ProviderName: (string)x.ProviderName, GraniteAccessType: (string)x.GraniteAccessType))
+                .Distinct()
+                .ToList();
+
+            vendorsList.AddRange(distinctVendors);
+
             await Task.Run(() =>
             {
 
@@ -605,7 +593,6 @@ namespace ServiceAvailabilityAPI.Services
                             //Filter IP Block Cost
                             var IpQty = listPimSearch.Where(s => s.IpQuantity > 0).FirstOrDefault<PimSearch>().IpQuantity;
                             selGraniteCost = graniteDefaultRateAndCost.Where(r => r.IPBlock.Contains(string.Format(" - {0} IP Addresses", IpQty))).FirstOrDefault();
-                            vendorsList.Add(item.ProviderName);
                         }
 
                     }
