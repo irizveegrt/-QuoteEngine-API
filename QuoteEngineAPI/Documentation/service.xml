@@ -6515,7 +6515,7 @@
             The service responsible for managing bonded carrier handlers.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Initializes a new instance of the EbondedCarrierController class.
             </summary>

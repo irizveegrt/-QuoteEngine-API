@@ -1011,24 +1011,49 @@ namespace ServiceAvailabilityAPI.Repositories
                 {
                     row["BuildingName"] = bsResult.buildingname;
                     row["ReadFlag"] = "t";
-                }
 
-                row["GridLevelTier"] = bsResult.customPricingZone;
-            }
+                    row["GridLevelTier"] = bsResult.customPricingZone;
+                }                
+            }	
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in buildingSilverResponseDto.Body.results)
             {
 
-                var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == bsResult.provider?.ToLower()
-                && bsResult.accessMediums != null && p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower()
-                && ((bsResult.customField == null || string.IsNullOrEmpty(bsResult.customField.customproducts)) ? true
-                : p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower())  /* check customeProduct too if not Null*/
+                var providerMap = providerMapping.Where(
+					p => p.ProviderName.ToLower() == bsResult.provider?.ToLower() && 
+					bsResult.accessMediums != null && 
+					p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower() && 
+					(
+						(
+							bsResult.customField == null || 
+							string.IsNullOrEmpty(bsResult.customField.customproducts)
+						) 
+						? true : p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower()
+					)  /* check customeProduct too if not Null*/
                 ).FirstOrDefault();
 
                 if (providerMap == null)
                 {
                     continue;
                 }
+
+				if (
+					providerMap.ProviderName.Equals("Metronet", StringComparison.InvariantCultureIgnoreCase) && 
+					!string.IsNullOrEmpty(bsResult.customPricingZone) &&
+					bsResult.customPricingZone.Contains("Pricing Tier", StringComparison.InvariantCultureIgnoreCase)
+				) 
+				{
+					int tierLevel = 0;
+					string[] tierSplit = bsResult.customPricingZone.Split(" ", StringSplitOptions.TrimEntries);
+                    var tierString = tierSplit.Where(s => int.TryParse(s, out tierLevel)).FirstOrDefault();
+					
+					if (tierString != null && tierLevel > 2)
+					{
+                        _logger.LogWarning("Provider from BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "]," + 
+							" CustomProduct [" + bsResult.customField?.customproducts + "] Tier Level is Unqualified [Tier: " + tierLevel + "]");
+                        continue;
+                    }					
+				}
 
                 _logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
                     + (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
