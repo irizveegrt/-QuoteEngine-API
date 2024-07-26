@@ -59,6 +59,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// </summary>
         private readonly EbondedCarrierRepository _ebondedCarrierRepository;
 
+        private readonly BroadbandRepository _broadbandRepository;
+
         /// <summary>
         /// The service responsible for managing product information.
         /// </summary>
@@ -92,9 +94,17 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="ebondedCarrierHandlers">The service for managing bonded carrier handlers.</param>
         /// <param name="networkIntelligenceService">The service for managing network intelligence.</param>
         /// <param name="broadbandRepository">The repository for broadband data.</param>
-        public EbondedCarrierController(ILogger<EbondedCarrierController> logger, IOptionsMonitor<ServerConfiguration> config, EbondedCarrierService ebondedCarrierService,
-            EbondedCarrierRepository ebondedCarrierRepository, PimService pimService, QuoteRepository quoteRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers
-            )
+        public EbondedCarrierController(
+            ILogger<EbondedCarrierController> logger, 
+            IOptionsMonitor<ServerConfiguration> config, 
+            EbondedCarrierService ebondedCarrierService,
+            EbondedCarrierRepository ebondedCarrierRepository, 
+            PimService pimService, 
+            QuoteRepository quoteRepository, 
+            NAPServicePort napServicePort, 
+            EbondedCarrierHandlers ebondedCarrierHandlers,
+            BroadbandRepository broadbandRepository
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -104,7 +114,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _napServicePort = napServicePort;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
             _pimService = pimService;
-            
+            _broadbandRepository = broadbandRepository;
         }
 
         /// <summary>
@@ -274,7 +284,7 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
-        /*[HttpPost("MobilityGateway")]
+        [HttpPost("MobilityGateway")]
         public async Task<EbondedCarrierResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request)
         {
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", request.QuoteRequestLocationProductIds.ToString());
@@ -284,44 +294,48 @@ namespace ServiceAvailabilityAPI.Controllers
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", result);
 
             return result;
-        }*/
-        /*[HttpPost("BB Pim Call")]
+        }
+
+
+       /* [HttpPost("BB Pim Call")]
         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
 
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
             var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
-                int i = 0;
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
-                    ++i;
-
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor_ATT(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                            "Standard",
+                            "USD",
+                            quoteRequestLocationProductId,
+                            dto, 
+                            _listPimSearchRecord,
+                            false
+                        );
                     }
                     else
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryPIMApi_ByBBVendor(quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                            "Standard",
+                            "USD",
+                            quoteRequestLocationProductId,
+                            dto,
+                            _listPimSearchRecord
+                        );
                     }
                 }
             }
-            else
-            {
-                //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
 
-            }
             return _pimResponse;
         }*/
 
