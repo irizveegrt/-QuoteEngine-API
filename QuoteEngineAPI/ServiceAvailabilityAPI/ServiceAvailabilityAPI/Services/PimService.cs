@@ -481,59 +481,74 @@ namespace ServiceAvailabilityAPI.Services
             await Task.Run(() =>
             {
 
-                int countMrc = 0;
-                foreach (var item in _searchList)
+            int countMrc = 0;
+            foreach (var item in _searchList)
+            {
+                //Product descp= "DIA" : 
+                if (item.AmountType == "NRC" && item.GraniteVendor != "Granite")  //NRC Installation
                 {
-                    //Product descp= "DIA" : 
-                    if (item.AmountType == "NRC" && item.GraniteVendor != "Granite")  //NRC Installation
-                    {
 
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
-                                ProductFamily = "ACCESS",
-                                ProductType = "SERVICE",
-                                ProductGroup = "LAYER 3",
-                                AccessType = item.GraniteAccessType,
-                                ProductDesc = "DIA",
-                                ProductDetail1 = "SERVICE ACTIVATION",
-                                ProductCodeDesc = "ACTIVATION",
-                                ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                            });
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = item.PartnerResponseLocationProductID.ToString(),
+                            ProductFamily = "ACCESS",
+                            ProductType = "SERVICE",
+                            ProductGroup = "LAYER 3",
+                            AccessType = item.GraniteAccessType,
+                            ProductDesc = "DIA",
+                            ProductDetail1 = "SERVICE ACTIVATION",
+                            ProductCodeDesc = "ACTIVATION",
+                            ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                        });
 
-                    }
-                    else if (item.AmountType == "NRC" && item.GraniteVendor == "Granite")  //NRC Installation
-                    {
+                }
+                else if (item.AmountType == "NRC" && item.GraniteVendor == "Granite")  //NRC Installation
+                {
 
-                        listPimSearch.Add(
-                                GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
-                                    _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                    _A3AccessType: item.GraniteAccessType.ToString(),
-                                    countPimCallId: ++countMrc)
-                                );
+                    listPimSearch.Add(
+                            GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                _A3AccessType: item.GraniteAccessType.ToString(),
+                                countPimCallId: ++countMrc)
+                            );
 
-                    }
-                    else if (item.AmountType == "MRC" && item.GraniteVendor == "Granite")
-                    {
+                }
+                else if (item.AmountType == "MRC" && (item.GraniteVendor == "Granite" || ((string)item.GraniteVendor)?.ToUpper() == "Walmart Tenant Access".ToUpper()))
+                {
                         //1.Circuit
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                        _A3AccessType: item.GraniteAccessType.ToString(),
+                                        _A3AccessType: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            "GE TAIL" : item.GraniteAccessType.ToString(),
                                         _A3DownSpeedInKbps: Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
                                         _A3UpSpeedInKbps: null,
-                                        countPimCallId: ++countMrc)
+                                        countPimCallId: ++countMrc,
+                                        providerName: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            item.ProviderName : "",
+                                        productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            "Tenant Ethernet Access" : "")
                                     );
 
                         //2.IP Block
                         listPimSearch.Add(
                                     GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                         _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                        _A3AccessType: item.GraniteAccessType.ToString(),
+                                        _A3AccessType: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            "GE TAIL" : item.GraniteAccessType.ToString(),
                                         _IPType: "STATIC",
                                         countPimCallId: ++countMrc)
-                                    );
+                                    );                        
+
+                        if (!string.IsNullOrEmpty(item.GraniteVendor) && ((string)item.GraniteVendor).ToUpper() != "GRANITE")
+                        {
+                            vendorsList.Add(item.ProviderName);
+                        }
                     }
                     else if (item.AmountType == "MRC")
                     {
@@ -1212,14 +1227,17 @@ namespace ServiceAvailabilityAPI.Services
                 foreach (var itemGrtVendor in grtVendors)
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL
-                    if (itemGrtVendor.Equals("Granite") && (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper()))
+                    if (
+                        itemGrtVendor.Equals("Granite") && 
+                        (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper() || item.GraniteAccessType.ToUpper() == "GE Tail".ToUpper())
+                    )
                     {
 
                         //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: "FE TAIL",
+                                _A3AccessType: item.GraniteAccessType,
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1228,38 +1246,41 @@ namespace ServiceAvailabilityAPI.Services
                         try
                         {
 
-                            var result = (int)(item.DownloadCircuitSpeedinMbps / 10);
+                            var result = (int)(item.DownloadCircuitSpeedinMbps * 1024);
 
-                            if (result <= 5) // : Least is 5Mbps
+                            if (result <= 5 * 1024) // 5 Mbps in Kbps
                                 BBGridSpeedInKbps = 5 * 1024;
                             else
-                                BBGridSpeedInKbps = result * 1024;
+                                BBGridSpeedInKbps = result;
 
                         }
                         catch (Exception ex)
                         {
                             _logger.LogError($"{LoggingUtils.GetCallerName()} (a99a7bfd-ef51-4ea7-a00d-0a58b15917dc) Exception: {ex.Message}");
                         }
+
                         listPimSearch.Add(
-                                    GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
-                                        _A3Term: _term,
-                                        _A3AccessType: "FE TAIL",
-                                        _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
-                                        _A3UpSpeedInKbps: null,
-                                        countPimCallId: ++countPimCall)
-                                    );
+                            GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
+                                _A3UpSpeedInKbps: null,
+                                countPimCallId: ++countPimCall,
+                                providerName: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            item.ProviderName : ""
+                            )
+                        );
 
                         //3.IP Block
                         listPimSearch.Add(
-                                    GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
-                                        _A3Term: _term,
-                                        _A3AccessType: "FE TAIL",
-                                        _IPType: "STATIC",
-                                        countPimCallId: ++countPimCall)
-                                    );
-
-                        //4: Edgeboot bundle
-                        AddEdgeBoot();
+                            GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                _IPType: "STATIC",
+                                countPimCallId: ++countPimCall
+                            )
+                        );
 
                         continue; //That's it for Granite Grid
                     }
@@ -2455,7 +2476,9 @@ namespace ServiceAvailabilityAPI.Services
             decimal? _A3DownSpeedInKbps, 
             decimal? _A3UpSpeedInKbps, 
             int countPimCallId = 0, 
-            string gridLevelTier = ""
+            string gridLevelTier = "",
+            string providerName = "",
+            string productAlias = ""
         )
         {
             string GraniteVendor = "Granite";
@@ -2467,7 +2490,7 @@ namespace ServiceAvailabilityAPI.Services
                 ProductFamily = "ACCESS",
                 ProductType = "SERVICE",
                 ProductGroup = "LAYER 3",
-                AccessType = "GE TAIL", //Not using _A3AccessType,Defaulting to GE TAIL as Fe tail also has same speed and new speed are being added to GE Tail instead of FE Tail in Grid 
+                AccessType = _A3AccessType,
                 ProductDesc = "DIA",
                 ProductDetail1 = "MONTHLY SERVICE",
                 VendorName = GraniteVendor,
@@ -2479,6 +2502,15 @@ namespace ServiceAvailabilityAPI.Services
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
+            }
+
+            if (!string.IsNullOrEmpty(providerName) && providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))
+            {
+                monthlyRecord.ProductCodeDesc = "Tenant Access";
+                if (!string.IsNullOrEmpty(productAlias))
+                {
+                    monthlyRecord.ProductAlias = productAlias;
+                }
             }
 
             return monthlyRecord;
@@ -4576,6 +4608,34 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
+                    if (IsProductCodeAvailable(A3productDescpList, "Toll Free Number"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "SERVICE",
+                            AccessType = "HOSTED PBX",
+                            ProductDesc = "TOLL-FREE NUMBER",
+                            ProductGroup = "BUSINESS GROUP",
+                            ProductDetail1 = "SUBSCRIBER",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ContractTerm = _term
+                        });
+
+                    if (IsProductCodeAvailable(A3productDescpList, "DID"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "Service",
+                            ProductDesc = "HOSTED PBX",
+                            ProductCodeDesc = "Direct Inward Dialing",
+                            ProductGroup= "BUSINESS GROUP",
+                            ProductDetail1 = "DID NEW",
+                            ProductDetail2 = "MONTHLY SERVICE",
+                            ContractTerm = _term
+                        });
+
                     #endregion
 
                     #region Granite Connector
@@ -4914,6 +4974,12 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.Where(c => c.productCodeDesc == "Granite Connector").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Granite Connector"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Basic Toll Free Subscriber").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Toll Free Number"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "Direct Inward Dialing").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "DID"));
 
                         pimResponseData.Where(c => c.productCodeDesc == "Click to Dial").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Click to Dial"));
@@ -5775,6 +5841,21 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = _term
                         });
 
+                    if (IsProductCodeAvailable(A3productDescpList, "RCF"))
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)),
+                            ProductFamily = "VoIP",
+                            ProductType = "Service",
+                            AccessType = "BUSINESS SIP TRUNK",
+                            ProductDesc = "RCF",
+                            ProductGroup = "PBX OBJECT",
+                            ProductCodeDesc = "RCF Plus",
+                            ProductDetail1 = "MONTHLY SERVICE",
+                            ProductCode = "VP-PBX-RCF-001",
+                            ContractTerm = _term
+                        });
+
                     #region Cloud contact Center
 
                     //1. ACD Steering
@@ -5894,6 +5975,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         pimResponseData.Where(c => c.productCodeDesc == "SIP Bursting").ToList().ForEach(i => i.externalQuoteLocationProductID =
                              GetExternalIdForProductCodeDescAvailable(A3productDescpList, "Bursting SIP Call Path"));
+
+                        pimResponseData.Where(c => c.productCodeDesc == "RCF Plus").ToList().ForEach(i => i.externalQuoteLocationProductID =
+                             GetExternalIdForProductCodeDescAvailable(A3productDescpList, "RCF"));
 
                         #region Cloud contact center
                         //Cloud contact center
