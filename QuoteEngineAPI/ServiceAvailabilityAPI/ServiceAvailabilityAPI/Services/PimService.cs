@@ -1268,7 +1268,10 @@ namespace ServiceAvailabilityAPI.Services
                                 countPimCallId: ++countPimCall,
                                 providerName: !string.IsNullOrEmpty(item.ProviderName) &&
                                                             item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                                            item.ProviderName : ""
+                                                            item.ProviderName : "",
+                                productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
+                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            "Tenant Broadband Access" : ""
                             )
                         );
 
