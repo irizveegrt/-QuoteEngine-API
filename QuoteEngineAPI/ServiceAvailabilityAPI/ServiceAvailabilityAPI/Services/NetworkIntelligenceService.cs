@@ -847,5 +847,94 @@ namespace NetworkIntelligence.Services
             }
             return true;
         }
+
+        /// <summary>
+        /// Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
+        /// </summary>
+        /// <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>
+        /// <param name="productType">A string representing the product type for keeping details in log for tracking.</param>
+        /// <param name="location">location object for passing to for the query.</param>
+        /// <returns>Returns Building Name for passed location object.</returns>
+        /// <remarks>
+        /// </remarks>
+        public async Task<string> QueryBuildingSilverApiForBuildingName(int quoteRequestId, string productType, Location location)
+        {           
+
+            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestLocationId " +  quoteRequestId + " for Product Type - " + productType);
+            string BuildingName = "";
+
+            await Task.Run(() =>
+            {
+                try
+                {
+                    var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+
+                    _logger.LogDebug("QueryBuildingSilverApiForBuildingName URL [" + requestUrl + "]");
+
+                    var client = new RestClient();
+                    client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
+
+                    RestRequest request = new RestRequest(requestUrl, Method.Get);
+                    request.AddHeader("Accept", "application/json;odata=verbose");
+                    request.AddHeader("Body", string.Empty);
+                    request.Timeout = 120000;
+
+                    int cntRetry = 0;
+                    bool isSuccessful = false;
+                    string responseJson = string.Empty;
+                    string responseCode = string.Empty;
+                    string responseDescription = string.Empty;
+                    while (!isSuccessful && cntRetry < 5)
+                    {
+                        var restResponse = client.ExecuteAsync(request);
+                        var restResult = restResponse.Result;
+                        responseJson = restResult.Content;
+                        responseCode = restResult.StatusCode.ToString();
+                        responseDescription = restResult.StatusDescription;
+
+                        _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId " + quoteRequestId + " for Product Type - " + productType  + " for Retry Count " + cntRetry + " Response: " + responseJson);
+
+                        if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            isSuccessful = true;
+                        }
+                        else if ((int)restResult.StatusCode == 504) //>=400
+                        {
+                            cntRetry++;
+                        }
+                    }
+
+                    if (HelperClass.IsValidJson(responseJson))
+                    {
+                        var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+
+                        var locationsList = responseDto.results.Where(item =>
+                        !string.IsNullOrEmpty(item.provider) &&
+                        (item.provider.Equals("GRANITE TELECOMMUNICATIONS LLC", StringComparison.InvariantCultureIgnoreCase) ||
+                        item.provider.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) &&
+                        !string.IsNullOrEmpty(item.buildingname) &&
+                        !item.buildingname.Contains(location.Street, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+
+                        BuildingName = !string.IsNullOrEmpty(locationsList?.buildingname) ? locationsList?.buildingname : "";
+                    }
+                }
+
+                catch (TimeoutException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (716bb5ce-aead-4d48-9cd6-be533119ecb2) TimeOutException: {ex.Message}");
+                }
+                catch (NullReferenceException ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (5b96826f-d509-4afc-84ad-8dadb0318164) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (12ccece9-d2df-4214-bf59-91bed6fb3230) Exception: {ex.Message}");
+                }
+
+            });
+
+            return BuildingName;
+        }
     }    
 }
