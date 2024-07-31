@@ -27970,6 +27970,11 @@
             Represents the PIM service. This is a read-only field.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Services.DIAService._networkIntelligenceService">
+            <summary>
+            Represents the Network Intelligence service. This is a read-only field.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Services.DIAService._operationStopWatch">
             <summary>
             Represents a stopwatch for measuring the time taken by operations. This is a read-write field.
@@ -27985,7 +27990,7 @@
             Represents a timer. This is a read-write field.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.DIAService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.DIAService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Services.PimService)">
+        <member name="M:ServiceAvailabilityAPI.Services.DIAService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.DIAService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.NetworkIntelligenceService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.DIAService"/> class.
             </summary>
@@ -27995,6 +28000,7 @@
             <param name="networkIntelligenceRepository">The repository of network intelligence.</param>
             <param name="diaRepository">The repository of Dedicated Internet Access (DIA).</param>
             <param name="pimService">The PIM service.</param>
+            <param name="networkIntelligenceService">The network intelligence service.</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.DIAService.CallMSPostRfq(EventBus.Messages.Events.ServiceAvailabilityDIAResponseEvent,EventBus.Messages.Events.IDIARequest,System.Diagnostics.Stopwatch)">
             <summary>
@@ -34784,6 +34790,17 @@
             7. Invokes the CMS API for each product ID with the cheapest product flag set to true.
             8. Logs the exit information.
             9. Sends the ConnectedToFiberBroadbandResponseEvent object to the ServiceResponseBBQueue.
+            </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApiForBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
+            </summary>
+            <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>
+            <param name="productType">A string representing the product type for keeping details in log for tracking.</param>
+            <param name="location">location object for passing to for the query.</param>
+            <returns>Returns Building Name for passed location object.</returns>
+            <remarks>
             </remarks>
         </member>
         <member name="T:EbondedCarrier.Services.EbondedCarrierService">

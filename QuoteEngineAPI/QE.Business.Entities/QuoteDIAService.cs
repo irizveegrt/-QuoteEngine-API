@@ -387,6 +387,11 @@ namespace QE.Business.Entities
         /// Gets or sets the RFQ ID.
         /// </summary>
         public string rfq_id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Building Name.
+        /// </summary>
+        public string building_name { get; set; }
     }
 
     /// <summary>
