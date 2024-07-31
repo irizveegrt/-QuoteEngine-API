@@ -16,6 +16,7 @@ using NetworkIntelligence.Services;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using System.Runtime.Serialization;
 using ServiceAvailabilityAPI.Services;
+using Newtonsoft.Json;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -111,26 +112,21 @@ namespace ServiceAvailabilityAPI.Controllers
         /// </remarks>
         [HttpPost("CallBuildingDirectAPIv5")]
         public async Task<object> CallBuildingDirectAPIv5([FromBody] NetworkIntelligenceApiV6Location location)
-        {
-
-            var options = new RestClientOptions(_config.ConnectedWorldBuildingSilverConfig.BaseUrl)
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000
-            };
-
+        {            
             var requestUrl = _networkIntelligenceService.StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
 
-            var client = new RestClient(options);
+            var client = new RestClient();
             client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
 
             RestRequest request = new RestRequest(requestUrl, Method.Get);
             request.AddHeader("Accept", "application/json;odata=verbose");
             request.AddHeader("Body", string.Empty);
+            request.Timeout = 120000;
 
-            var response = await client.ExecuteAsync(request);
 
+            var restResponse = await client.ExecuteAsync(request);
+            string responseJson = restResponse.Content;
+            var response = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson.ToString(), new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
             return response;
         }
 
