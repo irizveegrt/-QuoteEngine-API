@@ -849,7 +849,7 @@ namespace NetworkIntelligence.Services
         }
 
         /// <summary>
-        /// Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
+        /// Queries the Building Silver API and returns BuildingName.
         /// </summary>
         /// <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>
         /// <param name="productType">A string representing the product type for keeping details in log for tracking.</param>
