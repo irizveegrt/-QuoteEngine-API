@@ -12,6 +12,7 @@ using Domain.Model;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NetworkIntelligence.Services;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
@@ -57,6 +58,11 @@ namespace ServiceAvailabilityAPI.Services
         private readonly PimService _pimService;
 
         /// <summary>
+        /// Represents the Network Intelligence service. This is a read-only field.
+        /// </summary>
+        private readonly NetworkIntelligenceService _networkIntelligenceService;
+
+        /// <summary>
         /// Represents a stopwatch for measuring the time taken by operations. This is a read-write field.
         /// </summary>
         private Stopwatch _operationStopWatch;
@@ -81,8 +87,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="networkIntelligenceRepository">The repository of network intelligence.</param>
         /// <param name="diaRepository">The repository of Dedicated Internet Access (DIA).</param>
         /// <param name="pimService">The PIM service.</param>
+        /// <param name="networkIntelligenceService">The network intelligence service.</param>
         public DIAService(ILogger<DIAService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, BroadbandRepository networkIntelligenceRepository,
-            DIARepository diaRepository, PimService pimService)
+            DIARepository diaRepository, PimService pimService, NetworkIntelligenceService networkIntelligenceService)
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -90,6 +97,7 @@ namespace ServiceAvailabilityAPI.Services
             _diaRepository = diaRepository;
             _pimService = pimService;
             _stopCurrentProcess = false;
+            _networkIntelligenceService = networkIntelligenceService;
         }
 
         /// <summary>
@@ -579,6 +587,44 @@ namespace ServiceAvailabilityAPI.Services
                         var rootobject = JsonConvert.DeserializeObject<MSResponse>(strGetContent);
 
                         _logger.LogInformation("Completed call to GET MS DIA - Success");
+
+                        if (!string.IsNullOrEmpty(context.ProductType) &&
+                            (context.ProductType.Equals("DIA", StringComparison.InvariantCultureIgnoreCase) ||
+                             context.ProductType.Equals("GSE", StringComparison.InvariantCultureIgnoreCase) ||
+                             context.ProductType.Equals("PIP", StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            var quoteAddress = rootobject?.quotes
+                                                     .SelectMany(q => q?.providers ?? Enumerable.Empty<Provider>())
+                                                     .SelectMany(p => p?.locations ?? Enumerable.Empty<Location>())
+                                                     .Select(l => l?.location_info)
+                                                     .FirstOrDefault();
+
+                            var locationObj = new NetworkIntelligenceApiV6Location
+                            {
+                                Street = quoteAddress.address,
+                                City = quoteAddress.city,
+                                State = quoteAddress.state,
+                                Zip = quoteAddress.zip
+                            };
+
+                            string BuildingName = await _networkIntelligenceService.QueryBuildingSilverApiForBuildingName(context.QuoteRequesttId, context.ProductType, locationObj);
+
+                            if (rootobject?.quotes != null && !string.IsNullOrEmpty(BuildingName))
+                            {
+                                var locationsList = rootobject.quotes
+                                    .Where(q => q?.providers != null)
+                                    .SelectMany(q => q.providers)
+                                    .Where(p => p?.locations != null)
+                                    .SelectMany(p => p.locations)
+                                    .Where(l => l?.location_info != null)
+                                    .Select(l => l.location_info);
+
+                                foreach (var locationInfo in locationsList)
+                                {
+                                    locationInfo.building_name = BuildingName;
+                                }
+                            }
+                        }
 
                         (returnPartnerResponseId) = await _diaRepository.SaveAllQuoteDetailsPlusResponse(getRequestId, returnEventData.QuoteRequestLocationProductID, _rfqTrackNum.ToString(), rootobject, productType : context.ProductType);
 

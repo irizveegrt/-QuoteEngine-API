@@ -317,8 +317,8 @@ namespace ServiceAvailabilityAPI.Repositories
 					new SqlMetaData("GraniteSpeed", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar,100),
 					new SqlMetaData("GraniteNetworkStatus", SqlDbType.VarChar,100),
-
-				};
+                    new SqlMetaData("BuildingName", SqlDbType.VarChar,255),
+                };
 
 				int Count = 0;
                 foreach (var qd in quoteDetail.quotes)
@@ -350,8 +350,9 @@ namespace ServiceAvailabilityAPI.Repositories
 								//record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
 								record.SetValue(record.GetOrdinal("LocationServiceStatus"), _location_Info.service_status);
 								record.SetValue(record.GetOrdinal("LocationBecameReadyOn"), _location_Info.became_ready_on);// Convert.ToDateTime(_location_Info.became_ready_on));
+								record.SetValue(record.GetOrdinal("BuildingName"), _location_Info.building_name);																
 
-								Quote_Location_Info _quote_location_info = loc.quote_location_info;
+                                Quote_Location_Info _quote_location_info = loc.quote_location_info;
 								record.SetValue(record.GetOrdinal("ExternalQuoteLocationId"), _quote_location_info.quote_location_id);
 								record.SetValue(record.GetOrdinal("ExternalQuoteId"), _quote_location_info.external_quote_id);
 								record.SetValue(record.GetOrdinal("ReadFlag"), _quote_location_info.show);

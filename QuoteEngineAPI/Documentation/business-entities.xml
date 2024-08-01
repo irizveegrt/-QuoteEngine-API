@@ -1591,6 +1591,11 @@
             Gets or sets the RFQ ID.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.Location_Info.building_name">
+            <summary>
+            Gets or sets the Building Name.
+            </summary>
+        </member>
         <member name="T:QE.Business.Entities.Sku">
             <summary>
             Represents a SKU.
