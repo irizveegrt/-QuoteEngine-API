@@ -902,6 +902,17 @@ namespace NetworkIntelligence.Services
                         {
                             cntRetry++;
                         }
+                        else
+                        {
+                            if (restResult.StatusDescription.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                break;
+                            } 
+                            else
+                            {
+                                cntRetry++;
+                            }
+                        }
                     }
 
                     if (HelperClass.IsValidJson(responseJson))
