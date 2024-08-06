@@ -2852,10 +2852,14 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
                     #region RuleNo_BB001 
-                    pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
                     pimResponseData.RemoveAll(s => 
-                        s.productAlias.Equals("Tenant Broadband Access", StringComparison.InvariantCultureIgnoreCase) || 
-                        s.productAlias.Equals("Tenant Ethernet Access", StringComparison.InvariantCultureIgnoreCase)
+                        !string.IsNullOrEmpty(s.productAlias)
+                        &&
+                        (
+                            s.productAlias.Equals("Teleworker", StringComparison.InvariantCultureIgnoreCase) ||
+                            s.productAlias.Equals("Tenant Broadband Access", StringComparison.InvariantCultureIgnoreCase) ||
+                            s.productAlias.Equals("Tenant Ethernet Access", StringComparison.InvariantCultureIgnoreCase)
+                        )                        
                     );
 
                     //1. Find Right min speed - MRC
