@@ -1893,21 +1893,21 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredBySpeed != null)
                             {
                                 grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
-
-
+                                
+                                        
                                 /*pimResponseData.RemoveAll(s => s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "MONTHLY SERVICE" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
                                         && s.hasErrors == false
                                         && s.index != _recordFilteredBySpeed.index);*/
-                                pimResponseData.Where(
-                                    s => !string.IsNullOrEmpty(s.productType) && s.productType.ToUpper() == "SERVICE" &&
-                                    s.productDetail2 == "MONTHLY SERVICE" &&
-                                    s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
-                                    s.hasErrors == false &&
-                                    s.index != _recordFilteredBySpeed.index
-                                ).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
+                                    pimResponseData.Where(
+                                        s => !string.IsNullOrEmpty(s.productType) && s.productType.ToUpper() == "SERVICE" &&
+                                        s.productDetail2 == "MONTHLY SERVICE" &&
+                                        s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                                        s.hasErrors == false &&
+                                        s.index != _recordFilteredBySpeed.index
+                                    ).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
+                                }                                
                             }
                         }
-                    }
 
 
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
@@ -2853,6 +2853,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     #region RuleNo_BB001 
                     pimResponseData.RemoveAll(s => s.productAlias == "Teleworker");
+                    pimResponseData.RemoveAll(s => 
+                        s.productAlias.Equals("Tenant Broadband Access", StringComparison.InvariantCultureIgnoreCase) || 
+                        s.productAlias.Equals("Tenant Ethernet Access", StringComparison.InvariantCultureIgnoreCase)
+                    );
 
                     //1. Find Right min speed - MRC
 
