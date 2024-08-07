@@ -1979,7 +1979,7 @@ namespace ServiceAvailabilityAPI.Services
                                     pimResponseData.RemoveAll(s =>
                                         !string.IsNullOrEmpty(s.productType) &&
                                         s.productType.ToUpper() == "SERVICE" &&
-                                        !string.IsNullOrEmpty(s.productDetail2) &&
+                                        !string.IsNullOrEmpty(s.productDetail1) &&
                                         s.productDetail1 == "MONTHLY SERVICE" &&
                                         s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
                                         s.hasErrors == false &&
