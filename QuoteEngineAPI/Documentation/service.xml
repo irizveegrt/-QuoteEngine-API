@@ -28215,6 +28215,13 @@
             This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps. 
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.MBPSToKBPS(System.Decimal)">
+            <summary>
+            Converts a given decimal speed in MBPS to a KBPS in decimal
+            </summary>
+            <param name="speedInMbps"></param>
+            <returns>Decimal representing the Speed in KBPS</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
             Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
