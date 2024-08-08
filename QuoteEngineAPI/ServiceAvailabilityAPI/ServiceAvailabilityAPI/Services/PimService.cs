@@ -270,69 +270,6 @@ namespace ServiceAvailabilityAPI.Services
                     #region Response Filter - DIA
                     if (productType == "DIA")
                     {
-                        // Walmart Tenant Access Filtering on Speed closest to requested
-                        if (
-                            _pimSearchList.Any(x => !string.IsNullOrEmpty(x.ProductAlias) &&
-                            x.ProductAlias.Equals("Tenant Ethernet Access", StringComparison.InvariantCultureIgnoreCase))
-                        )
-                        {
-                            var firstRecord = _searchList.FirstOrDefault();
-                            
-                            if (firstRecord != null)
-                            {
-                                decimal speedInMbps = firstRecord.DownloadSpeed;
-
-                                decimal requestedSpeedInKbps = MBPSToKBPS(speedInMbps);
-
-                                var walmartList = pimResponseData.Where(s =>
-                                    !string.IsNullOrEmpty(s.productAlias) &&
-                                    !string.IsNullOrEmpty(s.productDetail1) &&
-                                    s.productAlias.Equals("Tenant Ethernet Access", StringComparison.InvariantCultureIgnoreCase) &&
-                                    s.productDetail1.Equals("Monthly Service", StringComparison.InvariantCultureIgnoreCase)
-                                ).ToList();
-
-                                if (walmartList != null && walmartList.Count > 0)
-                                {
-                                    var walmartRecordBySpeed = walmartList.Where(s =>
-                                        s.downloadSpeedInKbps == requestedSpeedInKbps
-                                    ).FirstOrDefault();
-
-                                    if (walmartRecordBySpeed == null)
-                                    {
-                                        // Find closest speed
-                                        var walmartRecordClosest = walmartList.Where(r => r.downloadSpeedInKbps >= requestedSpeedInKbps)
-                                        .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                                        .GroupBy(data => data.callerQueryId)
-                                        .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
-
-                                        if (walmartRecordClosest == null)
-                                        {
-                                            walmartRecordClosest = walmartList
-                                            .Where(r => r.downloadSpeedInKbps < requestedSpeedInKbps)
-                                            .OrderByDescending(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
-                                            .GroupBy(data => data.callerQueryId)
-                                            .Select(x => x.FirstOrDefault()).ToList().FirstOrDefault();
-                                        }
-
-                                        if (walmartRecordClosest != null)
-                                        {
-                                            pimResponseData.RemoveAll(x =>
-                                                x.callerQueryId == walmartRecordClosest.callerQueryId &&
-                                                x.index != walmartRecordClosest.index
-                                            );
-                                        }
-                                    }
-                                    else
-                                    {
-                                        pimResponseData.RemoveAll(x =>
-                                                x.callerQueryId == walmartRecordBySpeed.callerQueryId &&
-                                                x.index != walmartRecordBySpeed.index
-                                            );
-                                    }
-                                }
-                            }                                                        
-                        }                       
-
                         //1. Find IP Block  : ProductAlias should be N/A[null]
                         var _multipleRecordsIPBlock = pimResponseData
                                                        .Where(r =>
@@ -2585,8 +2522,8 @@ namespace ServiceAvailabilityAPI.Services
                 ProductDetail1 = "MONTHLY SERVICE",
                 VendorName = GraniteVendor,
                 ContractTerm = _A3Term,
-                DownloadSpeedInKbps = !string.IsNullOrEmpty(providerName) && providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ? null : _A3DownSpeedInKbps, //exact speed
-                UploadSpeedInKbps = !string.IsNullOrEmpty(providerName) && providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ? null : _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps : _A3UpSpeedInKbps //: User Story 68390: Serviceability API: Grid Asymmetric speeds : Download speed and upload speed was synching in this pim call. Addition uploadSpeed looked for not sysnced speed.
+                DownloadSpeedInKbps = !string.IsNullOrEmpty(productAlias) && productAlias.Equals("Tenant Broadband Access", StringComparison.InvariantCultureIgnoreCase) ? null : _A3DownSpeedInKbps, //exact speed
+                UploadSpeedInKbps = !string.IsNullOrEmpty(productAlias) && productAlias.Equals("Tenant Broadband Access", StringComparison.InvariantCultureIgnoreCase) ? null : _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps : _A3UpSpeedInKbps //: User Story 68390: Serviceability API: Grid Asymmetric speeds : Download speed and upload speed was synching in this pim call. Addition uploadSpeed looked for not sysnced speed.
             };
 
             if (!string.IsNullOrEmpty(gridLevelTier))
