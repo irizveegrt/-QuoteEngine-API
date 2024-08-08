@@ -298,20 +298,35 @@ namespace ServiceAvailabilityAPI.Services
                         if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                         {
                             string _term = null;
+
                             //Request 
                             //Advanced Monitoring - Access
                             cmsEdgebootApiRequests.AddRange(BuildEdgebootRequests(cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCode) && x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)).ToList()));
-                            var guardianDetails = cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCodeDesc) && x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                            var guardianDetails = cmsProductDetailsDtos.Where(x => 
+                                !string.IsNullOrEmpty(x.ProductCodeDesc) && 
+                                (
+                                    x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase) ||
+                                    x.ProductCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
+                                )
+                                
+                            ).ToList();
                             var mainGuardianItem = guardianDetails.FirstOrDefault();
                             cmsGuardianApiRequests.AddRange(BuildBroadbandGuardianAddon(guardianDetails));
-                            foreach (var cmsProductDetailsDto in cmsProductDetailsDtos.Where(x => 
-                                (x.ProductCode == null || 
-                                !x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase))
-                                &&
-                                (x.ProductCodeDesc == null ||
-                                !x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase))
+
+                            var bbCmsProductDetails = cmsProductDetailsDtos.Where(x =>
+                                (
+                                    !string.IsNullOrEmpty(x.ProductCode) &&
+                                    !x.ProductCode.Equals("edgeboot", StringComparison.InvariantCultureIgnoreCase)
                                 )
-                            )
+                                &&
+                                (
+                                    !string.IsNullOrEmpty(x.ProductCodeDesc) &&
+                                    !x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase) &&
+                                    !x.ProductCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
+                                )
+                            ).ToList();
+
+                            foreach (var cmsProductDetailsDto in bbCmsProductDetails)
                             {
                                 CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto);
 
@@ -1311,7 +1326,13 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    var guardianDetails = cmsProductDetailsDtos.Where(x => !string.IsNullOrEmpty(x.ProductCodeDesc) && x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase)).ToList();
+                    var guardianDetails = cmsProductDetailsDtos.Where(x => 
+                        !string.IsNullOrEmpty(x.ProductCodeDesc) && 
+                        (
+                            x.ProductCodeDesc.Equals("Advanced Monitoring - Access", StringComparison.InvariantCultureIgnoreCase) ||
+                            x.ProductCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)
+                        )
+                    ).ToList();
                     var mainGuardianItem = guardianDetails.FirstOrDefault();
                     cmsApiRequests.AddRange(BuildBroadbandGuardianAddon(guardianDetails));
 
@@ -1334,7 +1355,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (dto.Count == 0)
                         {
                             _logger.LogInformation($"CMSService:QueryCmsApiFor Guardian DIA Addon ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+
                             return false;
                         }
                         #endregion
