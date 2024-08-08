@@ -16,6 +16,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Text.Json;
 using ServiceAvailabilityAPI.Models;
+using System.Net;
 
 namespace QuoteEngineAPI.Service
 {
@@ -239,11 +240,9 @@ namespace QuoteEngineAPI.Service
                             //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                             var a3Response = await client.PostAsync(a3RestRequest);
 
-                            var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
-                            _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+                            _logger.LogInformation($"A3 Response Status: {a3Response.StatusCode} - {a3Response.StatusDescription} | Error: {a3Response.ErrorMessage} | Content: {a3Response.Content}");                        
 
                             contentReturned.Add(a3Response.Content);
-
                         }
 
                         // After all A3 Batches have finished sending and looping, send the status update
