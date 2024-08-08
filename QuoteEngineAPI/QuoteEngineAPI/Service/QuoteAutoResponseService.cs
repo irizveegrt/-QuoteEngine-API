@@ -246,8 +246,8 @@ namespace QuoteEngineAPI.Service
                             }
                             else
                             {
-                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);
                                 _logger.LogInformation("A3 Response Content: {0}", a3Response.Content.ToString());
+                                var a3tmp = JsonConvert.DeserializeObject<dynamic>(a3Response.Content);                                
 
                                 contentReturned.Add(a3Response.Content);
                             }
