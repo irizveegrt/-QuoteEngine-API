@@ -339,12 +339,16 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
-                        if (_edgeBootDIA.Count > 0)
-                        {
-                            var _edgeBootArray = _optionalServicesArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
-                            var _edgeBootProductID = _edgeBootArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
+                        var _edgeBootArray = _optionalServicesArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
 
+                        if (_edgeBootDIA.Count > 0 && _edgeBootArray != null)
+                        {                            
+                            var _edgeBootProductID = _edgeBootArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+
+                            if (_edgeBootProductID != null)
+                            {
+                                _edgeBootDIA.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
+                            }                           
                         }
                         #endregion
 
@@ -355,14 +359,22 @@ namespace ServiceAvailabilityAPI.Services
                                                 .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                         var _gdnDIA = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
-                        if (_gdnDIA.Count > 0)
-                        {
-                            var _gdnArray = _optionalServicesArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        var _gdnArray = _optionalServicesArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+
+                        if (_gdnDIA.Count > 0 && _gdnArray != null)
+                        {                            
                             var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                             var _gdnProductID = _gdnArray.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
-                            _gdnDIA.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
-                            _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
+                            if (_gdnProductID != null)
+                            {
+                                _gdnDIA.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+
+                                if (_installArray.Count > 0)
+                                {
+                                    _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
+                                }                                
+                            }
                         }
                         #endregion
                     }
