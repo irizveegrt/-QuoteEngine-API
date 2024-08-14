@@ -1406,6 +1406,21 @@
             <returns>Returns true if the string is a valid JSON, otherwise throws a JsonReaderException with a detailed error message.</returns>
             <exception cref="T:Newtonsoft.Json.JsonReaderException">Thrown when the input string is not a valid JSON, with a detailed error message and the invalid JSON data.</exception>
         </member>
+        <member name="M:Domain.Model.HelperClass.NotNull(System.Object)">
+            <summary>
+            Checks if the provided reference type object is not null.
+            </summary>
+            <param name="obj">The object to check for null.</param>
+            <returns><c>true</c> if the object is not null; otherwise, <c>false</c>.</returns>
+        </member>
+        <member name="M:Domain.Model.HelperClass.NotNull``1(System.Nullable{``0})">
+            <summary>
+            Checks if the provided nullable value type is not null.
+            </summary>
+            <typeparam name="T">The type of the value.</typeparam>
+            <param name="value">The nullable value to check.</param>
+            <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
+        </member>
         <member name="T:Domain.Model.ServiceRequestType">
             <summary>
             Enum representing the types of service requests that can be made in the Quoting Engine.
@@ -1515,6 +1530,36 @@
             </summary>
             <param name="callerName">The name of the calling method or property. This parameter is automatically populated by the compiler with the CallerMemberName attribute.</param>
             <returns>A string containing the name of the calling method or property.</returns>
+        </member>
+        <member name="T:Domain.Model.ComparisonType">
+            <summary>
+            Specifies the types of comparison operations.
+            </summary>
+        </member>
+        <member name="F:Domain.Model.ComparisonType.Contains">
+            <summary>
+            Indicates that the comparison should check for containment.
+            </summary>
+        </member>
+        <member name="F:Domain.Model.ComparisonType.Equals">
+            <summary>
+            Indicates that the comparison should check for equality.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.StringHelper">
+            <summary>
+            Provides helper methods for string operations.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.StringHelper.CompareString(System.Object,System.Object,Domain.Model.ComparisonType,System.Boolean)">
+            <summary>
+            Compares two objects based on the specified comparison type and case sensitivity.
+            </summary>
+            <param name="mainString">The mainString to be compared.</param>
+            <param name="searchString">The searchString to compare against the main object.</param>
+            <param name="comparisonType">The type of comparison to perform.</param>
+            <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
+            <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
         </member>
         <member name="T:Domain.Model.Connected2FiberResponseDto">
             <summary>
