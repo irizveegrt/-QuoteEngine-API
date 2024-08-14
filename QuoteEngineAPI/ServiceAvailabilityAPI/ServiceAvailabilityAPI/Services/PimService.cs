@@ -1584,9 +1584,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
                 }
 
-                //3. Installation: 
-                if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
-                {
+                //3. Installation:
                     listPimSearch.Add(
                         new PimSearch()
                         {
@@ -1602,7 +1600,6 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                             // ProductAlias = null : Filter in Response
                         });
-                }
 
                 //4: Modem : Always Added
                 listPimSearch.Add(
@@ -2451,6 +2448,41 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
                                 }
+                            }
+                        }
+                    }
+
+                    #endregion
+
+
+                    #region Zero out Installation Charges for terms - MTM, 3, 4 and 5 years     
+
+                    var filteredInstallationRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productDetail2) &&
+                                       !string.IsNullOrEmpty(item.contractTerm) &&
+                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", ComparisonType.Equals) &&
+                                       (StringHelper.CompareString(item.contractTerm, "3", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "4", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "5", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "MTM", ComparisonType.Contains))).ToList();
+
+                    if (filteredInstallationRecords.Any())
+                    {
+                        foreach (var item in filteredInstallationRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
                             }
                         }
                     }
