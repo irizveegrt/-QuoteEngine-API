@@ -595,13 +595,58 @@ namespace NetworkIntelligence.Services
             List<PreferredProductDtos> preferredProductsType1 = new();
             List<PreferredProductDtos> preferredProductsType2 = new();
 
-            preferredProductsType1 = listProduct.Where(a => a.AccessType == givenProductInfo.PerferredProduct1 ||
-                a.ProductGroup == givenProductInfo.PerferredProduct1).ToList();
+            // How to add DSL as access type
+            // Pick up Copper then Line Share
+
+            preferredProductsType1 = listProduct.Where(a =>
+                !string.IsNullOrEmpty(a.ProductGroup) &&
+                !string.IsNullOrEmpty(a.AccessType) &&
+                !string.IsNullOrEmpty(givenProductInfo.PerferredProduct1) &&
+                (
+                    a.AccessType.Equals(givenProductInfo.PerferredProduct1, StringComparison.InvariantCultureIgnoreCase) ||
+                    a.ProductGroup.Equals(givenProductInfo.PerferredProduct1, StringComparison.InvariantCultureIgnoreCase) ||
+                    (
+                        givenProductInfo.PerferredProduct1.Equals("DSL", StringComparison.InvariantCultureIgnoreCase) &&
+                        (
+                            (
+                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
+                                a.AccessType.Equals("Dry Loop", StringComparison.InvariantCultureIgnoreCase)
+                            )
+                            ||
+                            (
+                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
+                                a.AccessType.Equals("Line Share", StringComparison.InvariantCultureIgnoreCase)
+                            )
+                        )
+                    )
+                )
+            ).ToList();
 
             preferredProductsType1.ForEach(a => a.customType = "A");
 
-            preferredProductsType2 = listProduct.Where(a => a.AccessType == givenProductInfo.PerferredProduct2 ||
-                a.ProductGroup == givenProductInfo.PerferredProduct2).ToList();
+            preferredProductsType2 = listProduct.Where(a =>
+                !string.IsNullOrEmpty(a.ProductGroup) &&
+                !string.IsNullOrEmpty(a.AccessType) &&
+                !string.IsNullOrEmpty(givenProductInfo.PerferredProduct2) &&
+                (
+                    a.AccessType.Equals(givenProductInfo.PerferredProduct2, StringComparison.InvariantCultureIgnoreCase) ||
+                    a.ProductGroup.Equals(givenProductInfo.PerferredProduct2, StringComparison.InvariantCultureIgnoreCase) ||
+                    (
+                        givenProductInfo.PerferredProduct2.Equals("DSL", StringComparison.InvariantCultureIgnoreCase) &&
+                        (
+                            (
+                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
+                                a.AccessType.Equals("Dry Loop", StringComparison.InvariantCultureIgnoreCase)
+                            )
+                            ||
+                            (
+                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
+                                a.AccessType.Equals("Line Share", StringComparison.InvariantCultureIgnoreCase)
+                            )
+                        )
+                    )
+                )
+            ).ToList();
 
             preferredProductsType2.ForEach(a => a.customType = "B");
 
