@@ -96,8 +96,9 @@ namespace ServiceAvailabilityAPI.Controllers
             request.AddHeader("Accept", "application/json;odata=verbose");
             request.AddHeader("Body", string.Empty);
 
-            var response = await client.ExecuteAsync(request);
+            var apiResult = await client.ExecuteAsync(request);
 
+            var response = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(apiResult.Content.ToString(), new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
             return response;
         }
 

@@ -1374,26 +1374,23 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    //3. Installation: 
-                    if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
-                    {
-                        listPimSearch.Add(
-                            new PimSearch()
-                            {
-                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = "BROADBAND", //item.ProductFamily,
-                                ProductType = "SERVICE",
-                                ProductGroup = item.GraniteProductGroup,
-                                AccessType = item.GraniteAccessType,
-                                ProductDetail1 = item.IpType,
-                                ProductDetail2 = "INSTALLATION",
-                                VendorName = itemGrtVendor, //item.GraniteVendor,
-                                ContractTerm = _term,
-                                ProductAlias = null,
-                                Country = item.Country
-                            }
-                        );
-                    }
+                    //3. Installation:                    
+                    listPimSearch.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "BROADBAND", //item.ProductFamily,
+                            ProductType = "SERVICE",
+                            ProductGroup = item.GraniteProductGroup,
+                            AccessType = item.GraniteAccessType,
+                            ProductDetail1 = item.IpType,
+                            ProductDetail2 = "INSTALLATION",
+                            VendorName = itemGrtVendor, //item.GraniteVendor,
+                            ContractTerm = _term,
+                            ProductAlias = null,
+                            Country = item.Country
+                        }
+                    );
 
                     //4: Modem : Always Added
                     listPimSearch.Add(
@@ -1587,9 +1584,7 @@ namespace ServiceAvailabilityAPI.Services
                         });
                 }
 
-                //3. Installation: 
-                if (item.Term.ToLower().Contains("mtm") || Convert.ToInt32(item.Term) < 3)
-                {
+                //3. Installation:
                     listPimSearch.Add(
                         new PimSearch()
                         {
@@ -1605,7 +1600,6 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                             // ProductAlias = null : Filter in Response
                         });
-                }
 
                 //4: Modem : Always Added
                 listPimSearch.Add(
@@ -1812,8 +1806,8 @@ namespace ServiceAvailabilityAPI.Services
                     if (isEpik)
                     {
                         // Lowest Cost for EPIK
-                        var cheapestRecord = pimResponseData.Where(r => 
-                            !string.IsNullOrEmpty(r.productType) && 
+                        var cheapestRecord = pimResponseData.Where(r =>
+                            !string.IsNullOrEmpty(r.productType) &&
                             r.productType.ToUpper() == "SERVICE" &&
                             r.productDetail2 == "MONTHLY SERVICE" &&
                             r.hasErrors == false
@@ -1821,7 +1815,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (cheapestRecord != null)
                         {
-                            pimResponseData.RemoveAll(r => 
+                            pimResponseData.RemoveAll(r =>
                                 !string.IsNullOrEmpty(r.productType) &&
                                 r.productType.ToUpper() == "SERVICE" &&
                                 r.productDetail2 == "MONTHLY SERVICE" &&
@@ -1847,13 +1841,13 @@ namespace ServiceAvailabilityAPI.Services
                                 x.productDetail2 == "MONTHLY SERVICE" &&
                                 x.index != monthlyRecord.index
                             );
-                        }                        
+                        }
                     }
                     else
                     {
                         // Multiple Speeds for BB
-                        var _multipleRecords = pimResponseData.Where(r => 
-                            !string.IsNullOrEmpty(r.productType) && 
+                        var _multipleRecords = pimResponseData.Where(r =>
+                            !string.IsNullOrEmpty(r.productType) &&
                             r.productType.ToUpper() == "SERVICE" &&
                             (
                                 r.productDetail2 == "MONTHLY SERVICE" || //Broadband filter
@@ -1863,13 +1857,13 @@ namespace ServiceAvailabilityAPI.Services
                                     r.productAlias.Equals("Tenant Broadband Access") &&
                                     r.productDetail1.Equals("Monthly Service", StringComparison.InvariantCultureIgnoreCase)
                                 )
-                            ) && 
+                            ) &&
                             r.hasErrors == false
                         ).ToList();
 
                         if (_multipleRecords != null && _multipleRecords.Count() > 0)
                         {
-                            var MorethanCarrier = _multipleRecords.Where(c => 
+                            var MorethanCarrier = _multipleRecords.Where(c =>
                                 c.downloadSpeedInKbps > _CarrierMaxDownloadSpeedInKbps &&
                                 c.uploadSpeedInKbps > _CarrierMaxUploadSpeedInKbps
                             ).ToList();
@@ -1883,7 +1877,7 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var item in MorethanCarrier)
                                 pimResponseData.Remove(item);
 
-                            bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c => 
+                            bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c =>
                                 c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps &&
                                 c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps
                             );
@@ -1922,7 +1916,7 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredBySpeed != null)
                             {
                                 grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
-                                
+
                                 if (_recordFilteredBySpeed.vendorName.Equals("Granite") && _recordFilteredBySpeed.productAlias.Equals("Tenant Broadband Access"))
                                 {
                                     pimResponseData.RemoveAll(s =>
@@ -1946,7 +1940,7 @@ namespace ServiceAvailabilityAPI.Services
                                         s.hasErrors == false &&
                                         s.index != _recordFilteredBySpeed.index
                                     ).ToList().ForEach(update => update.BBIsAdditionalSpeed = true);
-                                }                                
+                                }
                             }
                         }
                     }
@@ -1955,10 +1949,10 @@ namespace ServiceAvailabilityAPI.Services
                     //Remove vendor beside grtVendorDecidedWhenMultipleVendorExist But Not Edgeboot where vendor is edgeboot. Later remove duplicate edgeboot below.
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
-                     && s.productDesc?.ToUpper() != "MANAGED PDU" && 
+                     && s.productDesc?.ToUpper() != "MANAGED PDU" &&
                      (
-                         string.IsNullOrEmpty(s.productCodeDesc) || 
-                         !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && 
+                         string.IsNullOrEmpty(s.productCodeDesc) ||
+                         !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) &&
                          !s.productCodeDesc.Equals("ACTIVATION", StringComparison.InvariantCultureIgnoreCase)
                      )
                     );
@@ -2087,6 +2081,40 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
                                 }
+                            }
+                        }
+                    }
+
+                    #endregion                    
+
+                    #region Zero out Installation Charges for terms - MTM, 3, 4 and 5 years     
+
+                    var filteredInstallationRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productDetail2) &&
+                                       !string.IsNullOrEmpty(item.contractTerm) &&
+                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", ComparisonType.Equals) &&
+                                       (StringHelper.CompareString(item.contractTerm, "3", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "4", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "5", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "MTM", ComparisonType.Contains))).ToList();
+
+                    if (filteredInstallationRecords.Any())
+                    {
+                        foreach (var item in filteredInstallationRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
                             }
                         }
                     }
@@ -2420,6 +2448,41 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     item.price_Channel_Rate = item.price_Channel_Rate / ((float)cadToUsdRate);
                                 }
+                            }
+                        }
+                    }
+
+                    #endregion
+
+
+                    #region Zero out Installation Charges for terms - MTM, 3, 4 and 5 years     
+
+                    var filteredInstallationRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productDetail2) &&
+                                       !string.IsNullOrEmpty(item.contractTerm) &&
+                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", ComparisonType.Equals) &&
+                                       (StringHelper.CompareString(item.contractTerm, "3", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "4", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "5", ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "MTM", ComparisonType.Contains))).ToList();
+
+                    if (filteredInstallationRecords.Any())
+                    {
+                        foreach (var item in filteredInstallationRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
                             }
                         }
                     }

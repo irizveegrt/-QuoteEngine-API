@@ -115,6 +115,28 @@ namespace Domain.Model
             }
         }
 
+
+        /// <summary>
+        /// Checks if the provided reference type object is not null.
+        /// </summary>
+        /// <param name="obj">The object to check for null.</param>
+        /// <returns><c>true</c> if the object is not null; otherwise, <c>false</c>.</returns>
+        public static bool NotNull(object obj)
+        {
+            return obj != null;
+        }
+
+        /// <summary>
+        /// Checks if the provided nullable value type is not null.
+        /// </summary>
+        /// <typeparam name="T">The type of the value.</typeparam>
+        /// <param name="value">The nullable value to check.</param>
+        /// <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
+        public static bool NotNull<T>(T? value) where T : struct
+        {
+            return value.HasValue;
+        }
+
     }
     /// <summary>
     /// Enum representing the types of service requests that can be made in the Quoting Engine.
@@ -238,4 +260,65 @@ namespace Domain.Model
             return callerName;
         }
     }
+
+    /// <summary>
+    /// Specifies the types of comparison operations.
+    /// </summary>
+    public enum ComparisonType
+    {
+        /// <summary>
+        /// Indicates that the comparison should check for containment.
+        /// </summary>
+        Contains,
+
+        /// <summary>
+        /// Indicates that the comparison should check for equality.
+        /// </summary>
+        Equals
+    }
+
+
+    /// <summary>
+    /// Provides helper methods for string operations.
+    /// </summary>
+    public class StringHelper
+    {
+        /// <summary>
+        /// Compares two objects based on the specified comparison type and case sensitivity.
+        /// </summary>
+        /// <param name="mainString">The mainString to be compared.</param>
+        /// <param name="searchString">The searchString to compare against the main object.</param>
+        /// <param name="comparisonType">The type of comparison to perform.</param>
+        /// <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
+        /// <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
+        public static bool CompareString(object mainString, object searchString, ComparisonType comparisonType, bool caseSensitive = false)
+        {
+            // Convert objects to strings
+            string mainText = mainString?.ToString();
+            string searchText = searchString?.ToString();
+
+            // Check if either string is null
+            if (mainText == null || searchText == null)
+            {
+                return false;
+            }
+
+            // Perform the comparison based on the enum value and case sensitivity
+            StringComparison stringComparison = caseSensitive ? StringComparison.Ordinal : StringComparison.InvariantCultureIgnoreCase;
+
+            // Perform the comparison based on the enum value
+            switch (comparisonType)
+            {
+                case ComparisonType.Contains:
+                    return mainText.Contains(searchText, stringComparison);
+
+                case ComparisonType.Equals:
+                    return mainText.Equals(searchText, stringComparison);
+
+                default:
+                    return false;
+            }
+        }
+    }
+
 }
