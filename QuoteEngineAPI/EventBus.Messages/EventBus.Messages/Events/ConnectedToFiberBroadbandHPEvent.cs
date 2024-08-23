@@ -1,4 +1,5 @@
 ﻿#region Using
+using DomainQE.Models;
 using System.Collections.Generic;
 #endregion
 
@@ -177,6 +178,30 @@ namespace EventBus.Messages.Events
     /// </summary>
     public class NetworkIntelligenceApiV6Location
     {
+
+        /// <summary>
+        /// Default constructor
+        /// </summary>
+        public NetworkIntelligenceApiV6Location()
+        {
+
+        }
+
+        /// <summary>
+        /// Constructor to load a Location_DB object accordingly
+        /// </summary>
+        /// <param name="location"></param>
+        public NetworkIntelligenceApiV6Location(Location_DB location)
+        {
+            Street = location.street;
+            Street2 = location.street2;
+            City = location.city;
+            State = location.state;
+            Zip = location.zip;
+            Country = location.country;
+            CountryName = location.countryName;
+        }
+
         /// <summary>
         /// Gets or sets the Street property. This property represents the street of the location, e.g. Address Line 1.
         /// </summary>

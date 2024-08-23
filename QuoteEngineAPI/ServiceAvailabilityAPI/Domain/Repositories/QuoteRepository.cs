@@ -269,7 +269,7 @@ namespace ServiceAvailabilityAPI.Repositories
        /// <summary>
         /// Asynchronously updates the status of a quote detail in the database using a stored procedure.
         /// </summary>
-        /// <param name="quoteid">The unique identifier of the quote detail to be updated.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>
         /// <param name="status">The new status to be set for the quote detail.</param>
         /// <remarks>
         /// This method performs the following steps:
@@ -281,9 +281,9 @@ namespace ServiceAvailabilityAPI.Repositories
         /// 6. Logs any errors encountered during the process.
         /// </remarks>
         /// <returns>A Task representing the asynchronous operation.</returns>
-        public async Task UpdateQuoteDetailStatus(int quoteid, string status)
+        public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductId, string status)
         {
-            if (quoteid <= 0 || string.IsNullOrEmpty(status))
+            if (quoteRequestLocationProductId <= 0 || string.IsNullOrEmpty(status))
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2b449831-3ac1-473d-8b9d-e9403ff8252a) Error: Invalid QuoteRequestLocationProductID or Status.");
                 return;
@@ -291,7 +291,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 
             var p = new DynamicParameters();
-            p.Add("@QuoteRequestLocationProductID", value: quoteid);
+            p.Add("@QuoteRequestLocationProductID", value: quoteRequestLocationProductId);
             p.Add("@QuoteRequestStatus", value: status);
             p.Add("@AppCorrelationID", value: "");
             p.Add("@MachineName", value: "");

@@ -1,15 +1,20 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using EbondedCarrier.Services;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using QE.Business.Entities;
 using RestSharp;
+using ServiceAvailabilityAPI.Models;
+using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -33,6 +38,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
         private readonly CmsService _cmsService;
+        private readonly EbondedCarrierService _ebondedCarrierService;
+        private readonly EbondedCarrierRepository _ebondedCarrierRepository;
+        private readonly QuoteRepository _quoteRepository;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
@@ -46,17 +54,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger">An instance of <see cref="ILogger{TCategoryName}"/> for logging messages in the <see cref="MobilityEventServiceConsumer"/> class.</param>
         /// <param name="pimService">An instance of <see cref="PimService"/> for handling PIM (Product Information Management) service operations.</param>
         /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>
+        /// <param name="ebondedCarrierRepository">An instance of <see cref="EbondedCarrierRepository"/></param>
+        /// <param name="ebondedCarrierService">An instance of <see cref="EbondedCarrierService"/></param>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         public MobilityEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             ISendEndpointProvider sendEndpointProvider,
+            ISendEndpointProvider sendEndpointProvider,
             ILogger<MobilityEventServiceConsumer> logger,
-            PimService pimService, CmsService cmsService)
+            PimService pimService, 
+            CmsService cmsService,
+            EbondedCarrierService ebondedCarrierService,
+            EbondedCarrierRepository ebondedCarrierRepository,
+            QuoteRepository quoteRepository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
             _cmsService = cmsService;
+            _ebondedCarrierService = ebondedCarrierService;
+            _ebondedCarrierRepository = ebondedCarrierRepository;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
@@ -90,23 +108,48 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
                 };
 
-                _logger.LogInformation("Calling PIM");
+                _logger.LogInformation("Calling PIM for Mobility");
 
-                var _pimResponse =
-                    context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) ? await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product) 
-                    : (
-                        context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Contains("ROUTER", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Equals("MODEM", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("HOTSPOT", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
-                    )  ? await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit,context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                        : context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase)
-                        ? await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                        : null;
+                bool isQualified = true;
+
+                if (
+                    (
+                        StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", ComparisonType.Contains) ||
+                        StringHelper.CompareString(context.Message.Product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains)
+                    )
+                    &&
+                    StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Broadband", ComparisonType.Contains)
+                )
+                {
+                    isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW", new NetworkIntelligenceApiV6Location(context.Message.Location));
+                }
+
+                PimResponse _pimResponse = null;
+
+                if ( isQualified )
+                {
+                    if (context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        _pimResponse = await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    }
+                    else if (
+                         context.Message.Product.ProductDesc.Replace(" ", "").Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Replace(" ", "").Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Equals("AIR CARD", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Contains("ROUTER", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Equals("MODEM", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Equals("TABLET", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Replace(" ", "").Equals("HOTSPOT", StringComparison.InvariantCultureIgnoreCase)
+                            || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
+                    )
+                    {
+                        _pimResponse = await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    }
+                    else if (context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        _pimResponse = await _pimService.QueryPIMApiForMobility_Accessory(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    }
+                }
 
                 if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
                 {
@@ -136,6 +179,49 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (719facc7-3ca0-4f1b-82eb-3c948cf072f4) Unhandled Exception: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Queries the Mobility Gateway API (TBD) and the appriopriate Vendor Wireless BB API. VZW is the only implemented Wireless BB API currently
+        /// </summary>
+        /// <param name="quoteLocationProductId">The Quote Request Location Product ID</param>
+        /// <param name="carrierKey">The 3-5 character carrier string, IE: VZW for Verizon</param>
+        /// <param name="location">The location containing address information used to prequalify the mobility wireless bb quote</param>
+        /// <returns>A bool representing if the task was successful</returns>
+        protected async Task<bool> QueryMobilityPrequal(int quoteLocationProductId, string carrierKey, NetworkIntelligenceApiV6Location location)
+        {
+            // VZW implemented in Gateway API: Pending details on how to handle callbacks for VZW in Gateway API.
+            //MobilityEbondedResponse mobilityResponse = await _ebondedCarrierService.QueryMobilityGateway(location, quoteLocationProductId, carrierKey);
+            try
+            {
+                if (carrierKey == "VZW")
+                {
+                    VerizonFWAEbondedResponse verizonFWAResponse = await _ebondedCarrierService.QueryVerizonFWA(location, quoteLocationProductId);
+                    var verizonMappedResponse = _ebondedCarrierService.VerizonFWAResponseMapper(verizonFWAResponse.PrequalResponse, verizonFWAResponse.RequestId, quoteLocationProductId);
+                    DataTable verizonFWADataTable = verizonMappedResponse.verizonTable;
+                    bool isQualified = verizonMappedResponse.qualified;
+
+                    await _ebondedCarrierRepository.SaveVerizonFWAResponse(verizonFWADataTable);
+
+                    if (!isQualified)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                    }
+
+                    return isQualified;
+                }
+                return true;
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (e1ce22d1-ff5b-4d67-93d1-f3130cdd0a96) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d5adb564-d3aa-4ea8-adbb-97055dfe964c) Exception: {ex.Message}");
+                return false;
+            }            
         }
 
         /// <summary>

@@ -260,6 +260,11 @@ namespace Domain.Configuration
         public VerizonAPI VerizonAPIConfig { get; set; }
 
         /// <summary>
+        /// For Verizon FWA (Wireless Broadband) prequalification
+        /// </summary>
+        public VerizonAPI VerizonFWAAPIConfig { get; set; }
+
+        /// <summary>
         /// The VerizonAPI class is used to set and get the configuration details for the Verizon API.
         /// </summary>
         public class VerizonAPI

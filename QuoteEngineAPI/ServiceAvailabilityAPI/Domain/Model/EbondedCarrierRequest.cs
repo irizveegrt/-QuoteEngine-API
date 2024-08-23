@@ -132,6 +132,214 @@ namespace ServiceAvailabilityAPI.Models
                 /// </summary>
                 public string zipCode { get; set; }
             }
+
+            /// <summary>
+            /// The Company related information specific to Granite
+            /// </summary>
+            [Serializable]
+            public class RelatedParty
+            {
+                /// <summary>
+                /// ID of the related Company: GIM
+                /// </summary>
+                public string id { get; set; }
+
+                /// <summary>
+                /// Granite
+                /// </summary>
+                public string name { get; set; }
+
+                /// <summary>
+                /// Company or Acna
+                /// </summary>
+                public string role { get; set; }
+            }
+
+            /// <summary>
+            /// Represents a prequalification request for FWA to Verizon.
+            /// </summary>
+            [Serializable]
+            public class FWAPrequalRequest
+            {
+                /// <summary>
+                /// Message ID for the Verizon Request
+                /// </summary>
+                public string messageId { get; set; }
+
+                /// <summary>
+                /// External ID - Granite Quote Location Product ID
+                /// </summary>
+                public string externalId { get; set; }
+
+                /// <summary>
+                /// The Date Time of the Product Offering Qualification Request
+                /// </summary>
+                public string productOfferingQualificationDateTime { get; set; }
+
+                /// <summary>
+                /// Qualification for WIRELESSACCESS Product Offering
+                /// </summary>
+                public string description { get; set; }
+
+                /// <summary>
+                /// True will tell the Verizon API to specifiy why an offering is unavailable
+                /// </summary>
+                public bool provideUnavailabilityReason { get; set; }
+
+                /// <summary>
+                /// The Network and Location Inputs for the Verizon FWA API Request
+                /// </summary>
+                public ProductOfferingQualificationItem productOfferingQualificationItem { get; set; }
+
+                /// <summary>
+                /// The Company related info specific to Granite
+                /// </summary>
+                public List<RelatedParty> relatedParty { get; set; }
+
+                /// <summary>
+                /// B2B
+                /// </summary>
+                public string originIndicator { get; set; }
+
+                /// <summary>
+                /// The product information, IE: FWA
+                /// </summary>
+                public Product product { get; set; }
+
+                /// <summary>
+                /// Wrapper class for the type of product network and location qualification inputs
+                /// </summary>
+                [Serializable]
+                public class ProductOfferingQualificationItem
+                {
+                    public ProductOffering productOffering { get; set; }
+
+                    /// <summary>
+                    /// 
+                    /// </summary>
+                    [Serializable]
+                    public class ProductOffering
+                    {
+                        /// <summary>
+                        /// The Product Name: FWA
+                        /// </summary>
+                        public string name { get; set; }
+
+                        /// <summary>
+                        /// List of Place/Locations to send to Verizon FWA for prequalification
+                        /// </summary>
+                        public List<Place> place { get; set; }
+
+                        /// <summary>
+                        /// The Place/Location class containing address info etc
+                        /// </summary>
+                        [Serializable]
+                        public class Place
+                        {
+                            /// <summary>
+                            /// installationAddress
+                            /// </summary>
+                            public string role { get; set; }
+
+                            /// <summary>
+                            /// Contains the address information etc
+                            /// </summary>
+                            public GeographicAddress geographicAddress { get; set; }
+
+                            /// <summary>
+                            /// Standardized Address on one line IE: 61 Siberts Old River Road, Avery, Idaho 83802
+                            /// </summary>
+                            public string uspsAddress { get; set; }
+
+                            /// <summary>
+                            /// Class containg the geographic address info, house number, streen name etc.
+                            /// </summary>
+                            [Serializable]
+                            public class GeographicAddress
+                            {
+                                /// <summary>
+                                /// 
+                                /// </summary>
+                                public string newAddress { get; set; }
+
+                                /// <summary>
+                                /// The street/house number IE: 35
+                                /// </summary>
+                                public string houseNumber { get; set; }
+
+                                /// <summary>
+                                /// Name of the street IE: Maple
+                                /// </summary>
+                                public string streetName { get; set; }
+
+                                /// <summary>
+                                /// The type of thoroughfare IE: RD, AVE, ST, PKWY etc.
+                                /// </summary>
+                                public string thoroughfare { get; set; }
+
+                                /// <summary>
+                                /// 
+                                /// </summary>
+                                public List<GeographicSubAddress> geographicSubAddress { get; set; }
+
+                                /// <summary>
+                                /// The city for the address IE: Boston
+                                /// </summary>
+                                public string city { get; set; }
+
+                                /// <summary>
+                                /// State or Provincal Code IE: MA, BC etc
+                                /// </summary>
+                                public string stateOrProvince { get; set; }
+
+                                /// <summary>
+                                /// The Zip or Postal Code
+                                /// </summary>
+                                public string zipCode { get; set; }
+
+                                /// <summary>
+                                /// USA or CA
+                                /// </summary>
+                                public string country { get; set; }
+
+                                /// <summary>
+                                /// Sub address info like STE or BLDING info etc
+                                /// </summary>
+                                [Serializable]
+                                public class GeographicSubAddress
+                                {
+                                    public string addressId { get; set; }
+                                    public string subUnitType { get; set; }
+                                    public string subUnitValue { get; set; }
+                                    public string levelType { get; set; }
+                                    public string levelNumber { get; set; }
+                                    public string structureType { get; set; }
+                                    public string structureValue { get; set; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+               
+
+                /// <summary>
+                /// The Product wrapper class with ID and Name
+                /// </summary>
+                [Serializable]
+                public class Product
+                {
+                    /// <summary>
+                    /// FWA
+                    /// </summary>
+                    public string id { get; set; }
+
+                    /// <summary>
+                    /// FWA
+                    /// </summary>
+                    public string name { get; set; }
+                }
+            }
         }
 
         /// <summary>

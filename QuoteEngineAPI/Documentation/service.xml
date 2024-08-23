@@ -6601,6 +6601,13 @@
             <param name="WindstreamPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonFWAQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+            <summary>
+            Queries the Verizon FWA API for Wireless BB Prequal Check
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController">
             <summary>
             This is the main controller for the Network Intelligence API. It handles all incoming HTTP requests and routes them to the appropriate services.
@@ -7564,7 +7571,7 @@
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.
             </summary>
@@ -7573,6 +7580,8 @@
             <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.</param>
             <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
             <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
+            <param name="ebondedCarrierRepository">An instance of <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/></param>
+            <param name="ebondedCarrierService">An instance of <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/></param>
             <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -7587,6 +7596,15 @@
              <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
              <returns>A Task representing the asynchronous operation.</returns>
              <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.QueryMobilityPrequal(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Queries the Mobility Gateway API (TBD) and the appriopriate Vendor Wireless BB API. VZW is the only implemented Wireless BB API currently
+            </summary>
+            <param name="quoteLocationProductId">The Quote Request Location Product ID</param>
+            <param name="carrierKey">The 3-5 character carrier string, IE: VZW for Verizon</param>
+            <param name="location">The location containing address information used to prequalify the mobility wireless bb quote</param>
+            <returns>A bool representing if the task was successful</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer})">
             <summary>
@@ -27646,6 +27664,14 @@
             <param name="quoteRepository">The quote repository.</param>
             <param name="publishEndpoint">The publish endpoint.</param>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryMobilityPrequal(System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Queries the Mobility Gateway API for Mobility Coverage Check
+            </summary>
+            <param name="quoteRequestLocationProductIds"></param>
+            <param name="location"></param>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
             <summary>
             Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
@@ -35153,13 +35179,22 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
             <summary>
             Queries Mobility Gateway Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location"></param>
             <param name="quoteRequestLocationProductId"></param>
+            <param name="_carrierKey">The 3-5 Digit Carrier Key</param>
             <returns></returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonFWA(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+            <summary>
+            Interacts with the Verizon FWA API for Wireless Broadband Prequal Check. The Verizon API returns 4g or 5g qualified and at what respective speeds.
+            </summary>
+            <param name="location"></param>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.TelusResponseMapper(ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse,ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse,System.Int32,System.Int32)">
             <summary>
@@ -35231,6 +35266,14 @@
             <param name="quotelocationID">An integer representing the quote location ID.</param>
             <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWARequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+            <summary>
+            Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
+            </summary>
+            <param name="location"></param>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns>The mapped version of the FWA Prequal Request</returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAddressMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
             Maps a given prequalLocation object to a VerizonAddressMapper object by parsing and processing the address components.
@@ -35273,6 +35316,16 @@
             This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
             It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
             </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWAResponseMapper(ServiceAvailabilityAPI.Models.VerizonFWAResponse,System.Int32,System.Int32)">
+            <summary>
+            Maps the Verizon FWA response onto the Data Table for the Database User Defined Table type. This is where it sets if
+            the location qualified for 4g or 5g and at what speeds it qualified for.
+            </summary>
+            <param name="verizonFWAResponse"></param>
+            <param name="RequestID"></param>
+            <param name="QuoteLocationProductID"></param>
+            <returns>The Data Table containing the mapped Verizon FWA Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetAttQualrequest(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>

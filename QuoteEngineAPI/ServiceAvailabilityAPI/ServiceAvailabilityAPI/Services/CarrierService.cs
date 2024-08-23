@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using NetworkIntelligence.Services;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
+using Domain.Model;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -77,6 +78,47 @@ namespace ServiceAvailabilityAPI.Services
             _ebondedCarrierService = ebondedCarrierService;
             _quoteRepository = quoteRepository;
             _publishEndpoint = publishEndpoint;
+        }
+
+        /// <summary>
+        /// Queries the Mobility Gateway API for Mobility Coverage Check
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
+        public async Task<bool> QueryMobilityPrequal(List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location)
+        {
+            bool result = true;
+            List<string> carriers = new List<string> { "TMO", "VZW" };
+
+            try
+            {
+                var tasks = carriers.Select(carrier =>
+                    _ebondedCarrierService.QueryMobilityGateway(location, quoteRequestLocationProductIds.FirstOrDefault(), carrier)
+                );
+
+                var responses = await Task.WhenAll(tasks);
+
+                foreach ( var response in responses )
+                { 
+                    if (response.IsSuccessful && response.Status.Equals("succes", StringComparison.InvariantCultureIgnoreCase) && response.PrequalResponse != null)
+                    {
+                        MobilityGatewayResponse mobilityResponse = response.PrequalResponse;
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (a2d92485-1ad2-4391-9149-4b837a7347f3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                result = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}");
+                result = false;
+            }
+
+            return result;
         }
 
         /// <summary>

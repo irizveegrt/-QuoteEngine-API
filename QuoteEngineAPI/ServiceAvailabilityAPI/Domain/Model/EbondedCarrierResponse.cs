@@ -57,6 +57,14 @@ namespace ServiceAvailabilityAPI.Models
         /// </summary>
         public string Carrier { get; set; }
     }
+
+    public class MobilityEbondedResponse : EbondedCarrierResponse
+    {
+        public MobilityGatewayResponse PrequalResponse { get; set; }
+
+        public bool IsSuccessful { get; set; }
+    }
+
     /// <summary>
     /// The VerizonResponse class is a part of the Quoting Engine API. It is used to handle the responses from Verizon when checking for service availability.
     /// </summary>
@@ -1476,7 +1484,7 @@ namespace ServiceAvailabilityAPI.Models
 
     #region Mobility
     /// <summary>
-    /// MobilityGatewayResponse is used to store and manage the respose received from the Confluence API aka GEMM Api
+    /// MobilityGatewayResponse is used to store and manage the respose received from the GEMM Api
     /// </summary>
     public class MobilityGatewayResponse
     {
@@ -1540,7 +1548,215 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    public class VerizonFWAEbondedResponse : EbondedCarrierResponse
+    {
+        public VerizonFWAResponse PrequalResponse { get; set; }
+        public string APIResult { get; set; }
+        public bool IsSuccessful { get; set; }
+    }
 
+    public class VerizonFWAResponse
+    {
+        /// <summary>
+        /// Message ID for the Verizon Request - From the Request
+        /// </summary>
+        public string messageId { get; set; }
+
+        /// <summary>
+        /// External ID - Granite Quote Location Product ID - From the Request
+        /// </summary>
+        public string externalId { get; set; }
+
+        /// <summary>
+        /// The Date Time of the Product Offering Qualification Request - From the Request
+        /// </summary>
+        public string productOfferingQualificationDate { get; set; }
+
+        /// <summary>
+        /// Qualification for WIRELESSACCESS Product Offering - From the Request
+        /// </summary>
+        public string description { get; set; }
+
+        /// <summary>
+        /// What state the request is in, IE: done
+        /// </summary>
+        public string state { get; set; }
+
+        /// <summary>
+        /// Wether the address is qualified
+        /// </summary>
+        public string qualificationResult { get; set; }
+
+        /// <summary>
+        /// List of product offering prequalification results
+        /// </summary>
+        public List<ProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
+
+        /// <summary>
+        /// List of Company Information - From the Request
+        /// </summary>
+        public List<EbondedCarrierRequest.Verizon.RelatedParty> relatedParty { get; set; }
+
+        /// <summary>
+        /// Wrapper class for the product offering prequalification results
+        /// </summary>
+        [Serializable]
+        public class ProductOfferingQualificationItem
+        {
+            /// <summary>
+            /// Wether the address was qualified for a product
+            /// </summary>
+            public string qualificationItemResult { get; set; }
+
+            /// <summary>
+            /// 
+            /// </summary>
+            public ProductOffering productOffering { get; set; }
+
+            /// <summary>
+            /// The Product wrapper class with product qualification information
+            /// </summary>
+            public Product product { get; set; }
+
+            [Serializable]
+            public class ProductOffering
+            {
+                public string id { get; set; }
+                public string name { get; set; }
+            }
+
+            [Serializable]
+            public class Product
+            {
+                public string id { get; set; }
+                public string name { get; set; }
+
+                /// <summary>
+                /// The specific information about the product
+                /// </summary>
+                public List<ProdConfiguration> prodConfiguration { get; set; }
+
+                /// <summary>
+                /// List of place/addresses that are associated to the qualified products
+                /// </summary>
+                public List<Place> place { get; set; }
+
+                [Serializable]
+                public class ProdConfiguration
+                {
+                    /// <summary>
+                    /// List of the different wireless the address is capable, IE 4g and/or 5g
+                    /// </summary>
+                    public List<FixedWirelessCapable> fixedWirelessCapable { get; set; }
+
+                    /// <summary>
+                    /// List of the 4g Speeds
+                    /// </summary>
+                    [JsonProperty("4GAvailableSpeeds")]
+                    public List<AvailableSpeed> _4GAvailableSpeeds { get; set; }
+
+                    /// <summary>
+                    /// List of the 5g speeds
+                    /// </summary>
+                    [JsonProperty("5GCbandAvailableSpeeds")]
+                    public List<AvailableSpeed> _5GCbandAvailableSpeeds { get; set; }
+
+                    /// <summary>
+                    /// Different bands available
+                    /// </summary>
+                    [Serializable]
+                    public class FixedWirelessCapable
+                    {
+                        /// <summary>
+                        /// 4g or 5g
+                        /// </summary>
+                        public string value { get; set; }
+                    }
+
+                    /// <summary>
+                    /// The actual speeds
+                    /// </summary>
+                    [Serializable]
+                    public class AvailableSpeed
+                    {
+                        /// <summary>
+                        /// 10 Mbps, 200 Mbps etc.
+                        /// </summary>
+                        public string value { get; set; }
+                    }
+                }
+
+                /// <summary>
+                /// The place information wrapper for the address
+                /// </summary>
+                [Serializable]
+                public class Place
+                {
+                    /// <summary>
+                    /// installationAddress
+                    /// </summary>
+                    public string role { get; set; }
+
+                    /// <summary>
+                    /// State of the request, IE: done
+                    /// </summary>
+                    public string state { get; set; }
+
+                    /// <summary>
+                    /// Wether the place was qualified or not
+                    /// </summary>
+                    public string qualificationItemResult { get; set; }
+                    public GeographicAddress geographicAddress { get; set; }
+                    public string uspsAddress { get; set; }
+                    public bool returnAllSublocs { get; set; }
+                    public bool fromTypeAhead { get; set; }
+
+                    [Serializable]
+                    public class GeographicAddress
+                    {
+                        public string addressId { get; set; }
+                        public string houseNumber { get; set; }
+                        public string houseNumberSuffix { get; set; }
+                        public string streetPrefix { get; set; }
+                        public string streetName { get; set; }
+                        public string streetSuffix { get; set; }
+                        public string thoroughfare { get; set; }
+                        public List<GeographicSubAddress> geographicSubAddress { get; set; }
+                        public List<GeographicLocation> geographicLocation { get; set; }
+                        public string city { get; set; }
+                        public string zipCode { get; set; }
+                        public string country { get; set; }
+                        public string stateOrProvince { get; set; }
+
+                        [Serializable]
+                        public class GeographicSubAddress
+                        {
+                            public string addressId { get; set; }
+                            public string subUnitType { get; set; }
+                            public string subUnitValue { get; set; }
+                            public string levelType { get; set; }
+                            public string levelNumber { get; set; }
+                            public string structureType { get; set; }
+                            public string structureValue { get; set; }
+                        }
+
+                        [Serializable]
+                        public class GeographicLocation
+                        {
+                            public List<Geometry> geometry { get; set; }
+
+                            [Serializable]
+                            public class Geometry
+                            {
+                                public string latitude { get; set; }
+                                public string longitude { get; set; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #endregion
 }

@@ -522,6 +522,17 @@
             The NetworkIntelligenceApiV6Location class represents the location information used in the network intelligence API version 6.
             </summary>
         </member>
+        <member name="M:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.#ctor">
+            <summary>
+            Default constructor
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.#ctor(DomainQE.Models.Location_DB)">
+            <summary>
+            Constructor to load a Location_DB object accordingly
+            </summary>
+            <param name="location"></param>
+        </member>
         <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Street">
             <summary>
             Gets or sets the Street property. This property represents the street of the location, e.g. Address Line 1.
@@ -1458,6 +1469,11 @@
             <value>
             The product associated with the quote request.
             </value>
+        </member>
+        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Location">
+            <summary>
+            The Location for the Service Request containing Address information
+            </summary>
         </member>
         <member name="T:EventBus.Messages.Events.ServiceAvailabilityResponseEvent">
             <summary>

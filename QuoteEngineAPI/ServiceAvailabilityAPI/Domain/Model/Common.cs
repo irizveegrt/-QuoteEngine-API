@@ -205,7 +205,17 @@ namespace Domain.Model
         /// <summary>
         /// Represents a request for a Windstream prequalification.
         /// </summary>
-        WindstreamPrequal = 12
+        WindstreamPrequal = 12,
+
+        /// <summary>
+        /// The Mobility Gateway API used to Prequal Wireless Broadband
+        /// </summary>
+        MobilityGateway = 13,
+
+        /// <summary>
+        /// The Verizon FWA API for Wireless BB Prequal
+        /// </summary>
+        VerizonFWA = 14
     }
 
     /// <summary>

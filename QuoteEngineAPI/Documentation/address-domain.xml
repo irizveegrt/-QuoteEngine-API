@@ -308,6 +308,11 @@
             An object of type VerizonAPI representing the configuration for the Verizon API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonFWAAPIConfig">
+            <summary>
+            For Verizon FWA (Wireless Broadband) prequalification
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration.VerizonAPI">
             <summary>
             The VerizonAPI class is used to set and get the configuration details for the Verizon API.
@@ -1484,6 +1489,16 @@
             Represents a request for a Windstream prequalification.
             </summary>
         </member>
+        <member name="F:Domain.Model.ServiceRequestType.MobilityGateway">
+            <summary>
+            The Mobility Gateway API used to Prequal Wireless Broadband
+            </summary>
+        </member>
+        <member name="F:Domain.Model.ServiceRequestType.VerizonFWA">
+            <summary>
+            The Verizon FWA API for Wireless BB Prequal
+            </summary>
+        </member>
         <member name="T:Domain.Model.InternalSourceType">
             <summary>
             Enum representing the internal source type. This is used to identify the source of the quote, whether it's from PIM or CMS.
@@ -1669,6 +1684,16 @@
         <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteProductAlias">
             <summary>
             Gets or sets the Granite product alias.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteSpeed">
+            <summary>
+            Represents the Speed, IE 50. The Units are in GraniteSpeedUnits
+            </summary>
+        </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteSpeedUnit">
+            <summary>
+            The Speed Unit for Granite Speed, IE MBPS - Granite Speed + Granite Speed Unit = 50 MBPS
             </summary>
         </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Market">
@@ -2750,6 +2775,186 @@
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.AddressInput.zipCode">
             <summary>
             Gets or sets the zip code.
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty">
+            <summary>
+            The Company related information specific to Granite
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty.id">
+            <summary>
+            ID of the related Company: GIM
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty.name">
+            <summary>
+            Granite
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty.role">
+            <summary>
+            Company or Acna
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest">
+            <summary>
+            Represents a prequalification request for FWA to Verizon.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.messageId">
+            <summary>
+            Message ID for the Verizon Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.externalId">
+            <summary>
+            External ID - Granite Quote Location Product ID
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.productOfferingQualificationDateTime">
+            <summary>
+            The Date Time of the Product Offering Qualification Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.description">
+            <summary>
+            Qualification for WIRELESSACCESS Product Offering
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.provideUnavailabilityReason">
+            <summary>
+            True will tell the Verizon API to specifiy why an offering is unavailable
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.productOfferingQualificationItem">
+            <summary>
+            The Network and Location Inputs for the Verizon FWA API Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.relatedParty">
+            <summary>
+            The Company related info specific to Granite
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.originIndicator">
+            <summary>
+            B2B
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.product">
+            <summary>
+            The product information, IE: FWA
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem">
+            <summary>
+            Wrapper class for the type of product network and location qualification inputs
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.name">
+            <summary>
+            The Product Name: FWA
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.place">
+            <summary>
+            List of Place/Locations to send to Verizon FWA for prequalification
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place">
+            <summary>
+            The Place/Location class containing address info etc
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.role">
+            <summary>
+            installationAddress
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.geographicAddress">
+            <summary>
+            Contains the address information etc
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.uspsAddress">
+            <summary>
+            Standardized Address on one line IE: 61 Siberts Old River Road, Avery, Idaho 83802
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress">
+            <summary>
+            Class containg the geographic address info, house number, streen name etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.newAddress">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.houseNumber">
+            <summary>
+            The street/house number IE: 35
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.streetName">
+            <summary>
+            Name of the street IE: Maple
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.thoroughfare">
+            <summary>
+            The type of thoroughfare IE: RD, AVE, ST, PKWY etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.geographicSubAddress">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.city">
+            <summary>
+            The city for the address IE: Boston
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.stateOrProvince">
+            <summary>
+            State or Provincal Code IE: MA, BC etc
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.zipCode">
+            <summary>
+            The Zip or Postal Code
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.country">
+            <summary>
+            USA or CA
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.GeographicSubAddress">
+            <summary>
+            Sub address info like STE or BLDING info etc
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.Product">
+            <summary>
+            The Product wrapper class with ID and Name
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.Product.id">
+            <summary>
+            FWA
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.Product.name">
+            <summary>
+            FWA
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Att">
@@ -4322,7 +4527,132 @@
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.MobilityGatewayResponse">
             <summary>
-            MobilityGatewayResponse is used to store and manage the respose received from the Confluence API aka GEMM Api
+            MobilityGatewayResponse is used to store and manage the respose received from the GEMM Api
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.messageId">
+            <summary>
+            Message ID for the Verizon Request - From the Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.externalId">
+            <summary>
+            External ID - Granite Quote Location Product ID - From the Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.productOfferingQualificationDate">
+            <summary>
+            The Date Time of the Product Offering Qualification Request - From the Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.description">
+            <summary>
+            Qualification for WIRELESSACCESS Product Offering - From the Request
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.state">
+            <summary>
+            What state the request is in, IE: done
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.qualificationResult">
+            <summary>
+            Wether the address is qualified
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.productOfferingQualificationItem">
+            <summary>
+            List of product offering prequalification results
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.relatedParty">
+            <summary>
+            List of Company Information - From the Request
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem">
+            <summary>
+            Wrapper class for the product offering prequalification results
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.qualificationItemResult">
+            <summary>
+            Wether the address was qualified for a product
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.productOffering">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.product">
+            <summary>
+            The Product wrapper class with product qualification information
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.prodConfiguration">
+            <summary>
+            The specific information about the product
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.place">
+            <summary>
+            List of place/addresses that are associated to the qualified products
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.fixedWirelessCapable">
+            <summary>
+            List of the different wireless the address is capable, IE 4g and/or 5g
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration._4GAvailableSpeeds">
+            <summary>
+            List of the 4g Speeds
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration._5GCbandAvailableSpeeds">
+            <summary>
+            List of the 5g speeds
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable">
+            <summary>
+            Different bands available
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable.value">
+            <summary>
+            4g or 5g
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed">
+            <summary>
+            The actual speeds
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed.value">
+            <summary>
+            10 Mbps, 200 Mbps etc.
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place">
+            <summary>
+            The place information wrapper for the address
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.role">
+            <summary>
+            installationAddress
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.state">
+            <summary>
+            State of the request, IE: done
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.qualificationItemResult">
+            <summary>
+            Wether the place was qualified or not
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto">
@@ -5182,7 +5512,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs during the operation.</exception>
             <exception cref="T:System.Exception">Thrown when an exception occurs during the operation.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetConnected2FiberResponse(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetPIMDetails(System.Int32)">
             <summary>
             Asynchronously retrieves a list of Connected2FiberResponseDto objects based on the provided quoteRequestLocationProductId.
             </summary>
@@ -5676,6 +6006,13 @@
             The stored procedure used is "Serviceability.SaveTelusPrequalResponse".
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonFWAResponse(System.Data.DataTable)">
+            <summary>
+            Saves the Verizon FWA response to the SQL Database
+            </summary>
+            <param name="VerizonFWAPrequalResponse"></param>
+            <returns>A bool representing if the save was successful or not</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.TelusTable">
             <summary>
             Creates and initializes a new DataTable with the structure required for storing Telus response data.
@@ -5691,6 +6028,12 @@
             The DataTable created by this method is typically used to aggregate data before it is persisted to a database
             or used for further processing.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonFWATable">
+            <summary>
+            Returns the Data table for the Verizon FWA Database Save
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.ComcastTable">
             <summary>
@@ -6230,7 +6573,7 @@
             <summary>
             Asynchronously updates the status of a quote detail in the database using a stored procedure.
             </summary>
-            <param name="quoteid">The unique identifier of the quote detail to be updated.</param>
+            <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>
             <param name="status">The new status to be set for the quote detail.</param>
             <remarks>
             This method performs the following steps:

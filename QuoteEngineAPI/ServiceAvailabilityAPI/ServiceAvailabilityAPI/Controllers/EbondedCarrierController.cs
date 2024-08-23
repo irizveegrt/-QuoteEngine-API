@@ -1,6 +1,4 @@
 ﻿#region Using
-using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -11,22 +9,8 @@ using Domain.Configuration;
 using ServiceAvailabilityAPI.Models;
 using EbondedCarrier.Services;
 using ServiceAvailabilityAPI.Services;
-using QE.Business.Entities;
-using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 using NAPService;
-using System.ServiceModel;
-using System.Data;
-using Newtonsoft.Json;
-using System.Text;
-using System.Collections.Specialized;
-using System.Net;
-using System.Net.Http;
 using ServiceAvailabilityAPI.Handlers;
-using System.Net.Http.Headers;
-using System.Linq;
-using NetworkIntelligence.Services;
-using Domain.Model;
-using ServiceAvailabilityAPI.Model;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -173,7 +157,6 @@ namespace ServiceAvailabilityAPI.Controllers
 
             _logger.LogInformation("EbondedCarrierController:Verizon ", result);
 
-
             return result;
         }
 
@@ -285,59 +268,76 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("MobilityGateway")]
-        public async Task<EbondedCarrierResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request)
+        public async Task<MobilityEbondedResponse> MobilityGatewayAPIQuery(ConnectedToFiberBroadbandEvent request, string carrierKey)
         {
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", request.QuoteRequestLocationProductIds.ToString());
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryMobilityGateway(request.Locations, request.QuoteRequestLocationProductIds[0]);
+            MobilityEbondedResponse result = await _ebondedCarrierService.QueryMobilityGateway(request.Locations, request.QuoteRequestLocationProductIds[0], carrierKey);
 
             _logger.LogInformation("EbondedCarrierController: Mobility Gateway ", result);
 
             return result;
         }
 
-
-       /* [HttpPost("BB Pim Call")]
-        public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+        /// <summary>
+        /// Queries the Verizon FWA API for Wireless BB Prequal Check
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("VerizonFWA")]
+        public async Task<VerizonFWAEbondedResponse> VerizonFWAQuery(ConnectedToFiberBroadbandEvent request)
         {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierController: Verizon FWA  ", request.QuoteRequestLocationProductIds.ToString());
 
-            PimResponse _pimResponse = null;
+            VerizonFWAEbondedResponse result = await _ebondedCarrierService.QueryVerizonFWA(request.Locations, request.QuoteRequestLocationProductIds[0]);
 
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierController: Verizon FWA  ", result);
 
-            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
-            {
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
-                {
-                    if (dto.GraniteVendor.ToUpper() == "ATT")
-                    {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
-                            "Standard",
-                            "USD",
-                            quoteRequestLocationProductId,
-                            dto, 
-                            _listPimSearchRecord,
-                            false
-                        );
-                    }
-                    else
-                    {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
-                            "Standard",
-                            "USD",
-                            quoteRequestLocationProductId,
-                            dto,
-                            _listPimSearchRecord
-                        );
-                    }
-                }
-            }
+            return result;
+        }
 
-            return _pimResponse;
-        }*/
+
+        /* [HttpPost("BB Pim Call")]
+         public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
+         {
+             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId -{0} ", quoteRequestLocationProductId);
+
+             PimResponse _pimResponse = null;
+
+             var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+
+             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+             {
+                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                 {
+                     if (dto.GraniteVendor.ToUpper() == "ATT")
+                     {
+                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                         _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                             "Standard",
+                             "USD",
+                             quoteRequestLocationProductId,
+                             dto, 
+                             _listPimSearchRecord,
+                             false
+                         );
+                     }
+                     else
+                     {
+                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                         _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                             "Standard",
+                             "USD",
+                             quoteRequestLocationProductId,
+                             dto,
+                             _listPimSearchRecord
+                         );
+                     }
+                 }
+             }
+
+             return _pimResponse;
+         }*/
 
     }
 }

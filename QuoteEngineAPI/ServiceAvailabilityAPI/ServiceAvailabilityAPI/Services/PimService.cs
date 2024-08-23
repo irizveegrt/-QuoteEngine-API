@@ -18,8 +18,6 @@ using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
 using Domain.Repositories;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using System.Reflection;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -1127,7 +1125,7 @@ namespace ServiceAvailabilityAPI.Services
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (isEpik && _connectFiberResponseList.Any(x =>
                     x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
@@ -1491,7 +1489,7 @@ namespace ServiceAvailabilityAPI.Services
                                     listPimSearch.Add(new PimSearch()
                                     {
                                         CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                        ProductFamily = "Access", // Bug 74466 "BROADBAND",
+                                        ProductFamily = "Access", 
                                         ProductType = "Professional Service",
                                         ProductGroup = "MANAGED SERVICE",
                                         AccessType = "ACCESS REMEDIATION",
@@ -2867,7 +2865,7 @@ namespace ServiceAvailabilityAPI.Services
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
@@ -3873,7 +3871,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-               // var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+               // var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
                 List<PimSearch> _pimSearchList = new();
 
@@ -6692,8 +6690,10 @@ namespace ServiceAvailabilityAPI.Services
 
                 }
 
-                void AddWirelessBBPlan(string _MobilityPlan)
+                async Task<bool> AddWirelessBBPlan(string _MobilityPlan, bool prequalCheck = false)
                 {
+                    List<Connected2FiberResponseDto> wirelessBBPrequalDetails = prequalCheck ? await _broadbandRepository.GetPIMDetails(product.QuoteRequestLocationProductId) : null;
+
                     string _dataPlan = _MobilityPlan.Contains("Unlimited", StringComparison.InvariantCultureIgnoreCase) ? "UNLIMITED"
                         : _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "STANDBY"
                         : String.Empty;
@@ -6719,8 +6719,42 @@ namespace ServiceAvailabilityAPI.Services
                         string downloadSpeed = match.Groups[1].Value;
                         string uploadSpeed = match.Groups[2].Value;
                         string outUnit = string.Empty;
-                        downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(downloadSpeed, out outUnit));
-                        uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(uploadSpeed, out outUnit));
+
+                        if (wirelessBBPrequalDetails != null && wirelessBBPrequalDetails.Count > 0)
+                        {
+                            // Find by exact speed first
+                            var exactSpeedRecord = wirelessBBPrequalDetails.Where(s => 
+                                StringHelper.CompareString(downloadSpeed, s.GraniteSpeed, ComparisonType.Equals) && 
+                                StringHelper.CompareString(uploadSpeed, s.GraniteSpeed, ComparisonType.Equals)
+                            ).FirstOrDefault();
+
+                            if (exactSpeedRecord != null)
+                            {
+                                downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(exactSpeedRecord.GraniteSpeed, out outUnit));
+                                uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(exactSpeedRecord.GraniteSpeed, out outUnit));
+                            }
+                            else
+                            {
+                                // If the exact speed isn't available, select the highest closest speed.
+                                var recordsBySpeed = wirelessBBPrequalDetails.Where(s => 
+                                    int.Parse(downloadSpeed) >= int.Parse(s.GraniteSpeed)
+                                ).OrderByDescending(x => x.GraniteSpeed).ToList();
+
+                                var closestWirelessBBSpeed = recordsBySpeed.FirstOrDefault();
+
+                                if (closestWirelessBBSpeed != null)
+                                {
+                                    downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed, out outUnit));
+                                    uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed, out outUnit));
+                                }
+                            }                            
+                        }
+                        else
+                        {
+                            downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(downloadSpeed, out outUnit));
+                            uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(uploadSpeed, out outUnit));
+                        }
+                        
                     }
 
                     _pimSearchList.Add(new PimSearch()
@@ -6736,17 +6770,30 @@ namespace ServiceAvailabilityAPI.Services
                         UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps,
                         ContractTerm = _MobilityPlan.Contains("STANDBY", StringComparison.InvariantCultureIgnoreCase) ? "MTM" : _term,
                     });
-                }
 
+                    return true;
+                }
+                
                 if (product.AccessType.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    bool prequalCheck = false;
                     if (product.MobilityPlan != null)
                     {
-                        AddWirelessBBPlan(product.MobilityPlan);
+                        if (StringHelper.CompareString(product.SimCarrierName, "Verizon", ComparisonType.Contains))
+                        {
+                            prequalCheck = true;
+                        }
+
+                        await AddWirelessBBPlan(product.MobilityPlan, prequalCheck);
                     }
                     if (product.SecondarySIM != null)
                     {
-                        AddWirelessBBPlan(product.SecondarySIM);
+                        if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains))
+                        {
+                            prequalCheck = true;
+                        }
+
+                        await AddWirelessBBPlan(product.SecondarySIM, prequalCheck);
                     }
                 }
                 else
@@ -7484,7 +7531,7 @@ namespace ServiceAvailabilityAPI.Services
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
