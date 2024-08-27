@@ -2084,7 +2084,7 @@ namespace EbondedCarrier.Services
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (DEE5570B-8FAA-4367-8174-800AC8FA21CE) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (87b06e17-ea91-4d7e-88f1-f7b5e6cc5abc) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
                 //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -2096,7 +2096,7 @@ namespace EbondedCarrier.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (4F0B3FB5-9E20-4269-9211-4D78B11216E7) Exception: {ex.Message}");
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (f73762c9-63f0-4bd0-bb19-625150b71a46) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
                 //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
@@ -2187,7 +2187,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (DEE5570B-8FAA-4367-8174-800AC8FA21CE) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = null;
@@ -2199,7 +2199,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4F0B3FB5-9E20-4269-9211-4D78B11216E7) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = null;
@@ -2419,6 +2419,12 @@ namespace EbondedCarrier.Services
         public async Task<Verizon.FWAPrequalRequest> VerizonFWARequestMapper(int quoteRequestLocationProductId)
         {
             StandardizedAddress location = await _quoteRepository.GetStandardizedAddress(quoteRequestLocationProductId);
+
+            if (location == null)
+            {
+                throw new NullReferenceException($"Standardized address for Quote Location Product ID {quoteRequestLocationProductId} was null. Could not map the Verizon FWA Request.");
+            }
+
             string throughFare = "";
             var zipList = location.ZipCode.Split("-", StringSplitOptions.TrimEntries);
             string zip = location.ZipCode;
