@@ -7597,13 +7597,12 @@
              <returns>A Task representing the asynchronous operation.</returns>
              <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.QueryMobilityPrequal(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.QueryMobilityPrequal(System.Int32,System.String)">
             <summary>
             Queries the Mobility Gateway API (TBD) and the appriopriate Vendor Wireless BB API. VZW is the only implemented Wireless BB API currently
             </summary>
             <param name="quoteLocationProductId">The Quote Request Location Product ID</param>
             <param name="carrierKey">The 3-5 character carrier string, IE: VZW for Verizon</param>
-            <param name="location">The location containing address information used to prequalify the mobility wireless bb quote</param>
             <returns>A bool representing if the task was successful</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer})">
@@ -35188,11 +35187,10 @@
             <param name="_carrierKey">The 3-5 Digit Carrier Key</param>
             <returns></returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonFWA(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonFWA(System.Int32)">
             <summary>
             Interacts with the Verizon FWA API for Wireless Broadband Prequal Check. The Verizon API returns 4g or 5g qualified and at what respective speeds.
             </summary>
-            <param name="location"></param>
             <param name="quoteRequestLocationProductId"></param>
             <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
         </member>
@@ -35266,11 +35264,10 @@
             <param name="quotelocationID">An integer representing the quote location ID.</param>
             <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWARequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWARequestMapper(System.Int32)">
             <summary>
             Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
             </summary>
-            <param name="location"></param>
             <param name="quoteRequestLocationProductId"></param>
             <returns>The mapped version of the FWA Prequal Request</returns>
         </member>

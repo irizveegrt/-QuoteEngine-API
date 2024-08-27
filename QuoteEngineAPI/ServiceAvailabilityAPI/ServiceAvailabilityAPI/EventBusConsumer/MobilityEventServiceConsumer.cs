@@ -121,7 +121,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Broadband", ComparisonType.Contains)
                 )
                 {
-                    isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW", new NetworkIntelligenceApiV6Location(context.Message.Location));
+                    isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
                 }
 
                 PimResponse _pimResponse = null;
@@ -186,9 +186,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         /// <param name="quoteLocationProductId">The Quote Request Location Product ID</param>
         /// <param name="carrierKey">The 3-5 character carrier string, IE: VZW for Verizon</param>
-        /// <param name="location">The location containing address information used to prequalify the mobility wireless bb quote</param>
         /// <returns>A bool representing if the task was successful</returns>
-        protected async Task<bool> QueryMobilityPrequal(int quoteLocationProductId, string carrierKey, NetworkIntelligenceApiV6Location location)
+        protected async Task<bool> QueryMobilityPrequal(int quoteLocationProductId, string carrierKey)
         {
             // VZW implemented in Gateway API: Pending details on how to handle callbacks for VZW in Gateway API.
             //MobilityEbondedResponse mobilityResponse = await _ebondedCarrierService.QueryMobilityGateway(location, quoteLocationProductId, carrierKey);
@@ -196,7 +195,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 if (carrierKey == "VZW")
                 {
-                    VerizonFWAEbondedResponse verizonFWAResponse = await _ebondedCarrierService.QueryVerizonFWA(location, quoteLocationProductId);
+                    VerizonFWAEbondedResponse verizonFWAResponse = await _ebondedCarrierService.QueryVerizonFWA(quoteLocationProductId);
                     var verizonMappedResponse = _ebondedCarrierService.VerizonFWAResponseMapper(verizonFWAResponse.PrequalResponse, verizonFWAResponse.RequestId, quoteLocationProductId);
                     DataTable verizonFWADataTable = verizonMappedResponse.verizonTable;
                     bool isQualified = verizonMappedResponse.qualified;

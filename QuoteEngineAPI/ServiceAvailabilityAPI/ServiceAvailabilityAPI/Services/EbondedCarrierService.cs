@@ -2113,10 +2113,9 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Interacts with the Verizon FWA API for Wireless Broadband Prequal Check. The Verizon API returns 4g or 5g qualified and at what respective speeds.
         /// </summary>
-        /// <param name="location"></param>
         /// <param name="quoteRequestLocationProductId"></param>
         /// <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
-        public async Task<VerizonFWAEbondedResponse> QueryVerizonFWA(Location location, int quoteRequestLocationProductId)
+        public async Task<VerizonFWAEbondedResponse> QueryVerizonFWA(int quoteRequestLocationProductId)
         {
             VerizonFWAEbondedResponse dto = null;
             _logger.LogInformation("EbondedCarrierService:QueryMobilityGateway - " + quoteRequestLocationProductId);
@@ -2129,7 +2128,7 @@ namespace EbondedCarrier.Services
                 Verizon.FWAPrequalRequest verizonPrequalRequest = new Verizon.FWAPrequalRequest();
 
                 //map verizon request
-                verizonPrequalRequest = VerizonFWARequestMapper(location, quoteRequestLocationProductId);
+                verizonPrequalRequest = await VerizonFWARequestMapper(quoteRequestLocationProductId);
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
@@ -2415,12 +2414,29 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
         /// </summary>
-        /// <param name="location"></param>
         /// <param name="quoteRequestLocationProductId"></param>
         /// <returns>The mapped version of the FWA Prequal Request</returns>
-        public Verizon.FWAPrequalRequest VerizonFWARequestMapper(NetworkIntelligenceApiV6Location location, int quoteRequestLocationProductId)
+        public async Task<Verizon.FWAPrequalRequest> VerizonFWARequestMapper(int quoteRequestLocationProductId)
         {
-            // TODO: Get MD Standardized from sproc
+            StandardizedAddress location = await _quoteRepository.GetStandardizedAddress(quoteRequestLocationProductId);
+            string throughFare = "";
+            var zipList = location.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+            string zip = location.ZipCode;
+
+            if (!string.IsNullOrEmpty(location.StreetSuffix))
+            {
+                throughFare = location.StreetSuffix;
+            }
+            else if (!string.IsNullOrEmpty(location.PostDirection))
+            {
+                throughFare = location.PostDirection;
+            }
+
+            if (zipList != null && zipList.Count() > 0)
+            {
+                zip = zipList.FirstOrDefault();
+            }
+
             Verizon.FWAPrequalRequest fwaRequest = new Verizon.FWAPrequalRequest
             {
                 messageId = "JSBTSTGIMFWA" + quoteRequestLocationProductId.ToString("D5"),
@@ -2441,9 +2457,9 @@ namespace EbondedCarrier.Services
                                 geographicAddress = new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress
                                 {
                                     newAddress = "N",
-                                    houseNumber = location.Street.Split(' ')[0], // Assuming house number is the first part of the street
-                                    streetName = string.Join(" ", location.Street.Split(' ').Skip(1)), // Assuming the rest is the street name
-                                    thoroughfare = "",
+                                    houseNumber = location.HouseNumber,
+                                    thoroughfare = throughFare,
+                                    streetName = location.StreetName,
                                     geographicSubAddress = new List<Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.GeographicSubAddress>
                                     {
                                         new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.GeographicSubAddress
@@ -2459,10 +2475,10 @@ namespace EbondedCarrier.Services
                                     },
                                     city = location.City,
                                     stateOrProvince = location.State,
-                                    zipCode = location.Zip,
+                                    zipCode = zip,
                                     country = location.Country
                                 },
-                                uspsAddress = location.Street
+                                uspsAddress = location.Address1
                             }
                         }
                     }
@@ -2477,9 +2493,9 @@ namespace EbondedCarrier.Services
                     },
                     new Verizon.RelatedParty
                     {
-                        role = "Acna",
                         id = "GIM",
-                        name = "Granite"
+                        name = "Granite",
+                        role = "Acna"
                     }
                 },
                 originIndicator = "B2B",

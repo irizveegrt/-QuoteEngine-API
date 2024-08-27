@@ -289,7 +289,7 @@ namespace ServiceAvailabilityAPI.Controllers
         {
             _logger.LogInformation("EbondedCarrierController: Verizon FWA  ", request.QuoteRequestLocationProductIds.ToString());
 
-            VerizonFWAEbondedResponse result = await _ebondedCarrierService.QueryVerizonFWA(request.Locations, request.QuoteRequestLocationProductIds[0]);
+            VerizonFWAEbondedResponse result = await _ebondedCarrierService.QueryVerizonFWA(request.QuoteRequestLocationProductIds[0]);
 
             _logger.LogInformation("EbondedCarrierController: Verizon FWA  ", result);
 

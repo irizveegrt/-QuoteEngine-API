@@ -1957,6 +1957,124 @@
             The cost of the product.
             </summary>
         </member>
+        <member name="T:Domain.Model.StandardizedAddress">
+            <summary>
+            Represents a standardized address as provided by Melissa Data address standardization.
+            This class contains detailed address information including street, city, state, and country details.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.Address1">
+            <summary>
+            Gets or sets the primary address line.
+            </summary>
+            <value>
+            The primary address line, typically including the house number and street name.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.Address2">
+            <summary>
+            Gets or sets the secondary address line.
+            </summary>
+            <value>
+            The secondary address line, typically used for apartment, suite, or unit numbers.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.City">
+            <summary>
+            Gets or sets the city of the address.
+            </summary>
+            <value>
+            The city where the address is located.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.State">
+            <summary>
+            Gets or sets the state of the address.
+            </summary>
+            <value>
+            The state where the address is located.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.ZipCode">
+            <summary>
+            Gets or sets the ZIP code of the address.
+            </summary>
+            <value>
+            The ZIP code for the address.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.Country">
+            <summary>
+            Gets or sets the country code of the address.
+            </summary>
+            <value>
+            The country code where the address is located.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.CountryName">
+            <summary>
+            Gets or sets the full country name of the address.
+            </summary>
+            <value>
+            The full name of the country where the address is located.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.HouseNumber">
+            <summary>
+            Gets or sets the house number of the address.
+            </summary>
+            <value>
+            The house number of the address.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.StreetName">
+            <summary>
+            Gets or sets the street name of the address.
+            </summary>
+            <value>
+            The street name of the address.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.StreetSuffix">
+            <summary>
+            Gets or sets the street suffix of the address.
+            </summary>
+            <value>
+            The street suffix, such as "Ave", "Blvd", etc.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.PreDirection">
+            <summary>
+            Gets or sets the pre-direction of the street.
+            </summary>
+            <value>
+            The pre-direction of the street, such as "N", "S", "E", "W".
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.PostDirection">
+            <summary>
+            Gets or sets the post-direction of the street.
+            </summary>
+            <value>
+            The post-direction of the street, such as "N", "S", "E", "W".
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.SuiteName">
+            <summary>
+            Gets or sets the suite name of the address.
+            </summary>
+            <value>
+            The suite name, such as "Apt", "Suite", etc.
+            </value>
+        </member>
+        <member name="P:Domain.Model.StandardizedAddress.SuiteNumber">
+            <summary>
+            Gets or sets the suite number of the address.
+            </summary>
+            <value>
+            The suite number of the address.
+            </value>
+        </member>
         <member name="T:Domain.SAModel.ServiceAvailabilityResponse">
             <summary>
             The ServiceAvailabilityResponse class represents the response from the service availability check.
@@ -6567,6 +6685,20 @@
             This function connects to the database using the QuotingConnectionString and executes the "Quoting.Quote.GetQuoteByLocationProductId" stored procedure.
             The stored procedure takes several input parameters and two output parameters for error information and return code.
             The function then processes the results and constructs a QuoteServicableDB object with the relevant information.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetStandardizedAddress(System.Int32)">
+            <summary>
+            Asynchronously retrieves a standardized address for a given quote location product ID.
+            This method calls a stored procedure in the database to fetch the standardized address details.
+            </summary>
+            <param name="quoteLocationProductId">The ID of the quote location product for which the standardized address is to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains the <see cref="T:Domain.Model.StandardizedAddress"/> object if found; otherwise, null.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddress" in the database.
+            The stored procedure is expected to return a standardized address based on the provided quote location product ID.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.UpdateQuoteDetailStatus(System.Int32,System.String)">
