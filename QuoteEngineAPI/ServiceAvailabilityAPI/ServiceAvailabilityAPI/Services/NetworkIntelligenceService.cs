@@ -854,42 +854,74 @@ namespace NetworkIntelligence.Services
 
         public async Task<bool> ProcessBroadbandUpdate(UpdateBroadbandEvent updateEvent)
         {
-            // Get from
-            foreach (var location in updateEvent.QuoteRequestLocations)
+            try
             {
-                foreach (var locationProduct in location.QuoteRequestLocationProducts)
+                foreach (var location in updateEvent.QuoteRequestLocations)
                 {
-                    await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
-                    // GET PIM DETAILS FOR UPDATE QUOTE
-                    var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
-                        int.Parse(locationProduct.QuoteLocationProductID), 
-                        locationProduct.Vendor,
-                        decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0]),
-                        decimal.Parse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
-                    );
-
-                    foreach (var details in pimDetails)
+                    foreach (var locationProduct in location.QuoteRequestLocationProducts)
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
-
-                        var pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
-                            details.BusinessUnit, 
-                            details.CurrencyType,
-                            details.QuoteLocationProductID,
-                            details,
-                            _listPimSearchRecord,
-                            false,
-                            true
+                        await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
+                        // GET PIM DETAILS FOR UPDATE QUOTE
+                        var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
+                            int.Parse(locationProduct.QuoteLocationProductID),
+                            locationProduct.Vendor,
+                            decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0]),
+                            decimal.Parse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
                         );
 
-                        if ( pimResponse != null )
+                        foreach (var details in pimDetails)
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.CompletedPIM.ToString());
+                            PimResponse pimResponse = null;
+
+                            if (StringHelper.CompareString(details.GraniteVendor, "ATT", ComparisonType.Contains))
+                            {
+                                List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details);
+
+                                pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                                    details.BusinessUnit,
+                                    details.CurrencyType,
+                                    details.QuoteLocationProductID,
+                                    details,
+                                    _listPimSearchRecord,
+                                    false,
+                                    true
+                                );
+                            } 
+                            else
+                            {
+                                List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
+
+                                pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                                    details.BusinessUnit,
+                                    details.CurrencyType,
+                                    details.QuoteLocationProductID,
+                                    details,
+                                    _listPimSearchRecord,
+                                    false,
+                                    true
+                                );
+                            }                            
+
+                            if (pimResponse != null)
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.CompletedPIM.ToString());
+                            }
                         }
+
                     }
-                    
                 }
             }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (37d2f203-879c-466e-9b26-284b4e329ea4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (4d784282-944b-47f1-8a4c-d21cdb09cfdb) Broadband Unhanlded Exception: {ex.Message}");
+                return false;
+            }
+           
             return true;
         }
 
