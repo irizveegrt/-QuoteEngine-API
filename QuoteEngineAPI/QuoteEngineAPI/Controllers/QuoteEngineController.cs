@@ -410,8 +410,17 @@ namespace QuoteEngineAPI.Controllers
                 } 
                 else
                 {
-                    var broadbandUpdateJob = new UpdateBroadbandEvent();
-                    var diaUpdateJob = new UpdateDIAEvent();
+                    var broadbandUpdateJob = new UpdateBroadbandEvent
+                    {
+                        QuoteRequestID = update.quoteRequestID,
+                        QuoteRequestLocations = new List<UpdateBBLocationIDs>()
+                    };
+
+                    var diaUpdateJob = new UpdateDIAEvent
+                    {
+                        QuoteRequestID = update.quoteRequestID,
+                        QuoteRequestLocations = new List<UpdateDIALocationIDs>()
+                    };
 
                     foreach (var location in update.quoteLocationProducts)
                     {
@@ -430,24 +439,22 @@ namespace QuoteEngineAPI.Controllers
                                 )
                             )
                             {
-                                broadbandUpdateJob.QuoteRequestID = update.quoteRequestID;
-                                broadbandUpdateJob.QuoteRequestLocations = new List<UpdateBBLocationIDs>()
+                                var bbLocation = new UpdateBBLocationIDs
                                 {
-                                    new UpdateBBLocationIDs()
+                                    QuoteLocationID = location.quoteLocationID,
+                                    QuoteRequestLocationProducts = new List<UpdateBBLocationProducts>
                                     {
-                                        QuoteLocationID = location.quoteLocationID,
-                                        QuoteRequestLocationProducts = new List<UpdateBBLocationProducts>()
+                                        new UpdateBBLocationProducts
                                         {
-                                            new UpdateBBLocationProducts()
-                                            {
-                                                QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
-                                                Vendor = locationProduct.updatedVendor.vendor,
-                                                DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
-                                                UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed
-                                            }
+                                            QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
+                                            Vendor = locationProduct.updatedVendor.vendor,
+                                            DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
+                                            UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed
                                         }
                                     }
                                 };
+
+                                broadbandUpdateJob.QuoteRequestLocations.Add(bbLocation);
                             }
                             #endregion
 
@@ -456,39 +463,37 @@ namespace QuoteEngineAPI.Controllers
                                 locationProduct.productType.Equals("DIA", StringComparison.InvariantCultureIgnoreCase) ||
                                 locationProduct.productType.Equals("GSE", StringComparison.InvariantCultureIgnoreCase) ||
                                 locationProduct.productType.Equals("PIP", StringComparison.InvariantCultureIgnoreCase)
-                                )
+                            )
                             {
-                                diaUpdateJob.QuoteRequestID = update.quoteRequestID;
-                                diaUpdateJob.QuoteRequestLocations = new List<UpdateDIALocationIDs>()
-                                { 
-                                    new UpdateDIALocationIDs()
+                                var diaLocation = new UpdateDIALocationIDs
+                                {
+                                    QuoteLocationID = location.quoteLocationID,
+                                    QuoteRequestLocationProducts = new List<UpdateDIALocationProducts>
                                     {
-                                        QuoteLocationID = location.quoteLocationID,
-                                        QuoteRequestLocationProducts = new List<UpdateDIALocationProducts>()
+                                        new UpdateDIALocationProducts
                                         {
-                                            new UpdateDIALocationProducts()
-                                            {
-                                                QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
-                                                Vendor = locationProduct.updatedVendor.vendor,
-                                                DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
-                                                UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed,
-                                                ProductType = locationProduct.productType
-                                            }
+                                            QuoteLocationProductID = locationProduct.graniteQuoteLocationProductID,
+                                            Vendor = locationProduct.updatedVendor.vendor,
+                                            DownloadSpeedInMbps = locationProduct.updatedVendor.downloadSpeed,
+                                            UploadSpeedInMbps = locationProduct.updatedVendor.uploadSpeed,
+                                            ProductType = locationProduct.productType
                                         }
                                     }
                                 };
+
+                                diaUpdateJob.QuoteRequestLocations.Add(diaLocation);
                             }
                             #endregion
                         }
                     }
 
-                    if (broadbandUpdateJob.QuoteRequestLocations?.Count() > 0)
+                    if (broadbandUpdateJob.QuoteRequestLocations?.Count > 0)
                     {
                         var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBUpdateQueue));
                         await provider.Send<UpdateBroadbandEvent>(broadbandUpdateJob);
                     }
 
-                    if (diaUpdateJob.QuoteRequestLocations?.Count() > 0)
+                    if (diaUpdateJob.QuoteRequestLocations?.Count > 0)
                     {
                         var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceDIAUpdateQueue));
                         await provider.Send<UpdateDIAEvent>(diaUpdateJob);

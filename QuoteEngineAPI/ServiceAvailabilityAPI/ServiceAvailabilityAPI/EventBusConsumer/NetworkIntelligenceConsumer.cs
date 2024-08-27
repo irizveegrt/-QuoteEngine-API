@@ -263,20 +263,33 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         public async Task Consume(ConsumeContext<UpdateBroadbandEvent> context)
         {
-            _logger.LogInformation($"Received: {context.Message}");
-
-            var returnEventData = new ServiceAvailabilityResponseEvent()
+            try
             {
-                QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
-                IsUpdateQuote = true
-            };
+                _logger.LogInformation($"Broadband Update Enter: {JsonConvert.SerializeObject(context.Message)}");
 
-            await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
+                var returnEventData = new ServiceAvailabilityResponseEvent()
+                {
+                    QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
+                    IsUpdateQuote = true
+                };
 
-            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-            await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+                await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
 
-            await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                _logger.LogInformation($"Broadband Update Exit: {JsonConvert.SerializeObject(context.Message)}");
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (27fb7576-7ddb-43d5-b2d8-f235c4205687) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (81c06b14-ef3c-49d6-9a2a-f8265cbce961) Broadband Unhanlded Exception: {ex.Message}");
+            }
         }
 
             /// <summary>
