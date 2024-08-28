@@ -1181,7 +1181,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 }
 
-                //Update single status of Broaband from ATT or BB iteself
+                //Update single status of Broaband from ATT or BB itself
                 if (IsNotPIMProcessed)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
@@ -1830,6 +1830,7 @@ namespace ServiceAvailabilityAPI.Services
                             r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
                             r.hasErrors == false
                         ).FirstOrDefault();
+
                         // Remove other MRC
                         if (monthlyRecord != null)
                         {
@@ -2161,6 +2162,8 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
         /// <param name="connectedResponse">The Connected2Fiber response DTO.</param>
         /// <param name="_pimSearchList">The list of PIM search objects.</param>
+        /// <param name="isEpik">Boolean flag to determine how to get MRC when it is Epik Wireline Access</param>
+        /// <param name="isUpdate">Boolean flag for Update Quote, different logic for selecting MRC</param>
         /// <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -2174,7 +2177,8 @@ namespace ServiceAvailabilityAPI.Services
             int quoteRequestLocationProductID,
             Connected2FiberResponseDto connectedResponse,
             List<PimSearch> _pimSearchList,
-            bool isEpik = false
+            bool isEpik = false,
+            bool isUpdate = false
         )
         {
             PimResponse pimResponse = null;
@@ -2250,6 +2254,27 @@ namespace ServiceAvailabilityAPI.Services
                         if (cheapestRecord != null)
                         {
                             pimResponseData.RemoveAll(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
+                        }
+                    }
+                    else if (isUpdate)
+                    {
+                        var monthlyRecord = pimResponseData.Where(r =>
+                            !string.IsNullOrEmpty(r.productType) &&
+                            r.productType.ToUpper() == "SERVICE" &&
+                            r.productDetail2 == "MONTHLY SERVICE" &&
+                            r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
+                            r.hasErrors == false
+                        ).FirstOrDefault();
+
+                        // Remove other MRC
+                        if (monthlyRecord != null)
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE" &&
+                                x.index != monthlyRecord.index
+                            );
                         }
                     }
                     else
@@ -2489,7 +2514,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: true)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
                                 );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
