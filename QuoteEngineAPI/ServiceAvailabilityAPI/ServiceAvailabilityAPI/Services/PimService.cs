@@ -4512,7 +4512,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="searchCode">The product code to search for in the list of product descriptions.</param>
         /// <returns>Returns true if the searchCode is found in any of the product descriptions, otherwise returns false.</returns>
         protected bool IsProductCodeAvailable(List<string> productDesc, string searchCode) =>
-            productDesc.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(searchCode, StringComparer.InvariantCultureIgnoreCase));
+            productDesc.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Any(part => part.Trim().Contains(searchCode, StringComparison.InvariantCultureIgnoreCase)));
 
         /// <summary>
         /// Gets the external ID for a product based on the provided search code and product descriptions.
