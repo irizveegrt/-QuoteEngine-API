@@ -1843,6 +1843,14 @@ namespace ServiceAvailabilityAPI.Services
                                 x.index != monthlyRecord.index
                             );
                         }
+                        else
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE"
+                            );
+                        }
                     }
                     else
                     {
@@ -2276,6 +2284,14 @@ namespace ServiceAvailabilityAPI.Services
                                 x.productType.ToUpper() == "SERVICE" &&
                                 x.productDetail2 == "MONTHLY SERVICE" &&
                                 x.index != monthlyRecord.index
+                            );
+                        }
+                        else
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE"
                             );
                         }
                     }
@@ -6565,7 +6581,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
             {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
+                _vendor = _simCarrierName == "ATT" ? "ATT"
                     : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
                     : _simCarrierName == "TMOBILE" ? "TMOBILE"
                     : _simCarrierName;
