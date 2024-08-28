@@ -245,12 +245,24 @@ namespace ServiceAvailabilityAPI.Controllers
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                            quoteBusinessUnit: quoteBusinessUnit,
+                            quoteCurrencyType: quoteCurrencyType,
+                            quoteRequestLocationProductId, 
+                            dto,
+                            _listPimSearchRecord
+                        );
                     }
                     else
                     {
                         List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
-                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(quoteBusinessUnit: quoteBusinessUnit, quoteCurrencyType: quoteCurrencyType, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                        _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                            quoteBusinessUnit: quoteBusinessUnit, 
+                            quoteCurrencyType: quoteCurrencyType, 
+                            quoteRequestLocationProductId, 
+                            dto, 
+                            _listPimSearchRecord
+                        );
                     }
                 }
             }

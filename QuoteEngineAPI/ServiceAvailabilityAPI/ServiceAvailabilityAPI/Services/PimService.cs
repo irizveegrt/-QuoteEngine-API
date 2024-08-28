@@ -1841,6 +1841,14 @@ namespace ServiceAvailabilityAPI.Services
                                 x.index != monthlyRecord.index
                             );
                         }
+                        else
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE"
+                            );
+                        }
                     }
                     else
                     {
@@ -2274,6 +2282,14 @@ namespace ServiceAvailabilityAPI.Services
                                 x.productType.ToUpper() == "SERVICE" &&
                                 x.productDetail2 == "MONTHLY SERVICE" &&
                                 x.index != monthlyRecord.index
+                            );
+                        }
+                        else
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE"
                             );
                         }
                     }
@@ -4494,7 +4510,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="searchCode">The product code to search for in the list of product descriptions.</param>
         /// <returns>Returns true if the searchCode is found in any of the product descriptions, otherwise returns false.</returns>
         protected bool IsProductCodeAvailable(List<string> productDesc, string searchCode) =>
-            productDesc.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(searchCode, StringComparer.InvariantCultureIgnoreCase));
+            productDesc.Any(p => p.Split("||", StringSplitOptions.TrimEntries).Any(part => part.Trim().Contains(searchCode, StringComparison.InvariantCultureIgnoreCase)));
 
         /// <summary>
         /// Gets the external ID for a product based on the provided search code and product descriptions.
@@ -6563,7 +6579,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
             {
-                _vendor = _simCarrierName == "ATT" ? "EOD"
+                _vendor = _simCarrierName == "ATT" ? "ATT"
                     : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
                     : _simCarrierName == "TMOBILE" ? "TMOBILE"
                     : _simCarrierName;
