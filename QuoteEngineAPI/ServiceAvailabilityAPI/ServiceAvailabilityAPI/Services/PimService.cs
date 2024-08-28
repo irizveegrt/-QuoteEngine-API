@@ -1843,6 +1843,14 @@ namespace ServiceAvailabilityAPI.Services
                                 x.index != monthlyRecord.index
                             );
                         }
+                        else
+                        {
+                            pimResponseData.RemoveAll(x =>
+                                 !string.IsNullOrEmpty(x.productType) &&
+                                x.productType.ToUpper() == "SERVICE" &&
+                                x.productDetail2 == "MONTHLY SERVICE"
+                            );
+                        }
                     }
                     else
                     {
