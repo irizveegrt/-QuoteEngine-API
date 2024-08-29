@@ -56,10 +56,5 @@ namespace EventBus.Messages.Events
         /// The product associated with the quote request.
         /// </value>
         public Product_DB Product = new Product_DB();
-
-        /// <summary>
-        /// The Location for the Service Request containing Address information
-        /// </summary>
-        public Location_DB Location = new Location_DB();
     }
 }

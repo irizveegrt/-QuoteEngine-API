@@ -1470,11 +1470,6 @@
             The product associated with the quote request.
             </value>
         </member>
-        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Location">
-            <summary>
-            The Location for the Service Request containing Address information
-            </summary>
-        </member>
         <member name="T:EventBus.Messages.Events.ServiceAvailabilityResponseEvent">
             <summary>
             Represents a service availability response event. This event is used to respond to a service availability request in the system.

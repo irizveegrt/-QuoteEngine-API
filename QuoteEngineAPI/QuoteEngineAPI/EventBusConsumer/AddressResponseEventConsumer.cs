@@ -778,8 +778,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
-                                    Product = item.product,
-                                    Location = item.location
+                                    Product = item.product
                                 };
 
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceMobilityQueue));
