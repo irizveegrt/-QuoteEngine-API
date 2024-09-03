@@ -6530,11 +6530,15 @@
             <param name="networkIntelligenceService">The service for managing network intelligence.</param>
             <param name="broadbandRepository">The repository for broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent,System.String)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
             </summary>
             <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+            <param name="sourceType">Value should be passed as 'Epik' for prequal logic for COMCAST to only pass for the following results:
+            "Existing Comcast Network at Address"
+            "Comcast Services Identified at Address".
+            This requirment is added as part of US # 116633.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.TelusPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
@@ -34876,11 +34880,12 @@
             <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
             <returns>A boolean value indicating the success of the operation.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
             Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
             </summary>
             <param name="ebondedCarrierEvent">The IBBRequest object containing information required for querying Comcast prequalification.</param>
+            <param name="sourceType">This is for determing the product.</param>
             <returns>
             A Task containing the EbondedCarrierResponse with prequalification information, if successful.
             If unsuccessful, the response will have a PrequalResponse of false and a Status of "failed".

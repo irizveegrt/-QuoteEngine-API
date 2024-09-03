@@ -128,13 +128,14 @@ namespace EbondedCarrier.Services
         /// Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
         /// </summary>
         /// <param name="ebondedCarrierEvent">The IBBRequest object containing information required for querying Comcast prequalification.</param>
+        /// <param name="sourceType">This is for determing the product.</param>
         /// <returns>
         /// A Task containing the EbondedCarrierResponse with prequalification information, if successful.
         /// If unsuccessful, the response will have a PrequalResponse of false and a Status of "failed".
         /// </returns>
         /// <exception cref="NullReferenceException">Thrown when a required field in the input object is null.</exception>
         /// <exception cref="Exception">Thrown when a general exception occurs during the process.</exception>
-        public async Task<EbondedCarrierResponse> QueryComcastPrequal(IBBRequest ebondedCarrierEvent)
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(IBBRequest ebondedCarrierEvent, string sourceType)
         {
             EbondedCarrierResponse dto = null;
             int quoteRequestLocationProductId = 0;
@@ -157,13 +158,9 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
-                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
-                // "productToBeUpdated" should be updated to 'Epik' for prequal logic for COMCAST to only pass for the following results:
-                // "Existing Comcast Network at Address"
-                // "Comcast Services Identified at Address".
-                // This requirment is added as part of US # 116633.
+                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];                
                 
-                dto = await QueryComcastPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId,"productToBeUpdated");
+                dto = await QueryComcastPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId, sourceType);
 
 
             }
