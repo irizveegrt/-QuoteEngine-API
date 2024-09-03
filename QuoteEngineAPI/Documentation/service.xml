@@ -34888,12 +34888,13 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required field in the input object is null.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
             <param name="location">The location object containing address information of the site.</param>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="sourceType">Source Type for determing product.</param>
             <returns>
             A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
             The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
@@ -35185,13 +35186,14 @@
             and vendor.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32,System.String)">
             <summary>
             Maps the Comcast response to a DataTable with the necessary columns and values.
             </summary>
             <param name="comcastResponse">The Comcast response object of type PrequalifyOrderResponseType.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="sourceType">Source Type for determing product.</param>
             <returns>A DataTable containing the mapped Comcast response data.</returns>
             <remarks>
             This function takes a Comcast response object, a request ID, and a quote location product ID as input parameters.
@@ -35200,11 +35202,12 @@
             Finally, it returns the populated DataTable.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.comcastMappedStatus(System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.comcastMappedStatus(System.String,System.String)">
              <summary>
              Maps the given requalResponse to a corresponding status, either "Passed" or "Failed".
              </summary>
              <param name="requalResponse">A string representing the requalification response.</param>
+             <param name="sourceType">sourceType to identify the Product and return response accordingly.</param>
              <returns>A string representing the mapped status, either "Passed" or "Failed".</returns>
              <remarks>
              The function uses a switch expression to map the requalResponse to the appropriate status.

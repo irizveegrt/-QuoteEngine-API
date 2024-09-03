@@ -158,8 +158,12 @@ namespace EbondedCarrier.Services
                 }
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
-
-                dto = await QueryComcastPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                // "productToBeUpdated" should be updated to 'Epik' for prequal logic for COMCAST to only pass for the following results:
+                // "Existing Comcast Network at Address"
+                // "Comcast Services Identified at Address".
+                // This requirment is added as part of US # 116633.
+                
+                dto = await QueryComcastPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId,"productToBeUpdated");
 
 
             }
@@ -189,13 +193,14 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location">The location object containing address information of the site.</param>
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <param name="sourceType">Source Type for determing product.</param>
         /// <returns>
         /// A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
         /// The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
         /// </returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
         /// <exception cref="Exception">Thrown when all retry attempts fail or an unexpected exception occurs.</exception>
-        public async Task<EbondedCarrierResponse> QueryComcastPrequal(Location location, int quoteRequestLocationProductId)
+        public async Task<EbondedCarrierResponse> QueryComcastPrequal(Location location, int quoteRequestLocationProductId, string sourceType)
         {
             EbondedCarrierResponse dto = null;
 
@@ -257,13 +262,13 @@ namespace EbondedCarrier.Services
                 channelFactory.Close();
 
                 // Save Comcast Response
-                if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastResponseMapper(result, requestId, quoteRequestLocationProductId)))
+                if (await _ebondedCarrierRepository.SaveComcastRepsonse(ComcastResponseMapper(result, requestId, quoteRequestLocationProductId, sourceType)))
                 {
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
                     dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
-                    if (comcastMappedStatus(result.orderDetails.siteDetails.prequalResults) == "Passed")
+                    if (comcastMappedStatus(result.orderDetails.siteDetails.prequalResults, sourceType) == "Passed")
                     {
                         dto.Status = "success";
                     }
@@ -2152,6 +2157,7 @@ namespace EbondedCarrier.Services
         /// <param name="comcastResponse">The Comcast response object of type PrequalifyOrderResponseType.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="sourceType">Source Type for determing product.</param>
         /// <returns>A DataTable containing the mapped Comcast response data.</returns>
         /// <remarks>
         /// This function takes a Comcast response object, a request ID, and a quote location product ID as input parameters.
@@ -2159,7 +2165,7 @@ namespace EbondedCarrier.Services
         /// The function also sets some default values for certain columns in the DataTable.
         /// Finally, it returns the populated DataTable.
         /// </remarks>
-        public DataTable ComcastResponseMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID)
+        public DataTable ComcastResponseMapper(PrequalifyOrderResponseType comcastResponse, int RequestID, int QuoteLocationProductID, string sourceType)
         {
             DataTable dt = _ebondedCarrierRepository.ComcastTable();
             DataRow dr = dt.NewRow();
@@ -2175,8 +2181,8 @@ namespace EbondedCarrier.Services
             dr["State"] = comcastResponse.orderDetails.siteDetails.state;
             dr["ZipCode"] = comcastResponse.orderDetails.siteDetails.zipCode;
 
-            dr["PrequalResults"] = comcastResponse.orderDetails.siteDetails.prequalResults;
-            dr["PrequalMappedStatus"] = comcastMappedStatus(comcastResponse.orderDetails.siteDetails.prequalResults);
+            dr["PrequalResults"] = comcastResponse.orderDetails.siteDetails.prequalResults;            
+            dr["PrequalMappedStatus"] = comcastMappedStatus(comcastResponse.orderDetails.siteDetails.prequalResults, sourceType);
 
 
             dr["GraniteProductFamily"] = "Broadband";
@@ -2200,6 +2206,7 @@ namespace EbondedCarrier.Services
         /// Maps the given requalResponse to a corresponding status, either "Passed" or "Failed".
         /// </summary>
         /// <param name="requalResponse">A string representing the requalification response.</param>
+        /// <param name="sourceType">sourceType to identify the Product and return response accordingly.</param>
         /// <returns>A string representing the mapped status, either "Passed" or "Failed".</returns>
         /// <remarks>
         /// The function uses a switch expression to map the requalResponse to the appropriate status.
@@ -2218,21 +2225,40 @@ namespace EbondedCarrier.Services
         ///
         /// Any other requalResponse will also result in a "Failed" status.
         /// </remarks>
-        public string comcastMappedStatus(string requalResponse)
+        public string comcastMappedStatus(string requalResponse, string sourceType)
         {
-            return requalResponse switch
+            if (StringHelper.CompareString(sourceType, "EPIK", ComparisonType.Equals))
             {
-                "System Error" => "Passed",
-                "Existing Comcast Network at Address" => "Passed",
-                "Comcast Network in Close Proximity" => "Passed",
-                "Comcast Service Nearby" => "Passed",
-                "Comcast Services Identified at address" => "Passed",
-                "In Comcast Territory" => "Passed",
-                "Invalid Address - Zip Code in Comcast Territory" => "Passed",
-                "Invalid Address - Zip Code not in Comcast Territory" => "Failed",
-                "Not in Comcast Territory" => "Failed",
-                _ => "Failed",
-            };
+                return requalResponse switch
+                {
+                    "System Error" => "Passed",
+                    "Existing Comcast Network at Address" => "Passed",
+                    "Comcast Network in Close Proximity" => "Failed",
+                    "Comcast Service Nearby" => "Failed",
+                    "Comcast Services Identified at address" => "Passed",
+                    "In Comcast Territory" => "Failed",
+                    "Invalid Address - Zip Code in Comcast Territory" => "Failed",
+                    "Invalid Address - Zip Code not in Comcast Territory" => "Failed",
+                    "Not in Comcast Territory" => "Failed",
+                    _ => "Failed",
+                };
+            }
+            else
+            {
+                return requalResponse switch
+                {
+                    "System Error" => "Passed",
+                    "Existing Comcast Network at Address" => "Passed",
+                    "Comcast Network in Close Proximity" => "Passed",
+                    "Comcast Service Nearby" => "Passed",
+                    "Comcast Services Identified at address" => "Passed",
+                    "In Comcast Territory" => "Passed",
+                    "Invalid Address - Zip Code in Comcast Territory" => "Passed",
+                    "Invalid Address - Zip Code not in Comcast Territory" => "Failed",
+                    "Not in Comcast Territory" => "Failed",
+                    _ => "Failed",
+                };
+            }            
         }
         #endregion
         #region Verzion
