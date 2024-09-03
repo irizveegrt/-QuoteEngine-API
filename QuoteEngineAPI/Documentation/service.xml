@@ -28204,9 +28204,9 @@
             <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
             <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConvertToKBPS(System.String,System.String@)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConvertToKBPS(System.String)">
             /// <summary>
-            Converts the given speed in Mbps to Kbps as Granite uses Kbps speed in PIM.
+            Converts the given speed in Mbps to Kbps for PIM lookups using download_speed_in_kbps from PIM.
             </summary>
             <param name="strSpeedInMbps">The speed in Mbps as a string.</param>
             <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
@@ -28214,13 +28214,6 @@
             <remarks>
             This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps. 
             </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.MBPSToKBPS(System.Decimal)">
-            <summary>
-            Converts a given decimal speed in MBPS to a KBPS in decimal
-            </summary>
-            <param name="speedInMbps"></param>
-            <returns>Decimal representing the Speed in KBPS</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch})">
             <summary>
