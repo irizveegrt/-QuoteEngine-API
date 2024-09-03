@@ -101,9 +101,8 @@ namespace ServiceAvailabilityAPI.Services
         /// <remarks>
         /// This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps. 
         /// </remarks>
-        public string ConvertToKBPS(string strSpeedInMbps, out string unit)
+        public string ConvertToKBPS(string strSpeedInMbps)
         {
-            unit = "KBPS";
             if (Convert.ToDecimal(strSpeedInMbps) >= 1000)
             {
                 // For 1250 MBPS or 1.25 GBPS = 1310720 KBPS
@@ -1749,7 +1748,6 @@ namespace ServiceAvailabilityAPI.Services
             int? A3ipQuantity = null;
 
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
-            string strConvertUnit = string.Empty;
 
             try
             {
@@ -1764,13 +1762,11 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = !string.IsNullOrEmpty(connectedResponse.DownloadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
-                    connectedResponse.DownloadCircuitSpeedinMbps.ToString(),
-                    out strConvertUnit
+                    connectedResponse.DownloadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
                 string strConvertSpeedUpload = !string.IsNullOrEmpty(connectedResponse.UploadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
-                   connectedResponse.UploadCircuitSpeedinMbps.ToString(),
-                    out strConvertUnit
+                   connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
                 if (!isEpik)
@@ -2204,7 +2200,6 @@ namespace ServiceAvailabilityAPI.Services
             string graniteProductAlias = "N/A"; //default for Null we grt from Pim
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
 
-            string strConvertUnit = string.Empty;
             try
             {
                 //1. Filter variables : A4 Speeds, IpQuantity , ProductAlias
@@ -2214,13 +2209,11 @@ namespace ServiceAvailabilityAPI.Services
 
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
                 string strConvertSpeedDownload = !string.IsNullOrEmpty(connectedResponse.DownloadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
-                    connectedResponse.DownloadCircuitSpeedinMbps.ToString(),
-                    out strConvertUnit
+                    connectedResponse.DownloadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
                 string strConvertSpeedUpload = !string.IsNullOrEmpty(connectedResponse.UploadCircuitSpeedinMbps.ToString()) ? ConvertToKBPS(
-                   connectedResponse.UploadCircuitSpeedinMbps.ToString(),
-                    out strConvertUnit
+                   connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
                 if (!isEpik)
@@ -2964,7 +2957,6 @@ namespace ServiceAvailabilityAPI.Services
             decimal? A3DownloadSpeedInKbps = null; 
             decimal? A3UploadSpeedInKbps = null;
             int? A3ipQuantity = null;
-            string strConvertUnit = string.Empty;
 
             try
             {
@@ -2976,8 +2968,8 @@ namespace ServiceAvailabilityAPI.Services
                 _CarrierMaxUploadSpeedInKbps = connectedResponse.CarrierMaxUploadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps) : 9999999999;
 
                 //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
-                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), out strConvertUnit);
-                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString(), out strConvertUnit);
+                string strConvertSpeedDownload = ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString());
+                string strConvertSpeedUpload = ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString());
 
                 A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                 A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -6762,9 +6754,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         string downloadSpeed = match.Groups[1].Value;
                         string uploadSpeed = match.Groups[2].Value;
-                        string outUnit = string.Empty;
-                        downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(downloadSpeed, out outUnit));
-                        uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(uploadSpeed, out outUnit));
+                        downloadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(downloadSpeed));
+                        uploadSpeedKbps = Convert.ToDecimal(ConvertToKBPS(uploadSpeed));
                     }
 
                     _pimSearchList.Add(new PimSearch()

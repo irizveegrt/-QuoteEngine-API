@@ -28204,7 +28204,7 @@
             <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
             <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConvertToKBPS(System.String,System.String@)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConvertToKBPS(System.String)">
             /// <summary>
             Converts the given speed in Mbps to Kbps for PIM lookups using download_speed_in_kbps from PIM.
             </summary>
