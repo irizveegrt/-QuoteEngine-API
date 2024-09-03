@@ -93,7 +93,7 @@ namespace ServiceAvailabilityAPI.Services
 
         #region Helper
         /// /// <summary>
-        /// Converts the given speed in Mbps to Kbps as Granite uses Kbps speed in PIM.
+        /// Converts the given speed in Mbps to Kbps for PIM lookups using download_speed_in_kbps from PIM.
         /// </summary>
         /// <param name="strSpeedInMbps">The speed in Mbps as a string.</param>
         /// <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
@@ -104,13 +104,16 @@ namespace ServiceAvailabilityAPI.Services
         public string ConvertToKBPS(string strSpeedInMbps, out string unit)
         {
             unit = "KBPS";
-            //if (Convert.ToDecimal(strSpeed) >= 1000)
-            //{
-            //    strSpeed = ((Convert.ToDecimal(strSpeed) / 1000) * 1024 * 1024).ToString();
-            //    unit = "KBPS";
-            //}
-            //else
-            strSpeedInMbps = (Convert.ToDecimal(strSpeedInMbps) * 1024).ToString();
+            if (Convert.ToDecimal(strSpeedInMbps) >= 1000)
+            {
+                // For 1250 MBPS or 1.25 GBPS = 1310720 KBPS
+                strSpeedInMbps = ((Convert.ToDecimal(strSpeedInMbps) / 1000) * 1024 * 1024).ToString();
+            }
+            else
+            {
+                strSpeedInMbps = (Convert.ToDecimal(strSpeedInMbps) * 1024).ToString();
+            }
+                
 
             return strSpeedInMbps;
         }
