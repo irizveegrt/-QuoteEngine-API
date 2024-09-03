@@ -117,15 +117,6 @@ namespace ServiceAvailabilityAPI.Services
             return strSpeedInMbps;
         }
 
-        /// <summary>
-        /// Converts a given decimal speed in MBPS to a KBPS in decimal
-        /// </summary>
-        /// <param name="speedInMbps"></param>
-        /// <returns>Decimal representing the Speed in KBPS</returns>
-        public decimal MBPSToKBPS (decimal speedInMbps)
-        {
-            return speedInMbps * 1024;
-        }
         #endregion
 
         /// <summary>
