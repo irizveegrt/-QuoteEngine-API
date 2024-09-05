@@ -105,13 +105,17 @@ namespace ServiceAvailabilityAPI.Controllers
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+        /// <param name="sourceType">Value should be passed as 'Epik' for prequal logic for COMCAST to only pass for the following results:
+        /// "Existing Comcast Network at Address"
+        /// "Comcast Services Identified at Address".
+        /// This requirment is added as part of US # 116633.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Comcast")]
-        public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request)
+        public async Task<EbondedCarrierResponse> ComcastPrequalQuery(ConnectedToFiberBroadbandEvent request, string sourceType = "")
         {
             _logger.LogInformation("EbondedCarrierController:Comcast ", request.QuoteRequestLocationProductIds.ToString());
 
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(request);
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(request, sourceType);
 
             _logger.LogInformation("EbondedCarrierController:Comcast ", result);
 

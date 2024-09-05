@@ -2757,6 +2757,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var comcastMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Comcast EPIK Wireline Quote Book Rate", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2776,6 +2777,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var spectrumMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Epik Wireline Cost", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2795,6 +2797,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var coxMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Cox Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2817,6 +2820,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var installItem = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Contains($"{cmsRequest.VendorName} Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2836,6 +2840,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var spectrumInstall = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("VAR Low Cost Loops - EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors

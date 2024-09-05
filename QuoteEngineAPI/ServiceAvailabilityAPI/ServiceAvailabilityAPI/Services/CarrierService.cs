@@ -153,7 +153,7 @@ namespace ServiceAvailabilityAPI.Services
                 switch (vendor.GraniteVendor.ToUpper())
                 {
                     case "COMCAST":
-                        cc_result = await _ebondedCarrierService.QueryComcastPrequal(locations, productId);
+                        cc_result = await _ebondedCarrierService.QueryComcastPrequal(locations, productId, SourcType);
 
                         if (cc_result != null)
                         {
