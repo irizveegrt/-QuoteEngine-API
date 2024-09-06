@@ -473,18 +473,18 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                         QuoteRequestLocationProductIds = new List<int>(),
                                         Locations =
-                                                   new NetworkIntelligenceApiV6Location()
-                                                   {
-                                                       City = item_BB.location.city,
-                                                       State = item_BB.location.state,
-                                                       Street = item_BB.location.street,
-                                                       Street2 = item_BB.location.street2,
-                                                       Zip = item_BB.location.zip,
-                                                       Country = item_BB.location.country,
-                                                       CountryName = item_BB.location.countryName,
-                                                       Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                       IPQty = item_BB.product.IpQuantity ?? ""
-                                                   },
+                                            new NetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item_BB.location.city,
+                                                State = item_BB.location.state,
+                                                Street = item_BB.location.street,
+                                                Street2 = item_BB.location.street2,
+                                                Zip = item_BB.location.zip,
+                                                Country = item_BB.location.country,
+                                                CountryName = item_BB.location.countryName,
+                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                            },
                                     };
 
                                     //Add BB products to location
@@ -778,9 +778,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     QuoteBusinessUnit = item.QuoteBusinessUnit,
                                     QuoteRequestLocationId = item.location.QuoteRequestLocationID,
                                     QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
-
                                     Product = item.product
-
                                 };
 
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceMobilityQueue));

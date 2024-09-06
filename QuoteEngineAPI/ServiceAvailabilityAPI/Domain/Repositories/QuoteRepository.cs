@@ -15,6 +15,7 @@ using Microsoft.SqlServer.Server;
 using QE.Business.Entities;
 using Domain.Model;
 using DomainQE.Models;
+using static ServiceAvailabilityAPI.Models.MobilityGatewayResponse;
 #endregion
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -266,10 +267,52 @@ namespace ServiceAvailabilityAPI.Repositories
             return null;
         }
 
-       /// <summary>
+        /// <summary>
+        /// Asynchronously retrieves a standardized address for a given quote location product ID.
+        /// This method calls a stored procedure in the database to fetch the standardized address details.
+        /// </summary>
+        /// <param name="quoteLocationProductId">The ID of the quote location product for which the standardized address is to be retrieved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains the <see cref="StandardizedAddress"/> object if found; otherwise, null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddress" in the database.
+        /// The stored procedure is expected to return a standardized address based on the provided quote location product ID.
+        /// </remarks>
+        public async Task<StandardizedAddress> GetStandardizedAddress(int quoteLocationProductId)
+        {
+            var p = new DynamicParameters();
+
+            p.Add("@QuoteLocationProductID", value: quoteLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            var results = await cnn.QueryAsync<StandardizedAddress>("Quoting.Addresses.GetStandardizedAddress", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            var result = results.FirstOrDefault();
+
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError($"Error in Getting Standardized Address for Quote Location Product ID: {quoteLocationProductId} | calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                }
+                return null;
+            }
+            else
+            {
+                return result;
+            }
+        }
+
+        /// <summary>
         /// Asynchronously updates the status of a quote detail in the database using a stored procedure.
         /// </summary>
-        /// <param name="quoteid">The unique identifier of the quote detail to be updated.</param>
+        /// <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>
         /// <param name="status">The new status to be set for the quote detail.</param>
         /// <remarks>
         /// This method performs the following steps:
@@ -281,9 +324,9 @@ namespace ServiceAvailabilityAPI.Repositories
         /// 6. Logs any errors encountered during the process.
         /// </remarks>
         /// <returns>A Task representing the asynchronous operation.</returns>
-        public async Task UpdateQuoteDetailStatus(int quoteid, string status)
+        public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductId, string status)
         {
-            if (quoteid <= 0 || string.IsNullOrEmpty(status))
+            if (quoteRequestLocationProductId <= 0 || string.IsNullOrEmpty(status))
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2b449831-3ac1-473d-8b9d-e9403ff8252a) Error: Invalid QuoteRequestLocationProductID or Status.");
                 return;
@@ -291,7 +334,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
 
             var p = new DynamicParameters();
-            p.Add("@QuoteRequestLocationProductID", value: quoteid);
+            p.Add("@QuoteRequestLocationProductID", value: quoteRequestLocationProductId);
             p.Add("@QuoteRequestStatus", value: status);
             p.Add("@AppCorrelationID", value: "");
             p.Add("@MachineName", value: "");

@@ -207,7 +207,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// It reads the data from the SqlDataReader and maps it to Connected2FiberResponseDto objects, which are then added to a list.
 		/// If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
 		/// </remarks>
-		public async Task<List<Connected2FiberResponseDto>> GetConnected2FiberResponse(int quoteRequestLocationProductId)
+		public async Task<List<Connected2FiberResponseDto>> GetPIMDetails(int quoteRequestLocationProductId)
 		{
 			var dtos = new List<Connected2FiberResponseDto>();
 			try
@@ -256,7 +256,9 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
 									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
-									ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
+                                    GraniteSpeed = sqlDataReader.GetStringEx("GraniteSpeed"),
+                                    GraniteSpeedUnit = sqlDataReader.GetStringEx("GraniteSpeedUnit"),
+                                    ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
 
 									//market needed for windstream tiers
 									Market = sqlDataReader.GetStringEx("GraniteMarket")

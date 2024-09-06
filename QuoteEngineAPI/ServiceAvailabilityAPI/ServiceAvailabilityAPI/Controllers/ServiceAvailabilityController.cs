@@ -233,7 +233,7 @@ namespace ServiceAvailabilityAPI.Controllers
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {

@@ -99,7 +99,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
         {
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {

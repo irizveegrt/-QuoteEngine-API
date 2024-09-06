@@ -118,6 +118,13 @@ namespace ServiceAvailabilityAPI
                     apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
                     authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"]
                 };
+                options.VerizonFWAAPIConfig = new ServerConfiguration.VerizonAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonFWAAPIConfig")["APIUrl"],
+                    CertName = Configuration.GetSection("Server:VerizonFWAAPIConfig")["CertName"],
+                    apiKey = Configuration.GetSection("Server:VerizonFWAAPIConfig")["apiKey"],
+                    authType = Configuration.GetSection("Server:VerizonFWAAPIConfig")["authType"]
+                };
                 options.AttAPIConfig = new ServerConfiguration.AttAPI
                 {
                     APIUrl = Configuration.GetSection("Server:AttAPIConfig")["APIUrl"],

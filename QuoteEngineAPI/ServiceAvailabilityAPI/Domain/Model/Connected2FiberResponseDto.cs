@@ -118,6 +118,16 @@ namespace Domain.Model
         public string GraniteProductAlias { get; set; }
 
         /// <summary>
+        /// Represents the Speed, IE 50. The Units are in GraniteSpeedUnits
+        /// </summary>
+        public string GraniteSpeed { get; set; }
+
+        /// <summary>
+        /// The Speed Unit for Granite Speed, IE MBPS - Granite Speed + Granite Speed Unit = 50 MBPS
+        /// </summary>
+        public string GraniteSpeedUnit { get; set; }
+
+        /// <summary>
         /// Gets or sets the market of the product for Windstream Tiers
         /// </summary>
         public string Market { get; set; }

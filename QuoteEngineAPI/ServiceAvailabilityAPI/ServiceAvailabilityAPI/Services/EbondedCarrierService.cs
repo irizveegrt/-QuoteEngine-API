@@ -35,6 +35,8 @@ using System.Threading;
 using System.Security.Cryptography;
 using System.Web;
 using Automatonymous;
+using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
+using static ServiceAvailabilityAPI.Models.TelusResponse;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -491,7 +493,6 @@ namespace EbondedCarrier.Services
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
                         dto.PrequalResponse = apiResult;
-                        //dto.PrequalResponse = true;
                         dto.Status = "success";
                     }
                     else
@@ -499,8 +500,8 @@ namespace EbondedCarrier.Services
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = false;
                         dto.Status = "failed";
+                        dto.PrequalResponse = apiResult;
                         return dto;
                     }
                 }
@@ -1942,10 +1943,11 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location"></param>
         /// <param name="quoteRequestLocationProductId"></param>
+        /// <param name="_carrierKey">The 3-5 Digit Carrier Key</param>
         /// <returns></returns>
-        public async Task<EbondedCarrierResponse> QueryMobilityGateway(Location location, int quoteRequestLocationProductId)
+        public async Task<MobilityEbondedResponse> QueryMobilityGateway(Location location, int quoteRequestLocationProductId, string _carrierKey)
         {
-            EbondedCarrierResponse dto = null;
+            MobilityEbondedResponse dto = null;
             _logger.LogInformation("EbondedCarrierService:QueryMobilityGateway - " + quoteRequestLocationProductId);
 
             try
@@ -1959,78 +1961,227 @@ namespace EbondedCarrier.Services
                     {
                         var request = new HttpRequestMessage(HttpMethod.Post, _config.MobilityGatewayConfig.APIUrl);
                         request.Headers.Add("Authorization", access_token);
+                        
+                        var zipSplit = location.Zip.Split("-", StringSplitOptions.TrimEntries);
+                        string zip = "";
+                        string zipLast4 = "";
+                        if (zipSplit.Length >= 1)
+                        {
+                            zip = zipSplit[0];
+
+                            if (zipSplit.Length == 2)
+                            {
+                                zipLast4 = zipSplit[1];
+                            }
+                        }
 
                         var body = new
                         {
-                            // TODO
-                            // TMO/VZE?
-                            header = new { carrierKey = "TMO", callbackRequired = false },
+                            header = new { carrierKey = _carrierKey, callbackRequired = _carrierKey == "VZW" },
                             requestDetail = new[] {
-                                                    new{
-                                                        locationType = "address",
-                                                        address  = new { addressLine1 =location.Street, city = location.City, zipCode = location.Zip, state = location.State }
-                                                    }
-                                                }
+                                new {
+                                    locationType = "address",
+                                    requestType = "FWA",
+                                    address  = new { 
+                                        addressLine1 =location.Street,
+                                        addressLine2 = !string.IsNullOrEmpty(location.Street2) ? location.Street2 : null, 
+                                        city = location.City, 
+                                        state = location.State, 
+                                        zipCode = zip,
+                                        zipCodeLast4Digits = zipLast4,
+                                    },
+                                    networkTypes = new[] {
+                                        new {
+                                            networkType = "LTE"
+                                        }
+                                    }
+                                }
+                            }
                         };
 
+                        
+
                         var bodyStr = JsonConvert.SerializeObject(body);
+
                         var content = new StringContent(bodyStr, null, "application/json");
 
                         request.Content = content;
 
-                        var response = await client.SendAsync(request);
-                        response.EnsureSuccessStatusCode();
+                        var response = await client.SendAsync(request);                   
                         var result = await response.Content.ReadAsStringAsync();
+                        _logger.LogInformation($"Response: {result} | {response.StatusCode}");
 
-                        //Desearlise the result to it's Response object
-                        var resultDeSerailaizeToResponseObject = JsonConvert.DeserializeObject<MobilityGatewayResponse>(result);
+                        response.EnsureSuccessStatusCode();
+
+                        MobilityGatewayResponse mobilityResponse = JsonConvert.DeserializeObject<MobilityGatewayResponse>(result);
+
+                        if (
+                            !string.IsNullOrEmpty(mobilityResponse.result.status) &&
+                            mobilityResponse.result.status.Equals("success", StringComparison.InvariantCultureIgnoreCase) &&
+                            mobilityResponse.responseDetail != null &&
+                            mobilityResponse.responseDetail.bands != null
+                        )
+                        {
+                            if (
+                                mobilityResponse.responseDetail.bands.bandL600.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.bandL600.Equals("Excellent") ||
+                                mobilityResponse.responseDetail.bands.lteband2Signal.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.lteband2Signal.Equals("Excellent") ||
+                                mobilityResponse.responseDetail.bands.lteband4Signal.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.lteband4Signal.Equals("Excellent") ||
+                                mobilityResponse.responseDetail.bands.lteband12Signal.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.lteband12Signal.Equals("Excellent")
+                            )
+                            {
+                                mobilityResponse.responseDetail.status.status4G = "Yes";
+                            }
+                            else
+                            {
+                                mobilityResponse.responseDetail.status.status4G = "No";
+                            }
+
+                            if (
+                                mobilityResponse.responseDetail.bands.bandN600_5Gsa.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.bandN600_5Gsa.Equals("Excellent") ||
+                                mobilityResponse.responseDetail.bands.bandN2500_5Gsa.Equals("Great") ||
+                                mobilityResponse.responseDetail.bands.bandN2500_5Gsa.Equals("Excellent") ||
+                                (
+                                    (
+                                    mobilityResponse.responseDetail.bands.bandL600.Equals("Great") ||
+                                    mobilityResponse.responseDetail.bands.bandL600.Equals("Excellent")
+                                    )
+                                    &&
+                                    (
+                                    mobilityResponse.responseDetail.bands.bandN600_5Gnsa.Equals("Great") ||
+                                    mobilityResponse.responseDetail.bands.bandN600_5Gnsa.Equals("Excellent")
+                                    )
+                                )
+                            )
+                            {
+                                mobilityResponse.responseDetail.status.status5G = "Yes";
+                            }
+                            else
+                            {
+                                mobilityResponse.responseDetail.status.status5G = "No";
+                            }
+                        }
 
                         dto = new();
-                        dto.PrequalResponse = resultDeSerailaizeToResponseObject;
-
-
-
-                        /*
-                         if(quoteRequestLocationProductId > 0 && dto !=null )
-                        {
-                        
-                         //Update status: PendingDirectCarrier
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.PendingDirectCarrier.ToString());
-
-                        int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
-                            quoteRequestLocationProductId);
-
-                        //Save Response                           
-                        if (await _ebondedCarrierRepository.SaveLumenRepsonse(LumenResponseMapper(LumenResponse, requestId, quoteRequestLocationProductId)))
-                        {
-                            dto = new();
-                            //dto.QuoteRequestId = requestId;
-                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                            dto.RequestId = requestId;
-                            dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
-                            dto.Status = "success";
-                        }
-                        else
-                        {
-                            dto = new();
-                            dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                            dto.RequestId = requestId;
-                            dto.PrequalResponse = false;
-                            dto.Status = "failed";
-                            return dto;
-                        }
-                        }
-                        */
+                        dto.PrequalResponse = mobilityResponse;
+                        dto.Status = "success";
+                        dto.Message = "Mobility Gateway API Success";
+                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                        dto.IsSuccessful = true;
                     }
                 }
                 else
                 {
-                    _logger.LogInformation("EbondedCarrierService Confluence API Token failed");
+                    _logger.LogInformation("EbondedCarrierService Mobility Gateway API Token failed");
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.PrequalResponse = false;
+                    dto.PrequalResponse = null;
                     dto.Status = "failed";
                     return dto;
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (87b06e17-ea91-4d7e-88f1-f7b5e6cc5abc) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                //Update status: FootprintFailed
+                //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = null;
+                dto.Status = "failed";
+                
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (f73762c9-63f0-4bd0-bb19-625150b71a46) Exception: {ex.Message}");
+
+                //Update status: FootprintFailed
+                //await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.PrequalResponse = null;
+                dto.Status = "failed";
+                dto.Message = ex.Message;
+            }
+
+            return dto;
+        }
+        
+        /// <summary>
+        /// Interacts with the Verizon FWA API for Wireless Broadband Prequal Check. The Verizon API returns 4g or 5g qualified and at what respective speeds.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
+        public async Task<VerizonFWAEbondedResponse> QueryVerizonFWA(int quoteRequestLocationProductId)
+        {
+            VerizonFWAEbondedResponse dto = null;
+            _logger.LogInformation("EbondedCarrierService:QueryMobilityGateway - " + quoteRequestLocationProductId);
+
+            try
+            {
+                int requestId = await _quoteRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.VerizonFWA),
+                    quoteRequestLocationProductId);
+
+                Verizon.FWAPrequalRequest verizonPrequalRequest = new Verizon.FWAPrequalRequest();
+
+                //map verizon request
+                verizonPrequalRequest = await VerizonFWARequestMapper(quoteRequestLocationProductId);
+
+                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                store.Open(OpenFlags.ReadOnly);
+                X509Certificate2 cert = null;
+                X509Certificate2Collection certCollection = store.Certificates.Find(X509FindType.FindBySubjectName, _config.VerizonFWAAPIConfig.CertName, true);
+                store.Close();
+
+                if (certCollection.Count > 0)
+                {
+                    cert = certCollection[0];
+                }
+                else
+                {
+                    throw new Exception($"The Verizon FWA Certificate was not found: {_config.VerizonFWAAPIConfig.CertName}");
+                }
+
+                var handler = new HttpClientHandler();
+                handler.ClientCertificates.Add(cert);
+                string apiResult = "";
+
+                //Call Verizon API
+                using (var client = new HttpClient(handler))
+                {
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    var verizonRequest = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(_config.VerizonFWAAPIConfig.APIUrl),
+                        Headers =
+                        {
+                            {  "authType", _config.VerizonFWAAPIConfig.authType },
+                            {  "apiKey", _config.VerizonFWAAPIConfig.apiKey }
+                        },
+                        Content = new StringContent(JsonConvert.SerializeObject(verizonPrequalRequest), Encoding.UTF8, "application/json"),
+                    };
+
+                    verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+                    apiResult = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+
+                    VerizonFWAResponse verizonFWAResponse = JsonConvert.DeserializeObject<VerizonFWAResponse>(apiResult);
+
+                    dto = new();
+                    dto.RequestId = requestId;
+                    dto.APIResult = apiResult;
+                    dto.PrequalResponse = verizonFWAResponse;
+                    dto.Status = "success";
+                    dto.Message = "Verizon FWA API Success";
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.IsSuccessful = true;
                 }
             }
             catch (NullReferenceException ex)
@@ -2041,9 +2192,9 @@ namespace EbondedCarrier.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = false;
+                dto.PrequalResponse = null;
                 dto.Status = "failed";
-                
+
             }
             catch (Exception ex)
             {
@@ -2053,9 +2204,9 @@ namespace EbondedCarrier.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                dto.PrequalResponse = "False - "+ ex.Message;
+                dto.PrequalResponse = null;
                 dto.Status = "failed";
-                
+                dto.Message = ex.Message;
             }
 
             return dto;
@@ -2281,6 +2432,110 @@ namespace EbondedCarrier.Services
 
 
             return VerizonRequestMapped;
+        }
+
+        /// <summary>
+        /// Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <returns>The mapped version of the FWA Prequal Request</returns>
+        public async Task<Verizon.FWAPrequalRequest> VerizonFWARequestMapper(int quoteRequestLocationProductId)
+        {
+            StandardizedAddress location = await _quoteRepository.GetStandardizedAddress(quoteRequestLocationProductId);
+
+            if (location == null)
+            {
+                throw new NullReferenceException($"Standardized address for Quote Location Product ID {quoteRequestLocationProductId} was null. Could not map the Verizon FWA Request.");
+            }
+
+            string throughFare = "";
+            var zipList = location.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+            string zip = location.ZipCode;
+
+            if (!string.IsNullOrEmpty(location.StreetSuffix))
+            {
+                throughFare = location.StreetSuffix;
+            }
+            else if (!string.IsNullOrEmpty(location.PostDirection))
+            {
+                throughFare = location.PostDirection;
+            }
+
+            if (zipList != null && zipList.Count() > 0)
+            {
+                zip = zipList.FirstOrDefault();
+            }
+
+            Verizon.FWAPrequalRequest fwaRequest = new Verizon.FWAPrequalRequest
+            {
+                messageId = "JSBTSTGIMFWA" + quoteRequestLocationProductId.ToString("D5"),
+                externalId = quoteRequestLocationProductId.ToString(),
+                productOfferingQualificationDateTime = DateTime.Now.ToString("yyyyMMddHHmmssfff"),
+                description = "Qualification for WIRELESSACCESS Product Offering",
+                provideUnavailabilityReason = true,
+                productOfferingQualificationItem = new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem
+                {
+                    productOffering = new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering
+                    {
+                        name = "FWA",
+                        place = new List<Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place>
+                        {
+                            new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place
+                            {
+                                role = "installationAddress",
+                                geographicAddress = new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress
+                                {
+                                    newAddress = "N",
+                                    houseNumber = location.HouseNumber,
+                                    thoroughfare = throughFare,
+                                    streetName = location.StreetName,
+                                    geographicSubAddress = new List<Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.GeographicSubAddress>
+                                    {
+                                        new Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.GeographicSubAddress
+                                        {
+                                            addressId = "",
+                                            subUnitType = "",
+                                            subUnitValue = "",
+                                            levelType = "",
+                                            levelNumber = "",
+                                            structureType = "",
+                                            structureValue = ""
+                                        }
+                                    },
+                                    city = location.City,
+                                    stateOrProvince = location.State,
+                                    zipCode = zip,
+                                    country = location.Country
+                                },
+                                uspsAddress = location.Address1
+                            }
+                        }
+                    }
+                },
+                relatedParty = new List<Verizon.RelatedParty>
+                {
+                    new Verizon.RelatedParty
+                    {
+                        id = "GIM",
+                        name = "Granite",
+                        role = "Company"
+                    },
+                    new Verizon.RelatedParty
+                    {
+                        id = "GIM",
+                        name = "Granite",
+                        role = "Acna"
+                    }
+                },
+                originIndicator = "B2B",
+                product = new Verizon.FWAPrequalRequest.Product
+                {
+                    id = "FWA",
+                    name = "FWA"
+                }
+            };
+
+            return fwaRequest;
         }
 
         /// <summary>
@@ -3157,6 +3412,247 @@ namespace EbondedCarrier.Services
             }
 
             return verizonResponseTable;
+        }
+
+        /// <summary>
+        /// Maps the Verizon FWA response onto the Data Table for the Database User Defined Table type. This is where it sets if
+        /// the location qualified for 4g or 5g and at what speeds it qualified for.
+        /// </summary>
+        /// <param name="verizonFWAResponse"></param>
+        /// <param name="RequestID"></param>
+        /// <param name="QuoteLocationProductID"></param>
+        /// <returns>The Data Table containing the mapped Verizon FWA Response</returns>
+        public (DataTable verizonTable, bool qualified) VerizonFWAResponseMapper(VerizonFWAResponse verizonFWAResponse, int RequestID, int QuoteLocationProductID)
+        {
+            bool isQualified = false;
+            DataTable dt = _ebondedCarrierRepository.VerizonFWATable();
+            var defaultProductOffQual = verizonFWAResponse.productOfferingQualificationItem.FirstOrDefault();
+
+            if (StringHelper.CompareString(verizonFWAResponse.qualificationResult, "qualified", ComparisonType.Equals) &&
+                verizonFWAResponse.productOfferingQualificationItem.Count > 0 &&
+                defaultProductOffQual != null &&
+                StringHelper.CompareString(defaultProductOffQual?.qualificationItemResult, "qualified", ComparisonType.Equals)
+            )
+            {
+                foreach (var productOffer in verizonFWAResponse.productOfferingQualificationItem)
+                {
+                    var defaultPlace = productOffer.product.place.FirstOrDefault();
+
+                    if (defaultPlace != null && StringHelper.CompareString(productOffer.qualificationItemResult, "qualified", ComparisonType.Equals))
+                    {
+                        var address = defaultPlace.geographicAddress.houseNumber + " " +
+                            (string.IsNullOrEmpty(defaultPlace.geographicAddress.houseNumberSuffix) ? null : defaultPlace.geographicAddress.houseNumberSuffix + " ") +
+                            (string.IsNullOrEmpty(defaultPlace.geographicAddress.streetPrefix) ? null : defaultPlace.geographicAddress.streetPrefix + " ") +
+                            defaultPlace.geographicAddress.streetName +
+                            (string.IsNullOrEmpty(defaultPlace.geographicAddress.streetSuffix) ? null : defaultPlace.geographicAddress.streetSuffix + " ");
+
+                        foreach (var productConfig in productOffer.product.prodConfiguration)
+                        {
+                            if (productConfig._4GAvailableSpeeds != null)
+                            {
+                                foreach (var fourGSpeed in productConfig._4GAvailableSpeeds)
+                                {
+                                    DataRow dr = dt.NewRow();
+
+                                    dr["RequestID"] = RequestID;
+                                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                                    dr["Address"] = address;
+                                    dr["StreetPrefix"] = defaultPlace.geographicAddress.streetPrefix;
+                                    dr["StreetNumber"] = defaultPlace.geographicAddress.houseNumber;
+                                    dr["StreetName"] = defaultPlace.geographicAddress.streetName;
+                                    dr["StreetType"] = defaultPlace.geographicAddress.streetPrefix + " " + defaultPlace.geographicAddress.streetSuffix;
+                                    dr["StreetSuffix"] = defaultPlace.geographicAddress.streetSuffix;
+                                    dr["City"] = defaultPlace.geographicAddress.city;
+                                    dr["State"] = defaultPlace.geographicAddress.stateOrProvince;
+                                    dr["ZipCode"] = defaultPlace.geographicAddress.zipCode;
+                                    dr["ProductName"] = "Wireless Mobility";
+                                    dr["PrequalStatus"] = "Pass";
+                                    dr["ProductType"] = "4G";
+                                    dr["GraniteProductFamily"] = "Wireless Mobility";
+                                    dr["GraniteProductType"] = "Service";
+                                    dr["GraniteProductDescription"] = "WIRELESS BROADBAND";
+                                    dr["GraniteProductGroup"] = "N/A";
+                                    dr["GraniteProductDetail1"] = "INDIVIDUAL CONNECTION";
+                                    dr["GraniteProductDetail2"] = "MONTHLY SERVICE";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "M2M/Iot";
+                                    dr["GraniteVendor"] = "VPP";
+
+                                    var speedSplit = fourGSpeed.value.Split(" ", StringSplitOptions.TrimEntries);
+
+                                    if (speedSplit.Length == 2)
+                                    {
+                                        dr["GraniteSpeed"] = speedSplit[0];
+                                        dr["GraniteSpeedUnit"] = speedSplit[1];
+                                    }
+                                    else
+                                    {
+                                        dr["GraniteSpeed"] = "";
+                                        dr["GraniteSpeedUnit"] = "";
+                                    }
+
+                                    isQualified = true;
+                                    dt.Rows.Add(dr);
+                                }
+                            }
+
+                            if (productConfig._5GCbandAvailableSpeeds != null)
+                            {
+                                foreach (var fiveGSpeed in productConfig._5GCbandAvailableSpeeds)
+                                {
+                                    DataRow dr = dt.NewRow();
+
+                                    dr["RequestID"] = RequestID;
+                                    dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                                    dr["Address"] = address;
+                                    dr["StreetPrefix"] = defaultPlace.geographicAddress.streetPrefix;
+                                    dr["StreetNumber"] = defaultPlace.geographicAddress.houseNumber;
+                                    dr["StreetName"] = defaultPlace.geographicAddress.streetName;
+                                    dr["StreetType"] = defaultPlace.geographicAddress.streetPrefix + " " + defaultPlace.geographicAddress.streetSuffix;
+                                    dr["StreetSuffix"] = defaultPlace.geographicAddress.streetSuffix;
+                                    dr["City"] = defaultPlace.geographicAddress.city;
+                                    dr["State"] = defaultPlace.geographicAddress.stateOrProvince;
+                                    dr["ZipCode"] = defaultPlace.geographicAddress.zipCode;
+                                    dr["ProductName"] = "Wireless Mobility";
+                                    dr["PrequalStatus"] = "Pass";
+                                    dr["ProductType"] = "5G";
+                                    dr["GraniteProductFamily"] = "Wireless Mobility";
+                                    dr["GraniteProductType"] = "Service";
+                                    dr["GraniteProductDescription"] = "WIRELESS BROADBAND";
+                                    dr["GraniteProductGroup"] = "N/A";
+                                    dr["GraniteProductDetail1"] = "INDIVIDUAL CONNECTION";
+                                    dr["GraniteProductDetail2"] = "MONTHLY SERVICE";
+                                    dr["GraniteProductDetail3"] = "";
+                                    dr["GraniteAccessType"] = "M2M/Iot";
+                                    dr["GraniteVendor"] = "VPP";
+
+                                    var speedSplit = fiveGSpeed.value.Split(" ", StringSplitOptions.TrimEntries);
+
+                                    if (speedSplit.Length == 2)
+                                    {
+                                        dr["GraniteSpeed"] = speedSplit[0];
+                                        dr["GraniteSpeedUnit"] = speedSplit[1];
+                                    }
+                                    else
+                                    {
+                                        dr["GraniteSpeed"] = "";
+                                        dr["GraniteSpeedUnit"] = "";
+                                    }
+
+                                    isQualified = true;
+                                    dt.Rows.Add(dr);
+                                }
+                            }
+
+                            if (productConfig._4GAvailableSpeeds == null && productConfig._5GCbandAvailableSpeeds == null)
+                            {
+                                // No 4g or 5g
+                                DataRow dr = dt.NewRow();
+
+                                dr["RequestID"] = RequestID;
+                                dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                                dr["Address"] = address;
+                                dr["StreetPrefix"] = defaultPlace.geographicAddress.streetPrefix;
+                                dr["StreetNumber"] = defaultPlace.geographicAddress.houseNumber;
+                                dr["StreetName"] = defaultPlace.geographicAddress.streetName;
+                                dr["StreetType"] = defaultPlace.geographicAddress.streetPrefix + " " + defaultPlace.geographicAddress.streetSuffix;
+                                dr["StreetSuffix"] = defaultPlace.geographicAddress.streetSuffix;
+                                dr["City"] = defaultPlace.geographicAddress.city;
+                                dr["State"] = defaultPlace.geographicAddress.stateOrProvince;
+                                dr["ZipCode"] = defaultPlace.geographicAddress.zipCode;
+                                dr["ProductName"] = "Wireless Mobility";
+                                dr["PrequalStatus"] = "Fail";
+                                dr["ProductType"] = "";
+                                dr["GraniteProductFamily"] = "Wireless Mobility";
+                                dr["GraniteProductType"] = "Service";
+                                dr["GraniteProductDescription"] = "WIRELESS BROADBAND";
+                                dr["GraniteProductGroup"] = "N/A";
+                                dr["GraniteProductDetail1"] = "INDIVIDUAL CONNECTION";
+                                dr["GraniteProductDetail2"] = "MONTHLY SERVICE";
+                                dr["GraniteProductDetail3"] = "";
+                                dr["GraniteAccessType"] = "M2M/Iot";
+                                dr["GraniteVendor"] = "VPP";
+                                dr["GraniteSpeed"] = "";
+                                dr["GraniteSpeedUnit"] = "";
+
+                                isQualified = false;
+                                dt.Rows.Add(dr);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        DataRow dr = dt.NewRow();
+
+                        dr["RequestID"] = RequestID;
+                        dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                        dr["Address"] = "";
+                        dr["StreetPrefix"] = "";
+                        dr["StreetNumber"] = "";
+                        dr["StreetName"] = "";
+                        dr["StreetType"] = "";
+                        dr["StreetSuffix"] = "";
+                        dr["City"] = "";
+                        dr["State"] = "";
+                        dr["ZipCode"] = "";
+                        dr["ProductName"] = "Wireless Mobility";
+                        dr["PrequalStatus"] = "Fail";
+                        dr["ProductType"] = "";
+                        dr["GraniteProductFamily"] = "Wireless Mobility";
+                        dr["GraniteProductType"] = "Service";
+                        dr["GraniteProductDescription"] = "WIRELESS BROADBAND";
+                        dr["GraniteProductGroup"] = "N/A";
+                        dr["GraniteProductDetail1"] = "INDIVIDUAL CONNECTION";
+                        dr["GraniteProductDetail2"] = "MONTHLY SERVICE";
+                        dr["GraniteProductDetail3"] = "";
+                        dr["GraniteAccessType"] = "M2M/Iot";
+                        dr["GraniteVendor"] = "VPP";
+                        dr["GraniteSpeed"] = "";
+                        dr["GraniteSpeedUnit"] = "";
+
+                        isQualified = false;
+                        dt.Rows.Add(dr);
+                    }
+                }
+            }
+            else
+            {
+                //Not qualified
+                DataRow dr = dt.NewRow();
+
+                dr["RequestID"] = RequestID;
+                dr["QuoteLocationProductID"] = QuoteLocationProductID;
+                dr["Address"] = "";
+                dr["StreetPrefix"] = "";
+                dr["StreetNumber"] = "";
+                dr["StreetName"] = "";
+                dr["StreetType"] = "";
+                dr["StreetSuffix"] = "";
+                dr["City"] = "";
+                dr["State"] = "";
+                dr["ZipCode"] = "";
+                dr["ProductName"] = "Wireless Mobility";
+                dr["PrequalStatus"] = "Fail";
+                dr["ProductType"] = "";
+                dr["GraniteProductFamily"] = "Wireless Mobility";
+                dr["GraniteProductType"] = "Service";
+                dr["GraniteProductDescription"] = "WIRELESS BROADBAND";
+                dr["GraniteProductGroup"] = "N/A";
+                dr["GraniteProductDetail1"] = "INDIVIDUAL CONNECTION";
+                dr["GraniteProductDetail2"] = "MONTHLY SERVICE";
+                dr["GraniteProductDetail3"] = "";
+                dr["GraniteAccessType"] = "M2M/Iot";
+                dr["GraniteVendor"] = "VPP";
+                dr["GraniteSpeed"] = "";
+                dr["GraniteSpeedUnit"] = "";
+
+                isQualified = false;
+                dt.Rows.Add(dr);
+            }
+
+            
+
+            return (dt, isQualified);
         }
         #endregion
         #region Att
