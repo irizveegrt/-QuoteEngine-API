@@ -18,6 +18,9 @@ using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
 using Domain.Repositories;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using System.Reflection;
+using ServiceAvailabilityAPI.Models;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -1118,7 +1121,8 @@ namespace ServiceAvailabilityAPI.Services
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+            //var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            List<Connected2FiberResponseDto> _connectFiberResponseList = new List<Connected2FiberResponseDto>();
 
             if (isEpik && _connectFiberResponseList.Any(x =>
                     x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
@@ -1194,9 +1198,69 @@ namespace ServiceAvailabilityAPI.Services
             }
             else
             {
-                //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                // Get unmatched and if it is null then mark no carrier found
+                List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
 
+                var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter("3 YR", quoteRequestLocationProductId, 1);
+                var cradlePointDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 2, "BE03-1850-5GC-GN", true);
+                var inHandDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 3, "ER805-NRQ3-WLAN", true);
+
+                if (graniteUnmatchedRouterSearch != null)
+                {
+                    graniteUnmatchedSearch.Add(graniteUnmatchedRouterSearch);
+                }
+
+                if (cradlePointDevice != null)
+                {
+                    graniteUnmatchedSearch.Add(cradlePointDevice);
+                }
+
+                if (inHandDevice != null)
+                {
+                    graniteUnmatchedSearch.Add(inHandDevice);
+                }
+
+                List<int> _quoteLocationProductIDs = graniteUnmatchedSearch.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                _logger.LogInformation("Pim Request JSON of Granite Unmatched for BB Quote Location Product ID {0}", quoteRequestLocationProductId.ToString());
+                _pimResponse = await ConnectPIMApi(graniteUnmatchedSearch);
+
+                //4 PIM API Response
+                if (_pimResponse != null && _pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    pimResponseData.RemoveAll(x =>
+                        StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
+                        !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
+                    );
+
+                    if (pimResponseData.Count > 0)
+                    {
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                            RequestDbId,
+                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData, null, HasPartnerResponse: true)
+                        );
+
+                        if (ResponseDbId != 0 && ResponseDbId != -1)
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            _pimResponse.data = pimResponseData.ToArray();
+                        }
+                        else
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                        }
+                    }
+                    else
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                    }
+                }
+                else
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                }
             }
             return _pimResponse;
         }
@@ -2119,9 +2183,9 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
-                                );
+                        RequestDbId,
+                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
+                    );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
 
@@ -3872,9 +3936,8 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
         /// <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
         /// <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
-        /// <param name="carrier">The carrier for the internet service.</param>
-        /// <param name="stateCode">The state code of the service location.</param>
-        /// <param name="country">The country of the service location.</param>
+        /// <param name="ipType">Static or Dynamic</param>
+        /// <param name="ipQuantity">When the IP Type is Static, then a number is required for the number of Static IPs</param>
         /// <returns>A <see cref="Task{PimResponse}"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
         /// <remarks>
         /// This method performs several key operations:
@@ -7332,6 +7395,67 @@ namespace ServiceAvailabilityAPI.Services
         }
 
         /// <summary>
+        /// Creates a new PimSearch object for a Granite Unmatched Router.
+        /// </summary>
+        /// <param name="term">The contract term for the product.</param>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <param name="pimCallCount">The call count for the PIM search.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
+        protected PimSearch GraniteUnmatchedAddRouter(string term, int quoteRequestLocationProductId, int pimCallCount)
+        {
+            return new PimSearch()
+            {
+                CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (pimCallCount)), //e.g xxxxx-000
+                ProductFamily = "Wireless Mobility",
+                VendorName = "Granite",
+                ContractTerm = term,
+                ProductCodeDesc = "Granite Unmatched Router"
+            };
+        }
+
+        /// <summary>
+        /// Creates a new PimSearch object for a Granite Unmatched Tablet.
+        /// </summary>
+        /// <param name="term">The contract term for the product.</param>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <param name="pimCallCount">The call count for the PIM search.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
+        protected PimSearch GraniteUnmatchedAddTablet(string term, int quoteRequestLocationProductId, int pimCallCount)
+        {
+            return new PimSearch()
+            {
+                CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (pimCallCount)), //e.g xxxxx-000
+                ProductFamily = "Wireless Mobility",
+                VendorName = "Granite",
+                ContractTerm = term,
+                ProductCodeDesc = "Granite Unmatched Tablet"
+            };
+        }
+
+        /// <summary>
+        /// Creates a new PimSearch object for a Granite Unmatched Device.
+        /// </summary>
+        /// <param name="term">The contract term for the product.</param>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+        /// <param name="pimCallCount">The call count for the PIM search.</param>
+        /// <param name="productCode">The product code for the device.</param>
+        /// <param name="isRouter">Wether it is a router, which affects the term we use.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
+        protected PimSearch GraniteUnmatchedAddDevice(string term, int quoteRequestLocationProductId, int pimCallCount, string productCode, bool isRouter)
+        {
+            return new PimSearch()
+            {
+                CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (pimCallCount)), //e.g xxxxx-000
+                ProductFamily = "Wireless Mobility",
+                ProductType = "Equipment",
+                ProductCode = productCode, //product.MobilityDevice,
+                ContractTerm = term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && isRouter
+                                                ? "1 YR"
+                                                : term, // US# 95031
+            };
+        }
+
+        /// <summary>
         /// Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions, 
         /// determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
         /// </summary>
@@ -7381,66 +7505,58 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region Add PimSearch
 
-                #region Helpers
-                void addRouter()
-                {
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (countPimCall)), //e.g xxxxx-000
-                        ProductFamily = "Wireless Mobility",
-                        VendorName = "Granite",
-                        ContractTerm = _term,
-                        ProductCodeDesc = "Granite Unmatched Router"
-                    });
-                }
-
-                void addTablet()
-                {
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)), //e.g xxxxx-000
-                        ProductFamily = "Wireless Mobility",
-                        VendorName = "Granite",
-                        ContractTerm = _term,
-                        ProductCodeDesc = "Granite Unmatched Tablet"
-                    });
-                }
-
-                void addDevice()
-                {
-                    _pimSearchList.Add(new PimSearch()
-                    {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++countPimCall)), //e.g xxxxx-000
-                        ProductFamily = "Wireless Mobility",
-                        ProductType = "Equipment",
-                        ProductCode = product.MobilityDevice,
-                        ContractTerm = _term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase)
-                                                        ? "1 YR"
-                                                        : _term, // US# 95031
-                    });
-                }
-                #endregion
-
                 if (product.ProductDesc.Equals("Plan Only", StringComparison.InvariantCultureIgnoreCase))
                 {
                     if (product.MobilityDevice.Contains("Router", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        addRouter();
+                        var graniteRouter = GraniteUnmatchedAddRouter(_term, product.QuoteRequestLocationProductId, ++countPimCall);
+
+                        if (graniteRouter != null)
+                        {
+                            _pimSearchList.Add(graniteRouter);
+                        } 
                     }
                     else if (product.MobilityDevice.Contains("Tablet", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        addTablet();
+                        var graniteTablet = GraniteUnmatchedAddTablet(_term, product.QuoteRequestLocationProductId, ++countPimCall);
+
+                        if (graniteTablet != null)
+                        {
+                            _pimSearchList.Add(graniteTablet);
+                        }
                     }
                 }
                 else if (product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    addRouter();
-                    addDevice();
+                    var graniteRouter = GraniteUnmatchedAddRouter(_term, product.QuoteRequestLocationProductId, ++countPimCall);
+
+                    if (graniteRouter != null)
+                    {
+                        _pimSearchList.Add(graniteRouter);
+                    }
+
+                    var graniteDevice = GraniteUnmatchedAddDevice(_term, product.QuoteRequestLocationProductId, ++countPimCall, product.MobilityDevice, product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase));
+
+                    if (graniteDevice != null)
+                    {
+                        _pimSearchList.Add(graniteDevice);
+                    }
                 }
                 else if (product.ProductDesc.Contains("Tablet", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    addTablet();
-                    addDevice();
+                    var graniteTablet = GraniteUnmatchedAddTablet(_term, product.QuoteRequestLocationProductId, ++countPimCall);
+
+                    if (graniteTablet != null)
+                    {
+                        _pimSearchList.Add(graniteTablet);
+                    }
+
+                    var graniteDevice = GraniteUnmatchedAddDevice(_term, product.QuoteRequestLocationProductId, ++countPimCall, product.MobilityDevice, product.ProductDesc.Contains("Router", StringComparison.InvariantCultureIgnoreCase));
+
+                    if (graniteDevice != null)
+                    {
+                        _pimSearchList.Add(graniteDevice);
+                    }
                 }
 
 

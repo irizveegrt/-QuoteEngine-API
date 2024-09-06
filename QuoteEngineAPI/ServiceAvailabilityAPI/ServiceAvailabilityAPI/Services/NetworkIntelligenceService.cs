@@ -810,9 +810,12 @@ namespace NetworkIntelligence.Services
                 if (_pimResponse != null)
                 {
                     await FindCheapestProduct(productId);
-
-                    // CMS API invocation :
-                    await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
+                    
+                    // CMS API invocation
+                    if (!_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
+                    {
+                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
+                    }                    
                 }
             }
             #endregion                
