@@ -1121,8 +1121,7 @@ namespace ServiceAvailabilityAPI.Services
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            //var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
-            List<Connected2FiberResponseDto> _connectFiberResponseList = new List<Connected2FiberResponseDto>();
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (isEpik && _connectFiberResponseList.Any(x =>
                     x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
