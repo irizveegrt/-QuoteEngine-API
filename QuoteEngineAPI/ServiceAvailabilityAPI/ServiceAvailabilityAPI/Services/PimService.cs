@@ -487,9 +487,19 @@ namespace ServiceAvailabilityAPI.Services
             List<(string ProviderName, string GraniteAccessType)> vendorsList = new List<(string ProviderName, string GraniteAccessType)>();
 
             var distinctVendors = _searchList
-                .Select(x => (ProviderName: (string)x.ProviderName, GraniteAccessType: (string)x.GraniteAccessType))
+                .Select(x => (ProviderName: CheckIfWalmartTenantAccess(x.ProviderName, x.GraniteVendor), GraniteAccessType: (string)x.GraniteAccessType))
                 .Distinct()
                 .ToList();
+
+            string CheckIfWalmartTenantAccess(string providerName, string graniteVendor)
+            {
+                if (StringHelper.CompareString(providerName, "Walmart Tenant Access", ComparisonType.Equals) ||
+                    StringHelper.CompareString(graniteVendor, "Walmart Tenant Access", ComparisonType.Equals))
+                    return "Walmart Tenant Access";
+                else
+                    return providerName;                
+            }
+
 
             vendorsList.AddRange(distinctVendors);
 
@@ -535,17 +545,23 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                _A3AccessType: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                _A3AccessType: ((!string.IsNullOrEmpty(item.ProviderName) &&
+                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) ||
+                                                (!string.IsNullOrEmpty(item.GraniteVendor) &&
+                                                    item.GraniteVendor.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))) ?
                                                     "GE TAIL" : item.GraniteAccessType.ToString(),
                                 _A3DownSpeedInKbps: Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
                                 _A3UpSpeedInKbps: null,
                                 countPimCallId: ++countMrc,
-                                providerName: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                                    item.ProviderName : "",
-                                productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                providerName: ((!string.IsNullOrEmpty(item.ProviderName) &&
+                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) ||
+                                               (!string.IsNullOrEmpty(item.GraniteVendor) &&
+                                                    item.GraniteVendor.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))) ?
+                                                    "Walmart Tenant Access" : "",
+                                productAlias: ((!string.IsNullOrEmpty(item.ProviderName) &&
+                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) ||
+                                               (!string.IsNullOrEmpty(item.GraniteVendor) &&
+                                                    item.GraniteVendor.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))) ?
                                                     "Tenant Ethernet Access" : "")
                         );
 
@@ -553,8 +569,10 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                _A3AccessType: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                _A3AccessType: ((!string.IsNullOrEmpty(item.ProviderName) &&
+                                                    item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) ||
+                                               (!string.IsNullOrEmpty(item.GraniteVendor) &&
+                                                    item.GraniteVendor.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))) ?
                                                     "GE TAIL" : item.GraniteAccessType.ToString(),
                                 _IPType: "STATIC",
                                 countPimCallId: ++countMrc)
