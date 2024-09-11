@@ -519,6 +519,11 @@
             Gets or sets the Quote ID.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.BaseRecord.AddressValidation">
+            <summary>
+            Gets or sets the AddressValidation flag.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.BaseRecord.QuoteRequestLocationID">
             <summary>
             Gets or sets the Quote Request Location ID.

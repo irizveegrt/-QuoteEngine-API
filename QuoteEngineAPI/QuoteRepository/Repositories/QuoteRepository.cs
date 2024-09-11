@@ -573,6 +573,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
             p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
             p.Add("@CurrencyType", value: newQuote.currencyType.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@AddressValidation", value: newQuote.AddressValidation == true, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
             p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
@@ -580,7 +581,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest_LV", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			int errorCode = 0;
 			if (p.Get<dynamic>("@ReturnCode") != null)
@@ -1390,7 +1391,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
+				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput_LV", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
 				return results;
 			}
 			catch (Exception ex) {

@@ -511,7 +511,14 @@ namespace QE.Business.Entities
         ///// Gets or sets the Grid Level Tier.
         ///// </summary>
         //[JsonProperty("Grid_Level_Tier__c")]
-        //public string GridLevelTier { get; set; }
+        //public string GridLevelTier { get; set; }        
+
+        /// <summary>
+        /// Gets or sets the AddressValidation flag. 
+        /// </summary>
+        /// To be uncommented once A3 team is ready.
+        //[JsonProperty("Address_Validation__c")]
+        //public override bool AddressValidation { get; set; }
     }
 
     /// <summary>
