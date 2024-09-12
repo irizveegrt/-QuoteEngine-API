@@ -5857,7 +5857,7 @@
             If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32,System.Boolean)">
             <summary>
             Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
             </summary>

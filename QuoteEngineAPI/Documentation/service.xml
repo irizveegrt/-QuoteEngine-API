@@ -27794,7 +27794,7 @@
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
             <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
+            <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
             <returns>A boolean value indicating whether the query was successful or not.</returns>
             <remarks>
             This function performs the following tasks:

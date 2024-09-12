@@ -814,7 +814,7 @@ namespace NetworkIntelligence.Services
                     // CMS API invocation
                     if (!_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
                     {
-                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
+                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
                     }                    
                 }
             }
@@ -908,6 +908,13 @@ namespace NetworkIntelligence.Services
                             if (pimResponse != null)
                             {
                                 await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.CompletedPIM.ToString());
+
+                                if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
+                                {
+                                    // TODO: Refactor int parse
+                                    await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
+                                    await _cmsService.QueryCmsApiForBroadBandByProduct(int.Parse(locationProduct.QuoteLocationProductID), "USD", true);
+                                }
                             }
                         }
 
