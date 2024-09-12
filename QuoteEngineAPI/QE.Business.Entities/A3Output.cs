@@ -518,7 +518,7 @@ namespace QE.Business.Entities
         /// </summary>
         /// To be uncommented once A3 team is ready.
         //[JsonProperty("Address_Validation__c")]
-        //public override bool AddressValidation { get; set; }
+        //public bool AddressValidation { get; set; }
     }
 
     /// <summary>
