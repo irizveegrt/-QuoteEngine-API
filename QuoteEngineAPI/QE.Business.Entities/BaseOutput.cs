@@ -44,11 +44,6 @@ namespace QE.Business.Entities
         public virtual string ExternalQuoteID { get; set; }
 
         /// <summary>
-        /// Gets or sets the AddressValidation flag.
-        /// </summary>
-        public virtual bool AddressValidation { get; set; }
-
-        /// <summary>
         /// Gets or sets the Quote Request Location ID.
         /// </summary>
         public virtual string QuoteRequestLocationID { get; set; }
