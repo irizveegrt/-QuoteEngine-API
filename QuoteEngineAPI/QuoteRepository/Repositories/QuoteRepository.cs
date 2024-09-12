@@ -573,6 +573,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
             p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
             p.Add("@CurrencyType", value: newQuote.currencyType.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@AddressValidation", value: newQuote.AddressValidation == true, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
             p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
 			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);

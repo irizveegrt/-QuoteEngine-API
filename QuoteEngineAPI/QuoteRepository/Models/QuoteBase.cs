@@ -25,6 +25,11 @@ namespace DomainQE.Models
         public string Environment { get; set; }
 
         /// <summary>
+        /// Gets or sets the Address Validation flag for the quote request.
+        /// </summary>
+        public bool AddressValidation { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of locations associated with the products in the quote request.
         /// </summary>
         public List<LocationBase> quoteLocationProducts { get; set; }
