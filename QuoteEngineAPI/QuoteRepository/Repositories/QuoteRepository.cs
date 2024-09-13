@@ -548,7 +548,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 dt.Rows.Add(id);
             }
 
-            p.Add("@QuoteRequestLocationProductIDList", dt.AsTableValuedParameter("dbo.QuoteRequestLocationProductIDList"));
+            p.Add("@QuoteRequestLocationProductIDList", dt.AsTableValuedParameter("dbo.QuoteRequestUpdateLocationProductIDs"));
             p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
             p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
             p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
