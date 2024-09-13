@@ -422,6 +422,11 @@
             Gets or sets the Carrier Max Upload Speed.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.AddressValidation">
+            <summary>
+            Gets or sets the AddressValidation flag. 
+            </summary>
+        </member>
         <member name="T:QE.Business.Entities.A3Attributes">
             <summary>
             Represents the attributes of an A3 record, which includes the type, URL, and reference ID.
@@ -517,6 +522,11 @@
         <member name="P:QE.Business.Entities.BaseRecord.ExternalQuoteID">
             <summary>
             Gets or sets the Quote ID.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.BaseRecord.AddressValidation">
+            <summary>
+            Gets or sets the AddressValidation flag.
             </summary>
         </member>
         <member name="P:QE.Business.Entities.BaseRecord.QuoteRequestLocationID">
