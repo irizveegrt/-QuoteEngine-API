@@ -517,7 +517,7 @@ namespace QE.Business.Entities
         /// Gets or sets the AddressValidation flag. 
         /// </summary>
         [JsonProperty("Address_Validation__c")]
-        public override bool AddressValidation { get; set; }
+        public bool AddressValidation { get; set; }
     
     }
 
