@@ -791,7 +791,7 @@ namespace QuoteEngineAPI.Controllers
                         QuoteRequestID = o.QuoteRequestID.ToString(),
                         QuoteRequestStatus = o.QuoteRequestStatus,
                         ExternalQuoteID = o.ExternalQuoteID.ToString(),
-                        //AddressValidation = o.AddressValidation,
+                        AddressValidation = o.AddressValidation,
                         QuoteRequestLocationID = o.QuoteRequestLocationID.ToString(),
                         StandardizedAddress = o.StandardizedAddress,
                         StandardizedAddress2 = o.StandardizedAddress2,
