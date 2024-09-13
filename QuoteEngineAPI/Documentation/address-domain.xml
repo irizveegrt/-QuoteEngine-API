@@ -6933,6 +6933,17 @@
             </remarks>
             <returns>A Task representing the asynchronous operation.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.UpdateQuoteDetailStatusList(System.Collections.Generic.List{System.Int32},System.String)">
+            <summary>
+            Updates the status of a list of quote request location products in the database.
+            </summary>
+            <param name="quoteRequestLocationProductIDs">A list of IDs representing the quote request location products to be updated.</param>
+            <param name="status">The new status to be applied to the quote request location products.</param>
+            <remarks>
+            This method updates the status of the specified quote request location products by calling a stored procedure in the database.
+            It logs an error if the input parameters are invalid or if the stored procedure returns an error code.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetIDsDataTable(System.Collections.Generic.List{System.Int32}@)">
             <summary>
             Generates a DataTable containing a single column "ID" with integer values, using the provided list of integer IDs.

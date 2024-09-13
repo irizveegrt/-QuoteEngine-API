@@ -13,6 +13,7 @@ using ServiceAvailabilityAPI.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -85,6 +86,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// Represents a collection of dependencies.
         /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Quote Repostiry, namely for updating statuses here
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
         #endregion
 
         /// <summary>
@@ -96,6 +102,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="diaService">The DIA service.</param>
         /// <param name="pimService">The service for PIM</param>
         /// <param name="cmsService">The cost service</param>
+        /// <param name="quoteRepository">The quote repo</param>
         /// <exception cref="ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         public DIAServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
@@ -103,14 +110,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             ILogger<DIAServiceEventConsumer> logger,
             DIAService diaService,
             PimService pimService,
-            CmsService cmsService
-            )
+            CmsService cmsService,
+            QuoteRepository quoteRepository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _diaService = diaService;
             _pimService = pimService;
             _cmsService = cmsService;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
 
@@ -142,21 +151,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Throws if an Exception occurs during the processing of the event.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent();
             try
             {
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteCurrencyType = context.Message.QuoteCurrencyType;
+
                 operationStopWatch = new Stopwatch();
                 operationStopWatch.Start();
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
-                {
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                    QuoteRequestId = context.Message.QuoteRequesttId,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteCurrencyType = context.Message.QuoteCurrencyType,
-                };
 
                 try
                 {
@@ -205,19 +212,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             #endregion
                         }
                     }
-                
-
-                //check and wake up downstream APIs if not already awake.
-                AwakeDownstreamAPIs(_logger);
-
-                    //publish the response.
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
-
-                    await context.RespondAsync<MessageAccepted>(new
-                    {
-                        Value = $"Received: {context.Message.Id}"
-                    });
                 }
                 catch (NullReferenceException ex)
                 {
@@ -236,11 +230,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled null ref exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (893a8d0e-2310-4f37-8954-88971464f853) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d53dca2d-b474-4a84-9a22-9edafe823151) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
             }
         }
 
@@ -266,21 +276,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent();
             try
             {
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteCurrencyType = context.Message.QuoteCurrencyType;
+
                 operationStopWatch = new Stopwatch();
                 operationStopWatch.Start();
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
-                {
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                    QuoteRequestId = context.Message.QuoteRequesttId,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteCurrencyType = context.Message.QuoteCurrencyType,
-                };
 
                 try
                 {
@@ -322,19 +330,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             #endregion
                         }
                     }
-
-                    //check and wake up downstream APIs if not already awake.
-                    AwakeDownstreamAPIs(_logger);
-
-                    //publish the response.
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
-
-
-                    await context.RespondAsync<MessageAccepted>(new
-                    {
-                        Value = $"Received: {context.Message.Id}"
-                    });
                 }
                 catch (NullReferenceException ex)
                 {
@@ -353,11 +348,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled null ref exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (682209f5-16fd-4248-b6c5-969c26832f51) Unhandled Null Reference Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86b7678f-823c-43d2-abfc-73337340ca37) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
             }
         }
 
@@ -383,21 +395,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <returns>A Task representing the asynchronous operation.</returns>
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestG360Event> context)
         {
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent();
             try
             {
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteCurrencyType = context.Message.QuoteCurrencyType;
+
                 operationStopWatch = new Stopwatch();
                 operationStopWatch.Start();
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-
-                var returnEventData = new ServiceAvailabilityDIAResponseEvent()
-                {
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                    QuoteRequestId = context.Message.QuoteRequesttId,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteCurrencyType = context.Message.QuoteCurrencyType,
-                };
 
                 try
                 {
@@ -471,11 +481,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled null ref exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (e3e03cc7-e0a8-4278-9117-d447afc84b64) Unhandled Null Reference Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (c68ef763-26d8-4e46-a12d-5c7aacd0c304) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                //check and wake up downstream APIs if not already awake.
+                AwakeDownstreamAPIs(_logger);
+
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
+
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
             }
         }
 
@@ -491,7 +518,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             try
             {
                 #region PIM Call
-
                 if (context.Message != null)
                 {
                     foreach (var location in context.Message.QuoteRequestLocations)
@@ -512,6 +538,67 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
                 #endregion
+            }
+            catch (NullReferenceException ex)
+            {
+                try
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (bdf0e13a-7a9c-423a-9b74-a86b64ab2f3e) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+                    List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
+                    .SelectMany(location => location.QuoteRequestLocationProducts)
+                    .Select(product =>
+                    {
+                        if (int.TryParse(product.QuoteLocationProductID, out int id))
+                        {
+                            return id;
+                        }
+                        else
+                        {
+                            // Handle the case where the conversion fails, e.g., log an error or throw an exception
+                            throw new InvalidOperationException($"Invalid QuoteLocationProductID: {product.QuoteLocationProductID}");
+
+                        }
+                    })
+                    .ToList();
+                    await _quoteRepository.UpdateQuoteDetailStatusList(quoteLocProdIds, QuoteDetailStatus.UnhandledException.ToString());
+                }
+                catch (InvalidOperationException invalidExc)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (e82bf61f-4b09-4980-8859-18d943670675) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (ea1ed226-9438-4426-9484-1a137e0a19c6) Broadband Unhanlded Exception: {ex.Message}");
+
+                    List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
+                    .SelectMany(location => location.QuoteRequestLocationProducts)
+                    .Select(product =>
+                    {
+                        if (int.TryParse(product.QuoteLocationProductID, out int id))
+                        {
+                            return id;
+                        }
+                        else
+                        {
+                            // Handle the case where the conversion fails, e.g., log an error or throw an exception
+                            throw new InvalidOperationException($"Invalid QuoteLocationProductID: {product.QuoteLocationProductID}");
+                        }
+                    })
+                    .ToList();
+                    await _quoteRepository.UpdateQuoteDetailStatusList(quoteLocProdIds, QuoteDetailStatus.UnhandledException.ToString());
+                }
+                catch (InvalidOperationException invalidExc)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (e7a3f6e3-6d5a-4fb7-af9f-b906891d140f) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                }
+            }
+            finally
+            {
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
 
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
@@ -520,18 +607,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (29391749-706d-4307-b362-9e57cd863a50) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (2af3c89d-1f41-47f6-a65e-fa292fe7ed09) Exception: {ex.Message}");
-            }
-            finally
-            {
-                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
             }
             
         }

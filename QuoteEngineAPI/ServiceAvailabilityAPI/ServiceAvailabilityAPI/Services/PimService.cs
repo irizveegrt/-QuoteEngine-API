@@ -1905,11 +1905,13 @@ namespace ServiceAvailabilityAPI.Services
                         // Remove other MRC
                         if (monthlyRecord != null)
                         {
+                            grtVendorDecidedWhenMultipleVendorExist = monthlyRecord.vendorName.ToUpper();
+
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
                                 x.productType.ToUpper() == "SERVICE" &&
                                 x.productDetail2 == "MONTHLY SERVICE" &&
-                                x.index != monthlyRecord.index
+                                (x.pricingId != monthlyRecord.pricingId || x.index != monthlyRecord.index)
                             );
                         }
                         else
@@ -2028,11 +2030,11 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponseData.RemoveAll(s =>
                      s.vendorName?.ToUpper() != grtVendorDecidedWhenMultipleVendorExist
                      && s.productDesc?.ToUpper() != "MANAGED PDU" &&
-                     (
-                         string.IsNullOrEmpty(s.productCodeDesc) ||
-                         !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) &&
-                         !s.productCodeDesc.Equals("ACTIVATION", StringComparison.InvariantCultureIgnoreCase)
-                     )
+                    (
+                        string.IsNullOrEmpty(s.productCodeDesc) ||
+                        !s.productCodeDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) &&
+                        !s.productCodeDesc.Equals("ACTIVATION", StringComparison.InvariantCultureIgnoreCase)
+                    )
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal

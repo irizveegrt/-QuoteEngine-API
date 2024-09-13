@@ -474,7 +474,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// <summary>
         /// Asynchronously updates the status of a specific quote detail in the database.
         /// </summary>
-        /// <param name="quoteid">The ID of the quote detail to be updated. This should be a positive integer.</param>
+        /// <param name="quoteRequestLocationProductID">The ID of the quote detail to be updated. This should be a positive integer.</param>
         /// <param name="status">The new status to be set for the quote detail. This should be a non-empty string.</param>
         /// <returns>
         /// This method does not return a value. If the operation is successful, the status of the quote detail in the database is updated.
@@ -486,9 +486,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// <exception>
         /// This method does not explicitly throw any exceptions. However, exceptions may be thrown by the Dapper library or the SQL Server database if there are issues with the database connection or the execution of the stored procedure.
         /// </exception>
-        public async Task UpdateQuoteDetailStatus(int quoteid, string status)
+        public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductID, string status)
 		{
-			if (quoteid <= 0 || string.IsNullOrEmpty(status))
+			if (quoteRequestLocationProductID <= 0 || string.IsNullOrEmpty(status))
 			{
 				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
 				return;
@@ -496,7 +496,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
 
 			var p = new DynamicParameters();
-			p.Add("@QuoteRequestLocationProductID", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
+			p.Add("@QuoteRequestLocationProductID", value: quoteRequestLocationProductID, dbType: DbType.Int32, direction: ParameterDirection.Input);
 			p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
 
 
@@ -520,6 +520,56 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
 			return;
 		}
+
+        /// <summary>
+        /// Updates the status of a list of quote request location products in the database.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIDs">A list of IDs representing the quote request location products to be updated.</param>
+        /// <param name="status">The new status to be applied to the quote request location products.</param>
+        /// <remarks>
+        /// This method updates the status of the specified quote request location products by calling a stored procedure in the database.
+        /// It logs an error if the input parameters are invalid or if the stored procedure returns an error code.
+        /// </remarks>
+        public async Task UpdateQuoteDetailStatusList(List<int> quoteRequestLocationProductIDs, string status)
+        {
+            if (quoteRequestLocationProductIDs == null || quoteRequestLocationProductIDs.Count == 0 || string.IsNullOrEmpty(status))
+            {
+                _logger.LogError("Error in UpdateQuoteDetailStatusList, invalid quote id list or status.");
+                return;
+            }
+
+            var p = new DynamicParameters();
+
+            // Create a DataTable to pass as a table-valued parameter
+            var dt = new DataTable();
+            dt.Columns.Add("QuoteRequestLocationProductID", typeof(int));
+            foreach (var id in quoteRequestLocationProductIDs)
+            {
+                dt.Rows.Add(id);
+            }
+
+            p.Add("@QuoteRequestLocationProductIDList", dt.AsTableValuedParameter("dbo.QuoteRequestLocationProductIDList"));
+            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            await cnn.ExecuteAsync("Quote.UpdateQuoteLocationProductStatusList", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError($"Error in Update Quote Detail Status List calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                }
+            }
+
+            return;
+        }
 
         /// <summary>
         /// Asynchronously saves a quote request to the database.

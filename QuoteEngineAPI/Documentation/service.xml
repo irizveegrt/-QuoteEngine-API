@@ -7047,7 +7047,12 @@
             Represents a collection of dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer._quoteRepository">
+            <summary>
+            Quote Repostiry, namely for updating statuses here
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer"/> class.
             </summary>
@@ -7057,6 +7062,7 @@
             <param name="diaService">The DIA service.</param>
             <param name="pimService">The service for PIM</param>
             <param name="cmsService">The cost service</param>
+            <param name="quoteRepository">The quote repo</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent})">
@@ -7684,7 +7690,12 @@
             The dependencies used in this class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService)">
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer._quoteRepository">
+            <summary>
+            The Quote Repo for updating quote statuses
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer"/> class.
             </summary>
@@ -7692,6 +7703,7 @@
             <param name="config">The server configuration.</param>
             <param name="sendEndpointProvider">The send endpoint provider.</param>
             <param name="networkIntelligenceService">The network intelligence service.</param>
+            <param name="quoteRepository">Quote repo to update status in Database mainly here</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event})">
             <summary>
