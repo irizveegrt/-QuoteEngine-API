@@ -19,6 +19,7 @@ using RestSharp;
 using EventBus.Messages.Core;
 using Domain.Model;
 using Polly;
+using System.ComponentModel.Design;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -76,6 +77,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// The dependencies used in this class.
         /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The Quote Repo for updating quote statuses
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
         #endregion
 
         /// <summary>
@@ -85,13 +91,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="config">The server configuration.</param>
         /// <param name="sendEndpointProvider">The send endpoint provider.</param>
         /// <param name="networkIntelligenceService">The network intelligence service.</param>
-        public NetworkIntelligenceConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService)
+        /// <param name="quoteRepository">Quote repo to update status in Database mainly here</param>
+        public NetworkIntelligenceConsumer(
+            ILogger<NetworkIntelligenceConsumer> logger, 
+            IOptionsMonitor<ServerConfiguration> config, 
+            ISendEndpointProvider sendEndpointProvider,
+            NetworkIntelligenceService networkIntelligenceService,
+            QuoteRepository quoteRepository
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
             _sendEndpointProvider = sendEndpointProvider;
             _networkIntelligenceService = networkIntelligenceService;
+            _quoteRepository = quoteRepository;
 
             // Initialize the dependencies.
             Dependencies = new Dictionary<string, string>(){
@@ -114,16 +127,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown if any other unhandled exception occurs while consuming the event.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandG360Event> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
                     context.Message.QuoteRequestId,
@@ -137,21 +148,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     await _networkIntelligenceService.ProcessBroadBand(context.Message);
                 }
-
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (bce715a6-1859-40ec-862f-7b1d4672d8d3) Unhandled Null Reference Exception: {ex.Message} | Stack tace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3449e0e3-04da-45e9-bf5d-4312fb536a29) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
         }
 
@@ -164,16 +179,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown if any other unhandled exception occurs while consuming the event.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
                     context.Message.QuoteRequestId,
@@ -187,21 +200,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     await _networkIntelligenceService.ProcessBroadBand(context.Message);
                 }
-
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2f5dd8d9-58e8-44d5-8786-baac5a60daa9) Unhandled Null Reference Exception: {ex.Message} | Stack tace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (debcaeeb-c979-4bf1-955d-9822cc6541e4) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
         }
 
@@ -220,16 +238,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
             try
             {
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
                     context.Message.QuoteRequestId,
@@ -243,52 +259,105 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     await _networkIntelligenceService.ProcessBroadBand(context.Message);
                 }
-
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
-                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
-
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6661ffd5-f495-41f9-aa24-b8f41e56c97d) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadband Unhanlded Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
         }
 
         public async Task Consume(ConsumeContext<UpdateBroadbandEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityResponseEvent();
             try
             {
                 _logger.LogInformation($"Broadband Update Enter: {JsonConvert.SerializeObject(context.Message)}");
 
-                var returnEventData = new ServiceAvailabilityResponseEvent()
-                {
-                    QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
-                    IsUpdateQuote = true
-                };
+                returnEventData.QuoteRequestId = int.Parse(context.Message.QuoteRequestID);
+                returnEventData.IsUpdateQuote = true;
 
                 await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
+            }
+            catch (NullReferenceException ex)
+            {
+                try
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (27fb7576-7ddb-43d5-b2d8-f235c4205687) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
+                    List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
+                    .SelectMany(location => location.QuoteRequestLocationProducts)
+                    .Select(product =>
+                    {
+                        if (int.TryParse(product.QuoteLocationProductID, out int id))
+                        {
+                            return id;
+                        }
+                        else
+                        {
+                            // Handle the case where the conversion fails, e.g., log an error or throw an exception
+                            throw new InvalidOperationException($"Invalid QuoteLocationProductID: {product.QuoteLocationProductID}");
+                            
+                        }
+                    })
+                    .ToList();
+                    await _quoteRepository.UpdateQuoteDetailStatusList(quoteLocProdIds, QuoteDetailStatus.UnhandledException.ToString());
+                }
+                catch (InvalidOperationException invalidExc)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (31520a91-e28a-4e73-82c9-4fc2bee2f81d) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (81c06b14-ef3c-49d6-9a2a-f8265cbce961) Broadband Unhanlded Exception: {ex.Message}");
+
+                    List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
+                    .SelectMany(location => location.QuoteRequestLocationProducts)
+                    .Select(product =>
+                    {
+                        if (int.TryParse(product.QuoteLocationProductID, out int id))
+                        {
+                            return id;
+                        }
+                        else
+                        {
+                            // Handle the case where the conversion fails, e.g., log an error or throw an exception
+                            throw new InvalidOperationException($"Invalid QuoteLocationProductID: {product.QuoteLocationProductID}");
+                        }
+                    })
+                    .ToList();
+                    await _quoteRepository.UpdateQuoteDetailStatusList(quoteLocProdIds, QuoteDetailStatus.UnhandledException.ToString());
+                }
+                catch (InvalidOperationException invalidExc)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (31520a91-e28a-4e73-82c9-4fc2bee2f81d) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                }
+            }
+            finally
+            {
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
                 _logger.LogInformation($"Broadband Update Exit: {JsonConvert.SerializeObject(context.Message)}");
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (27fb7576-7ddb-43d5-b2d8-f235c4205687) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (81c06b14-ef3c-49d6-9a2a-f8265cbce961) Broadband Unhanlded Exception: {ex.Message}");
             }
         }
 
@@ -301,7 +370,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             /// If the last call timestamp is not set, it calls the health checking API.
             /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
             /// </remarks>
-            public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
+        public static void AwakeDownstreamAPIs(ILogger<NetworkIntelligenceConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
             {
