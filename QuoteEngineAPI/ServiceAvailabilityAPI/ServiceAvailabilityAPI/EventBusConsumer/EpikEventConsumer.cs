@@ -132,9 +132,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">General exception thrown for unexpected errors during processing.</exception>
         public async Task Consume(ConsumeContext<EpikEvent> context)
         {
+            ServiceAvailabilityResponseEvent saResponse = new ServiceAvailabilityResponseEvent();
+
             try
             {
                 _logger.LogInformation("EpikEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                saResponse.QuoteRequestId = context.Message.QuoteRequestId;
+                saResponse.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                saResponse.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 if (
                     !string.IsNullOrEmpty(context.Message.AccessType) &&
@@ -186,8 +192,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             && !isGrid
                      );
 
-                    
-
                     string vendor = string.Empty;
 
                     if (bbVendors.FirstOrDefault() != null && isEpikBB)
@@ -220,26 +224,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit);
                 }
-
-                ServiceAvailabilityResponseEvent saResponse = new ServiceAvailabilityResponseEvent();
-                saResponse.QuoteRequestId = context.Message.QuoteRequestId;
-                saResponse.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                saResponse.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
-
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-                await provider.Send<ServiceAvailabilityResponseEvent>(saResponse);
-
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2c91cad5-05cf-4594-b604-d7a1c1a16dbd) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a93846cc-4986-4fb9-b844-5c0322ea4d35) Broadnad Unhanlded Exception: {ex.Message}");
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a93846cc-4986-4fb9-b844-5c0322ea4d35) Unhadled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(saResponse);
+
+                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
         }
 

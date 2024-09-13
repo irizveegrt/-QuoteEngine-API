@@ -516,9 +516,9 @@ namespace QE.Business.Entities
         /// <summary>
         /// Gets or sets the AddressValidation flag. 
         /// </summary>
-        /// To be uncommented once A3 team is ready.
-        //[JsonProperty("Address_Validation__c")]
-        //public bool AddressValidation { get; set; }
+        [JsonProperty("Address_Validation__c")]
+        public bool AddressValidation { get; set; }
+    
     }
 
     /// <summary>

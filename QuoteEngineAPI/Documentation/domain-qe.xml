@@ -1621,7 +1621,7 @@
             <summary>
             Asynchronously updates the status of a specific quote detail in the database.
             </summary>
-            <param name="quoteid">The ID of the quote detail to be updated. This should be a positive integer.</param>
+            <param name="quoteRequestLocationProductID">The ID of the quote detail to be updated. This should be a positive integer.</param>
             <param name="status">The new status to be set for the quote detail. This should be a non-empty string.</param>
             <returns>
             This method does not return a value. If the operation is successful, the status of the quote detail in the database is updated.
@@ -1633,6 +1633,17 @@
             <exception>
             This method does not explicitly throw any exceptions. However, exceptions may be thrown by the Dapper library or the SQL Server database if there are issues with the database connection or the execution of the stored procedure.
             </exception>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.UpdateQuoteDetailStatusList(System.Collections.Generic.List{System.Int32},System.String)">
+            <summary>
+            Updates the status of a list of quote request location products in the database.
+            </summary>
+            <param name="quoteRequestLocationProductIDs">A list of IDs representing the quote request location products to be updated.</param>
+            <param name="status">The new status to be applied to the quote request location products.</param>
+            <remarks>
+            This method updates the status of the specified quote request location products by calling a stored procedure in the database.
+            It logs an error if the input parameters are invalid or if the stored procedure returns an error code.
+            </remarks>
         </member>
         <member name="M:DomainQE.Repositories.QuoteRepository.SaveQuoteRequest(DomainQE.Models.QuoteRequest)">
             <summary>
