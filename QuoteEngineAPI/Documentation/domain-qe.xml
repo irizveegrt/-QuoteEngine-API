@@ -293,6 +293,11 @@
             Gets or sets the environment in which the quote request is being made.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteBase.AddressValidation">
+            <summary>
+            Gets or sets the Address Validation flag for the quote request.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteBase.quoteLocationProducts">
             <summary>
             Gets or sets the list of locations associated with the products in the quote request.
