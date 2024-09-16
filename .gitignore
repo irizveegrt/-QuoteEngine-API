@@ -4,7 +4,10 @@
 
 .vs
 obj
-bin
+
+**/bin
+# Don't ignore the Flyway bin directory
+!QuoteEngineAPI/FlyWay/jre/bin
 **/obj
 /QuoteEngineAPI/QEReverseProxy/QEReverseProxy.csproj.user
 /QuoteEngineAPI/MelissaDataClient/MelissaDataClient/MelissaDataClient.csproj.user
@@ -13,3 +16,4 @@ dist
 .angular
 publish
 .idea
+

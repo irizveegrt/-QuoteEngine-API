@@ -207,7 +207,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// It reads the data from the SqlDataReader and maps it to Connected2FiberResponseDto objects, which are then added to a list.
 		/// If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
 		/// </remarks>
-		public async Task<List<Connected2FiberResponseDto>> GetConnected2FiberResponse(int quoteRequestLocationProductId)
+		public async Task<List<Connected2FiberResponseDto>> GetPIMDetails(int quoteRequestLocationProductId)
 		{
 			var dtos = new List<Connected2FiberResponseDto>();
 			try
@@ -256,7 +256,9 @@ namespace ServiceAvailabilityAPI.Repositories
 									GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
 									GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
 									GraniteProductAlias = sqlDataReader.GetStringEx("GraniteProductAlias"),
-									ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
+                                    GraniteSpeed = sqlDataReader.GetStringEx("GraniteSpeed"),
+                                    GraniteSpeedUnit = sqlDataReader.GetStringEx("GraniteSpeedUnit"),
+                                    ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
 
 									//market needed for windstream tiers
 									Market = sqlDataReader.GetStringEx("GraniteMarket")
@@ -366,7 +368,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// The method reads the data from the SqlDataReader and maps it to a list of CmsProductDetailsDto objects.
 		/// If the list is empty and the ErrInfo output parameter is not empty, an exception is thrown with the ErrInfo value as the message.
 		/// </remarks>
-		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, bool isUpdateQuote = false)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
 			try
@@ -375,7 +377,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
-					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
+					using (SqlCommand sqlCommand = new SqlCommand(!isUpdateQuote ? "[InternalService].[GetCMSDetailsByLocationProduct]" : "[InternalService].[GetCMSDetailsForUpdateQuote]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));

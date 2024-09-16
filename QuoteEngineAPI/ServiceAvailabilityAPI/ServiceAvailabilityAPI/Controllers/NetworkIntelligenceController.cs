@@ -115,6 +115,7 @@ namespace ServiceAvailabilityAPI.Controllers
         public async Task<object> CallBuildingDirectAPIv5([FromBody] NetworkIntelligenceApiV6Location location)
         {            
             var requestUrl = _networkIntelligenceService.StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+            _logger.LogInformation($"Building Silver Request: {requestUrl}");
 
             var client = new RestClient();
             client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
@@ -127,6 +128,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             var restResponse = await client.ExecuteAsync(request);
             string responseJson = restResponse.Content;
+            _logger.LogInformation($"Building Silver Response: {responseJson}");
             var response = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson.ToString(), new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
             return response;
         }

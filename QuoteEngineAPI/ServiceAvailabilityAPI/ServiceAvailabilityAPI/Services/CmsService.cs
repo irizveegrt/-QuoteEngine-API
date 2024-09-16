@@ -99,7 +99,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<bool> ValidateCarrierFound(int quoteRequestLocationProductId)
         {
-            var _connectFiberResponseList = await _broadbandRepository.GetConnected2FiberResponse(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
@@ -261,7 +261,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
         /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-        /// <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
+        /// <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
         /// <returns>A boolean value indicating whether the query was successful or not.</returns>
         /// <remarks>
         /// This function performs the following tasks:
@@ -272,7 +272,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Saves the CMS API response to the database and updates the quote detail status.
         /// 6. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool isUpdateQuote = false)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
 
@@ -288,12 +288,12 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //foreach (int quoteRequestLocationProductId in QuoteRequestLocationProductId)
                 {
-                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                    if (!isUpdateQuote && !await ValidateCarrierFound(quoteRequestLocationProductId))
                         return false; //continue //validate next product
 
                     try
                     {
-                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId, isUpdateQuote);
 
                         if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                         {
@@ -1692,7 +1692,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         // True = Bundle : Plan less than 20GB or Unlimited for EOD and VPP
                         // False = Individual Plan
-                        if (vendorName == "APEX" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
+                        if (vendorName == "APEX" || vendorName == "POD19" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
                         {
                             return false;
                         }
@@ -1757,7 +1757,6 @@ namespace ServiceAvailabilityAPI.Services
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
                             decimal dataPlanValue = dataPlanUnitAndValue.Item1;
-                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit); //:false
 
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
@@ -1917,10 +1916,15 @@ namespace ServiceAvailabilityAPI.Services
                                     CmsApiResponse singleItem = null;
                                     if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
-                                                                                                                                    string.IsNullOrEmpty(x.BundleProductType) &&
-                                                                                                                                    x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
-                                                                                                                                    x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
+                                        singleItem = cmsApiResponseWrapperDataPlan.Data
+                                            .Where(x => 
+                                                !x.HasErrors && 
+                                                x.CallerQueryId == item.request.CallerQueryId &&
+                                                string.IsNullOrEmpty(x.BundleProductType) &&
+                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
+                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb
+                                        ).FirstOrDefault();
+
                                         if (singleItem != null)
                                         {
                                             dtoDataPlan.Add(singleItem); // : CostUnit here is always 'Fixed'
@@ -1956,13 +1960,11 @@ namespace ServiceAvailabilityAPI.Services
                                             else
                                                 singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && (dataPlanValue >= x.VolumeMin)).FirstOrDefault();
                                         }
-                                        else if (item.request.VendorName.Equals("EOD"))
+                                        else
                                         {
                                             singleItem = _lstItems.Where(x => (x.VolumeMin > 0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
 
                                         }
-                                        else
-                                            singleItem = _lstItems.FirstOrDefault();
 
                                         if (singleItem != null)
                                         {
@@ -2757,6 +2759,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var comcastMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Comcast EPIK Wireline Quote Book Rate", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2776,6 +2779,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var spectrumMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Epik Wireline Cost", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Quote Book", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2795,6 +2799,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var coxMrc = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("Cox Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2817,6 +2822,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var installItem = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Contains($"{cmsRequest.VendorName} Low Cost BB for EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors
@@ -2836,6 +2842,7 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var spectrumInstall = dto.Where(x =>
                                         x.CallerQueryId == cmsRequest.CallerQueryId &&
+                                        !string.IsNullOrEmpty(x.ContractName) &&
                                         x.ContractName.Equals("VAR Low Cost Loops - EPIK Wireline", StringComparison.InvariantCultureIgnoreCase) &&
                                         x.ContractType.Equals("Standard", StringComparison.InvariantCultureIgnoreCase) &&
                                         !x.HasErrors

@@ -6530,11 +6530,15 @@
             <param name="networkIntelligenceService">The service for managing network intelligence.</param>
             <param name="broadbandRepository">The repository for broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent,System.String)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
             </summary>
             <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
+            <param name="sourceType">Value should be passed as 'Epik' for prequal logic for COMCAST to only pass for the following results:
+            "Existing Comcast Network at Address"
+            "Comcast Services Identified at Address".
+            This requirment is added as part of US # 116633.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.TelusPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
@@ -6600,6 +6604,13 @@
             </summary>
             <param name="WindstreamPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonFWAQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+            <summary>
+            Queries the Verizon FWA API for Wireless BB Prequal Check
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController">
             <summary>
@@ -7036,7 +7047,12 @@
             Represents a collection of dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer._quoteRepository">
+            <summary>
+            Quote Repostiry, namely for updating statuses here
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer"/> class.
             </summary>
@@ -7046,6 +7062,7 @@
             <param name="diaService">The DIA service.</param>
             <param name="pimService">The service for PIM</param>
             <param name="cmsService">The cost service</param>
+            <param name="quoteRepository">The quote repo</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the send endpoint provider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityDIARequestEvent})">
@@ -7564,7 +7581,7 @@
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.
             </summary>
@@ -7573,6 +7590,8 @@
             <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.</param>
             <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
             <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
+            <param name="ebondedCarrierRepository">An instance of <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/></param>
+            <param name="ebondedCarrierService">An instance of <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/></param>
             <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -7587,6 +7606,14 @@
              <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
              <returns>A Task representing the asynchronous operation.</returns>
              <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.QueryMobilityPrequal(System.Int32,System.String)">
+            <summary>
+            Queries the Mobility Gateway API (TBD) and the appriopriate Vendor Wireless BB API. VZW is the only implemented Wireless BB API currently
+            </summary>
+            <param name="quoteLocationProductId">The Quote Request Location Product ID</param>
+            <param name="carrierKey">The 3-5 character carrier string, IE: VZW for Verizon</param>
+            <returns>A bool representing if the task was successful</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer})">
             <summary>
@@ -7663,7 +7690,12 @@
             The dependencies used in this class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService)">
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer._quoteRepository">
+            <summary>
+            The Quote Repo for updating quote statuses
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer"/> class.
             </summary>
@@ -7671,6 +7703,7 @@
             <param name="config">The server configuration.</param>
             <param name="sendEndpointProvider">The send endpoint provider.</param>
             <param name="networkIntelligenceService">The network intelligence service.</param>
+            <param name="quoteRepository">Quote repo to update status in Database mainly here</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberBroadbandG360Event})">
             <summary>
@@ -27646,6 +27679,14 @@
             <param name="quoteRepository">The quote repository.</param>
             <param name="publishEndpoint">The publish endpoint.</param>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryMobilityPrequal(System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Queries the Mobility Gateway API for Mobility Coverage Check
+            </summary>
+            <param name="quoteRequestLocationProductIds"></param>
+            <param name="location"></param>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
             <summary>
             Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
@@ -27765,7 +27806,7 @@
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
             <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
+            <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
             <returns>A boolean value indicating whether the query was successful or not.</returns>
             <remarks>
             This function performs the following tasks:
@@ -28592,9 +28633,8 @@
             <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
             <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
             <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
-            <param name="carrier">The carrier for the internet service.</param>
-            <param name="stateCode">The state code of the service location.</param>
-            <param name="country">The country of the service location.</param>
+            <param name="ipType">Static or Dynamic</param>
+            <param name="ipQuantity">When the IP Type is Static, then a number is required for the number of Static IPs</param>
             <returns>A <see cref="T:System.Threading.Tasks.Task`1"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
             <remarks>
             This method performs several key operations:
@@ -28861,6 +28901,35 @@
             8. Saves the response to the database and updates the quote detail status accordingly.
             9. Handles any exceptions that may occur during the process.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Router.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddTablet(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Tablet.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Device.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <param name="productCode">The product code for the device.</param>
+            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_PlanOnly(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
@@ -34869,11 +34938,12 @@
             <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
             <returns>A boolean value indicating the success of the operation.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
             Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
             </summary>
             <param name="ebondedCarrierEvent">The IBBRequest object containing information required for querying Comcast prequalification.</param>
+            <param name="sourceType">This is for determing the product.</param>
             <returns>
             A Task containing the EbondedCarrierResponse with prequalification information, if successful.
             If unsuccessful, the response will have a PrequalResponse of false and a Status of "failed".
@@ -34881,12 +34951,13 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required field in the input object is null.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
             <param name="location">The location object containing address information of the site.</param>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="sourceType">Source Type for determing product.</param>
             <returns>
             A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
             The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
@@ -35148,13 +35219,21 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
             <summary>
             Queries Mobility Gateway Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location"></param>
             <param name="quoteRequestLocationProductId"></param>
+            <param name="_carrierKey">The 3-5 Digit Carrier Key</param>
             <returns></returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonFWA(System.Int32)">
+            <summary>
+            Interacts with the Verizon FWA API for Wireless Broadband Prequal Check. The Verizon API returns 4g or 5g qualified and at what respective speeds.
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.TelusResponseMapper(ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse,ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse,System.Int32,System.Int32)">
             <summary>
@@ -35178,13 +35257,14 @@
             and vendor.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32,System.String)">
             <summary>
             Maps the Comcast response to a DataTable with the necessary columns and values.
             </summary>
             <param name="comcastResponse">The Comcast response object of type PrequalifyOrderResponseType.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="sourceType">Source Type for determing product.</param>
             <returns>A DataTable containing the mapped Comcast response data.</returns>
             <remarks>
             This function takes a Comcast response object, a request ID, and a quote location product ID as input parameters.
@@ -35193,11 +35273,12 @@
             Finally, it returns the populated DataTable.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.comcastMappedStatus(System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.comcastMappedStatus(System.String,System.String)">
              <summary>
              Maps the given requalResponse to a corresponding status, either "Passed" or "Failed".
              </summary>
              <param name="requalResponse">A string representing the requalification response.</param>
+             <param name="sourceType">sourceType to identify the Product and return response accordingly.</param>
              <returns>A string representing the mapped status, either "Passed" or "Failed".</returns>
              <remarks>
              The function uses a switch expression to map the requalResponse to the appropriate status.
@@ -35225,6 +35306,13 @@
             <param name="quoteID">An integer representing the quote ID.</param>
             <param name="quotelocationID">An integer representing the quote location ID.</param>
             <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWARequestMapper(System.Int32)">
+            <summary>
+            Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <returns>The mapped version of the FWA Prequal Request</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAddressMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
@@ -35268,6 +35356,16 @@
             This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
             It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
             </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWAResponseMapper(ServiceAvailabilityAPI.Models.VerizonFWAResponse,System.Int32,System.Int32)">
+            <summary>
+            Maps the Verizon FWA response onto the Data Table for the Database User Defined Table type. This is where it sets if
+            the location qualified for 4g or 5g and at what speeds it qualified for.
+            </summary>
+            <param name="verizonFWAResponse"></param>
+            <param name="RequestID"></param>
+            <param name="QuoteLocationProductID"></param>
+            <returns>The Data Table containing the mapped Verizon FWA Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetAttQualrequest(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>
