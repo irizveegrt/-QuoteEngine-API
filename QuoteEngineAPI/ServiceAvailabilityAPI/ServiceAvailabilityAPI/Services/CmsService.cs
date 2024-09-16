@@ -1692,7 +1692,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         // True = Bundle : Plan less than 20GB or Unlimited for EOD and VPP
                         // False = Individual Plan
-                        if (vendorName == "APEX" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
+                        if (vendorName == "APEX" || vendorName == "POD19" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
                         {
                             return false;
                         }
@@ -1757,7 +1757,6 @@ namespace ServiceAvailabilityAPI.Services
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
                             decimal dataPlanValue = dataPlanUnitAndValue.Item1;
-                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit); //:false
 
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
@@ -1917,10 +1916,15 @@ namespace ServiceAvailabilityAPI.Services
                                     CmsApiResponse singleItem = null;
                                     if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        singleItem = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId &&
-                                                                                                                                    string.IsNullOrEmpty(x.BundleProductType) &&
-                                                                                                                                    x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
-                                                                                                                                    x.UploadSpeedInKb == item.request.UploadSpeedInKb).FirstOrDefault();
+                                        singleItem = cmsApiResponseWrapperDataPlan.Data
+                                            .Where(x => 
+                                                !x.HasErrors && 
+                                                x.CallerQueryId == item.request.CallerQueryId &&
+                                                string.IsNullOrEmpty(x.BundleProductType) &&
+                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
+                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb
+                                        ).FirstOrDefault();
+
                                         if (singleItem != null)
                                         {
                                             dtoDataPlan.Add(singleItem); // : CostUnit here is always 'Fixed'
@@ -1956,13 +1960,11 @@ namespace ServiceAvailabilityAPI.Services
                                             else
                                                 singleItem = _lstItems.Where(x => x.AccessSubType?.ToUpper() == VPP_ProductDesc.ToUpper() && (dataPlanValue >= x.VolumeMin)).FirstOrDefault();
                                         }
-                                        else if (item.request.VendorName.Equals("EOD"))
+                                        else
                                         {
                                             singleItem = _lstItems.Where(x => (x.VolumeMin > 0 && dataPlanValue >= x.VolumeMin)).LastOrDefault();
 
                                         }
-                                        else
-                                            singleItem = _lstItems.FirstOrDefault();
 
                                         if (singleItem != null)
                                         {

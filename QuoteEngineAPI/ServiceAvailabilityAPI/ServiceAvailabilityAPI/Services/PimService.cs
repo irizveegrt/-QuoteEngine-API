@@ -6654,7 +6654,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (accessType == "Wireless Broadband")
             {
-                _vendor = _simCarrierName == "ATT" ? "APEX"
+                _vendor = _simCarrierName == "ATT" ? "POD19WBB"
                     : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
                     //no TMobile for Wirless BB
                     : _simCarrierName;
@@ -7041,9 +7041,16 @@ namespace ServiceAvailabilityAPI.Services
                                     {
                                         break;
                                     }
-
-                                    var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.hasErrors == false && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                         .Where(s => s.compatibleServiceProviderName.ToUpper() == _simCarrierSelected[i].compatibleServiceProviderName.ToUpper()).FirstOrDefault();
+                                    // Prefer POD19 for ATT
+                                    var DataPlanGroupInd = pimResponseData.Where(p => 
+                                        p.productDesc == "Data" && 
+                                        p.productType == "Service" && 
+                                        p.hasErrors == false &&
+                                        p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId
+                                        ).Where(s => 
+                                            s.compatibleServiceProviderName.ToUpper() == _simCarrierSelected[i].compatibleServiceProviderName.ToUpper() &&
+                                            (!StringHelper.CompareString(_simCarrierSelected[i], "ATT", ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", ComparisonType.Contains))
+                                        ).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
                                     {
@@ -7157,8 +7164,15 @@ namespace ServiceAvailabilityAPI.Services
 
                                 if (i > 0) secondaryDataPlanIndicatorFlag = true;
 
-                                var DataPlanGroupInd = pimResponseData.Where(p => p.productDesc == "Data" && p.productType == "Service" && p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId)
-                                        .Where(s => s.compatibleServiceProviderName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
+                                // Prefer POD19 for ATT
+                                var DataPlanGroupInd = pimResponseData.Where(p => 
+                                    p.productDesc == "Data" && 
+                                    p.productType == "Service" &&
+                                    p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId
+                                ).Where(s => 
+                                    s.compatibleServiceProviderName.ToUpper() == _simCarrierVendorList[i].ToString() &&
+                                    (!StringHelper.CompareString(_simCarrierVendorList[i], "ATT", ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", ComparisonType.Contains) )
+                                ).FirstOrDefault();
 
                                 if (DataPlanGroupInd != null)
                                 {
@@ -7182,7 +7196,11 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Data Plan Filter : Wireless BB - No Device
 
-                        var _WirelessBroadbandList = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).GroupBy(s => s.callerQueryId).ToList();
+                        var _WirelessBroadbandList = pimResponseData.Where(p => 
+                            p.productDesc == "WIRELESS BROADBAND" &&
+                            p.productType == "Service" &&
+                            p.hasErrors == false
+                        ).GroupBy(s => s.callerQueryId).ToList();
                         List<PimProduct> selectedWirelessBroadbandPlan = new();
 
                         if (_WirelessBroadbandList?.Count > 0 && _simCarrierVendorList?.Count > 0)
@@ -7198,7 +7216,9 @@ namespace ServiceAvailabilityAPI.Services
                                     p.productDesc == "WIRELESS BROADBAND" &&
                                     p.productType == "Service" &&
                                     p.callerQueryId == _WirelessBroadbandList[i].FirstOrDefault().callerQueryId
-                                    ).Where(s => s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()).FirstOrDefault();
+                                ).Where(s => 
+                                    s.vendorName.ToUpper() == _simCarrierVendorList[i].ToString()
+                                ).FirstOrDefault();
 
                                 if (WirelessBroadbandPlanGroupInd != null)
                                 {
@@ -7208,7 +7228,11 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             //Remove none filtered ones
-                            var _WirelessBroadbandPlanSelectedWithNoMatch = pimResponseData.Where(p => p.productDesc == "WIRELESS BROADBAND" && p.productType == "Service" && p.hasErrors == false).Except(selectedWirelessBroadbandPlan).ToList();
+                            var _WirelessBroadbandPlanSelectedWithNoMatch = pimResponseData.Where(p => 
+                                p.productDesc == "WIRELESS BROADBAND" && 
+                                p.productType == "Service" &&
+                                p.hasErrors == false
+                            ).Except(selectedWirelessBroadbandPlan).ToList();
 
                             foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
                                 pimResponseData.Remove(item);
