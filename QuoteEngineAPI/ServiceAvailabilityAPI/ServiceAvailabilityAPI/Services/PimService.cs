@@ -338,7 +338,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region EdgeBoot Bundle : DIA
                         var _edgeBootDIA = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
-                        var _edgeBootArray = _optionalServicesArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        var _edgeBootArray = _optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
 
                         if (_edgeBootDIA.Count > 0 && _edgeBootArray != null)
                         {                            
@@ -353,9 +353,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Gdn Bundle : DIA
 
-                        string service = _optionalServicesArray // E.g. "productDesc": "edgeboot||3||a9MD20000008yMZMAY,Managed Network Services - Enhanced||b9MD20000008yMbmao"
-                                                .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
-                                                .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
+                        string service = _optionalServicesArray // E.g. "productDesc": "Managed Network Services - Enhanced||b9MD20000008yMbmao"
+                                             .Where(x => IsValidMNSService(x)).FirstOrDefault()?
+                                             .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                         var _gdnDIA = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnArray = _optionalServicesArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
@@ -423,7 +423,37 @@ namespace ServiceAvailabilityAPI.Services
 
 
                     }
-                    #endregion                   
+                    #endregion
+
+                    #region Zero out charges of edgeboot records 
+
+                    var edgebootRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productCodeDesc) &&
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+
+                    if (edgebootRecords.Any())
+                    {
+                        foreach (var item in edgebootRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
+                            }
+                        }
+                    }
+
+
+                    #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
@@ -694,8 +724,8 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
                                 ProductFamily = "Access",
                                 AccessType = "ACCESS REMEDIATION",
-                                ProductCodeDesc = productDesc.ToString() // E.g. "productDesc": "edgeboot||3||a9MD20000008yMZMAY,Managed Network Services - Enhanced||b9MD20000008yMbmao"
-                                                        .Split(",", StringSplitOptions.TrimEntries).Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                                ProductCodeDesc = productDesc.ToString() // E.g. "productDesc": "Managed Network Services - Enhanced||b9MD20000008yMbmao"
+                                                        .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
                                                         .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR")
                             });
@@ -718,11 +748,11 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "SERVICE ACTIVATION",
                             ContractTerm = "3 YR"
                         });
-                    }
+                    }                    
 
-                    #region EdgeBoot Bundle : DIA ReadFlag = true
+                    #region EdgeBoot Bundle : DIA ReadFlag = true. Add By Default - MNS Edgeboot
                     string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc) ? ((string[])((dynamic)item).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)) : System.Array.Empty<string>();
-                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && IsValidMNSService(item.ProductDesc))
                     {
                         //5. Main Service (Default)
                         listPimSearch.Add(
@@ -753,8 +783,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductCode = "EDGEBOOT"
                             });
 
-                        // Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                        var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                        // Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                        var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
                         if (edgebootIndex != null)
                         {
                             var _edgeBootArray = edgebootIndex.Split("||");
@@ -775,7 +805,7 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
                     }
-                        #endregion
+                    #endregion
                 }
             });
 
@@ -1508,8 +1538,8 @@ namespace ServiceAvailabilityAPI.Services
                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                                    ProductFamily = "Access",
                                    AccessType = "ACCESS REMEDIATION",
-                                   ProductCodeDesc = item.ProductDesc.ToString() //E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY",
-                                                    .Split(",", StringSplitOptions.TrimEntries).Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                                   ProductCodeDesc = item.ProductDesc.ToString() //E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao",
+                                                    .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
                                                     .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                                    ContractTerm = _term
                                });
@@ -1532,7 +1562,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     void AddEdgeBoot()
                     {
-                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                        if (IsValidMNSService(item.ProductDesc))
                         {
                             //5. Main Service (Default)
                             listPimSearch.Add(
@@ -1565,8 +1595,8 @@ namespace ServiceAvailabilityAPI.Services
                                     Country = item.Country
                                 });
 
-                            // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                            var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                            // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                            var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
 
                             if (edgebootIndex != null)
                             {
@@ -1589,7 +1619,7 @@ namespace ServiceAvailabilityAPI.Services
                                 }
                             }
                         }
-                    }
+                    }                    
                     #endregion
 
                 } //end for loop
@@ -1710,8 +1740,8 @@ namespace ServiceAvailabilityAPI.Services
                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
                            ProductFamily = "Access",
                            AccessType = "ACCESS REMEDIATION",
-                           ProductCodeDesc = item.ProductDesc.ToString() // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
-                                            .Split(",", StringSplitOptions.TrimEntries).Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                           ProductCodeDesc = item.ProductDesc.ToString() // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao"
+                                            .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
                                             .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
                            ContractTerm = _term
                        });
@@ -1734,7 +1764,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //5: Edgeboot bundle
                 #region EdgeBoot Bundle : BB 
-                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                if (IsValidMNSService(item.ProductDesc))                
                 {
                     //5. Main Service (Default)
                     listPimSearch.Add(
@@ -1767,8 +1797,8 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                         });
 
-                    // 7. Port Service (condidition Qty >=2 : ProductDec : edgeboot||Qty||ID = edgeboot||2||a126378yasd )
-                    var edgebootIndex = optionalServicesArray.Where(x => x.Contains("edgeboot")).FirstOrDefault();
+                    // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                    var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
                     var _edgeBootArray = edgebootIndex.Split("||");
                     if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
                     {
@@ -2117,7 +2147,7 @@ namespace ServiceAvailabilityAPI.Services
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = productDescArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -2130,14 +2160,14 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
-                    var service = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY",
-                                     .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                    var service = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao",
+                                     .Where(x => IsValidMNSService(x)).FirstOrDefault()?
                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                     var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_gdnList.Count > 0)
                     {
-                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
                         var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
 
@@ -2197,6 +2227,35 @@ namespace ServiceAvailabilityAPI.Services
                     if (filteredInstallationRecords.Any())
                     {
                         foreach (var item in filteredInstallationRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
+                            }
+                        }
+                    }
+
+                    #endregion
+
+                    #region Zero out charges of edgeboot records 
+
+                    var edgebootRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productCodeDesc) &&
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+
+                    if (edgebootRecords.Any())
+                    {
+                        foreach (var item in edgebootRecords)
                         {
                             if (HelperClass.NotNull(item.price) && item.price.Value > 0)
                             {
@@ -2514,7 +2573,7 @@ namespace ServiceAvailabilityAPI.Services
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = productDescArray.Where(x => x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -2527,15 +2586,15 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
-                    var service = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao,edgeboot||3||a9MD20000008yMZMAY"
-                                     .Where(x => !x.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault()?
+                    var service = productDescArray // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao"
+                                     .Where(x => IsValidMNSService(x)).FirstOrDefault()?
                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                     var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_gdnList.Count > 0)
                     {
 
-                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = edgeboot||3||a126378yasd
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
                         var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
@@ -3412,7 +3471,7 @@ namespace ServiceAvailabilityAPI.Services
                             string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
                             if (keyValue.Length > 0)
                             {
-                                if (keyValue[0].Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && keyValue.Length == 3)
+                                if (IsValidMNSService(keyValue[0]) && keyValue.Length == 3)
                                 {
                                     values.Add((keyValue[0].Trim(), keyValue[2].Trim()));
                                 } 
@@ -6963,8 +7022,8 @@ namespace ServiceAvailabilityAPI.Services
                     //Bug # 112028 - Fix. Edgeboot plans being pulled into Mobility Quotes
                     pimResponseData.RemoveAll(p => p.productDesc.Equals("Data", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productDesc) &&
                                                    p.productType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productType) &&
-                                                   p.productCodeDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productCodeDesc));
-
+                                                   IsValidMNSService(p.productCodeDesc) && !string.IsNullOrEmpty(p.productCodeDesc));
+                    
                     List<PimProduct> _simCarrierSelected = new();
 
                     #region Response Filter
@@ -8198,5 +8257,39 @@ namespace ServiceAvailabilityAPI.Services
             return _pimResponse;
         }
         #endregion
-    }
+
+        /// <summary>
+        /// Determines whether the provided string represents a valid Managed Network Services (MNS) service type. The method checks if the input string matches
+        /// specific valid MNS service types while ensuring it does not include the corresponding "false" variants.
+        /// </summary>
+        /// <param name="mainString">The object to be evaluated, which is expected to be a string representing the MNS service type.</param>
+        /// <returns>
+        /// A <see cref="bool"/> indicating whether the passed string contains a valid MNS service type and does not include the false variant. Returns <c>true</c> if valid, otherwise <c>false</c>.
+        /// </returns>
+        /// <remarks>
+        /// This method cleans the input string by removing spaces and then checks if it contains one of the valid MNS service types without including the false variant.
+        /// </remarks>
+        
+        public static bool IsValidMNSService(object mainString)
+        {
+            if (mainString is not string str || string.IsNullOrEmpty(str))
+                return false;
+
+            // Remove spaces from the main string
+            string cleanedMainString = str.Replace(" ", "");
+
+            // Define target strings
+            string essential = "ManagedNetworkServices-Essential";
+            string essentialFalse = "ManagedNetworkServices-Essential(false)";
+            string enhanced = "ManagedNetworkServices-Enhanced";
+            string enhancedFalse = "ManagedNetworkServices-Enhanced(false)";
+
+            // Check if cleanedMainString contains valid target strings without the false variants
+            
+            bool isValid = (StringHelper.CompareString(cleanedMainString, essential, ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, essentialFalse, ComparisonType.Contains)) ||
+                           (StringHelper.CompareString(cleanedMainString, enhanced, ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, enhancedFalse, ComparisonType.Contains));
+
+            return isValid;
+        }
+    }   
 }

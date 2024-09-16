@@ -193,8 +193,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot",
-                                            StringComparison.InvariantCultureIgnoreCase))
+                                    if (PimService.IsValidMNSService(context.Message.ProductDesc))
                                     {
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData
                                             .QuoteRequestLocationProductID);
@@ -316,7 +315,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    if (PimService.IsValidMNSService(context.Message.ProductDesc))
                                     {
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
@@ -435,7 +434,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                    if (PimService.IsValidMNSService(context.Message.ProductDesc))
                                     {
                                         await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
