@@ -814,7 +814,7 @@ namespace NetworkIntelligence.Services
                     // CMS API invocation
                     if (!_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
                     {
-                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType, true);
+                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
                     }                    
                 }
             }
@@ -863,54 +863,68 @@ namespace NetworkIntelligence.Services
                 {
                     foreach (var locationProduct in location.QuoteRequestLocationProducts)
                     {
-                        await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
-                        // GET PIM DETAILS FOR UPDATE QUOTE
-                        var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
-                            int.Parse(locationProduct.QuoteLocationProductID),
-                            locationProduct.Vendor,
-                            decimal.Parse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0]),
-                            decimal.Parse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0])
-                        );
-
-                        foreach (var details in pimDetails)
+                        int quoteLocationProductID = 0;
+                        decimal downloadSpeedInMbps, uploadSpeedInMbps;
+                        if (
+                            int.TryParse(locationProduct.QuoteLocationProductID, out quoteLocationProductID) &&
+                            decimal.TryParse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0], out downloadSpeedInMbps) &&
+                            decimal.TryParse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0], out uploadSpeedInMbps)
+                        )
                         {
-                            PimResponse pimResponse = null;
+                            await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
+                            // GET PIM DETAILS FOR UPDATE QUOTE
+                            var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
+                                quoteLocationProductID,
+                                locationProduct.Vendor,
+                                downloadSpeedInMbps,
+                                uploadSpeedInMbps
+                            );
 
-                            if (StringHelper.CompareString(details.GraniteVendor, "ATT", ComparisonType.Contains))
+                            foreach (var details in pimDetails)
                             {
-                                List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details);
+                                PimResponse pimResponse = null;
 
-                                pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
-                                    details.BusinessUnit,
-                                    details.CurrencyType,
-                                    details.QuoteLocationProductID,
-                                    details,
-                                    _listPimSearchRecord,
-                                    false,
-                                    true
-                                );
-                            } 
-                            else
-                            {
-                                List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
+                                if (StringHelper.CompareString(details.GraniteVendor, "ATT", ComparisonType.Contains))
+                                {
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details);
 
-                                pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
-                                    details.BusinessUnit,
-                                    details.CurrencyType,
-                                    details.QuoteLocationProductID,
-                                    details,
-                                    _listPimSearchRecord,
-                                    false,
-                                    true
-                                );
-                            }                            
+                                    pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                                        details.BusinessUnit,
+                                        details.CurrencyType,
+                                        details.QuoteLocationProductID,
+                                        details,
+                                        _listPimSearchRecord,
+                                        false,
+                                        true
+                                    );
+                                }
+                                else
+                                {
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
 
-                            if (pimResponse != null)
-                            {
-                                await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.CompletedPIM.ToString());
+                                    pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
+                                        details.BusinessUnit,
+                                        details.CurrencyType,
+                                        details.QuoteLocationProductID,
+                                        details,
+                                        _listPimSearchRecord,
+                                        false,
+                                        true
+                                    );
+                                }
+
+                                if (pimResponse != null)
+                                {
+                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+
+                                    if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
+                                    {
+                                        await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
+                                        await _cmsService.QueryCmsApiForBroadBandByProduct(quoteLocationProductID, "USD", true);
+                                    }
+                                }
                             }
                         }
-
                     }
                 }
             }

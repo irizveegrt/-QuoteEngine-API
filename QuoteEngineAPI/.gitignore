@@ -4,8 +4,9 @@
 
 .vs
 obj
-bin
+#bin
 **/obj
+!QuoteEngineAPI/FlyWay/jre/bin
 node_modules
 dist
 publish

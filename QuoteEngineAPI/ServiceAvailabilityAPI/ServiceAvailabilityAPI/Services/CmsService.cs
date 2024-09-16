@@ -261,7 +261,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
         /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-        /// <param name="updateSql">Optional parameter to update SQL, default value is true.</param>
+        /// <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
         /// <returns>A boolean value indicating whether the query was successful or not.</returns>
         /// <remarks>
         /// This function performs the following tasks:
@@ -272,7 +272,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Saves the CMS API response to the database and updates the quote detail status.
         /// 6. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool updateSql = true)
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool isUpdateQuote = false)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
 
@@ -288,12 +288,12 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //foreach (int quoteRequestLocationProductId in QuoteRequestLocationProductId)
                 {
-                    if (!await ValidateCarrierFound(quoteRequestLocationProductId))
+                    if (!isUpdateQuote && !await ValidateCarrierFound(quoteRequestLocationProductId))
                         return false; //continue //validate next product
 
                     try
                     {
-                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
+                        cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId, isUpdateQuote);
 
                         if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                         {

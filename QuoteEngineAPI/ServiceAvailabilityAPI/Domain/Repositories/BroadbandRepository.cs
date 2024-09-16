@@ -368,7 +368,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// The method reads the data from the SqlDataReader and maps it to a list of CmsProductDetailsDto objects.
 		/// If the list is empty and the ErrInfo output parameter is not empty, an exception is thrown with the ErrInfo value as the message.
 		/// </remarks>
-		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, bool isUpdateQuote = false)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
 			try
@@ -377,7 +377,7 @@ namespace ServiceAvailabilityAPI.Repositories
 				{
 					await sqlConnection.OpenAsync();
 
-					using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetCMSDetailsByLocationProduct]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
+					using (SqlCommand sqlCommand = new SqlCommand(!isUpdateQuote ? "[InternalService].[GetCMSDetailsByLocationProduct]" : "[InternalService].[GetCMSDetailsForUpdateQuote]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
