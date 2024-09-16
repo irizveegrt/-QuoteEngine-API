@@ -29013,6 +29013,19 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs during the process.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.IsValidMNSService(System.Object)">
+            <summary>
+            Determines whether the provided string represents a valid Managed Network Services (MNS) service type. The method checks if the input string matches
+            specific valid MNS service types while ensuring it does not include the corresponding "false" variants.
+            </summary>
+            <param name="mainString">The object to be evaluated, which is expected to be a string representing the MNS service type.</param>
+            <returns>
+            A <see cref="T:System.Boolean"/> indicating whether the passed string contains a valid MNS service type and does not include the false variant. Returns <c>true</c> if valid, otherwise <c>false</c>.
+            </returns>
+            <remarks>
+            This method cleans the input string by removing spaces and then checks if it contains one of the valid MNS service types without including the false variant.
+            </remarks>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.POTSService">
             <summary>
             The POTSService class provides methods to interact with the POTS (Plain Old Telephone Service) system.
