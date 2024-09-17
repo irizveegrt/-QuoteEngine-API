@@ -1786,8 +1786,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
                     var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
-                    var _edgeBootArray = edgebootIndex.Split("||");
-                    if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2)
+                    var _edgeBootArray = edgebootIndex?.Split("||");
+                    if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2 && _edgeBootArray != null)
                     {
                         listPimSearch.Add(new PimSearch()
                         {
@@ -2132,7 +2132,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_edgeBootList.Count > 0)
                     {
                         var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
-                        var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        var _edgeBootProductID = _edgeBootProductDesc?.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
@@ -2558,7 +2558,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_edgeBootList.Count > 0)
                     {
                         var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
-                        var _edgeBootProductID = _edgeBootProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
+                        var _edgeBootProductID = _edgeBootProductDesc?.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
                         //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
