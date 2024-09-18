@@ -3642,8 +3642,7 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDetail1 = "POOLED CONNECTION",
                     ProductDetail2 = "MONTHLY SERVICE",
                     AccessType = "M2M/Iot",                    
-                    ProductCodeDesc = "EPIK - Pooled",
-                    ProductCode = "POLTE-POOLED-VPP-01",
+                    ProductCodeDesc = "EPIK - Pooled",                    
                     DataPlan = "500 MB",
                     ContractTerm = _term                    
                 });
