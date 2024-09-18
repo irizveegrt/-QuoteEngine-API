@@ -3632,18 +3632,20 @@ namespace ServiceAvailabilityAPI.Services
                     ContractTerm = _term
                 });
 
-                // Data Plans
+                // Data Plans                
                 _pimSearchList.Add(new PimSearch()
                 {
                     CallerQueryId = string.Format("{0}-{1}", quoteRequestLocationProductId.ToString(), (++countPimCall)),
                     ProductFamily = "Wireless Mobility",
                     ProductType = "Service",
                     ProductDesc = "EPIK EDGE",
-                    ProductDetail1 = "INDIVIDUAL CONNECTION",
-                    AccessType = "M2M/Iot",
-                    ProductCodeDesc = "EPIK Edge - Non-Pooled VzW",
+                    ProductDetail1 = "POOLED CONNECTION",
+                    ProductDetail2 = "MONTHLY SERVICE",
+                    AccessType = "M2M/Iot",                    
+                    ProductCodeDesc = "EPIK - Pooled",
+                    ProductCode = "POLTE-POOLED-VPP-01",
                     DataPlan = "500 MB",
-                    ContractTerm = _term
+                    ContractTerm = _term                    
                 });
 
                 // Static IPs
