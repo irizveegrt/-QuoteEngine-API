@@ -716,7 +716,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     string productDesc = item.ProductDesc?.ToString();
 
-                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) &&
+                    IsValidMNSService(productDesc))
                     {
                         listPimSearch.Add(
                             new PimSearch()
@@ -1530,7 +1531,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region BB Bundles
                     void AddGdn()
                     {
-                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && IsValidMNSService(item.ProductDesc))
                         {
                             listPimSearch.Add(
                                new PimSearch()
@@ -1732,7 +1733,7 @@ namespace ServiceAvailabilityAPI.Services
                         // ProductAlias = null : Filter in Response
                     });
 
-                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && IsValidMNSService(item.ProductDesc))
                 {
                     listPimSearch.Add(
                        new PimSearch()
