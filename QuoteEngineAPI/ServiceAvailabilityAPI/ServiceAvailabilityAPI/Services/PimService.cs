@@ -81,8 +81,14 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRepository">The repository to use for managing and accessing quote data.</param>
         /// <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
         /// <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
-        public PimService(ILogger<PimService> logger, IOptionsMonitor<ServerConfiguration> config,
-            QuoteRepository quoteRepository, DIARepository diaRepository, BroadbandRepository broadbandRepository, CurrencyRespository currencyRespository)
+        public PimService(
+            ILogger<PimService> logger, 
+            IOptionsMonitor<ServerConfiguration> config,
+            QuoteRepository quoteRepository,
+            DIARepository diaRepository,
+            BroadbandRepository broadbandRepository,
+            CurrencyRespository currencyRespository
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -140,7 +146,6 @@ namespace ServiceAvailabilityAPI.Services
         protected async Task<PimResponse> ConnectPIMApi(List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null;
-
             // PIM API call
             _logger.LogInformation("Get PIM Token");
             var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
@@ -160,7 +165,7 @@ namespace ServiceAvailabilityAPI.Services
             pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
             _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
-
+            
             return pimResponse;
         }
 
@@ -198,7 +203,7 @@ namespace ServiceAvailabilityAPI.Services
             string updateVendor = "",
             decimal updateSpeed = 0.0M
         )
-        {
+        {         
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
@@ -463,9 +468,10 @@ namespace ServiceAvailabilityAPI.Services
             finally
             {
                 //Update status
-                if (!IsCallFromController) await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId,
-                    String.IsNullOrEmpty(status) || status == "error" ? QuoteDetailStatus.ErrorPIM.ToString()
-                    : QuoteDetailStatus.CompletedPIM.ToString()
+                if (!IsCallFromController) 
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId,
+                        String.IsNullOrEmpty(status) || status == "error" ? QuoteDetailStatus.ErrorPIM.ToString()
+                        : QuoteDetailStatus.CompletedPIM.ToString()
                     );
             }
 
@@ -1133,9 +1139,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForBB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null, bool isEpik = false)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
             PimResponse _pimResponse = null;
-
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
@@ -1154,9 +1158,82 @@ namespace ServiceAvailabilityAPI.Services
                 );
             }
 
+            bool isOnlyGraniteRuralBB = _connectFiberResponseList != null && 
+                _connectFiberResponseList.Count > 0 &&
+                _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", ComparisonType.Equals));
+
+            #region Granite Unmatched Flow
+            if (!isEpik && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
+            {
+                List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
+
+                var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter("3 YR", quoteRequestLocationProductId, 1);
+                var cradlePointDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 2, "BE03-1850-5GC-GN", true);
+                var inHandDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 3, "ER805-NRQ3-WLAN", true);
+
+                if (graniteUnmatchedRouterSearch != null)
+                {
+                    graniteUnmatchedSearch.Add(graniteUnmatchedRouterSearch);
+                }
+
+                if (cradlePointDevice != null)
+                {
+                    graniteUnmatchedSearch.Add(cradlePointDevice);
+                }
+
+                if (inHandDevice != null)
+                {
+                    graniteUnmatchedSearch.Add(inHandDevice);
+                }
+
+                List<int> _quoteLocationProductIDs = graniteUnmatchedSearch.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                _logger.LogInformation("Pim Request JSON of Granite Unmatched for BB Quote Location Product ID {0}", quoteRequestLocationProductId.ToString());
+                _pimResponse = await ConnectPIMApi(graniteUnmatchedSearch);
+
+                if (_pimResponse != null && _pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    pimResponseData.RemoveAll(x =>
+                        StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
+                        !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
+                    );
+
+                    if (pimResponseData.Count > 0)
+                    {
+                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                            RequestDbId,
+                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData, null, HasPartnerResponse: true)
+                        );
+
+                        if (ResponseDbId != 0 && ResponseDbId != -1)
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                            _pimResponse.data = pimResponseData.ToArray();
+                        }
+                        else
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                        }
+                    }
+                    else
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                    }
+                }
+                else
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                }
+            }            
+            #endregion
+
+            #region Broadband flow
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
-                int i = 0; bool IsNotPIMProcessed = false;
+                int i = 0; 
+                bool IsNotPIMProcessed = false;
                 foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                 {
                     ++i;
@@ -1213,72 +1290,8 @@ namespace ServiceAvailabilityAPI.Services
 
                 }
             }
-            else
-            {
-                // Get unmatched and if it is null then mark no carrier found
-                List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
+            #endregion Broadbandflow
 
-                var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter("3 YR", quoteRequestLocationProductId, 1);
-                var cradlePointDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 2, "BE03-1850-5GC-GN", true);
-                var inHandDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 3, "ER805-NRQ3-WLAN", true);
-
-                if (graniteUnmatchedRouterSearch != null)
-                {
-                    graniteUnmatchedSearch.Add(graniteUnmatchedRouterSearch);
-                }
-
-                if (cradlePointDevice != null)
-                {
-                    graniteUnmatchedSearch.Add(cradlePointDevice);
-                }
-
-                if (inHandDevice != null)
-                {
-                    graniteUnmatchedSearch.Add(inHandDevice);
-                }
-
-                List<int> _quoteLocationProductIDs = graniteUnmatchedSearch.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-                _logger.LogInformation("Pim Request JSON of Granite Unmatched for BB Quote Location Product ID {0}", quoteRequestLocationProductId.ToString());
-                _pimResponse = await ConnectPIMApi(graniteUnmatchedSearch);
-
-                //4 PIM API Response
-                if (_pimResponse != null && _pimResponse.status == "success")
-                {
-                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                    pimResponseData.RemoveAll(x =>
-                        StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
-                        !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
-                    );
-
-                    if (pimResponseData.Count > 0)
-                    {
-                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                            RequestDbId,
-                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData, null, HasPartnerResponse: true)
-                        );
-
-                        if (ResponseDbId != 0 && ResponseDbId != -1)
-                        {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                            _pimResponse.data = pimResponseData.ToArray();
-                        }
-                        else
-                        {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
-                        }
-                    }
-                    else
-                    {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
-                    }
-                }
-                else
-                {
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                }
-            }
             return _pimResponse;
         }
 
@@ -6888,19 +6901,19 @@ namespace ServiceAvailabilityAPI.Services
                     bool prequalCheck = false;
                     if (product.MobilityPlan != null)
                     {
-                        if (StringHelper.CompareString(product.SimCarrierName, "Verizon", ComparisonType.Contains))
+                        /*if (StringHelper.CompareString(product.SimCarrierName, "Verizon", ComparisonType.Contains))
                         {
                             prequalCheck = true;
-                        }
+                        }*/
 
                         await AddWirelessBBPlan(product.MobilityPlan, prequalCheck);
                     }
                     if (product.SecondarySIM != null)
                     {
-                        if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains))
+                        /*if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains))
                         {
                             prequalCheck = true;
-                        }
+                        }*/
 
                         await AddWirelessBBPlan(product.SecondarySIM, prequalCheck);
                     }
