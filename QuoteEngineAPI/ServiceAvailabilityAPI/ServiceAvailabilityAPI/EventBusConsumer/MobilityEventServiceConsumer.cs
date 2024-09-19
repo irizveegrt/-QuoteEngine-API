@@ -112,7 +112,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 bool isQualified = true;
 
-                if (
+                /*if (
                     (
                         StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", ComparisonType.Contains) ||
                         StringHelper.CompareString(context.Message.Product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains)
@@ -122,7 +122,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 )
                 {
                     isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
-                }
+                }*/
 
                 PimResponse _pimResponse = null;
 
