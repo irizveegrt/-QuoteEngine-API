@@ -14,6 +14,8 @@ using System.Runtime.Caching;
 using Microsoft.Extensions.Caching.Memory;
 using Domain.Model;
 using System.Threading;
+using Elastic.Apm.Api;
+using Dapper;
 
 namespace Domain.Repositories
 {
@@ -73,31 +75,53 @@ namespace Domain.Repositories
         /// </returns>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping(bool refreshCache = false)
         {
+            //var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = APM.getChildSpan("NetworkIntelligence-ConnectBase-Cache", "custom");
+
+            /*if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("NetworkIntelligence-ConnectBase-Cache", "custom");
+            }*/
 
             IEnumerable<ProviderMappingDto> dtos;
 
             _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache");
 
-            await _cacheSemaphore.WaitAsync();
-
-            try
+            if (!_memoryCache.TryGetValue("ProviderMapping", out dtos) || refreshCache)
             {
-                if (!_memoryCache.TryGetValue("ProviderMapping", out dtos) || refreshCache)
+                try
                 {
+                    await _cacheSemaphore.WaitAsync();
                     dtos = await GetProviderMappingsFromStoredProc();
 
                     // Set the cache options
                     var cacheOptions = new MemoryCacheEntryOptions()
-                           .SetSlidingExpiration(TimeSpan.FromHours(2));
+                            .SetSlidingExpiration(TimeSpan.FromHours(2));
 
                     // Cache the data
                     _memoryCache.Set("ProviderMapping", dtos, cacheOptions);
                 }
-            }
-            finally
-            {
-                _cacheSemaphore.Release();
-            }
+                catch (Exception ex)
+                {
+                    /*if (childSpan != null)
+                    {
+                        childSpan.CaptureException(ex);
+                    }*/
+                    APM.spanCaptureException(childSpan, ex);
+
+                    throw;
+                }
+                finally
+                {
+                    /*if (childSpan != null)
+                    {
+                        childSpan.End();
+                    }*/
+                    APM.endSpan(childSpan);
+
+                    _cacheSemaphore.Release();
+                }                
+            }            
 
             _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Collected {dtos.Count()} Items from the cache");
             return dtos;
@@ -113,38 +137,23 @@ namespace Domain.Repositories
         /// <exception cref="Exception">Thrown when an error occurs during the process.</exception>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMappingsFromStoredProc()
         {
-
             var dtos = new List<ProviderMappingDto>();
             try
             {
                 using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
                 {
                     await sqlConnection.OpenAsync();
+                    var parameters = new DynamicParameters();
+                    SqlParameter errInfoOut = AppendParameters(parameters);
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[Serviceability].[GetConnectBaseMapping]", sqlConnection) { CommandType = CommandType.StoredProcedure })
-                    {
-                        SqlParameter errInfoOut = AppendParameters(sqlCommand);
+                    dtos = (List<ProviderMappingDto>)await sqlConnection.QueryAsync<ProviderMappingDto>(
+                        "[Serviceability].[GetConnectBaseMapping]",
+                        parameters,
+                        commandType: CommandType.StoredProcedure
+                    );
 
-                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
-                        {
-                            while (await sqlDataReader.ReadAsync())
-                            {
-                                dtos.Add(new ProviderMappingDto
-                                {
-                                    ProviderName = sqlDataReader.GetStringEx("ProviderName"),
-                                    ProductName = sqlDataReader.GetStringEx("ProductName"),
-                                    ProductTech = sqlDataReader.GetStringEx("ProductTech"),
-                                    GraniteProvider = sqlDataReader.GetStringEx("GraniteProvider"),
-                                    GraniteProductGroup = sqlDataReader.GetStringEx("GraniteProductGroup"),
-                                    GraniteAccessType = sqlDataReader.GetStringEx("GraniteAccessType"),
-                                    CustomProducts = sqlDataReader.GetStringEx("CustomProducts")
-                                });
-                            }
-                        }
-
-                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
-                            throw new Exception(errInfoOut.Value.ToString());
-                    }
+                    if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                        throw new Exception(errInfoOut.Value.ToString());
                 }
             }
             catch (NullReferenceException ex)
@@ -176,9 +185,31 @@ namespace Domain.Repositories
         /// - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
         /// - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
         /// </remarks>
-        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
+        protected SqlParameter AppendParameters(DynamicParameters parameters, int quoteRequestLocationId = int.MinValue)
         {
-            sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+            parameters.Add("SessionID", 0);
+            if (quoteRequestLocationId > 0)
+                parameters.Add("QuoteRequestLocationID", quoteRequestLocationId);
+            parameters.Add("MachineName", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add("AppCorrelationID", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add("ApplicationName", _databaseOptions.ApplicationName, dbType: DbType.String, size: 100);
+
+            var errInfoOut = new SqlParameter
+            {
+                ParameterName = "ErrInfo",
+                SqlDbType = SqlDbType.VarChar,
+                Direction = ParameterDirection.Output,
+                Size = -1
+            };
+            parameters.Add("ErrInfo", dbType: DbType.String, direction: ParameterDirection.Output, size: -1);
+
+            parameters.Add("ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return errInfoOut;
+        }
+        /*protected SqlParameter AppendParameters(DynamicParameters parameters, int quoteRequestLocationId = int.MinValue)
+        {
+            parameters.Add(new SqlParameter("SessionID", 0));
             if (quoteRequestLocationId > 0)
                 sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
             sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
@@ -188,6 +219,6 @@ namespace Domain.Repositories
             sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
 
             return errInfoOut;
-        }
+        }*/
     }
 }

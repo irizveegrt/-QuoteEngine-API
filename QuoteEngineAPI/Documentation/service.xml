@@ -28154,7 +28154,7 @@
             <param name="quoteId">The unique identifier of the quote to be updated.</param>
             <returns>A Task representing the asynchronous operation.</returns>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Services.ExchangeRateHostedService">
+        <member name="T:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService">
             <summary>
             A hosted service that retrieves exchange rate data when the application starts.
             The service is meant to run in the background and make sure that the latest
@@ -28162,18 +28162,18 @@
             is retrieved and made available for the application.
             </summary>
         </member>
-        <member name="F:ServiceAvailabilityAPI.Services.ExchangeRateHostedService._serviceProvider">
+        <member name="F:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService._serviceProvider">
             <summary>
             The service provider for dependency injection.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.#ctor(System.IServiceProvider)">
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService.#ctor(System.IServiceProvider)">
             <summary>
-            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.ExchangeRateHostedService"/> class.
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService"/> class.
             </summary>
             <param name="serviceProvider">An instance of <see cref="T:System.IServiceProvider"/> used for dependency injection.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.StartAsync(System.Threading.CancellationToken)">
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService.StartAsync(System.Threading.CancellationToken)">
             <summary>
             Starts the hosted service asynchronously. This method is called when the application starts.
             It retrieves the current exchange rate between CAD and USD.
@@ -28181,7 +28181,41 @@
             <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the start process has been aborted.</param>
             <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.ExchangeRateHostedService.StopAsync(System.Threading.CancellationToken)">
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.CBMappingHostedService.StopAsync(System.Threading.CancellationToken)">
+            <summary>
+            Triggered when the application host is performing a graceful shutdown. Any cleanup can be implemented here.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService">
+            <summary>
+            A hosted service that retrieves exchange rate data when the application starts.
+            The service is meant to run in the background and make sure that the latest
+            exchange rate between Canadian Dollars (CAD) and United States Dollars (USD)
+            is retrieved and made available for the application.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService._serviceProvider">
+            <summary>
+            The service provider for dependency injection.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService.#ctor(System.IServiceProvider)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService"/> class.
+            </summary>
+            <param name="serviceProvider">An instance of <see cref="T:System.IServiceProvider"/> used for dependency injection.</param>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService.StartAsync(System.Threading.CancellationToken)">
+            <summary>
+            Starts the hosted service asynchronously. This method is called when the application starts.
+            It retrieves the current exchange rate between CAD and USD.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the start process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.ExchangeRateHostedService.StopAsync(System.Threading.CancellationToken)">
             <summary>
             Triggered when the application host is performing a graceful shutdown. Any cleanup can be implemented here.
             </summary>
@@ -34974,7 +35008,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when required properties in the ConnectedToFiberBroadbandEvent object are null or missing.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during the processing of the request.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerzionPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>
             Queries Verizon Prequalification API for a given location and quote request location product ID.
             </summary>

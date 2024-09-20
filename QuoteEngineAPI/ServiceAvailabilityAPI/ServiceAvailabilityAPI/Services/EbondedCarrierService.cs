@@ -37,6 +37,7 @@ using System.Web;
 using Automatonymous;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
 using static ServiceAvailabilityAPI.Models.TelusResponse;
+using Elastic.Apm.Api;
 #endregion
 
 namespace EbondedCarrier.Services
@@ -202,6 +203,13 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(Location location, int quoteRequestLocationProductId, string sourceType)
         {
             EbondedCarrierResponse dto = null;
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Comcast", "custom");
+            }
 
             _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId);
 
@@ -297,6 +305,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -309,8 +323,22 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+            }
+
             return dto;
         }
         #endregion
@@ -348,7 +376,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                dto = await QueryVerzionPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
+                dto = await QueryVerizonPrequal(ebondedCarrierEvent.Locations, quoteRequestLocationProductId);
             }
             catch (NullReferenceException ex)
             {
@@ -377,15 +405,24 @@ namespace EbondedCarrier.Services
         /// <param name="location">The location object containing address information for the prequalification request.</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
-        public async Task<EbondedCarrierResponse> QueryVerzionPrequal(Location location, int quoteRequestLocationProductId)
+        public async Task<EbondedCarrierResponse> QueryVerizonPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Verizon", "custom");
+            }
+
             //Results tables
             DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
             DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
-            _logger.LogInformation("EbondedCarrierService:QueryVerzionPrequal - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QueryVerizonPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
@@ -449,7 +486,7 @@ namespace EbondedCarrier.Services
 
                     if (result.exactMatchAddressIndicator == "No")
                     {
-                        System.Threading.Thread.Sleep(10000);
+                        System.Threading.Thread.Sleep(350);
                         verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
                         handler = new HttpClientHandler();
                         handler.ClientCertificates.Add(cert);
@@ -516,6 +553,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -528,7 +571,20 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
+            }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
             }
             return dto;
         }
@@ -620,6 +676,14 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryATTPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("ATT", "custom");
+            }
 
             _logger.LogInformation("EbondedCarrierService:QueryATTPrequal - " + quoteRequestLocationProductId);
 
@@ -759,6 +823,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -771,7 +841,20 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
+            }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
             }
             return dto;
         }
@@ -862,6 +945,14 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(Location location, int quoteRequestLocationProductId)
         {            
             EbondedCarrierResponse dto = null;
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Spectrum", "custom");
+            }
 
             _logger.LogInformation("EbondedCarrierSer  vice:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
 
@@ -975,6 +1066,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -987,7 +1084,20 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
+            }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
             }
 
             return dto;
@@ -1083,6 +1193,14 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Brightspeed", "custom");
+            }
+
             _logger.LogInformation("EbondedCarrierService:QueryBrightspeedPrequal - {0}", quoteRequestLocationProductId);
 
             try
@@ -1171,6 +1289,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -1183,8 +1307,22 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+            }
+
             return dto;
         }
         #endregion
@@ -1271,6 +1409,14 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryLumenPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Lumen", "custom");
+            }
 
             _logger.LogInformation("EbondedCarrierService:QueryLumenPrequal - {0}", quoteRequestLocationProductId);
 
@@ -1359,6 +1505,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -1371,7 +1523,20 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
+            }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
             }
             return dto;
         }
@@ -1464,6 +1629,14 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryFrontierPrequal(Location location, int quoteRequestLocationProductId)
         {
             EbondedCarrierResponse dto = null;
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Frontier", "custom");
+            }
 
             _logger.LogInformation("EbondedCarrierService:QueryFrontierPrequal - " + quoteRequestLocationProductId);
 
@@ -1560,6 +1733,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -1572,8 +1751,22 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+            }
+
             return dto;
         }
         #endregion        
@@ -1663,6 +1856,14 @@ namespace EbondedCarrier.Services
         {
             EbondedCarrierResponse dto = null;
 
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Windstream", "custom");
+            }
+
             _logger.LogInformation("EbondedCarrierService:QueryWindstreamPrequal - " + quoteRequestLocationProductId);
 
             try
@@ -1728,6 +1929,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+                
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -1740,8 +1947,22 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+            }
+
             return dto;
         }
         #endregion
@@ -1776,6 +1997,14 @@ namespace EbondedCarrier.Services
             TelusResponse.ServiceQualificationResponse serviceQualificationResponse = null;
 
             _logger.LogInformation("EbondedCarrierService:QueryTelusPrequal - " + quoteRequestLocationProductId);
+
+            var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+            ISpan childSpan = null;
+
+            if (curSpan != null)
+            {
+                childSpan = curSpan.StartSpan("Telus", "custom");
+            }
 
             try
             {
@@ -1918,6 +2147,12 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
             catch (Exception ex)
@@ -1930,8 +2165,22 @@ namespace EbondedCarrier.Services
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
                 dto.Status = "failed";
+
+                if (childSpan != null)
+                {
+                    childSpan.CaptureException(ex);
+                }
+
                 return dto;
             }
+            finally
+            {
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+            }
+
             return dto;
         }
         #endregion

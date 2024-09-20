@@ -3,6 +3,7 @@ using Domain.Model;
 using Domain.Repositories;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -275,6 +276,14 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool isUpdateQuote = false)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
+
+            if (curTrans != null)
+            {
+                span = curTrans.StartSpan("BB-CMS", "custom");
+            }
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
             CmsApiResponseWrapper cmsBBApiResponseWrapper = null;
@@ -616,6 +625,11 @@ namespace ServiceAvailabilityAPI.Services
                         cmsBBApiResponseWrapper = new CmsApiResponseWrapper(cmsBBApiRequests, ex.Message);
                         _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                        
+                        if (span != null)
+                        {
+                            span.CaptureException(ex);
+                        }
                     }
                 }//end for loop
             }
@@ -623,7 +637,20 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsBBApiResponseWrapper = new CmsApiResponseWrapper(cmsBBApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8e023fc8-cf70-442f-b64f-cb8f02ea3793) Exception: {ex.Message}");
+
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                }
+
                 return false;
+            }
+            finally
+            {
+                if (span != null)
+                {
+                    span.End();
+                }
             }
 
             _logger.LogInformation("QueryCmsApi(" + quoteRequestLocationProductId + ") resulted : ", cmsBBApiResponseWrapper);

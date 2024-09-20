@@ -21,6 +21,7 @@ using Domain.Repositories;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Reflection;
 using ServiceAvailabilityAPI.Models;
+using Elastic.Apm.Api;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -146,25 +147,41 @@ namespace ServiceAvailabilityAPI.Services
         protected async Task<PimResponse> ConnectPIMApi(List<PimSearch> _pimSearchList)
         {
             PimResponse pimResponse = null;
-            // PIM API call
-            _logger.LogInformation("Get PIM Token");
-            var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
 
-            _logger.LogInformation("Received PIM Token And Do Batch");
-            var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
-            using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
-            JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
+            ISpan childSpan = APM.getChildSpan("PIM-API", "custom");
+
+            try
+            {
+                // PIM API call
+                _logger.LogInformation("Get PIM Token");
+                var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
+
+                _logger.LogInformation("Received PIM Token And Do Batch");
+                var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
+                using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
+                JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
 
-            var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
-            var pimRequest = new RestRequest()
-                .AddHeader("Authorization", "Bearer " + access_token)
-                .AddHeader("Content-Type", "application/json")
-                .AddJsonBody(_pimRequestBodyJsonElement);
-            pimRequest.Timeout = 120000;
-            pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
+                var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
+                var pimRequest = new RestRequest()
+                    .AddHeader("Authorization", "Bearer " + access_token)
+                    .AddHeader("Content-Type", "application/json")
+                    .AddJsonBody(_pimRequestBodyJsonElement);
+                pimRequest.Timeout = 120000;
+                pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
-            _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
+                _logger.LogInformation("Pim Request JSON  {0}", _pimRequestBodyJsonElement.ToString());
+            }
+            catch (Exception ex)
+            {
+                APM.spanCaptureException(childSpan, ex);
+
+                throw;
+            }
+            finally
+            {
+                APM.endSpan(childSpan);
+            }            
             
             return pimResponse;
         }
@@ -203,7 +220,16 @@ namespace ServiceAvailabilityAPI.Services
             string updateVendor = "",
             decimal updateSpeed = 0.0M
         )
-        {         
+        {
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
+
+            if (curTrans != null)
+            {
+                span = curTrans.StartSpan("DIA-PIM", "custom");
+            }
+            
+
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
             PimResponse _pimResponse = null;
@@ -456,12 +482,20 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8b008bf4-414f-41dc-83ee-fdc87f2b1f17) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                }
 
                 status = "error";
             }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7a3426b4-abec-4dae-9090-bbde91e7b8ca) Exception: {ex.Message}");
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                }
 
                 status = "error";
             }
@@ -473,6 +507,11 @@ namespace ServiceAvailabilityAPI.Services
                         String.IsNullOrEmpty(status) || status == "error" ? QuoteDetailStatus.ErrorPIM.ToString()
                         : QuoteDetailStatus.CompletedPIM.ToString()
                     );
+
+                if (span != null)
+                {
+                    span.End();
+                }
             }
 
             return _pimResponse;
@@ -1139,158 +1178,187 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForBB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null, bool isEpik = false)
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-            PimResponse _pimResponse = null;
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
 
-            if (isEpik && _connectFiberResponseList.Any(x =>
-                    x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                    x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                    x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
-                )
+            if (curTrans != null)
             {
-                _connectFiberResponseList.RemoveAll(x =>
-                    !x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                    !x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                    !x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
-                );
+                span = curTrans.StartSpan("BB-PIM", "custom");
             }
 
-            bool isOnlyGraniteRuralBB = _connectFiberResponseList != null && 
-                _connectFiberResponseList.Count > 0 &&
-                _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", ComparisonType.Equals));
+            PimResponse _pimResponse = null;
 
-            #region Granite Unmatched Flow
-            if (!isEpik && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
+            try
             {
-                List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-                var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter("3 YR", quoteRequestLocationProductId, 1);
-                var cradlePointDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 2, "BE03-1850-5GC-GN", true);
-                var inHandDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 3, "ER805-NRQ3-WLAN", true);
+                var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
-                if (graniteUnmatchedRouterSearch != null)
+                if (isEpik && _connectFiberResponseList.Any(x =>
+                        x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                        x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                        x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
+                    )
                 {
-                    graniteUnmatchedSearch.Add(graniteUnmatchedRouterSearch);
-                }
-
-                if (cradlePointDevice != null)
-                {
-                    graniteUnmatchedSearch.Add(cradlePointDevice);
-                }
-
-                if (inHandDevice != null)
-                {
-                    graniteUnmatchedSearch.Add(inHandDevice);
-                }
-
-                List<int> _quoteLocationProductIDs = graniteUnmatchedSearch.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
-                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
-                _logger.LogInformation("Pim Request JSON of Granite Unmatched for BB Quote Location Product ID {0}", quoteRequestLocationProductId.ToString());
-                _pimResponse = await ConnectPIMApi(graniteUnmatchedSearch);
-
-                if (_pimResponse != null && _pimResponse.status == "success")
-                {
-                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                    pimResponseData.RemoveAll(x =>
-                        StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
-                        !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
+                    _connectFiberResponseList.RemoveAll(x =>
+                        !x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
+                        !x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
+                        !x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase)
                     );
+                }
 
-                    if (pimResponseData.Count > 0)
+                bool isOnlyGraniteRuralBB = _connectFiberResponseList != null &&
+                    _connectFiberResponseList.Count > 0 &&
+                    _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", ComparisonType.Equals));
+
+                #region Granite Unmatched Flow
+                if (!isEpik && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
+                {
+                    List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
+
+                    var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter("3 YR", quoteRequestLocationProductId, 1);
+                    var cradlePointDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 2, "BE03-1850-5GC-GN", true);
+                    var inHandDevice = GraniteUnmatchedAddDevice("3 YR", quoteRequestLocationProductId, 3, "ER805-NRQ3-WLAN", true);
+
+                    if (graniteUnmatchedRouterSearch != null)
                     {
-                        int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                            RequestDbId,
-                            GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData, null, HasPartnerResponse: true)
+                        graniteUnmatchedSearch.Add(graniteUnmatchedRouterSearch);
+                    }
+
+                    if (cradlePointDevice != null)
+                    {
+                        graniteUnmatchedSearch.Add(cradlePointDevice);
+                    }
+
+                    if (inHandDevice != null)
+                    {
+                        graniteUnmatchedSearch.Add(inHandDevice);
+                    }
+
+                    List<int> _quoteLocationProductIDs = graniteUnmatchedSearch.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+                    int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                    _logger.LogInformation("Pim Request JSON of Granite Unmatched for BB Quote Location Product ID {0}", quoteRequestLocationProductId.ToString());
+                    _pimResponse = await ConnectPIMApi(graniteUnmatchedSearch);
+
+                    if (_pimResponse != null && _pimResponse.status == "success")
+                    {
+                        List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                        pimResponseData.RemoveAll(x =>
+                            StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
+                            !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
                         );
 
-                        if (ResponseDbId != 0 && ResponseDbId != -1)
+                        if (pimResponseData.Count > 0)
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                            _pimResponse.data = pimResponseData.ToArray();
+                            int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                RequestDbId,
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductId, pimResponseData, null, HasPartnerResponse: true)
+                            );
+
+                            if (ResponseDbId != 0 && ResponseDbId != -1)
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                                _pimResponse.data = pimResponseData.ToArray();
+                            }
+                            else
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                            }
                         }
                         else
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                         }
                     }
                     else
                     {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                     }
                 }
-                else
-                {
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                }
-            }            
-            #endregion
+                #endregion
 
-            #region Broadband flow
-            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
-            {
-                int i = 0; 
-                bool IsNotPIMProcessed = false;
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                #region Broadband flow
+                if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
                 {
-                    ++i;
-                    _pimResponse = null;
-                    if (dto.GraniteVendor.ToUpper() == "ATT")
+                    int i = 0;
+                    bool IsNotPIMProcessed = false;
+                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
-                        List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                        ++i;
+                        _pimResponse = null;
+                        if (dto.GraniteVendor.ToUpper() == "ATT")
+                        {
+                            List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
 
-                        _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(
-                            quoteBusinessUnit: quoteBusinessUnit,
-                            quoteCurrencyType: quoteCurrencyType,
-                            quoteRequestLocationProductId,
-                            dto,
-                            _listPimSearchRecord,
-                            isEpik
-                        );
+                            _pimResponse = await QueryForBB_ProcessResponse_BB_ATT(
+                                quoteBusinessUnit: quoteBusinessUnit,
+                                quoteCurrencyType: quoteCurrencyType,
+                                quoteRequestLocationProductId,
+                                dto,
+                                _listPimSearchRecord,
+                                isEpik
+                            );
+                        }
+                        else
+                        {
+                            List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+
+                            _pimResponse = await QueryForBB_ProcessResponse_BB(
+                                quoteBusinessUnit: quoteBusinessUnit,
+                                quoteCurrencyType: quoteCurrencyType,
+                                quoteRequestLocationProductId,
+                                dto,
+                                _listPimSearchRecord,
+                                isEpik
+                            );
+                        }
+
+                        if (_pimResponse == null)
+                        {
+                            IsNotPIMProcessed = true;
+                            break;
+                        }
+                    }
+
+                    //Update single status of Broaband from ATT or BB itself
+                    if (IsNotPIMProcessed)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                        _pimResponse = null;
+
                     }
                     else
                     {
-                        List<PimSearch> _listPimSearchRecord = await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                        //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+                        if (!isEpik)
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                        }
 
-                        _pimResponse = await QueryForBB_ProcessResponse_BB(
-                            quoteBusinessUnit: quoteBusinessUnit,
-                            quoteCurrencyType: quoteCurrencyType,
-                            quoteRequestLocationProductId,
-                            dto,
-                            _listPimSearchRecord,
-                            isEpik
-                        );
-                    }
-
-                    if (_pimResponse == null)
-                    {
-                        IsNotPIMProcessed = true;
-                        break;
                     }
                 }
-
-                //Update single status of Broaband from ATT or BB itself
-                if (IsNotPIMProcessed)
+                #endregion Broadbandflow
+            }
+            catch (Exception ex)
+            {
+                if (span != null)
                 {
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                    _pimResponse = null;
-
+                    span.CaptureException(ex);
                 }
-                else
-                {
-                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    if (!isEpik)
-                    {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-                    }
 
+                throw;
+            }
+            finally
+            {
+                if (span != null)
+                {
+                    span.End();
                 }
             }
-            #endregion Broadbandflow
 
             return _pimResponse;
         }

@@ -24,6 +24,8 @@ using ServiceAvailabilityAPI.Handlers;
 using RabbitMQ.Client;
 using Microsoft.Extensions.Caching.Memory;
 using Domain.Repositories;
+using Elastic.Apm.AspNetCore;
+using ServiceAvailabilityAPI.Services.HostedServices;
 
 #endregion
 
@@ -65,6 +67,14 @@ namespace ServiceAvailabilityAPI
                 {
                     BaseUrl = Configuration.GetSection("Server:ExchangeAPI")["BaseUrl"],
                     APIKey = Configuration.GetSection("Server:ExchangeAPI")["APIKey"]
+                };
+
+                options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
+                {
+                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
                 };
 
                 options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
@@ -176,10 +186,7 @@ namespace ServiceAvailabilityAPI
                 };
             });
 
-            //services.Configure<ServerConfiguration>(options =>
-            //{
-            //    options.PartnerAPILinkUrl = Configuration.GetSection("Server")["PartnerAPILink"];
-            //});
+            services.AddAllElasticApm();
 
             #region Add MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
@@ -395,6 +402,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<BroadbandRepositoryExtCaching>();
 
             services.AddHostedService<ExchangeRateHostedService>();
+            services.AddHostedService<CBMappingHostedService>();
 
             services.AddControllers();
             services.AddSwaggerGen(c =>
@@ -429,6 +437,8 @@ namespace ServiceAvailabilityAPI
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
             });
+
+            //app.UseElasticApm(Configuration);
         }
     }
 }

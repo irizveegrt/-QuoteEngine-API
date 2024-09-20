@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -152,6 +153,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            var transaction = Elastic.Apm.Agent.Tracer.StartTransaction("DIA", ApiConstants.TypeRequest);
+            transaction.SetLabel("DIA-Quote-Info", $"QE ID: {context.Message.QuoteRequesttId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+
             try
             {
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
@@ -175,9 +179,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     if (responseMSPost != null)
                     {
                         //Get MS Calll
+                        //var span2 = transaction.StartSpan("CallMSGetRfq", "custom");
                         (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum,
-                                operationStopWatch);
+                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+                        //span2.End();
 
                         returnEventData = returnEventData2;
 
@@ -185,30 +190,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         {
                             #region PIM Call
 
-
-                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId,
-                                context.Message.ProductType);
+                            //var span3 = transaction.StartSpan("DIA-PIM-API", "custom");
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+                            //span3.End();
 
                             if (returnEventData._pimResponse != null)
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot",
-                                            StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData
-                                            .QuoteRequestLocationProductID);
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
                                     }
 
-                                    if (context.Message.ProductDesc.Contains("Managed Network Services",
-                                            StringComparison.InvariantCultureIgnoreCase))
+                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData
-                                            .QuoteRequestLocationProductID);
+                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                     }
                                 }
                             }
-
                             #endregion
                         }
                     }
@@ -216,10 +216,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (NullReferenceException ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (8f010ab4-b1c6-40db-a758-ff00b33eed1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                    transaction.CaptureException(ex);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (cbc1b21a-dca8-41f7-be25-455c577140e9) Exception: {ex.Message}");
+                    transaction.CaptureException(ex);
                 }
                 finally
                 {
@@ -231,12 +233,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // unhandled null ref exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (893a8d0e-2310-4f37-8954-88971464f853) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                transaction.CaptureException(ex);
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d53dca2d-b474-4a84-9a22-9edafe823151) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                transaction.CaptureException(ex);
             }
             finally
             {
@@ -251,6 +255,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                transaction.End();
             }
         }
 
@@ -277,6 +283,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
             var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            var transaction = Elastic.Apm.Agent.Tracer.StartTransaction("DIA", ApiConstants.TypeRequest);
+            transaction.SetLabel("DIA-Quote-Info", $"QE ID: {context.Message.QuoteRequesttId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+
             try
             {
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
@@ -292,16 +301,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 try
                 {
+                    //var span = transaction.StartSpan("CallMSPostRfq", "custom");
                     (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
                         await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                    //span.End();
 
                     returnEventData = returnEventData1;
 
                     if (responseMSPost != null)
                     {
                         //Get MS Calll
+                        //var span2 = transaction.StartSpan("CallMSGetRfq", "custom");
                         (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
                             await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+                        //span2.End();
 
                         returnEventData = returnEventData2;
 
@@ -309,8 +322,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         {
                             #region PIM Call
 
-
+                            //var span3 = transaction.StartSpan("DIA-PIM-API", "custom");
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
+                            //span3.End();
 
                             if (returnEventData._pimResponse != null)
                             {
@@ -334,10 +348,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (NullReferenceException ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (b72e076d-7825-4452-871d-7dff5d1e26e7) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                    transaction.CaptureException(ex);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (33495ebb-153f-4674-988e-1da4b37f2d5a) Exception: {ex.Message}");
+                    transaction.CaptureException(ex);
                 }
                 finally
                 {
@@ -349,12 +365,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 // unhandled null ref exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (682209f5-16fd-4248-b6c5-969c26832f51) Unhandled Null Reference Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                transaction.CaptureException(ex);
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86b7678f-823c-43d2-abfc-73337340ca37) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                transaction.CaptureException(ex);
             }
             finally
             {
@@ -370,6 +388,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                transaction.End();
             }
         }
 

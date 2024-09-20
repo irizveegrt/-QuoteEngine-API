@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Domain.Configuration;
 using Domain.Model;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -119,8 +120,16 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<(ServiceAvailabilityDIAResponseEvent, MSPostResponse)> CallMSPostRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, Stopwatch operationStopWatch)
         {
-                _operationStopWatch = operationStopWatch;
-                setupObservability();
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
+
+            if (curTrans != null)
+            {
+                span = curTrans.StartSpan("CallMSPostRfq", "custom");
+            }
+
+            _operationStopWatch = operationStopWatch;
+            setupObservability();
  
 
             MSPostResponse msPostResponse = null;
@@ -169,6 +178,12 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ timeout after 2 hours waiting.";
                 aTimer.Close();
+
+                if (span != null)
+                {
+                    span.End();
+                }
+
                 return (returnEventData, null);
             }
 
@@ -184,7 +199,19 @@ namespace ServiceAvailabilityAPI.Services
                             responseMSPost.Content.ToString().Contains("upstream request timeout"))
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
+
+                ISpan childSpan = null;
+                if (span != null)
+                {
+                    childSpan= span.StartSpan("CallMSPostRfq-Polling", "custom");
+                }
+
                 Thread.Sleep(10000);
+
+                if (span != null)
+                {
+                    childSpan.End();
+                }
 
                 cntRetry++;
 
@@ -208,6 +235,10 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + _error;
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.End();
+                }
                 return (returnEventData, null);
 
             }
@@ -230,6 +261,11 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object";
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                    span.End();
+                }
                 return (returnEventData, null);
             }
             catch (Exception ex)
@@ -242,6 +278,11 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + "Response invalid and failed parsing to Json Object" ;
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                    span.End();
+                }
                 return (returnEventData, null);
             }
 
@@ -269,6 +310,10 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS RFQ" + _error;
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.End();
+                }                
                 return (returnEventData, null);
             }
             else
@@ -283,6 +328,10 @@ namespace ServiceAvailabilityAPI.Services
                 //3 Save Response
                 var responsePartnerId = await _diaRepository.SaveRFQEasyQuoteResponse(requestId, msPostResponse);
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.End();
+                }
                 return (returnEventData, msPostResponse);
             }
         }
@@ -433,6 +482,14 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public async Task<(ServiceAvailabilityDIAResponseEvent, int)> CallMSGetRfq(ServiceAvailabilityDIAResponseEvent returnEventData, IDIARequest context, string _rfqTrackNum, Stopwatch operationStopWatch)
         {
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
+
+            if (curTrans != null)
+            {
+                span = curTrans.StartSpan("CallMSGetRfq", "custom");
+            }
+
             _operationStopWatch = operationStopWatch;
             setupObservability();
 
@@ -444,7 +501,15 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //error
                 _logger.LogInformation("error RFQID not valid: {0}", _rfqTrackNum);
-                throw new Exception("invalid RFQ ID sent into GET MS");
+                Exception ex = new Exception("invalid RFQ ID sent into GET MS");
+
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                    span.End();
+                }
+
+                throw ex;
             }
 
             //Update status
@@ -478,11 +543,27 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData._msResponse = null;
                 returnEventData.comment = "MS Get" + "Invalid Response - timeout after 2 hours ";
 
+                if (span != null)
+                {
+                    span.End();
+                }
                 return (returnEventData, returnPartnerResponseId);
+            } 
+
+            ISpan childSpan = null;
+
+            if (span != null)
+            {
+                childSpan = span.StartSpan("CallMSGetRfq-Polling", "custom");
             }
-            
+
             _logger.LogInformation("DIAService.CallMSGetRfq calling 10000ms delay: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(10000);
+
+            if (childSpan != null)
+            {
+                childSpan.End();
+            }
 
             var responseGetCall = await clientGetCall.ExecuteAsync(requestGetCall);
             var strGetContent = responseGetCall.Content;
@@ -492,7 +573,19 @@ namespace ServiceAvailabilityAPI.Services
             if (string.IsNullOrEmpty(strGetContent) || strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
             {
                 _logger.LogInformation("DIAService.CallMSGetRfq. Invalid Response --> " + strGetContent);
+
+                if (span != null)
+                {
+                    childSpan = span.StartSpan("CallMSGetRfq-Polling", "custom");
+                }
+
                 Thread.Sleep(30000);
+
+                if (childSpan != null)
+                {
+                    childSpan.End();
+                }
+
                 cntRetry++;
 
                 if (cntRetry < 5)
@@ -517,6 +610,10 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData.comment = "MS Get" + "Response - null return ";
 
                 aTimer.Close();
+                if (span != null)
+                {
+                    span.End();
+                }
                 return (returnEventData, returnPartnerResponseId);
             }
 
@@ -532,6 +629,11 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4642ea22-ffc2-42fb-9872-369909349f65) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                }
+
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
 
@@ -541,6 +643,11 @@ namespace ServiceAvailabilityAPI.Services
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (445fbca6-1d66-4ec1-9c9a-def4f0096fe9) Exception: {ex.Message}");
+                
+                if ( span != null )
+                {
+                    span.CaptureException(ex);
+                }
 
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductID, QuoteDetailStatus.GetQuoteDetailsFail.ToString());
@@ -563,6 +670,8 @@ namespace ServiceAvailabilityAPI.Services
                 if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
                 {
                     _logger.LogInformation("Retry GET MS - DIA : rfqNum: " + _rfqTrackNum);
+
+                    // TODO isExecuting
                     goto reTryMSGetCall;
                 }
                 else if ((string)dobj["rfqStatus"] == "Completed")
@@ -643,6 +752,12 @@ namespace ServiceAvailabilityAPI.Services
             }
 
             aTimer.Close();
+           
+            if (span != null)
+            {
+                span.End();
+            }
+
             return (returnEventData, returnPartnerResponseId);
         }
 

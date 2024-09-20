@@ -17,6 +17,7 @@ using Domain.Model;
 using ServiceAvailabilityAPI.Model;
 using Domain.Repositories;
 using QE.Business.Entities;
+using Elastic.Apm.Api;
 
 #endregion
 
@@ -776,145 +777,162 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// </remarks>
 		protected SqlParameter AppendParameters(SqlCommand sqlCommand, NetworkIntelligenceResponseDto niResponse, IEnumerable<ProviderMappingDto> providerMapping)
 		{
-			NILocation location = niResponse.Body.Location;
-			NITelco		telco	= niResponse.Body.Data.Telco;
+			ISpan childSpan = APM.getChildSpan("NetworkIntelligence-Mapping", "custom");
 
-			DataTable dataTable = new DataTable();
-			dataTable.Columns.Add("RequestID", typeof(int));
-			dataTable.Columns.Add("QuoteLocationID", typeof(int));
-			dataTable.Columns.Add("ResponseStatus", typeof(string));
-			dataTable.Columns.Add("Address", typeof(string));
-			dataTable.Columns.Add("City", typeof(string));
-			dataTable.Columns.Add("State", typeof(string));
-			dataTable.Columns.Add("ZipCode", typeof(string));
-			dataTable.Columns.Add("Latitude", typeof(decimal));
-			dataTable.Columns.Add("Longitude", typeof(decimal));
-			dataTable.Columns.Add("NiProductType", typeof(string));
-			dataTable.Columns.Add("Provider", typeof(string));
-			dataTable.Columns.Add("BuildingClli", typeof(string));
-			dataTable.Columns.Add("SWCClli", typeof(string));
-			dataTable.Columns.Add("LataName", typeof(string));
-			dataTable.Columns.Add("Ocn", typeof(string));
-			dataTable.Columns.Add("OcnName", typeof(string));
-			dataTable.Columns.Add("NPA", typeof(string));
-			dataTable.Columns.Add("NXX", typeof(string));
-			dataTable.Columns.Add("AccessMedia", typeof(string));
-			dataTable.Columns.Add("Tech", typeof(string));
-			dataTable.Columns.Add("MaxDownload", typeof(decimal));
-			dataTable.Columns.Add("MaxUpload", typeof(decimal));
-			dataTable.Columns.Add("GraniteProductFamily", typeof(string));
-			dataTable.Columns.Add("GraniteProductType", typeof(string));
-			dataTable.Columns.Add("GraniteProductDescription", typeof(string));
-			dataTable.Columns.Add("GraniteProductGroup", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail1", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail2", typeof(string));
-			dataTable.Columns.Add("GraniteProductDetail3", typeof(string));
-			dataTable.Columns.Add("GraniteAccessType", typeof(string));
-			dataTable.Columns.Add("GraniteVendor", typeof(string));
-			dataTable.Columns.Add("GraniteSpeed", typeof(string));
-			dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
-
-			void AddDataRow(ProviderMappingDto providerMap, NIBroadbandResult broadbandResult = null) 
+			try
 			{
-				var row = dataTable.NewRow(); dataTable.Rows.Add(row);
-				row["RequestID"]	   = niResponse.RequestId;
-				row["QuoteLocationID"] = niResponse.QuoteRequestLocationId;
-				row["ResponseStatus"]  = niResponse.Status;
-				row["Address"]		   = location.Street;
-				row["City"]			   = location.City;
-				row["State"]		   = location.State;
-				row["ZipCode"]		   = location.Postal;
-				row["Latitude"]		   = location.Latitude;
-				row["Longitude"]	   = location.Longitude;
-				row["NiProductType"]   = null; // niResponse.IsSuccessful? telco.Type: null;
-				row["Provider"]		   = broadbandResult != null ? broadbandResult.ProviderName : null;
-				row["BuildingClli"]	   = // niResponse.IsSuccessful? telco.BuildingClli: null;
-				row["SWCClli"]		   = // niResponse.IsSuccessful? telco.SwcClli: null;
-				row["LataName"]		   = // niResponse.IsSuccessful? telco.Lata: null;
-				row["Ocn"]			   = // niResponse.IsSuccessful? telco.Ocn: null;
-				row["OcnName"]		   = // niResponse.IsSuccessful? telco.OcnName: null;
-				row["NPA"]			   = // niResponse.IsSuccessful? telco.Npa: null;
-				row["NXX"]			   = null; // niResponse.IsSuccessful? telco.Nxx: null;
-                if (niResponse.IsSuccessful && broadbandResult != null)
-				{
-                    row["AccessMedia"] = broadbandResult.AccessMedia;
-                    row["Tech"] = broadbandResult.Tech;
+                NILocation location = niResponse.Body.Location;
+                NITelco telco = niResponse.Body.Data.Telco;
 
-                    if (broadbandResult.ProviderName.Contains("Verizon", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        row["MaxDownload"] = broadbandResult.MaxAdDown == 0 && broadbandResult.MaxCirDown != 0 ? broadbandResult.MaxCirDown : broadbandResult.MaxAdDown;
-                        row["MaxUpload"] = broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirUp != 0 ? broadbandResult.MaxCirUp : broadbandResult.MaxAdUp;
-                    } else
-					{
-                        row["MaxDownload"] = broadbandResult.MaxAdDown;
-                        row["MaxUpload"] = broadbandResult.MaxAdUp;
-                    }
-                } else
-				{
-                    row["AccessMedia"] = null;
-                    row["Tech"] = null;
-                    row["MaxDownload"] = 0;
-                    row["MaxUpload"] = 0;
-                }
+                DataTable dataTable = new DataTable();
+                dataTable.Columns.Add("RequestID", typeof(int));
+                dataTable.Columns.Add("QuoteLocationID", typeof(int));
+                dataTable.Columns.Add("ResponseStatus", typeof(string));
+                dataTable.Columns.Add("Address", typeof(string));
+                dataTable.Columns.Add("City", typeof(string));
+                dataTable.Columns.Add("State", typeof(string));
+                dataTable.Columns.Add("ZipCode", typeof(string));
+                dataTable.Columns.Add("Latitude", typeof(decimal));
+                dataTable.Columns.Add("Longitude", typeof(decimal));
+                dataTable.Columns.Add("NiProductType", typeof(string));
+                dataTable.Columns.Add("Provider", typeof(string));
+                dataTable.Columns.Add("BuildingClli", typeof(string));
+                dataTable.Columns.Add("SWCClli", typeof(string));
+                dataTable.Columns.Add("LataName", typeof(string));
+                dataTable.Columns.Add("Ocn", typeof(string));
+                dataTable.Columns.Add("OcnName", typeof(string));
+                dataTable.Columns.Add("NPA", typeof(string));
+                dataTable.Columns.Add("NXX", typeof(string));
+                dataTable.Columns.Add("AccessMedia", typeof(string));
+                dataTable.Columns.Add("Tech", typeof(string));
+                dataTable.Columns.Add("MaxDownload", typeof(decimal));
+                dataTable.Columns.Add("MaxUpload", typeof(decimal));
+                dataTable.Columns.Add("GraniteProductFamily", typeof(string));
+                dataTable.Columns.Add("GraniteProductType", typeof(string));
+                dataTable.Columns.Add("GraniteProductDescription", typeof(string));
+                dataTable.Columns.Add("GraniteProductGroup", typeof(string));
+                dataTable.Columns.Add("GraniteProductDetail1", typeof(string));
+                dataTable.Columns.Add("GraniteProductDetail2", typeof(string));
+                dataTable.Columns.Add("GraniteProductDetail3", typeof(string));
+                dataTable.Columns.Add("GraniteAccessType", typeof(string));
+                dataTable.Columns.Add("GraniteVendor", typeof(string));
+                dataTable.Columns.Add("GraniteSpeed", typeof(string));
+                dataTable.Columns.Add("GraniteSpeedUnit", typeof(string));
 
-                // Granite
-                row["GraniteProductFamily"] = niResponse.ProductCallType;// "Broadband";
-                //row["GraniteProductType"]		 = "SERVICE";
-                row["GraniteProductDescription"] = "INTERNET ACCESS";
-				row["GraniteProductGroup"]		 = broadbandResult == null? null: providerMap.GraniteProductGroup; // Teleco.lec specialization.
-				row["GraniteProductDetail1"]	 = null;
-				row["GraniteProductDetail2"]     = "Monthly Service";
-				row["GraniteProductDetail3"]	 = null;
-				row["GraniteAccessType"]		 = broadbandResult == null? null: providerMap.GraniteAccessType;   // Teleco.lec specialization.
-				row["GraniteVendor"]			 = providerMap.GraniteProvider;
-				row["GraniteSpeed"] 			 = null;
-				row["GraniteSpeedUnit"]			 = null;
-			}
-
-			// Save Teleco.lec provider, if mapped.
-			var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
-			if (providerMap != null) AddDataRow(providerMap);
-
-			var foundProviders = new List<ProviderMappingDto>();
-			foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
-			{
-				if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
-
-				providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() && 
-														 p.ProductName.ToLower() == broadbandResult.AccessMedia?.ToLower()   &&
-														(string.IsNullOrEmpty(p.ProductTech) || p.ProductTech.ToLower() == broadbandResult.Tech.ToLower())).FirstOrDefault();
-				if (providerMap == null)
-				{
-					_logger.LogWarning("No mapping found for Provider ["+ broadbandResult.ProviderName +"], Access Media ["+ broadbandResult.AccessMedia +"], Access Media ["+ broadbandResult.Tech +"]");
-				}
-				else if (foundProviders.Contains(providerMap))
-				{
-					_logger.LogWarning("Provider already accounted for ["+ broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "], skipping...");
-				}
-				else
+                void AddDataRow(ProviderMappingDto providerMap, NIBroadbandResult broadbandResult = null)
                 {
-                    foundProviders.Add(providerMap);
-
-                    //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
-                    if (broadbandResult.AccessMedia == "Coax/HFC" &&
-                        (broadbandResult.MaxAdDown == 0 && broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirDown == 0 && broadbandResult.MaxCirUp == 0))
+                    var row = dataTable.NewRow(); dataTable.Rows.Add(row);
+                    row["RequestID"] = niResponse.RequestId;
+                    row["QuoteLocationID"] = niResponse.QuoteRequestLocationId;
+                    row["ResponseStatus"] = niResponse.Status;
+                    row["Address"] = location.Street;
+                    row["City"] = location.City;
+                    row["State"] = location.State;
+                    row["ZipCode"] = location.Postal;
+                    row["Latitude"] = location.Latitude;
+                    row["Longitude"] = location.Longitude;
+                    row["NiProductType"] = null; // niResponse.IsSuccessful? telco.Type: null;
+                    row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : null;
+                    row["BuildingClli"] = // niResponse.IsSuccessful? telco.BuildingClli: null;
+                    row["SWCClli"] = // niResponse.IsSuccessful? telco.SwcClli: null;
+                    row["LataName"] = // niResponse.IsSuccessful? telco.Lata: null;
+                    row["Ocn"] = // niResponse.IsSuccessful? telco.Ocn: null;
+                    row["OcnName"] = // niResponse.IsSuccessful? telco.OcnName: null;
+                    row["NPA"] = // niResponse.IsSuccessful? telco.Npa: null;
+                    row["NXX"] = null; // niResponse.IsSuccessful? telco.Nxx: null;
+                    if (niResponse.IsSuccessful && broadbandResult != null)
                     {
-                        //Skip adding in DataRow
+                        row["AccessMedia"] = broadbandResult.AccessMedia;
+                        row["Tech"] = broadbandResult.Tech;
+
+                        if (broadbandResult.ProviderName.Contains("Verizon", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            row["MaxDownload"] = broadbandResult.MaxAdDown == 0 && broadbandResult.MaxCirDown != 0 ? broadbandResult.MaxCirDown : broadbandResult.MaxAdDown;
+                            row["MaxUpload"] = broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirUp != 0 ? broadbandResult.MaxCirUp : broadbandResult.MaxAdUp;
+                        }
+                        else
+                        {
+                            row["MaxDownload"] = broadbandResult.MaxAdDown;
+                            row["MaxUpload"] = broadbandResult.MaxAdUp;
+                        }
                     }
                     else
-                        AddDataRow(providerMap, broadbandResult);
+                    {
+                        row["AccessMedia"] = null;
+                        row["Tech"] = null;
+                        row["MaxDownload"] = 0;
+                        row["MaxUpload"] = 0;
+                    }
+
+                    // Granite
+                    row["GraniteProductFamily"] = niResponse.ProductCallType;// "Broadband";
+                                                                             //row["GraniteProductType"]		 = "SERVICE";
+                    row["GraniteProductDescription"] = "INTERNET ACCESS";
+                    row["GraniteProductGroup"] = broadbandResult == null ? null : providerMap.GraniteProductGroup; // Teleco.lec specialization.
+                    row["GraniteProductDetail1"] = null;
+                    row["GraniteProductDetail2"] = "Monthly Service";
+                    row["GraniteProductDetail3"] = null;
+                    row["GraniteAccessType"] = broadbandResult == null ? null : providerMap.GraniteAccessType;   // Teleco.lec specialization.
+                    row["GraniteVendor"] = providerMap.GraniteProvider;
+                    row["GraniteSpeed"] = null;
+                    row["GraniteSpeedUnit"] = null;
                 }
+
+                // Save Teleco.lec provider, if mapped.
+                var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
+                if (providerMap != null) AddDataRow(providerMap);
+
+                var foundProviders = new List<ProviderMappingDto>();
+                foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
+                {
+                    if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
+
+                    providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() &&
+                                                             p.ProductName.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
+                                                            (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech.ToLower() == broadbandResult.Tech.ToLower())).FirstOrDefault();
+                    if (providerMap == null)
+                    {
+                        _logger.LogWarning("No mapping found for Provider [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "]");
+                    }
+                    else if (foundProviders.Contains(providerMap))
+                    {
+                        _logger.LogWarning("Provider already accounted for [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "], skipping...");
+                    }
+                    else
+                    {
+                        foundProviders.Add(providerMap);
+
+                        //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
+                        if (broadbandResult.AccessMedia == "Coax/HFC" &&
+                            (broadbandResult.MaxAdDown == 0 && broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirDown == 0 && broadbandResult.MaxCirUp == 0))
+                        {
+                            //Skip adding in DataRow
+                        }
+                        else
+                            AddDataRow(providerMap, broadbandResult);
+                    }
+                }
+
+                sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+                sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
+                sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+                sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
+                sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+                SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
+                sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+
+                return errInfoOut;
             }
+			catch (Exception ex)
+			{
+				APM.spanCaptureException(childSpan, ex);
 
-			sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
-			sqlCommand.Parameters.Add(new SqlParameter("ResponseDetails", dataTable));
-			sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-			sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-			sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-			SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-			sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
-
-			return errInfoOut;
+                throw;
+            }
+			finally
+			{
+				APM.endSpan(childSpan);
+            }
 		}
 
         /// <summary>

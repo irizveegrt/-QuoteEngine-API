@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Elastic.Apm.Api;
 
 namespace Domain.Model
 {
@@ -327,6 +328,70 @@ namespace Domain.Model
 
                 default:
                     return false;
+            }
+        }
+    }
+
+    public class APM
+    {
+
+        public static ITransaction getTransaction(string transactionName, string transactionType) => Elastic.Apm.Agent.Tracer.StartTransaction(transactionName, ApiConstants.TypeRequest);
+
+        public static ISpan getSpan(string spanName, string spanType)
+        {
+            ISpan span = null;
+            ITransaction currentTrasaction = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+
+            if (currentTrasaction != null)
+            {
+                span = currentTrasaction.StartSpan(spanName, spanType);
+            }
+
+            return span;
+        }
+
+        public static ISpan getChildSpan(string spanName, string spanType)
+        {
+            ISpan childSpan = null;
+            ISpan currentSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
+
+            if (currentSpan != null)
+            {
+                childSpan = currentSpan.StartSpan(spanName, spanType);
+            }
+
+            return childSpan;
+        }
+
+        public static void endSpan(ISpan span)
+        {
+            if (span != null)
+            {
+                span.End();
+            }
+        }
+
+        public static void spanCaptureException(ISpan span, Exception ex)
+        {
+            if (span != null)
+            {
+                span.CaptureException(ex);
+            }
+        }
+
+        public static void endTransaction(ITransaction transaction)
+        {
+            if (transaction != null)
+            {
+                transaction.End();
+            }
+        }
+
+        public static void transactionCaptureException(ITransaction transaction, Exception ex)
+        {
+            if (transaction != null)
+            {
+                transaction.CaptureException(ex);
             }
         }
     }

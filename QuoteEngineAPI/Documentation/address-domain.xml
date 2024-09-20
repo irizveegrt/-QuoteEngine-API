@@ -115,6 +115,36 @@
             The configuration for the ExchangeAPI.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ElastAPMConfig">
+            <summary>
+            Config class for Elastic APM
+            </summary>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.ElasticAPM">
+            <summary>
+            Class for Elastic Application Performance Metrics configuration to send metrics to Elastic
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPM.ServiceName">
+            <summary>
+            The name of the service to be tagged in Elastic, IE: QE-ServiceAvailability-API
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPM.SecretToken">
+            <summary>
+            Secret token for the APM Agent to use to authenticate
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPM.ServerUrl">
+            <summary>
+            Elastic endpoint URL for the APM Agent
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPM.Environment">
+            <summary>
+            UAT, Prod etc.
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration.ExchangeAPI">
             <summary>
             Represents the ExchangeAPI class which is used to interact with the external API.
@@ -2297,7 +2327,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
             <exception cref="T:System.Exception">Thrown when an error occurs during the process.</exception>
         </member>
-        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.AppendParameters(System.Data.SqlClient.SqlCommand,System.Int32)">
+        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.AppendParameters(Dapper.DynamicParameters,System.Int32)">
             <summary>
             Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
             </summary>
