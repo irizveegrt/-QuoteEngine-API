@@ -1908,12 +1908,13 @@ namespace ServiceAvailabilityAPI.Services
                     else if (isUpdate)
                     {
                         var monthlyRecord = pimResponseData.Where(r =>
-                            !string.IsNullOrEmpty(r.productType) &&
-                            r.productType.ToUpper() == "SERVICE" &&
-                            r.productDetail2 == "MONTHLY SERVICE" &&
+                           !string.IsNullOrEmpty(r.productType) &&
+                           r.productType.ToUpper() == "SERVICE" &&
+                           ((StringHelper.CompareString(r.productAlias, "Tenant Broadband Access",ComparisonType.Equals) && StringHelper.CompareString(r.productDetail1,"MONTHLY SERVICE",ComparisonType.Equals)) ||
+                           (!StringHelper.CompareString(r.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(r.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&                             
                             r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
-                            r.hasErrors == false
-                        ).FirstOrDefault();
+                           r.hasErrors == false
+                       ).FirstOrDefault();
 
                         // Remove other MRC
                         if (monthlyRecord != null)
