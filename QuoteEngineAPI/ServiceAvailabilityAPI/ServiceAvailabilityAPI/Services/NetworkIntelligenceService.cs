@@ -83,14 +83,7 @@ namespace NetworkIntelligence.Services
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location,  string productType ="Broadband", bool updateSql = true)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", quoteRequestLocationId);
-
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("NetworkIntelligence", "custom");
-            }
+            ISpan span = APM.getSpan("NetworkIntelligence", "ConnectBase");
 
             async Task PendingNetworkIntelligence()
             {
@@ -161,19 +154,11 @@ namespace NetworkIntelligence.Services
 
                         if (cntRetry < 5)
                         {
-                            ISpan childSpan = null;
-
-                            if (span != null)
-                            {
-                                childSpan = span.StartSpan("NetworkIntelligence-Polling", "custom");
-                            }
+                            ISpan childSpan = APM.getChildSpan("NetworkIntelligence-Polling", "ConnectBase");
 
                             Thread.Sleep(10000);
 
-                            if (childSpan != null)
-                            {
-                                childSpan.End();
-                            }
+                            APM.endSpan(childSpan);
 
                             goto gotoExecute;
                         }
@@ -299,11 +284,8 @@ namespace NetworkIntelligence.Services
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}");
-                
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+
+                APM.spanCaptureException(span, ex);
             }
             catch (NullReferenceException ex)
             {
@@ -313,10 +295,7 @@ namespace NetworkIntelligence.Services
                 dto.Status = "Fail";
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8cec9451-55a7-40be-870d-af509c71af9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
             }
             catch (Exception ex) 
             {
@@ -326,17 +305,11 @@ namespace NetworkIntelligence.Services
                 dto.Status = "Fail";
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (f52d1cdc-3b06-4a9a-8030-a659425ddcde) Exception: {ex.Message}");
 
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
             }
             finally
             {
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }
 
             return dto; 
@@ -392,14 +365,7 @@ namespace NetworkIntelligence.Services
             }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", quoteRequestLocationId);
-
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("BuildingSilver", "custom");
-            }
+            ISpan span = APM.getSpan("BuildingSilver", "ConnectBase");
 
             BuildingSilverResponseDto dto;
 
@@ -508,11 +474,8 @@ namespace NetworkIntelligence.Services
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}");
-                    
-                    if (span != null)
-                    {
-                        span.CaptureException(ex);
-                    }
+
+                    APM.spanCaptureException(span, ex);
                 }
                 catch (NullReferenceException ex)
                 {
@@ -522,10 +485,7 @@ namespace NetworkIntelligence.Services
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
-                    if (span != null)
-                    {
-                        span.CaptureException(ex);
-                    }
+                    APM.spanCaptureException(span, ex);
                 }
                 catch (Exception ex) {
                     await FailedBuildingSilver();
@@ -534,17 +494,11 @@ namespace NetworkIntelligence.Services
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (7435c04a-6083-441f-a817-9d205417ea55) Exception: {ex.Message}");
 
-                    if (span != null)
-                    {
-                        span.CaptureException(ex);
-                    }
+                    APM.spanCaptureException(span, ex);
                 }
                 finally
                 {
-                    if (span != null)
-                    {
-                        span.End();
-                    }
+                    APM.endSpan(span);
                 }
             }
 
@@ -558,13 +512,7 @@ namespace NetworkIntelligence.Services
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of MarketTypeDtos objects.</returns>
         public async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode)
         {
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("MarketTypes", "custom");
-            }
+            ISpan span = APM.getSpan("MarketTypes", "custom");
 
             try
             {
@@ -574,19 +522,13 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex)
             {
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 throw;
             }
             finally
             {
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }
         }
 
@@ -597,13 +539,7 @@ namespace NetworkIntelligence.Services
         /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
         public async Task<bool> FindCheapestProduct(int quoteRequestLocationProductId)
         {
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("FindPreferredProduct", "custom");
-            }
+            ISpan span = APM.getSpan("FindPreferredProduct", "custom");
 
             try
             {
@@ -619,19 +555,13 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex)
             {
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 throw;
             }
             finally
             {
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }
             
             return true;

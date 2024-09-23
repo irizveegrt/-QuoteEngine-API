@@ -437,8 +437,6 @@ namespace ServiceAvailabilityAPI
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
             });
-
-            //app.UseElasticApm(Configuration);
         }
     }
 }

@@ -887,9 +887,12 @@ namespace ServiceAvailabilityAPI.Repositories
                 {
                     if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
-                    providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == broadbandResult.ProviderName.ToLower() &&
-                                                             p.ProductName.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
-                                                            (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech.ToLower() == broadbandResult.Tech.ToLower())).FirstOrDefault();
+                    providerMap = providerMapping.Where(p => 
+						p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower() &&
+                        p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
+                        (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech?.ToLower() == broadbandResult?.Tech.ToLower())
+					).FirstOrDefault();
+
                     if (providerMap == null)
                     {
                         _logger.LogWarning("No mapping found for Provider [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "]");
@@ -1040,15 +1043,15 @@ namespace ServiceAvailabilityAPI.Repositories
             {
 
                 var providerMap = providerMapping.Where(
-					p => p.ProviderName.ToLower() == bsResult.provider?.ToLower() && 
+					p => p.ProviderName?.ToLower() == bsResult.provider?.ToLower() && 
 					bsResult.accessMediums != null && 
-					p.ProductName.ToLower() == bsResult.accessMediums[0].ToLower() && 
+					p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower() && 
 					(
 						(
 							bsResult.customField == null || 
 							string.IsNullOrEmpty(bsResult.customField.customproducts)
 						) 
-						? true : p.CustomProducts.ToLower() == bsResult.customField.customproducts.ToLower()
+						? true : p.CustomProducts?.ToLower() == bsResult.customField?.customproducts?.ToLower()
 					)  /* check customeProduct too if not Null*/
                 ).FirstOrDefault();
 

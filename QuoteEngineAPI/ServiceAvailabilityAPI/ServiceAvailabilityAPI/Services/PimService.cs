@@ -221,14 +221,7 @@ namespace ServiceAvailabilityAPI.Services
             decimal updateSpeed = 0.0M
         )
         {
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("DIA-PIM", "custom");
-            }
-            
+            ISpan span = APM.getSpan("DIA-PIM", "PIM");
 
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -482,20 +475,14 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8b008bf4-414f-41dc-83ee-fdc87f2b1f17) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 status = "error";
             }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7a3426b4-abec-4dae-9090-bbde91e7b8ca) Exception: {ex.Message}");
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 status = "error";
             }
@@ -508,10 +495,7 @@ namespace ServiceAvailabilityAPI.Services
                         : QuoteDetailStatus.CompletedPIM.ToString()
                     );
 
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }
 
             return _pimResponse;
@@ -1179,14 +1163,7 @@ namespace ServiceAvailabilityAPI.Services
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("BB-PIM", "custom");
-            }
-
+            ISpan span = APM.getSpan("BB-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -1345,19 +1322,13 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 throw;
             }
             finally
             {
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }
 
             return _pimResponse;

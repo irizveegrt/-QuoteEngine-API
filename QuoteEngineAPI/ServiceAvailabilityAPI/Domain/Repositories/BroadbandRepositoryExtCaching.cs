@@ -75,13 +75,7 @@ namespace Domain.Repositories
         /// </returns>
         public async Task<IEnumerable<ProviderMappingDto>> GetProviderMapping(bool refreshCache = false)
         {
-            //var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
-            ISpan childSpan = APM.getChildSpan("NetworkIntelligence-ConnectBase-Cache", "custom");
-
-            /*if (curSpan != null)
-            {
-                childSpan = curSpan.StartSpan("NetworkIntelligence-ConnectBase-Cache", "custom");
-            }*/
+            ISpan childSpan = APM.getChildSpan("ConnectBase-Cache", "custom");
 
             IEnumerable<ProviderMappingDto> dtos;
 
@@ -103,20 +97,12 @@ namespace Domain.Repositories
                 }
                 catch (Exception ex)
                 {
-                    /*if (childSpan != null)
-                    {
-                        childSpan.CaptureException(ex);
-                    }*/
                     APM.spanCaptureException(childSpan, ex);
 
                     throw;
                 }
                 finally
                 {
-                    /*if (childSpan != null)
-                    {
-                        childSpan.End();
-                    }*/
                     APM.endSpan(childSpan);
 
                     _cacheSemaphore.Release();
@@ -170,20 +156,26 @@ namespace Domain.Repositories
         }
 
         /// <summary>
-        /// Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
+        /// Appends a set of predefined parameters to the given <see cref="DynamicParameters"/> object.
+        /// This method is used to prepare the parameters required for executing a SQL command related to the quote request.
         /// </summary>
-        /// <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
-        /// <param name="quoteRequestLocationId">Optional parameter, default value is int.MinValue. If the value is greater than 0, a new SqlParameter with the name "QuoteRequestLocationID" will be added to the sqlCommand.</param>
-        /// <returns>Returns a SqlParameter object with the name "ErrInfo", which is an output parameter of SqlDbType.VarChar and has a size of -1.</returns>
+        /// <param name="parameters">The <see cref="DynamicParameters"/> object to which the parameters will be added.</param>
+        /// <param name="quoteRequestLocationId">
+        /// The ID of the quote request location. If not provided, defaults to <see cref="int.MinValue"/>.
+        /// If the value is greater than 0, it will be added to the parameters.
+        /// </param>
+        /// <returns>
+        /// A <see cref="SqlParameter"/> object representing the output parameter for error information.
+        /// </returns>
         /// <remarks>
-        /// The following parameters are added to the sqlCommand object:
-        /// - SessionID: Default value is 0.
-        /// - QuoteRequestLocationID: Only added if quoteRequestLocationId is greater than 0.
-        /// - MachineName: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
-        /// - AppCorrelationID: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
-        /// - ApplicationName: Value is _databaseOptions.ApplicationName, SqlDbType is SqlDbType.VarChar, Size is 100.
-        /// - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
-        /// - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
+        /// This method adds several parameters to the <paramref name="parameters"/> object, including:
+        /// - "SessionID" with a default value of 0.
+        /// - "QuoteRequestLocationID" if <paramref name="quoteRequestLocationId"/> is greater than 0.
+        /// - "MachineName" with a default value of <see cref="DBNull.Value"/>.
+        /// - "AppCorrelationID" with a default value of <see cref="DBNull.Value"/>.
+        /// - "ApplicationName" with a value from the _databaseOptions.ApplicationName property.
+        /// - "ErrInfo" as an output parameter for error information.
+        /// - "ReturnCode" as an output parameter for the return code.
         /// </remarks>
         protected SqlParameter AppendParameters(DynamicParameters parameters, int quoteRequestLocationId = int.MinValue)
         {
@@ -207,18 +199,5 @@ namespace Domain.Repositories
 
             return errInfoOut;
         }
-        /*protected SqlParameter AppendParameters(DynamicParameters parameters, int quoteRequestLocationId = int.MinValue)
-        {
-            parameters.Add(new SqlParameter("SessionID", 0));
-            if (quoteRequestLocationId > 0)
-                sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
-            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
-
-            return errInfoOut;
-        }*/
     }
 }

@@ -2329,20 +2329,26 @@
         </member>
         <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.AppendParameters(Dapper.DynamicParameters,System.Int32)">
             <summary>
-            Appends a set of parameters to the given SqlCommand object, with optional quoteRequestLocationId parameter.
+            Appends a set of predefined parameters to the given <see cref="T:Dapper.DynamicParameters"/> object.
+            This method is used to prepare the parameters required for executing a SQL command related to the quote request.
             </summary>
-            <param name="sqlCommand">The SqlCommand object to which the parameters will be added.</param>
-            <param name="quoteRequestLocationId">Optional parameter, default value is int.MinValue. If the value is greater than 0, a new SqlParameter with the name "QuoteRequestLocationID" will be added to the sqlCommand.</param>
-            <returns>Returns a SqlParameter object with the name "ErrInfo", which is an output parameter of SqlDbType.VarChar and has a size of -1.</returns>
+            <param name="parameters">The <see cref="T:Dapper.DynamicParameters"/> object to which the parameters will be added.</param>
+            <param name="quoteRequestLocationId">
+            The ID of the quote request location. If not provided, defaults to <see cref="F:System.Int32.MinValue"/>.
+            If the value is greater than 0, it will be added to the parameters.
+            </param>
+            <returns>
+            A <see cref="T:System.Data.SqlClient.SqlParameter"/> object representing the output parameter for error information.
+            </returns>
             <remarks>
-            The following parameters are added to the sqlCommand object:
-            - SessionID: Default value is 0.
-            - QuoteRequestLocationID: Only added if quoteRequestLocationId is greater than 0.
-            - MachineName: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
-            - AppCorrelationID: Default value is DBNull.Value, SqlDbType is SqlDbType.VarChar.
-            - ApplicationName: Value is _databaseOptions.ApplicationName, SqlDbType is SqlDbType.VarChar, Size is 100.
-            - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
-            - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
+            This method adds several parameters to the <paramref name="parameters"/> object, including:
+            - "SessionID" with a default value of 0.
+            - "QuoteRequestLocationID" if <paramref name="quoteRequestLocationId"/> is greater than 0.
+            - "MachineName" with a default value of <see cref="F:System.DBNull.Value"/>.
+            - "AppCorrelationID" with a default value of <see cref="F:System.DBNull.Value"/>.
+            - "ApplicationName" with a value from the _databaseOptions.ApplicationName property.
+            - "ErrInfo" as an output parameter for error information.
+            - "ReturnCode" as an output parameter for the return code.
             </remarks>
         </member>
         <member name="T:Domain.Repositories.CurrencyRespository">

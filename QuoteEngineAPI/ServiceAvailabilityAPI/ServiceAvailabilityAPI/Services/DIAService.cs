@@ -125,7 +125,7 @@ namespace ServiceAvailabilityAPI.Services
 
             if (curTrans != null)
             {
-                span = curTrans.StartSpan("CallMSPostRfq", "custom");
+                span = curTrans.StartSpan("CallMSPostRfq", "Masterstream");
             }
 
             _operationStopWatch = operationStopWatch;
@@ -200,18 +200,11 @@ namespace ServiceAvailabilityAPI.Services
             {
                 _logger.LogInformation("Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content?.ToString());
 
-                ISpan childSpan = null;
-                if (span != null)
-                {
-                    childSpan= span.StartSpan("CallMSPostRfq-Polling", "custom");
-                }
+                ISpan childSpan = APM.getChildSpan("CallMSPostRfq-Polling", "Polling");
 
                 Thread.Sleep(10000);
 
-                if (span != null)
-                {
-                    childSpan.End();
-                }
+                APM.endSpan(childSpan);
 
                 cntRetry++;
 
@@ -487,7 +480,7 @@ namespace ServiceAvailabilityAPI.Services
 
             if (curTrans != null)
             {
-                span = curTrans.StartSpan("CallMSGetRfq", "custom");
+                span = curTrans.StartSpan("CallMSGetRfq", "Masterstream");
             }
 
             _operationStopWatch = operationStopWatch;
@@ -550,20 +543,12 @@ namespace ServiceAvailabilityAPI.Services
                 return (returnEventData, returnPartnerResponseId);
             } 
 
-            ISpan childSpan = null;
-
-            if (span != null)
-            {
-                childSpan = span.StartSpan("CallMSGetRfq-Polling", "custom");
-            }
+            ISpan childSpan = APM.getChildSpan("CallMSGetRfq-Polling", "Polling");
 
             _logger.LogInformation("DIAService.CallMSGetRfq calling 10000ms delay: {0}", _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum);
             Thread.Sleep(10000);
 
-            if (childSpan != null)
-            {
-                childSpan.End();
-            }
+            APM.endSpan(childSpan);
 
             var responseGetCall = await clientGetCall.ExecuteAsync(requestGetCall);
             var strGetContent = responseGetCall.Content;
@@ -573,18 +558,11 @@ namespace ServiceAvailabilityAPI.Services
             if (string.IsNullOrEmpty(strGetContent) || strGetContent.Contains("error") || strGetContent.Contains("Unauthorized Access") || strGetContent.Contains("upstream request timeout"))
             {
                 _logger.LogInformation("DIAService.CallMSGetRfq. Invalid Response --> " + strGetContent);
-
-                if (span != null)
-                {
-                    childSpan = span.StartSpan("CallMSGetRfq-Polling", "custom");
-                }
+                childSpan = APM.getChildSpan("CallMSGetRfq-Polling", "Polling");
 
                 Thread.Sleep(30000);
 
-                if (childSpan != null)
-                {
-                    childSpan.End();
-                }
+                APM.endSpan(childSpan);
 
                 cntRetry++;
 

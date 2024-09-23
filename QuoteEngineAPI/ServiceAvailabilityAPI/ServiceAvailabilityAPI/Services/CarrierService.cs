@@ -139,14 +139,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<List<EbondedCarrierResponse>> QueryEbondedVendors(int quoteRequestLocationId, NetworkIntelligenceApiV6Location locations, string SourcType)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", quoteRequestLocationId);
-
-            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
-            ISpan span = null;
-
-            if (curTrans != null)
-            {
-                span = curTrans.StartSpan("BroadbandPartners", "custom");
-            }
+            ISpan span = APM.getSpan("BroadbandPartners", "EbondedCarrier");
 
             try
             {
@@ -304,19 +297,13 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
-                if (span != null)
-                {
-                    span.CaptureException(ex);
-                }
+                APM.spanCaptureException(span, ex);
 
                 throw;
             }
             finally
             {
-                if (span != null)
-                {
-                    span.End();
-                }
+                APM.endSpan(span);
             }            
         }
     }
