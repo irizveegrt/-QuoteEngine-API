@@ -107,8 +107,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="carrierService">The carrier service.</param>
         /// <param name="pimService">The PIM service.</param>
         /// <param name="cmsService">The CMS service.</param>
-        public VocConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, CarriersService carrierService, PimService pimService, CmsService cmsService)
+        public VocConsumer(
+            ILogger<NetworkIntelligenceConsumer> logger, 
+            IOptionsMonitor<ServerConfiguration> config, 
+            ISendEndpointProvider sendEndpointProvider,
+            NetworkIntelligenceService networkIntelligenceService,
+            QuoteRepository quoteRepository, 
+            CarriersService carrierService, 
+            PimService pimService, 
+            CmsService cmsService
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;

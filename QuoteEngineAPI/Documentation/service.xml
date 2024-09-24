@@ -7187,6 +7187,11 @@
             The service used to interact with the Content Management System (CMS).
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer._quoteRepository">
+            <summary>
+            Repository for Quotes, primarily used for Updating Status
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.stopWatch">
             <summary>
             A stopwatch for tracking the duration of operations.
@@ -7296,6 +7301,16 @@
             Service for interacting with the Content Management System (CMS).
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._carriersService">
+            <summary>
+            Field for Carrier Service to interact with Ebonded Carriers
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._quoteRepository">
+            <summary>
+            Quote Repository, used for updating status
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Dependencies">
             <summary>
             The dependencies used in this class.
@@ -7308,6 +7323,11 @@
             <param name="logger"></param>
             <param name="config"></param>
             <param name="sendEndpointProvider"></param>
+            <param name="networkIntelligenceService">Network Intelligence service for Prequal</param>
+            <param name="pimService">PIM service for Pricing etc</param>
+            <param name="cmsService">CMS service for Cost</param>
+            <param name="carriersService">Carrier Service for Ebonded Carriers</param>
+            <param name="quoteRepository">Quote repo for updating quote status</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.EpikEvent})">
             <summary>
@@ -7433,6 +7453,11 @@
             Service for interacting with the Content Management System (CMS).
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer._quoteRepository">
+            <summary>
+            Quote Repository, used for updating status
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.stopWatch">
             <summary>
             Stopwatch for tracking the duration of operations.
@@ -7457,6 +7482,7 @@
             <param name="logger">The logger instance for logging events.</param>
             <param name="pimService">The service for interacting with the PIM system.</param>
             <param name="cmsService">The service for interacting with the CMS.</param>
+            <param name="quoteRepository">Quote repo for updating quote status</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -7593,6 +7619,7 @@
             <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
             <param name="ebondedCarrierRepository">An instance of <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/></param>
             <param name="ebondedCarrierService">An instance of <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/></param>
+            <param name="quoteRepository">Quote Repo for updating Quote Status</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -8052,6 +8079,11 @@
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer._cmsService">
             <summary>
             Provides access to the CMS (Content Management System) service.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer._quoteRepository">
+            <summary>
+            Quote Repository, primarily for Updating Status
             </summary>
         </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.stopWatch">
@@ -28875,7 +28907,7 @@
             The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
             </summary>

@@ -102,7 +102,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             ILogger<POTSServiceEventConsumer> logger,
             POTSService potsService,
             QuoteRepository quoteRepository,
-            CmsService cmsService)
+            CmsService cmsService
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;

@@ -56,6 +56,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>
         /// <param name="ebondedCarrierRepository">An instance of <see cref="EbondedCarrierRepository"/></param>
         /// <param name="ebondedCarrierService">An instance of <see cref="EbondedCarrierService"/></param>
+        /// <param name="quoteRepository">Quote Repo for updating Quote Status</param>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         public MobilityEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
@@ -142,7 +143,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryPIMApiForMobility(
+                            context.Message.QuoteBusinessUnit,
+                            context.Message.QuoteRequestLocationProductId, 
+                            context.Message.Product,
+                            companyId: context.Message.CompanyID
+                        );
                     }
                     else if (context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase))
                     {
@@ -150,7 +156,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
 
-                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
+                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) && HelperClass.IsA3OrDev(context.Message.CompanyID))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
                         quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 

@@ -65,8 +65,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Field for Carrier Service to interact with Ebonded Carriers
+        /// </summary>
         private readonly CarriersService _carriersService;
 
+        /// <summary>
+        /// Quote Repository, used for updating status
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>
@@ -81,6 +87,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger"></param>
         /// <param name="config"></param>
         /// <param name="sendEndpointProvider"></param>
+        /// <param name="networkIntelligenceService">Network Intelligence service for Prequal</param>
+        /// <param name="pimService">PIM service for Pricing etc</param>
+        /// <param name="cmsService">CMS service for Cost</param>
+        /// <param name="carriersService">Carrier Service for Ebonded Carriers</param>
+        /// <param name="quoteRepository">Quote repo for updating quote status</param>
         public EpikEventConsumer(
             ILogger<NetworkIntelligenceConsumer> logger, 
             IOptionsMonitor<ServerConfiguration> config, 

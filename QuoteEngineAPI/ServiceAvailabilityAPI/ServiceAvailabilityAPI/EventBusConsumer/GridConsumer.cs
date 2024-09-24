@@ -58,8 +58,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="networkIntelligenceService">Provides a mechanism for interacting with the network intelligence service.</param>
         /// <param name="quoteRepository">Provides a mechanism for interacting with the quote data in the database.</param>
         /// <param name="pimService">Provides a mechanism for interacting with the Product Information Management (PIM) service.</param>
-        public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, PimService pimService)
+        public GridConsumer(
+            ILogger<NetworkIntelligenceConsumer> logger, 
+            IOptionsMonitor<ServerConfiguration> config,
+            ISendEndpointProvider sendEndpointProvider,
+            NetworkIntelligenceService networkIntelligenceService, 
+            QuoteRepository quoteRepository,
+            PimService pimService
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;

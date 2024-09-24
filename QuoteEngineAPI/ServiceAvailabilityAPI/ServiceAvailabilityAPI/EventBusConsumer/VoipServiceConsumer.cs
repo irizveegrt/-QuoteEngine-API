@@ -53,6 +53,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Quote Repository, primarily for Updating Status
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>

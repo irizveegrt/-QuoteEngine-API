@@ -6699,7 +6699,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
         /// <param name="product">Contains the Product information for the given location</param>
         /// <returns></returns>
-        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product, string companyId ="")
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
 
@@ -7292,8 +7292,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
+                    if (HelperClass.IsA3OrDev(companyId))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
                 }
                 else
                 {

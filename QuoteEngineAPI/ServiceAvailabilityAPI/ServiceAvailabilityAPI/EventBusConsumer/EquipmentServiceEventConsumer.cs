@@ -57,6 +57,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Quote Repository, used for updating status
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>
@@ -83,6 +86,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger">The logger instance for logging events.</param>
         /// <param name="pimService">The service for interacting with the PIM system.</param>
         /// <param name="cmsService">The service for interacting with the CMS.</param>
+        /// <param name="quoteRepository">Quote repo for updating quote status</param>
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public EquipmentServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
