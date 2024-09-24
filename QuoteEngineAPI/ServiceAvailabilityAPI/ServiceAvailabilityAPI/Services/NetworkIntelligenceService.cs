@@ -806,13 +806,15 @@ namespace NetworkIntelligence.Services
             //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
             foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
             {
-                var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType);
+                var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType, companyId: connectedToFiberBroadbandEvent.CompanyID);
                 if (_pimResponse != null)
                 {
                     await FindCheapestProduct(productId);
                     
-                    // CMS API invocation
-                    if (!_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
+                    if (
+                        !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)) &&
+                        HelperClass.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
+                    )
                     {
                         await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
                     }                    

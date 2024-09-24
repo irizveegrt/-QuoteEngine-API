@@ -7202,7 +7202,7 @@
             A dictionary to store dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer"/> class.
             </summary>
@@ -7211,6 +7211,7 @@
             <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
             <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
             <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
+            <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -7327,7 +7328,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when attempting to access a member on a null object reference.</exception>
             <exception cref="T:System.Exception">General exception thrown for unexpected errors during processing.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikMobilityPIMCMS(System.Int32,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikMobilityPIMCMS(System.Int32,System.String,System.String,System.String)">
             <summary>
             Processes the Epik mobility Product Information Management (PIM) and Cost Management System (CMS)
             flow for a given quote request location product ID, term, and business unit.
@@ -7344,7 +7345,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single,System.String)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -7447,7 +7448,7 @@
             Dictionary for storing dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer"/> class.
             </summary>
@@ -8068,7 +8069,7 @@
             Dictionary to hold dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer"/> class.
             </summary>
@@ -8077,6 +8078,7 @@
             <param name="logger">The mechanism for logging events and errors.</param>
             <param name="pimService">The PIM (Product Information Management) service.</param>
             <param name="cmsService">The CMS (Content Management System) service.</param>
+            <param name="quoteRepository">Quote Repo for updating Quote Status</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
@@ -28348,7 +28350,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean,System.String)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
             </summary>
@@ -28544,7 +28546,7 @@
             6. Update the quote detail status based on the success or failure of the PIM API query.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEquipment(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEquipment(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for equipment information based on the given quoteRequestLocationProductId and product details.
             </summary>
@@ -28564,7 +28566,7 @@
             9. Handles any exceptions that may occur during the process.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGuardian(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGuardian(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for Guardian products and optional services based on the given quoteRequestLocationProductId and product.
             </summary>
@@ -28583,7 +28585,7 @@
             8. If a valid product is found, continues with CMS invocation.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpik(System.Int32,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpik(System.Int32,System.String,System.String,System.String)">
             <summary>
             Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
             </summary>
@@ -28649,7 +28651,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the operation.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse,System.String)">
             <summary>
             Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
             </summary>
@@ -28668,7 +28670,7 @@
             6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEPots(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEPots(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for ePots products and updates the quote request location product status accordingly.
             </summary>
@@ -28701,7 +28703,7 @@
             <param name="searchCode">The product code to search for in the list of product descriptions.</param>
             <returns>Returns the external ID (A3ID) associated with the search code if found, otherwise returns an empty string.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForHPBX(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForHPBX(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for HPBX products and returns a PimResponse object containing the results.
             </summary>
@@ -28812,7 +28814,7 @@
             <param name="countPimCallId">The count of PIM call IDs.</param>
             <returns>A PimSearch object with the specified product details.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForBusinessSIP(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForBusinessSIP(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for Business SIP products and returns a PimResponse object containing the results.
             </summary>
@@ -28949,7 +28951,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for VOC (Voice Over Cable) information based on the provided IBBRequest, quoteRequestLocationProductId, and Product_DB.
             </summary>
@@ -29000,7 +29002,7 @@
             5. Updates the quote detail status based on the success or failure of the PIM API query.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEdgeboot(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEdgeboot(System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             This method is used to query the PIM API for Edgeboot. It updates the status of the quote, prepares the PIM requests, gets the RequestID, connects to the PIM API, processes the response, and handles any exceptions that may occur during the process.
             </summary>
@@ -29112,7 +29114,7 @@
             3. Updates the quote detail status to SaveInternalPOTSResponse and then to PendingNPANXX using the UpdateQuoteDetailStatus method of the _quoteRepository.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse,System.String)">
             <summary>
             Calls the PIM API to query for POTS service availability and updates the return event data with the response.
             </summary>

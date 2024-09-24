@@ -146,15 +146,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
             try
             {
                 _logger.LogInformation("VOCConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
 
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
@@ -182,32 +181,37 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
                         Product_DB product_voc = quoteProduct.product;
 
-                        var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc);
+                        var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc, companyId: context.Message.CompanyID);
                         if (_pimResponse != null)
                         {
                             await _networkIntelligenceService.FindCheapestProduct(productId);
-                            await _cmsService.QueryCmsApiForVOC(productId);
+                            if (HelperClass.IsA3OrDev(context.Message.CompanyID))
+                            {
+                                await _cmsService.QueryCmsApiForVOC(productId);
+                            }                            
                         }
-
                     }
-
                     #endregion
-
+                } 
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2AC2E9DF-7C59-4A21-94CE-4A2112747BE0) Unhandled Exception: {ex.Message}");
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
                 }
-
+            }
+            finally
+            {
                 _logger.LogInformation("VOCConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
 
                 // return data- but mostly for status changes.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2AC2E9DF-7C59-4A21-94CE-4A2112747BE0) Unhandled Exception: {ex.Message}");
             }
         }
 

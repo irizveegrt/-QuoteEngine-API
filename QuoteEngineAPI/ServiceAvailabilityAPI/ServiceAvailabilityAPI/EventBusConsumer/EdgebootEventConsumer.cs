@@ -1,11 +1,13 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 using System;
@@ -50,6 +52,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly CmsService _cmsService;
 
+        private readonly QuoteRepository _quoteRepository;
+
         /// <summary>
         /// A stopwatch for tracking the duration of operations.
         /// </summary>
@@ -75,17 +79,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
         /// <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
         /// <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
+        /// <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public EdgebootEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,
             ILogger<EdgebootEventServiceConsumer> logger,
-            PimService pimService, CmsService cmsService)
+            PimService pimService, 
+            CmsService cmsService,
+            QuoteRepository quoteRepository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
             _cmsService = cmsService;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
@@ -111,28 +120,40 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityResponseEvent();
             try
             {
                 _logger.LogInformation("EdgebootConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var returnEventData = new ServiceAvailabilityResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                };
+
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 _logger.LogInformation("Calling PIM");
 
-                var _pimResponse = await _pimService.QueryPIMApiForEdgeboot(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                var _pimResponse = await _pimService.QueryPIMApiForEdgeboot(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
 
-                if (_pimResponse != null)
+                if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId);
                 }
-
-                #region 
-                //publish the response.
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1060e460-60de-4097-9345-30fddd4dd554) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a957fb9a-8fe0-4830-aa6a-746cf8d586b9) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                _logger.LogInformation("EdgebootConsumer EXIT {0}", JsonConvert.SerializeObject(context));
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
@@ -140,17 +161,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
-                #endregion
-            }
-            catch (NullReferenceException ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1060e460-60de-4097-9345-30fddd4dd554) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a957fb9a-8fe0-4830-aa6a-746cf8d586b9) Unhandled Exception: {ex.Message}");
             }
         }
 

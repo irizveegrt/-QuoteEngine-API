@@ -1426,6 +1426,13 @@
             <param name="value">The nullable value to check.</param>
             <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
         </member>
+        <member name="M:Domain.Model.HelperClass.IsA3OrDev(System.String)">
+            <summary>
+            Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
+            </summary>
+            <param name="companyId"></param>
+            <returns></returns>
+        </member>
         <member name="T:Domain.Model.ServiceRequestType">
             <summary>
             Enum representing the types of service requests that can be made in the Quoting Engine.

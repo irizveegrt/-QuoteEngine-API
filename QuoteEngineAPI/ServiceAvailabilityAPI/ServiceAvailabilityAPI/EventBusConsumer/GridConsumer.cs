@@ -66,9 +66,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _sendEndpointProvider = sendEndpointProvider;
             _networkIntelligenceService = networkIntelligenceService;
             _pimService = pimService;
-            Dependencies = new Dictionary<string, string>(){
-        { "QE_Service", _config.QEUrl},
-    };
+            Dependencies = new Dictionary<string, string>(){{ "QE_Service", _config.QEUrl}};
             _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
@@ -88,15 +86,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when any unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberGridEvent> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
             try
             {
                 _logger.LogInformation("GridConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forcefully
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(
@@ -144,10 +141,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         var _pimResponse = await _pimService.QueryForGRID(context.Message, productId, product_grid);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
+                }                
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
+                }
+            }
+            finally
+            {
                 _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
 
                 // return data- but mostly for status changes.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
@@ -155,16 +170,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
             }
-            catch (NullReferenceException ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
         }
 
         #region Fields

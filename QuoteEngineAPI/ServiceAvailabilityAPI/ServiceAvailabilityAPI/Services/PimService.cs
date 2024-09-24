@@ -1136,7 +1136,14 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Processes the Connected2FiberResponse list, querying the PIM API for each item and updating the quote detail status accordingly.
         /// 5. Returns the final PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForBB(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null, bool isEpik = false)
+        public async Task<PimResponse> QueryForBB(
+            string quoteBusinessUnit,
+            string quoteCurrencyType,
+            int quoteRequestLocationProductId,
+            IEnumerable<MarketTypeDtos> marketType = null,
+            bool isEpik = false,
+            string companyId = ""
+        )
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
             PimResponse _pimResponse = null;
@@ -1277,17 +1284,15 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                     _pimResponse = null;
-
                 }
                 else
                 {
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    if (!isEpik)
+                    if (!isEpik && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
-
                 }
             }
             #endregion Broadbandflow
@@ -3205,7 +3210,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 8. If no errors are found in the PIM API response, continues with CMS invocation.
         /// 9. Handles any exceptions that may occur during the process.
         /// </remarks>
-        public async Task<PimResponse> QueryForEquipment(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForEquipment(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -3289,7 +3294,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -3343,7 +3348,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 7. Updates the quote detail status based on the PIM API response.
         /// 8. If a valid product is found, continues with CMS invocation.
         /// </remarks>
-        public async Task<PimResponse> QueryForGuardian(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForGuardian(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -3548,7 +3553,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.Count > 0)
+                    if (pimResponseData.Count > 0 && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -3602,7 +3607,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. If the response is successful and has no errors, continues with CMS invocation.
         /// 7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
         /// </remarks>
-        public async Task<PimResponse> QueryForEpik(int quoteRequestLocationProductId, string term, string quoteBusinessUnit)
+        public async Task<PimResponse> QueryForEpik(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -3701,7 +3706,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -3760,7 +3765,15 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. If the response is successful and has no errors, continues with CMS invocation.
         /// 7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
         /// </remarks>
-        public async Task<PimResponse> QueryForEpikBB(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string carrier, string stateCode, string country)
+        public async Task<PimResponse> QueryForEpikBB(
+            int quoteRequestLocationProductId,
+            string term, 
+            string quoteBusinessUnit, 
+            string quoteCurrencyType,
+            string carrier, 
+            string stateCode,
+            string country
+        )
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpikBB QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -4158,7 +4171,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Processes the PIM API response, updating the quote detail status and saving the internal service response to the database.
         /// 6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, PotsResponse pots)
+        public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, PotsResponse pots, string companyId ="")
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -4273,8 +4286,10 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
                     //cms invocation
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
+                    if (HelperClass.IsA3OrDev(companyId))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
                 }
                 else
                 {
@@ -4324,7 +4339,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. If there are no errors in the PIM API response, continues with the CMS invocation.
         /// 6. If there are errors in the PIM API response or an exception occurs, updates the quote detail status to ErrorPIM.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForEPots(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForEPots(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -4548,7 +4563,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -4626,7 +4641,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. If there are no errors in the PIM response, continues with the CMS invocation.
         /// 6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForHPBX(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForHPBX(int quoteRequestLocationProductId, Product_DB product, string companyId)
         {
             _logger.LogInformation("PimService.QueryPIMApiForHPBX QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -5337,7 +5352,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -5893,7 +5908,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. If there are no errors in the PIM response, continues with the CMS invocation.
         /// 7. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
         /// </remarks>
-        public async Task<PimResponse> QueryPIMApiForBusinessSIP(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForBusinessSIP(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForBusinessSIP QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -6269,7 +6284,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false)
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -7721,7 +7736,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. If the list is empty, updates the quote detail status to NoCarrierFound.
         /// 6. Returns the PimResponse object.
         /// </remarks>
-        public async Task<PimResponse> QueryForVOC(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryForVOC(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("QueryPIMApiForVOC for QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
 
@@ -7759,7 +7774,11 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                    if (HelperClass.IsA3OrDev(companyId))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }
 
                 }
             }
@@ -8038,7 +8057,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference exception occurs during the process.</exception>
         /// <exception cref="Exception">Thrown when a general exception occurs during the process.</exception>
-        public async Task<PimResponse> QueryPIMApiForEdgeboot(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> QueryPIMApiForEdgeboot(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             PimResponse _pimResponse = null;
             var _dataPlan = "";
@@ -8165,7 +8184,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    if (HelperClass.IsA3OrDev(companyId))
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                    }                    
                 }
                 else
                 {
