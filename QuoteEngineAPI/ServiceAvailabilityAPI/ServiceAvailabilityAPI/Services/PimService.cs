@@ -1924,7 +1924,8 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
                                 x.productType.ToUpper() == "SERVICE" &&
-                                x.productDetail2 == "MONTHLY SERVICE" &&
+                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
+                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&
                                 (x.pricingId != monthlyRecord.pricingId || x.index != monthlyRecord.index)
                             );
                         }
@@ -1932,8 +1933,9 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
-                                x.productType.ToUpper() == "SERVICE" &&
-                                x.productDetail2 == "MONTHLY SERVICE"
+                                x.productType.ToUpper() == "SERVICE" &&                                
+                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
+                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals)))
                             );
                         }
                     }
