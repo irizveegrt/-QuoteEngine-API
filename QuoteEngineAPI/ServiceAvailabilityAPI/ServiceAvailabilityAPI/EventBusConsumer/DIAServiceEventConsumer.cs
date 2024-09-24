@@ -194,7 +194,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
                             //span3.End();
 
-                            if (returnEventData._pimResponse != null)
+                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
@@ -326,7 +326,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
                             //span3.End();
 
-                            if (returnEventData._pimResponse != null)
+                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
@@ -446,28 +446,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                         if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                         {
-                            #region PIM Call
-
-
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
-
-                            if (returnEventData._pimResponse != null)
-                            {
-                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
-                                {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
-                                    }
-
-                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
-                                    }
-                                }
-                            }
-
-                            #endregion
                         }
                     }
 

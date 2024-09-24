@@ -138,6 +138,12 @@ namespace Domain.Model
             return value.HasValue;
         }
 
+        /// <summary>
+        /// Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public static bool IsA3OrDev(string companyId) => string.IsNullOrEmpty(companyId) || StringHelper.CompareString(companyId, "Dev", ComparisonType.Equals);
     }
     /// <summary>
     /// Enum representing the types of service requests that can be made in the Quoting Engine.

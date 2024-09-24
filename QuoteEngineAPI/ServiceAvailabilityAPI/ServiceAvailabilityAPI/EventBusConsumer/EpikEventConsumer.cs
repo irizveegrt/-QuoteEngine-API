@@ -65,8 +65,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly CmsService _cmsService;
 
+        /// <summary>
+        /// Field for Carrier Service to interact with Ebonded Carriers
+        /// </summary>
         private readonly CarriersService _carriersService;
 
+        /// <summary>
+        /// Quote Repository, used for updating status
+        /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
         /// <summary>
@@ -81,6 +87,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger"></param>
         /// <param name="config"></param>
         /// <param name="sendEndpointProvider"></param>
+        /// <param name="networkIntelligenceService">Network Intelligence service for Prequal</param>
+        /// <param name="pimService">PIM service for Pricing etc</param>
+        /// <param name="cmsService">CMS service for Cost</param>
+        /// <param name="carriersService">Carrier Service for Ebonded Carriers</param>
+        /// <param name="quoteRepository">Quote repo for updating quote status</param>
         public EpikEventConsumer(
             ILogger<NetworkIntelligenceConsumer> logger, 
             IOptionsMonitor<ServerConfiguration> config, 
@@ -141,6 +152,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 saResponse.QuoteRequestId = context.Message.QuoteRequestId;
                 saResponse.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
                 saResponse.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                saResponse.CompanyID = context.Message.CompanyID;
 
                 if (
                     !string.IsNullOrEmpty(context.Message.AccessType) &&
@@ -217,12 +229,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         isEpikBB,
                         isGrid,
                         isGrid ? context.Message.IpType : "",
-                        isGrid ? context.Message.IpQuantity : 0
+                        isGrid ? context.Message.IpQuantity : 0,
+                        companyId: context.Message.CompanyID
                     );
                 } 
                 else
                 {
-                    await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit);
+                    await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit, companyId: context.Message.CompanyID);
                 }
             }
             catch (NullReferenceException ex)
@@ -261,12 +274,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// This method asynchronously invokes the PIM service with the provided parameters, and if a response is returned,
         /// it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
         /// </remarks>
-        public async Task<bool> EpikMobilityPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit)
+        public async Task<bool> EpikMobilityPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string companyId = "")
         {
             // Normal PIM Epik Flow
-            var _pimResponse = await _pimService.QueryForEpik(quoteRequestLocationProductId, term, quoteBusinessUnit);
+            var _pimResponse = await _pimService.QueryForEpik(quoteRequestLocationProductId, term, quoteBusinessUnit, companyId: companyId);
 
-            if (_pimResponse != null)
+            if (_pimResponse != null && HelperClass.IsA3OrDev(companyId))
             {
                 var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(quoteRequestLocationProductId, true);
             }
@@ -295,7 +308,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// including the quote request location product ID, term, business unit, carrier, and state code.
         /// The method is currently implemented to assume success without evaluating the PIM service response.
         /// </remarks>
-        public async Task<bool> EpikBBPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string zip, string stateCode, string country, string carrier, bool isEpikBB, bool isGrid, string ipType, float ipQuantity)
+        public async Task<bool> EpikBBPIMCMS(
+            int quoteRequestLocationProductId,
+            string term, string quoteBusinessUnit, 
+            string quoteCurrencyType, 
+            string zip,
+            string stateCode, 
+            string country, 
+            string carrier, 
+            bool isEpikBB, 
+            bool isGrid, 
+            string ipType, 
+            float ipQuantity, 
+            string companyId = ""
+        )
         {
             if (isGrid)
             {
@@ -304,7 +330,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             else if (isEpikBB) {
                 var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
 
-                if (pimResponse != null)
+                if (pimResponse != null && HelperClass.IsA3OrDev(companyId))
                 {
                     await _cmsService.QueryCmsApiForEpikWireline(quoteRequestLocationProductId);
                 }                
@@ -312,13 +338,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             else
             {
                 var marketType = await _networkIntelligenceService.QueryBBMarketType(zip);
-                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, true);
+                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, isEpik: true, companyId: companyId);
                 if (pimResponse != null)
                 {
                     await _networkIntelligenceService.FindCheapestEpikProduct(quoteRequestLocationProductId);
                 }
             }
-            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit);
+            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit, companyId: companyId);
 
             return true;
         }

@@ -5,12 +5,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 
@@ -56,6 +58,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly CmsService _cmsService;
 
         /// <summary>
+        /// Quote Repository, used for updating status
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
         /// Stopwatch for tracking the duration of operations.
         /// </summary>
         private static Stopwatch stopWatch = null;
@@ -79,17 +86,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger">The logger instance for logging events.</param>
         /// <param name="pimService">The service for interacting with the PIM system.</param>
         /// <param name="cmsService">The service for interacting with the CMS.</param>
+        /// <param name="quoteRepository">Quote repo for updating quote status</param>
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public EquipmentServiceEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<EquipmentServiceEventConsumer> logger,
-            PimService pimService, CmsService cmsService)
+            PimService pimService,
+            CmsService cmsService,
+            QuoteRepository quoteRepository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
             _cmsService = cmsService;
+            _quoteRepository = quoteRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
@@ -110,75 +122,61 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when an unhandled exception occurs during processing of the message.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityResponseEvent();
             try { 
-            _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation("EquipmentServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-            var returnEventData = new ServiceAvailabilityResponseEvent()
-            {
-                QuoteRequestId = context.Message.QuoteRequestId,
-                CompanyID = context.Message.CompanyID,
-                QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
-            };
+                QE.Business.Entities.PimResponse _pimResponse = null;
 
-                try
+                if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
                 {
-                    QE.Business.Entities.PimResponse _pimResponse = null;
+                    _pimResponse = await _pimService.QueryForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
 
-                    if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
+                    // CMS API invocation :
+                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                     {
-                        _pimResponse = await _pimService.QueryForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-
-                        // CMS API invocation :
-                        if (_pimResponse != null)
-                        {
-                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
-                        }
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
                     }
-                    else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                }
+                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                {
+                    _pimResponse = await _pimService.QueryForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
+                    // CMS API invocation : 
+                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                     {
-                        _pimResponse = await _pimService.QueryForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product);
-                        // CMS API invocation : 
-                        if (_pimResponse != null)
-                        {
-                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
-                        }
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
                     }
-                        
-
-
-                    //publish the response.
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
-                    await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
-
-                    await context.RespondAsync<MessageAccepted>(new
-                    {
-                        Value = $"Received: {context.Message.Id}"
-                    });
-                }
-                catch (NullReferenceException ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (07f6ac49-b2eb-438b-9245-6cafc2f184ed) Null Reference Exception: {ex.Message} | {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (12a97c8a-03fe-490b-b2a1-51eec7a601e6) Exception: {ex.Message}");
-                }
-                finally
-                {
-                    _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (747fc4ca-9354-4688-9ae3-537210802714) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (cd8cf3aa-0467-4d12-b305-c86a342d18a5) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                //publish the response.
+                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(new
+                {
+                    Value = $"Received: {context.Message.Id}"
+                });
+
+                _logger.LogInformation("EquipmentServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
             }
         }
 
