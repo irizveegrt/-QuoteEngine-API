@@ -4605,7 +4605,8 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>Returns the external ID (A3ID) associated with the search code if found, otherwise returns an empty string.</returns>
         protected string GetExternalIdForProductCodeDescAvailable(List<string> productDesc, string searchCode)
         {
-            var pc = productDesc.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Contains(searchCode, StringComparer.InvariantCultureIgnoreCase)).FirstOrDefault();
+            var pc = productDesc.Where(p => p.Split("||", StringSplitOptions.TrimEntries).Any(part => part.Contains(searchCode, StringComparison.InvariantCultureIgnoreCase))).FirstOrDefault();
+
             if (pc != null)
             {
                 string A3ID = pc.Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
