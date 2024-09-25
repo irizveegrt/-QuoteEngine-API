@@ -148,7 +148,7 @@ namespace ServiceAvailabilityAPI.Services
         {
             PimResponse pimResponse = null;
 
-            ISpan childSpan = APM.getChildSpan("PIM-API", "custom");
+            ISpan childSpan = APM.getChildSpan("PIM-API", "PIM");
 
             try
             {
@@ -3029,30 +3029,43 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForGRID(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("QueryForGRID for GRID QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Grid-PIM", "PIM");
             PimResponse _pimResponse = null;
-
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
-
-            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            try
             {
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
-                {
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
-                    List<PimSearch> _listPimSearchRecord = await QueryForGRID_GetPIMSearchRecord(dto, product);
-                    _pimResponse = await QueryForGRID_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+                var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+
+                if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+                {
+                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList) //Only One Iterate : Grid Granite 
+                    {
+
+                        List<PimSearch> _listPimSearchRecord = await QueryForGRID_GetPIMSearchRecord(dto, product);
+                        _pimResponse = await QueryForGRID_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord);
+
+                    }
+                }
+                else
+                {
+                    //Update status: NoCarrierFound - no saved of required Data
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
 
                 }
             }
-            else
+            catch (Exception ex)
             {
-                //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                APM.spanCaptureException(span, ex);
 
+                throw;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+            
             return _pimResponse;
         }
 
@@ -3254,7 +3267,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForEquipment(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("QueryPIMApi.QueryPIMApiForEquipment QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan childSpan = APM.getChildSpan("Equipment-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -3362,12 +3375,18 @@ namespace ServiceAvailabilityAPI.Services
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4c66005e-b490-4b6e-a00a-7d352be47cdf) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.spanCaptureException(childSpan, ex);
             }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (11990d2d-2377-4a9d-9625-b890fe22c4dc) Exception: {ex.Message}");
+                APM.spanCaptureException(childSpan, ex);
+            }
+            finally
+            {
+                APM.endSpan(childSpan);
             }
             return _pimResponse;
         }
@@ -3392,7 +3411,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForGuardian(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan childSpan = APM.getChildSpan("Guardian-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -3619,15 +3638,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(childSpan, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (012af836-b90f-4260-97e4-fba6e6792f01) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(childSpan, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (40ad5589-b29a-4b01-8a35-ad5a6a94f4e3) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(childSpan);
+            }
+
             return _pimResponse;
         }
 
@@ -3651,7 +3677,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForEpik(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpik QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("EpikEdge-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -3773,15 +3799,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (eaae5846-1974-4af2-864d-c0af3cc48f61) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (a5c79b44-cbbd-4f5c-adbc-bea61518961d) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -3817,7 +3850,7 @@ namespace ServiceAvailabilityAPI.Services
         )
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpikBB QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("EpikBB-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -4004,15 +4037,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -4041,7 +4081,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForEpikGrid(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string quoteCurrencyType, string ipType, float ipQuantity)
         {
             _logger.LogInformation("PimService.QueryPIMApiForEpikGrid QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Epik-Grid-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -4179,15 +4219,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3c0fd93e-8396-4a53-88fe-473a19e48b9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (7d20895d-bd99-4297-869a-9f96b40bd937) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -4215,7 +4262,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForPOTS(string quoteBusinessUnit, string quoteCurrencyType, int quoteRequestLocationProductId, PotsResponse pots, string companyId ="")
         {
             _logger.LogInformation("PimService.QueryPIMApiForPOTS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("POTS-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -4348,16 +4395,23 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (83f6c423-844f-43a7-a1ca-8d53ff78bf1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (51121b94-b432-4cdb-ace3-48f035dc800e) Exception: {ex.Message}");
 
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -4383,7 +4437,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForEPots(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("EPOTS-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -4629,15 +4683,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (0b92ac5a-b876-4dd2-8ffc-0e9c14e2d1f3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (953bf30c-1046-4ada-a4e3-074a035a4ec4) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -4685,7 +4746,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForHPBX(int quoteRequestLocationProductId, Product_DB product, string companyId)
         {
             _logger.LogInformation("PimService.QueryPIMApiForHPBX QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("HPBX-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -5418,16 +5479,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (693fc478-f35c-443c-931a-35aa32a2598a) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (95208253-7e4e-4390-b9c4-7ff50fc7aecf) Exception: {ex.Message}");
-
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -5452,7 +5519,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiFor_OCMSTEAMS(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiFor OCMSTEAMS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("OCMTEAMS-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -5556,15 +5623,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8D4FC5E2-478A-41A6-9081-66791EE1FB3A) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8C920857-42A8-4459-99A4-812FC380ED62) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -5588,7 +5662,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForVoip_Standalones(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForePots QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Standalones-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -5748,15 +5822,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1f415584-bf41-4a8c-9639-a9801f6e8c27) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (9e248ee5-9b97-422a-9d92-c04036d30d79) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -5952,7 +6033,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForBusinessSIP(int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("PimService.QueryPIMApiForBusinessSIP QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("SIP-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -6350,15 +6431,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (0662acbf-ec29-4e23-a352-07bd35669107) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6b126057-4b08-45d7-9931-038de949760f) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
         #endregion
@@ -6743,7 +6831,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product, string companyId ="")
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Mobility-PIM", "PIM");
             PimResponse _pimResponse = null;
             bool IsDeviceAvailable = (product.ProductDesc == null || product.ProductDesc.ToUpper().Equals("NONE")) ? false : true;
 
@@ -7354,6 +7442,7 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (9c83b3d4-9a92-4c98-875d-d3062551d378) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
@@ -7361,10 +7450,16 @@ namespace ServiceAvailabilityAPI.Services
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (fa7cf2e8-a56a-4657-9667-ec49af6a586f) Exception: {ex.Message}");
 
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -7389,7 +7484,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForMobility_Accessory(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Mobility-Accessory-PIM", "PIM");
             PimResponse _pimResponse = null;
 
             try
@@ -7497,15 +7592,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (529946e5-aca6-4eba-b31c-29dcc90587a0) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e8e895de-2513-4996-98ab-04752e90359f) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -7589,7 +7691,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryPIMApiForMobility_PlanOnly(int quoteRequestLocationProductId, Product_DB product)
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("Mobility-PlanOnly-PIM", "PIM");
             PimResponse _pimResponse = null;
             int countPimCall = 0;
 
@@ -7745,15 +7847,22 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6220333f-d4ad-483b-ac9b-29042f657406) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2d531fd6-b101-44eb-953f-1dcaadcc3428) Exception: {ex.Message}");
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return _pimResponse;
         }
 
@@ -7782,55 +7891,68 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<PimResponse> QueryForVOC(IBBRequest connectedToFiberBroadbandEvent, int quoteRequestLocationProductId, Product_DB product, string companyId = "")
         {
             _logger.LogInformation("QueryPIMApiForVOC for QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("VOC-PIM", "PIM");
             PimResponse _pimResponse = null;
 
-            //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-
-            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
-
-            if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
+            try
             {
-                bool IsNotPIMProcessed = false;
-                foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                //Update status: ProductandPricingPending
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+
+                if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
                 {
-
-                    List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
-                    _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord, product);
-
-                    if (_pimResponse == null)
+                    bool IsNotPIMProcessed = false;
+                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
-                        IsNotPIMProcessed = true;
-                        break;
+
+                        List<PimSearch> _listPimSearchRecord = await QueryForVOC_GetSearchRecord(dto, product);
+                        _pimResponse = await QueryForVOC_ProcessResponse(connectedToFiberBroadbandEvent.QuoteBusinessUnit, quoteRequestLocationProductId, dto, _listPimSearchRecord, product);
+
+                        if (_pimResponse == null)
+                        {
+                            IsNotPIMProcessed = true;
+                            break;
+                        }
                     }
-                }
 
-                //Update single status of multiple carriers if exists
-                if (IsNotPIMProcessed)
-                {
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
-                    _pimResponse = null;
+                    //Update single status of multiple carriers if exists
+                    if (IsNotPIMProcessed)
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                        _pimResponse = null;
 
+                    }
+                    else
+                    {
+                        //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
+                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                        if (HelperClass.IsA3OrDev(companyId))
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                        }
+
+                    }
                 }
                 else
                 {
-                    //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-
-                    if (HelperClass.IsA3OrDev(companyId))
-                    {
-                        await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
-                    }
+                    //Update status: NoCarrierFound - no saved of required Data
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
 
                 }
             }
-            else
+            catch (Exception ex)
             {
-                //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
+                APM.spanCaptureException(span, ex);
 
+                throw;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }            
 
             return _pimResponse;
         }
@@ -8104,6 +8226,7 @@ namespace ServiceAvailabilityAPI.Services
         {
             PimResponse _pimResponse = null;
             var _dataPlan = "";
+            ISpan span = APM.getSpan("Edgeboot-PIM", "PIM");
             
             try
             {
@@ -8248,13 +8371,19 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                APM.spanCaptureException(span, ex);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (38e1c274-6761-4f85-ba16-84a143e23ad2) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
             }
             catch (Exception ex)
             {
                 //Update status
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                APM.spanCaptureException(span, ex);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (0ef18bca-ab23-4669-888c-d38bd10f41e8) Exception: {ex.Message}");
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
             return _pimResponse;
         }

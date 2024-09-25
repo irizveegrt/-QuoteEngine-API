@@ -1,6 +1,7 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
 using EbondedCarrier.Services;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -99,16 +100,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             var returnEventData = new ServiceAvailabilityResponseEvent();
+            ITransaction transaction = APM.getTransaction("Mobility", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 _logger.LogInformation("MobilityConsumer.Consumer ENTER {0}", JsonConvert.SerializeObject(context));
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
-
-                _logger.LogInformation("Calling PIM for Mobility");
 
                 bool isQualified = true;
 
@@ -124,6 +131,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
                 }*/
 
+                _logger.LogInformation("Calling PIM for Mobility");
                 PimResponse _pimResponse = null;
 
                 if ( isQualified )
@@ -167,12 +175,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (298df952-4124-42ea-95ef-2c2cfe7087d5) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (719facc7-3ca0-4f1b-82eb-3c948cf072f4) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
@@ -186,6 +196,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 

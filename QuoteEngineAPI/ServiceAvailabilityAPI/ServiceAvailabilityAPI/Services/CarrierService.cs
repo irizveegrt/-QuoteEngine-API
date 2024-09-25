@@ -126,7 +126,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
         /// </summary>
         /// <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
-        /// <param name="SourcType"> Represents ProductType </param>
+        /// <param name="SourceType"> Represents ProductType </param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -136,10 +136,10 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Iterates through the list of vendors and makes asynchronous calls to their respective prequalification APIs.
         /// 5. Logs the success or failure of each API call.
         /// </remarks>
-        public async Task<List<EbondedCarrierResponse>> QueryEbondedVendors(int quoteRequestLocationId, NetworkIntelligenceApiV6Location locations, string SourcType)
+        public async Task<List<EbondedCarrierResponse>> QueryEbondedVendors(int quoteRequestLocationId, NetworkIntelligenceApiV6Location locations, string SourceType)
         {
             _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", quoteRequestLocationId);
-            ISpan span = APM.getSpan("BroadbandPartners", "EbondedCarrier");
+            ISpan span = APM.getSpan($"BroadbandPartners-{SourceType}", "EbondedCarrier");
 
             try
             {
@@ -148,7 +148,7 @@ namespace ServiceAvailabilityAPI.Services
                 var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(quoteRequestLocationId);
                 List<EbondedCarrierResponse> carrierResponses = new List<EbondedCarrierResponse>();
 
-                foreach (var vendor in VendorMapping.Where(v => v.ProductType.Equals(SourcType, StringComparison.InvariantCultureIgnoreCase)))
+                foreach (var vendor in VendorMapping.Where(v => v.ProductType.Equals(SourceType, StringComparison.InvariantCultureIgnoreCase)))
                 {
                     int productId = vendor.QuoteRequestLocationProductId;
                     EbondedCarrierResponse cc_result = null;
@@ -157,7 +157,7 @@ namespace ServiceAvailabilityAPI.Services
                     switch (vendor.GraniteVendor.ToUpper())
                     {
                         case "COMCAST":
-                            cc_result = await _ebondedCarrierService.QueryComcastPrequal(locations, productId, SourcType);
+                            cc_result = await _ebondedCarrierService.QueryComcastPrequal(locations, productId, SourceType);
 
                             if (cc_result != null)
                             {

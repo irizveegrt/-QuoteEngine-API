@@ -67,8 +67,7 @@ namespace NetworkIntelligence.Services
         public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
-            //var curSpan = Elastic.Apm.Agent.Tracer.CurrentSpan;
-            ISpan childSpan = APM.getChildSpan("CMS-API", "custom");
+            ISpan childSpan = APM.getChildSpan("CMS-API", "CMS");
 
             try
             {

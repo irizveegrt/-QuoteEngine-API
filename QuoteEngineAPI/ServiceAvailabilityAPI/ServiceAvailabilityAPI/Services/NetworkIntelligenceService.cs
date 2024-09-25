@@ -365,7 +365,7 @@ namespace NetworkIntelligence.Services
             }
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", quoteRequestLocationId);
-            ISpan span = APM.getSpan("BuildingSilver", "ConnectBase");
+            ISpan span = APM.getSpan($"BuildingSilver-{productType}", "ConnectBase");
 
             BuildingSilverResponseDto dto;
 

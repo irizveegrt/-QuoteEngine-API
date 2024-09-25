@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -141,8 +142,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityPOTSRequestEvent> context)
         {
             var returnEventData = new ServiceAvailabilityPOTSResponseEvent();
+            ITransaction transaction = APM.getTransaction("POTS", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId} | TN: {context.Message.QuoteRequestLocationPhoneNumber}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 operationStopWatch = new Stopwatch();
                 operationStopWatch.Start();
 
@@ -158,7 +167,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 List<string> canadaStates = new List<string>(new string[] { "BC", "ON", "QC", "SK", "NL", "PE", "NS", "NB", "MB", "AB", "YT", "NT", "NU" });
                 bool isCanada = canadaStates.Where(x => x.Contains(context.Message.QuoteLocationState.ToUpper())).Any();
-
+                ISpan potsPrequalSpan = APM.getSpan("POTS-Prequal", "custom");
                 var isTelephoneNum = CheckTelephone(returnEventData.QuoteRequestLocationPhoneNumber);
                 if (isTelephoneNum)
                 {
@@ -192,6 +201,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         };
 
                         int result = await _potsService.SaveInternalPOTSResponse(postPOTSdata, operationStopWatch);
+                        APM.endSpan(potsPrequalSpan);
 
                         if (result == 0)
                         {
@@ -215,17 +225,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (f9bbb10b-543b-4c9a-8d97-31817502ded0) Exception: TelephoneNum for Location is Null");
                     await _quoteRepository.UpdateQuoteDetailStatus(returnEventData.QuoteRequestLocationProductId, QuoteDetailStatus.PotsValidationError.ToString());
-                }
+                    APM.endSpan(potsPrequalSpan);
+                }                
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (606287e7-1451-4209-97d8-6c98360f590c) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1cc09544-11ec-4bc5-a21d-8fa615b236d8) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
@@ -244,6 +257,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 

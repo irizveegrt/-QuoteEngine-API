@@ -131,8 +131,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandG360Event> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
+            var transaction = APM.getTransaction("Broadband", ApiConstants.TypeRequest);
+
             try
             {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", "G360");
+
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
@@ -155,12 +169,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (bce715a6-1859-40ec-862f-7b1d4672d8d3) Unhandled Null Reference Exception: {ex.Message} | Stack tace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3449e0e3-04da-45e9-bf5d-4312fb536a29) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
@@ -170,6 +186,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+                
+                APM.endTransaction(transaction);
             }
         }
 
@@ -183,16 +201,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandHPEvent> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
-            var transaction = Elastic.Apm.Agent.Tracer.StartTransaction("Broadband", ApiConstants.TypeRequest);
-            StringBuilder sb = new StringBuilder();
-            foreach (int item in context.Message.QuoteRequestLocationProductIds)
-            {
-                sb.Append(item).Append(" ");
-            }
-            transaction.SetLabel("BB-Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP IDs: {sb}");
+            var transaction = APM.getTransaction("Broadband", ApiConstants.TypeRequest);
 
             try
             {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
@@ -216,25 +240,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2f5dd8d9-58e8-44d5-8786-baac5a60daa9) Unhandled Null Reference Exception: {ex.Message} | Stack tace: {ex.StackTrace}");
-                transaction.CaptureException(ex);
+                APM.transactionCaptureException(transaction, ex);
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (debcaeeb-c979-4bf1-955d-9822cc6541e4) Unhandled Exception: {ex.Message}");
-                transaction.CaptureException(ex);
+                APM.transactionCaptureException(transaction, ex);
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
             {
-                
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
 
-                transaction.End();
+                APM.endTransaction(transaction);
             }
         }
 
@@ -254,15 +277,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
-            var transaction = Elastic.Apm.Agent.Tracer.StartTransaction("Broadband", ApiConstants.TypeRequest);
-            StringBuilder sb = new StringBuilder();
-            foreach (int item in context.Message.QuoteRequestLocationProductIds)
-            {
-                sb.Append(item).Append(" ");
-            }
-            transaction.SetLabel("BB-Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP IDs: {sb}");
+            var transaction = APM.getTransaction("Broadband", ApiConstants.TypeRequest);
+
             try
             {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 _logger.LogInformation("BroadbandServiceConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
@@ -285,15 +315,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6661ffd5-f495-41f9-aa24-b8f41e56c97d) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                transaction.CaptureException(ex);
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (639c23a3-2f4a-47af-b4f8-609dccca06d2) Broadband Unhanlded Exception: {ex.Message}");
-                transaction.CaptureException(ex);
                 await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
@@ -302,7 +332,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
-                transaction.End();
+
+                APM.endTransaction(transaction);
             }
         }
 

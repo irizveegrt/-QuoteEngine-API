@@ -21,6 +21,8 @@ using DomainQE.Models;
 using Domain.Model;
 using ServiceAvailabilityAPI.Models;
 using Microsoft.AspNetCore.Cors.Infrastructure;
+using Elastic.Apm.Api;
+using System.Text;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -155,14 +157,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
+            ITransaction transaction = APM.getTransaction("VOC", ApiConstants.TypeRequest);
+
             try
             {
                 _logger.LogInformation("VOCConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP IDs: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
                 SAresponse.CompanyID = context.Message.CompanyID;
                 SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
-
 
                 var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
                     context.Message.QuoteRequestId,
@@ -205,6 +219,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2AC2E9DF-7C59-4A21-94CE-4A2112747BE0) Unhandled Exception: {ex.Message}");
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
@@ -220,6 +235,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+
+                APM.endTransaction(transaction);
             }
         }
 

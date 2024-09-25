@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using Elastic.Apm.Api;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -124,8 +125,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             var returnEventData = new ServiceAvailabilityResponseEvent();
+            ITransaction transaction = APM.getTransaction("Edgeboot", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 _logger.LogInformation("EdgebootConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
@@ -146,12 +155,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1060e460-60de-4097-9345-30fddd4dd554) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.transactionCaptureException(transaction, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a957fb9a-8fe0-4830-aa6a-746cf8d586b9) Unhandled Exception: {ex.Message}");
+                APM.transactionCaptureException(transaction, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
@@ -164,6 +175,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 

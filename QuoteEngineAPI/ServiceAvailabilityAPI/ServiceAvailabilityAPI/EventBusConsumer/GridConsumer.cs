@@ -19,6 +19,8 @@ using RestSharp;
 using EventBus.Messages.Core;
 using DomainQE.Models;
 using Domain.Model;
+using Elastic.Apm.Api;
+using System.Text;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -93,8 +95,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberGridEvent> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
+            ITransaction transaction = APM.getTransaction("Grid", ApiConstants.TypeRequest);
+
             try
             {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 _logger.LogInformation("GridConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
@@ -152,6 +167,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.transactionCaptureException(transaction, ex);
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
@@ -161,6 +177,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
+                APM.transactionCaptureException(transaction, ex);
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
@@ -175,6 +192,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+
+                APM.endTransaction(transaction);
             }
         }
 
