@@ -716,9 +716,10 @@ namespace ServiceAvailabilityAPI.Services
 
                     string productDesc = item.ProductDesc?.ToString();
 
-                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) &&
-                    IsValidMNSService(productDesc))
+                    if (item.AmountType == "MRC" && item.ReadFlag == "t" && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                     {
+                        string defaultProductDesc = productDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+
                         listPimSearch.Add(
                             new PimSearch()
                             {
@@ -727,7 +728,7 @@ namespace ServiceAvailabilityAPI.Services
                                 AccessType = "ACCESS REMEDIATION",
                                 ProductCodeDesc = productDesc.ToString() // E.g. "productDesc": "Managed Network Services - Enhanced||b9MD20000008yMbmao"
                                                         .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
-                                                        .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
+                                                        .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? defaultProductDesc,
                                 ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR")
                             });
                     }
@@ -1531,8 +1532,10 @@ namespace ServiceAvailabilityAPI.Services
                     #region BB Bundles
                     void AddGdn()
                     {
-                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && IsValidMNSService(item.ProductDesc))
+                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                         {
+                            string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+
                             listPimSearch.Add(
                                new PimSearch()
                                {
@@ -1541,7 +1544,7 @@ namespace ServiceAvailabilityAPI.Services
                                    AccessType = "ACCESS REMEDIATION",
                                    ProductCodeDesc = item.ProductDesc.ToString() //E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao",
                                                     .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
-                                                    .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
+                                                    .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? defaultProductDesc,
                                    ContractTerm = _term
                                });
 
@@ -1731,10 +1734,12 @@ namespace ServiceAvailabilityAPI.Services
                         ProductCode = item.GraniteProductAlias == "FTTB" ? "BB-MO-002" : item.Country.Equals("Canada", StringComparison.InvariantCultureIgnoreCase) ? "BB_MO-001" : "BB-MO-001",
                         Country = item.Country
                         // ProductAlias = null : Filter in Response
-                    });
+                    });                
 
-                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase) && IsValidMNSService(item.ProductDesc))
+                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+
                     listPimSearch.Add(
                        new PimSearch()
                        {
@@ -1743,7 +1748,7 @@ namespace ServiceAvailabilityAPI.Services
                            AccessType = "ACCESS REMEDIATION",
                            ProductCodeDesc = item.ProductDesc.ToString() // E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao"
                                             .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
-                                            .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "",
+                                            .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? defaultProductDesc,
                            ContractTerm = _term
                        });
 
