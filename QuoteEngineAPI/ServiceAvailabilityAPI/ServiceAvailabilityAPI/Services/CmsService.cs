@@ -253,6 +253,18 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
+            #region Zero out charges of edgeboot records 
+
+            response.ForEach(item =>
+            {
+                if (StringHelper.CompareString(item.ProductType, "MANAGED PDU", ComparisonType.Contains) && item.Cost > 0)
+                {
+                    item.Cost = 0;
+                }
+            });
+
+            #endregion
+
             return response;
         }
 
