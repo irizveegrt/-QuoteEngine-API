@@ -2354,7 +2354,7 @@ namespace ServiceAvailabilityAPI.Services
             string grtVendorDecidedWhenMultipleVendorExist = string.Empty;
 
             try
-            {
+             {
                 //1. Filter variables : A4 Speeds, IpQuantity , ProductAlias
                 //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
                 _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
@@ -2676,6 +2676,36 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         }
                     }
+
+                    #endregion
+
+                    #region Zero out charges of edgeboot records 
+
+                    var edgebootRecords = pimResponseData.Where(item =>
+                                       !string.IsNullOrEmpty(item.productCodeDesc) &&
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+
+                    if (edgebootRecords.Any())
+                    {
+                        foreach (var item in edgebootRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
+                            }
+                        }
+                    }
+
 
                     #endregion
 
