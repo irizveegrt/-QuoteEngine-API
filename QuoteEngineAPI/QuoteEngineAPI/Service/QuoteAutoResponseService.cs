@@ -471,6 +471,7 @@ namespace QuoteEngineAPI.Service
                         AddressPreDirection = o.AddressPreDirection,
                         AddressPostDirection = o.AddressPostDirection,
                         AddressExtras = o.AddressExtras,
+                        AddressValidation = o.AddressValidation,
                         ErrorCode = o.ErrorCode,
 
                         SurchargePercentage = o.SurchargePercentage,
