@@ -295,30 +295,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                //var span = transaction.StartSpan("CallMSPostRfq", "custom");
                 (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
                     await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
-                //span.End();
 
                 returnEventData = returnEventData1;
 
                 if (responseMSPost != null)
                 {
-                    //Get MS Calll
-                    //var span2 = transaction.StartSpan("CallMSGetRfq", "custom");
+                    //Get MS Call
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
                         await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
-                    //span2.End();
 
                     returnEventData = returnEventData2;
 
                     if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
                         #region PIM Call
-
-                        //var span3 = transaction.StartSpan("DIA-PIM-API", "custom");
                         returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
-                        //span3.End();
 
                         if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                         {
@@ -475,6 +468,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<UpdateDIAEvent> context)
         {
             _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+            ITransaction transaction = APM.getTransaction("DIA-Update", ApiConstants.TypeRequest);
             var returnEventData = new ServiceAvailabilityResponseEvent()
             {
                 QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
@@ -510,7 +504,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (bdf0e13a-7a9c-423a-9b74-a86b64ab2f3e) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -532,6 +526,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (e82bf61f-4b09-4980-8859-18d943670675) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             catch (Exception ex)
@@ -539,7 +534,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (ea1ed226-9438-4426-9484-1a137e0a19c6) Broadband Unhanlded Exception: {ex.Message}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -560,6 +555,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (e7a3f6e3-6d5a-4fb7-af9f-b906891d140f) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             finally
@@ -573,6 +569,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
             
         }

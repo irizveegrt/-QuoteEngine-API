@@ -918,6 +918,8 @@ namespace NetworkIntelligence.Services
 
         public async Task<bool> ProcessBroadbandUpdate(UpdateBroadbandEvent updateEvent)
         {
+            ISpan span = APM.getSpan("Update", "custom");
+
             try
             {
                 foreach (var location in updateEvent.QuoteRequestLocations)
@@ -932,6 +934,11 @@ namespace NetworkIntelligence.Services
                             decimal.TryParse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0], out uploadSpeedInMbps)
                         )
                         {
+                            ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");
+                            childSpan.SetLabel("Quote-Update-Info", $"QRL: {location.QuoteLocationID} | QLP: {locationProduct.QuoteLocationProductID}");
+                            childSpan.SetLabel("QRL-ID", location.QuoteLocationID);
+                            childSpan.SetLabel("QLP-ID", locationProduct.QuoteLocationProductID);
+
                             await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
                             // GET PIM DETAILS FOR UPDATE QUOTE
                             var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
@@ -985,6 +992,8 @@ namespace NetworkIntelligence.Services
                                     }
                                 }
                             }
+
+                            APM.endSpan(childSpan);
                         }
                     }
                 }
@@ -992,12 +1001,18 @@ namespace NetworkIntelligence.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (37d2f203-879c-466e-9b26-284b4e329ea4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.spanCaptureException(span, ex);
                 return false;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4d784282-944b-47f1-8a4c-d21cdb09cfdb) Broadband Unhanlded Exception: {ex.Message}");
+                APM.spanCaptureException(span, ex);
                 return false;
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
            
             return true;
@@ -1017,87 +1032,91 @@ namespace NetworkIntelligence.Services
 
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestLocationId " +  quoteRequestId + " for Product Type - " + productType);
             string BuildingName = "";
+            ISpan span = APM.getSpan($"BuildingSilver-{productType}-BuildingName", "ConnectBase");
 
-            await Task.Run(async () =>
+            try
             {
-                try
+                var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+
+                _logger.LogDebug("QueryBuildingSilverApiForBuildingName URL [" + requestUrl + "]");
+
+                var client = new RestClient();
+                client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
+
+                RestRequest request = new RestRequest(requestUrl, Method.Get);
+                request.AddHeader("Accept", "application/json;odata=verbose");
+                request.AddHeader("Body", string.Empty);
+                request.Timeout = 120000;
+
+                int cntRetry = 0;
+                bool isSuccessful = false;
+                string responseJson = string.Empty;
+                string responseCode = string.Empty;
+                string responseDescription = string.Empty;
+                while (!isSuccessful && cntRetry < 5)
                 {
-                    var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+                    var restResult =  await client.ExecuteAsync(request);
+                    responseJson = restResult.Content;
+                    responseCode = restResult.StatusCode.ToString();
+                    responseDescription = restResult.StatusDescription;
 
-                    _logger.LogDebug("QueryBuildingSilverApiForBuildingName URL [" + requestUrl + "]");
+                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId " + quoteRequestId + " for Product Type - " + productType  + " for Retry Count " + cntRetry + " Response: " + responseJson);
 
-                    var client = new RestClient();
-                    client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
-
-                    RestRequest request = new RestRequest(requestUrl, Method.Get);
-                    request.AddHeader("Accept", "application/json;odata=verbose");
-                    request.AddHeader("Body", string.Empty);
-                    request.Timeout = 120000;
-
-                    int cntRetry = 0;
-                    bool isSuccessful = false;
-                    string responseJson = string.Empty;
-                    string responseCode = string.Empty;
-                    string responseDescription = string.Empty;
-                    while (!isSuccessful && cntRetry < 5)
+                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                     {
-                        var restResult =  await client.ExecuteAsync(request);
-                        responseJson = restResult.Content;
-                        responseCode = restResult.StatusCode.ToString();
-                        responseDescription = restResult.StatusDescription;
-
-                        _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId " + quoteRequestId + " for Product Type - " + productType  + " for Retry Count " + cntRetry + " Response: " + responseJson);
-
-                        if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                        isSuccessful = true;
+                    }
+                    else if ((int)restResult.StatusCode == 504) //>=400
+                    {
+                        cntRetry++;
+                    }
+                    else
+                    {
+                        if ((bool)(restResult?.StatusDescription?.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase)))
                         {
-                            isSuccessful = true;
-                        }
-                        else if ((int)restResult.StatusCode == 504) //>=400
+                            break;
+                        } 
+                        else
                         {
                             cntRetry++;
                         }
-                        else
-                        {
-                            if ((bool)(restResult?.StatusDescription?.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase)))
-                            {
-                                break;
-                            } 
-                            else
-                            {
-                                cntRetry++;
-                            }
-                        }
-                    }
-
-                    if (HelperClass.IsValidJson(responseJson))
-                    {
-                        var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-
-                        var locationsList = responseDto.results.Where(item =>
-                        !string.IsNullOrEmpty(item.provider) &&
-                        (item.provider.Equals("GRANITE TELECOMMUNICATIONS LLC", StringComparison.InvariantCultureIgnoreCase) ||
-                        item.provider.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) &&
-                        !string.IsNullOrEmpty(item.buildingname) &&
-                        !item.buildingname.Contains(location.Street, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
-
-                        BuildingName = !string.IsNullOrEmpty(locationsList?.buildingname) ? locationsList?.buildingname : "";
                     }
                 }
 
-                catch (TimeoutException ex)
+                if (HelperClass.IsValidJson(responseJson))
                 {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (716bb5ce-aead-4d48-9cd6-be533119ecb2) TimeOutException: {ex.Message}");
-                }
-                catch (NullReferenceException ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (5b96826f-d509-4afc-84ad-8dadb0318164) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (12ccece9-d2df-4214-bf59-91bed6fb3230) Exception: {ex.Message}");
-                }
+                    var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
-            });
+                    var locationsList = responseDto.results.Where(item =>
+                    !string.IsNullOrEmpty(item.provider) &&
+                    (item.provider.Equals("GRANITE TELECOMMUNICATIONS LLC", StringComparison.InvariantCultureIgnoreCase) ||
+                    item.provider.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) &&
+                    !string.IsNullOrEmpty(item.buildingname) &&
+                    !item.buildingname.Contains(location.Street, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+
+                    BuildingName = !string.IsNullOrEmpty(locationsList?.buildingname) ? locationsList?.buildingname : "";
+                }
+            }
+
+            catch (TimeoutException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (716bb5ce-aead-4d48-9cd6-be533119ecb2) TimeOutException: {ex.Message}");
+                APM.spanCaptureException(span, ex);
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (5b96826f-d509-4afc-84ad-8dadb0318164) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.spanCaptureException(span, ex);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (12ccece9-d2df-4214-bf59-91bed6fb3230) Exception: {ex.Message}");
+                APM.spanCaptureException(span, ex);
+            }
+            finally
+            {
+                APM.endSpan(span);
+            }
 
             return BuildingName;
         }

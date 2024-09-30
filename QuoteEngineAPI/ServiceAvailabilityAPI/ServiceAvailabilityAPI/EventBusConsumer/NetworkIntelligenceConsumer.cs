@@ -131,7 +131,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandG360Event> context)
         {
             var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
-            var transaction = APM.getTransaction("Broadband", ApiConstants.TypeRequest);
+            var transaction = APM.getTransaction("G360-Broadband", ApiConstants.TypeRequest);
 
             try
             {
@@ -340,12 +340,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<UpdateBroadbandEvent> context)
         {
             var returnEventData = new ServiceAvailabilityResponseEvent();
+            ITransaction transaction = APM.getTransaction("Broadband-Update", ApiConstants.TypeRequest);
+
             try
             {
                 _logger.LogInformation($"Broadband Update Enter: {JsonConvert.SerializeObject(context.Message)}");
 
                 returnEventData.QuoteRequestId = int.Parse(context.Message.QuoteRequestID);
                 returnEventData.IsUpdateQuote = true;
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestID}");
+                transaction.SetLabel("Company", "A3");
 
                 await _networkIntelligenceService.ProcessBroadbandUpdate(context.Message);
             }
@@ -354,7 +359,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (27fb7576-7ddb-43d5-b2d8-f235c4205687) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -367,7 +372,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         {
                             // Handle the case where the conversion fails, e.g., log an error or throw an exception
                             throw new InvalidOperationException($"Invalid QuoteLocationProductID: {product.QuoteLocationProductID}");
-                            
                         }
                     })
                     .ToList();
@@ -376,6 +380,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (31520a91-e28a-4e73-82c9-4fc2bee2f81d) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             catch (Exception ex)
@@ -383,7 +388,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (81c06b14-ef3c-49d6-9a2a-f8265cbce961) Broadband Unhanlded Exception: {ex.Message}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -404,6 +409,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (31520a91-e28a-4e73-82c9-4fc2bee2f81d) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             finally
@@ -414,6 +420,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 _logger.LogInformation($"Broadband Update Exit: {JsonConvert.SerializeObject(context.Message)}");
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+
+                APM.endTransaction(transaction);
             }
         }
 
