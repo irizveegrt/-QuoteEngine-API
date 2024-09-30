@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using RestSharp;
 using Domain.Configuration;
 using Domain.Model;
+using Elastic.Apm.Api;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -66,6 +67,8 @@ namespace NetworkIntelligence.Services
         public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            ISpan childSpan = APM.getChildSpan("CMS-API", "CMS");
+
             try
             {
                 _logger.LogDebug("CmsApiClient.Query {0}", cmsApiRequests);
@@ -112,14 +115,18 @@ namespace NetworkIntelligence.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (078014b7-635b-4c05-ae37-8c2b3061ed8d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-
+                APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
-
+                APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
+            }
+            finally
+            {
+                APM.endSpan(childSpan);
             }
 
             return cmsApiResponseWrapper;

@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Domain.Repositories;
 
-namespace ServiceAvailabilityAPI.Services
+namespace ServiceAvailabilityAPI.Services.HostedServices
 {
     /// <summary>
     /// A hosted service that retrieves exchange rate data when the application starts.
@@ -13,7 +13,7 @@ namespace ServiceAvailabilityAPI.Services
     /// exchange rate between Canadian Dollars (CAD) and United States Dollars (USD)
     /// is retrieved and made available for the application.
     /// </summary>
-    public class ExchangeRateHostedService : IHostedService
+    public class CBMappingHostedService : IHostedService
     {
         /// <summary>
         /// The service provider for dependency injection.
@@ -21,10 +21,10 @@ namespace ServiceAvailabilityAPI.Services
         private readonly IServiceProvider _serviceProvider;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ExchangeRateHostedService"/> class.
+        /// Initializes a new instance of the <see cref="CBMappingHostedService"/> class.
         /// </summary>
         /// <param name="serviceProvider">An instance of <see cref="IServiceProvider"/> used for dependency injection.</param>
-        public ExchangeRateHostedService(IServiceProvider serviceProvider)
+        public CBMappingHostedService(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;
         }
@@ -40,8 +40,8 @@ namespace ServiceAvailabilityAPI.Services
             // Asynchronously get the exchange rate when the application starts
             using (var scope = _serviceProvider.CreateScope())
             {
-                var exchangeRateRespository = scope.ServiceProvider.GetRequiredService<CurrencyRespository>();
-                await exchangeRateRespository.GetCADToUSDRate();
+                var exchangeRateRespository = scope.ServiceProvider.GetRequiredService<BroadbandRepositoryExtCaching>();
+                await exchangeRateRespository.GetProviderMapping(true);
             }
         }
 

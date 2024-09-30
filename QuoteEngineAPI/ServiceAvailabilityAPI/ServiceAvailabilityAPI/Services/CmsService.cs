@@ -3,6 +3,7 @@ using Domain.Model;
 using Domain.Repositories;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -291,6 +292,14 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool isUpdateQuote = false)
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
+
+            var curTrans = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ISpan span = null;
+
+            if (curTrans != null)
+            {
+                span = curTrans.StartSpan("BB-CMS", "custom");
+            }
 
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
             CmsApiResponseWrapper cmsBBApiResponseWrapper = null;
@@ -632,6 +641,11 @@ namespace ServiceAvailabilityAPI.Services
                         cmsBBApiResponseWrapper = new CmsApiResponseWrapper(cmsBBApiRequests, ex.Message);
                         _logger.LogError($"{LoggingUtils.GetCallerName()} (f0952ef9-5578-4e7e-9223-da079a21c90c) Exception: {ex.Message}");
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
+                        
+                        if (span != null)
+                        {
+                            span.CaptureException(ex);
+                        }
                     }
                 }//end for loop
             }
@@ -639,7 +653,20 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsBBApiResponseWrapper = new CmsApiResponseWrapper(cmsBBApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (8e023fc8-cf70-442f-b64f-cb8f02ea3793) Exception: {ex.Message}");
+
+                if (span != null)
+                {
+                    span.CaptureException(ex);
+                }
+
                 return false;
+            }
+            finally
+            {
+                if (span != null)
+                {
+                    span.End();
+                }
             }
 
             _logger.LogInformation("QueryCmsApi(" + quoteRequestLocationProductId + ") resulted : ", cmsBBApiResponseWrapper);
@@ -1044,7 +1071,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForEquipment(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Equipment ProductLocationID - {0}", quoteRequestLocationProductId);
-
+            ISpan childSpan = APM.getChildSpan("Equipment-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -1153,14 +1180,20 @@ namespace ServiceAvailabilityAPI.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.spanCaptureException(childSpan, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (d5efd70a-fd14-4955-ab76-89495211a0a5) Exception: {ex.Message}");
+                APM.spanCaptureException(childSpan, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
+            }
+            finally
+            {
+                APM.endSpan(childSpan);
             }
 
             return true;
@@ -1200,7 +1233,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
-
+            ISpan childSpan = APM.getChildSpan("Guardian-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
 
@@ -1313,6 +1346,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (2b39eb1a-07a8-4b6d-b75e-43943fc013b9) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -1320,10 +1354,15 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (9fd9ed38-c4f9-4f78-8d9f-37c92bee71be) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
+            }
+            finally
+            {
+                APM.endSpan(childSpan);
             }
 
             return true;
@@ -1440,6 +1479,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <exception cref="Exception">Thrown when an unspecified error occurs during the operation.</exception>
         public async Task<bool> QueryCmsApiForEdgeboot(int quoteRequestLocationProductId)
         {
+            ISpan span = APM.getSpan("Edgeboot-CMS", "CMS");
             _logger.LogInformation("CMSService:QueryCmsApi Edgeboot ProductLocationID - {0}", quoteRequestLocationProductId);
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -1494,6 +1534,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (5c054f4e-dd20-4a7c-86b9-eb9249938137) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
@@ -1501,8 +1542,13 @@ namespace ServiceAvailabilityAPI.Services
             {
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (73fccce5-54ca-48f8-a1a0-d93efa5ad3bc) Exception: {ex.Message}");
+                APM.spanCaptureException(span, ex);
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
             return true;
         }
@@ -1525,6 +1571,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForEpik(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Epik ProductLocationID - {0}", quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("EpikEdge-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
             try
@@ -1655,6 +1702,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (6d6b742e-4317-4001-836c-73cf2a206d24) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -1662,11 +1710,17 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (dbca6c8c-625f-40c9-8e25-d2ab37750239) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return true;
         }
 
@@ -1680,6 +1734,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string productDesc, string conversionType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("Mobility-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
             CmsApiResponseWrapper cmsApiResponseWrapperDataPlan = null; 
             CmsApiResponseWrapper cmsApiResponseWrapperEquipment = null;
@@ -2052,10 +2107,16 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (414b27bc-ac7e-45b3-92ac-0cf4de1b0103) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return true;
         }
 
@@ -2077,7 +2138,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForPOTS(ServiceAvailabilityPOTSResponseEvent serviceAvailabilityPOTSResponseEvent, string quoteCurrencyType, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApiForPOTS ProductLocationID - {0}", serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId);
-
+            ISpan span = APM.getSpan("POTS-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -2250,6 +2311,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (db9b9d3b-d195-4808-8ac9-d7ecec0d8f63) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -2257,11 +2319,17 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1bd866dc-d9a1-4188-ab47-7375deb749fd) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(serviceAvailabilityPOTSResponseEvent.QuoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return false;
         }
 
@@ -2281,6 +2349,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForAllVOIPs(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi VOIP ProductLocationID - {0}", quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("VOIP-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
 
@@ -2533,6 +2602,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (0080027d-8685-4468-96c2-043f3f1730b8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -2540,11 +2610,17 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (5dee6750-03ef-47e4-aa06-7d60150b4dc2) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return true;
         }
 
@@ -2557,6 +2633,7 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryCmsApiForVOC(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi VOC ProductLocationID - {0}", quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("VOC-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>(); 
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -2690,6 +2767,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (B3C3CE2B-F7DB-4A31-8A21-A0D3366B6237) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -2697,17 +2775,24 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (214EAD34-6943-4067-B53D-E9BC0826AD3F) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return true;
         }
 
         public async Task<bool> QueryCmsApiForEpikWireline(int quoteRequestLocationProductId, bool updateSql = true)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Epik Wireline Access ProductLocationID - {0}", quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("Epik-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             var cmsApiRequests = new List<CmsApiRequest>();
@@ -2929,6 +3014,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (ab47dd55-80d2-455b-940a-890db337047f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
@@ -2936,11 +3022,17 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (Exception ex)
             {
+                APM.spanCaptureException(span, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (95f1d268-2eb2-4fc4-b2e7-3e819c541394) Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorCMS.ToString());
                 return false;
             }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
             return true;
         }
     }

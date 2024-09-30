@@ -1,6 +1,7 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
 using EbondedCarrier.Services;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -56,6 +57,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>
         /// <param name="ebondedCarrierRepository">An instance of <see cref="EbondedCarrierRepository"/></param>
         /// <param name="ebondedCarrierService">An instance of <see cref="EbondedCarrierService"/></param>
+        /// <param name="quoteRepository">Quote Repo for updating Quote Status</param>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         public MobilityEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
@@ -97,18 +99,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Throws an unhandled exception in case of critical failures.</exception>       
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
+            var returnEventData = new ServiceAvailabilityResponseEvent();
+            ITransaction transaction = APM.getTransaction("Mobility", ApiConstants.TypeRequest);
+
             try
             {
-                _logger.LogInformation("MobilityConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var returnEventData = new ServiceAvailabilityResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                };
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
 
-                _logger.LogInformation("Calling PIM for Mobility");
+                _logger.LogInformation("MobilityConsumer.Consumer ENTER {0}", JsonConvert.SerializeObject(context));
+
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 bool isQualified = true;
 
@@ -124,6 +131,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
                 }*/
 
+                _logger.LogInformation("Calling PIM for Mobility");
                 PimResponse _pimResponse = null;
 
                 if ( isQualified )
@@ -143,7 +151,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             || context.Message.Product.ProductDesc.Replace(" ", "").Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility(context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                        _pimResponse = await _pimService.QueryPIMApiForMobility(
+                            context.Message.QuoteBusinessUnit,
+                            context.Message.QuoteRequestLocationProductId, 
+                            context.Message.Product,
+                            companyId: context.Message.CompanyID
+                        );
                     }
                     else if (context.Message.Product.ProductDesc.Equals("SIM CARD", StringComparison.InvariantCultureIgnoreCase))
                     {
@@ -151,15 +164,31 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
 
-                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
+                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) && HelperClass.IsA3OrDev(context.Message.CompanyID))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
                         quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 
                         productDesc: context.Message.Product.ProductDesc.ToUpper(),
                         conversionType: context.Message.Product.ConversionType ?? null);
                 }
-
-                #region publish the response
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (298df952-4124-42ea-95ef-2c2cfe7087d5) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (719facc7-3ca0-4f1b-82eb-3c948cf072f4) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
+                _logger.LogInformation("MobilityConsumer.Consumer EXIT {0}", JsonConvert.SerializeObject(context));
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
@@ -167,17 +196,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
-                #endregion
-            }
-            catch (NullReferenceException ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (298df952-4124-42ea-95ef-2c2cfe7087d5) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (719facc7-3ca0-4f1b-82eb-3c948cf072f4) Unhandled Exception: {ex.Message}");
+
+                APM.endTransaction(transaction);
             }
         }
 

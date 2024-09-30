@@ -1,11 +1,13 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using ServiceAvailabilityAPI.Repositories;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 using System;
@@ -13,6 +15,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Elastic.Apm.Api;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -52,6 +55,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly CmsService _cmsService;
 
         /// <summary>
+        /// Quote Repository, primarily for Updating Status
+        /// </summary>
+        private readonly QuoteRepository _quoteRepository;
+
+        /// <summary>
         /// Stopwatch to measure the time taken for operations.
         /// </summary>
         private static Stopwatch stopWatch;
@@ -75,19 +83,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="logger">The mechanism for logging events and errors.</param>
         /// <param name="pimService">The PIM (Product Information Management) service.</param>
         /// <param name="cmsService">The CMS (Content Management System) service.</param>
+        /// <param name="quoteRepository">Quote Repo for updating Quote Status</param>
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public VoipServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
              ISendEndpointProvider sendEndpointProvider,
             ILogger<VoipServiceConsumer> logger,
-            PimService pimService, CmsService cmsService)
+            PimService pimService, 
+            CmsService cmsService,
+            QuoteRepository quoteRepository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
             _cmsService = cmsService;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
-
+            _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -113,27 +125,34 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
+            ITransaction transaction = APM.getTransaction("VOIP", ApiConstants.TypeRequest);
+            var returnEventData = new ServiceAvailabilityResponseEvent();
+
             try
             {
                 _logger.LogInformation("VoIPConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var returnEventData = new ServiceAvailabilityResponseEvent()
-                {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationId = context.Message.QuoteRequestLocationId,
-                    QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId,
-                };
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 _logger.LogInformation("Calling PIM");
 
                 if (!string.IsNullOrEmpty(context.Message.Product.ProductType))
                 {
                     var _pimResponse = context.Message.Product.ProductType.Equals("ePots", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
                     : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
                     : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product)
+                        ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
                     : context.Message.Product.ProductType.Equals("Operator Connect for Microsoft Teams", StringComparison.InvariantCultureIgnoreCase)
                         ? await _pimService.QueryPIMApiFor_OCMSTEAMS(quoteBusinessUnit: context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product)
                     //Standalone
@@ -141,19 +160,29 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     //    )   ? 
                     : await _pimService.QueryPIMApiForVoip_Standalones(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
-
-
                     //CMS INVOCATION
-                    if (_pimResponse != null)
+                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                     {
                         var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForAllVOIPs(context.Message.QuoteRequestLocationProductId, true);
                     }
-
-
                 }
-
-                #region publish the response
-
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (16e954d6-c567-40a0-9365-18bd2ee10904) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
+                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6a365449-611a-4c86-a9e4-d422964119a1) Unhandled Exception: {ex.Message}");
+                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+            }
+            finally
+            {
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
@@ -161,17 +190,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
-                #endregion
-            }
-            catch (NullReferenceException ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (16e954d6-c567-40a0-9365-18bd2ee10904) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6a365449-611a-4c86-a9e4-d422964119a1) Unhandled Exception: {ex.Message}");
+
+                APM.endTransaction(transaction);
             }
         }
 
