@@ -183,20 +183,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (responseMSPost != null)
                 {
                     //Get MS Calll
-                    //var span2 = transaction.StartSpan("CallMSGetRfq", "custom");
                     (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
                         await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
-                    //span2.End();
 
                     returnEventData = returnEventData2;
 
                     if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
                         #region PIM Call
-
-                        //var span3 = transaction.StartSpan("DIA-PIM-API", "custom");
                         returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
-                        //span3.End();
 
                         if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                         {
