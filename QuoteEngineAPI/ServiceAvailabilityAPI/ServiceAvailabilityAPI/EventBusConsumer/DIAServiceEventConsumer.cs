@@ -193,14 +193,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         #region PIM Call
                         returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                        if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
-                        {
-                            if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+
+                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId,
+                                context.Message.ProductType);
+
+                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                             {
-                                if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
-                                }
+                                    if (PimService.IsValidMNSService(context.Message.ProductDesc))
+                                    {
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData
+                                            .QuoteRequestLocationProductID);
+                                    }
 
                                 if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                 {
@@ -308,14 +313,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         #region PIM Call
                         returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                        if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
-                        {
-                            if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                             {
-                                if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
+                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
-                                    await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
-                                }
+                                    if (PimService.IsValidMNSService(context.Message.ProductDesc))
+                                    {
+                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                    }
 
                                 if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                                 {
