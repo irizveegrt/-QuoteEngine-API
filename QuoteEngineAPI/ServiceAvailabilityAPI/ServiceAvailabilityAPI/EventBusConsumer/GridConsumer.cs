@@ -19,6 +19,8 @@ using RestSharp;
 using EventBus.Messages.Core;
 using DomainQE.Models;
 using Domain.Model;
+using Elastic.Apm.Api;
+using System.Text;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -58,17 +60,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="networkIntelligenceService">Provides a mechanism for interacting with the network intelligence service.</param>
         /// <param name="quoteRepository">Provides a mechanism for interacting with the quote data in the database.</param>
         /// <param name="pimService">Provides a mechanism for interacting with the Product Information Management (PIM) service.</param>
-        public GridConsumer(ILogger<NetworkIntelligenceConsumer> logger, IOptionsMonitor<ServerConfiguration> config, ISendEndpointProvider sendEndpointProvider,
-            NetworkIntelligenceService networkIntelligenceService, QuoteRepository quoteRepository, PimService pimService)
+        public GridConsumer(
+            ILogger<NetworkIntelligenceConsumer> logger, 
+            IOptionsMonitor<ServerConfiguration> config,
+            ISendEndpointProvider sendEndpointProvider,
+            NetworkIntelligenceService networkIntelligenceService, 
+            QuoteRepository quoteRepository,
+            PimService pimService
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
             _sendEndpointProvider = sendEndpointProvider;
             _networkIntelligenceService = networkIntelligenceService;
             _pimService = pimService;
-            Dependencies = new Dictionary<string, string>(){
-        { "QE_Service", _config.QEUrl},
-    };
+            Dependencies = new Dictionary<string, string>(){{ "QE_Service", _config.QEUrl}};
             _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
@@ -88,15 +94,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when any unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberGridEvent> context)
         {
+            var SAresponse = new ConnectedToFiberBroadbandResponseEvent();
+            ITransaction transaction = APM.getTransaction("Grid", ApiConstants.TypeRequest);
+
             try
             {
-                _logger.LogInformation("GridConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
-                var SAresponse = new ConnectedToFiberBroadbandResponseEvent()
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
                 {
-                    QuoteRequestId = context.Message.QuoteRequestId,
-                    CompanyID = context.Message.CompanyID,
-                    QuoteRequestLocationID = context.Message.QuoteRequestLocationId
-                };
+                    sb.Append(item).Append(" ");
+                }
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
+                _logger.LogInformation("GridConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 var GridConsumeFlag = context.Message.GridConsumer.ToString().ToLower(); //false = default, true = if Not exists add Granite Tel provider forcefully
                 var resultsBS = await _networkIntelligenceService.QueryBuildingSilverApi(
@@ -144,27 +162,39 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         var _pimResponse = await _pimService.QueryForGRID(context.Message, productId, product_grid);
                     }
                 }
-
-
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                APM.transactionCaptureException(transaction, ex);
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
+                }                
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
+                APM.transactionCaptureException(transaction, ex);
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
+                }
+            }
+            finally
+            {
                 _logger.LogInformation("GridConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-
 
                 // return data- but mostly for status changes.
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
                 await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+
+                APM.endTransaction(transaction);
             }
-            catch (NullReferenceException ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d7a5d143-96a3-49cb-825e-18762d4d77e4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-            }
-            catch (Exception ex)
-            {
-                // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (3bb8bcd0-1101-498e-bcf6-b6cf27440403) Unhandled Exception: {ex.Message}");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
         }
 
         #region Fields

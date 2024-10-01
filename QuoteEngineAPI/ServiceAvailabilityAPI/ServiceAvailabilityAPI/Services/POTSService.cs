@@ -165,7 +165,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the PIM API call.</exception>
         /// <exception cref="Exception">Thrown when any other exception occurs during the PIM API call.</exception>
-        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, string quoteCurrencyType, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots)
+        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, string quoteCurrencyType, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots, string companyId = "")
         {
             PimResponse pimResponse = null;
 
@@ -173,7 +173,7 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, quoteCurrencyType, returnEventData.QuoteRequestLocationProductId, pots);
+                pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, quoteCurrencyType, returnEventData.QuoteRequestLocationProductId, pots, companyId: companyId);
 
             }
             catch (NullReferenceException ex)

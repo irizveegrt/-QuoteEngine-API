@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -152,8 +153,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestEvent> context)
         {
             var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            var transaction = APM.getTransaction("DIA", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequesttId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequesttId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
                 returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
@@ -165,82 +174,63 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                try
+
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                returnEventData = returnEventData1;
+
+                if (responseMSPost != null)
                 {
-                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                    //Get MS Calll
+                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                        await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
 
-                    returnEventData = returnEventData1;
+                    returnEventData = returnEventData2;
 
-                    if (responseMSPost != null)
+                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
-                        //Get MS Calll
-                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum,
-                                operationStopWatch);
+                        #region PIM Call
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                        returnEventData = returnEventData2;
-
-                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                        if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                         {
-                            #region PIM Call
-
-
-                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId,
-                                context.Message.ProductType);
-
-                            if (returnEventData._pimResponse != null)
+                            if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                             {
-                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                                if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot",
-                                            StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData
-                                            .QuoteRequestLocationProductID);
-                                    }
+                                    await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                }
 
-                                    if (context.Message.ProductDesc.Contains("Managed Network Services",
-                                            StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData
-                                            .QuoteRequestLocationProductID);
-                                    }
+                                if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                 }
                             }
-
-                            #endregion
                         }
+                        #endregion
                     }
                 }
-                catch (NullReferenceException ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (8f010ab4-b1c6-40db-a758-ff00b33eed1f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (cbc1b21a-dca8-41f7-be25-455c577140e9) Exception: {ex.Message}");
-                }
-                finally
-                {
-                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
-                }
+                
             }
             catch (NullReferenceException ex)
             {
                 // unhandled null ref exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (893a8d0e-2310-4f37-8954-88971464f853) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (d53dca2d-b474-4a84-9a22-9edafe823151) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
             {
                 //check and wake up downstream APIs if not already awake.
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
@@ -251,6 +241,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 
@@ -277,8 +269,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestHPEvent> context)
         {
             var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            var transaction = APM.getTransaction("DIA", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequesttId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequesttId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
                 returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
@@ -290,75 +290,61 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                try
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                returnEventData = returnEventData1;
+
+                if (responseMSPost != null)
                 {
-                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                    //Get MS Call
+                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                        await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
 
-                    returnEventData = returnEventData1;
+                    returnEventData = returnEventData2;
 
-                    if (responseMSPost != null)
+                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
-                        //Get MS Calll
-                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
+                        #region PIM Call
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                        returnEventData = returnEventData2;
-
-                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
+                        if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                         {
-                            #region PIM Call
-
-
-                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
-
-                            if (returnEventData._pimResponse != null)
+                            if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                             {
-                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
+                                if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                                 {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
-                                    }
+                                    await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
+                                }
 
-                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
-                                    }
+                                if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
                                 }
                             }
-                            #endregion
                         }
+                        #endregion
                     }
-                }
-                catch (NullReferenceException ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (b72e076d-7825-4452-871d-7dff5d1e26e7) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (33495ebb-153f-4674-988e-1da4b37f2d5a) Exception: {ex.Message}");
-                }
-                finally
-                {
-                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
             catch (NullReferenceException ex)
             {
                 // unhandled null ref exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (682209f5-16fd-4248-b6c5-969c26832f51) Unhandled Null Reference Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (86b7678f-823c-43d2-abfc-73337340ca37) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
             {
                 //check and wake up downstream APIs if not already awake.
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
@@ -370,6 +356,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 
@@ -396,8 +384,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ServiceAvailabilityDIARequestG360Event> context)
         {
             var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            var transaction = APM.getTransaction("G360-DIA", ApiConstants.TypeRequest);
+
             try
             {
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequesttId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequesttId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("Company", "G360");
+
                 returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
                 returnEventData.QuoteRequestId = context.Message.QuoteRequesttId;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
@@ -409,89 +405,45 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
 
-                try
+
+                (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
+                    await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+
+                returnEventData = returnEventData1;
+
+                if (responseMSPost != null)
                 {
-                    (ServiceAvailabilityDIAResponseEvent returnEventData1, MSPostResponse responseMSPost) =
-                        await _diaService.CallMSPostRfq(returnEventData, context.Message, operationStopWatch);
+                    //Get MS Calll
+                    (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
+                        await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
 
-                    returnEventData = returnEventData1;
+                    returnEventData = returnEventData2;
 
-                    if (responseMSPost != null)
+                    if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
                     {
-                        //Get MS Calll
-                        (ServiceAvailabilityDIAResponseEvent returnEventData2, int returnPartnerResponseId) =
-                            await _diaService.CallMSGetRfq(returnEventData, context.Message, responseMSPost.rfqTrackNum, operationStopWatch);
-
-                        returnEventData = returnEventData2;
-
-                        if (returnPartnerResponseId > 0 && returnEventData._msResponse != null)
-                        {
-                            #region PIM Call
-
-
-                            returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
-
-                            if (returnEventData._pimResponse != null)
-                            {
-                                if (!string.IsNullOrEmpty(context.Message.ProductDesc))
-                                {
-                                    if (context.Message.ProductDesc.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForEdgeboot(returnEventData.QuoteRequestLocationProductID);
-                                    }
-
-                                    if (context.Message.ProductDesc.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
-                                    {
-                                        await _cmsService.QueryCmsApiForGuardianDIAAddon(returnEventData.QuoteRequestLocationProductID);
-                                    }
-                                }
-                            }
-
-                            #endregion
-                        }
+                        returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
                     }
-
-                    //check and wake up downstream APIs if not already awake.
-                    AwakeDownstreamAPIs(_logger);
-
-                    //publish the response.
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue));
-                    await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
-
-
-                    await context.RespondAsync<MessageAccepted>(new
-                    {
-                        Value = $"Received: {context.Message.Id}"
-                    });
-                }
-                catch (NullReferenceException ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (439d1e37-2fa3-4f30-8220-875cccb2b042) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (0612daf8-2131-494f-a949-278547a6e4d1) Exception: {ex.Message}");
-                }
-                finally
-                {
-                    _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
                 }
             }
             catch (NullReferenceException ex)
             {
                 // unhandled null ref exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (e3e03cc7-e0a8-4278-9117-d447afc84b64) Unhandled Null Reference Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (c68ef763-26d8-4e46-a12d-5c7aacd0c304) Unhandled Exception: {ex.Message}");
                 await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
             {
                 //check and wake up downstream APIs if not already awake.
+                _logger.LogInformation("DIAServiceEventConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+
                 AwakeDownstreamAPIs(_logger);
 
                 //publish the response.
@@ -503,12 +455,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
         }
 
         public async Task Consume(ConsumeContext<UpdateDIAEvent> context)
         {
             _logger.LogInformation("DIAServiceEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+            ITransaction transaction = APM.getTransaction("DIA-Update", ApiConstants.TypeRequest);
             var returnEventData = new ServiceAvailabilityResponseEvent()
             {
                 QuoteRequestId = int.Parse(context.Message.QuoteRequestID),
@@ -544,7 +499,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (bdf0e13a-7a9c-423a-9b74-a86b64ab2f3e) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -566,6 +521,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (e82bf61f-4b09-4980-8859-18d943670675) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             catch (Exception ex)
@@ -573,7 +529,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 try
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (ea1ed226-9438-4426-9484-1a137e0a19c6) Broadband Unhanlded Exception: {ex.Message}");
-
+                    APM.transactionCaptureException(transaction, ex);
                     List<int> quoteLocProdIds = context.Message.QuoteRequestLocations
                     .SelectMany(location => location.QuoteRequestLocationProducts)
                     .Select(product =>
@@ -594,6 +550,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 catch (InvalidOperationException invalidExc)
                 {
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (e7a3f6e3-6d5a-4fb7-af9f-b906891d140f) Broadband Update could not parse Quote Location Product ID: {invalidExc.Message}");
+                    APM.transactionCaptureException(transaction, ex);
                 }
             }
             finally
@@ -607,6 +564,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     Value = $"Received: {context.Message.Id}"
                 });
+
+                APM.endTransaction(transaction);
             }
             
         }
