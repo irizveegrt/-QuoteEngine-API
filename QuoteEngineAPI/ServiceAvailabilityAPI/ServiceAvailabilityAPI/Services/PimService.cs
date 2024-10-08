@@ -22,6 +22,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Reflection;
 using ServiceAvailabilityAPI.Models;
 using Elastic.Apm.Api;
+using System.Text;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -156,6 +157,14 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("Get PIM Token");
                 var access_token = PIMHandler.GetToken(_config.PIMAPIConfig.PimAuthUrl, _config.PIMAPIConfig.PimClientID, _config.PIMAPIConfig.PimClientSecret);
 
+                StringBuilder sb = new StringBuilder();
+
+                foreach (var request in _pimSearchList)
+                {
+                    sb.Append(request.CallerQueryId).Append(" ");
+                }
+
+                childSpan.SetLabel("CallerQueryID", sb.ToString());
                 _logger.LogInformation("Received PIM Token And Do Batch");
                 var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
                 using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
