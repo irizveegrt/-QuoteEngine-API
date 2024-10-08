@@ -817,7 +817,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductCode = "EDGEBOOT"
                             });
 
-                        // Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                        // Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )
                         var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
                         if (edgebootIndex != null)
                         {
@@ -1654,7 +1654,7 @@ namespace ServiceAvailabilityAPI.Services
                                     Country = item.Country
                                 });
 
-                            // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                            // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )
                             var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
 
                             if (edgebootIndex != null)
@@ -1858,7 +1858,7 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                         });
 
-                    // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essential||Qty||ID = Managed Network Services - Essential||2||a126378yasd )
+                    // 7. Port Service (condidition Qty >=2 : ProductDec : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )
                     var edgebootIndex = optionalServicesArray.Where(x => IsValidMNSService(x)).FirstOrDefault();
                     var _edgeBootArray = edgebootIndex?.Split("||");
                     if (_edgeBootArray.Count() == 3 && Convert.ToInt16(_edgeBootArray[1]?.ToString()) >= 2 && _edgeBootArray != null)
@@ -2208,7 +2208,7 @@ namespace ServiceAvailabilityAPI.Services
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essentials||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc?.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -2228,7 +2228,7 @@ namespace ServiceAvailabilityAPI.Services
                     var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_gdnList.Count > 0)
                     {
-                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essentials||3||a126378yasd
                         var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
 
@@ -2634,7 +2634,7 @@ namespace ServiceAvailabilityAPI.Services
                     var _edgeBootList = pimResponseData.Where(c => c.productDesc != null && c.productDesc.Equals("Managed PDU", StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_edgeBootList.Count > 0)
                     {
-                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
+                        var _edgeBootProductDesc = productDescArray.Where(x => IsValidMNSService(x)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essentials||3||a126378yasd
                         var _edgeBootProductID = _edgeBootProductDesc?.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
@@ -2655,7 +2655,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (_gdnList.Count > 0)
                     {
 
-                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essential||3||a126378yasd
+                        var _gdnProductDesc = productDescArray.Where(x => x.Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(); //: ProductDec = Managed Network Services - Essentials||3||a126378yasd
                         var _installArray = pimResponseData.Where(x => x.callerQueryId.Contains("MNS-Install", StringComparison.InvariantCultureIgnoreCase)).ToList();
                         var _gdnProductID = _gdnProductDesc.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
@@ -8518,8 +8518,8 @@ namespace ServiceAvailabilityAPI.Services
             string cleanedMainString = str.Replace(" ", "");
 
             // Define target strings
-            string essential = "ManagedNetworkServices-Essential";
-            string essentialFalse = "ManagedNetworkServices-Essential(false)";
+            string essential = "ManagedNetworkServices-Essentials";
+            string essentialFalse = "ManagedNetworkServices-Essentials(false)";
             string enhanced = "ManagedNetworkServices-Enhanced";
             string enhancedFalse = "ManagedNetworkServices-Enhanced(false)";
 
