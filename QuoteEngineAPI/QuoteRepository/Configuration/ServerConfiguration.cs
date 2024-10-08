@@ -175,5 +175,36 @@ namespace DomainQE.Configuration
         /// Gets or sets the client secret of the third environment.
         /// </summary>
         public string Env3_ClientSecret { get; set; }
+
+        //
+        /// <summary>
+        /// Gets or sets the name of the fourth environment.
+        /// </summary>
+        public string Env4_Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the base URL of the fourth environment.
+        /// </summary>
+        public string Env4_BaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the username of the fourth environment.
+        /// </summary>
+        public string Env4_Username { get; set; }
+
+        /// <summary>
+        /// Gets or sets the password of the fourth environment.
+        /// </summary>
+        public string Env4_Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client ID of the fourth environment.
+        /// </summary>
+        public string Env4_ClientID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client secret of the fourth environment.
+        /// </summary>
+        public string Env4_ClientSecret { get; set; }
     }
 }
