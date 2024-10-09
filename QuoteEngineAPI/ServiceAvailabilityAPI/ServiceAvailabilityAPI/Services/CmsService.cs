@@ -457,8 +457,6 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     var list = dto.Where(s =>
                                         s.CallerQueryId == id &&
-                                        // 2gig <= 5 gig - true
-                                        // 2gig >= 5 gig - false
                                         _cmsProductDetailsDto.DownloadSpeedInKbps >= s.DownloadSpeedInKb &&                                        
                                         _cmsProductDetailsDto.UploadSpeedInKbps >= s.UploadSpeedInKb
                                      ).OrderByDescending(dw => dw.DownloadSpeedInKb).ThenByDescending(up => up.UploadSpeedInKb).ThenBy(c => c.Cost);
