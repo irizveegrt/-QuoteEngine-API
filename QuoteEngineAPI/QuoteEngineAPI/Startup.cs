@@ -74,6 +74,13 @@ namespace QuoteEngineAPI
                 options.Env3_Password = Configuration.GetSection("Server:SFConfig:Env3")["password"];
                 options.Env3_ClientID = Configuration.GetSection("Server:SFConfig:Env3")["clientId"];
                 options.Env3_ClientSecret = Configuration.GetSection("Server:SFConfig:Env3")["ClientSecret"];
+
+                options.Env4_Name = Configuration.GetSection("Server:SFConfig:Env4")["EnvName"];
+                options.Env4_BaseUrl = Configuration.GetSection("Server:SFConfig:Env4")["baseUrl"];
+                options.Env4_Username = Configuration.GetSection("Server:SFConfig:Env4")["userName"];
+                options.Env4_Password = Configuration.GetSection("Server:SFConfig:Env4")["password"];
+                options.Env4_ClientID = Configuration.GetSection("Server:SFConfig:Env4")["clientId"];
+                options.Env4_ClientSecret = Configuration.GetSection("Server:SFConfig:Env4")["ClientSecret"];
             });
 
          

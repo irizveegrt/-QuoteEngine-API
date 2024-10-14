@@ -206,6 +206,36 @@
             Gets or sets the client secret of the third environment.
             </summary>
         </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_Name">
+            <summary>
+            Gets or sets the name of the fourth environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_BaseUrl">
+            <summary>
+            Gets or sets the base URL of the fourth environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_Username">
+            <summary>
+            Gets or sets the username of the fourth environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_Password">
+            <summary>
+            Gets or sets the password of the fourth environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_ClientID">
+            <summary>
+            Gets or sets the client ID of the fourth environment.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.Env4_ClientSecret">
+            <summary>
+            Gets or sets the client secret of the fourth environment.
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.LocationDB">
             <summary>
             The 'LocationDB' class represents a location in the database.

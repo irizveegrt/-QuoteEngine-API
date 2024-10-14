@@ -338,24 +338,46 @@ namespace Domain.Model
         }
     }
 
+    /// <summary>
+    /// The APM class provides methods to interact with the Elastic APM (Application Performance Monitoring) agent.
+    /// It allows for starting and ending transactions and spans, as well as capturing exceptions within them.
+    /// </summary>
     public class APM
     {
+        /// <summary>
+        /// Starts a new transaction with the specified name and type.
+        /// </summary>
+        /// <param name="transactionName">The name of the transaction.</param>
+        /// <param name="transactionType">The type of the transaction.</param>
+        /// <returns>Returns an instance of <see cref="ITransaction"/> representing the started transaction.</returns>
+        public static ITransaction getTransaction(string transactionName, string transactionType) =>
+            Elastic.Apm.Agent.Tracer.StartTransaction(transactionName, transactionType);
 
-        public static ITransaction getTransaction(string transactionName, string transactionType) => Elastic.Apm.Agent.Tracer.StartTransaction(transactionName, ApiConstants.TypeRequest);
-
+        /// <summary>
+        /// Starts a new span within the current transaction with the specified name and type.
+        /// </summary>
+        /// <param name="spanName">The name of the span.</param>
+        /// <param name="spanType">The type of the span.</param>
+        /// <returns>Returns an instance of <see cref="ISpan"/> representing the started span, or null if there is no current transaction.</returns>
         public static ISpan getSpan(string spanName, string spanType)
         {
             ISpan span = null;
-            ITransaction currentTrasaction = Elastic.Apm.Agent.Tracer.CurrentTransaction;
+            ITransaction currentTransaction = Elastic.Apm.Agent.Tracer.CurrentTransaction;
 
-            if (currentTrasaction != null)
+            if (currentTransaction != null)
             {
-                span = currentTrasaction.StartSpan(spanName, spanType);
+                span = currentTransaction.StartSpan(spanName, spanType);
             }
 
             return span;
         }
 
+        /// <summary>
+        /// Starts a new child span within the current span with the specified name and type.
+        /// </summary>
+        /// <param name="spanName">The name of the child span.</param>
+        /// <param name="spanType">The type of the child span.</param>
+        /// <returns>Returns an instance of <see cref="ISpan"/> representing the started child span, or null if there is no current span.</returns>
         public static ISpan getChildSpan(string spanName, string spanType)
         {
             ISpan childSpan = null;
@@ -369,6 +391,10 @@ namespace Domain.Model
             return childSpan;
         }
 
+        /// <summary>
+        /// Ends the specified span.
+        /// </summary>
+        /// <param name="span">The span to end.</param>
         public static void endSpan(ISpan span)
         {
             if (span != null)
@@ -377,6 +403,11 @@ namespace Domain.Model
             }
         }
 
+        /// <summary>
+        /// Captures an exception within the specified span.
+        /// </summary>
+        /// <param name="span">The span in which to capture the exception.</param>
+        /// <param name="ex">The exception to capture.</param>
         public static void spanCaptureException(ISpan span, Exception ex)
         {
             if (span != null)
@@ -385,6 +416,10 @@ namespace Domain.Model
             }
         }
 
+        /// <summary>
+        /// Ends the specified transaction.
+        /// </summary>
+        /// <param name="transaction">The transaction to end.</param>
         public static void endTransaction(ITransaction transaction)
         {
             if (transaction != null)
@@ -393,6 +428,11 @@ namespace Domain.Model
             }
         }
 
+        /// <summary>
+        /// Captures an exception within the specified transaction.
+        /// </summary>
+        /// <param name="transaction">The transaction in which to capture the exception.</param>
+        /// <param name="ex">The exception to capture.</param>
         public static void transactionCaptureException(ITransaction transaction, Exception ex)
         {
             if (transaction != null)

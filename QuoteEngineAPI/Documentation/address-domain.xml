@@ -1613,6 +1613,62 @@
             <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
             <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
         </member>
+        <member name="T:Domain.Model.APM">
+            <summary>
+            The APM class provides methods to interact with the Elastic APM (Application Performance Monitoring) agent.
+            It allows for starting and ending transactions and spans, as well as capturing exceptions within them.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.APM.getTransaction(System.String,System.String)">
+            <summary>
+            Starts a new transaction with the specified name and type.
+            </summary>
+            <param name="transactionName">The name of the transaction.</param>
+            <param name="transactionType">The type of the transaction.</param>
+            <returns>Returns an instance of <see cref="T:Elastic.Apm.Api.ITransaction"/> representing the started transaction.</returns>
+        </member>
+        <member name="M:Domain.Model.APM.getSpan(System.String,System.String)">
+            <summary>
+            Starts a new span within the current transaction with the specified name and type.
+            </summary>
+            <param name="spanName">The name of the span.</param>
+            <param name="spanType">The type of the span.</param>
+            <returns>Returns an instance of <see cref="T:Elastic.Apm.Api.ISpan"/> representing the started span, or null if there is no current transaction.</returns>
+        </member>
+        <member name="M:Domain.Model.APM.getChildSpan(System.String,System.String)">
+            <summary>
+            Starts a new child span within the current span with the specified name and type.
+            </summary>
+            <param name="spanName">The name of the child span.</param>
+            <param name="spanType">The type of the child span.</param>
+            <returns>Returns an instance of <see cref="T:Elastic.Apm.Api.ISpan"/> representing the started child span, or null if there is no current span.</returns>
+        </member>
+        <member name="M:Domain.Model.APM.endSpan(Elastic.Apm.Api.ISpan)">
+            <summary>
+            Ends the specified span.
+            </summary>
+            <param name="span">The span to end.</param>
+        </member>
+        <member name="M:Domain.Model.APM.spanCaptureException(Elastic.Apm.Api.ISpan,System.Exception)">
+            <summary>
+            Captures an exception within the specified span.
+            </summary>
+            <param name="span">The span in which to capture the exception.</param>
+            <param name="ex">The exception to capture.</param>
+        </member>
+        <member name="M:Domain.Model.APM.endTransaction(Elastic.Apm.Api.ITransaction)">
+            <summary>
+            Ends the specified transaction.
+            </summary>
+            <param name="transaction">The transaction to end.</param>
+        </member>
+        <member name="M:Domain.Model.APM.transactionCaptureException(Elastic.Apm.Api.ITransaction,System.Exception)">
+            <summary>
+            Captures an exception within the specified transaction.
+            </summary>
+            <param name="transaction">The transaction in which to capture the exception.</param>
+            <param name="ex">The exception to capture.</param>
+        </member>
         <member name="T:Domain.Model.Connected2FiberResponseDto">
             <summary>
             Represents the response from the Connected2Fiber API.

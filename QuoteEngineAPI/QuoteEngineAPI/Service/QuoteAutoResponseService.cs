@@ -554,40 +554,30 @@ namespace QuoteEngineAPI.Service
                             _useCustomEnv = true;
                             _logger.LogInformation("Environment 1- _config.Env1_BaseUrl -- {0}", _config.Env1_BaseUrl.ToString());
                             _logger.LogInformation("Environments 2- _environment -- {0}", _environment.ToString());
-                            
 
-                            if (_config.Env1_BaseUrl.StartsWith(_environment))
-                            {
-                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
-                                _useCustomEnv = true;
-                                Env_BaseUrl = _config.Env1_BaseUrl;
-                                Env_ClientID = _config.Env1_ClientID;
-                                Env_ClientSecret = _config.Env1_ClientSecret;
-                                Env_Username = _config.Env1_Username;
-                                Env_Password = _config.Env1_Password;
-                            }
-                            else if (_config.Env2_BaseUrl.StartsWith(_environment))
-                            {
-                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                            var envConfigs = new[]{
+                                                   new { BaseUrl = _config.Env1_BaseUrl, ClientID = _config.Env1_ClientID, ClientSecret = _config.Env1_ClientSecret, Username = _config.Env1_Username, Password = _config.Env1_Password },
+                                                   new { BaseUrl = _config.Env2_BaseUrl, ClientID = _config.Env2_ClientID, ClientSecret = _config.Env2_ClientSecret, Username = _config.Env2_Username, Password = _config.Env2_Password },
+                                                   new { BaseUrl = _config.Env3_BaseUrl, ClientID = _config.Env3_ClientID, ClientSecret = _config.Env3_ClientSecret, Username = _config.Env3_Username, Password = _config.Env3_Password },
+                                                   new { BaseUrl = _config.Env4_BaseUrl, ClientID = _config.Env4_ClientID, ClientSecret = _config.Env4_ClientSecret, Username = _config.Env4_Username, Password = _config.Env4_Password }
+                                                  };
 
-                                _useCustomEnv = true;
-                                Env_BaseUrl = _config.Env2_BaseUrl;
-                                Env_ClientID = _config.Env2_ClientID;
-                                Env_ClientSecret = _config.Env2_ClientSecret;
-                                Env_Username = _config.Env2_Username;
-                                Env_Password = _config.Env2_Password;
-                            }
-                            else if (_config.Env3_BaseUrl.StartsWith(_environment))
+                            foreach (var envConfig in envConfigs)
                             {
-                                _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                if (!string.IsNullOrEmpty(envConfig.BaseUrl) && envConfig.BaseUrl.StartsWith(_environment))
+                                {
+                                    _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
 
-                                _useCustomEnv = true;
-                                Env_BaseUrl = _config.Env3_BaseUrl;
-                                Env_ClientID = _config.Env3_ClientID;
-                                Env_ClientSecret = _config.Env3_ClientSecret;
-                                Env_Username = _config.Env3_Username;
-                                Env_Password = _config.Env3_Password;
-                            }
+                                    _useCustomEnv = true;
+                                    Env_BaseUrl = envConfig.BaseUrl;
+                                    Env_ClientID = envConfig.ClientID;
+                                    Env_ClientSecret = envConfig.ClientSecret;
+                                    Env_Username = envConfig.Username;
+                                    Env_Password = envConfig.Password;
+
+                                    break;
+                                }
+                            }                            
 
                             //Not found any environemnt that matched to config: use to default
                             if(String.IsNullOrEmpty(Env_BaseUrl)) 
