@@ -153,18 +153,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 SAresponse.CompanyID = context.Message.CompanyID;
                 SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                    context.Message.QuoteRequestId,
-                    context.Message.QuoteRequestLocationId,
-                    context.Message.QuoteRequestLocationProductIds,
-                    context.Message.Locations,
-                    productType: "Broadband"
-                );
-
-                if (resultsNI.Status == "success")
-                {
-                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
-                }
+                await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }
             catch (NullReferenceException ex)
             {
@@ -223,18 +212,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 SAresponse.CompanyID = context.Message.CompanyID;
                 SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                    context.Message.QuoteRequestId,
-                    context.Message.QuoteRequestLocationId,
-                    context.Message.QuoteRequestLocationProductIds,
-                    context.Message.Locations,
-                    productType: "Broadband"
-                );
-
-                if (resultsNI.Status == "success")
-                {
-                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
-                }
+                await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }
             catch (NullReferenceException ex)
             {
@@ -299,18 +277,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 SAresponse.CompanyID = context.Message.CompanyID;
                 SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
-                var resultsNI = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                    context.Message.QuoteRequestId,
-                    context.Message.QuoteRequestLocationId,
-                    context.Message.QuoteRequestLocationProductIds,
-                    context.Message.Locations,
-                    productType: "Broadband"
-                );
-
-                if (resultsNI.Status == "success")
-                {
-                    await _networkIntelligenceService.ProcessBroadBand(context.Message);
-                }
+                await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }
             catch (NullReferenceException ex)
             {
