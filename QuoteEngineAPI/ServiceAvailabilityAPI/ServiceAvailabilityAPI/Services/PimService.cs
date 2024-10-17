@@ -1975,6 +1975,8 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
 
                     //1. Find Right min speed - MRC: looks for Carrier offer speed(less or equal) and Then greater than what A3 asked(QuoteRequest product)
+                    List<PimProduct> _multipleRecords = null;
+                    PimProduct _recordFilteredBySpeed = null;
 
                     if (isEpik)
                     {
@@ -2033,7 +2035,7 @@ namespace ServiceAvailabilityAPI.Services
                     else
                     {
                         // Multiple Speeds for BB
-                        var _multipleRecords = pimResponseData.Where(r =>
+                        _multipleRecords = pimResponseData.Where(r =>
                             !string.IsNullOrEmpty(r.productType) &&
                             r.productType.ToUpper() == "SERVICE" &&
                             (
@@ -2076,7 +2078,7 @@ namespace ServiceAvailabilityAPI.Services
                                     .ToList();
                             }
 
-                            var _recordFilteredBySpeed = _multipleRecords
+                            _recordFilteredBySpeed = _multipleRecords
                             .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps && r.uploadSpeedInKbps >= A3UploadSpeedInKbps)
                             .OrderBy(dw => dw.downloadSpeedInKbps).ThenBy(up => up.uploadSpeedInKbps)
                             .GroupBy(data => data.callerQueryId)
@@ -2145,10 +2147,15 @@ namespace ServiceAvailabilityAPI.Services
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
-                    var _multipleRecordsIPqty = pimResponseData
-                                                    .Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "FEATURE" && r.productDetail2 == "IP BLOCK" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                                        && r.hasErrors == false).ToList();
-                    if (_multipleRecordsIPqty != null)
+                    var _multipleRecordsIPqty = pimResponseData.Where(r => 
+                        !string.IsNullOrEmpty(r.productType) &&
+                        r.productType.ToUpper() == "FEATURE" &&
+                        r.productDetail2 == "IP BLOCK" &&
+                        r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                        r.hasErrors == false
+                    ).ToList();
+
+                    if (_multipleRecordsIPqty != null && _recordFilteredBySpeed != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
                             .Where(i => i.ipQuantity <= A3ipQuantity && i.productAlias == "N/A")
@@ -2164,15 +2171,38 @@ namespace ServiceAvailabilityAPI.Services
                         }
 
                         if (_recordFilteredByIpQty != null)
-                            pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productType) && s.productType.ToUpper() == "FEATURE" && s.productDetail2 == "IP BLOCK" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist
-                                    && s.hasErrors == false
-                                    && s.index != _recordFilteredByIpQty.index);
+                        {
+                            pimResponseData.RemoveAll(s => 
+                                !string.IsNullOrEmpty(s.productType) && 
+                                s.productType.ToUpper() == "FEATURE" &&
+                                s.productDetail2 == "IP BLOCK" && 
+                                s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && 
+                                s.hasErrors == false && 
+                                s.index != _recordFilteredByIpQty.index
+                            );
+                        }                            
+                    }
+                    else
+                    {
+                        pimResponseData.RemoveAll(s =>
+                            !string.IsNullOrEmpty(s.productType) &&
+                            s.productType.ToUpper() == "FEATURE" &&
+                            s.productDetail2 == "IP BLOCK" &&
+                            s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                            s.hasErrors == false
+                        );
                     }
 
                     //3. Find Installation ProductAlias=null
-                    var _multipleRecordsIPBlock = pimResponseData
-                                                    .Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "INSTALLATION" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
-                    if (_multipleRecordsIPBlock != null)
+                    var _multipleRecordsIPBlock = pimResponseData.Where(r =>
+                        !string.IsNullOrEmpty(r.productType) && 
+                        r.productType.ToUpper() == "SERVICE" &&
+                        r.productDetail2 == "INSTALLATION" &&
+                        r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                        r.hasErrors == false
+                    ).ToList();
+
+                    if (_multipleRecordsIPBlock != null && _recordFilteredBySpeed != null)
                     {
                         var _recordFilteredByProductAlias = _multipleRecordsIPBlock
                            .Where(p => p.productAlias == "N/A")
@@ -2183,24 +2213,61 @@ namespace ServiceAvailabilityAPI.Services
                             .FirstOrDefault();
 
                         if (_recordFilteredByProductAlias != null)
-                            pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productType) && s.productType.ToUpper() == "SERVICE" && s.productDetail2 == "INSTALLATION" && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
-                                && s.index != _recordFilteredByProductAlias.index);
-
+                        {
+                            pimResponseData.RemoveAll(s =>
+                                !string.IsNullOrEmpty(s.productType) && 
+                                s.productType.ToUpper() == "SERVICE" && 
+                                s.productDetail2 == "INSTALLATION" &&
+                                s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                                s.hasErrors == false  &&
+                                s.index != _recordFilteredByProductAlias.index
+                            );
+                        }
+                    }
+                    else
+                    {
+                        pimResponseData.RemoveAll(s =>
+                            !string.IsNullOrEmpty(s.productType) &&
+                            s.productType.ToUpper() == "SERVICE" &&
+                            s.productDetail2 == "INSTALLATION" &&
+                            s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                            s.hasErrors == false
+                        );
                     }
 
                     //4. Find MODEM with selected graniteVendor
-                    var _multipleRecordsModem = pimResponseData
-                                                    .Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "EQUIPMENT" && r.productDesc == "MODEM" && r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && r.hasErrors == false).ToList();
-                    if (_multipleRecordsModem != null)
+                    var _multipleRecordsModem = pimResponseData.Where(r => 
+                        !string.IsNullOrEmpty(r.productType) &&
+                        r.productType.ToUpper() == "EQUIPMENT" && 
+                        r.productDesc == "MODEM" &&
+                        r.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist &&
+                        r.hasErrors == false
+                    ).ToList();
+
+                    if (_multipleRecordsModem != null && _recordFilteredBySpeed != null)
                     {
                         var _recordFilteredByProductModem = _multipleRecordsModem
                             .FirstOrDefault();
 
-                        pimResponseData.RemoveAll(s => s.productType != null && s.productType.ToUpper() == "EQUIPMENT" && s.productDesc == "MODEM"
-                                && s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && s.hasErrors == false
-                                && s.index != _recordFilteredByProductModem.index);
-
+                        pimResponseData.RemoveAll(
+                            s => s.productType != null && s.productType.ToUpper() == "EQUIPMENT" &&
+                            s.productDesc == "MODEM" &&
+                            s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && 
+                            s.hasErrors == false && 
+                            s.index != _recordFilteredByProductModem.index
+                        );
                     }
+                    else
+                    {
+                        pimResponseData.RemoveAll(
+                            s => s.productType != null && s.productType.ToUpper() == "EQUIPMENT" &&
+                            s.productDesc == "MODEM" &&
+                            s.vendorName.ToUpper() == grtVendorDecidedWhenMultipleVendorExist && 
+                            s.hasErrors == false
+                        );
+                    }
+
+
                     var productDescArray = connectedResponse.ProductDesc.Split(",", StringSplitOptions.TrimEntries);
 
                     //5 EdgeBoot Bundle :BB - Update externalQuoteLocationProductID and Remove Duplicates
