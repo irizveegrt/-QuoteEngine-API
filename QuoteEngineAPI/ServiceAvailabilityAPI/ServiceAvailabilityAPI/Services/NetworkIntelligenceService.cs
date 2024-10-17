@@ -47,6 +47,7 @@ namespace NetworkIntelligence.Services
         /// <param name="broadbandRepository">The repository used to manage broadband data.</param>
         /// <param name="cmsService">The client used to interact with the CMS API.</param>
         /// <param name="pimService">The service used to interact with the PIM.</param>
+        /// <param name="carriersService">Used for calling Ebonded Carriers</param>
         /// <remarks>
         /// This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
         /// </remarks>
@@ -69,6 +70,61 @@ namespace NetworkIntelligence.Services
         }
 
         /// <summary>
+        /// Updates the status of quote details to 'PendingNetworkIntelligence' for each product ID in the provided list.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        protected async Task PendingNetworkIntelligence(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+        }
+
+        /// <summary>
+        /// Updates the status of quote details to 'FailedNetworkIntelligence' for each product ID in the provided list.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        protected async Task FailedNetworkIntelligence(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+        }
+
+        /// <summary>
+        /// Updates the status of quote details to 'NetworkIntelligenceTimeOut' for each product ID in the provided list.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        protected async Task NetworkIntelligenceTimeOut(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
+        }
+
+        /// <summary>
+        /// Updates the status of quote details to 'FailedNoAddressNetworkIntelligence' for each product ID in the provided list.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        protected async Task NoAddressNetworkIntelligence(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
+        }
+
+        /// <summary>
+        /// Updates the status of quote details to 'NotVOCEligibleLocation' for each product ID in the provided list.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        protected async Task NotVOCEligibleLocation(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
+        }
+
+        /// <summary>
         /// Perform NI api call and also save the response based on ProductType
         /// ProductType = Broadband [default]
         /// ProductType = Broadband, VOC
@@ -80,43 +136,16 @@ namespace NetworkIntelligence.Services
         /// <param name="productType"></param>
         /// <param name="updateSql"></param>
         /// <returns></returns>
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location,  string productType ="Broadband", bool updateSql = true)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location,  string productType ="Broadband", bool parallel = false)
         {
             _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", quoteRequestLocationId);
             ISpan span = APM.getSpan("NetworkIntelligence", "ConnectBase");
-
-            async Task PendingNetworkIntelligence()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
-            }
-            async Task FailedNetworkIntelligence()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
-            }
-            async Task NetworkIntelligenceTimeOut()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
-            }
-            async Task NoAddressNetworkIntelligence()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
-            }
-            async Task NotVOCEligibleLocation()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
-            }
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
             int cntRetry = 0;
 
             // Update status: PendingNetworkIntelligence
-            if (updateSql)
-                await PendingNetworkIntelligence();
+            await PendingNetworkIntelligence(quoteRequestLocationProductIds);
                 
 
             int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, quoteRequestLocationId);
@@ -176,7 +205,7 @@ namespace NetworkIntelligence.Services
                             dto.Message = niResponseMessage;
                             dto.Status = "Fail";
 
-                            await NoAddressNetworkIntelligence();
+                            await NoAddressNetworkIntelligence(quoteRequestLocationProductIds);
                             return dto;
                         }
                         else
@@ -262,7 +291,7 @@ namespace NetworkIntelligence.Services
                     //Update Status if No cable provider found 
                     if (!_isCable)
                     {
-                        await NotVOCEligibleLocation();
+                        await NotVOCEligibleLocation(quoteRequestLocationProductIds);
                         dto.Status = "NotVOCEligibleLocation";
                         return dto;
                     }
@@ -270,16 +299,16 @@ namespace NetworkIntelligence.Services
                 }
                 #endregion
 
-                if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
+                if (!parallel && !await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
                     throw new Exception("Save Failed SaveApiQueryResponse NI");
 
-                   
+
 
                 dto.Status = "success";
             } 
             catch(TimeoutException ex)
             {
-                await NetworkIntelligenceTimeOut();
+                await NetworkIntelligenceTimeOut(quoteRequestLocationProductIds);
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
@@ -289,7 +318,7 @@ namespace NetworkIntelligence.Services
             }
             catch (NullReferenceException ex)
             {
-                await FailedNetworkIntelligence();
+                await FailedNetworkIntelligence(quoteRequestLocationProductIds);
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
@@ -299,7 +328,7 @@ namespace NetworkIntelligence.Services
             }
             catch (Exception ex) 
             {
-                await FailedNetworkIntelligence();
+                await FailedNetworkIntelligence(quoteRequestLocationProductIds);
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
@@ -336,6 +365,40 @@ namespace NetworkIntelligence.Services
         }
 
         /// <summary>
+        /// Updates the status of quote details to 'FailedBuildingSilver' for each product ID in the provided list.
+        /// This method is used when the process of building a silver quote fails.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">
+        /// A list of product IDs for which the quote detail status needs to be updated to 'FailedBuildingSilver'.
+        /// </param>
+        /// <remarks>
+        /// This method iterates over each product ID in the provided list and updates its status in the quote repository.
+        /// The status is set to 'FailedBuildingSilver', indicating that the attempt to build a silver quote was unsuccessful.
+        /// </remarks>
+        protected async Task FailedBuildingSilver(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+        }
+
+        /// <summary>
+        /// Updates the status of quote details to 'BuildingSilverTimeOut' for each product ID in the provided list.
+        /// This method is used when the process of building a silver quote times out.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductIds">
+        /// A list of product IDs for which the quote detail status needs to be updated to 'BuildingSilverTimeOut'.
+        /// </param>
+        /// <remarks>
+        /// This method iterates over each product ID in the provided list and updates its status in the quote repository.
+        /// The status is set to 'BuildingSilverTimeOut', indicating that the attempt to build a silver quote has timed out.
+        /// </remarks>
+        protected async Task BuildingSilverTimeOut(List<int> quoteRequestLocationProductIds)
+        {
+            foreach (int productId in quoteRequestLocationProductIds)
+                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.BuildingSilverTimeOut.ToString());
+        }
+
+        /// <summary>
         /// Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
         /// </summary>
         /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the fiber broadband event, such as QuoteRequestLocationProductIds, QuoteRequestLocationId, and Locations.</param>
@@ -351,19 +414,8 @@ namespace NetworkIntelligence.Services
         /// 6. Updates the status of each product ID based on the response data.
         /// 7. Handles various exceptions and updates the status of each product ID accordingly.
         /// </remarks>
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location, string productType)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location, string productType, bool parallel = false)
         {
-            async Task FailedBuildingSilver()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
-            }
-            async Task BuildingSilverTimeOut()
-            {
-                foreach (int productId in quoteRequestLocationProductIds)
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.BuildingSilverTimeOut.ToString());
-            }
-
             _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", quoteRequestLocationId);
             ISpan span = APM.getSpan($"BuildingSilver-{productType}", "ConnectBase");
 
@@ -449,28 +501,20 @@ namespace NetworkIntelligence.Services
                         dto.QuoteRequestId = quoteRequestId;
                         dto.QuoteRequestLocationId = quoteRequestLocationId;
                         dto.Body = responseDto;
-
-                        int iblnRtn = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : 1;
-                        if (iblnRtn == 1)
+                        dto.Status = responseDto.results != null ? "Success" : "Fail";
+                        if (!parallel)
                         {
-                            dto.Status = "NoProviderMappingFound";
-
-                            //Update status: NoRecordFound
-                            foreach (int productId in quoteRequestLocationProductIds)
-                                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NoProviderMappingFound.ToString());
-
-                        }
-                        else if (iblnRtn == 2)
-                            dto.Status = "success";
-                        else
-                        {
-                            throw new Exception("Save Failed SaveApiQueryResponse BS");
+                            bool success = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : false;
+                            if (!success)
+                            {
+                                throw new Exception("Save Failed SaveApiQueryResponse BS");
+                            }                                
                         }
                     }
                 }
                 catch (TimeoutException ex)
                 {
-                    await BuildingSilverTimeOut();
+                    await BuildingSilverTimeOut(quoteRequestLocationProductIds);
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
                     _logger.LogError($"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}");
@@ -479,7 +523,7 @@ namespace NetworkIntelligence.Services
                 }
                 catch (NullReferenceException ex)
                 {
-                    await FailedBuildingSilver();
+                    await FailedBuildingSilver(quoteRequestLocationProductIds);
 
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
@@ -488,7 +532,7 @@ namespace NetworkIntelligence.Services
                     APM.spanCaptureException(span, ex);
                 }
                 catch (Exception ex) {
-                    await FailedBuildingSilver();
+                    await FailedBuildingSilver(quoteRequestLocationProductIds);
                     
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
@@ -856,30 +900,39 @@ namespace NetworkIntelligence.Services
         /// </remarks>
         public async Task<bool> ProcessBroadBand(IBBRequest connectedToFiberBroadbandEvent)
         {
-            await QueryBSAndDirect(connectedToFiberBroadbandEvent);
+            bool result = await QueryConnectBaseParallel(
+                connectedToFiberBroadbandEvent.QuoteRequestId,
+                connectedToFiberBroadbandEvent.QuoteRequestLocationId,
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds,
+                connectedToFiberBroadbandEvent.Locations
+            );
 
-            var marketType = await QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip);
-
-            #region pim - FindCheapeastProduct and cms invocation
-
-            //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
-            foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+            if (result == true)
             {
-                var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType, companyId: connectedToFiberBroadbandEvent.CompanyID);
-                if (_pimResponse != null)
+                await _carriersService.QueryEbondedVendors(connectedToFiberBroadbandEvent.QuoteRequestLocationId, connectedToFiberBroadbandEvent.Locations, "Broadband");
+                var marketType = await QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip);
+
+                #region pim - FindCheapeastProduct and cms invocation
+
+                //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
+                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
-                    await FindCheapestProduct(productId);
-                    
-                    if (
-                        !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)) &&
-                        HelperClass.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
-                    )
+                    var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType, companyId: connectedToFiberBroadbandEvent.CompanyID);
+                    if (_pimResponse != null)
                     {
-                        await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
-                    }                    
+                        await FindCheapestProduct(productId);
+
+                        if (
+                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)) &&
+                            HelperClass.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
+                        )
+                        {
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
+                        }
+                    }
                 }
+                #endregion
             }
-            #endregion                
 
             _logger.LogInformation("Process Broadband EXIT {0}", JsonConvert.SerializeObject(connectedToFiberBroadbandEvent));
 
@@ -914,6 +967,65 @@ namespace NetworkIntelligence.Services
             await _carriersService.QueryEbondedVendors(connectedToFiberBroadbandEvent.QuoteRequestLocationId, connectedToFiberBroadbandEvent.Locations, "Broadband");
 
             return true;
+        }
+
+        /// <summary>
+        /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver, 
+        /// </summary>
+        /// <param name="quoteRequestId"></param>
+        /// <param name="quoteRequestLocationId"></param>
+        /// <param name="quoteRequestLocationProductIds"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
+        public async Task<bool> QueryConnectBaseParallel(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location)
+        {
+            bool result = false;
+            Task<NetworkIntelligenceResponseDto> niTask = QueryNetworkIntelligenceApi(quoteRequestId, quoteRequestLocationId, quoteRequestLocationProductIds, location, "Broadband", true);
+            Task<BuildingSilverResponseDto> bsTask = QueryBuildingSilverApi(quoteRequestId, quoteRequestLocationId, quoteRequestLocationProductIds, location, "Broadband", true);
+
+            await Task.WhenAll(niTask, bsTask);
+
+            NetworkIntelligenceResponseDto niDto = await niTask;
+            BuildingSilverResponseDto bsDto = await bsTask;
+
+            if (niDto != null && niDto?.Status.ToUpper() == "SUCCESS" && bsDto != null && bsDto?.Status.ToUpper() == "SUCCESS")
+            {
+                // Save both with 1 sproc
+                if (!await _broadbandRepository.SaveConnectBaseResponses(niDto, bsDto))
+                {
+                    await FailedNetworkIntelligence(quoteRequestLocationProductIds);
+                }
+                else
+                {
+                    result = true;
+                }
+            }
+            else if (niDto != null && niDto?.Status.ToUpper() == "SUCCESS")
+            {
+                if (!await _broadbandRepository.SaveNetworkIntelligenceApiResponse(niDto))
+                {
+                    await FailedNetworkIntelligence(quoteRequestLocationProductIds);
+                }
+                else
+                {
+                    result = true;
+                }
+            }
+            else if (bsDto != null && bsDto?.Status.ToUpper() == "SUCCESS")
+            {
+                // Save bs
+                if (!await _broadbandRepository.SaveBuildingApiQueryResponse(bsDto, "Broadband"))
+                {
+                    await FailedBuildingSilver(quoteRequestLocationProductIds);
+                }
+            }
+            else
+            {
+                // Something bad happened, handle it
+                await FailedNetworkIntelligence(quoteRequestLocationProductIds);
+            }
+
+            return result;
         }
 
         public async Task<bool> ProcessBroadbandUpdate(UpdateBroadbandEvent updateEvent)

@@ -5914,6 +5914,21 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
             <exception cref="T:System.Exception">Thrown when an error occurs during the save operation, with the error message provided by the errInfoOut parameter.</exception>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveConnectBaseResponses(ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto)">
+            <summary>
+            Asynchronously saves the responses from Network Intelligence and Building Silver to the database.
+            </summary>
+            <param name="niDto">The Network Intelligence response data transfer object containing the response details.</param>
+            <param name="bsDto">The Building Silver response data transfer object containing the response details.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains a boolean value indicating whether the save operation was successful.
+            </returns>
+            <remarks>
+            This method validates the input DTOs and throws an exception if they are null or have invalid request IDs. It retrieves provider mapping data and executes a stored procedure to save the responses.
+            The method logs errors in case of exceptions, including null reference and general exceptions.
+            </remarks>
+            <exception cref="T:System.Exception">Thrown when the input DTOs are null or have invalid request IDs, or when the stored procedure execution returns an error.</exception>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveQueryRequest(System.Int32,System.Int32)">
             <summary>
             Asynchronously saves a query request to the database using a stored procedure.
@@ -6052,6 +6067,48 @@
             The function also logs warnings for unmapped providers and providers that have already been accounted for.
             Finally, it appends the created DataTable and other parameters to the SqlCommand object and returns the SqlParameter object containing the output error information.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBuildingSilverDataTable(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
+            <summary>
+            Constructs a DataTable containing building silver data based on the provided response and provider mapping.
+            This method processes the BuildingSilverResponseDto and maps it to a DataTable structure, which includes
+            various details about the building, provider, and product information.
+            </summary>
+            <param name="bsResponse">The response object containing building silver data from the API.</param>
+            <param name="providerMapping">A collection of provider mappings used to map provider-specific data.</param>
+            <param name="productType">The type of product being processed, which may affect how data is handled.</param>
+            <returns>A DataTable populated with building silver data, including address, provider, and product details.</returns>
+            <remarks>
+            The method processes each result in the BuildingSilverResponseDto, mapping it to a DataRow in the DataTable.
+            It includes special handling for certain providers and product types, such as "GRID" products and "GRANITE TELECOMMUNICATIONS LLC".
+            If no Granite Telecommunications LLC entry exists for a GRID product type, it is added forcefully.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetNetworkIntelligenceDataTable(ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto})">
+            <summary>
+            Constructs a DataTable containing network intelligence data based on the provided response and provider mappings.
+            This method processes the network intelligence response to extract relevant data about the location and available
+            broadband services, and maps this data to a structured DataTable format for further processing or analysis.
+            </summary>
+            <param name="niResponse">The network intelligence response containing location and broadband data.</param>
+            <param name="providerMapping">A collection of provider mappings used to map broadband results to Granite-specific data.</param>
+            <returns>A DataTable populated with network intelligence data, including location details, provider information,
+            and broadband service characteristics.</returns>
+            <remarks>
+            The method processes both telco and broadband data from the network intelligence response. It maps provider-specific
+            data using the provided mappings and handles special cases such as Verizon-specific download/upload logic and
+            skipping certain broadband results based on criteria (e.g., Coax/HFC with zero bandwidth).
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendConnectBaseParameters(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto})">
+            <summary>
+            Returns the parameters needed to save both Network Intelligence and Building SIlver responses
+            </summary>
+            <param name="sqlCommand">Command to add the parameters to</param>
+            <param name="niResponse">Network Intelligence Response DTO</param>
+            <param name="bsResponse">Building Silver Response DTO</param>
+            <param name="providerMapping">Connect Base Cached Provider Mapping</param>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendParameters_BuildingSilver(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
             <summary>

@@ -34833,9 +34833,45 @@
             <param name="broadbandRepository">The repository used to manage broadband data.</param>
             <param name="cmsService">The client used to interact with the CMS API.</param>
             <param name="pimService">The service used to interact with the PIM.</param>
+            <param name="carriersService">Used for calling Ebonded Carriers</param>
             <remarks>
             This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
             </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.PendingNetworkIntelligence(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'PendingNetworkIntelligence' for each product ID in the provided list.
+            </summary>
+            <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+            <returns>A task that represents the asynchronous operation.</returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FailedNetworkIntelligence(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'FailedNetworkIntelligence' for each product ID in the provided list.
+            </summary>
+            <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+            <returns>A task that represents the asynchronous operation.</returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.NetworkIntelligenceTimeOut(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'NetworkIntelligenceTimeOut' for each product ID in the provided list.
+            </summary>
+            <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+            <returns>A task that represents the asynchronous operation.</returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.NoAddressNetworkIntelligence(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'FailedNoAddressNetworkIntelligence' for each product ID in the provided list.
+            </summary>
+            <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+            <returns>A task that represents the asynchronous operation.</returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.NotVOCEligibleLocation(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'NotVOCEligibleLocation' for each product ID in the provided list.
+            </summary>
+            <param name="quoteRequestLocationProductIds">A list of product IDs for which the quote detail status needs to be updated.</param>
+            <returns>A task that represents the asynchronous operation.</returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryNetworkIntelligenceApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean)">
             <summary>
@@ -34851,7 +34887,33 @@
             <param name="updateSql"></param>
             <returns></returns>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FailedBuildingSilver(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'FailedBuildingSilver' for each product ID in the provided list.
+            This method is used when the process of building a silver quote fails.
+            </summary>
+            <param name="quoteRequestLocationProductIds">
+            A list of product IDs for which the quote detail status needs to be updated to 'FailedBuildingSilver'.
+            </param>
+            <remarks>
+            This method iterates over each product ID in the provided list and updates its status in the quote repository.
+            The status is set to 'FailedBuildingSilver', indicating that the attempt to build a silver quote was unsuccessful.
+            </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.BuildingSilverTimeOut(System.Collections.Generic.List{System.Int32})">
+            <summary>
+            Updates the status of quote details to 'BuildingSilverTimeOut' for each product ID in the provided list.
+            This method is used when the process of building a silver quote times out.
+            </summary>
+            <param name="quoteRequestLocationProductIds">
+            A list of product IDs for which the quote detail status needs to be updated to 'BuildingSilverTimeOut'.
+            </param>
+            <remarks>
+            This method iterates over each product ID in the provided list and updates its status in the quote repository.
+            The status is set to 'BuildingSilverTimeOut', indicating that the attempt to build a silver quote has timed out.
+            </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean)">
             <summary>
             Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
             </summary>
@@ -34944,6 +35006,16 @@
             8. Logs the exit information.
             9. Sends the ConnectedToFiberBroadbandResponseEvent object to the ServiceResponseBBQueue.
             </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryConnectBaseParallel(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver, 
+            </summary>
+            <param name="quoteRequestId"></param>
+            <param name="quoteRequestLocationId"></param>
+            <param name="quoteRequestLocationProductIds"></param>
+            <param name="location"></param>
+            <returns></returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApiForBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
