@@ -126,7 +126,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 );
 
                 var isGrid = false;
-                if (resultsBS != null && resultsBS.Status == "success")
+                if (resultsBS != null && StringHelper.CompareString(resultsBS.Status, "success", ComparisonType.Equals))
                 {
                     foreach (var resultData in resultsBS.Body.results)
                     {
