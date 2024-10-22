@@ -35080,7 +35080,6 @@
             <param name="config">The configuration settings for the server.</param>
             <param name="quoteRepository">The repository that provides access to quote data.</param>
             <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
-            <param name="napServicePort">The service port for the Network Access Point (NAP).</param>
             <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
             <remarks>
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
