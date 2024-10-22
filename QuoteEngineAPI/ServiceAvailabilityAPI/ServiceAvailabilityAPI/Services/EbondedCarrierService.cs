@@ -82,9 +82,14 @@ namespace EbondedCarrier.Services
 
 
         /// <summary>
-        /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+        /// The Pool for Comcast load balancing, Comcast can handle about 2 max concurrent requests
         /// </summary>
-        private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);        
+        private static SemaphoreSlim _spectrumPool = new SemaphoreSlim(2);
+
+        /// <summary>
+        /// The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
+        /// </summary>
+        private static SemaphoreSlim _comcastPool = new SemaphoreSlim(6);
 
         //private readonly NAPServicePortChannel _napPort;
 
@@ -207,6 +212,8 @@ namespace EbondedCarrier.Services
 
             _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId);
 
+            await _comcastPool.WaitAsync();
+
             try
             {
                 // Update status: PendingDirectCarrier
@@ -286,7 +293,6 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
-                    return dto;
                 }
             }
             catch (NullReferenceException ex)
@@ -301,8 +307,6 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
 
                 APM.spanCaptureException(childSpan, ex);
-
-                return dto;
             }
             catch (Exception ex)
             {
@@ -316,11 +320,12 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
 
                 APM.spanCaptureException(childSpan, ex);
-
-                return dto;
             }
             finally
             {
+                _logger.LogInformation($"BroadbandServiceConsumer.Consume Comcast call was result: {dto.Status}");
+
+                _comcastPool.Release();
                 APM.endSpan(childSpan);
             }
 
@@ -850,7 +855,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                await _spectrumLock.WaitAsync();
+                await _spectrumPool.WaitAsync();
 
                 try
                 {
@@ -858,7 +863,7 @@ namespace EbondedCarrier.Services
                 }
                 finally
                 {
-                    _spectrumLock.Release();
+                    _spectrumPool.Release();
                 }
             }
             catch (NullReferenceException ex)
