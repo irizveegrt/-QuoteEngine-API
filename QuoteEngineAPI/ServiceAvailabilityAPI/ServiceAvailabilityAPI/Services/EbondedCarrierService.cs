@@ -76,13 +76,7 @@ namespace EbondedCarrier.Services
         private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
 
         /// <summary>
-        /// The service port for the Network Access Point (NAP).
-        /// </summary>
-        private readonly NAPServicePort _napServicePort;
-
-
-        /// <summary>
-        /// The Pool for Comcast load balancing, Comcast can handle about 2 max concurrent requests
+        /// The Pool for Spectrum load balancing, Spectrum can handle about 2 max concurrent requests
         /// </summary>
         private static SemaphoreSlim _spectrumPool = new SemaphoreSlim(2);
 
@@ -91,8 +85,6 @@ namespace EbondedCarrier.Services
         /// </summary>
         private static SemaphoreSlim _comcastPool = new SemaphoreSlim(6);
 
-        //private readonly NAPServicePortChannel _napPort;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
@@ -100,18 +92,22 @@ namespace EbondedCarrier.Services
         /// <param name="config">The configuration settings for the server.</param>
         /// <param name="quoteRepository">The repository that provides access to quote data.</param>
         /// <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
-        /// <param name="napServicePort">The service port for the Network Access Point (NAP).</param>
         /// <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
         /// <remarks>
         /// This constructor is used to inject dependencies into the <see cref="EbondedCarrierService"/> class.
         /// </remarks>
-        public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
+        public EbondedCarrierService(
+            ILogger<EbondedCarrierService> logger,
+            IOptionsMonitor<ServerConfiguration> config, 
+            QuoteRepository quoteRepository, 
+            EbondedCarrierRepository ebondedCarrierRepository, 
+            EbondedCarrierHandlers ebondedCarrierHandlers
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _ebondedCarrierRepository = ebondedCarrierRepository;
-            _napServicePort = napServicePort;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
         }
         /// <summary>

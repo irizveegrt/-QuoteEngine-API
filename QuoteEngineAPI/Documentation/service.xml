@@ -35062,14 +35062,9 @@
             The handlers for ebonded carrier events.
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._napServicePort">
-            <summary>
-            The service port for the Network Access Point (NAP).
-            </summary>
-        </member>
         <member name="F:EbondedCarrier.Services.EbondedCarrierService._spectrumPool">
             <summary>
-            The Pool for Comcast load balancing, Comcast can handle about 2 max concurrent requests
+            The Pool for Spectrum load balancing, Spectrum can handle about 2 max concurrent requests
             </summary>
         </member>
         <member name="F:EbondedCarrier.Services.EbondedCarrierService._comcastPool">
@@ -35077,7 +35072,7 @@
             The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
             </summary>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </summary>

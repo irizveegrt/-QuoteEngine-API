@@ -160,6 +160,8 @@ namespace ServiceAvailabilityAPI.Services
                         case "COMCAST":
                             carrierTasks.Add(Task.Run(() => _ebondedCarrierService.QueryComcastPrequal(location, productId, SourceType)));
                             break;
+                        default:
+                            break;
                     }
                 }
 
