@@ -260,7 +260,6 @@ namespace QuoteEngineAPI.Service
                         _logger.LogInformation($"QE- A3 Status Submission calling: BaseUrl:{baseUrl} ---- StatusRoute:{_config.QuoteStatusRoute}/{quoteId}");
                         var statusResponse = await clientStatus.PatchAsync(a3StatusUpdate);
 
-                        var statusTmp = JsonConvert.DeserializeObject<dynamic>(statusResponse.Content);
                         _logger.LogInformation("A3 Status Response Content: {0}", statusResponse.Content.ToString());
 
                         return contentReturned.Count>0 ? contentReturned : null;

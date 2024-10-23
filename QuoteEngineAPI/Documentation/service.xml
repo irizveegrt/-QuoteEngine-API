@@ -27725,7 +27725,8 @@
             <summary>
             Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
             </summary>
-            <param name="ebondedCarrierEvent">An IBBRequest object containing the location information and QuoteRequestLocationId for the query.</param>
+            <param name="quoteRequestLocationId">The Quote Request Location ID</param>
+            <param name="location">The location/address</param>
             <param name="SourceType"> Represents ProductType </param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the operation.</returns>
             <remarks>
@@ -35061,17 +35062,17 @@
             The handlers for ebonded carrier events.
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._napServicePort">
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._spectrumPool">
             <summary>
-            The service port for the Network Access Point (NAP).
+            The Pool for Spectrum load balancing, Spectrum can handle about 2 max concurrent requests
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._spectrumLock">
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._comcastPool">
             <summary>
-            The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+            The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
             </summary>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </summary>
@@ -35079,7 +35080,6 @@
             <param name="config">The configuration settings for the server.</param>
             <param name="quoteRepository">The repository that provides access to quote data.</param>
             <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
-            <param name="napServicePort">The service port for the Network Access Point (NAP).</param>
             <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
             <remarks>
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.

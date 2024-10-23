@@ -1453,11 +1453,11 @@ namespace ServiceAvailabilityAPI.Services
                                 _A3UpSpeedInKbps: null,
                                 countPimCallId: ++countPimCall,
                                 providerName: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                                            item.ProviderName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase) ?
                                                             item.ProviderName : "",
                                 productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
-                                                            item.ProviderName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                                            "Tenant Broadband Access" : ""
+                                item.ProviderName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase) ?
+                                "Tenant Broadband Access" : ""
                             )
                         );
 
@@ -2946,9 +2946,10 @@ namespace ServiceAvailabilityAPI.Services
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
-            }
+            }                   
 
-            if (!string.IsNullOrEmpty(providerName) && providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrEmpty(providerName) && (providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ||
+                providerName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase)))
             {
                 monthlyRecord.ProductCodeDesc = "Tenant Access";
                 if (!string.IsNullOrEmpty(productAlias))

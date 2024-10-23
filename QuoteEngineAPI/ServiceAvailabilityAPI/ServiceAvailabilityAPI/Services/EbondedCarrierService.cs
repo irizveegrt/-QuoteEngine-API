@@ -76,17 +76,14 @@ namespace EbondedCarrier.Services
         private readonly EbondedCarrierHandlers _EbondedCarrierHandlers;
 
         /// <summary>
-        /// The service port for the Network Access Point (NAP).
+        /// The Pool for Spectrum load balancing, Spectrum can handle about 2 max concurrent requests
         /// </summary>
-        private readonly NAPServicePort _napServicePort;
-
+        private static SemaphoreSlim _spectrumPool = new SemaphoreSlim(2);
 
         /// <summary>
-        /// The Semaphore lock for Spectrum that is limited to 2 threads at any given time
+        /// The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
         /// </summary>
-        private static SemaphoreSlim _spectrumLock = new SemaphoreSlim(2, 2);        
-
-        //private readonly NAPServicePortChannel _napPort;
+        private static SemaphoreSlim _comcastPool = new SemaphoreSlim(6);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
@@ -95,18 +92,22 @@ namespace EbondedCarrier.Services
         /// <param name="config">The configuration settings for the server.</param>
         /// <param name="quoteRepository">The repository that provides access to quote data.</param>
         /// <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
-        /// <param name="napServicePort">The service port for the Network Access Point (NAP).</param>
         /// <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
         /// <remarks>
         /// This constructor is used to inject dependencies into the <see cref="EbondedCarrierService"/> class.
         /// </remarks>
-        public EbondedCarrierService(ILogger<EbondedCarrierService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository, EbondedCarrierRepository ebondedCarrierRepository, NAPServicePort napServicePort, EbondedCarrierHandlers ebondedCarrierHandlers)
+        public EbondedCarrierService(
+            ILogger<EbondedCarrierService> logger,
+            IOptionsMonitor<ServerConfiguration> config, 
+            QuoteRepository quoteRepository, 
+            EbondedCarrierRepository ebondedCarrierRepository, 
+            EbondedCarrierHandlers ebondedCarrierHandlers
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
             _quoteRepository = quoteRepository;
             _ebondedCarrierRepository = ebondedCarrierRepository;
-            _napServicePort = napServicePort;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
         }
         /// <summary>
@@ -207,6 +208,8 @@ namespace EbondedCarrier.Services
 
             _logger.LogInformation("EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId);
 
+            await _comcastPool.WaitAsync();
+
             try
             {
                 // Update status: PendingDirectCarrier
@@ -286,7 +289,6 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
-                    return dto;
                 }
             }
             catch (NullReferenceException ex)
@@ -301,8 +303,6 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
 
                 APM.spanCaptureException(childSpan, ex);
-
-                return dto;
             }
             catch (Exception ex)
             {
@@ -316,11 +316,12 @@ namespace EbondedCarrier.Services
                 dto.Status = "failed";
 
                 APM.spanCaptureException(childSpan, ex);
-
-                return dto;
             }
             finally
             {
+                _logger.LogInformation($"BroadbandServiceConsumer.Consume Comcast call was result: {dto.Status}");
+
+                _comcastPool.Release();
                 APM.endSpan(childSpan);
             }
 
@@ -850,7 +851,7 @@ namespace EbondedCarrier.Services
 
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[0];
 
-                await _spectrumLock.WaitAsync();
+                await _spectrumPool.WaitAsync();
 
                 try
                 {
@@ -858,7 +859,7 @@ namespace EbondedCarrier.Services
                 }
                 finally
                 {
-                    _spectrumLock.Release();
+                    _spectrumPool.Release();
                 }
             }
             catch (NullReferenceException ex)
