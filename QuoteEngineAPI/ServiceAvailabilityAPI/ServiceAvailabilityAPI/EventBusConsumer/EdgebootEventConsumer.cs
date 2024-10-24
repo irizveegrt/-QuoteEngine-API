@@ -148,7 +148,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
                 {
-                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId);
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId, false);
                 }
             }
             catch (NullReferenceException ex)

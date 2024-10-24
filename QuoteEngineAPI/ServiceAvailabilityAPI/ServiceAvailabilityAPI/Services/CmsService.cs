@@ -1492,6 +1492,7 @@ namespace ServiceAvailabilityAPI.Services
         /// This asynchronous method queries the CMS API for Edgeboot product details based on the provided quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product to be queried.</param>
+        /// <param name="needToZeroOutEdgebootCharges">This will zero out charges of edgeboot records in subequent call to CMS.</param>
         /// <returns>
         /// Returns a boolean value indicating the success or failure of the operation. 
         /// True if the operation is successful and false if it fails or encounters an exception.
@@ -1505,7 +1506,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered in the operation.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs during the operation.</exception>
-        public async Task<bool> QueryCmsApiForEdgeboot(int quoteRequestLocationProductId)
+        public async Task<bool> QueryCmsApiForEdgeboot(int quoteRequestLocationProductId, bool needToZeroOutEdgebootCharges = true)
         {
             ISpan span = APM.getSpan("Edgeboot-CMS", "CMS");
             _logger.LogInformation("CMSService:QueryCmsApi Edgeboot ProductLocationID - {0}", quoteRequestLocationProductId);
@@ -1531,7 +1532,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter
                         List<CmsApiResponse> dto = new();
-                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper, A3AccessType, zeroOutEdgebootCharges: true));
+                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper, A3AccessType, zeroOutEdgebootCharges: needToZeroOutEdgebootCharges));
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;

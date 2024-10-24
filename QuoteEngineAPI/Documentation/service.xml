@@ -27928,11 +27928,12 @@
             10. Handles any exceptions that may occur during the process.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEdgeboot(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEdgeboot(System.Int32,System.Boolean)">
             <summary>
             This asynchronous method queries the CMS API for Edgeboot product details based on the provided quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to be queried.</param>
+            <param name="needToZeroOutEdgebootCharges">This will zero out charges of edgeboot records in subequent call to CMS.</param>
             <returns>
             Returns a boolean value indicating the success or failure of the operation. 
             True if the operation is successful and false if it fails or encounters an exception.
