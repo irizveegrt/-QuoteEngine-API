@@ -152,7 +152,8 @@ namespace ServiceAvailabilityAPI.Services
                 if (cmsProductDetailsDto.ProductCode.Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase))
                 {
                     CmsApiRequest cmsEdgebootRequest = new CmsApiRequest();
-                    if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase))
+                    if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase) ||
+                       StringHelper.CompareString(cmsProductDetailsDto.CMSProductElementType,"Managed Service", ComparisonType.Contains))
                     {
                         // Main Service
                         cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -1257,7 +1258,7 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("CMSService:QueryCmsApi Guardian ProductLocationID - {0}", quoteRequestLocationProductId.ToString());
             ISpan childSpan = APM.getChildSpan("Guardian-CMS", "CMS");
             var cmsProductDetailsDtos = new List<CmsProductDetailsDto>();
-            CmsApiResponseWrapper cmsApiResponseWrapper = null;
+            CmsApiResponseWrapper cmsApiResponseWrapper = null;           
 
             var cmsApiRequests = new List<CmsApiRequest>();
             try
@@ -1265,20 +1266,25 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
+                    if (cmsProductDetailsDtos.Count == 1 && StringHelper.CompareString(cmsProductDetailsDtos[0].ProductCode, "Edgeboot", ComparisonType.Equals))
+                    {
+                        return await QueryCmsApiForEdgeboot(quoteRequestLocationProductId);
+                    }
+                    
                     foreach (var cmsProductDetailsDto in cmsProductDetailsDtos)
                     {
                         CmsApiRequest cmsRequest = new CmsApiRequest(cmsProductDetailsDto); // ProductLayer,ProductElementType, VendorName
 
                         cmsApiRequests.Add(cmsRequest);
-                    }
+                    }               
                     
-                    
+
                     //RequestID
                     List<int> _ResponseIds = cmsApiRequests.Select(i => Convert.ToInt32(i.CallerQueryId)).ToList();
                     int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_ResponseIds, Convert.ToInt32(InternalSourceType.CMS));
 
                     cmsApiResponseWrapper = await _cmsApiClient.Query(cmsApiRequests, "Guardian");
-
+                    
                     if (RequestDbId != -1 || cmsApiResponseWrapper != null)
                     {
 
@@ -1335,7 +1341,7 @@ namespace ServiceAvailabilityAPI.Services
                             _logger.LogInformation($"CMSService:QueryCmsApiForGuardian ProductLocationID - {quoteRequestLocationProductId} NoCMSCostFound ");
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
                             return false;
-                        }
+                        }                        
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
@@ -1525,7 +1531,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Response Filter
                         List<CmsApiResponse> dto = new();
-                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper, A3AccessType));
+                        dto.AddRange(FilterEdgebootResponse(cmsApiRequests, cmsApiResponseWrapper, A3AccessType, zeroOutEdgebootCharges: true));
                         #endregion
 
                         cmsApiResponseWrapper.Data = dto;
