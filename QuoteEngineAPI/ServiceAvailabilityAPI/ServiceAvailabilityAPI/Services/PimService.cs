@@ -229,7 +229,7 @@ namespace ServiceAvailabilityAPI.Services
             string updateVendor = "",
             decimal updateSpeed = 0.0M
         )
-        {
+        { 
             ISpan span = APM.getSpan("DIA-PIM", "PIM");
 
             _logger.LogInformation("QueryPIMApiDIA for ACCESS QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
@@ -481,7 +481,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
 
-                    #endregion
+                    #endregion                    
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
@@ -2402,7 +2402,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
 
-                    #endregion
+                    #endregion                  
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
@@ -3588,6 +3588,8 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("PimService.QueryPIMApiForGuardian QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
             ISpan childSpan = APM.getChildSpan("Guardian-PIM", "PIM");
             PimResponse _pimResponse = null;
+            bool validMNSService = IsValidMNSService(product.ProductCodeDesc);
+            var ipQuantity = 0;
 
             try
             {
@@ -3606,19 +3608,19 @@ namespace ServiceAvailabilityAPI.Services
                             ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
 
                 List<string> ProductFamilies = new List<string>() { "ACCESS", "BROADBAND", "VoIP", "Wireless Mobility" };
-                int count = 1;
-                foreach (var pf in ProductFamilies)
-                {
-                    _pimSearchList.Add(new PimSearch()
+                int count = 1;                
+                    foreach (var pf in ProductFamilies)
                     {
-                        CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
-                        ProductFamily = pf,  //default "ACCESS",
-                        AccessType = product.AccessType,
-                        ProductCodeDesc = product.ProductCodeDesc,
-                        ContractTerm = _term
-                    });
-                }
-
+                        _pimSearchList.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                            ProductFamily = pf,  //default "ACCESS",
+                            AccessType = product.AccessType,
+                            ProductCodeDesc = product.ProductCodeDesc,
+                            ContractTerm = _term
+                        });
+                    }
+                
                 if (!string.IsNullOrEmpty(product.ServiceLevelTier) && product.ServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
                 {
                     _pimSearchList.Add(new PimSearch()
@@ -3649,7 +3651,7 @@ namespace ServiceAvailabilityAPI.Services
                             string[] keyValue = item.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
                             if (keyValue.Length > 0)
                             {
-                                if (IsValidMNSService(keyValue[0]) && keyValue.Length == 3)
+                                if ((keyValue[0].Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase)) && keyValue.Length == 3)
                                 {
                                     values.Add((keyValue[0].Trim(), keyValue[2].Trim()));
                                 } 
@@ -3680,6 +3682,42 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductCodeDesc = optionalService.optionalDesc
                             });
                             callerIdOptionalDesc.Add((callerQueryId, optionalService.optionalDesc, optionalService.optionalId));
+                        }
+                    }
+
+                    string[] keyValue = product.ProductDesc.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+                    if (keyValue.Length > 0)
+                    {
+                        if ((keyValue[0].Contains("edgeboot", StringComparison.InvariantCultureIgnoreCase) && validMNSService) && keyValue.Length >= 1)
+                        {
+                            ipQuantity = (keyValue.Length > 1 && int.TryParse(keyValue[1], out var temp) && temp >= 0) ? temp : 0;
+                            
+                            //Port MRC
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                                ProductFamily = "Access",
+                                ProductType = "Professional Service",
+                                ProductGroup = "MANAGED SERVICE",
+                                AccessType = "ACCESS REMEDIATION",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "MANAGED SERVICES",
+                                ProductCodeDesc = "EDGEBOOT PORT",
+                                ContractTerm = "3 YR"
+                            });
+
+                            // Equipment (Default)
+                            _pimSearchList.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", product.QuoteRequestLocationProductId.ToString(), (++count)),
+                                ProductFamily = "Access",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE",
+                                ProductCode = "EDGEBOOT"
+                            });
                         }
                     }
                 }
@@ -3731,8 +3769,8 @@ namespace ServiceAvailabilityAPI.Services
                                     _selectedItem.externalQuoteLocationProductID = callerIdOptionalDesc.Where(c => c.callerId == _selectedItem.callerQueryId).FirstOrDefault().optionalId;
 
                                 }
-                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId != _selectedItem.callerQueryId);
-                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId == _selectedItem.callerQueryId && s.index != _selectedItem.index);
+                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId != _selectedItem.callerQueryId && s.productGroup != "RENTAL");
+                                pimResponseData.RemoveAll(s => s.productCodeDesc == _selectedItem.productCodeDesc && s.callerQueryId == _selectedItem.callerQueryId && s.index != _selectedItem.index && s.productGroup != "RENTAL");
                             }
                             else
                             {
@@ -3742,6 +3780,12 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     }
                     #endregion
+
+                    if (validMNSService)
+                    {
+                        pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productGroup) &&
+                                        StringHelper.CompareString(s.productGroup, "Rental", ComparisonType.Equals) && !StringHelper.CompareString(s.productFamily, "Access", ComparisonType.Equals));
+                    }
 
                     //p.productCodeDesc == product.ProductCodeDesc and always first Default  p.productFamily.ToUpper() == "ACCESS" 
 
@@ -3773,11 +3817,79 @@ namespace ServiceAvailabilityAPI.Services
                         pimResponseData.RemoveAll(s => s.productCodeDesc == product.ProductCodeDesc && s.callerQueryId != itemSelected.callerQueryId);
                         pimResponseData.RemoveAll(s => s.productCodeDesc == product.ProductCodeDesc && s.callerQueryId == itemSelected.callerQueryId && s.index != itemSelected.index);
 
-
                     }
 
+                    #endregion
+
+                    #region Zero out charges of Edgeboot & Edgeboot Port(based on IpQuantity) records.
+
+                    var edgebootRecords = pimResponseData.Where(item =>
+                              !string.IsNullOrEmpty(item.productDesc) &&
+                              StringHelper.CompareString(item.productDesc, "Managed PDU", ComparisonType.Equals) &&
+                              StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+
+                    if (edgebootRecords.Any())
+                    {
+                        bool isManagedNetworkService = StringHelper.CompareString(product.ProductCodeDesc.Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals);
+                        //US # 123242 - MNS Standalone - MNS Enhanced (edgeboot) - return port rate if >2 other wise zero out charges
+                        bool isRequiredIpQuantity = !(ipQuantity > 2);
+
+                        foreach (var item in edgebootRecords)
+                        {
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals);
+                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
+                            
+                            if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
+                            {
+                                if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                                {
+                                    item.price = 0;
+                                }
+                                if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                                {
+                                    item.price_wholesale = 0;
+                                }
+                                if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                                {
+                                    item.price_Channel_Rate = 0;
+                                }
+                            }
+                        }
+                    }
 
                     #endregion
+
+                    // Remove all records other than edgeboot record - For MNS Opt out scenario
+                    if (StringHelper.CompareString(product.ProductCodeDesc, "Managed Network Services", ComparisonType.Contains) && 
+                        StringHelper.CompareString(product.ProductCodeDesc, "false", ComparisonType.Contains))
+                    {
+                        pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productGroup) &&
+                                       StringHelper.CompareString(s.productGroup, "Rental", ComparisonType.Equals));
+                        pimResponseData.RemoveAll(s => !StringHelper.CompareString(s.productCodeDesc, "edgeboot", ComparisonType.Equals));
+                    }
+
+                    #region Update externalQuoteId for each related edgeboot record
+
+                    if (validMNSService)
+                    {
+                        var validExternalQuoteIdRecordsByFamily = pimResponseData.Where(product => StringHelper.CompareString(product.productDesc, "MANAGED PDU", ComparisonType.Equals) &&
+                                                               !string.IsNullOrEmpty(product.externalQuoteLocationProductID))
+                                                               .GroupBy(product => product.productFamily);
+
+                        foreach (var externalQuoteIdRecord in validExternalQuoteIdRecordsByFamily)
+                        {
+                            string externalQuoteIdToUpdate = externalQuoteIdRecord.Select(product => product.externalQuoteLocationProductID).FirstOrDefault();
+
+                            // Update all products in the same family with the found externalQuoteID
+                            foreach (var record in pimResponseData.Where(p => p.productFamily == externalQuoteIdRecord.Key &&
+                                                                              StringHelper.CompareString(p.productDesc, "MANAGED PDU", ComparisonType.Equals) &&
+                                                                              string.IsNullOrEmpty(p.externalQuoteLocationProductID)))
+                            {
+                                record.externalQuoteLocationProductID = externalQuoteIdToUpdate;
+                            }
+                        }
+                    }
+                    #endregion                    
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                             RequestDbId,
@@ -3826,7 +3938,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             finally
             {
-                APM.endSpan(childSpan);
+                APM.endSpan(childSpan);                
             }
 
             return _pimResponse;
