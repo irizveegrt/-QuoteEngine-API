@@ -472,7 +472,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
                             bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
                             
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
@@ -832,7 +833,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductCode = "EDGEBOOT"
                             });
 
-                        // Port Service(Default) :  ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )                       
+                        //7. Port Service(Default) :  ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd                       
                         listPimSearch.Add(new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
@@ -844,7 +845,23 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "MANAGED SERVICES",
                             ProductCodeDesc = "EDGEBOOT PORT",
                             ContractTerm = "3 YR"
-                        });                        
+                        });
+
+                        //8. Edgeboot Plus - ProductDesc => Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||5||a9MKQ0000008um62AA 
+                        if (AddEdgebootPlus(item.ProductDesc))
+                        {
+                            listPimSearch.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countMrc)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE",
+                                ProductCodeDesc = "EDGEBOOT+"
+                            });
+                        }
                     }
                     #endregion
                 }
@@ -1415,7 +1432,7 @@ namespace ServiceAvailabilityAPI.Services
                 string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc) ? item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries) : System.Array.Empty<string>();
 
                 string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
-
+            
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
@@ -1661,7 +1678,7 @@ namespace ServiceAvailabilityAPI.Services
                                     Country = item.Country
                                 });
 
-                            // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )
+                            // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd
                             listPimSearch.Add(new PimSearch()
                             {
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
@@ -1675,6 +1692,22 @@ namespace ServiceAvailabilityAPI.Services
                                 ContractTerm = "3 YR",
                                 Country = item.Country
                             });
+
+                            //8. Edgeboot Plus - ProductDesc => Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||5||a9MKQ0000008um62AA  
+                            if (AddEdgebootPlus(item.ProductDesc))
+                            {
+                                listPimSearch.Add(new PimSearch()
+                                {
+                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                    ProductFamily = "ACCESS",
+                                    ProductType = "EQUIPMENT",
+                                    ProductGroup = "RENTAL",
+                                    AccessType = "N/A",
+                                    ProductDesc = "Managed PDU",
+                                    ProductDetail1 = "DEVICE",
+                                    ProductCodeDesc = "EDGEBOOT+"
+                                });
+                            }
                         }
                     }                  
                     #endregion
@@ -1856,7 +1889,7 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                         });
 
-                    // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd )
+                    // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd
                     listPimSearch.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
@@ -1870,6 +1903,22 @@ namespace ServiceAvailabilityAPI.Services
                         ContractTerm = "3 YR",
                         Country = item.Country
                     });
+
+                    //8. Edgeboot Plus - ProductDesc => Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||5||a9MKQ0000008um62AA 
+                    if (AddEdgebootPlus(item.ProductDesc))
+                    {
+                        listPimSearch.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "ACCESS",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "RENTAL",
+                            AccessType = "N/A",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "DEVICE",
+                            ProductCodeDesc = "EDGEBOOT+"
+                        });
+                    }
                 }
                 #endregion
             });
@@ -2395,7 +2444,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
                             bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
 
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
@@ -2860,7 +2910,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
                             bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
 
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
@@ -8765,5 +8816,35 @@ namespace ServiceAvailabilityAPI.Services
 
             return isValid;
         }
-    }   
+
+        /// <summary>
+        /// Checks if the provided product description array meets the conditions for Edgeboot+.
+        /// </summary>
+        /// <param name="productDescription">A string containing the product description and IP quantity.</param>
+        /// <returns>True if the product is a valid Managed Network Service and meet the IP quantity; otherwise, false.</returns>
+        public static bool AddEdgebootPlus(string productDescription)
+        {
+            if (productDescription is not string str || string.IsNullOrEmpty(str))
+                return false;
+
+            var serviceDetailsArray = string.IsNullOrWhiteSpace(productDescription)
+                ? Array.Empty<string>()
+                : productDescription.Split(",", StringSplitOptions.TrimEntries);
+
+            // First description and IP quantity
+            var productInfo = serviceDetailsArray.FirstOrDefault()?.Split("||", StringSplitOptions.TrimEntries) ?? Array.Empty<string>();
+
+            bool isManagedNetworkService = productInfo.Length > 0 && IsValidMNSService(productInfo[0]) ? IsValidMNSService(productInfo[0]) :  false;
+            var ipQuantity = (productInfo.Length > 1 && int.TryParse(productInfo[1], out var temp) && temp >= 0) ? temp : 0;
+            
+            if (isManagedNetworkService && ipQuantity >=2)
+            {               
+                    return true; // Valid Managed Service with required IPs                
+            }
+
+            return false; 
+        }
+
+
+    }
 }
