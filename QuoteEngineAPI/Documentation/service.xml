@@ -29097,6 +29097,13 @@
             This method cleans the input string by removing spaces and then checks if it contains one of the valid MNS service types without including the false variant.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.AddEdgebootPlus(System.String)">
+            <summary>
+            Checks if the provided product description array meets the conditions for Edgeboot+.
+            </summary>
+            <param name="productDescription">A string containing the product description and IP quantity.</param>
+            <returns>True if the product is a valid Managed Network Service and meet the IP quantity; otherwise, false.</returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.POTSService">
             <summary>
             The POTSService class provides methods to interact with the POTS (Plain Old Telephone Service) system.
