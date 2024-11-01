@@ -739,8 +739,9 @@ namespace ServiceAvailabilityAPI.Repositories
 									AccessType = sqlDataReader.GetStringEx("AccessType"),
 									DownloadSpeedInKbps = sqlDataReader.GetDecimal("DownloadSpeedInKbps"),
 									UploadSpeedInKbps = sqlDataReader.GetDecimal("UploadSpeedInKbps"),
-									Price = sqlDataReader.GetDecimal("Price")
-								});
+									Price = sqlDataReader.GetDecimal("Price"),
+                                    ProductAlias = sqlDataReader.GetStringEx("ProductAlias")
+                                });
 							}
 						}
 

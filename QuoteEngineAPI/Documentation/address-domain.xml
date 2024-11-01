@@ -5890,6 +5890,11 @@
             The custom type.
             </value>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.ProductAlias">
+            <summary>
+            Primarily used for addtional Fiber filtering, N/A (lower speeds), FTTI/FTTB (higher speeds)
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.BroadbandRepository">
             <summary>
             The BroadbandRepository class is responsible for managing the broadband data in the Quoting Engine. It interacts with the database and other repositories to provide the necessary data for the Quoting Engine.
