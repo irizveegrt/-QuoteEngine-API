@@ -106,5 +106,10 @@ namespace ServiceAvailabilityAPI.Model
         /// The custom type.
         /// </value>
         public string customType { get; set; }
+
+        /// <summary>
+        /// Primarily used for addtional Fiber filtering, N/A (lower speeds), FTTI/FTTB (higher speeds)
+        /// </summary>
+        public string ProductAlias { get; set; }
     }
 }

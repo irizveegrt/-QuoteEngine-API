@@ -17,15 +17,18 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Create OR Altering [Quote].[Serviceability].[UpdateA3DefaultShowFlagByLocationProduct] SPROC'
+PRINT N'Altering [Serviceability].[GetBroadbandResponseProducts]'
 GO
--- Alter procedure IE: create with parameters, headers and example
 
-ALTER PROCEDURE [Serviceability].[UpdateA3DefaultShowFlagByLocationProduct]( 
+
+
+
+
+CREATE OR ALTER   PROCEDURE [Serviceability].[GetBroadbandResponseProducts]( 
 	@SessionID              BIGINT = 0,  
-	@QuoteRequestLocationProductID INT, 
+	@QuoteRequestLocationProductID  INT, 
 	@MachineName            VARCHAR(100) = NULL,  
-    @AppCorrelationID       VARCHAR(100) = 'Serviceability',  
+    @AppCorrelationID       VARCHAR(100) = 'Serviceability.Broadband',  
     @ApplicationName        VARCHAR(100) = NULL,
     @ErrInfo                VARCHAR(MAX) = NULL OUTPUT, 
     @ReturnCode             INT   = 0 OUTPUT  )
@@ -33,10 +36,30 @@ AS
 /*******************************************************************************
    Ver        Date          ITPL/Inc    Author           Description
    ---------  ----------    ---------   ---------------  ------------------------------------
-   1.0		  3/7/2022     130860      Ilya			  Quoting Middleware
-   1.0		  7/21/2023    130860      Matina		  QE Sprint 37: Include EdgeBoot Bundle proc execution
-   2.0		  10/29/2024   Bug-125234  JBromley		  Removed call to [Serviceability].[UpdateInActivePIMResponseByLocationProduct] SP.
+   1.0			6/16/2021	130860      Ilya			  Quoting Middleware
+   2.0			8/16/2021	130860      Matina			  Exclude BBIsAdditionalSpeed that are the additioanl speed than eligible speed and it is marked as 1
+   3.0			11/01/2024	BUG#126199  JBromley		  Add Product Alias for futher Fiber filtering
 ----
+USE [Quoting]
+GO
+
+DECLARE	@return_value int,
+		@ErrInfo varchar(max),
+		@ReturnCode int
+
+EXEC	@return_value = [Serviceability].[GetBroadbandResponseProducts]
+		@SessionID = 0,
+		@QuoteRequestLocationProductID = 48773,
+		@ApplicationName = N'QuotingAPI',
+		@ErrInfo = @ErrInfo OUTPUT,
+		@ReturnCode = @ReturnCode OUTPUT
+
+SELECT	@ErrInfo as N'@ErrInfo',
+		@ReturnCode as N'@ReturnCode'
+
+SELECT	'Return Value' = @return_value
+
+GO
 
 *********************************************************************************/
 
@@ -44,25 +67,32 @@ BEGIN
 	SET NOCOUNT ON;	
 	BEGIN TRY
 
-		Declare @VendorName varchar(100),
-				@ProductType varchar(100),
-				@AccessType varchar(100)
-		select top 1 @VendorName = VendorName,
-				     @ProductType = ProductGroup,
-					 @AccessType = AccessType
-		from InternalService.PIMResponse pr
-		where QuoteLocationProductId = @QuoteRequestLocationProductID
 
-		update lp
-		set ReadFlag = 't'
-		from Serviceability.PartnerResponseLocationProductDetail lp
-		where lp.QuoteLocationProductID = @QuoteRequestLocationProductID
-		and GraniteVendor  = @VendorName
-		and GraniteProductGroup = @ProductType
-		and GraniteAccessType = @AccessType		
-	
-END TRY
+		SELECT distinct
+			   p.PartnerResponseLocationProductID,
+			   qrl.AccessType PerferredProduct1,
+			   qrl.AccessType2 PerferredProduct2,
+			   qrl.DownloadCircuitSpeedinMbps RequestedDownloadSpeed,
+			   qrl.UploadCircuitSpeedinMbps RequestedUploadSpeed,
+			   pr.VendorName,
+			   pr.ProductGroup,
+			   pr.AccessType,
+			   pr.DownloadSpeedInKbps,
+			   pr.UploadSpeedInKbps,
+			   pr.Price,
+			   pr.ProductAlias
+		FROM Serviceability.PartnerResponseLocationProductDetail p
+		join Quote.QuoteRequestLocationProduct qrl ON qrl.QuoteRequestLocationProductId = p.QuoteLocationProductID
+		JOIN InternalService.PIMResponse pr ON p.PartnerResponseLocationProductID = pr.PartnerResponseLocationProductID
+		Where qrl.QuoteRequestLocationProductID = @QuoteRequestLocationProductID
+		and isnull(pr.ProductDetail2,pr.ProductDetail1) = 'Monthly Service'
+		and pr.PimProductPricingID IS NOT NULL
+		and p.PrequalStatus = 'Pass'
+		and pr.BBIsAdditionalSpeed = 0 
+		order by VendorName
+		
 
+	END TRY
 BEGIN CATCH   
               IF @@TRANCOUNT > 0 ROLLBACK
 
@@ -99,7 +129,11 @@ BEGIN CATCH
               SET @ReturnCode      = -1                   
  END CATCH
 
+
+
 END
+
+
 
 GO
 IF @@ERROR <> 0 SET NOEXEC ON

@@ -780,15 +780,26 @@ namespace NetworkIntelligence.Services
                     {
                         if (selectType1BySpeed.Count() > 1)
                         {
-                            var sortedByPrice = selectType1BySpeed
-                                               .OrderBy(z => z.Price);
+                            var sortedByPrice = selectType1BySpeed.OrderBy(z => z.Price);
+
                             return sortedByPrice.FirstOrDefault();
                         }
                         else
                         {
-                            var sortedByPrice = preferredProductsType1
-                                               .OrderBy(z => z.Price);
-                            return sortedByPrice.FirstOrDefault();
+                            PreferredProductDtos selectedProduct = null;
+
+                            if (!preferredProductsType1.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", ComparisonType.Equals)))
+                            {
+                                var otherSpeeds = preferredProductsType1.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", ComparisonType.Equals)).ToList();
+
+                                selectedProduct = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
+                            }
+                            else
+                            {
+                                selectedProduct = preferredProductsType1.OrderBy(z => z.Price).FirstOrDefault();
+                            }
+
+                            return selectedProduct;
                         }
                     }
                 }
@@ -800,22 +811,29 @@ namespace NetworkIntelligence.Services
                     {
                         if (selectType2BySpeed.Count() > 1)
                         {
-                            var sortedByPrice = selectType2BySpeed
-                                           .OrderBy(z => z.Price);
+                            var sortedByPrice = selectType2BySpeed.OrderBy(z => z.Price);
+
                             return sortedByPrice.FirstOrDefault();
                         }
                         else
                         {
-                            var sortedByPrice = preferredProductsType2
-                                           .OrderBy(z => z.Price);
-                            return sortedByPrice.FirstOrDefault();
+                            PreferredProductDtos selectedProductTwo = null;
+
+                            if (!preferredProductsType2.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", ComparisonType.Equals)))
+                            {
+                                var otherSpeeds = preferredProductsType2.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", ComparisonType.Equals)).ToList();
+
+                                selectedProductTwo = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
+                            }
+                            else
+                            {
+                                selectedProductTwo = preferredProductsType2.OrderBy(z => z.Price).FirstOrDefault();
+                            }
+
+                            return selectedProductTwo;
                         }
                     }
                 }
-                //else // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
-                //{
-                //    return listProduct.OrderBy(z => z.Price).FirstOrDefault();
-                //}
             }
 
             // No matching to PreferredProduct1 and PreferredProduct2 then find by cheapeast
