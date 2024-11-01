@@ -112,7 +112,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public string ConvertToKBPS(string strSpeedInMbps)
         {
-            if (Convert.ToDecimal(strSpeedInMbps) >= 1000)
+            if (Convert.ToDecimal(strSpeedInMbps) > 1000)
             {
                 // For 1250 MBPS or 1.25 GBPS = 1310720 KBPS
                 strSpeedInMbps = ((Convert.ToDecimal(strSpeedInMbps) / 1000) * 1024 * 1024).ToString();
