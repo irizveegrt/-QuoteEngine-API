@@ -786,9 +786,6 @@ namespace NetworkIntelligence.Services
                         }
                         else
                         {
-                            // Case when ATT Fiber and Fiber-FTTB when you have 24mbps and 1000mbps that are both fiber
-                            // Sorts by price and the 24 mbps is cheaper so it selects it.
-                            // Need to revist requirements
                             PreferredProductDtos selectedProduct = null;
 
                             if (!preferredProductsType1.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", ComparisonType.Equals)))
