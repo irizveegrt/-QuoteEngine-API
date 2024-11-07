@@ -1213,7 +1213,7 @@ namespace NetworkIntelligence.Services
                     }
                 }
 
-                if (HelperClass.IsValidJson(responseJson))
+                if (HelperClass.IsValidJson(responseJson) && !StringHelper.CompareString(responseJson, @"{""statusCode"":404,""message"":""No Values Returned""}", ComparisonType.Contains))
                 {
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
