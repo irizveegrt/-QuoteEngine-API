@@ -35142,6 +35142,7 @@
             </summary>
             <param name="location">The location object containing address information for the prequalification request.</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+            <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
@@ -35513,6 +35514,7 @@
             <param name="QuoteLocationProductID">The quote location product ID associated with the Verizon response.</param>
             <param name="altAddressIn">The input DataTable containing alternate addresses.</param>
             <param name="altAddressOut">The output DataTable containing alternate addresses after processing.</param>
+            <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A DataTable containing the mapped Verizon response data.</returns>
             <remarks>
             This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.

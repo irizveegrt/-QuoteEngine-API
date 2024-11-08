@@ -3137,7 +3137,7 @@ namespace EbondedCarrier.Services
         /// This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
         /// It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
         /// </remarks>
-        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, string graniteProductGroup = "", out DataTable altAddressOut)
+        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, string graniteProductGroup, out DataTable altAddressOut)
         {
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
