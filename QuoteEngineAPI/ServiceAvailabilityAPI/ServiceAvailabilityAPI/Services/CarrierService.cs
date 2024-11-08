@@ -175,7 +175,7 @@ namespace ServiceAvailabilityAPI.Services
                     switch (vendor.GraniteVendor.ToUpper())
                     {
                         case "VERIZON":
-                            cc_result = await _ebondedCarrierService.QueryVerizonPrequal(location, productId);
+                            cc_result = await _ebondedCarrierService.QueryVerizonPrequal(location, productId, vendor.GraniteProductGroup);
 
                             if (cc_result != null)
                             {
