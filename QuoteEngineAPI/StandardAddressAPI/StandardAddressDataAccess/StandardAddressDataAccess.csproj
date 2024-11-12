@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.0.123" />
+    <PackageReference Include="Elastic.Apm.NetCoreAll" Version="1.30.0" />
 	<PackageReference Include="Microsoft.Extensions.Configuration" Version="7.0.0" />
 	<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="6.0.3" />
 	<PackageReference Include="Microsoft.Extensions.Options" Version="7.0.0" />
@@ -16,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StandardAddress.Model\StandardAddress.Model.csproj" />
+	  <ProjectReference Include="..\..\ServiceAvailabilityAPI\Domain\Domain.csproj" />
   </ItemGroup>
 
 </Project>

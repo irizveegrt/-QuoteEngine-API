@@ -46,10 +46,17 @@ namespace StandardAddressAPI
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
                 options.ServiceAvailabilityUrl = Configuration.GetSection("Server:Service_Availability_Service")["Url"];
 
+                options.ElasticAPMConfig = new ElasticAPM
+                {
+                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
+                };
             });
 
             services.AddAutoMapper(typeof(Startup));
-            
+            services.AddAllElasticApm();
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config => {
