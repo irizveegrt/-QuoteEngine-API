@@ -390,8 +390,9 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location">The location object containing address information for the prequalification request.</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+        /// <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
-        public async Task<EbondedCarrierResponse> QueryVerizonPrequal(Location location, int quoteRequestLocationProductId)
+        public async Task<EbondedCarrierResponse> QueryVerizonPrequal(Location location, int quoteRequestLocationProductId, string graniteProductGroup = "")
         {
             EbondedCarrierResponse dto = null;
             ISpan childSpan =APM.getChildSpan("Verizon", "EbondedCarrier");
@@ -455,13 +456,13 @@ namespace EbondedCarrier.Services
 
                     verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
-                    apiResult = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;
+                    apiResult = client.SendAsync(verizonRequest).Result.Content.ReadAsStringAsync().Result;              
                 }
 
                 if (HelperClass.IsValidJson(apiResult))
                 {
                     VerizonResponse.ResponseObject result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(apiResult);
-                    verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+                    verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, graniteProductGroup, out alternateAddressOut);
 
                     if (result.exactMatchAddressIndicator == "No")
                     {
@@ -497,7 +498,7 @@ namespace EbondedCarrier.Services
                             result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(apiResult);
                             alternateAddressIn.Merge(alternateAddressOut);
                             verizonResponse = _ebondedCarrierRepository.VerizonReponse();
-                            verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, out alternateAddressOut);
+                            verizonResponse = VerizonResponseMapper(result, requestId, quoteRequestLocationProductId, alternateAddressIn, graniteProductGroup, out alternateAddressOut);
                         }
                     }
 
@@ -3130,12 +3131,13 @@ namespace EbondedCarrier.Services
         /// <param name="QuoteLocationProductID">The quote location product ID associated with the Verizon response.</param>
         /// <param name="altAddressIn">The input DataTable containing alternate addresses.</param>
         /// <param name="altAddressOut">The output DataTable containing alternate addresses after processing.</param>
+        /// <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
         /// <returns>A DataTable containing the mapped Verizon response data.</returns>
         /// <remarks>
         /// This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
         /// It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
         /// </remarks>
-        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, out DataTable altAddressOut)
+        public DataTable VerizonResponseMapper(VerizonResponse.ResponseObject verizonResponse, int RequestID, int QuoteLocationProductID, DataTable altAddressIn, string graniteProductGroup, out DataTable altAddressOut)
         {
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
@@ -3145,7 +3147,7 @@ namespace EbondedCarrier.Services
             try
             {
                 if (verizonResponse.errors == null)
-                {
+                {                   
                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                     {
                         for (int i = 0; i <= verizonMappedResponse.broadBandQualifiedProducts.Count - 1; i++)
@@ -3233,23 +3235,12 @@ namespace EbondedCarrier.Services
                                             verizonMappedResponse.dslCapableIndicator = "No";
                                         }
                                     }
-                                }
-                                else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
-                                {
-                                    responseRow["GraniteProductGroup"] = "Copper";
-                                    responseRow["GraniteAccessType"] = "LINE SHARE";
-                                    if (verizonMappedResponse.broadBandQualifiedProducts != null)
-                                    {
-                                        responseRow["broadbandQualifiedProduct"] = "Copper - Business";
-                                        responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumDownloadSpeed);
-                                        responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[0].dsl.business.maximumUploadSpeed);
-                                        responseRow["DslCapableIndicator"] = true;
-                                    }
-                                }
+                                }                                
                                 else
                                 {
-                                    responseRow["GraniteProductGroup"] = "";
-                                    responseRow["GraniteAccessType"] = "";
+                                    responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber", ComparisonType.Equals) ||
+                                                                 StringHelper.CompareString(graniteProductGroup, "Copper", ComparisonType.Equals)) ? graniteProductGroup : "";
+                                    responseRow["GraniteAccessType"] = "Dry Loop";
                                 }
                                 responseRow["GraniteProductDetail1"] = "";
                                 responseRow["GraniteProductDetail2"] = "";
@@ -3391,17 +3382,12 @@ namespace EbondedCarrier.Services
                             responseRow["GraniteProductGroup"] = "Copper";
                             responseRow["GraniteAccessType"] = "Dry Loop";
                             responseRow["broadbandQualifiedProduct"] = "DSL - Business";
-                        }
-                        else if (verizonMappedResponse.dslCapableIndicator == "No" && verizonMappedResponse.fttiCapableIndicator == "No" && verizonMappedResponse.errors == null)
-                        {
-                            responseRow["GraniteProductGroup"] = "Copper";
-                            responseRow["GraniteAccessType"] = "LINE SHARE";
-                            responseRow["broadbandQualifiedProduct"] = "Copper - Business";
-                        }
+                        }                        
                         else
                         {
-                            responseRow["GraniteProductGroup"] = "";
-                            responseRow["GraniteAccessType"] = "";
+                            responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber",ComparisonType.Equals)  ||
+                                                                  StringHelper.CompareString(graniteProductGroup, "Copper", ComparisonType.Equals)) ? graniteProductGroup : "";
+                            responseRow["GraniteAccessType"] = "Dry Loop";
                             responseRow["broadbandQualifiedProduct"] = "";
                         }
 
