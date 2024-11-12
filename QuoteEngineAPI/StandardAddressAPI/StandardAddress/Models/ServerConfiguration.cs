@@ -42,5 +42,33 @@ namespace StandardAddressAPI.Models
         /// The URL for the Service Availability.
         /// </value>
         public string ServiceAvailabilityUrl { get; set; }
+
+        /// <summary>
+        /// Config class for Elastic APM
+        /// </summary>
+        public ElasticAPM ElasticAPMConfig { get; set; }
+    }
+
+    public class ElasticAPM
+    {
+        /// <summary>
+        /// The name of the service to be tagged in Elastic, IE: QE-ServiceAvailability-API
+        /// </summary>
+        public string ServiceName { get; set; }
+
+        /// <summary>
+        /// Secret token for the APM Agent to use to authenticate
+        /// </summary>
+        public string SecretToken { get; set; }
+
+        /// <summary>
+        /// Elastic endpoint URL for the APM Agent
+        /// </summary>
+        public string ServerUrl { get; set; }
+
+        /// <summary>
+        /// UAT, Prod etc.
+        /// </summary>
+        public string Environment { get; set; }
     }
 }

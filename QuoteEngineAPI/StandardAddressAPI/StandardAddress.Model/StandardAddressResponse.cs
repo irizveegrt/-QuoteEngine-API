@@ -134,5 +134,9 @@ namespace StandardAddress.Model
         /// Gets or sets the Country Name of the address, IE: United States of America, Canada
         /// </summary>
         public string CountryName { get; set; }
+
+        public string Latitude { get; set; }
+
+        public string Longitude { get; set; }
     }
 }

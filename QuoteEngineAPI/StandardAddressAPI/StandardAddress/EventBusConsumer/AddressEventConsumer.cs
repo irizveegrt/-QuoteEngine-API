@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Domain.Model;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -117,6 +118,8 @@ namespace StandardAddressAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when there is a failure in getting the RequestID or when an unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
+            ITransaction transaction = APM.getTransaction("AddressStandardization", ApiConstants.TypeRequest);
+
             AddressStandardizeResponseEventList addressResponses = null;
             int maxRetries = 5; int retryCount = 0;
             try
@@ -217,6 +220,7 @@ namespace StandardAddressAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
+                APM.transactionCaptureException(transaction, ex);
                 // unhandled exception.
                 if (ex.GetType() == typeof(OperationCanceledException))
                 {
@@ -247,6 +251,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 catch(Exception e)
                 {
                     _logger.LogCritical("Unhandled");
+                    APM.transactionCaptureException(transaction, e);
                 }
 
                 
@@ -262,6 +267,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressResponseQueue));
                 await provider.Send<AddressStandardizeResponseEventList>(addressResponses);
 
+                APM.endTransaction(transaction);
             }
 
         }
