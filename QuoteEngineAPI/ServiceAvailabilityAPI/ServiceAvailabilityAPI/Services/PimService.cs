@@ -7201,7 +7201,7 @@ namespace ServiceAvailabilityAPI.Services
             else if (accessType.Contains("Data", StringComparison.InvariantCultureIgnoreCase)) // : product.AccessType = Data i.e M2M/IOT
             {
                 _vendor = _simCarrierName == "ATT" ? "ATT"
-                    : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
+                    //: _simCarrierName == "VERIZON WIRELESS" ? "VPP" // Bug# 125771 - Commented for VZ Plans
                     : _simCarrierName == "TMOBILE" ? "TMOBILE"
                     : _simCarrierName;
             }
