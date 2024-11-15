@@ -30,13 +30,13 @@ AS
 BEGIN
     DECLARE @Result VARCHAR(10);
     
-    -- Check if there are any records where PrequalStatus = 'Fail'
+    -- Check if there are any records where PrequalStatus = 'Fail','Failed'
     IF EXISTS (
         SELECT 1
         FROM Serviceability.PartnerResponseLocationProductDetail
         WHERE QuoteLocationProductID = @QuoteLocationProductID
               AND UPPER(GraniteVendor) = UPPER(@GraniteVendor)
-              AND UPPER(PrequalStatus) = 'FAIL'
+              AND UPPER(PrequalStatus) LIKE 'FAIL%'
 			  )
     BEGIN
         SET @Result = 'Fail';  
