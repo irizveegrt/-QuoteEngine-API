@@ -11,6 +11,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using StandardAddressDataAccess.Configuration;
+using Elastic.Apm.Api;
+using Domain.Model;
 
 namespace StandardAddressDataAccess
 {
@@ -194,6 +196,7 @@ namespace StandardAddressDataAccess
         /// </remarks>
         public DataTable GetAddressReponseDataTable(List<StandardAddressResponse> addresses)
 		{
+
 			DataTable dtTable = CreateAddressReponseDataTable("Addresses.AddressResponse");
 
 			foreach(var item in addresses)
@@ -228,7 +231,19 @@ namespace StandardAddressDataAccess
 					)
 				{
 					drow["IsValidAddress"] = 1; //valid
-				}
+					ISpan span = APM.getSpan("AddressInfo", "Address");
+                    span.SetLabel("Address1", item.AddressLine1);
+                    span.SetLabel("Address2", item.AddressLine2);
+                    span.SetLabel("City", item.City);
+                    span.SetLabel("State", item.State);
+                    span.SetLabel("ZipCode", item.PostalCode);
+                    span.SetLabel("Country", item.CountryCode);
+                    span.SetLabel("CountryName", item.CountryName);
+                    span.SetLabel("Latitude", item.Latitude);
+                    span.SetLabel("Longitude", item.Longitude);
+                    span.SetLabel("Address", $"{item.AddressLine1}{(!string.IsNullOrEmpty(item.AddressLine2) ? $" {item.AddressLine2} " : " ")}, {item.City}, {item.State} {item.PostalCode}");
+					APM.endSpan(span);
+                }
 				else
 					drow["IsValidAddress"] = 0;
 

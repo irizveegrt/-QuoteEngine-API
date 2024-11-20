@@ -344,6 +344,8 @@ namespace Domain.Model
     /// </summary>
     public class APM
     {
+        public static ITransaction getCurrentTransaction() => Elastic.Apm.Agent.Tracer.CurrentTransaction;
+
         /// <summary>
         /// Starts a new transaction with the specified name and type.
         /// </summary>

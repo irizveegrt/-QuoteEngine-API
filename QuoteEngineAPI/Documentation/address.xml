@@ -204,5 +204,30 @@
             The URL for the Service Availability.
             </value>
         </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.ElasticAPMConfig">
+            <summary>
+            Config class for Elastic APM
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.ServiceName">
+            <summary>
+            The name of the service to be tagged in Elastic, IE: QE-ServiceAvailability-API
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.SecretToken">
+            <summary>
+            Secret token for the APM Agent to use to authenticate
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.ServerUrl">
+            <summary>
+            Elastic endpoint URL for the APM Agent
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.Environment">
+            <summary>
+            UAT, Prod etc.
+            </summary>
+        </member>
     </members>
 </doc>
