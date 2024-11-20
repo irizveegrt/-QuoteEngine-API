@@ -1652,7 +1652,7 @@ namespace ServiceAvailabilityAPI.Services
                                 new PimSearch()
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "BROADBAND",
+                                    ProductFamily = "ACCESS",
                                     ProductType = "Professional Service",
                                     ProductGroup = "MANAGED SERVICE",
                                     AccessType = "ACCESS REMEDIATION",
@@ -1668,7 +1668,7 @@ namespace ServiceAvailabilityAPI.Services
                                 new PimSearch()
                                 {
                                     CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "BROADBAND",
+                                    ProductFamily = "ACCESS",
                                     ProductType = "EQUIPMENT",
                                     ProductGroup = "RENTAL",
                                     AccessType = "N/A",
@@ -1863,7 +1863,7 @@ namespace ServiceAvailabilityAPI.Services
                         new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = "BROADBAND",
+                            ProductFamily = "ACCESS",
                             ProductType = "Professional Service",
                             ProductGroup = "MANAGED SERVICE",
                             AccessType = "ACCESS REMEDIATION",
@@ -1879,7 +1879,7 @@ namespace ServiceAvailabilityAPI.Services
                         new PimSearch()
                         {
                             CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                            ProductFamily = "BROADBAND",
+                            ProductFamily = "ACCESS",
                             ProductType = "EQUIPMENT",
                             ProductGroup = "RENTAL",
                             AccessType = "N/A",
