@@ -1177,7 +1177,10 @@ namespace ServiceAvailabilityAPI.Repositories
 
             // Save Teleco.lec provider, if mapped.
             var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
-            if (providerMap != null) NIAddDataRow(providerMap);
+            if (!StringHelper.CompareString(niResponse.ProductCallType, "Broadband", ComparisonType.Equals))
+            {
+                if (providerMap != null) NIAddDataRow(providerMap);
+            }
 
             var foundProviders = new List<ProviderMappingDto>();
             foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
