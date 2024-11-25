@@ -85,7 +85,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 stopWatch.Start();
             }
         }
-
+       
         /// <summary>
         /// Asynchronously consumes a ServiceAvailabilityRequestEvent from the specified context and queries PIM and CMS APIs based on the product description.
         /// If the product matches specific descriptions (e.g., SMARTPHONE, BASICPHONE, TABLET, etc.), the QueryPIMApiForMobility method is called,
@@ -99,7 +99,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="Exception">Throws an unhandled exception in case of critical failures.</exception>       
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
-            var returnEventData = new ServiceAvailabilityResponseEvent();
+           var returnEventData = new ServiceAvailabilityResponseEvent();
             ITransaction transaction = APM.getTransaction("Mobility", ApiConstants.TypeRequest);
 
             try
@@ -119,6 +119,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 bool isQualified = true;
 
+                bool isGraniteUnmatched = context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase);
+                bool isGraniteUnmatchedRouterOrTablet = isGraniteUnmatched && (StringHelper.CompareString(context.Message.Product.ProductDesc, "Router", ComparisonType.Contains) ||
+                                                                               StringHelper.CompareString(context.Message.Product.ProductDesc, "Tablet", ComparisonType.Contains));
+
+
                 /*if (
                     (
                         StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", ComparisonType.Contains) ||
@@ -136,7 +141,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if ( isQualified )
                 {
-                    if (context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase))
+                    if (isGraniteUnmatched)
                     {
                         _pimResponse = await _pimService.QueryPIMApiForMobility_PlanOnly(context.Message.QuoteRequestLocationProductId, context.Message.Product);
                     }
@@ -164,12 +169,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
 
-                if (_pimResponse != null && !context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase) && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID)  &&
+                   (!isGraniteUnmatched || isGraniteUnmatchedRouterOrTablet))
                 {
-                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility( 
-                        quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId, 
+                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(
+                        quoteRequestLocationProductId:context.Message.QuoteRequestLocationProductId,
                         productDesc: context.Message.Product.ProductDesc.ToUpper(),
-                        conversionType: context.Message.Product.ConversionType ?? null);
+                        conversionType: context.Message.Product.ConversionType ?? null,
+                        accessType: context.Message.Product.AccessType);
                 }
             }
             catch (NullReferenceException ex)
@@ -198,7 +205,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 });
 
                 APM.endTransaction(transaction);
-            }
+             }
         }
 
         /// <summary>
