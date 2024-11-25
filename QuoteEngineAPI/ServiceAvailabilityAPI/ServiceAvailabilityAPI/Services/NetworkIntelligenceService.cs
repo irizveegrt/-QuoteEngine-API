@@ -1084,7 +1084,7 @@ namespace NetworkIntelligence.Services
 
                                 if (StringHelper.CompareString(details.GraniteVendor, "ATT", ComparisonType.Contains))
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details);
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details, isUpdateQuote: true);
 
                                     pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
                                         details.BusinessUnit,
@@ -1098,7 +1098,7 @@ namespace NetworkIntelligence.Services
                                 }
                                 else
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType);
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType, isUpdateQuote: true);
 
                                     pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
                                         details.BusinessUnit,
