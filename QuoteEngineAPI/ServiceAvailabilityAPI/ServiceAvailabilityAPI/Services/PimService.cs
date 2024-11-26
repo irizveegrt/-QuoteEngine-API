@@ -295,6 +295,13 @@ namespace ServiceAvailabilityAPI.Services
                         !string.IsNullOrEmpty(z.productAlias) &&
                         z.productAlias.Equals("Epik Wireline Access", StringComparison.InvariantCultureIgnoreCase)
                     );
+                    // If no Tenant Access on Request - Remove all Tenant Access
+                    if (!_pimSearchList.Any(x => StringHelper.CompareString(x.ProductDetail1, "Monthly Service", ComparisonType.Equals) && StringHelper.CompareString(x.ProductCodeDesc, "Tenant Access", ComparisonType.Equals)))
+                    {
+                        pimResponseData.RemoveAll(x => 
+                            StringHelper.CompareString(x.productCodeDesc, "TENANT ACCESS", ComparisonType.Equals)
+                        );
+                    }
 
                     #region Response Filter - DIA
                     if (productType == "DIA")
