@@ -1759,8 +1759,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID for which the CMS API is queried.</param>
         /// <param name="productDesc"> ProductDesc is Mobility ProductDesc from Quote </param>
         /// <param name="conversionType">The type of conversion for the data plan (either "New Install" or "Conversion").</param>
+        /// <param name="accessType">accessType is Mobility accessType from Quote </param>
         /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
-        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string productDesc, string conversionType)
+        public async Task<bool> QueryCmsApiForMobility(int quoteRequestLocationProductId, string productDesc, string conversionType, string accessType)
         {
             _logger.LogInformation("CMSService:QueryCmsApi Mobility ProductLocationID - {0}", quoteRequestLocationProductId);
             ISpan span = APM.getSpan("Mobility-CMS", "CMS");
@@ -1772,6 +1773,8 @@ namespace ServiceAvailabilityAPI.Services
 
             var product_billingType = string.Empty;
             var product_term = string.Empty;
+
+            var isGraniteUnmatchedAccessType = StringHelper.CompareString(accessType, "Granite Unmatched", ComparisonType.Equals);
 
             string VPP_ProductDesc = string.Empty;
             try
@@ -1848,22 +1851,39 @@ namespace ServiceAvailabilityAPI.Services
                         CmsApiRequest cmsRequestDataPlan = new CmsApiRequest();
                         CmsApiRequest cmsRequestEquipment = new CmsApiRequest();
 
+                        var isGraniteUmatchedRouter = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
+                            isGraniteUnmatchedAccessType;
+
+                        var isGraniteUmatchedTablet = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Tablet", ComparisonType.Equals) &&
+                            isGraniteUnmatchedAccessType;
+
                         #region Apply Request Filter: update from above db resultset
 
                         //Collect DataPlan
                         if (cmsProductDetailsDto.ProductDesc.Contains("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase)
-                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase))
+                            && cmsProductDetailsDto.ProductType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) ||
+                            isGraniteUmatchedRouter)
                         {
-                            Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
-                            var dataPlanUnit = dataPlanUnitAndValue.Item2;
-                            decimal dataPlanValue = dataPlanUnitAndValue.Item1;
+                            var dataPlanUnit = "";
+                            decimal dataPlanValue = 0;
+
+                            if (!isGraniteUmatchedRouter)
+                            {
+                                Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
+                                dataPlanUnit = dataPlanUnitAndValue.Item2;
+                                dataPlanValue = dataPlanUnitAndValue.Item1;
+                            }                           
 
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
-                            cmsRequestDataPlan.ProductElementType = "Individual Connection";
+                            cmsRequestDataPlan.ProductElementType = "Individual Connection"; 
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                            cmsRequestDataPlan.ContractType = "Quote Book";
+
+                            if (!isGraniteUmatchedRouter)
+                            {
+                                cmsRequestDataPlan.ContractType = "Quote Book";
+                            }                           
 
                             cmsRequestDataPlan.OrderType = null;
 
@@ -1880,14 +1900,21 @@ namespace ServiceAvailabilityAPI.Services
                             Tuple<decimal, string> dataPlanUnitAndValue = GetDatPlanValueAndUnit(cmsProductDetailsDto.DataPlan);
                             var dataPlanUnit = dataPlanUnitAndValue.Item2;
                             decimal dataPlanValue = dataPlanUnitAndValue.Item1;
-                            bool isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit);
+                            bool isBundle = false;
+                            if (!isGraniteUmatchedTablet)
+                            {
+                                isBundle = getIsBundle(cmsProductDetailsDto.VendorName, "Data", dataPlanValue, dataPlanUnit);
+                            }
 
                             cmsRequestDataPlan.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Data  OR 'Wireless Voice & Data'
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: Wireless Data has Cellular or M2M | Wireless Voice & Data has M2M
                             cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
-                            cmsRequestDataPlan.ContractType = "Quote Book";
+                            if (!isGraniteUmatchedTablet)
+                            {
+                                cmsRequestDataPlan.ContractType = "Quote Book";
+                            }
 
                             if (isBundle)
                             {
@@ -1932,7 +1959,12 @@ namespace ServiceAvailabilityAPI.Services
                         //Collect Equipment Device for Smartphone and Basic Phone
                         else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase)
                             && (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
-                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase)))
+                            || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase))
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc,"Router",ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ",""), "HotSpot", ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Modem", ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Tablet", ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ", ""), "SimCard", ComparisonType.Contains))
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
@@ -2017,13 +2049,15 @@ namespace ServiceAvailabilityAPI.Services
                                     if (item.request.ProductType.Equals("Wireless Broadband", StringComparison.InvariantCultureIgnoreCase))
                                     {
                                         singleItem = cmsApiResponseWrapperDataPlan.Data
-                                            .Where(x => 
-                                                !x.HasErrors && 
-                                                x.CallerQueryId == item.request.CallerQueryId &&
-                                                string.IsNullOrEmpty(x.BundleProductType) &&
-                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
-                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb
-                                        ).FirstOrDefault();
+                                           .Where(x =>
+                                               !x.HasErrors &&
+                                               x.CallerQueryId == item.request.CallerQueryId &&
+                                               ((string.IsNullOrEmpty(x.BundleProductType) &&
+                                               x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
+                                               x.UploadSpeedInKb == item.request.UploadSpeedInKb) ||
+                                               (StringHelper.CompareString(x.ProductName, "Granite Unmatched Router", ComparisonType.Equals) &&
+                                                isGraniteUnmatchedAccessType))
+                                       ).FirstOrDefault();
 
                                         if (singleItem != null)
                                         {
@@ -2051,7 +2085,11 @@ namespace ServiceAvailabilityAPI.Services
                                     else if (item.request.ProductAccessType.Equals("M2M/Iot", StringComparison.InvariantCultureIgnoreCase))//: is Data , will be only 'Wireless Data' 
                                     {
                                         //CostUnit: GB+ FIXED
-                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && string.IsNullOrEmpty(x.BundleProductType) && x.CostUnit.Equals("GB")).ToList();
+                                        var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && 
+                                        (string.IsNullOrEmpty(x.BundleProductType) && 
+                                        x.CostUnit.Equals("GB")) || 
+                                        (StringHelper.CompareString(x.ProductName, "Granite Unmatched Tablet", ComparisonType.Equals) &&
+                                         isGraniteUnmatchedAccessType)).ToList();
 
                                         if (item.request.VendorName.Equals("VPP"))
                                         {
@@ -2070,6 +2108,11 @@ namespace ServiceAvailabilityAPI.Services
                                         {
                                             singleItem.Cost = dataPlanValue * singleItem.Cost;
                                             dtoDataPlan.Add(singleItem);
+                                        }
+
+                                        if(isGraniteUnmatchedAccessType)
+                                        {
+                                            dtoDataPlan.Add(_lstItems.LastOrDefault());
                                         }
 
                                     }
@@ -2131,7 +2174,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     _logger.LogInformation("No CMS Product Details found [InternalService].[GetCMSDetailsByLocationProduct](" + quoteRequestLocationProductId + "), skipping...");
                     //update status- Final 
-                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCMSCostFound.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
                 }
             }
             catch (Exception ex)

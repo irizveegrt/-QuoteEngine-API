@@ -295,6 +295,13 @@ namespace ServiceAvailabilityAPI.Services
                         !string.IsNullOrEmpty(z.productAlias) &&
                         z.productAlias.Equals("Epik Wireline Access", StringComparison.InvariantCultureIgnoreCase)
                     );
+                    // If no Tenant Access on Request - Remove all Tenant Access
+                    if (!_pimSearchList.Any(x => StringHelper.CompareString(x.ProductDetail1, "Monthly Service", ComparisonType.Equals) && StringHelper.CompareString(x.ProductCodeDesc, "Tenant Access", ComparisonType.Equals)))
+                    {
+                        pimResponseData.RemoveAll(x => 
+                            StringHelper.CompareString(x.productCodeDesc, "TENANT ACCESS", ComparisonType.Equals)
+                        );
+                    }
 
                     #region Response Filter - DIA
                     if (productType == "DIA")
@@ -1411,12 +1418,13 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
         /// <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
+        /// /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
         /// <remarks>
         /// This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
         /// It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes = null)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes = null, bool isUpdateQuote = false)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1604,9 +1612,11 @@ namespace ServiceAvailabilityAPI.Services
                         });
 
                     //5: Edgeboot bundle
-                    AddEdgeBoot();
-                    AddGdn();
-
+                    if (!isUpdateQuote)
+                    {
+                        AddEdgeBoot();
+                        AddGdn();
+                    }
 
                     #region BB Bundles
                     void AddGdn()
@@ -1723,6 +1733,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
         /// </summary>
         /// <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
+        /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1731,7 +1742,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 3. Installation: Adds an installation if the term is month-to-month or less than 3 years.
         /// 4. Modem: Always adds a modem.
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, bool isUpdateQuote = false)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1822,7 +1833,7 @@ namespace ServiceAvailabilityAPI.Services
                         // ProductAlias = null : Filter in Response
                     });                
 
-                if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                if (!isUpdateQuote && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                 {
                     string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
 
@@ -1856,7 +1867,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //5: Edgeboot bundle
                 #region EdgeBoot Bundle : BB 
-                if (IsValidMNSService(item.ProductDesc))
+                if (!isUpdateQuote && IsValidMNSService(item.ProductDesc))
                 {
                     //5. Main Service (Default)
                     listPimSearch.Add(
@@ -2051,7 +2062,7 @@ namespace ServiceAvailabilityAPI.Services
                            ((StringHelper.CompareString(r.productAlias, "Tenant Broadband Access",ComparisonType.Equals) && StringHelper.CompareString(r.productDetail1,"MONTHLY SERVICE",ComparisonType.Equals)) ||
                            (!StringHelper.CompareString(r.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(r.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&                             
                             r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
-                           r.hasErrors == false
+                            r.hasErrors == false
                        ).FirstOrDefault();
 
                         // Remove other MRC
@@ -2071,7 +2082,7 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
-                                x.productType.ToUpper() == "SERVICE" &&                                
+                                x.productType.ToUpper() == "SERVICE" &&      
                                 ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
                                 (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals)))
                             );
