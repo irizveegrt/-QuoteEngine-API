@@ -2094,17 +2094,21 @@ namespace ServiceAvailabilityAPI.Services
 
                         // Step 1: Identify relevant speeds for "COX"
                         var relevantCoxRecords = pimResponseData
-                            .Where(item => StringHelper.CompareString(item.vendorName, "COX", ComparisonType.Equals) &&
-                                           StringHelper.CompareString(item.frequency, "Monthly", ComparisonType.Equals))
-                            .GroupBy(record => record.downloadSpeedInKbps)
-                            .Select(group => group.OrderBy(record => record.uploadSpeedInKbps).First())
-                            .ToList();
+                        .Where(item => 
+                            StringHelper.CompareString(item.vendorName, "COX", ComparisonType.Equals) &&
+                            StringHelper.CompareString(item.frequency, "Monthly", ComparisonType.Equals)
+                        ).GroupBy(record => record.downloadSpeedInKbps)
+                        .Select(group => group.OrderBy(record => record.uploadSpeedInKbps).First())
+                        .ToList();
+
 
                         // Step 2: Remove irrelevant speed records for "COX"
                         pimResponseData.RemoveAll(item =>
                             StringHelper.CompareString(item.vendorName, "COX", ComparisonType.Equals) &&
                             StringHelper.CompareString(item.frequency, "Monthly", ComparisonType.Equals) &&
-                            !relevantCoxRecords.Contains(item));
+                            !StringHelper.CompareString(item.productDetail2, "IP BLOCK", ComparisonType.Equals) &&
+                            !relevantCoxRecords.Contains(item)
+                        );
 
                         #endregion
 
