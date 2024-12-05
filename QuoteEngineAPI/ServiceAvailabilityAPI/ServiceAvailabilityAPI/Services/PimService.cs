@@ -1440,13 +1440,13 @@ namespace ServiceAvailabilityAPI.Services
                 string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc) ? item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries) : System.Array.Empty<string>();
 
                 string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision 
-            
+
                 //iterate by Vendor
                 foreach (var itemGrtVendor in grtVendors)
                 {
                     #region If Granite Grid : Do as Acces Type = FE TAIL
                     if (
-                        itemGrtVendor.Equals("Granite") && 
+                        itemGrtVendor.Equals("Granite") &&
                         (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper() || item.GraniteAccessType.ToUpper() == "GE Tail".ToUpper())
                     )
                     {
@@ -1611,119 +1611,122 @@ namespace ServiceAvailabilityAPI.Services
                             Country = item.Country
                         });
 
-                    //5: Edgeboot bundle
-                    if (!isUpdateQuote)
-                    {
-                        AddEdgeBoot();
-                        AddGdn();
-                    }
 
-                    #region BB Bundles
-                    void AddGdn()
+                    #endregion
+
+                } //end for loop
+
+                // Only Add MNS + Edgeboot Bundles once no matter how many vendors
+
+                //5: Edgeboot bundle
+                if (!isUpdateQuote)
+                {
+                    AddEdgeBoot();
+                    AddGdn();
+                }
+
+                #region BB Bundles
+                void AddGdn()
+                {
+                    if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        if (item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                        string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+
+                        listPimSearch.Add(
+                           new PimSearch()
+                           {
+                               CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                               ProductFamily = "Access",
+                               AccessType = "ACCESS REMEDIATION",
+                               ProductCodeDesc = item.ProductDesc.ToString() //E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao",
+                                                .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
+                                                .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? defaultProductDesc,
+                               ContractTerm = _term
+                           });
+
+                        if (!string.IsNullOrEmpty(item.ProductServiceLevelTier) && item.ProductServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
                         {
-                            string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
-
-                            listPimSearch.Add(
-                               new PimSearch()
-                               {
-                                   CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                   ProductFamily = "Access",
-                                   AccessType = "ACCESS REMEDIATION",
-                                   ProductCodeDesc = item.ProductDesc.ToString() //E.g. "productDesc": "Managed Network Services - Essentials||b9MD20000008yMamao",
-                                                    .Split(",", StringSplitOptions.TrimEntries).Where(x => IsValidMNSService(x)).FirstOrDefault()?
-                                                    .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? defaultProductDesc,
-                                   ContractTerm = _term
-                               });
-
-                            if (!string.IsNullOrEmpty(item.ProductServiceLevelTier) && item.ProductServiceLevelTier.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                listPimSearch.Add(new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}-MNS-Install", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "SERVICE",
-                                    AccessType = "FE TAIL",
-                                    ProductDesc = "DIA",
-                                    ProductCodeDesc = "ACTIVATION",
-                                    ProductDetail1 = "SERVICE ACTIVATION",
-                                    ContractTerm = "3 YR"
-                                });
-                            }                            
-                        }
-                    }
-                    void AddEdgeBoot()
-                    {
-                        if (IsValidMNSService(item.ProductDesc))
-                        {
-                            //5. Main Service (Default)
-                            listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "Professional Service",
-                                    ProductGroup = "MANAGED SERVICE",
-                                    AccessType = "ACCESS REMEDIATION",
-                                    ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "MANAGED SERVICES",
-                                    ProductCodeDesc = "EDGEBOOT",
-                                    ContractTerm = "3 YR",
-                                    Country = item.Country
-                                });
-
-                            //6. Equipment (Default)
-                            listPimSearch.Add(
-                                new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "EQUIPMENT",
-                                    ProductGroup = "RENTAL",
-                                    AccessType = "N/A",
-                                    ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "DEVICE",
-                                    ProductCode = "EDGEBOOT",
-                                    Country = item.Country
-                                });
-
-                            // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd
                             listPimSearch.Add(new PimSearch()
                             {
+                                CallerQueryId = string.Format("{0}-{1}-MNS-Install", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "SERVICE",
+                                AccessType = "FE TAIL",
+                                ProductDesc = "DIA",
+                                ProductCodeDesc = "ACTIVATION",
+                                ProductDetail1 = "SERVICE ACTIVATION",
+                                ContractTerm = "3 YR"
+                            });
+                        }
+                    }
+                }
+                void AddEdgeBoot()
+                {
+                    if (IsValidMNSService(item.ProductDesc))
+                    {
+                        //5. Main Service (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
                                 CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                ProductFamily = "Access",
+                                ProductFamily = "ACCESS",
                                 ProductType = "Professional Service",
                                 ProductGroup = "MANAGED SERVICE",
                                 AccessType = "ACCESS REMEDIATION",
                                 ProductDesc = "Managed PDU",
                                 ProductDetail1 = "MANAGED SERVICES",
-                                ProductCodeDesc = "EDGEBOOT PORT",
+                                ProductCodeDesc = "EDGEBOOT",
                                 ContractTerm = "3 YR",
                                 Country = item.Country
                             });
 
-                            //8. Edgeboot Plus - ProductDesc => Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||5||a9MKQ0000008um62AA  
-                            if (AddEdgebootPlus(item.ProductDesc))
+                        //6. Equipment (Default)
+                        listPimSearch.Add(
+                            new PimSearch()
                             {
-                                listPimSearch.Add(new PimSearch()
-                                {
-                                    CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
-                                    ProductFamily = "ACCESS",
-                                    ProductType = "EQUIPMENT",
-                                    ProductGroup = "RENTAL",
-                                    AccessType = "N/A",
-                                    ProductDesc = "Managed PDU",
-                                    ProductDetail1 = "DEVICE",
-                                    ProductCodeDesc = "EDGEBOOT+"
-                                });
-                            }
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE",
+                                ProductCode = "EDGEBOOT",
+                                Country = item.Country
+                            });
+
+                        // 7. Port Service (Default) : ProductDesc : Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||2||a126378yasd
+                        listPimSearch.Add(new PimSearch()
+                        {
+                            CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                            ProductFamily = "Access",
+                            ProductType = "Professional Service",
+                            ProductGroup = "MANAGED SERVICE",
+                            AccessType = "ACCESS REMEDIATION",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "MANAGED SERVICES",
+                            ProductCodeDesc = "EDGEBOOT PORT",
+                            ContractTerm = "3 YR",
+                            Country = item.Country
+                        });
+
+                        //8. Edgeboot Plus - ProductDesc => Managed Network Services - Essentials||Qty||ID = Managed Network Services - Essentials||5||a9MKQ0000008um62AA  
+                        if (AddEdgebootPlus(item.ProductDesc))
+                        {
+                            listPimSearch.Add(new PimSearch()
+                            {
+                                CallerQueryId = string.Format("{0}-{1}", item.PartnerResponseLocationProductID.ToString(), (++countPimCall)),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                AccessType = "N/A",
+                                ProductDesc = "Managed PDU",
+                                ProductDetail1 = "DEVICE",
+                                ProductCodeDesc = "EDGEBOOT+"
+                            });
                         }
-                    }                  
-                    #endregion
-
-                } //end for loop
-
+                    }
+                }
             });
 
             return listPimSearch;
@@ -2357,8 +2360,7 @@ namespace ServiceAvailabilityAPI.Services
                         var _edgeBootProductID = _edgeBootProductDesc?.ToString().Split("||", StringSplitOptions.TrimEntries).LastOrDefault();
                         _edgeBootList.ForEach(i => i.externalQuoteLocationProductID = _edgeBootProductID);
 
-                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
-                        var _edgeBootGroupByPT = _edgeBootList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        List<PimProduct> _edgeBootGroupByPT = _edgeBootGroupByPT = _edgeBootList.OrderBy(e => e.productType).ToList();
                         var _remove = _edgeBootList.Except(_edgeBootGroupByPT.ToList());
                         foreach (var item in _remove)
                             pimResponseData.RemoveAll(s => s.productDesc != null && s.productDesc.ToUpper() == "MANAGED PDU" && s.callerQueryId == item.callerQueryId);
@@ -2394,8 +2396,7 @@ namespace ServiceAvailabilityAPI.Services
                         _gdnList.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
                         _installArray.ForEach(i => i.externalQuoteLocationProductID = _gdnProductID);
 
-                        //Additional: when multiple vendor exists then edgeboots: Mainline and Equipement will be duplicates. Remove duplicates
-                        var _gdnByPT = _gdnList.GroupBy(e => e.productType).Select(x => x.FirstOrDefault()).ToList();
+                        var _gdnByPT = _gdnList.OrderBy(e => e.productType).ToList();
                         var _remove = _gdnList.Except(_gdnByPT.ToList());
                         foreach (var item in _remove)
                             pimResponseData.RemoveAll(s => s.productCodeDesc != null && s.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase) && s.callerQueryId == item.callerQueryId);
