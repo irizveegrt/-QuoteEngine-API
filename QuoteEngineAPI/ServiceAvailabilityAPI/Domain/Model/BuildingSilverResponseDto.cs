@@ -287,7 +287,7 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the Custom Pricing Zone (Service Level Tier in PIM).
         /// </summary>
-        public string customPricingZone { get; set; }
+        public string customPricingZone { get; set; }        
     }
 
     /// <summary>
@@ -299,6 +299,11 @@ namespace ServiceAvailabilityAPI.Models
         /// Gets or sets the custom products.
         /// </summary>
         public string customproducts { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Locations Type of Grid Details.
+        /// </summary>
+        public string locationstype { get; set; }
     }
 
     /// <summary>

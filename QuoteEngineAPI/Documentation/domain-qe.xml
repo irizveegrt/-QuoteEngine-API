@@ -1551,6 +1551,11 @@
             The tier related to Grid BB quotes - Tier 1 or Tier 2 to use when querying PIM
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product_DB.ProductClass">
+            <summary>
+            Grid Type - Proper or Expansion
+            </summary>
+        </member>
         <member name="T:DomainQE.Repositories.QuoteRepository">
             <summary>
             Represents the QuoteRepository class which is responsible for managing the quotes in the database.

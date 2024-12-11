@@ -303,5 +303,10 @@ namespace DomainQE.Models
         /// The tier related to Grid BB quotes - Tier 1 or Tier 2 to use when querying PIM
         /// </summary>
         public string GridLevelTier { get; set; }
+
+        /// <summary>
+        /// Grid Type - Proper or Expansion
+        /// </summary>
+        public string ProductClass { get; set; }
     }
 }
