@@ -238,7 +238,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 item.product.ProductType.ToUpper() == "POTS" ||
                                 (!string.IsNullOrEmpty(item.product.ProductFamily) && item.product.ProductFamily.ToUpper() == "VOIP") ||
                                 item.product.ProductType.ToUpper() == "MOBILITY" || 
-                                item.product.ProductType.ToUpper() == "EDGEBOOT"
+                                item.product.ProductType.ToUpper() == "EDGEBOOT"                                
                                 )
                             {
                                 hasAddressSkipProduct = true;
@@ -856,6 +856,33 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.EdgeBootQueue));
                                 await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishEdgeboot);
+                                await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                            }
+                        }
+                        #endregion
+
+                        //2.11 Add Filter to get Managed Starlink
+                        #region Managed Starlink Process
+                        var quoteServicableDbContext_Starlink = quoteServicableDbContext.Where(p => p.product.ProductType?.ToUpper() == "MANAGED STARLINK" || 
+                                                                                                    p.product.ProductFamily?.ToUpper() == "MANAGED STARLINK")
+                            .ToList<QuoteServicableDB>();
+
+                        if (quoteServicableDbContext_Starlink != null && quoteServicableDbContext_Starlink.Count >= 1)
+                        {
+                            foreach (var item in quoteServicableDbContext_Starlink)
+                            {
+                                ServiceAvailabilityRequestEvent _objPublishManagedStarlink = new()
+                                {
+                                    QuoteRequestId = item.QuoteRequestID,
+                                    CompanyID = item.CompanyID,
+                                    QuoteBusinessUnit = item.QuoteBusinessUnit,
+                                    QuoteRequestLocationId = item.location.QuoteRequestLocationID,
+                                    QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+                                    Product = item.product
+                                };
+
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ManagedStarlinkQueue));
+                                await provider.Send<ServiceAvailabilityRequestEvent>(_objPublishManagedStarlink);
                                 await _repository.UpdateQuoteStatus(item.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                             }
                         }

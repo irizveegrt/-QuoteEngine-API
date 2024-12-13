@@ -163,7 +163,7 @@ namespace QuoteEngineAPI.Controllers
         async public Task<IActionResult> SubmitQuote(QuoteRequest request)
         {
             var resultMessage = new QuoteRequestResult();
-
+            
             try
             {
                 _logger.LogInformation("Quote Request Received {0}", System.Text.Json.JsonSerializer.Serialize(request));
@@ -792,6 +792,7 @@ namespace QuoteEngineAPI.Controllers
                         QuoteRequestStatus = o.QuoteRequestStatus,
                         ExternalQuoteID = o.ExternalQuoteID.ToString(),
                         AddressValidation = o.AddressValidation,
+                        //AdditionalDataPlanQty = o.AdditionalDataPlanQty,
                         QuoteRequestLocationID = o.QuoteRequestLocationID.ToString(),
                         StandardizedAddress = o.StandardizedAddress,
                         StandardizedAddress2 = o.StandardizedAddress2,
