@@ -29169,7 +29169,7 @@
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForManagedStarlink(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
-            Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
+            Used for Managed Starlink
             </summary>
             <param name="quoteBusinessUnit">Standard or Wholesale</param>
             <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>

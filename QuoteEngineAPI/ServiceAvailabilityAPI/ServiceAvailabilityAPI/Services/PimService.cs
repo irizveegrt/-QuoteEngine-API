@@ -8884,9 +8884,7 @@ namespace ServiceAvailabilityAPI.Services
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
 
                 var _term = product.Term.ToLower().Contains("mtm") ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
-
-                var isEnterpriseKit = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals);
-
+                               
                 #region PIM Requests
 
                 // Main Service.
@@ -8910,7 +8908,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     _pimSearchList.Add(new PimSearch()
                     {
-                        CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "ADDITIONAL-DATA-SERVICE", (++countPimCall)),
+                        CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "ADDITIONAL-DATA-PLAN", (++countPimCall)),
                         ProductFamily = "ACCESS",
                         ProductType = "PROFESSIONAL SERVICE",
                         ProductGroup = "MANAGED SERVICE",
@@ -8925,21 +8923,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //The requested plan size is divided by 50 to calculate the number of 50 GB plans. Any additional data plans are incremented in 50 GB increments.                    
                     additionalDataPlansQuantity = (int.TryParse(new string(product.SecondarySIM.Split('-')[1].Trim().TakeWhile(char.IsDigit).ToArray()), out int result) ? result : 0) / 50;
-                }
-
-                // Installation Kit type.
-                _pimSearchList.Add(new PimSearch()
-                {
-                    CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "INSTALL-KIT", (++countPimCall)),
-                    ProductFamily = "ACCESS",
-                    ProductType = "EQUIPMENT",
-                    ProductGroup = "PURCHASED",
-                    AccessType = "N/A",
-                    ProductDesc = "UNIVERSAL",
-                    ProductCode = isEnterpriseKit ? "STARLINK-ENT-KIT" : "STARLINK-HPERF-KIT",
-                    ProductCodeDesc = isEnterpriseKit ? "Starlink Enterprise Kit" : "Starlink HPERF Kit",
-                    ProductAlias = isEnterpriseKit ? "Enterprise Kit" : "HPERF Kit"
-                });
+                }               
 
                 // Activation Details
                 _pimSearchList.Add(
@@ -8966,10 +8950,8 @@ namespace ServiceAvailabilityAPI.Services
                              ProductType = "EQUIPMENT",
                              ProductGroup = "RENTAL",
                              AccessType = "N/A",
-                             ProductDesc = "MANAGED PDU",
                              ProductDetail1 = "DEVICE",
-                             ProductCodeDesc = isEnterpriseKit ? "Starlink ENT BUNDLE" : "Starlink HPERF BUNDLE",
-                             ProductCode = isEnterpriseKit ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
+                             ProductCode = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals) ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
                          });
 
                 #endregion
@@ -8992,7 +8974,9 @@ namespace ServiceAvailabilityAPI.Services
                     #region Zero out charges of Edgeboot records. 
 
                     var edgebootRecords = pimResponseData.Where(item =>
-                                       StringHelper.CompareString(item.productDesc, "MANAGED PDU", ComparisonType.Equals)).ToList();
+                                       StringHelper.CompareString(item.productDetail1, "DEVICE", ComparisonType.Equals) &&
+                                       StringHelper.CompareString(item.productDesc, "ROUTER", ComparisonType.Equals) &&
+                                       StringHelper.CompareString(item.productCodeDesc, "edgebootPro Bundle", ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {
