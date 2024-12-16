@@ -7596,6 +7596,66 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
             <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         </member>
+        <member name="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer">
+            <summary>
+            ManagedStarlinkEventServiceConsumer class is responsible for consuming a ServiceAvailabilityRequestEvent and queries PIM and CMS APIs based on the product description.
+            It then publishes a ServiceAvailabilityResponseEvent to the ServiceResponseQueue and responds with a MessageAccepted event.
+            The class also handles awakening and checking the health of downstream APIs.
+            </summary>
+            <remarks>
+            The ManagedStarlinkEventServiceConsumer class implements the IConsumer interface for consuming ServiceAvailabilityRequestEvent messages.
+            It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations. 
+            Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer"/> class.
+            </summary>
+            <param name="config">An instance of <see cref="T:Microsoft.Extensions.Options.IOptionsMonitor`1"/> for accessing the current <see cref="T:Domain.Configuration.ServerConfiguration"/> values.</param>
+            <param name="sendEndpointProvider">An instance of <see cref="T:MassTransit.ISendEndpointProvider"/> for sending messages to message endpoints.</param>
+            <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer"/> class.</param>
+            <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
+            <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>       
+            <param name="quoteRepository">Quote Repo for updating Quote Status</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
+            <summary>
+            Asynchronously consumes a ServiceAvailabilityRequestEvent from the specified context and queries PIM API based on the product description.
+            After retrieving the API response, publishes a ServiceAvailabilityResponseEvent to the ServiceResponseQueue and responds
+            with a MessageAccepted event.
+            </summary>
+            <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer})">
+            <summary>
+            Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+            </summary>
+            <param name="_logger">An ILogger instance for logging information related to ManagedStarlinkEventServiceConsumer.</param>
+            <remarks>
+            This function serves to keep the downstream APIs alive and check their health regularly.
+            If the last call timestamp is not set, it calls the health checking API.
+            If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer})">
+            <summary>
+            Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+            </summary>
+            <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+            <remarks>
+            This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+            For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+            If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+            If not, it logs an error message with the respective dependency details.
+            In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+            <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
+        </member>
         <member name="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer">
             <summary>
             MobilityEventServiceConsumer class is responsible for consuming a ServiceAvailabilityRequestEvent and queries PIM and CMS APIs based on the product description.
@@ -29106,6 +29166,15 @@
             </summary>
             <param name="productDescription">A string containing the product description and IP quantity.</param>
             <returns>True if the product is a valid Managed Network Service and meet the IP quantity; otherwise, false.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForManagedStarlink(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
+            </summary>
+            <param name="quoteBusinessUnit">Standard or Wholesale</param>
+            <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
+            <param name="product">Contains the Product information for the given location</param>
+            <returns></returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Services.POTSService">
             <summary>
