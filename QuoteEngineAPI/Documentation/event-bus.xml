@@ -139,6 +139,11 @@
             Represents the name for the Connect Base Mapping queue in Rabbit MQ
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.ManagedStarlinkQueue">
+            <summary>
+            Represents the name for the Managed Starlink queue in Rabbit MQ
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.AddressStandardizeEventList">
             <summary>
             Represents a list of AddressStandardizeEvent objects for integration events. This class is derived from the IntegrationBaseEvent class.

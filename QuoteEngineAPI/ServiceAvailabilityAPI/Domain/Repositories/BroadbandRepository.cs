@@ -939,8 +939,11 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["LataName"] = bsResult.lata;
 
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
-                row["Provider"] = bsResult.provider;
-                row["CustomProduct"] = providerMap.CustomProducts;
+                row["Provider"] = bsResult.provider;                
+                row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") && 
+                                       (StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals) ||
+                                        StringHelper.CompareString(bsResult.customField.locationstype, "Proper", ComparisonType.Equals))
+                                       ? bsResult.customField.locationstype : providerMap.CustomProducts;
 
                 row["NPA"] = bsResult.npa;
                 row["NXX"] = bsResult.nxx;
@@ -969,7 +972,17 @@ namespace ServiceAvailabilityAPI.Repositories
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
                     bsResult.accessMediums != null &&
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                ).FirstOrDefault();
+                ).FirstOrDefault();               
+
+                if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", ComparisonType.Equals))
+                {
+                    bsProviderMap = providerMapping.Where(p =>
+                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
+                    bsResult.accessMediums != null &&
+                    p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower() &&
+                    p.CustomProducts?.ToLower() == bsResult.customField.locationstype?.ToLower() 
+                    ).FirstOrDefault();
+                }
 
                 if (bsProviderMap == null)
                 {

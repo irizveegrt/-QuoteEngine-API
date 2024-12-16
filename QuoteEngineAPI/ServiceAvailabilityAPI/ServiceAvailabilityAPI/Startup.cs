@@ -253,6 +253,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<ManagedStarlinkEventServiceConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
                 #endregion
 
 
@@ -366,6 +371,12 @@ namespace ServiceAvailabilityAPI
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<ConnectBaseMappingConsumer>(ctx);
+                    });
+                    cfg.ReceiveEndpoint(EventBusConstants.ManagedStarlinkQueue, c =>
+                    {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<ManagedStarlinkEventServiceConsumer>(ctx);
                     });
                 });
                 

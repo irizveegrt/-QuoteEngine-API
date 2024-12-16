@@ -257,6 +257,7 @@ namespace ServiceAvailabilityAPI.Repositories
                             RouterPartNumber = item.RouterPartNumber,
                             RouterModel = item.RouterModel,
                             GridLevelTier = item.GridLevelTier,
+                            ProductClass  = item.ProductClass
                         }
                     };
 

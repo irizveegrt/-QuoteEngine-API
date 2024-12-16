@@ -686,7 +686,7 @@ namespace ServiceAvailabilityAPI.Services
                             ContractTerm = string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                             DownloadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed),// : is in Kbps,
                             UploadSpeedInKbps = Convert.ToDecimal(item.GraniteSpeed) // : is in Kbps
-
+                            
                         });
 
                         //2. DIA IP Block : Case where Granite Grid then use AcessType(FE Tail or GE Tail)
@@ -1121,7 +1121,7 @@ namespace ServiceAvailabilityAPI.Services
                         new SqlMetaData("CostCode",  SqlDbType.VarChar,50),
                         new SqlMetaData("BBIsAdditionalSpeed",  SqlDbType.Bit),
 
-                        new SqlMetaData("MCU_Utilities_ID",  SqlDbType.Int)
+                        new SqlMetaData("MCU_Utilities_ID",  SqlDbType.Int)                     
                 };
 
                 foreach (PimProduct pp in pimProducts)
@@ -1195,7 +1195,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(record.GetOrdinal("mcu_utilities_id"),
                          (quoteBusinessUnit.Equals("wholesale", StringComparison.InvariantCultureIgnoreCase) ? pp.whsl_utilities_id
-                          : pp.std_utilities_id == null ? null : pp.std_utilities_id));
+                          : pp.std_utilities_id == null ? null : pp.std_utilities_id));                   
 
                     dataTable.Add(record);
                 }
@@ -3069,7 +3069,12 @@ namespace ServiceAvailabilityAPI.Services
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
-            }                   
+            }
+
+            if (StringHelper.CompareString(productAlias, "Grid", ComparisonType.Contains))
+            {
+                monthlyRecord.ProductAlias = productAlias;
+            }
 
             if (!string.IsNullOrEmpty(providerName) && (providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ||
                 providerName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase)))
@@ -3230,6 +3235,12 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
 
+                    string GetProductAlias(string productClass)
+                    {
+                        return StringHelper.CompareString(productClass, "Proper", ComparisonType.Equals) ? "Grid" :
+                               StringHelper.CompareString(productClass, "Expansion", ComparisonType.Contains) ? "Grid Expansion" : "";
+                    }
+
                     //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
                     item.GraniteAccessType = "GE TAIL";
 
@@ -3257,7 +3268,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ?
                                 product.GridLevelTier 
                                 : 
-                                ""
+                                "",
+                            productAlias: GetProductAlias(product.ProductClass)                           
                         )
                     );
 
@@ -8733,9 +8745,9 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "SERVICE ACTIVATION",
                         ContractTerm = "3 YR"
                     });
-                }               
+                }
 
-                
+
 
                 #endregion
 
@@ -8862,6 +8874,240 @@ namespace ServiceAvailabilityAPI.Services
             return false; 
         }
 
+        /// <summary>
+        /// Used for Managed Starlink
+        /// </summary>
+        /// <param name="quoteBusinessUnit">Standard or Wholesale</param>
+        /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
+        /// <param name="product">Contains the Product information for the given location</param>
+        /// <returns></returns>
+        public async Task<PimResponse> QueryPIMApiForManagedStarlink(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product, string companyId = "")
+        {
+            _logger.LogInformation("PimService.QueryPIMApiForManagedStarlink {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
+            ISpan span = APM.getSpan("ManagedStarlink-PIM", "PIM");
+
+            List<PimSearch> _pimSearchList = new();
+            PimResponse _pimResponse = null;
+            int countPimCall = 0;
+            int additionalDataPlansQuantity = 0;
+
+            try
+            {
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+
+                var _term = product.Term.ToLower().Contains("mtm") ? product.Term.ToUpper() : string.Concat(product.Term.Trim(), " YR");
+
+                var isEnterpriseKit = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals);
+
+                #region PIM Requests
+
+                // Main Service.
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "MAIN-SERVICE", (++countPimCall)),
+                    ProductFamily = "ACCESS",
+                    ProductType = "PROFESSIONAL SERVICE",
+                    ProductGroup = "MANAGED SERVICE",
+                    AccessType = "ACCESS REMEDIATION",
+                    ProductDesc = "MANAGED ACCESS",
+                    ProductDetail1 = "MANAGED SERVICES",
+                    ProductCode = "STARLINK-001",
+                    ProductCodeDesc = "Managed Starlink",
+                    ServiceLevelTier = StringHelper.CompareString(product.MobilityPlan.Replace(" ", ""), "Starlink-500GB", ComparisonType.Equals) ? "Primary" : "Backup",
+                    ContractTerm = _term
+                });
+
+                // Additional Data Plan.
+                if (!string.IsNullOrEmpty(product.SecondarySIM))
+                {
+                    _pimSearchList.Add(new PimSearch()
+                    {
+                        CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "ADDITIONAL-DATA-SERVICE", (++countPimCall)),
+                        ProductFamily = "ACCESS",
+                        ProductType = "PROFESSIONAL SERVICE",
+                        ProductGroup = "MANAGED SERVICE",
+                        AccessType = "ACCESS REMEDIATION",
+                        ProductDesc = "MANAGED ACCESS",
+                        ProductDetail1 = "USAGE",
+                        ProductCode = "STARLINKDATA-001",
+                        ProductCodeDesc = "Starlink Additional Data Plan",
+                        ServiceLevelTier = "Backup",
+                        ContractTerm = _term
+                    });
+
+                    //The requested plan size is divided by 50 to calculate the number of 50 GB plans. Any additional data plans are incremented in 50 GB increments.                    
+                    additionalDataPlansQuantity = (int.TryParse(new string(product.SecondarySIM.Split('-')[1].Trim().TakeWhile(char.IsDigit).ToArray()), out int result) ? result : 0) / 50;
+                }
+
+                // Installation Kit type.
+                _pimSearchList.Add(new PimSearch()
+                {
+                    CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "INSTALL-KIT", (++countPimCall)),
+                    ProductFamily = "ACCESS",
+                    ProductType = "EQUIPMENT",
+                    ProductGroup = "PURCHASED",
+                    AccessType = "N/A",
+                    ProductDesc = "UNIVERSAL",
+                    ProductCode = isEnterpriseKit ? "STARLINK-ENT-KIT" : "STARLINK-HPERF-KIT",
+                    ProductCodeDesc = isEnterpriseKit ? "Starlink Enterprise Kit" : "Starlink HPERF Kit",
+                    ProductAlias = isEnterpriseKit ? "Enterprise Kit" : "HPERF Kit"
+                });
+
+                // Activation Details
+                _pimSearchList.Add(
+                          new PimSearch()
+                          {
+                              CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "ACTIVATION", (++countPimCall)),
+                              ProductFamily = "ACCESS",
+                              ProductType = "PROFESSIONAL SERVICE",
+                              ProductGroup = "MANAGED SERVICE",
+                              AccessType = "ACCESS REMEDIATION",
+                              ProductDesc = "MANAGED ACCESS",
+                              ProductDetail1 = "INSTALLATION",
+                              ProductCodeDesc = "Starlink Activation",
+                              ProductCode = "STARLINKACT-001",
+                              ContractTerm = _term
+                          });
+
+                // Edgeboot Device & Service Bundle Details
+                _pimSearchList.Add(
+                         new PimSearch()
+                         {
+                             CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "EDGEBOOT-DEVICE-AND-SERVICE", (++countPimCall)),
+                             ProductFamily = "ACCESS",
+                             ProductType = "EQUIPMENT",
+                             ProductGroup = "RENTAL",
+                             AccessType = "N/A",
+                             ProductDesc = "MANAGED PDU",
+                             ProductDetail1 = "DEVICE",
+                             ProductCodeDesc = isEnterpriseKit ? "Starlink ENT BUNDLE" : "Starlink HPERF BUNDLE",
+                             ProductCode = isEnterpriseKit ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
+                         });
+
+                #endregion
+
+                #region Get RequestID
+                List<int> _quoteRequestLocationProductIDs = _pimSearchList.Select(i => int.Parse(i.CallerQueryId.Split('-')[0])).ToList();
+
+                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(_quoteRequestLocationProductIDs, Convert.ToInt32(InternalSourceType.PIM));
+                #endregion
+
+                _pimResponse = await ConnectPIMApi(_pimSearchList);
+                _logger.LogInformation("Received PIM Response ManagedStarlink");
+
+                #region Process For Response
+
+                if (_pimResponse.status == "success")
+                {
+                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    #region Zero out charges of Edgeboot records. 
+
+                    var edgebootRecords = pimResponseData.Where(item =>
+                                       StringHelper.CompareString(item.productDesc, "MANAGED PDU", ComparisonType.Equals)).ToList();
+
+                    if (edgebootRecords.Any())
+                    {
+                        foreach (var item in edgebootRecords)
+                        {
+                            if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                            {
+                                item.price = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                            {
+                                item.price_wholesale = 0;
+                            }
+
+                            if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                            {
+                                item.price_Channel_Rate = 0;
+                            }
+
+                        }
+                    }
+
+
+                    #endregion       
+
+                    #region Calculate Additional Data Plans Cost. 
+
+                    if (additionalDataPlansQuantity > 1)
+                    {
+                        var additionalDataPlanRecord = pimResponseData.Where(item =>
+                                           StringHelper.CompareString(item.productCode, "STARLINKDATA-001", ComparisonType.Equals) &&
+                                           StringHelper.CompareString(item.productDetail1, "USAGE", ComparisonType.Equals) &&
+                                           StringHelper.CompareString(item.productCodeDesc, "Starlink Additional Data Plan", ComparisonType.Equals)).ToList();
+
+                        if (additionalDataPlanRecord.Any())
+                        {
+                            foreach (var item in additionalDataPlanRecord)
+                            {
+                                if (HelperClass.NotNull(item.price) && item.price.Value > 0)
+                                {
+                                    item.price = item.price * additionalDataPlansQuantity;
+                                }
+
+                                if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
+                                {
+                                    item.price_wholesale = item.price_wholesale * additionalDataPlansQuantity;
+                                }
+
+                                if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
+                                {
+                                    item.price_Channel_Rate = item.price_Channel_Rate * additionalDataPlansQuantity;
+                                }
+
+                            }
+                        }
+                    }
+
+
+                    #endregion     
+
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
+                                       RequestDbId,
+                                       GetPIMDetailResponseParameter(quoteBusinessUnit: string.Empty, quoteRequestLocationProductId, pimResponseData.ToList(), null, HasPartnerResponse: false)
+                                       );
+
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
+
+                }
+                else
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                    _pimResponse = null;
+                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(RequestDbId, null, "Bad Request Error : " + product.ProductDesc);
+
+                }
+                #endregion
+
+            }
+            catch (NullReferenceException ex)
+            {
+                APM.spanCaptureException(span, ex);
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (2b5b0b63-b6a4-47f4-b684-dc12f1f5a3ba) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+
+            }
+            catch (Exception ex)
+            {
+                APM.spanCaptureException(span, ex);
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ErrorPIM.ToString());
+                _logger.LogError($"{LoggingUtils.GetCallerName()} (472f5e66-3a7e-4bc7-b2f5-0d3cf1d9ea2a) Exception: {ex.Message}");
+
+            }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
+            return _pimResponse;
+        }
+
 
     }
+
+    
 }

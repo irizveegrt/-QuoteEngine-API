@@ -2829,6 +2829,11 @@
             Gets or sets the custom products.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.locationstype">
+            <summary>
+            Gets or sets the Locations Type of Grid Details.
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
             <summary>
             Represents a service speed list in the Building Silver API response.
