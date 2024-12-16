@@ -3069,7 +3069,12 @@ namespace ServiceAvailabilityAPI.Services
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
-            }                   
+            }
+
+            if (StringHelper.CompareString(productAlias, "Grid", ComparisonType.Contains))
+            {
+                monthlyRecord.ProductAlias = productAlias;
+            }
 
             if (!string.IsNullOrEmpty(providerName) && (providerName.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase) ||
                 providerName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase)))
@@ -3230,6 +3235,12 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
 
+                    string GetProductAlias(string productClass)
+                    {
+                        return StringHelper.CompareString(productClass, "Proper", ComparisonType.Equals) ? "Grid" :
+                               StringHelper.CompareString(productClass, "Expansion", ComparisonType.Contains) ? "Grid Expansion" : "";
+                    }
+
                     //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
                     item.GraniteAccessType = "GE TAIL";
 
@@ -3257,7 +3268,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ?
                                 product.GridLevelTier 
                                 : 
-                                ""
+                                "",
+                            productAlias: GetProductAlias(product.ProductClass)                           
                         )
                     );
 
