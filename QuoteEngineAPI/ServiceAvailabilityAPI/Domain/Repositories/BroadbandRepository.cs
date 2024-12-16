@@ -967,13 +967,35 @@ namespace ServiceAvailabilityAPI.Repositories
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in bsResponse.Body.results)
             {
+                ProviderMappingDto foundVendor = providerMapping.Where(p =>
+                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
+                ).FirstOrDefault();
 
-                var bsProviderMap = providerMapping.Where(p => 
+                ProviderMappingDto foundProduct = null;
+
+                if (foundVendor != null)
+                {
+                    if (foundVendor.EbondedCarrier)
+                    {
+                        foundProduct = foundVendor;
+                    }
+                    else
+                    {
+                        foundProduct = providerMapping.Where(p =>
+                            p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
+                            bsResult.accessMediums != null &&
+                            p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
+                        ).FirstOrDefault();
+                    }
+                }
+
+                /*var bsProviderMap = providerMapping.Where(p => 
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
                     bsResult.accessMediums != null &&
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                ).FirstOrDefault();               
+                ).FirstOrDefault();*/
 
+                if (foundProduct == null)
                 if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", ComparisonType.Equals))
                 {
                     bsProviderMap = providerMapping.Where(p =>
@@ -990,7 +1012,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 }
 
                 if (
-                    bsProviderMap.ProviderName.Equals("Metronet", StringComparison.InvariantCultureIgnoreCase) &&
+                    foundProduct.ProviderName.Equals("Metronet", StringComparison.InvariantCultureIgnoreCase) &&
                     !string.IsNullOrEmpty(bsResult.customPricingZone) &&
                     bsResult.customPricingZone.Contains("Pricing Tier", StringComparison.InvariantCultureIgnoreCase)
                 )
@@ -1024,7 +1046,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                BSAddDataRow(bsProviderMap, bsResult);
+                BSAddDataRow(foundProduct, bsResult);
 
                 //Mark exists of GRANITE TELECOMMUNICATIONS LLC
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")

@@ -61,5 +61,7 @@
         /// The custom products in the Granite system.
         /// </value>
         public string CustomProducts { get; set; }
+
+        public bool EbondedCarrier { get; set; }
     }
 }

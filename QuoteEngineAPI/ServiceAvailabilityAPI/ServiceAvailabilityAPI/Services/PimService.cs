@@ -2626,7 +2626,8 @@ namespace ServiceAvailabilityAPI.Services
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias == "Teleworker");
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
-                    if (!isUpdate) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
+                    // Add if statement when update quote to not perform this removal code based on product alias
+                    pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
 
                     //1. Find Right min speed - MRC
