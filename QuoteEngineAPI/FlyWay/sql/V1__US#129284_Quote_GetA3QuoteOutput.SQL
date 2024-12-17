@@ -1125,12 +1125,12 @@ BEGIN
 			   pr.ProductDetail1,
 			   pr.ProductDetail2,
 			   pr.ProductDetail3,
-			   CASE  WHEN pr.ProductDetail1 ='MANAGED SERVICES'  THEN 'Monthly Service'
-					 WHEN pr.ProductDetail1 ='USAGE'  THEN 'AdditionalDataPlan'	  
-					 WHEN pr.ProductDesc ='MANAGED PDU' AND pr.ProductCodeDesc LIKE '%BUNDLE%' THEN 'AddOnService'
-					 WHEN pr.ProductDetail1 ='ACCESSORY'  THEN 'Equipment'
-					 WHEN pr.ProductDetail1 ='INSTALLATION'  THEN 'InstallationKit'					 
-	                 ELSE qlp.ProductType
+		       CASE  WHEN pr.ProductDetail1 ='MANAGED SERVICES' THEN 'Monthly Service'             -- Main Plan Service 
+			         WHEN pr.ProductDetail1 ='USAGE' THEN 'AdditionalDataPlan'	                   -- Additional Data Plan
+				     WHEN pr.ProductDetail1 ='DEVICE' AND pr.ProductDesc ='ROUTER' 
+					  AND pr.ProductCodeDesc LIKE '%edgebootPro Bundle%' THEN 'AddOnService'       -- Edgeboot Device & Service
+					 WHEN pr.ProductDetail1 ='INSTALLATION' THEN 'Activation'                      -- Activation	 
+					 ELSE qlp.ProductType
 			   END ProductRateType, 
 			   CASE WHEN pr.ExternalQuoteLocationProductID IS NOT NULL THEN pr.ExternalQuoteLocationProductID ELSE NULL END QuoteOptionItem,
 			   UPPER(CAST(pr.DownloadSpeedInKbps AS VARCHAR)),
