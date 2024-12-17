@@ -1006,7 +1006,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     ).FirstOrDefault();
                 }
 
-                if (bsProviderMap == null)
+                if (foundProduct == null)
                 {
                     continue;
                 }
