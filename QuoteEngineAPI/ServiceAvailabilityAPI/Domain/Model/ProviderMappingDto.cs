@@ -62,6 +62,12 @@
         /// </value>
         public string CustomProducts { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EbondedCarrier.
+        /// </summary>
+        /// <value>
+        /// EbondedCarrier.
+        /// </value>
         public bool EbondedCarrier { get; set; }
     }
 }
