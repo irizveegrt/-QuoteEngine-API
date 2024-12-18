@@ -939,20 +939,20 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["LataName"] = bsResult.lata;
 
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
-                row["Provider"] = bsResult.provider;                
-                row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") && 
-                                       (StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals) ||
-                                        StringHelper.CompareString(bsResult.customField.locationstype, "Proper", ComparisonType.Equals))
-                                       ? bsResult.customField.locationstype : providerMap.CustomProducts;
+                row["Provider"] = bsResult.provider;
+                row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
+                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
+                                        (!string.IsNullOrEmpty(bsResult.customField.locationstype) && StringHelper.CompareString(bsResult.customField.locationstype, "Proper", ComparisonType.Equals)))
+                                       ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
                 row["NPA"] = bsResult.npa;
                 row["NXX"] = bsResult.nxx;
                 row["BuildingSilverUniqueKey"] = bsResult.uniqueKey;
                 row["BuildingSilverLocationID"] = bsResult.globalLocationId;
 
-                row["GraniteAccessType"] = providerMap.GraniteAccessType;
-                row["GraniteVendor"] = providerMap.GraniteProvider;
-                row["GraniteProductGroup"] = providerMap.GraniteProductGroup;
+                row["GraniteAccessType"] = providerMap?.GraniteAccessType;
+                row["GraniteVendor"] = providerMap?.GraniteProvider;
+                row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
 
                 // GRID Proper    ~ !bsResult.buildingname.StartsWith("CMTU")
                 // GRID Expansion ~ bsResult.buildingname.StartsWith("CMTU")) 
@@ -967,33 +967,48 @@ namespace ServiceAvailabilityAPI.Repositories
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in bsResponse.Body.results)
             {
+                ProviderMappingDto foundVendor = providerMapping.Where(p =>
+                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
+                ).FirstOrDefault();
 
-                var bsProviderMap = providerMapping.Where(p => 
+                ProviderMappingDto foundProduct = null;
+
+                if (foundVendor != null)
+                {
+                    if (foundVendor.EbondedCarrier)
+                    {
+                        foundProduct = foundVendor;
+                    }
+                    else
+                    {
+                        foundProduct = providerMapping.Where(p =>
+                            p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
+                            bsResult.accessMediums != null &&
+                            p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
+                        ).FirstOrDefault();
+                    }
+                }
+
+                /*var bsProviderMap = providerMapping.Where(p => 
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
                     bsResult.accessMediums != null &&
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                ).FirstOrDefault();               
+                ).FirstOrDefault();*/
 
                 if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", ComparisonType.Equals))
                 {
-                    bsProviderMap = providerMapping.Where(p =>
+                    foundProduct = providerMapping.Where(p =>
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
                     bsResult.accessMediums != null &&
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower() &&
-                    p.CustomProducts?.ToLower() == bsResult.customField.locationstype?.ToLower() 
+                    p.CustomProducts?.ToLower() == bsResult.customField.locationstype?.ToLower()
                     ).FirstOrDefault();
                 }
 
-                if (bsProviderMap == null)
-                {
-                    continue;
-                }
 
-                if (
-                    bsProviderMap.ProviderName.Equals("Metronet", StringComparison.InvariantCultureIgnoreCase) &&
-                    !string.IsNullOrEmpty(bsResult.customPricingZone) &&
-                    bsResult.customPricingZone.Contains("Pricing Tier", StringComparison.InvariantCultureIgnoreCase)
-                )
+
+                if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", ComparisonType.Equals) &&
+                    StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", ComparisonType.Contains))
                 {
                     int tierLevel = 0;
                     string[] tierSplit = bsResult.customPricingZone.Split(" ", StringSplitOptions.TrimEntries);
@@ -1007,27 +1022,27 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
                 }
 
-                _logger.LogWarning("Provider already accounted for BS [" + bsResult.provider + "], Access Media [" + bsResult.accessMediums[0] + "],"
-                    + (" CustomProduct [" + bsResult.customField?.customproducts + "]"));
+                _logger.LogWarning("Provider already accounted for BS [" + (string.IsNullOrEmpty(bsResult?.provider) ? "" : bsResult.provider) + "], Access Media [" + (bsResult?.accessMediums != null && bsResult.accessMediums.Length > 0 && !string.IsNullOrEmpty(bsResult.accessMediums[0]) ? bsResult.accessMediums[0] : "") +
+                      "], CustomProduct [" + (string.IsNullOrEmpty(bsResult?.customField?.customproducts) ? "" : bsResult.customField.customproducts) + "]");
 
 
                 //Skip Adding Provider other than Granite Tel for Grid
-                if (productType.Contains("GRID") && bsResult.provider != "GRANITE TELECOMMUNICATIONS LLC")
+                if (productType.Contains("GRID") && bsResult?.provider != "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     _logger.LogWarning($"Provider already accounted for BS [\" {bsResult.provider} \"] is not Grid eligible");
                     continue;
                 }
 
-                if (blnGraniteTelcomAdded && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC") //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
+                if (blnGraniteTelcomAdded && bsResult?.provider == "GRANITE TELECOMMUNICATIONS LLC") //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
                 {
-                    _logger.LogWarning($"GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" {bsResult.provider} \"] ");
+                    _logger.LogWarning($"GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" {bsResult?.provider} \"] ");
                     continue;
                 }
 
-                BSAddDataRow(bsProviderMap, bsResult);
+                BSAddDataRow(foundProduct, bsResult);
 
                 //Mark exists of GRANITE TELECOMMUNICATIONS LLC
-                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                if (bsResult?.provider == "GRANITE TELECOMMUNICATIONS LLC")
                     blnGraniteTelcomAdded = true;
             }
 

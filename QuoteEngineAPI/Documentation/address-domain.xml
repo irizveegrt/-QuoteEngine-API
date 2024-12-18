@@ -5560,6 +5560,14 @@
             The custom products in the Granite system.
             </value>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.ProviderMappingDto.EbondedCarrier">
+            <summary>
+            Gets or sets the EbondedCarrier.
+            </summary>
+            <value>
+            EbondedCarrier.
+            </value>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.QuoteRequestLocationProduct">
             <summary>
             Represents a quote request for a specific location and product.
