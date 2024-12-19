@@ -519,11 +519,6 @@ namespace QE.Business.Entities
         [JsonProperty("Address_Validation__c")]
         public bool AddressValidation { get; set; }
 
-        /// <summary>
-        /// Gets or sets the AdditionalDataPlanQty - Added for Starlink. 
-        /// </summary>
-        //[JsonProperty("Addtl_Data_Plan_QTY__c")]
-        //public int? AdditionalDataPlanQty { get; set; }
     }
 
     /// <summary>

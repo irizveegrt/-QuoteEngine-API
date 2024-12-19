@@ -8888,7 +8888,7 @@ namespace ServiceAvailabilityAPI.Services
             List<PimSearch> _pimSearchList = new();
             PimResponse _pimResponse = null;
             int countPimCall = 0;
-            int additionalDataPlansQuantity = 0;
+            int additionalDataPlanInGB = 0;
 
             try
             {
@@ -8915,8 +8915,10 @@ namespace ServiceAvailabilityAPI.Services
                 });
 
                 // Additional Data Plan.
-                if (!string.IsNullOrEmpty(product.SecondarySIM))
+                if (!StringHelper.CompareString(product.SecondarySIM, "Starlink - None", ComparisonType.Equals))
                 {
+                    additionalDataPlanInGB = (int.TryParse(new string(product.SecondarySIM.Split('-')[1].Trim().TakeWhile(char.IsDigit).ToArray()), out int result) ? result : 0);
+
                     _pimSearchList.Add(new PimSearch()
                     {
                         CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "ADDITIONAL-DATA-PLAN", (++countPimCall)),
@@ -8928,13 +8930,10 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDetail1 = "USAGE",
                         ProductCode = "STARLINKDATA-001",
                         ProductCodeDesc = "Starlink Additional Data Plan",
-                        ServiceLevelTier = "Backup",
+                        DataPlan = additionalDataPlanInGB + " GB",
                         ContractTerm = _term
-                    });
-
-                    //The requested plan size is divided by 50 to calculate the number of 50 GB plans. Any additional data plans are incremented in 50 GB increments.                    
-                    additionalDataPlansQuantity = (int.TryParse(new string(product.SecondarySIM.Split('-')[1].Trim().TakeWhile(char.IsDigit).ToArray()), out int result) ? result : 0) / 50;
-                }               
+                    });                    
+                }
 
                 // Activation Details
                 _pimSearchList.Add(
@@ -8959,7 +8958,7 @@ namespace ServiceAvailabilityAPI.Services
                              CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "EDGEBOOT-DEVICE-AND-SERVICE", (++countPimCall)),
                              ProductFamily = "ACCESS",
                              ProductType = "EQUIPMENT",
-                             ProductGroup = "RENTAL",
+                             ProductGroup = "PURCHASED",
                              AccessType = "N/A",
                              ProductDetail1 = "DEVICE",
                              ProductCode = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals) ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
@@ -9012,42 +9011,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
 
-                    #endregion       
-
-                    #region Calculate Additional Data Plans Cost. 
-
-                    if (additionalDataPlansQuantity > 1)
-                    {
-                        var additionalDataPlanRecord = pimResponseData.Where(item =>
-                                           StringHelper.CompareString(item.productCode, "STARLINKDATA-001", ComparisonType.Equals) &&
-                                           StringHelper.CompareString(item.productDetail1, "USAGE", ComparisonType.Equals) &&
-                                           StringHelper.CompareString(item.productCodeDesc, "Starlink Additional Data Plan", ComparisonType.Equals)).ToList();
-
-                        if (additionalDataPlanRecord.Any())
-                        {
-                            foreach (var item in additionalDataPlanRecord)
-                            {
-                                if (HelperClass.NotNull(item.price) && item.price.Value > 0)
-                                {
-                                    item.price = item.price * additionalDataPlansQuantity;
-                                }
-
-                                if (HelperClass.NotNull(item.price_wholesale) && item.price_wholesale.Value > 0)
-                                {
-                                    item.price_wholesale = item.price_wholesale * additionalDataPlansQuantity;
-                                }
-
-                                if (HelperClass.NotNull(item.price_Channel_Rate) && item.price_Channel_Rate.Value > 0)
-                                {
-                                    item.price_Channel_Rate = item.price_Channel_Rate * additionalDataPlansQuantity;
-                                }
-
-                            }
-                        }
-                    }
-
-
-                    #endregion     
+                    #endregion                         
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                        RequestDbId,
