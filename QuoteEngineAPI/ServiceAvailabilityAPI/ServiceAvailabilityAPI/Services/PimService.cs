@@ -8958,7 +8958,7 @@ namespace ServiceAvailabilityAPI.Services
                              CallerQueryId = string.Format("{0}-{1}-{2}", product.QuoteRequestLocationProductId.ToString(), "EDGEBOOT-DEVICE-AND-SERVICE", (++countPimCall)),
                              ProductFamily = "ACCESS",
                              ProductType = "EQUIPMENT",
-                             ProductGroup = "RENTAL",
+                             ProductGroup = "PURCHASED",
                              AccessType = "N/A",
                              ProductDetail1 = "DEVICE",
                              ProductCode = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals) ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
