@@ -7234,7 +7234,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (accessType == "Wireless Broadband")
             {
-                _vendor = _simCarrierName == "ATT" ? "POD19WBB"
+                _vendor = _simCarrierName == "ATT" ? "P19WBB"
                     : _simCarrierName == "VERIZON WIRELESS" ? "VPP"
                     //no TMobile for Wirless BB
                     : _simCarrierName;

@@ -1795,7 +1795,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         // True = Bundle : Plan less than 20GB or Unlimited for EOD and VPP
                         // False = Individual Plan
-                        if (vendorName == "APEX" || vendorName == "POD19" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
+                        if (vendorName == "APEX" || vendorName == "P19WBB" || vendorName == "TMOBILE@WORK" || vendorName == "NAPCO" || vendorName == "GRANITE WIRELESS - VZW")
                         {
                             return false;
                         }
@@ -1878,7 +1878,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.ProductElementType = "Individual Connection"; 
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Broadband
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: M2M
-                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
+                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName == "P19WBB" ? "POD19" : cmsProductDetailsDto.VendorName;
 
                             if (!isGraniteUmatchedRouter)
                             {
@@ -1910,7 +1910,7 @@ namespace ServiceAvailabilityAPI.Services
                             cmsRequestDataPlan.ProductElementType = "Individual Connection";
                             cmsRequestDataPlan.ProductType = cmsProductDetailsDto.CMSProductType; //: Wireless Data  OR 'Wireless Voice & Data'
                             cmsRequestDataPlan.ProductAccessType = cmsProductDetailsDto.AccessType; //: Wireless Data has Cellular or M2M | Wireless Voice & Data has M2M
-                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName ?? null;
+                            cmsRequestDataPlan.VendorName = cmsProductDetailsDto.VendorName == "P19WBB" ? "POD19" : cmsProductDetailsDto.VendorName;
                             if (!isGraniteUmatchedTablet)
                             {
                                 cmsRequestDataPlan.ContractType = "Quote Book";
