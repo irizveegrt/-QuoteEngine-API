@@ -1267,7 +1267,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         {
                             NIAddDataRow(foundInternetProduct, broadbandResult);
                         }
-                    }                 
+                    }
                 }
             }
             #endregion
