@@ -213,9 +213,9 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// <exception cref="Exception">Thrown when an exception occurs during the operation.</exception>
 		public async Task<bool> SaveBuildingApiQueryResponse(BuildingSilverResponseDto dto, string productType )
 		{
-			bool isSuccessful = false;
+			bool isSuccessful = false;            
 
-			if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
+            if (dto == null || dto.QuoteRequestId < 1) throw new Exception("Null or Invalid Building Api Response [" + (dto == null ? "n/a" : dto.QuoteRequestLocationId.ToString()) + "]");
 
 			try
 			{
@@ -247,9 +247,9 @@ namespace ServiceAvailabilityAPI.Repositories
             catch (Exception ex) { 
 				isSuccessful = false;
 				_logger.LogError($"{LoggingUtils.GetCallerName()} (6dcedebc-e24f-4af8-bd77-ac2e400a429c) [{(dto != null ? dto.QuoteRequestLocationId.ToString() : "n/a")}], Exception: {ex.Message}");
-            }
+            }         
 
-			return isSuccessful;
+            return isSuccessful;
 		}
 
         /// <summary>
@@ -1041,6 +1041,25 @@ namespace ServiceAvailabilityAPI.Repositories
                     _logger.LogWarning($"GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" {bsResult?.provider} \"] ");
                     continue;
                 }
+                
+                bool isProviderAdded = bsDataTable.AsEnumerable()
+                                  .Any(row =>
+                                  {
+                                      string vendor = row.Field<string>("GraniteVendor");
+                                      string productGroup = row.Field<string>("GraniteProductGroup");
+                                      string accessType = row.Field<string>("GraniteAccessType");
+                                      
+                                      return (string.IsNullOrEmpty(vendor) ? "" : vendor) == (string.IsNullOrEmpty(foundProduct.GraniteProvider) ? "" : foundProduct.GraniteProvider) &&
+                                             (string.IsNullOrEmpty(productGroup) ? "" : productGroup) == (string.IsNullOrEmpty(foundProduct.GraniteProductGroup) ? "" : foundProduct.GraniteProductGroup) &&
+                                             (string.IsNullOrEmpty(accessType) ? "" : accessType) == (string.IsNullOrEmpty(foundProduct.GraniteAccessType) ? "" : foundProduct.GraniteAccessType);
+                                  });
+
+
+                if (isProviderAdded) {
+                    _logger.LogWarning($"Provider already accounted for BS [\"{bsResult?.provider} \"]");
+                    continue;
+                }
+
 
                 BSAddDataRow(foundProduct, bsResult);
 
