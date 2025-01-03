@@ -1004,7 +1004,10 @@ namespace ServiceAvailabilityAPI.Repositories
                     ).FirstOrDefault();
                 }
 
-
+                if (foundProduct == null)
+                {
+                    continue;
+                }
 
                 if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", ComparisonType.Equals) &&
                     StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", ComparisonType.Contains))
