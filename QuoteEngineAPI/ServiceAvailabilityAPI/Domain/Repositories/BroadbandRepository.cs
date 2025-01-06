@@ -1,23 +1,22 @@
 ﻿#region Using
+using Domain.Configuration;
+using Domain.Model;
+using Domain.Repositories;
+using Domain.SARepositories.Extensions;
+using Elastic.Apm.Api;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using ServiceAvailabilityAPI.Model;
+using ServiceAvailabilityAPI.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Domain.Configuration;
-using ServiceAvailabilityAPI.Models;
-using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
-using NITelco	 = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
 using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
-using Domain.SARepositories.Extensions;
-using Domain.Model;
-using ServiceAvailabilityAPI.Model;
-using Domain.Repositories;
-using QE.Business.Entities;
-using Elastic.Apm.Api;
+using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
+using NITelco = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
 
 #endregion
 
@@ -1219,10 +1218,10 @@ namespace ServiceAvailabilityAPI.Repositories
             }
 
             // Save Teleco.lec provider, if mapped.
-            var providerMap = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
+            var foundTelco = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
             if (!StringHelper.CompareString(niResponse.ProductCallType, "Broadband", ComparisonType.Equals))
             {
-                if (providerMap != null) NIAddDataRow(providerMap);
+                if (foundTelco != null) NIAddDataRow(foundTelco);
             }
 
             var foundProviders = new List<ProviderMappingDto>();
@@ -1230,32 +1229,67 @@ namespace ServiceAvailabilityAPI.Repositories
             {
                 if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName)) continue;
 
-                providerMap = providerMapping.Where(p =>
+                ProviderMappingDto foundInternetProvider = providerMapping.Where(p =>
+                    p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
+                ).FirstOrDefault();
+
+                ProviderMappingDto foundInternetProduct = null;
+
+                if (foundInternetProvider != null)
+                {
+                    if (foundInternetProvider.EbondedCarrier)
+                    {
+                        foundInternetProduct = foundInternetProvider;
+                    }
+                    else
+                    {
+                        foundInternetProduct = providerMapping.Where(p =>
+                            p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
+                            (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech?.ToLower() == broadbandResult?.Tech.ToLower())
+                        ).FirstOrDefault();
+                    }
+                }
+
+                // TODO REMOVE FOLLOWING COMMENTED CODE ONCE CONFIRMED IN SIT BEFORE PUSHING TO UAT
+                /*providerMap = providerMapping.Where(p =>
                     p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower() &&
                     p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
                     (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech?.ToLower() == broadbandResult?.Tech.ToLower())
-                ).FirstOrDefault();
+                ).FirstOrDefault();*/
 
-                if (providerMap == null)
+                if (foundTelco == null || foundInternetProduct == null)
                 {
                     _logger.LogWarning("No mapping found for Provider [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "]");
                 }
-                else if (foundProviders.Contains(providerMap))
+                else if (foundProviders.Contains(foundTelco) || foundProviders.Contains(foundInternetProduct))
                 {
                     _logger.LogWarning("Provider already accounted for [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "], skipping...");
                 }
                 else
                 {
-                    foundProviders.Add(providerMap);
-
-                    //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
-                    if (broadbandResult.AccessMedia == "Coax/HFC" &&
-                        (broadbandResult.MaxAdDown == 0 && broadbandResult.MaxAdUp == 0 && broadbandResult.MaxCirDown == 0 && broadbandResult.MaxCirUp == 0))
+                    if (foundTelco != null)
                     {
-                        //Skip adding in DataRow
+                        foundProviders.Add(foundTelco);
                     }
-                    else
-                        NIAddDataRow(providerMap, broadbandResult);
+                    else if (foundInternetProduct != null)
+                    {
+                        //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
+                        if (broadbandResult.AccessMedia == "Coax/HFC" &&
+                            (
+                                broadbandResult.MaxAdDown == 0 &&
+                                broadbandResult.MaxAdUp == 0 &&
+                                broadbandResult.MaxCirDown == 0 &&
+                                broadbandResult.MaxCirUp == 0
+                            )
+                        )
+                        {
+                            //Skip adding in DataRow
+                        }
+                        else
+                        {
+                            NIAddDataRow(foundInternetProduct, broadbandResult);
+                        }
+                    }
                 }
             }
             #endregion
