@@ -3234,8 +3234,11 @@ namespace ServiceAvailabilityAPI.Services
                     #region If Granite Grid : Do as Acces Type = FE TAIL And Speed = 10M/10M; It is taken as first Preferred Product
                     string strConvertUnit = string.Empty;
 
-                    string GetProductAlias(string productClass)
+                    static string GetProductAlias(string accessType, string productClass)
                     {
+                        if (StringHelper.CompareString(accessType, "BB", ComparisonType.Equals))
+                            return null;
+                        
                         return StringHelper.CompareString(productClass, "Proper", ComparisonType.Equals) ? "Grid" :
                                StringHelper.CompareString(productClass, "Expansion", ComparisonType.Contains) ? "Grid Expansion" : "";
                     }
@@ -3260,15 +3263,15 @@ namespace ServiceAvailabilityAPI.Services
                             _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
                             _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
                             countPimCallId: ++countPimCall,
-                            gridLevelTier: 
+                            gridLevelTier:
                                 !string.IsNullOrEmpty(product?.GridLevelTier) &&
                                 !string.IsNullOrEmpty(item.AccessType) &&
                                 item.AccessType.Equals("BB", StringComparison.InvariantCultureIgnoreCase)
                                 ?
-                                product.GridLevelTier 
-                                : 
+                                product.GridLevelTier
+                                :
                                 "",
-                            productAlias: GetProductAlias(product.ProductClass)                           
+                            productAlias: GetProductAlias(item.AccessType, product.ProductClass)
                         )
                     );
 
