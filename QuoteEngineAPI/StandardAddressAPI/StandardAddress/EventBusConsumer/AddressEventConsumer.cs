@@ -16,6 +16,7 @@ using StandardAddressDataAccess;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Net;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -191,7 +192,12 @@ namespace StandardAddressAPI.EventBusConsumer
 
                     _logger.LogInformation($"Address Response: {result}");
 
-                    if (result == null || string.IsNullOrEmpty(result.ToString()) || !HelperClass.IsValidJson(result))
+                    if (
+                            response.StatusCode != HttpStatusCode.OK ||
+                            result == null || 
+                            string.IsNullOrEmpty(result.ToString()) || 
+                            !HelperClass.IsValidJson(result)
+                        )
                     {
                         _logger.LogInformation("Address Response Invalid");
 
