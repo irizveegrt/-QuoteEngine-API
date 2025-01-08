@@ -102,7 +102,7 @@ namespace StandardAddress.Model
         /// <summary>
         /// The second line of the address.
         /// </summary>
-        public string AddressLine2 { get; set; }
+        public string? AddressLine2 { get; set; }
 
         /// <summary>
         /// The city of the address.

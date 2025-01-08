@@ -2059,7 +2059,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     else if (isUpdate)
                     {
-                        var monthlyRecord = pimResponseData.Where(r =>
+                        _recordFilteredBySpeed = pimResponseData.Where(r =>
                            !string.IsNullOrEmpty(r.productType) &&
                            r.productType.ToUpper() == "SERVICE" &&
                            ((StringHelper.CompareString(r.productAlias, "Tenant Broadband Access",ComparisonType.Equals) && StringHelper.CompareString(r.productDetail1,"MONTHLY SERVICE",ComparisonType.Equals)) ||
@@ -2069,16 +2069,16 @@ namespace ServiceAvailabilityAPI.Services
                        ).FirstOrDefault();
 
                         // Remove other MRC
-                        if (monthlyRecord != null)
+                        if (_recordFilteredBySpeed != null)
                         {
-                            grtVendorDecidedWhenMultipleVendorExist = monthlyRecord.vendorName.ToUpper();
+                            grtVendorDecidedWhenMultipleVendorExist = _recordFilteredBySpeed.vendorName.ToUpper();
 
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
                                 x.productType.ToUpper() == "SERVICE" &&
                                 ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
                                 (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&
-                                (x.pricingId != monthlyRecord.pricingId || x.index != monthlyRecord.index)
+                                (x.pricingId != _recordFilteredBySpeed.pricingId || x.index != _recordFilteredBySpeed.index)
                             );
                         }
                         else
