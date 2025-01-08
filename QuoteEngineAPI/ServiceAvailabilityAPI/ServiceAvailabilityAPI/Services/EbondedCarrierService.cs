@@ -902,7 +902,7 @@ namespace EbondedCarrier.Services
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Spectrum", "EbondedCarrier");
 
-            _logger.LogInformation("EbondedCarrierSer  vice:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation("EbondedCarrierService:QuerySpectrumPrequal - {0}", quoteRequestLocationProductId);
 
             try
             {
