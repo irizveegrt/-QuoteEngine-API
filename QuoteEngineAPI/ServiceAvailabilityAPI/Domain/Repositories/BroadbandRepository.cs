@@ -1217,13 +1217,6 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteSpeedUnit"] = null;
             }
 
-            // Save Teleco.lec provider, if mapped.
-            var foundTelco = providerMapping.Where(p => p.ProviderName.ToLower() == telco?.Lec?.ToLower()).FirstOrDefault();
-            if (!StringHelper.CompareString(niResponse.ProductCallType, "Broadband", ComparisonType.Equals))
-            {
-                if (foundTelco != null) NIAddDataRow(foundTelco);
-            }
-
             var foundProviders = new List<ProviderMappingDto>();
             foreach (var broadbandResult in niResponse.Body.Data.Broadband.Result)
             {
@@ -1250,28 +1243,17 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
                 }
 
-                // TODO REMOVE FOLLOWING COMMENTED CODE ONCE CONFIRMED IN SIT BEFORE PUSHING TO UAT
-                /*providerMap = providerMapping.Where(p =>
-                    p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower() &&
-                    p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
-                    (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech?.ToLower() == broadbandResult?.Tech.ToLower())
-                ).FirstOrDefault();*/
-
-                if (foundTelco == null || foundInternetProduct == null)
+                if (foundInternetProduct == null)
                 {
                     _logger.LogWarning("No mapping found for Provider [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "]");
                 }
-                else if (foundProviders.Contains(foundTelco) || foundProviders.Contains(foundInternetProduct))
+                else if (foundProviders.Contains(foundInternetProduct))
                 {
                     _logger.LogWarning("Provider already accounted for [" + broadbandResult.ProviderName + "], Access Media [" + broadbandResult.AccessMedia + "], Access Media [" + broadbandResult.Tech + "], skipping...");
                 }
                 else
                 {
-                    if (foundTelco != null)
-                    {
-                        foundProviders.Add(foundTelco);
-                    }
-                    else if (foundInternetProduct != null)
+                   if (foundInternetProduct != null)
                     {
                         //USER STORY 61689: If Coax/HFC and max_ad_down/up and max_cir_down/up is zero or null Skip adding in footprint provider
                         if (broadbandResult.AccessMedia == "Coax/HFC" &&
@@ -1287,6 +1269,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         }
                         else
                         {
+                            foundProviders.Add(foundInternetProduct);
                             NIAddDataRow(foundInternetProduct, broadbandResult);
                         }
                     }
