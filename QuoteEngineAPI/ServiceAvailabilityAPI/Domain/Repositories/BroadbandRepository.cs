@@ -1237,6 +1237,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     else
                     {
                         foundInternetProduct = providerMapping.Where(p =>
+                            p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower() &&
                             p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower() &&
                             (string.IsNullOrEmpty(p.ProductTech) || p.ProductTech?.ToLower() == broadbandResult?.Tech.ToLower())
                         ).FirstOrDefault();
