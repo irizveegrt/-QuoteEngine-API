@@ -315,6 +315,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>
         /// <param name="status">The new status to be set for the quote detail.</param>
+        /// <param name="ebondedCarrierFailed">Flag to check if Call to EBonded Carrier Failed.</param>
+        /// <param name="ebondedCarrierFailedVendorName">Ebonded Vendor Name for which Ebonded Carrier call failed.</param>
         /// <remarks>
         /// This method performs the following steps:
         /// 1. Validates the input parameters.
@@ -325,7 +327,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// 6. Logs any errors encountered during the process.
         /// </remarks>
         /// <returns>A Task representing the asynchronous operation.</returns>
-        public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductId, string status)
+        public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductId, string status, bool ebondedCarrierFailed = false, string ebondedCarrierFailedVendorName = null)
         {
             if (quoteRequestLocationProductId <= 0 || string.IsNullOrEmpty(status))
             {
@@ -337,6 +339,8 @@ namespace ServiceAvailabilityAPI.Repositories
             var p = new DynamicParameters();
             p.Add("@QuoteRequestLocationProductID", value: quoteRequestLocationProductId);
             p.Add("@QuoteRequestStatus", value: status);
+            p.Add("@EbondedCarrierFailed", value: ebondedCarrierFailed);
+            p.Add("@EbondedCarrierFailedVendorName", value: ebondedCarrierFailedVendorName);
             p.Add("@AppCorrelationID", value: "");
             p.Add("@MachineName", value: "");
             p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);

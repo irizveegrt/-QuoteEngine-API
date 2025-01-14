@@ -296,7 +296,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1628eee5-c656-4ca1-b00b-7a8bf922b0e8) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 // Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Comcast");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -309,7 +309,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (97e75520-eef0-484a-9d54-fbe075072996) Exception: {ex.Message}");
 
                 // Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Comcast");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -520,7 +520,7 @@ namespace EbondedCarrier.Services
                         dto.Status = "failed";
                         dto.PrequalResponse = apiResult;
                         return dto;
-                    }
+                    }              
                 }
             }
             catch (NullReferenceException ex)
@@ -528,7 +528,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (bbc397db-55f4-4a21-8ed2-269afe2ffa17) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Verizon");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -543,7 +543,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (eb97ba59-d7e5-4e4f-8a53-55b3496ed5a6) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Verizon");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -782,7 +782,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (a4129405-370f-4730-933a-2e18f54fd223) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "ATT");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -797,7 +797,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4a9ce180-05c8-4db1-ab67-c844e5eda285) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "ATT");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1009,7 +1009,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (245e8c20-8948-4912-a169-18b005eedbca) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Spectrum");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1024,7 +1024,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (b685d0c3-f543-4ccd-ae1a-377aab1debd1) Exception: {ex.Message}");
 
                 // Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Spectrum");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1216,7 +1216,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (1e80e8da-61e9-46f8-8a81-8c2f98ba6c5b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Brightspeed");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1231,7 +1231,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (ac9945f7-96ac-4204-b3e8-166b1d4e663b) quoteRequestLocationProductId: {quoteRequestLocationProductId} Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Brightspeed");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1416,7 +1416,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (4fdf3496-5108-47f4-9d9b-7446e3c24cd6) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Lumen");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1431,7 +1431,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (690b5c43-68c4-4f7d-bcae-b49a924af144) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.FootprintFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Lumen");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1628,7 +1628,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (ded181d8-ff4e-46c3-89e1-78fb976bb68d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Frontier");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1643,7 +1643,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Frontier");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1808,7 +1808,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (3a90cb8a-e029-42f7-9713-9c0f46b8dd04) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Windstream");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -1823,7 +1823,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (e3f9225b-c687-4746-870e-3f1583f3b230) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Windstream");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -2010,7 +2010,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (eba8480b-1353-4ccd-b251-cd44420030ba) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Telus");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -2025,7 +2025,7 @@ namespace EbondedCarrier.Services
                 _logger.LogError($"{LoggingUtils.GetCallerName()} (5b3e1ee2-34b5-433c-8ecf-2f74ca03b569) Exception: {ex.Message}");
 
                 //Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.EbondedCarrierFailed.ToString(), ebondedCarrierFailed: true, ebondedCarrierFailedVendorName: "Telus");
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
