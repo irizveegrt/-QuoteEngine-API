@@ -7090,12 +7090,14 @@
             The stored procedure is expected to return a standardized address based on the provided quote location product ID.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.UpdateQuoteDetailStatus(System.Int32,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.UpdateQuoteDetailStatus(System.Int32,System.String,System.Boolean,System.String)">
             <summary>
             Asynchronously updates the status of a quote detail in the database using a stored procedure.
             </summary>
             <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>
             <param name="status">The new status to be set for the quote detail.</param>
+            <param name="ebondedCarrierFailed">Flag to check if Call to EBonded Carrier Failed.</param>
+            <param name="ebondedCarrierFailedVendorName">Ebonded Vendor Name for which Ebonded Carrier call failed.</param>
             <remarks>
             This method performs the following steps:
             1. Validates the input parameters.

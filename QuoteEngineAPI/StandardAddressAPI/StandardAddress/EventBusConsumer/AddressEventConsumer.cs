@@ -16,6 +16,8 @@ using StandardAddressDataAccess;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Net;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -141,7 +143,14 @@ namespace StandardAddressAPI.EventBusConsumer
                 var suitRegex = new Regex(@"\bsuit\b", RegexOptions.IgnoreCase);
                 foreach (Address address in requestAddress.Addresses)
                 {
-                    address.AddressLine2 = suitRegex.Replace(address.AddressLine2, " STE ");
+                    if (string.IsNullOrEmpty(address.AddressLine2) || string.IsNullOrWhiteSpace(address.AddressLine2))
+                    {
+                        address.AddressLine2 = null;
+                    }
+                    else
+                    {
+                        address.AddressLine2 = suitRegex.Replace(address.AddressLine2, "STE");
+                    }                    
                 }
                 #region Get RequestID
                 int requestID;
@@ -181,7 +190,14 @@ namespace StandardAddressAPI.EventBusConsumer
                     var response = await client.ExecuteAsync(request, cancellationTokenSource.Token);
                     var result = response.Content;
 
-                    if (result == null || string.IsNullOrEmpty(result.ToString()) || !HelperClass.IsValidJson(result))
+                    _logger.LogInformation($"Address Response: {result}");
+
+                    if (
+                            response.StatusCode != HttpStatusCode.OK ||
+                            result == null || 
+                            string.IsNullOrEmpty(result.ToString()) || 
+                            !HelperClass.IsValidJson(result)
+                        )
                     {
                         _logger.LogInformation("Address Response Invalid");
 
@@ -194,10 +210,25 @@ namespace StandardAddressAPI.EventBusConsumer
                         continue; //Go for next try
                     }
 
-                    //else below:
-                    _logger.LogInformation("Response : " + result.ToString());
-
                     MelissaDataAddressResponse resultObj = JsonConvert.DeserializeObject<MelissaDataAddressResponse>(result);
+
+                    foreach (var addressResponse in resultObj.Records)
+                    {
+                        var properties = addressResponse.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+
+                        foreach (var property in properties)
+                        {
+                            if (property.CanRead && property.CanWrite && property.PropertyType == typeof(string))
+                            {
+                                var stringValue = (string)property.GetValue(addressResponse);
+
+                                if (stringValue != null && (string.IsNullOrEmpty(stringValue) || string.IsNullOrWhiteSpace(stringValue)))
+                                {
+                                    property.SetValue(addressResponse, string.Empty);
+                                }
+                            }
+                        }
+                    }
 
                     //Write to database
                     var returned = await _repository.SaveResponse(resultObj.Records, requestID);
