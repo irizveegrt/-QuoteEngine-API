@@ -315,7 +315,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
 
 									//market needed for windstream tiers
-									Market = sqlDataReader.GetStringEx("GraniteMarket")
+									Market = sqlDataReader.GetStringEx("GraniteMarket"),
+                                    GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier")
                                 });
 							}
 						}
@@ -941,7 +942,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
                                        ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
-                                        (!string.IsNullOrEmpty(bsResult.customField.locationstype) && StringHelper.CompareString(bsResult.customField.locationstype, "Proper", ComparisonType.Equals)))
+                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", ComparisonType.Equals)))
                                        ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
                 row["NPA"] = bsResult.npa;

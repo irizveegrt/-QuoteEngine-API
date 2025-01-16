@@ -1814,6 +1814,11 @@
             Gets or sets the Country for the product, eg: US or Canada.
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.GridLevelTier">
+            <summary>
+            Gets or sets the GridLevelTier - Returned by BuildingSilver
+            </summary>
+        </member>
         <member name="T:Domain.Model.CurrencyExchange">
             <summary>
             Represents a currency exchange information.

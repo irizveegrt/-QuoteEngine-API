@@ -1450,12 +1450,14 @@ namespace ServiceAvailabilityAPI.Services
                         (item.GraniteAccessType.ToUpper() == "FE" || item.GraniteAccessType.ToUpper() == "FE Tail".ToUpper() || item.GraniteAccessType.ToUpper() == "GE Tail".ToUpper())
                     )
                     {
+                        // User # 127292 - If GridLevelTier is having value, treat this as Broadband Grid.
+                        bool isBroadbandGrid = !string.IsNullOrEmpty(item.GridLevelTier);
 
                         //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: item.GraniteAccessType,
+                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1480,7 +1482,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: item.GraniteAccessType,
+                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
                                 _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                 _A3UpSpeedInKbps: null,
                                 countPimCallId: ++countPimCall,
@@ -1489,7 +1491,9 @@ namespace ServiceAvailabilityAPI.Services
                                                             item.ProviderName : "",
                                 productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
                                 item.ProviderName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                "Tenant Broadband Access" : ""
+                                "Tenant Broadband Access" : "",
+                                gridLevelTier: !string.IsNullOrEmpty(item.GridLevelTier) ? item.GridLevelTier : null,
+                                isBBGrid: isBroadbandGrid
                             )
                         );
 
@@ -1497,7 +1501,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: item.GraniteAccessType,
+                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
                                 _IPType: "STATIC",
                                 countPimCallId: ++countPimCall
                             )
@@ -3033,18 +3037,22 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
         /// <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
         /// <param name="gridLevelTier">The Tier if it is a GRID BB Product, IE Tier 1 or Tier 2</param>
+        /// <param name="providerName">providerName for Provider specific logic</param>
+        /// <param name="productAlias">productAlias for Grid</param>
+        /// <param name="isBBGrid">Is request for BroadbandGrid</param>
         /// <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         public PimSearch GetPIMSearchRecord_GridMonthlyService
         (
-            string PartnerResponseLocationProductID, 
-            string _A3Term, 
-            string _A3AccessType, 
-            decimal? _A3DownSpeedInKbps, 
-            decimal? _A3UpSpeedInKbps, 
-            int countPimCallId = 0, 
+            string PartnerResponseLocationProductID,
+            string _A3Term,
+            string _A3AccessType,
+            decimal? _A3DownSpeedInKbps,
+            decimal? _A3UpSpeedInKbps,
+            int countPimCallId = 0,
             string gridLevelTier = "",
             string providerName = "",
-            string productAlias = ""
+            string productAlias = "",
+            bool   isBBGrid = false
         )
         {
             string GraniteVendor = "Granite";
@@ -3067,7 +3075,12 @@ namespace ServiceAvailabilityAPI.Services
 
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
-                monthlyRecord.ServiceLevelTier = gridLevelTier;
+                monthlyRecord.ServiceLevelTier = gridLevelTier;                
+            }
+
+            if (isBBGrid)
+            {
+                monthlyRecord.UploadSpeedInKbps = null;
             }
 
             if (StringHelper.CompareString(productAlias, "Grid", ComparisonType.Contains))

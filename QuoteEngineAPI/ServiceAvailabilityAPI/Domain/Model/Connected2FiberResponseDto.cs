@@ -151,5 +151,10 @@ namespace Domain.Model
         /// Gets or sets the Country for the product, eg: US or Canada.
         /// </summary>
         public string Country { get; set; }
+
+        /// <summary>
+        /// Gets or sets the GridLevelTier - Returned by BuildingSilver
+        /// </summary>
+        public string GridLevelTier { get; set; }
     }
 }
