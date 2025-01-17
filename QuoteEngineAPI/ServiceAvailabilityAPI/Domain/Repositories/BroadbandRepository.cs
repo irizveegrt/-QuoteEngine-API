@@ -337,7 +337,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
-        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, decimal downloadSpeedInMbps, decimal uploadSpeedInMbps)
+        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
         {
             var dtos = new List<Connected2FiberResponseDto>();
             try
@@ -375,8 +375,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     A3IpQuantity = sqlDataReader.GetInt32("IpQuantity"),
                                     IpType = sqlDataReader.GetStringEx("IpType"),
                                     Term = sqlDataReader.GetStringEx("Term"),
-                                    DownloadCircuitSpeedinMbps = downloadSpeedInMbps,
-                                    UploadCircuitSpeedinMbps = uploadSpeedInMbps,
+                                    DownloadCircuitSpeedinMbps = downloadSpeed.getSpeedInMbps(),
+                                    UploadCircuitSpeedinMbps = uploadSpeed.getSpeedInMbps(),
 
                                     State = sqlDataReader.GetStringEx("State"),
                                     Country = sqlDataReader.GetStringEx("Country"),
