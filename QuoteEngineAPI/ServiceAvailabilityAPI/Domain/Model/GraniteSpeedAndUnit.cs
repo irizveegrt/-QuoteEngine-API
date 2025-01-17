@@ -10,7 +10,7 @@ namespace Domain.Model
     /// <summary>
     /// Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
     /// </summary>
-    class GraniteSpeedAndUnit
+    public class GraniteSpeedAndUnit
     {
         /// <summary>
         /// Main constructor for class, takes in string speed as such: 10M, 10 MBPS, 1.25G, or 5 GBPS etc.
@@ -23,6 +23,13 @@ namespace Domain.Model
             if (!string.IsNullOrEmpty(input))
             {
                 getSpeedAndUnit();
+            }
+            else
+            {
+                speed = 0;
+                speedInKbps = 0;
+                speedInMbps = 0;
+                speedInGbps = 0;
             }
         }
 
@@ -44,6 +51,15 @@ namespace Domain.Model
                     speed = outSpeed;
 
                     convertToKbps();
+                    convertToMbps();
+                    convertToGbps();
+                }
+                else
+                {
+                    speed = 0;
+                    speedInKbps = 0;
+                    speedInMbps = 0;
+                    speedInGbps = 0;
                 }
             }
         }
@@ -64,24 +80,106 @@ namespace Domain.Model
                     speedInKbps = speed * 1024;
                 }
             }
-            else
+            else if (unit.Contains("G"))
             {
                 speedInKbps = speed * 1024 * 1024;
+            }
+            else if (unit.Contains("K"))
+            {
+                speedInKbps = speed;
+            }
+        }
+
+        /// <summary>
+        /// Internal function called automatically if a speed, numeric/decimal was parsed from the string. Calculates the MBPS based on the unit.
+        /// </summary>
+        private void convertToMbps()
+        {
+            if (unit.Contains("M"))
+            {
+                speedInMbps = speed;
+            }
+            else if (unit.Contains("G"))
+            {
+                speedInMbps = speed * 1000;
+            }
+            else if (unit.Contains("K"))
+            {
+                speedInMbps = speed / 1000;
+            }
+        }
+
+        /// <summary>
+        /// Internal function called automatically if a speed, numeric/decimal was parsed from the string. Calculates the GBPS based on the unit.
+        /// </summary>
+        private void convertToGbps()
+        {
+            if (unit.Contains("M"))
+            {
+                speedInGbps = speed / 1000;
+            }
+            else if (unit.Contains("G"))
+            {
+                speedInGbps = speed;
+            }
+            else if (unit.Contains("K"))
+            {
+                speedInGbps = speed / 1000000;
             }
         }
 
         /// <summary>
         /// Returns the speed value in KBPS
         /// </summary>
-        /// <returns></returns>
         public decimal getSpeedInKbps()
         {
             return speedInKbps;
         }
 
+        /// <summary>
+        /// Returns the speed value in MBPS
+        /// </summary>
+        public decimal getSpeedInMbps()
+        {
+            return speedInMbps;
+        }
+
+        /// <summary>
+        /// Returns the speed value in GBPS
+        /// </summary>
+        public decimal getSpeedInGbps()
+        {
+            return speedInGbps;
+        }
+
+        /// <summary>
+        /// The original input string
+        /// </summary>
         public string input { get; set; }
+
+        /// <summary>
+        /// The parsed number from input string in decimal form
+        /// </summary>
         public decimal speed { get; set; }
+
+        /// <summary>
+        /// Private variable that is the Kbps value
+        /// </summary>
         private decimal speedInKbps { get; set; }
+
+        /// <summary>
+        /// Private variable that is the Mbps value
+        /// </summary>
+        private decimal speedInMbps { get; set; }
+
+        /// <summary>
+        /// Private variable that is the Gbps value
+        /// </summary>
+        private decimal speedInGbps { get; set; }
+
+        /// <summary>
+        /// The unit value of the speed variable, IE: Kbps, Mbps, Gbps etc.
+        /// </summary>
         public string unit { get; set; }
     }
 }
