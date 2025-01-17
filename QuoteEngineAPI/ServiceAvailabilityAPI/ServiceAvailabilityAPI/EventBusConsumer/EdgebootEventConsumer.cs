@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -146,7 +147,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 var _pimResponse = await _pimService.QueryPIMApiForEdgeboot(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
 
-                if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId, false);
                 }

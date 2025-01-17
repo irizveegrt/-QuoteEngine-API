@@ -20,6 +20,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -291,7 +292,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             // Normal PIM Epik Flow
             var _pimResponse = await _pimService.QueryForEpik(quoteRequestLocationProductId, term, quoteBusinessUnit, companyId: companyId);
 
-            if (_pimResponse != null && HelperClass.IsA3OrDev(companyId))
+            if (_pimResponse != null && Shared.IsA3OrDev(companyId))
             {
                 var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(quoteRequestLocationProductId, true);
             }
@@ -342,7 +343,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             else if (isEpikBB) {
                 var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
 
-                if (pimResponse != null && HelperClass.IsA3OrDev(companyId))
+                if (pimResponse != null && Shared.IsA3OrDev(companyId))
                 {
                     await _cmsService.QueryCmsApiForEpikWireline(quoteRequestLocationProductId);
                 }                

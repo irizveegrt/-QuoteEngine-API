@@ -105,6 +105,11 @@ namespace DomainQE.Models
         public string businessUnit { get; set; }
 
         /// <summary>
+        /// For the OneTake quoting process, that differs from A3 quotes
+        /// </summary>
+        public bool OneIntake { get; set; } = false;
+
+        /// <summary>
         /// Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
         /// </summary>
         public CurrencyTypeEnum currencyType { get; set; }

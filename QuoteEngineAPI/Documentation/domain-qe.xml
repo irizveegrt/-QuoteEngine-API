@@ -664,6 +664,11 @@
             Gets or sets the business unit associated with the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteRequest.OneIntake">
+            <summary>
+            For the OneTake quoting process, that differs from A3 quotes
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteRequest.currencyType">
             <summary>
             Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
@@ -1282,6 +1287,11 @@
             The unique company identifier for the quote request.
             </returns>
         </member>
+        <member name="P:DomainQE.Models.QuoteServicableDB.OneIntake">
+            <summary>
+            Flag for OneIntake quotes to use a different queue/process than other quotes
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteServicableDB.customerInfo">
             <summary>
             Gets or sets the customer information associated with the quote request.
@@ -1555,6 +1565,43 @@
             <summary>
             Grid Type - Proper or Expansion
             </summary>
+        </member>
+        <member name="M:DomainQE.Models.Shared.IsA3OrDev(System.String)">
+            <summary>
+            Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
+            </summary>
+            <param name="companyId"></param>
+            <returns></returns>
+        </member>
+        <member name="T:DomainQE.Models.Shared.StringHelper">
+            <summary>
+            Provides helper methods for string operations.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Models.Shared.StringHelper.ComparisonType">
+            <summary>
+            Specifies the types of comparison operations.
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.StringHelper.ComparisonType.Contains">
+            <summary>
+            Indicates that the comparison should check for containment.
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.StringHelper.ComparisonType.Equals">
+            <summary>
+            Indicates that the comparison should check for equality.
+            </summary>
+        </member>
+        <member name="M:DomainQE.Models.Shared.StringHelper.CompareString(System.Object,System.Object,DomainQE.Models.Shared.StringHelper.ComparisonType,System.Boolean)">
+            <summary>
+            Compares two objects based on the specified comparison type and case sensitivity.
+            </summary>
+            <param name="mainString">The mainString to be compared.</param>
+            <param name="searchString">The searchString to compare against the main object.</param>
+            <param name="comparisonType">The type of comparison to perform.</param>
+            <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
+            <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
         </member>
         <member name="T:DomainQE.Repositories.QuoteRepository">
             <summary>

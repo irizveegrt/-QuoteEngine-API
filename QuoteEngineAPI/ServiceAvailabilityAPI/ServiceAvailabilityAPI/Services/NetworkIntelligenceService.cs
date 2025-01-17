@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
@@ -19,6 +20,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
@@ -788,9 +790,9 @@ namespace NetworkIntelligence.Services
                         {
                             PreferredProductDtos selectedProduct = null;
 
-                            if (!preferredProductsType1.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", ComparisonType.Equals)))
+                            if (!preferredProductsType1.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)))
                             {
-                                var otherSpeeds = preferredProductsType1.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", ComparisonType.Equals)).ToList();
+                                var otherSpeeds = preferredProductsType1.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)).ToList();
 
                                 selectedProduct = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
                             }
@@ -819,9 +821,9 @@ namespace NetworkIntelligence.Services
                         {
                             PreferredProductDtos selectedProductTwo = null;
 
-                            if (!preferredProductsType2.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", ComparisonType.Equals)))
+                            if (!preferredProductsType2.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)))
                             {
-                                var otherSpeeds = preferredProductsType2.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", ComparisonType.Equals)).ToList();
+                                var otherSpeeds = preferredProductsType2.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)).ToList();
 
                                 selectedProductTwo = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
                             }
@@ -941,8 +943,8 @@ namespace NetworkIntelligence.Services
                         await FindCheapestProduct(productId);
 
                         if (
-                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)) &&
-                            HelperClass.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
+                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)) &&
+                            Shared.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
                         )
                         {
                             await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
@@ -1083,7 +1085,7 @@ namespace NetworkIntelligence.Services
                             {
                                 PimResponse pimResponse = null;
 
-                                if (StringHelper.CompareString(details.GraniteVendor, "ATT", ComparisonType.Contains))
+                                if (StringHelper.CompareString(details.GraniteVendor, "ATT", StringHelper.ComparisonType.Contains))
                                 {
                                     List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details, isUpdateQuote: true);
 
@@ -1116,7 +1118,7 @@ namespace NetworkIntelligence.Services
                                 {
                                     await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
 
-                                    if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals)))
+                                    if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)))
                                     {
                                         await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
                                         await _cmsService.QueryCmsApiForBroadBandByProduct(quoteLocationProductID, "USD", true);
@@ -1214,7 +1216,7 @@ namespace NetworkIntelligence.Services
                     }
                 }
 
-                if (HelperClass.IsValidJson(responseJson) && !StringHelper.CompareString(responseJson, @"{""statusCode"":404,""message"":""No Values Returned""}", ComparisonType.Contains))
+                if (HelperClass.IsValidJson(responseJson) && !StringHelper.CompareString(responseJson, @"{""statusCode"":404,""message"":""No Values Returned""}", StringHelper.ComparisonType.Contains))
                 {
                     var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 

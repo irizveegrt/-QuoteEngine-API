@@ -460,48 +460,17 @@ namespace QuoteEngineAPI.EventBusConsumer
                             if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
                             {
                                 var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
-                                //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId(s) for later use
-                                if (!string.IsNullOrEmpty(item_BB.CompanyID) && item_BB.CompanyID.Contains("grt", StringComparison.InvariantCultureIgnoreCase) && item_BB.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
+                                
+                                if (item_BB != null && item_BB.OneIntake == true)
                                 {
-                                    var _objPublishBBG360 = new ConnectedToFiberBroadbandG360Event()
-                                    {
-                                        QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
-
-                                        QuoteRequestId = item_BB.QuoteRequestID,
-                                        CompanyID = item_BB.CompanyID,
-                                        QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
-                                        QuoteCurrencyType = item_BB.QuoteCurrencyType,
-                                        QuoteRequestLocationProductIds = new List<int>(),
-                                        Locations =
-                                            new NetworkIntelligenceApiV6Location()
-                                            {
-                                                City = item_BB.location.city,
-                                                State = item_BB.location.state,
-                                                Street = item_BB.location.street,
-                                                Street2 = item_BB.location.street2,
-                                                Zip = item_BB.location.zip,
-                                                Country = item_BB.location.country,
-                                                CountryName = item_BB.location.countryName,
-                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                IPQty = item_BB.product.IpQuantity ?? ""
-                                            },
-                                    };
-
-                                    //Add BB products to location
-                                    foreach (var item in quoteServicableDbContext_BB)
-                                    {
-                                        _objPublishBBG360.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
-                                    }
-
-                                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBG360Queue));
-                                    await provider.Send<ConnectedToFiberBroadbandG360Event>(_objPublishBBG360);
+                                    // TODO
                                 }
                                 else
                                 {
-                                    highPriority = !highPriority;
-                                    if (highPriority)
+                                    //Now Publish to bb-Queue  : Single Location but contains quoteLocationProductId(s) for later use
+                                    if (!string.IsNullOrEmpty(item_BB.CompanyID) && item_BB.CompanyID.Contains("grt", StringComparison.InvariantCultureIgnoreCase) && item_BB.CompanyID.Contains("g360", StringComparison.InvariantCultureIgnoreCase))
                                     {
-                                        var _objPublishBBHP = new ConnectedToFiberBroadbandHPEvent()
+                                        var _objPublishBBG360 = new ConnectedToFiberBroadbandG360Event()
                                         {
                                             QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
@@ -511,64 +480,102 @@ namespace QuoteEngineAPI.EventBusConsumer
                                             QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                             QuoteRequestLocationProductIds = new List<int>(),
                                             Locations =
-                                                   new NetworkIntelligenceApiV6Location()
-                                                   {
-                                                       City = item_BB.location.city,
-                                                       State = item_BB.location.state,
-                                                       Street = item_BB.location.street,
-                                                       Street2 = item_BB.location.street2,
-                                                       Zip = item_BB.location.zip,
-                                                       Country = item_BB.location.country,
-                                                       CountryName = item_BB.location.countryName,
-                                                       Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                       IPQty = item_BB.product.IpQuantity ?? ""
-                                                   },
+                                                new NetworkIntelligenceApiV6Location()
+                                                {
+                                                    City = item_BB.location.city,
+                                                    State = item_BB.location.state,
+                                                    Street = item_BB.location.street,
+                                                    Street2 = item_BB.location.street2,
+                                                    Zip = item_BB.location.zip,
+                                                    Country = item_BB.location.country,
+                                                    CountryName = item_BB.location.countryName,
+                                                    Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                    IPQty = item_BB.product.IpQuantity ?? ""
+                                                },
                                         };
 
                                         //Add BB products to location
                                         foreach (var item in quoteServicableDbContext_BB)
                                         {
-                                            _objPublishBBHP.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                            _objPublishBBG360.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                                         }
 
-                                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
-                                        await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBBHP);
+                                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBG360Queue));
+                                        await provider.Send<ConnectedToFiberBroadbandG360Event>(_objPublishBBG360);
                                     }
                                     else
                                     {
-                                        var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                                        highPriority = !highPriority;
+                                        if (highPriority)
                                         {
-                                            QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+                                            var _objPublishBBHP = new ConnectedToFiberBroadbandHPEvent()
+                                            {
+                                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
-                                            QuoteRequestId = item_BB.QuoteRequestID,
-                                            CompanyID = item_BB.CompanyID,
-                                            QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
-                                            QuoteCurrencyType = item_BB.QuoteCurrencyType,
-                                            QuoteRequestLocationProductIds = new List<int>(),
-                                            Locations =
-                                                        new NetworkIntelligenceApiV6Location()
-                                                        {
-                                                            City = item_BB.location.city,
-                                                            State = item_BB.location.state,
-                                                            Street = item_BB.location.street,
-                                                            Street2 = item_BB.location.street2,
-                                                            Zip = item_BB.location.zip,
-                                                            Country = item_BB.location.country,
-                                                            CountryName = item_BB.location.countryName,
-                                                            Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                            IPQty = item_BB.product.IpQuantity ?? ""
-                                                        }
-                                        };
+                                                QuoteRequestId = item_BB.QuoteRequestID,
+                                                CompanyID = item_BB.CompanyID,
+                                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                                QuoteCurrencyType = item_BB.QuoteCurrencyType,
+                                                QuoteRequestLocationProductIds = new List<int>(),
+                                                Locations =
+                                                       new NetworkIntelligenceApiV6Location()
+                                                       {
+                                                           City = item_BB.location.city,
+                                                           State = item_BB.location.state,
+                                                           Street = item_BB.location.street,
+                                                           Street2 = item_BB.location.street2,
+                                                           Zip = item_BB.location.zip,
+                                                           Country = item_BB.location.country,
+                                                           CountryName = item_BB.location.countryName,
+                                                           Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                           IPQty = item_BB.product.IpQuantity ?? ""
+                                                       },
+                                            };
 
-                                        foreach (var item in quoteServicableDbContext_BB)
-                                        {
-                                            _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                            //Add BB products to location
+                                            foreach (var item in quoteServicableDbContext_BB)
+                                            {
+                                                _objPublishBBHP.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                            }
+
+                                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBHPQueue));
+                                            await provider.Send<ConnectedToFiberBroadbandHPEvent>(_objPublishBBHP);
                                         }
-                                        var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
-                                        await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                                        else
+                                        {
+                                            var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                                            {
+                                                QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                                QuoteRequestId = item_BB.QuoteRequestID,
+                                                CompanyID = item_BB.CompanyID,
+                                                QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                                QuoteCurrencyType = item_BB.QuoteCurrencyType,
+                                                QuoteRequestLocationProductIds = new List<int>(),
+                                                Locations =
+                                                            new NetworkIntelligenceApiV6Location()
+                                                            {
+                                                                City = item_BB.location.city,
+                                                                State = item_BB.location.state,
+                                                                Street = item_BB.location.street,
+                                                                Street2 = item_BB.location.street2,
+                                                                Zip = item_BB.location.zip,
+                                                                Country = item_BB.location.country,
+                                                                CountryName = item_BB.location.countryName,
+                                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                                            }
+                                            };
+
+                                            foreach (var item in quoteServicableDbContext_BB)
+                                            {
+                                                _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                            }
+                                            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceBBQueue));
+                                            await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                                        }
                                     }
                                 }
-
 
                                 await _repository.UpdateQuoteStatus(item_BB.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
                             }

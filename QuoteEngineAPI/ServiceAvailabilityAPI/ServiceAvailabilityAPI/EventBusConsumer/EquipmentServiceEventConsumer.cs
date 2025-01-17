@@ -16,6 +16,7 @@ using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Services;
 using Elastic.Apm.Api;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -149,7 +150,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     _pimResponse = await _pimService.QueryForEquipment(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
 
                     // CMS API invocation :
-                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                    if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                     {
                         var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEquipment(context.Message.QuoteRequestLocationProductId, true);
                     }
@@ -160,7 +161,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     ISpan gdnSpan = APM.getSpan("Guardian", "custom");
                     _pimResponse = await _pimService.QueryForGuardian(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
                     // CMS API invocation : 
-                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                    if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                     {
                         var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForGuardian(context.Message.QuoteRequestLocationProductId, true);
                     }

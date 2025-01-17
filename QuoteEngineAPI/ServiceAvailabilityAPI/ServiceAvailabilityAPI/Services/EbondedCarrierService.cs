@@ -35,6 +35,7 @@ using System.Threading;
 using System.Security.Cryptography;
 using System.Web;
 using Automatonymous;
+using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
 using static ServiceAvailabilityAPI.Models.TelusResponse;
 using Elastic.Apm.Api;
@@ -2483,7 +2484,7 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public string comcastMappedStatus(string requalResponse, string sourceType)
         {
-            if (StringHelper.CompareString(sourceType, "EPIK", ComparisonType.Equals))
+            if (StringHelper.CompareString(sourceType, "EPIK", StringHelper.ComparisonType.Equals))
             {
                 return requalResponse switch
                 {
@@ -3238,8 +3239,8 @@ namespace EbondedCarrier.Services
                                 }                                
                                 else
                                 {
-                                    responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber", ComparisonType.Equals) ||
-                                                                 StringHelper.CompareString(graniteProductGroup, "Copper", ComparisonType.Equals)) ? graniteProductGroup : "";
+                                    responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber", StringHelper.ComparisonType.Equals) ||
+                                                                 StringHelper.CompareString(graniteProductGroup, "Copper", StringHelper.ComparisonType.Equals)) ? graniteProductGroup : "";
                                     responseRow["GraniteAccessType"] = "Dry Loop";
                                 }
                                 responseRow["GraniteProductDetail1"] = "";
@@ -3385,8 +3386,8 @@ namespace EbondedCarrier.Services
                         }                        
                         else
                         {
-                            responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber",ComparisonType.Equals)  ||
-                                                                  StringHelper.CompareString(graniteProductGroup, "Copper", ComparisonType.Equals)) ? graniteProductGroup : "";
+                            responseRow["GraniteProductGroup"] = (StringHelper.CompareString(graniteProductGroup, "Fiber",StringHelper.ComparisonType.Equals)  ||
+                                                                  StringHelper.CompareString(graniteProductGroup, "Copper", StringHelper.ComparisonType.Equals)) ? graniteProductGroup : "";
                             responseRow["GraniteAccessType"] = "Dry Loop";
                             responseRow["broadbandQualifiedProduct"] = "";
                         }
@@ -3521,17 +3522,17 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.VerizonFWATable();
             var defaultProductOffQual = verizonFWAResponse.productOfferingQualificationItem.FirstOrDefault();
 
-            if (StringHelper.CompareString(verizonFWAResponse.qualificationResult, "qualified", ComparisonType.Equals) &&
+            if (StringHelper.CompareString(verizonFWAResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals) &&
                 verizonFWAResponse.productOfferingQualificationItem.Count > 0 &&
                 defaultProductOffQual != null &&
-                StringHelper.CompareString(defaultProductOffQual?.qualificationItemResult, "qualified", ComparisonType.Equals)
+                StringHelper.CompareString(defaultProductOffQual?.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals)
             )
             {
                 foreach (var productOffer in verizonFWAResponse.productOfferingQualificationItem)
                 {
                     var defaultPlace = productOffer.product.place.FirstOrDefault();
 
-                    if (defaultPlace != null && StringHelper.CompareString(productOffer.qualificationItemResult, "qualified", ComparisonType.Equals))
+                    if (defaultPlace != null && StringHelper.CompareString(productOffer.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals))
                     {
                         var address = defaultPlace.geographicAddress.houseNumber + " " +
                             (string.IsNullOrEmpty(defaultPlace.geographicAddress.houseNumberSuffix) ? null : defaultPlace.geographicAddress.houseNumberSuffix + " ") +

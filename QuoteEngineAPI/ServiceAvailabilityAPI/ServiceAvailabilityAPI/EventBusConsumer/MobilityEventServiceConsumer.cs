@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using EbondedCarrier.Services;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
@@ -18,6 +19,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -120,17 +122,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 bool isQualified = true;
 
                 bool isGraniteUnmatched = context.Message.Product.AccessType.Equals("Granite Unmatched", StringComparison.InvariantCultureIgnoreCase);
-                bool isGraniteUnmatchedRouterOrTablet = isGraniteUnmatched && (StringHelper.CompareString(context.Message.Product.ProductDesc, "Router", ComparisonType.Contains) ||
-                                                                               StringHelper.CompareString(context.Message.Product.ProductDesc, "Tablet", ComparisonType.Contains));
+                bool isGraniteUnmatchedRouterOrTablet = isGraniteUnmatched && (StringHelper.CompareString(context.Message.Product.ProductDesc, "Router", StringHelper.ComparisonType.Contains) ||
+                                                                               StringHelper.CompareString(context.Message.Product.ProductDesc, "Tablet", StringHelper.ComparisonType.Contains));
 
 
                 /*if (
                     (
-                        StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", ComparisonType.Contains) ||
-                        StringHelper.CompareString(context.Message.Product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains)
+                        StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", StringHelper.ComparisonType.Contains) ||
+                        StringHelper.CompareString(context.Message.Product.SecondarySIMCarrierName, "Verizon", StringHelper.ComparisonType.Contains)
                     )
                     &&
-                    StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Broadband", ComparisonType.Contains)
+                    StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Broadband", StringHelper.ComparisonType.Contains)
                 )
                 {
                     isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
@@ -169,7 +171,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                 }
 
-                if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID)  &&
+                if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID)  &&
                    (!isGraniteUnmatched || isGraniteUnmatchedRouterOrTablet))
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(

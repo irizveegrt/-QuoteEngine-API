@@ -608,7 +608,13 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
-			p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
+            if (!Shared.IsA3OrDev(newQuote.CompanyID) && newQuote.OneIntake == true)
+            {
+                newQuote.OneIntake = false;
+            }
+            p.Add("@OneIntake", value: newQuote.OneIntake, dbType: DbType.Boolean, direction: ParameterDirection.Input);
+
+            p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@UserEmail", value: newQuote.UserEmail, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -760,6 +766,8 @@ where qr.QuoteRequestID = @QuoteRequestID");
             decimal uploadSpeedInMBPS;
 
             int counter = 0;
+
+            // TODO: Add Vendor OneIntake
             SqlMetaData[] metaDataLocation =
             {
                 new SqlMetaData("QuoteLocationID", SqlDbType.Int),
@@ -1237,11 +1245,13 @@ where qr.QuoteRequestID = @QuoteRequestID");
 				{
 					var i = item.QuoteRequestID;
 
+                    // TODO: Add Vendor for OneIntake
 					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus = item.QuoteRequestStatus,
                         CompanyID = item.CompanyID,
+                        OneIntake = item.OneIntake,
                         QuoteBusinessUnit = item.QuoteBusinessUnit,
                         QuoteCurrencyType = item.CurrencyType,
 

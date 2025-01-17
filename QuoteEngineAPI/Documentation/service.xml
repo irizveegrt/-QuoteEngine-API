@@ -7852,6 +7852,105 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
             <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._logger">
+            <summary>
+            The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._config">
+            <summary>
+            The configuration settings for the server.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._sendEndpointProvider">
+            <summary>
+            The provider for sending messages to an endpoint.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._pimService">
+            <summary>
+            The service used to interact with the Product Information Management (PIM) system.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._cmsService">
+            <summary>
+            The service used to interact with the Content Management System (CMS).
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._quoteRepository">
+            <summary>
+            Repository for Quotes, primarily used for Updating Status
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.stopWatch">
+            <summary>
+            A stopwatch for tracking the duration of operations.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.lastCallTimeStamp">
+            <summary>
+            The timestamp of the last call made.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Dependencies">
+            <summary> 
+            A dictionary to store dependencies.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer"/> class.
+            </summary>
+            <param name="config">The configuration settings for the server.</param>
+            <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
+            <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
+            <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
+            <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
+            <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
+            <summary>
+            Asynchronously consumes the ServiceAvailabilityRequestEvent from the message queue, processes it, and sends a ServiceAvailabilityResponseEvent.
+            </summary>
+            <param name="context">The ConsumeContext containing the ServiceAvailabilityRequestEvent message.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the received context.
+            2. Creates a new ServiceAvailabilityResponseEvent object with the required data from the context.
+            3. Calls the PIM service with the QuoteRequestLocationProductId and Product from the context.
+            4. Sends the ServiceAvailabilityResponseEvent to the ServiceResponseQueue.
+            5. Responds with a MessageAccepted object containing the received message ID.
+            6. Handles NullReferenceException and other exceptions by logging critical errors with appropriate error codes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
+            <summary>
+            Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+            </summary>
+            <param name="_logger">An ILogger instance for logging information related to EdgebootEventServiceConsumer.</param>
+            <remarks>
+            This function serves to keep the downstream APIs alive and check their health regularly.
+            If the last call timestamp is not set, it calls the health checking API.
+            If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
+            <summary>
+            Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+            </summary>
+            <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+            <remarks>
+            This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+            For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+            If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+            If not, it logs an error message with the respective dependency details.
+            In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+            <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
+        </member>
         <member name="T:ServiceAvailabilityAPI.EventBusConsumer.POTSServiceEventConsumer">
             <summary>
             The POTSServiceEventConsumer class is responsible for consuming ServiceAvailabilityPOTSRequestEvent messages and processing them.

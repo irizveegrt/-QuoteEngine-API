@@ -36,6 +36,8 @@ namespace EventBus.Messages.Core
         /// </summary>
         public const string ServiceDIAUpdateQueue = "dia-update-queue";
 
+        public const string OneIntakeBBQueue = "oneintake-bb-queue";
+
         /// <summary>
         /// Represents the name of the address response queue.
         /// </summary>

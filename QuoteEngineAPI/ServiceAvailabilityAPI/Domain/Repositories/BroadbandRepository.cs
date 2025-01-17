@@ -14,6 +14,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using static DomainQE.Models.Shared;
 using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
 using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
 using NITelco = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
@@ -941,8 +942,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
-                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
-                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", ComparisonType.Equals)))
+                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", StringHelper.ComparisonType.Equals)) ||
+                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", StringHelper.ComparisonType.Equals)))
                                        ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
                 row["NPA"] = bsResult.npa;
@@ -995,7 +996,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
                 ).FirstOrDefault();*/
 
-                if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", ComparisonType.Equals))
+                if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", StringHelper.ComparisonType.Equals))
                 {
                     foundProduct = providerMapping.Where(p =>
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
@@ -1010,8 +1011,8 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", ComparisonType.Equals) &&
-                    StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", ComparisonType.Contains))
+                if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", StringHelper.ComparisonType.Equals) &&
+                    StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", StringHelper.ComparisonType.Contains))
                 {
                     int tierLevel = 0;
                     string[] tierSplit = bsResult.customPricingZone.Split(" ", StringSplitOptions.TrimEntries);
