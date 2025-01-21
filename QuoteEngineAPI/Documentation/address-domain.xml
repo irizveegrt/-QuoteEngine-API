@@ -1814,6 +1814,11 @@
             Gets or sets the Country for the product, eg: US or Canada.
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.GridLevelTier">
+            <summary>
+            Gets or sets the GridLevelTier - Returned by BuildingSilver
+            </summary>
+        </member>
         <member name="T:Domain.Model.CurrencyExchange">
             <summary>
             Represents a currency exchange information.
@@ -1877,6 +1882,82 @@
         <member name="P:Domain.Model.Currency.value">
             <summary>
             Gets or sets the value of the currency.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.GraniteSpeedAndUnit">
+            <summary>
+            Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.#ctor(System.String)">
+            <summary>
+            Main constructor for class, takes in string speed as such: 10M, 10 MBPS, 1.25G, or 5 GBPS etc.
+            </summary>
+            <param name="input"></param>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedAndUnit">
+            <summary>
+            Internal function to parse the inputted string and get the numeric/decimal speed and the unit value as a string. Calls Convert to KBPS if a decimal was parsed.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.convertToKbps">
+            <summary>
+            Internal function called automatically if a speed, numeric/decimal was parsed from the string. Calculates the KBPS based on the unit.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.convertToMbps">
+            <summary>
+            Internal function called automatically if a speed, numeric/decimal was parsed from the string. Calculates the MBPS based on the unit.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.convertToGbps">
+            <summary>
+            Internal function called automatically if a speed, numeric/decimal was parsed from the string. Calculates the GBPS based on the unit.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedInKbps">
+            <summary>
+            Returns the speed value in KBPS
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedInMbps">
+            <summary>
+            Returns the speed value in MBPS
+            </summary>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedInGbps">
+            <summary>
+            Returns the speed value in GBPS
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.input">
+            <summary>
+            The original input string
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.speed">
+            <summary>
+            The parsed number from input string in decimal form
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.speedInKbps">
+            <summary>
+            Private variable that is the Kbps value
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.speedInMbps">
+            <summary>
+            Private variable that is the Mbps value
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.speedInGbps">
+            <summary>
+            Private variable that is the Gbps value
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteSpeedAndUnit.unit">
+            <summary>
+            The unit value of the speed variable, IE: Kbps, Mbps, Gbps etc.
             </summary>
         </member>
         <member name="T:Domain.Model.PimRequest">

@@ -315,7 +315,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     ProductServiceLevelTier = sqlDataReader.GetStringEx("ProductServiceLevelTier"),
 
 									//market needed for windstream tiers
-									Market = sqlDataReader.GetStringEx("GraniteMarket")
+									Market = sqlDataReader.GetStringEx("GraniteMarket"),
+                                    GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier")
                                 });
 							}
 						}
@@ -336,7 +337,7 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
-        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, decimal downloadSpeedInMbps, decimal uploadSpeedInMbps)
+        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
         {
             var dtos = new List<Connected2FiberResponseDto>();
             try
@@ -374,8 +375,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     A3IpQuantity = sqlDataReader.GetInt32("IpQuantity"),
                                     IpType = sqlDataReader.GetStringEx("IpType"),
                                     Term = sqlDataReader.GetStringEx("Term"),
-                                    DownloadCircuitSpeedinMbps = downloadSpeedInMbps,
-                                    UploadCircuitSpeedinMbps = uploadSpeedInMbps,
+                                    DownloadCircuitSpeedinMbps = downloadSpeed.getSpeedInMbps(),
+                                    UploadCircuitSpeedinMbps = uploadSpeed.getSpeedInMbps(),
 
                                     State = sqlDataReader.GetStringEx("State"),
                                     Country = sqlDataReader.GetStringEx("Country"),
@@ -941,7 +942,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
                                        ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
-                                        (!string.IsNullOrEmpty(bsResult.customField.locationstype) && StringHelper.CompareString(bsResult.customField.locationstype, "Proper", ComparisonType.Equals)))
+                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", ComparisonType.Equals)))
                                        ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
                 row["NPA"] = bsResult.npa;

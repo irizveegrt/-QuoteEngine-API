@@ -1057,11 +1057,12 @@ namespace NetworkIntelligence.Services
                     foreach (var locationProduct in location.QuoteRequestLocationProducts)
                     {
                         int quoteLocationProductID = 0;
-                        decimal downloadSpeedInMbps, uploadSpeedInMbps;
+                        GraniteSpeedAndUnit downloadSpeed = new GraniteSpeedAndUnit(locationProduct.DownloadSpeedInMbps);
+                        GraniteSpeedAndUnit uploadSpeed = new GraniteSpeedAndUnit(locationProduct.UploadSpeedInMbps);
                         if (
                             int.TryParse(locationProduct.QuoteLocationProductID, out quoteLocationProductID) &&
-                            decimal.TryParse(locationProduct.DownloadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0], out downloadSpeedInMbps) &&
-                            decimal.TryParse(locationProduct.UploadSpeedInMbps.Split(" ", StringSplitOptions.TrimEntries)[0], out uploadSpeedInMbps)
+                            downloadSpeed.getSpeedInMbps() != 0 &&
+                            uploadSpeed.getSpeedInMbps() != 0
                         )
                         {
                             ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");
@@ -1074,8 +1075,8 @@ namespace NetworkIntelligence.Services
                             var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
                                 quoteLocationProductID,
                                 locationProduct.Vendor,
-                                downloadSpeedInMbps,
-                                uploadSpeedInMbps
+                                downloadSpeed,
+                                uploadSpeed
                             );
 
                             foreach (var details in pimDetails)
