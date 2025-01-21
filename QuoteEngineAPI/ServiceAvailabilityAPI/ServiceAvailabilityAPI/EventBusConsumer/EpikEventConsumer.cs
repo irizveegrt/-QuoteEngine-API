@@ -21,6 +21,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
 using DomainQE.Models;
+using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -77,6 +78,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
+        private readonly BroadbandRepository _broadbandRepository;
+
         /// <summary>
         /// The dependencies used in this class.
         /// </summary>
@@ -102,7 +105,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             PimService pimService, 
             CmsService cmsService,
             CarriersService carriersService,
-            QuoteRepository quoteRepository
+            QuoteRepository quoteRepository,
+            BroadbandRepository broadbandRepository
             )
         {
             _logger = logger;
@@ -113,6 +117,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _cmsService = cmsService;
             _carriersService = carriersService;
             _quoteRepository = quoteRepository;
+            _broadbandRepository = broadbandRepository;
 
             // Initialize the dependencies.
             Dependencies = new Dictionary<string, string>(){
@@ -350,7 +355,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             else
             {
-                var marketType = await _networkIntelligenceService.QueryBBMarketType(zip);
+                var marketType = await QueryBBMarketType(zip, _broadbandRepository);
                 var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, isEpik: true, companyId: companyId);
                 if (pimResponse != null)
                 {

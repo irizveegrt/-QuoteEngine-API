@@ -16,10 +16,14 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
 using DomainQE.Models;
+using System.Text;
+using static NetworkIntelligence.Services.NetworkIntelligenceService;
+using static DomainQE.Models.Shared;
+using System.Linq;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class OneIntakeEventConsumer : IConsumer<ServiceAvailabilityRequestEvent>
+    public class OneIntakeEventConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
     {
         #region Fields
         /// <summary>
@@ -51,6 +55,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// Repository for Quotes, primarily used for Updating Status
         /// </summary>
         private readonly QuoteRepository _quoteRepository;
+
+        private readonly BroadbandRepository _broadbandRepository;
 
         /// <summary>
         /// A stopwatch for tracking the duration of operations.
@@ -85,7 +91,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             ILogger<EdgebootEventServiceConsumer> logger,
             PimService pimService,
             CmsService cmsService,
-            QuoteRepository quoteRepository
+            QuoteRepository quoteRepository,
+            BroadbandRepository broadbandRepository
         )
         {
             _config = config.CurrentValue;
@@ -93,6 +100,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _pimService = pimService;
             _cmsService = cmsService;
             _quoteRepository = quoteRepository;
+            _broadbandRepository = broadbandRepository;
             _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
@@ -116,17 +124,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// 5. Responds with a MessageAccepted object containing the received message ID.
         /// 6. Handles NullReferenceException and other exceptions by logging critical errors with appropriate error codes.
         /// </remarks>
-        public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
+        public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
+            // TODO: Update Request event?
             var returnEventData = new ServiceAvailabilityResponseEvent();
             ITransaction transaction = APM.getTransaction("OneIntake-BB", ApiConstants.TypeRequest);
 
             try
             {
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
-                transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
                 transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
 
                 _logger.LogInformation("OneIntakeEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
@@ -134,31 +149,46 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                //returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
 
                 _logger.LogInformation("Calling PIM");
+                
+                var marketType = await QueryBBMarketType(context.Message.Locations.Zip, _broadbandRepository);
 
-                // TODO
-                //var _pimResponse = await _pimService.QueryPIMApiForEdgeboot(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID);
+                #region pim - FindCheapeastProduct and cms invocation
 
-                /*if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
+                //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
+                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
-                    var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEdgeboot(context.Message.QuoteRequestLocationProductId, false);
-                }*/
+                    var _pimResponse = await _pimService.QueryForBB(context.Message.QuoteBusinessUnit, context.Message.QuoteCurrencyType, productId, marketType, companyId: context.Message.CompanyID);
+                    if (_pimResponse != null)
+                    {
+                        //await FindCheapestProduct(productId);
+
+                        if (
+                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)) &&
+                            Shared.IsA3OrDev(context.Message.CompanyID)
+                        )
+                        {
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, context.Message.QuoteCurrencyType);
+                        }
+                    }
+                }
+                #endregion
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (0f5a3600-2aa3-4468-9b58-ef443d1d4da9) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
                 APM.transactionCaptureException(transaction, ex);
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2c27e52f-b02a-4033-b574-8c4377a05dd0) Unhandled Exception: {ex.Message}");
                 APM.transactionCaptureException(transaction, ex);
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
             }
             finally
             {

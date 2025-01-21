@@ -454,6 +454,11 @@
             Gets or sets the mobility product.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product.OneIntakeVendor">
+            <summary>
+            For OneIntake BB Forced Prequal Quotes
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.Router">
             <summary>
             The Router class represents a router with a part number and a model number.

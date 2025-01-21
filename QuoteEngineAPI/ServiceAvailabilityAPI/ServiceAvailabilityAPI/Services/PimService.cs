@@ -1419,7 +1419,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
         /// <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
-        /// /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+        /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
         /// <remarks>
         /// This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
@@ -1953,6 +1953,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
         /// <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
         /// <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
+        /// <param name="isEpik">Flag to determine Epik Quote</param>
+        /// <param name="isUpdate">Flag to determine if Update Quote</param>
+        /// <param name="isOneIntake">Flag to determine if OneIntake Quote</param>
         /// <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1970,7 +1973,8 @@ namespace ServiceAvailabilityAPI.Services
                 Connected2FiberResponseDto connectedResponse,
                 List<PimSearch> _pimSearchList,
                 bool isEpik = false,
-                bool isUpdate = false
+                bool isUpdate = false,
+                bool isOneIntake = false
             )
         {
             PimResponse pimResponse = null;
@@ -2062,7 +2066,7 @@ namespace ServiceAvailabilityAPI.Services
                             );
                         }
                     }
-                    else if (isUpdate)
+                    else if (isUpdate || isOneIntake)
                     {
                         _recordFilteredBySpeed = pimResponseData.Where(r =>
                            !string.IsNullOrEmpty(r.productType) &&

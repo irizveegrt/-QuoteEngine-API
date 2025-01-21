@@ -21,6 +21,7 @@ using NetworkIntelligence.Services;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using EventBus.Messages.Events;
 using Domain.Repositories;
+using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
 {
@@ -228,7 +229,7 @@ namespace ServiceAvailabilityAPI.Controllers
 
             PimResponse _pimResponse = null;
 
-            var marketType = await _networkIntelligenceService.QueryBBMarketType(zipcode);
+            var marketType = await QueryBBMarketType(zipcode, _broadbandRepository);
 
             //Update status: ProductandPricingPending
             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());

@@ -590,7 +590,13 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
 			var dataTableLocation = new List<SqlDataRecord>();
 			var dataTableProduct = new List<SqlDataRecord>();
-			GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
+
+            if (!Shared.IsA3OrDev(newQuote.CompanyID) && newQuote.OneIntake == true)
+            {
+                newQuote.OneIntake = false;
+            }
+
+            GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
@@ -608,10 +614,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
-            if (!Shared.IsA3OrDev(newQuote.CompanyID) && newQuote.OneIntake == true)
-            {
-                newQuote.OneIntake = false;
-            }
             p.Add("@OneIntake", value: newQuote.OneIntake, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
             p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -795,6 +797,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
                 new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
                 new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
+                new SqlMetaData("OneIntakeVendor",SqlDbType.VarChar, 50),
 
                 new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
                 new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
@@ -932,10 +935,19 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     recordP.SetValue(5, !isBBGrid ? product.accessType : "BB");
                     recordP.SetValue(6, product.accessType2);
 
+                    if (Shared.IsA3OrDev(req.CompanyID) && req.OneIntake == true && !string.IsNullOrEmpty(product.OneIntakeVendor))
+                    {
+                        recordP.SetValue(7, product.OneIntakeVendor);
+                    }
+                    else
+                    {
+                        recordP.SetValue(7, "");
+                    }
 
-                    recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
-                    recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
-                    recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
+
+                    recordP.SetValue(8, product.minSpeed == null ? null : downloadSpeedInMBPS);
+                    recordP.SetValue(9, product.minSpeed == null ? null : uploadSpeedInMBPS);
+                    recordP.SetValue(10, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
 
                     //IPQuantity [int] = IP BLOCKa
                     try
@@ -976,7 +988,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                         }
 
-                        recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
+                        recordP.SetValue(11, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
 
 
                     }
@@ -985,58 +997,58 @@ where qr.QuoteRequestID = @QuoteRequestID");
                         throw new ValidationException("Invalid IP Block ");
                     }
 
-                    recordP.SetValue(11, product.ipType); //e.g static or dynamic
+                    recordP.SetValue(12, product.ipType); //e.g static or dynamic
 
                     if (product.term == null)
                     {
                         if (product.productType.ToUpper() == "BROADBAND")
                             throw new ValidationException("Invalid Term as null. Please check one of the ProductType- Broadband ");
                         else
-                            recordP.SetValue(12, null);
+                            recordP.SetValue(13, null);
                     }
                     else if (product.term.ToLower().Contains("mtm"))
-                        recordP.SetValue(12, product.term.ToUpper());
+                        recordP.SetValue(13, product.term.ToUpper());
                     else
                     {
                         var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
                         var _term1 = GetSpeedAndUnit(product.term.Trim());
-                        recordP.SetValue(12, _term);
+                        recordP.SetValue(13, _term);
                     }
 
                     if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
                     {
                         //recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
-                        recordP.SetValue(13, 1);
-                        recordP.SetValue(14, product.RouterInfo.RouterPartNumber);
-                        recordP.SetValue(15, product.RouterInfo.RouterModelNumber);
+                        recordP.SetValue(14, 1);
+                        recordP.SetValue(15, product.RouterInfo.RouterPartNumber);
+                        recordP.SetValue(16, product.RouterInfo.RouterModelNumber);
                     }
                     else
-                        recordP.SetValue(13, 0);
+                        recordP.SetValue(14, 0);
 
-                    recordP.SetValue(16, product.serviceLevelTier);
-                    recordP.SetValue(17, product.productDesc);
+                    recordP.SetValue(17, product.serviceLevelTier);
+                    recordP.SetValue(18, product.productDesc);
 
-                    recordP.SetValue(18, product.productVendor);
-                    recordP.SetValue(19, product.productBillingType);
-                    recordP.SetValue(20, product.ProductCodeDesc);
+                    recordP.SetValue(19, product.productVendor);
+                    recordP.SetValue(20, product.productBillingType);
+                    recordP.SetValue(21, product.ProductCodeDesc);
 
-                    recordP.SetValue(21, product.isSurcharge);
+                    recordP.SetValue(22, product.isSurcharge);
 
-                    recordP.SetValue(22, product.ProductDetail); //ProductDetail1
+                    recordP.SetValue(23, product.ProductDetail); //ProductDetail1
 
                     //MobilityData Info
                     if (product.MobilityProduct != null)
                     {
-                        recordP.SetValue(24, product.MobilityProduct.ConversionType);
+                        recordP.SetValue(25, product.MobilityProduct.ConversionType);
 
-                        recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
+                        recordP.SetValue(27, product.MobilityProduct.MobilityDevice);
 
 
-                        recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
-                        recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
+                        recordP.SetValue(24, product.MobilityProduct.SimCarrierName);
+                        recordP.SetValue(26, product.MobilityProduct.MobilityPlan);
 
-                        recordP.SetValue(27, product.MobilityProduct.MobilityPlan2);
-                        recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
+                        recordP.SetValue(28, product.MobilityProduct.MobilityPlan2);
+                        recordP.SetValue(29, product.MobilityProduct.SecondarySIMCarrierName);
 
                         //Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
                         if (product.MobilityProduct.MobilityOptionServices != null)
@@ -1051,7 +1063,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                             strOptionalServices = string.Join(",", optionsAndID);
 
-                            recordP.SetValue(29, strOptionalServices);
+                            recordP.SetValue(30, strOptionalServices);
                         }
 
                     }

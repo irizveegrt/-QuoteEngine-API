@@ -461,9 +461,38 @@ namespace QuoteEngineAPI.EventBusConsumer
                             {
                                 var item_BB = quoteServicableDbContext_BB.FirstOrDefault();
                                 
-                                if (item_BB != null && item_BB.OneIntake == true)
+                                if (item_BB != null && item_BB.OneIntake == true && Shared.IsA3OrDev(item_BB.CompanyID))
                                 {
-                                    // TODO
+                                    var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                                    {
+                                        QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
+
+                                        QuoteRequestId = item_BB.QuoteRequestID,
+                                        CompanyID = item_BB.CompanyID,
+                                        QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
+                                        QuoteCurrencyType = item_BB.QuoteCurrencyType,
+                                        QuoteRequestLocationProductIds = new List<int>(),
+                                        Locations =
+                                            new NetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item_BB.location.city,
+                                                State = item_BB.location.state,
+                                                Street = item_BB.location.street,
+                                                Street2 = item_BB.location.street2,
+                                                Zip = item_BB.location.zip,
+                                                Country = item_BB.location.country,
+                                                CountryName = item_BB.location.countryName,
+                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                            }
+                                    };
+
+                                    foreach (var item in quoteServicableDbContext_BB)
+                                    {
+                                        _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                    }
+                                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.OneIntakeBBQueue));
+                                    await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
                                 }
                                 else
                                 {

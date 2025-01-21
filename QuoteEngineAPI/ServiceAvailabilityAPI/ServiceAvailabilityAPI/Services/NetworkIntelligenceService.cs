@@ -555,14 +555,15 @@ namespace NetworkIntelligence.Services
         /// Queries the broadband market types based on the given zip code.
         /// </summary>
         /// <param name="zipCode">The zip code to search for broadband market types, with or without a hyphen.</param>
+        /// <param name="broadbandRepository">Broadband Repo with Sproc call for Get BB Market Type</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of MarketTypeDtos objects.</returns>
-        public async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode)
+        public static async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode, BroadbandRepository broadbandRepository)
         {
             ISpan span = APM.getSpan("MarketTypes", "custom");
 
             try
             {
-                var listMarketType = await _broadbandRepository.GetBroadBandMarketType(zipCode.Split('-')[0]);
+                var listMarketType = await broadbandRepository.GetBroadBandMarketType(zipCode.Split('-')[0]);
 
                 return listMarketType;
             }
@@ -930,7 +931,7 @@ namespace NetworkIntelligence.Services
             if (result == true)
             {
                 await _carriersService.QueryEbondedVendors(connectedToFiberBroadbandEvent.QuoteRequestLocationId, connectedToFiberBroadbandEvent.Locations, "Broadband");
-                var marketType = await QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip);
+                var marketType = await QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip, _broadbandRepository);
 
                 #region pim - FindCheapeastProduct and cms invocation
 
@@ -1095,8 +1096,8 @@ namespace NetworkIntelligence.Services
                                         details.QuoteLocationProductID,
                                         details,
                                         _listPimSearchRecord,
-                                        false,
-                                        true
+                                        isEpik: false,
+                                        isUpdate: true
                                     );
                                 }
                                 else
@@ -1109,8 +1110,8 @@ namespace NetworkIntelligence.Services
                                         details.QuoteLocationProductID,
                                         details,
                                         _listPimSearchRecord,
-                                        false,
-                                        true
+                                        isEpik: false,
+                                        isUpdate: true
                                     );
                                 }
 
