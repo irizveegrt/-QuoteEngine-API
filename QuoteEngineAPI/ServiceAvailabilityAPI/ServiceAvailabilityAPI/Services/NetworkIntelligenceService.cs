@@ -1088,7 +1088,7 @@ namespace NetworkIntelligence.Services
 
                                 if (StringHelper.CompareString(details.GraniteVendor, "ATT", StringHelper.ComparisonType.Contains))
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details, isUpdateQuote: true);
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details, QuoteType.QuoteUpdate);
 
                                     pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
                                         details.BusinessUnit,
@@ -1096,13 +1096,12 @@ namespace NetworkIntelligence.Services
                                         details.QuoteLocationProductID,
                                         details,
                                         _listPimSearchRecord,
-                                        isEpik: false,
-                                        isUpdate: true
+                                        QuoteType.QuoteUpdate
                                     );
                                 }
                                 else
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType, isUpdateQuote: true);
+                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType, QuoteType.QuoteUpdate);
 
                                     pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
                                         details.BusinessUnit,
@@ -1110,8 +1109,7 @@ namespace NetworkIntelligence.Services
                                         details.QuoteLocationProductID,
                                         details,
                                         _listPimSearchRecord,
-                                        isEpik: false,
-                                        isUpdate: true
+                                        QuoteType.QuoteUpdate
                                     );
                                 }
 

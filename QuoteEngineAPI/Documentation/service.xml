@@ -28579,7 +28579,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
             </summary>
@@ -28596,7 +28596,7 @@
             5. Returns the final PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries for PIM search records for broadband products based on the Connected2FiberResponseDto item and optional market types.
             </summary>
@@ -28609,7 +28609,7 @@
             It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
             </summary>
@@ -28624,7 +28624,7 @@
             4. Modem: Always adds a modem.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
@@ -28647,7 +28647,7 @@
             6. Update the quote detail status based on the processing result.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>

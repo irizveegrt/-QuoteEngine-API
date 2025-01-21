@@ -127,7 +127,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
         {
             // TODO: Update Request event?
-            var returnEventData = new ServiceAvailabilityResponseEvent();
+            var returnEventData = new ConnectedToFiberBroadbandResponseEvent();
             ITransaction transaction = APM.getTransaction("OneIntake-BB", ApiConstants.TypeRequest);
 
             try
@@ -148,8 +148,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
-                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                //returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 _logger.LogInformation("Calling PIM");
                 
@@ -160,7 +159,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
-                    var _pimResponse = await _pimService.QueryForBB(context.Message.QuoteBusinessUnit, context.Message.QuoteCurrencyType, productId, marketType, companyId: context.Message.CompanyID);
+                    var _pimResponse = await _pimService.QueryForBB(context.Message.QuoteBusinessUnit, context.Message.QuoteCurrencyType, productId, marketType, quoteType: QuoteType.OneIntake, companyId: context.Message.CompanyID);
                     if (_pimResponse != null)
                     {
                         //await FindCheapestProduct(productId);

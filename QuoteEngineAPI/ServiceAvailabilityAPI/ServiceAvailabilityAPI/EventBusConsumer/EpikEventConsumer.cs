@@ -356,7 +356,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             else
             {
                 var marketType = await QueryBBMarketType(zip, _broadbandRepository);
-                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, isEpik: true, companyId: companyId);
+                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, quoteType: Shared.QuoteType.Epik, companyId: companyId);
                 if (pimResponse != null)
                 {
                     await _networkIntelligenceService.FindCheapestEpikProduct(quoteRequestLocationProductId);

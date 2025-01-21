@@ -73,5 +73,15 @@ namespace DomainQE.Models
                 }
             }
         }
+
+        public enum QuoteType
+        {
+            A3,
+            External,
+            G360,
+            QuoteUpdate,
+            Epik,
+            OneIntake
+        }
     }
 }

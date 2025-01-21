@@ -1237,7 +1237,7 @@ namespace ServiceAvailabilityAPI.Services
             string quoteCurrencyType,
             int quoteRequestLocationProductId,
             IEnumerable<MarketTypeDtos> marketType = null,
-            bool isEpik = false,
+            QuoteType quoteType = QuoteType.A3,
             string companyId = ""
         )
         {
@@ -1253,7 +1253,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
 
-                if (isEpik && _connectFiberResponseList.Any(x =>
+                if (quoteType == QuoteType.Epik && _connectFiberResponseList.Any(x =>
                         x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
                         x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
                         x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
@@ -1271,7 +1271,7 @@ namespace ServiceAvailabilityAPI.Services
                     _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", StringHelper.ComparisonType.Equals));
 
                 #region Granite Unmatched Flow
-                if (!isEpik && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
+                if (quoteType != QuoteType.Epik && quoteType != QuoteType.OneIntake && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
                 {
                     List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
 
@@ -1356,7 +1356,7 @@ namespace ServiceAvailabilityAPI.Services
                                 quoteRequestLocationProductId,
                                 dto,
                                 _listPimSearchRecord,
-                                isEpik
+                                quoteType
                             );
                         }
                         else
@@ -1369,7 +1369,7 @@ namespace ServiceAvailabilityAPI.Services
                                 quoteRequestLocationProductId,
                                 dto,
                                 _listPimSearchRecord,
-                                isEpik
+                                quoteType
                             );
                         }
 
@@ -1391,7 +1391,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                        if (!isEpik && Shared.IsA3OrDev(companyId))
+                        if (quoteType != QuoteType.Epik && Shared.IsA3OrDev(companyId))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                         }
@@ -1425,7 +1425,7 @@ namespace ServiceAvailabilityAPI.Services
         /// This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
         /// It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes = null, bool isUpdateQuote = false)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes = null, QuoteType quoteType = QuoteType.A3)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1624,7 +1624,7 @@ namespace ServiceAvailabilityAPI.Services
                 // Only Add MNS + Edgeboot Bundles once no matter how many vendors
 
                 //5: Edgeboot bundle
-                if (!isUpdateQuote)
+                if (quoteType != QuoteType.QuoteUpdate)
                 {
                     AddEdgeBoot();
                     AddGdn();
@@ -1750,7 +1750,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 3. Installation: Adds an installation if the term is month-to-month or less than 3 years.
         /// 4. Modem: Always adds a modem.
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, bool isUpdateQuote = false)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, QuoteType quoteType = QuoteType.A3)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1841,7 +1841,7 @@ namespace ServiceAvailabilityAPI.Services
                         // ProductAlias = null : Filter in Response
                     });                
 
-                if (!isUpdateQuote && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                if (quoteType != QuoteType.QuoteUpdate && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                 {
                     string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
 
@@ -1875,7 +1875,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //5: Edgeboot bundle
                 #region EdgeBoot Bundle : BB 
-                if (!isUpdateQuote && IsValidMNSService(item.ProductDesc))
+                if (quoteType != QuoteType.QuoteUpdate && IsValidMNSService(item.ProductDesc))
                 {
                     //5. Main Service (Default)
                     listPimSearch.Add(
@@ -1972,9 +1972,7 @@ namespace ServiceAvailabilityAPI.Services
                 int quoteRequestLocationProductID,
                 Connected2FiberResponseDto connectedResponse,
                 List<PimSearch> _pimSearchList,
-                bool isEpik = false,
-                bool isUpdate = false,
-                bool isOneIntake = false
+                QuoteType quoteType = QuoteType.A3
             )
         {
             PimResponse pimResponse = null;
@@ -1996,7 +1994,7 @@ namespace ServiceAvailabilityAPI.Services
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
 
-                if (!isUpdate)
+                if (quoteType != QuoteType.QuoteUpdate)
                 {
                     //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
                     _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
@@ -2011,7 +2009,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (!isEpik)
+                if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2046,7 +2044,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> _multipleRecords = null;
                     PimProduct _recordFilteredBySpeed = null;
 
-                    if (isEpik)
+                    if (quoteType == QuoteType.Epik)
                     {
                         // Lowest Cost for EPIK
                         var cheapestRecord = pimResponseData.Where(r =>
@@ -2066,7 +2064,7 @@ namespace ServiceAvailabilityAPI.Services
                             );
                         }
                     }
-                    else if (isUpdate || isOneIntake)
+                    else if (quoteType == QuoteType.OneIntake || quoteType == QuoteType.QuoteUpdate)
                     {
                         _recordFilteredBySpeed = pimResponseData.Where(r =>
                            !string.IsNullOrEmpty(r.productType) &&
@@ -2513,10 +2511,9 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
                    
-
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
-                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
+                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false)
                     );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -2571,8 +2568,7 @@ namespace ServiceAvailabilityAPI.Services
             int quoteRequestLocationProductID,
             Connected2FiberResponseDto connectedResponse,
             List<PimSearch> _pimSearchList,
-            bool isEpik = false,
-            bool isUpdate = false
+            QuoteType quoteType = QuoteType.A3
         )
         {
             PimResponse pimResponse = null;
@@ -2603,7 +2599,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (!isEpik)
+                if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2635,10 +2631,10 @@ namespace ServiceAvailabilityAPI.Services
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias == "Teleworker");
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
-                    if (!isUpdate) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
+                    if (quoteType != QuoteType.QuoteUpdate) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
                     //1. Find Right min speed - MRC
-                    if (isEpik)
+                    if (quoteType == QuoteType.Epik)
                     {
                         // Lowest Cost for EPIK
                         var cheapestRecord = pimResponseData.Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).OrderBy(x => x.price).FirstOrDefault();
@@ -2648,7 +2644,7 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
                         }
                     }
-                    else if (isUpdate)
+                    else if (quoteType == QuoteType.QuoteUpdate)
                     {
                         var monthlyRecord = pimResponseData.Where(r =>
                             !string.IsNullOrEmpty(r.productType) &&
@@ -2964,7 +2960,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                                 RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
+                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false)
                                 );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
