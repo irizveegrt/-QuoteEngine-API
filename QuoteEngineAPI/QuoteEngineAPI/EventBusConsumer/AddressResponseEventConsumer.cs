@@ -463,7 +463,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 
                                 if (item_BB != null && item_BB.OneIntake == true && Shared.IsA3OrDev(item_BB.CompanyID))
                                 {
-                                    var _objPublishBB = new ConnectedToFiberBroadbandEvent()
+                                    var _oneIntakeBB = new OneIntakeBroadbandEvent()
                                     {
                                         QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
 
@@ -473,7 +473,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                         QuoteRequestLocationProductIds = new List<int>(),
                                         Locations =
-                                            new NetworkIntelligenceApiV6Location()
+                                            new OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location()
                                             {
                                                 City = item_BB.location.city,
                                                 State = item_BB.location.state,
@@ -482,17 +482,19 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 Zip = item_BB.location.zip,
                                                 Country = item_BB.location.country,
                                                 CountryName = item_BB.location.countryName,
-                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                IPQty = item_BB.product.IpQuantity ?? ""
+                                                DownloadCircuitSpeedinMbps = item_BB.product.DownloadCircuitSpeedinMbps ?? "",
+                                                UploadCircuitSpeedinMbps = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item_BB.product.IpQuantity ?? "",
+                                                vendor = item_BB.product.ProductVendor
                                             }
                                     };
 
                                     foreach (var item in quoteServicableDbContext_BB)
                                     {
-                                        _objPublishBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+                                        _oneIntakeBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
                                     }
                                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.OneIntakeBBQueue));
-                                    await provider.Send<ConnectedToFiberBroadbandEvent>(_objPublishBB);
+                                    await provider.Send<OneIntakeBroadbandEvent>(_oneIntakeBB);
                                 }
                                 else
                                 {
@@ -518,7 +520,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                     Zip = item_BB.location.zip,
                                                     Country = item_BB.location.country,
                                                     CountryName = item_BB.location.countryName,
-                                                    Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                    UploadCircuitSpeedinMbps = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                     IPQty = item_BB.product.IpQuantity ?? ""
                                                 },
                                         };
@@ -556,7 +558,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                            Zip = item_BB.location.zip,
                                                            Country = item_BB.location.country,
                                                            CountryName = item_BB.location.countryName,
-                                                           Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                           UploadCircuitSpeedinMbps = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                            IPQty = item_BB.product.IpQuantity ?? ""
                                                        },
                                             };
@@ -591,7 +593,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                                 Zip = item_BB.location.zip,
                                                                 Country = item_BB.location.country,
                                                                 CountryName = item_BB.location.countryName,
-                                                                Bandwidth_needed = item_BB.product.UploadCircuitSpeedinMbps ?? "",
+                                                                UploadCircuitSpeedinMbps = item_BB.product.UploadCircuitSpeedinMbps ?? "",
                                                                 IPQty = item_BB.product.IpQuantity ?? ""
                                                             }
                                             };
@@ -648,7 +650,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         Zip = epikItem.location.zip,
                                         Country = epikItem.location.country,
                                         CountryName = epikItem.location.countryName,
-                                        Bandwidth_needed = epikItem.product.UploadCircuitSpeedinMbps ?? "",
+                                        UploadCircuitSpeedinMbps = epikItem.product.UploadCircuitSpeedinMbps ?? "",
                                         IPQty = epikItem.product.IpQuantity ?? ""
                                     }
                             };
@@ -749,7 +751,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 State = item_GRID.location.state,
                                                 Street = item_GRID.location.street,
                                                 Zip = item_GRID.location.zip,
-                                                Bandwidth_needed = item_GRID.product.UploadCircuitSpeedinMbps ?? "",
+                                                UploadCircuitSpeedinMbps = item_GRID.product.UploadCircuitSpeedinMbps ?? "",
                                                 IPQty = item_GRID.product.IpQuantity ?? "",
                                                 
                                             },
@@ -850,7 +852,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 State = item_VOC.location.state,
                                                 Street = item_VOC.location.street,
                                                 Zip = item_VOC.location.zip,
-                                                Bandwidth_needed = item_VOC.product.UploadCircuitSpeedinMbps ?? "",
+                                                UploadCircuitSpeedinMbps = item_VOC.product.UploadCircuitSpeedinMbps ?? "",
                                                 IPQty = item_VOC.product.IpQuantity ?? ""
                                             }
                                 };

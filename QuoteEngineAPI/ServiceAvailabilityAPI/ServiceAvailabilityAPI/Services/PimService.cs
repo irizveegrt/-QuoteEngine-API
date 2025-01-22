@@ -1065,7 +1065,13 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(string quoteBusinessUnit, int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost, bool HasPartnerResponse = false)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(
+            string quoteBusinessUnit,
+            int quoteRequestLocationProductId,
+            List<PimProduct> pimProducts,
+            GraniteDefaultRateAndCost graniteDefaultRateAndCost, 
+            bool HasPartnerResponse = false
+        )
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -1220,9 +1226,13 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
         /// </summary>
-        /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection event.</param>
+        /// <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
+        /// <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
         /// <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
         /// <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
+        /// <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
+        /// <param name="companyId">Company string for External Partners</param>
+        /// <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
         /// <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1238,7 +1248,8 @@ namespace ServiceAvailabilityAPI.Services
             int quoteRequestLocationProductId,
             IEnumerable<MarketTypeDtos> marketType = null,
             QuoteType quoteType = QuoteType.A3,
-            string companyId = ""
+            string companyId = "",
+            BBPimDetails bBPimDetailsByVendor = null
         )
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
@@ -1250,8 +1261,21 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                List<Connected2FiberResponseDto> _connectFiberResponseList = new List<Connected2FiberResponseDto> ();
 
-                var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+                if (quoteType == QuoteType.A3)
+                {
+                    _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+                }
+                else if (quoteType == QuoteType.OneIntake && bBPimDetailsByVendor != null)
+                {
+                    _connectFiberResponseList = await _broadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(
+                        quoteRequestLocationProductId, 
+                        bBPimDetailsByVendor.vendor, 
+                        bBPimDetailsByVendor.download, 
+                        bBPimDetailsByVendor.upload
+                    );
+                }
 
                 if (quoteType == QuoteType.Epik && _connectFiberResponseList.Any(x =>
                         x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
@@ -1994,7 +2018,7 @@ namespace ServiceAvailabilityAPI.Services
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
 
-                if (quoteType != QuoteType.QuoteUpdate)
+                if (quoteType != QuoteType.QuoteUpdate && quoteType != QuoteType.OneIntake)
                 {
                     //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
                     _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
@@ -2513,7 +2537,13 @@ namespace ServiceAvailabilityAPI.Services
                    
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
-                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false)
+                        GetPIMDetailResponseParameter(
+                            quoteBusinessUnit: quoteBusinessUnit, 
+                            quoteRequestLocationProductID, 
+                            pimResponseData, 
+                            null, 
+                            HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false
+                        )
                     );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -2599,7 +2629,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (quoteType != QuoteType.Epik)
+                if (quoteType != QuoteType.Epik && quoteType != QuoteType.OneIntake)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2644,7 +2674,7 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
                         }
                     }
-                    else if (quoteType == QuoteType.QuoteUpdate)
+                    else if (quoteType == QuoteType.OneIntake || quoteType == QuoteType.QuoteUpdate)
                     {
                         var monthlyRecord = pimResponseData.Where(r =>
                             !string.IsNullOrEmpty(r.productType) &&
@@ -2959,9 +2989,15 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false)
-                                );
+                        RequestDbId,
+                        GetPIMDetailResponseParameter(
+                            quoteBusinessUnit: quoteBusinessUnit, 
+                            quoteRequestLocationProductID, 
+                            pimResponseData,
+                            null, 
+                            HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false
+                        )
+                    );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
 

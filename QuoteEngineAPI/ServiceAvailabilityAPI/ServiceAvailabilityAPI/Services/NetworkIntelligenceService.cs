@@ -938,7 +938,14 @@ namespace NetworkIntelligence.Services
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
                 {
-                    var _pimResponse = await _pimService.QueryForBB(connectedToFiberBroadbandEvent.QuoteBusinessUnit, connectedToFiberBroadbandEvent.QuoteCurrencyType, productId, marketType, companyId: connectedToFiberBroadbandEvent.CompanyID);
+                    var _pimResponse = await _pimService.QueryForBB(
+                        connectedToFiberBroadbandEvent.QuoteBusinessUnit,
+                        connectedToFiberBroadbandEvent.QuoteCurrencyType, 
+                        productId, 
+                        marketType,
+                        companyId: connectedToFiberBroadbandEvent.CompanyID
+                    );
+
                     if (_pimResponse != null)
                     {
                         await FindCheapestProduct(productId);
@@ -1049,6 +1056,11 @@ namespace NetworkIntelligence.Services
             return result;
         }
 
+        /// <summary>
+        /// Processes Quote Updates for the Broadband product
+        /// </summary>
+        /// <param name="updateEvent">The IDs and Vendors with Speeds requested</param>
+        /// <returns></returns>
         public async Task<bool> ProcessBroadbandUpdate(UpdateBroadbandEvent updateEvent)
         {
             ISpan span = APM.getSpan("Update", "custom");
@@ -1075,7 +1087,7 @@ namespace NetworkIntelligence.Services
 
                             await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
                             // GET PIM DETAILS FOR UPDATE QUOTE
-                            var pimDetails = await _broadbandRepository.GetBroadbandUpdateQuoteDetailsByVendor(
+                            var pimDetails = await _broadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(
                                 quoteLocationProductID,
                                 locationProduct.Vendor,
                                 downloadSpeed,
@@ -1120,7 +1132,7 @@ namespace NetworkIntelligence.Services
                                     if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)))
                                     {
                                         await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
-                                        await _cmsService.QueryCmsApiForBroadBandByProduct(quoteLocationProductID, "USD", true);
+                                        await _cmsService.QueryCmsApiForBroadBandByProduct(quoteLocationProductID, "USD", QuoteType.QuoteUpdate);
                                     }
                                 }
                             }

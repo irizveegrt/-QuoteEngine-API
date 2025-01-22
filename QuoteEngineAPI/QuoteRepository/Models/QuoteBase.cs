@@ -160,11 +160,6 @@ namespace DomainQE.Models
         /// Gets or sets the mobility product.
         /// </summary>
         public MobilityProduct MobilityProduct { get; set; }
-
-        /// <summary>
-        /// For OneIntake BB Forced Prequal Quotes
-        /// </summary>
-        public string OneIntakeVendor { get; set; } = "";
     }
 
     /// <summary>

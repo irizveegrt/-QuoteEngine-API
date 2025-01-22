@@ -1847,6 +1847,26 @@
             Gets or sets the value of the currency.
             </summary>
         </member>
+        <member name="T:Domain.Model.BBPimDetails">
+            <summary>
+            Broadband PIM Details for specific Vendor and Speeds
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.vendor">
+            <summary>
+            The vendor for PIM, IE: Comcast
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.download">
+            <summary>
+            The download unit
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.upload">
+            <summary>
+            The upload unit
+            </summary>
+        </member>
         <member name="T:Domain.Model.GraniteSpeedAndUnit">
             <summary>
             Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
@@ -1857,6 +1877,13 @@
             Main constructor for class, takes in string speed as such: 10M, 10 MBPS, 1.25G, or 5 GBPS etc.
             </summary>
             <param name="input"></param>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.#ctor(System.String,System.String)">
+            <summary>
+            For when the input is already in decimal and a unit type is specified
+            </summary>
+            <param name="input"></param>
+            <param name="unit"></param>
         </member>
         <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedAndUnit">
             <summary>
@@ -6033,11 +6060,22 @@
             If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(System.Int32,System.String,Domain.Model.GraniteSpeedAndUnit,Domain.Model.GraniteSpeedAndUnit)">
+            <summary>
+            Gets the PIM Request Information for a specific vendor and speeds
+            </summary>
+            <param name="quoteRequestLocationProductId">The Quote Request Location Product ID</param>
+            <param name="vendor">The Vendor, IE: Comcast</param>
+            <param name="downloadSpeed">The download speed</param>
+            <param name="uploadSpeed">The Upload speed</param>
+            <returns>List of PIM Request details by Vendor and Speed</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
             </summary>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to fetch the CMS product details for.</param>
+            <param name="quoteType">The Quote Type to help build the CMS Details</param>
             <returns>A Task that represents the asynchronous operation, containing a list of CmsProductDetailsDto objects.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
             <exception cref="T:System.Exception">Thrown when there is an error while processing the data, or when the ErrInfo output parameter from the stored procedure is not empty.</exception>

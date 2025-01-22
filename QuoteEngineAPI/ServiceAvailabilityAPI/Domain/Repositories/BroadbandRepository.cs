@@ -338,7 +338,15 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
-        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
+        /// <summary>
+        /// Gets the PIM Request Information for a specific vendor and speeds
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID</param>
+        /// <param name="vendor">The Vendor, IE: Comcast</param>
+        /// <param name="downloadSpeed">The download speed</param>
+        /// <param name="uploadSpeed">The Upload speed</param>
+        /// <returns>List of PIM Request details by Vendor and Speed</returns>
+        public async Task<List<Connected2FiberResponseDto>> GetBroadbandPIMQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
         {
             var dtos = new List<Connected2FiberResponseDto>();
             try
@@ -414,6 +422,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
 		/// </summary>
 		/// <param name="quoteRequestLocationProductId">The ID of the quote request location product to fetch the CMS product details for.</param>
+        /// <param name="quoteType">The Quote Type to help build the CMS Details</param>
 		/// <returns>A Task that represents the asynchronous operation, containing a list of CmsProductDetailsDto objects.</returns>
 		/// <exception cref="NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
 		/// <exception cref="Exception">Thrown when there is an error while processing the data, or when the ErrInfo output parameter from the stored procedure is not empty.</exception>
@@ -424,16 +433,26 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// The method reads the data from the SqlDataReader and maps it to a list of CmsProductDetailsDto objects.
 		/// If the list is empty and the ErrInfo output parameter is not empty, an exception is thrown with the ErrInfo value as the message.
 		/// </remarks>
-		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, bool isUpdateQuote = false)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, QuoteType quoteType = QuoteType.A3)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
 			try
 			{
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
-					await sqlConnection.OpenAsync();
+                    string sprocName = "";
 
-					using (SqlCommand sqlCommand = new SqlCommand(!isUpdateQuote ? "[InternalService].[GetCMSDetailsByLocationProduct]" : "[InternalService].[GetCMSDetailsForUpdateQuote]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
+                    if (quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate)
+                    {
+                        sprocName = "[InternalService].[GetCMSDetailsByLocationProduct]";
+                    }
+                    else
+                    {
+                        sprocName = "[InternalService].[GetCMSDetailsForUpdateQuote]";
+                    }
+
+                    await sqlConnection.OpenAsync();                 
+					using (SqlCommand sqlCommand = new SqlCommand(sprocName, sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));

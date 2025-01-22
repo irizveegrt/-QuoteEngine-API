@@ -300,6 +300,26 @@
             Gets or sets the RefreshCache property. This property represents request to refresh cache.
             </summary>       
         </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent">
+            <summary>
+            Override for the basic Broadband Event for OneIntake quotes
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.Locations">
+            <summary>
+            Represents the BB Circuit details
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location">
+            <summary>
+            The specific BB Location information for OneIntake locations
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location.vendor">
+            <summary>
+            The vendor the OneIntake requested
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
             <summary>
             The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.
@@ -594,12 +614,20 @@
             The zip code of the location.
             </returns>
         </member>
-        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.Bandwidth_needed">
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.UploadCircuitSpeedinMbps">
             <summary>
-            Gets or sets the Bandwidth_needed property. This property represents the bandwidth needed at the location.
+            Gets or sets the UploadCircuitSpeedinMbps property. This property represents the UploadCircuitSpeedinMbps needed at the location.
             </summary>
             <returns>
-            The bandwidth needed at the location.
+            The UploadCircuitSpeedinMbps needed at the location.
+            </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.DownloadCircuitSpeedinMbps">
+            <summary>
+            Gets or sets the DownloadCircuitSpeedinMbps property. This property represents the DownloadCircuitSpeedinMbps needed at the location.
+            </summary>
+            <returns>
+            The DownloadCircuitSpeedinMbps needed at the location.
             </returns>
         </member>
         <member name="P:EventBus.Messages.Events.NetworkIntelligenceApiV6Location.IPQty">

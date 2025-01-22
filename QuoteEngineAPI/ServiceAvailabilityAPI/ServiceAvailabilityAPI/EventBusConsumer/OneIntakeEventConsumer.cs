@@ -23,7 +23,7 @@ using System.Linq;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class OneIntakeEventConsumer : IConsumer<ConnectedToFiberBroadbandEvent>
+    public class OneIntakeEventConsumer : IConsumer<OneIntakeBroadbandEvent>
     {
         #region Fields
         /// <summary>
@@ -84,6 +84,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
         /// <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
         /// <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
+        /// <param name="broadbandRepository">Broadband repository for DB</param>
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public OneIntakeEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
@@ -124,9 +125,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// 5. Responds with a MessageAccepted object containing the received message ID.
         /// 6. Handles NullReferenceException and other exceptions by logging critical errors with appropriate error codes.
         /// </remarks>
-        public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandEvent> context)
+        public async Task Consume(ConsumeContext<OneIntakeBroadbandEvent> context)
         {
-            // TODO: Update Request event?
             var returnEventData = new ConnectedToFiberBroadbandResponseEvent();
             ITransaction transaction = APM.getTransaction("OneIntake-BB", ApiConstants.TypeRequest);
 
@@ -151,7 +151,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 returnEventData.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 _logger.LogInformation("Calling PIM");
-                
+
                 var marketType = await QueryBBMarketType(context.Message.Locations.Zip, _broadbandRepository);
 
                 #region pim - FindCheapeastProduct and cms invocation
@@ -159,7 +159,21 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
-                    var _pimResponse = await _pimService.QueryForBB(context.Message.QuoteBusinessUnit, context.Message.QuoteCurrencyType, productId, marketType, quoteType: QuoteType.OneIntake, companyId: context.Message.CompanyID);
+                    BBPimDetails bBPimDetails = new BBPimDetails();
+                    bBPimDetails.vendor = context.Message.Locations.vendor;
+                    bBPimDetails.download = new GraniteSpeedAndUnit(context.Message.Locations.DownloadCircuitSpeedinMbps, "MBPS");
+                    bBPimDetails.upload = new GraniteSpeedAndUnit(context.Message.Locations.UploadCircuitSpeedinMbps, "MBPS");
+
+                    var _pimResponse = await _pimService.QueryForBB(
+                        context.Message.QuoteBusinessUnit, 
+                        context.Message.QuoteCurrencyType, 
+                        productId,
+                        marketType,
+                        quoteType: QuoteType.OneIntake, 
+                        companyId: context.Message.CompanyID,
+                        bBPimDetailsByVendor: bBPimDetails
+                    );
+
                     if (_pimResponse != null)
                     {
                         //await FindCheapestProduct(productId);
@@ -169,7 +183,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             Shared.IsA3OrDev(context.Message.CompanyID)
                         )
                         {
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, context.Message.QuoteCurrencyType);
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, context.Message.QuoteCurrencyType, QuoteType.OneIntake);
                         }
                     }
                 }
@@ -191,7 +205,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             finally
             {
-                _logger.LogInformation("EdgebootConsumer EXIT {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation("OneIntakeEventConsumer EXIT {0}", JsonConvert.SerializeObject(context));
                 var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 

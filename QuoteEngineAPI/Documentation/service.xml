@@ -7907,9 +7907,10 @@
             <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
             <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
             <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
+            <param name="broadbandRepository">Broadband repository for DB</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ConnectedToFiberBroadbandEvent})">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.OneIntakeBroadbandEvent})">
             <summary>
             Asynchronously consumes the ServiceAvailabilityRequestEvent from the message queue, processes it, and sends a ServiceAvailabilityResponseEvent.
             </summary>
@@ -27995,13 +27996,13 @@
             then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the CMS API for broadband products by a given quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
             <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
+            <param name="quoteType">The Quote Type to determine how to build CMS Details</param>
             <returns>A boolean value indicating whether the query was successful or not.</returns>
             <remarks>
             This function performs the following tasks:
@@ -28579,13 +28580,17 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
             </summary>
-            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection event.</param>
+            <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
+            <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
             <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
             <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
+            <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
+            <param name="companyId">Company string for External Partners</param>
+            <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
             <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
             <remarks>
             This method performs the following steps:
@@ -35202,6 +35207,13 @@
             <param name="quoteRequestLocationId"></param>
             <param name="quoteRequestLocationProductIds"></param>
             <param name="location"></param>
+            <returns></returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.ProcessBroadbandUpdate(EventBus.Messages.Events.UpdateBroadbandEvent)">
+            <summary>
+            Processes Quote Updates for the Broadband product
+            </summary>
+            <param name="updateEvent">The IDs and Vendors with Speeds requested</param>
             <returns></returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApiForBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
