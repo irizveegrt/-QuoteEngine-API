@@ -28661,8 +28661,7 @@
             <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
             <param name="connectedResponse">The Connected2Fiber response DTO.</param>
             <param name="_pimSearchList">The list of PIM search objects.</param>
-            <param name="isEpik">Boolean flag to determine how to get MRC when it is Epik Wireline Access</param>
-            <param name="isUpdate">Boolean flag for Update Quote, different logic for selecting MRC</param>
+            <param name="quoteType">The Quote Type ENUM</param>
             <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
             <remarks>
             This method performs the following steps:

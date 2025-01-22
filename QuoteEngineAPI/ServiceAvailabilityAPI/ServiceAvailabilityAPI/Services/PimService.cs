@@ -2583,8 +2583,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
         /// <param name="connectedResponse">The Connected2Fiber response DTO.</param>
         /// <param name="_pimSearchList">The list of PIM search objects.</param>
-        /// <param name="isEpik">Boolean flag to determine how to get MRC when it is Epik Wireline Access</param>
-        /// <param name="isUpdate">Boolean flag for Update Quote, different logic for selecting MRC</param>
+        /// <param name="quoteType">The Quote Type ENUM</param>
         /// <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -2629,7 +2628,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (quoteType != QuoteType.Epik && quoteType != QuoteType.OneIntake)
+                if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2661,7 +2660,7 @@ namespace ServiceAvailabilityAPI.Services
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias == "Teleworker");
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
-                    if (quoteType != QuoteType.QuoteUpdate) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
+                    if (quoteType != QuoteType.QuoteUpdate && quoteType != QuoteType.OneIntake) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
                     //1. Find Right min speed - MRC
                     if (quoteType == QuoteType.Epik)

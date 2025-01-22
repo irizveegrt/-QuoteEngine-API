@@ -455,7 +455,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         {
                             #region Broadband Process
                             var quoteServicableDbContext_BB = quoteServicableDbContext.Where(p => p.product.ProductType.ToUpper() == "BROADBAND")
-                        .ToList<QuoteServicableDB>();
+                            .ToList<QuoteServicableDB>();
 
                             if (quoteServicableDbContext_BB != null && quoteServicableDbContext_BB.Count >= 1)
                             {
@@ -466,33 +466,37 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     var _oneIntakeBB = new OneIntakeBroadbandEvent()
                                     {
                                         QuoteRequestLocationId = item_BB.location.QuoteRequestLocationID,
-
                                         QuoteRequestId = item_BB.QuoteRequestID,
                                         CompanyID = item_BB.CompanyID,
                                         QuoteBusinessUnit = item_BB.QuoteBusinessUnit,
                                         QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                         QuoteRequestLocationProductIds = new List<int>(),
-                                        Locations =
-                                            new OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location()
-                                            {
-                                                City = item_BB.location.city,
-                                                State = item_BB.location.state,
-                                                Street = item_BB.location.street,
-                                                Street2 = item_BB.location.street2,
-                                                Zip = item_BB.location.zip,
-                                                Country = item_BB.location.country,
-                                                CountryName = item_BB.location.countryName,
-                                                DownloadCircuitSpeedinMbps = item_BB.product.DownloadCircuitSpeedinMbps ?? "",
-                                                UploadCircuitSpeedinMbps = item_BB.product.UploadCircuitSpeedinMbps ?? "",
-                                                IPQty = item_BB.product.IpQuantity ?? "",
-                                                vendor = item_BB.product.ProductVendor
-                                            }
+                                        Locations = new List<OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location>()                                            
                                     };
 
                                     foreach (var item in quoteServicableDbContext_BB)
                                     {
                                         _oneIntakeBB.QuoteRequestLocationProductIds.Add(item.product.QuoteRequestLocationProductId);
+
+                                        _oneIntakeBB.Locations.Add(
+                                            new OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location()
+                                            {
+                                                City = item.location.city,
+                                                State = item.location.state,
+                                                Street = item.location.street,
+                                                Street2 = item.location.street2,
+                                                Zip = item.location.zip,
+                                                Country = item.location.country,
+                                                CountryName = item.location.countryName,
+                                                DownloadCircuitSpeedinMbps = item.product.DownloadCircuitSpeedinMbps ?? "",
+                                                UploadCircuitSpeedinMbps = item.product.UploadCircuitSpeedinMbps ?? "",
+                                                IPQty = item.product.IpQuantity ?? "",
+                                                vendor = item.product.ProductVendor,
+                                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId
+                                            }
+                                        );
                                     }
+
                                     var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.OneIntakeBBQueue));
                                     await provider.Send<OneIntakeBroadbandEvent>(_oneIntakeBB);
                                 }

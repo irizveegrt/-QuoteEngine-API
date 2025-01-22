@@ -12,7 +12,7 @@ namespace EventBus.Messages.Events
         /// <summary>
         /// Represents the BB Circuit details
         /// </summary>
-        public OneIntakeNetworkIntelligenceApiV6Location Locations { get; set; } = new();
+        public List<OneIntakeNetworkIntelligenceApiV6Location> Locations { get; set; } = new();
 
         /// <summary>
         /// The specific BB Location information for OneIntake locations
@@ -23,6 +23,8 @@ namespace EventBus.Messages.Events
             /// The vendor the OneIntake requested
             /// </summary>
             public string vendor { get; set; }
+
+            public int QuoteRequestLocationProductId { get; set; }
         }
     }
 

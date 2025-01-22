@@ -152,22 +152,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("Calling PIM");
 
-                var marketType = await QueryBBMarketType(context.Message.Locations.Zip, _broadbandRepository);
-
                 #region pim - FindCheapeastProduct and cms invocation
 
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
-                foreach (int productId in context.Message.QuoteRequestLocationProductIds)
+                foreach (var productLocation in context.Message.Locations)
                 {
+                    var marketType = await QueryBBMarketType(productLocation.Zip, _broadbandRepository);
+
                     BBPimDetails bBPimDetails = new BBPimDetails();
-                    bBPimDetails.vendor = context.Message.Locations.vendor;
-                    bBPimDetails.download = new GraniteSpeedAndUnit(context.Message.Locations.DownloadCircuitSpeedinMbps, "MBPS");
-                    bBPimDetails.upload = new GraniteSpeedAndUnit(context.Message.Locations.UploadCircuitSpeedinMbps, "MBPS");
+                    bBPimDetails.vendor = productLocation.vendor;
+                    bBPimDetails.download = new GraniteSpeedAndUnit(productLocation.DownloadCircuitSpeedinMbps, "MBPS");
+                    bBPimDetails.upload = new GraniteSpeedAndUnit(productLocation.UploadCircuitSpeedinMbps, "MBPS");
 
                     var _pimResponse = await _pimService.QueryForBB(
                         context.Message.QuoteBusinessUnit, 
-                        context.Message.QuoteCurrencyType, 
-                        productId,
+                        context.Message.QuoteCurrencyType,
+                        productLocation.QuoteRequestLocationProductId,
                         marketType,
                         quoteType: QuoteType.OneIntake, 
                         companyId: context.Message.CompanyID,
@@ -183,7 +183,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             Shared.IsA3OrDev(context.Message.CompanyID)
                         )
                         {
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, context.Message.QuoteCurrencyType, QuoteType.OneIntake);
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(productLocation.QuoteRequestLocationProductId, context.Message.QuoteCurrencyType, QuoteType.OneIntake);
                         }
                     }
                 }
