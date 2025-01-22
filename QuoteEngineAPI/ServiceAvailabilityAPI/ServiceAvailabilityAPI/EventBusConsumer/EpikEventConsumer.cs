@@ -25,6 +25,9 @@ using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
+    /// <summary>
+    /// The consumer for the Epik Wireline Access Quotes
+    /// </summary>
     public class EpikEventConsumer : IConsumer<EpikEvent>
     {
         #region Fields
@@ -78,6 +81,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private readonly QuoteRepository _quoteRepository;
 
+        /// <summary>
+        /// Broadband repo for DB Actions etc.
+        /// </summary>
         private readonly BroadbandRepository _broadbandRepository;
 
         /// <summary>
@@ -97,6 +103,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="cmsService">CMS service for Cost</param>
         /// <param name="carriersService">Carrier Service for Ebonded Carriers</param>
         /// <param name="quoteRepository">Quote repo for updating quote status</param>
+        /// <param name="broadbandRepository">The broadband repo</param>
         public EpikEventConsumer(
             ILogger<NetworkIntelligenceConsumer> logger, 
             IOptionsMonitor<ServerConfiguration> config, 
@@ -317,6 +324,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
         /// <param name="isEpikBB">Determing which PIM calls to do</param>
         /// <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
+        /// <param name="ipType">Static or Dynamic</param>
+        /// <param name="ipQuantity">The quantity if Static</param>
+        /// <param name="companyId">The Company for the quote</param>
         /// <returns>
         /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion, 
         /// always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -356,7 +366,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             else
             {
                 var marketType = await QueryBBMarketType(zip, _broadbandRepository);
-                var pimResponse = await _pimService.QueryForBB(quoteBusinessUnit, quoteCurrencyType, quoteRequestLocationProductId, marketType, quoteType: Shared.QuoteType.Epik, companyId: companyId);
+                var pimResponse = await _pimService.QueryForBB(
+                    quoteBusinessUnit,
+                    quoteCurrencyType, 
+                    quoteRequestLocationProductId,
+                    marketType, quoteType: Shared.QuoteType.Epik, 
+                    companyId: companyId
+                );
+
                 if (pimResponse != null)
                 {
                     await _networkIntelligenceService.FindCheapestEpikProduct(quoteRequestLocationProductId);

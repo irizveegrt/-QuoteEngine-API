@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace DomainQE.Models
 {
+    /// <summary>
+    /// Shared class between all QE API/Projects etc.
+    /// </summary>
     public class Shared
     {
         /// <summary>
@@ -74,13 +77,34 @@ namespace DomainQE.Models
             }
         }
 
+        /// <summary>
+        /// The Quote Type ENUM, represents different quoting processes
+        /// </summary>
         public enum QuoteType
         {
+            /// <summary>
+            /// Quotes from A3 part of Salesforce
+            /// </summary>
             A3,
+            /// <summary>
+            /// Quotes from External Partners with a Company ID
+            /// </summary>
             External,
+            /// <summary>
+            /// The Granite app G360 used by Access Express
+            /// </summary>
             G360,
+            /// <summary>
+            /// Quote Update or Vendor Customization to update an existing quote
+            /// </summary>
             QuoteUpdate,
+            /// <summary>
+            /// Epik Wireline Access quotes
+            /// </summary>
             Epik,
+            /// <summary>
+            /// Quotes from OneIntake part of Salesforce
+            /// </summary>
             OneIntake
         }
     }

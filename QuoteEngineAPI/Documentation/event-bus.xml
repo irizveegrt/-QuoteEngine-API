@@ -320,6 +320,11 @@
             The vendor the OneIntake requested
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location.QuoteRequestLocationProductId">
+            <summary>
+            The Quote Request Location Product ID
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
             <summary>
             The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.

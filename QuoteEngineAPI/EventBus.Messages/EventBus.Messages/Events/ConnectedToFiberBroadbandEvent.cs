@@ -24,6 +24,9 @@ namespace EventBus.Messages.Events
             /// </summary>
             public string vendor { get; set; }
 
+            /// <summary>
+            /// The Quote Request Location Product ID
+            /// </summary>
             public int QuoteRequestLocationProductId { get; set; }
         }
     }

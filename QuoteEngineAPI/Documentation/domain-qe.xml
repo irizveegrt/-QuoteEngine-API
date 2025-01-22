@@ -1566,6 +1566,11 @@
             Grid Type - Proper or Expansion
             </summary>
         </member>
+        <member name="T:DomainQE.Models.Shared">
+            <summary>
+            Shared class between all QE API/Projects etc.
+            </summary>
+        </member>
         <member name="M:DomainQE.Models.Shared.IsA3OrDev(System.String)">
             <summary>
             Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
@@ -1602,6 +1607,41 @@
             <param name="comparisonType">The type of comparison to perform.</param>
             <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
             <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
+        </member>
+        <member name="T:DomainQE.Models.Shared.QuoteType">
+            <summary>
+            The Quote Type ENUM, represents different quoting processes
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.A3">
+            <summary>
+            Quotes from A3 part of Salesforce
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.External">
+            <summary>
+            Quotes from External Partners with a Company ID
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.G360">
+            <summary>
+            The Granite app G360 used by Access Express
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.QuoteUpdate">
+            <summary>
+            Quote Update or Vendor Customization to update an existing quote
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.Epik">
+            <summary>
+            Epik Wireline Access quotes
+            </summary>
+        </member>
+        <member name="F:DomainQE.Models.Shared.QuoteType.OneIntake">
+            <summary>
+            Quotes from OneIntake part of Salesforce
+            </summary>
         </member>
         <member name="T:DomainQE.Repositories.QuoteRepository">
             <summary>

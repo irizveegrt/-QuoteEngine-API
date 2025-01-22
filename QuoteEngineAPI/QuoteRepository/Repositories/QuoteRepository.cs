@@ -769,7 +769,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
             int counter = 0;
 
-            // TODO: Add Vendor OneIntake
             SqlMetaData[] metaDataLocation =
             {
                 new SqlMetaData("QuoteLocationID", SqlDbType.Int),
@@ -1246,7 +1245,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
 				{
 					var i = item.QuoteRequestID;
 
-                    // TODO: Add Vendor for OneIntake
 					QuoteServicableDB _msRequest = new QuoteServicableDB()
 					{
 						QuoteRequestID = item.QuoteRequestID,

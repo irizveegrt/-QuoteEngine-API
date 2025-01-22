@@ -7261,6 +7261,11 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
             <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         </member>
+        <member name="T:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer">
+            <summary>
+            The consumer for the Epik Wireline Access Quotes
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._logger">
             <summary>
             The logger used for logging events in this class.
@@ -7311,6 +7316,11 @@
             Quote Repository, used for updating status
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._broadbandRepository">
+            <summary>
+            Broadband repo for DB Actions etc.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Dependencies">
             <summary>
             The dependencies used in this class.
@@ -7328,6 +7338,7 @@
             <param name="cmsService">CMS service for Cost</param>
             <param name="carriersService">Carrier Service for Ebonded Carriers</param>
             <param name="quoteRepository">Quote repo for updating quote status</param>
+            <param name="broadbandRepository">The broadband repo</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.EpikEvent})">
             <summary>
@@ -7379,6 +7390,9 @@
             <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
             <param name="isEpikBB">Determing which PIM calls to do</param>
             <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
+            <param name="ipType">Static or Dynamic</param>
+            <param name="ipQuantity">The quantity if Static</param>
+            <param name="companyId">The Company for the quote</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -28607,7 +28621,7 @@
             </summary>
             <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
             <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
-            <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+            <param name="quoteType">The Quote Type ENUM for how to interact with PIM</param>
             <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
             <remarks>
             This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
@@ -28619,7 +28633,7 @@
             Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
             </summary>
             <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
-            <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+            <param name="quoteType">The Quote Type ENUM for the quote</param>
             <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
             <remarks>
             This method performs the following steps:
@@ -28638,9 +28652,7 @@
             <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
             <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
             <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
-            <param name="isEpik">Flag to determine Epik Quote</param>
-            <param name="isUpdate">Flag to determine if Update Quote</param>
-            <param name="isOneIntake">Flag to determine if OneIntake Quote</param>
+            <param name="quoteType">The Quote Type ENUM for different PIM interactions</param>
             <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
             <remarks>
             This method performs the following steps:
