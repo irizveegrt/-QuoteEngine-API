@@ -4712,17 +4712,29 @@ namespace ServiceAvailabilityAPI.Services
                 ContractTerm = _A3Term,
                 DownloadSpeedInKbps =
                     !string.IsNullOrEmpty(productAlias)
-                    && productAlias.Equals(
-                        "Tenant Broadband Access",
-                        StringComparison.InvariantCultureIgnoreCase
+                    && (
+                        productAlias.Equals(
+                            "Tenant Broadband Access",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || productAlias.Equals(
+                            "Grid Expansion",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
                     )
                         ? null
                         : _A3DownSpeedInKbps, //exact speed
                 UploadSpeedInKbps =
                     !string.IsNullOrEmpty(productAlias)
-                    && productAlias.Equals(
-                        "Tenant Broadband Access",
-                        StringComparison.InvariantCultureIgnoreCase
+                    && (
+                        productAlias.Equals(
+                            "Tenant Broadband Access",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || productAlias.Equals(
+                            "Grid Expansion",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
                     )
                         ? null
                     : _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps
@@ -5262,7 +5274,88 @@ namespace ServiceAvailabilityAPI.Services
                         )
                     );
 
-                    //1. Find Right min speed - MRC
+                    //1. Find Right min speed - MRC For Grid Expansion Only
+                    if (
+                        _pimSearchList.Any(x =>
+                            StringHelper.CompareString(
+                                x.ProductDetail1,
+                                "Monthly Service",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && StringHelper.CompareString(
+                                x.ProductAlias,
+                                "Grid Expansion",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                        && pimResponseData.Any(x =>
+                            StringHelper.CompareString(
+                                x.productDetail1,
+                                "Monthly Service",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && StringHelper.CompareString(
+                                x.productAlias,
+                                "Grid Expansion",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                    )
+                    {
+                        var multipleGridExpansion = pimResponseData
+                            .Where(x =>
+                                StringHelper.CompareString(
+                                    x.productDetail1,
+                                    "Monthly Service",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    x.productAlias,
+                                    "Grid Expansion",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            )
+                            .ToList();
+
+                        if (multipleGridExpansion != null && multipleGridExpansion.Count > 0)
+                        {
+                            // TODO: Get based on speeds
+                            var gridExpansionBySpeed = multipleGridExpansion
+                                .Where(s =>
+                                    s.downloadSpeedInKbps <= A3DownloadSpeedInKbps
+                                    && s.uploadSpeedInKbps <= A3UploadSpeedInKbps
+                                )
+                                .OrderByDescending(s => s.downloadSpeedInKbps)
+                                .ThenByDescending(s => s.uploadSpeedInKbps)
+                                .ToList();
+
+                            if (gridExpansionBySpeed != null && gridExpansionBySpeed.Count > 0)
+                            {
+                                var recordBySpeed = gridExpansionBySpeed.FirstOrDefault();
+
+                                if (recordBySpeed != null)
+                                {
+                                    pimResponseData.RemoveAll(z =>
+                                        StringHelper.CompareString(
+                                            z.productDetail1,
+                                            "Monthly Service",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            z.productAlias,
+                                            "Grid Expansion",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && z.pricingId != recordBySpeed.pricingId
+                                    );
+                                }
+                            }
+                            else
+                            {
+                                // TODO: When everything is higher than requested IE 3mbps perhaps
+                            }
+                        }
+                    }
 
                     //2. Find IP Block IPQuantity - lower than or equal
                     #region Filter by IPQuantity - lower than or equal (1,5,16)
