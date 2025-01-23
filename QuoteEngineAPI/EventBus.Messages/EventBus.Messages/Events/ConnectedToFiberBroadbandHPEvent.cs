@@ -259,12 +259,20 @@ namespace EventBus.Messages.Events
         public string Zip { get; set; }
 
         /// <summary>
-        /// Gets or sets the Bandwidth_needed property. This property represents the bandwidth needed at the location.
+        /// Gets or sets the UploadCircuitSpeedinMbps property. This property represents the UploadCircuitSpeedinMbps needed at the location.
         /// </summary>
         /// <returns>
-        /// The bandwidth needed at the location.
+        /// The UploadCircuitSpeedinMbps needed at the location.
         /// </returns>
-        public string Bandwidth_needed { get; set; }
+        public string UploadCircuitSpeedinMbps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the DownloadCircuitSpeedinMbps property. This property represents the DownloadCircuitSpeedinMbps needed at the location.
+        /// </summary>
+        /// <returns>
+        /// The DownloadCircuitSpeedinMbps needed at the location.
+        /// </returns>
+        public string DownloadCircuitSpeedinMbps { get; set; }
 
         /// <summary>
         /// Gets or sets the IPQty property. This property represents the quantity of IP addresses at the location.

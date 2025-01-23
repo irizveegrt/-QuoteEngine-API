@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
@@ -197,7 +198,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId,
                                 context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                            if (returnEventData._pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {
@@ -313,7 +314,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         #region PIM Call
                         returnEventData = await _diaService.CallPIMAPI(returnEventData, returnPartnerResponseId, context.Message.ProductType);
 
-                            if (returnEventData._pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                            if (returnEventData._pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                             {
                                 if (!string.IsNullOrEmpty(context.Message.ProductDesc))
                                 {

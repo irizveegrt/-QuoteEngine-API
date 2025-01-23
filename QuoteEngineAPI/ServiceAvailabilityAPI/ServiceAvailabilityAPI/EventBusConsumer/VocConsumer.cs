@@ -207,7 +207,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         if (_pimResponse != null)
                         {
                             await _networkIntelligenceService.FindCheapestProduct(productId);
-                            if (HelperClass.IsA3OrDev(context.Message.CompanyID))
+                            if (Shared.IsA3OrDev(context.Message.CompanyID))
                             {
                                 await _cmsService.QueryCmsApiForVOC(productId);
                             }                            

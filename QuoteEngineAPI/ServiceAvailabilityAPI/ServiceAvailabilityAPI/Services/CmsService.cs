@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using static DomainQE.Models.Shared;
 using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
@@ -153,7 +154,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     CmsApiRequest cmsEdgebootRequest = new CmsApiRequest();
                     if (cmsProductDetailsDto.ProductGroup.Equals("Managed Service", StringComparison.InvariantCultureIgnoreCase) ||
-                       StringHelper.CompareString(cmsProductDetailsDto.CMSProductElementType,"Managed Service", ComparisonType.Contains))
+                       StringHelper.CompareString(cmsProductDetailsDto.CMSProductElementType,"Managed Service", StringHelper.ComparisonType.Contains))
                     {
                         // Main Service
                         cmsEdgebootRequest.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
@@ -262,7 +263,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 response.ForEach(item =>
                 {
-                    if (StringHelper.CompareString(item.ProductType, "MANAGED PDU", ComparisonType.Contains) && item.Cost > 0)
+                    if (StringHelper.CompareString(item.ProductType, "MANAGED PDU", StringHelper.ComparisonType.Contains) && item.Cost > 0)
                     {
                         item.Cost = 0;
                     }
@@ -279,7 +280,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
         /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-        /// <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
+        /// <param name="quoteType">The Quote Type to determine how to build CMS Details</param>
         /// <returns>A boolean value indicating whether the query was successful or not.</returns>
         /// <remarks>
         /// This function performs the following tasks:
@@ -290,7 +291,11 @@ namespace ServiceAvailabilityAPI.Services
         /// 5. Saves the CMS API response to the database and updates the quote detail status.
         /// 6. Handles exceptions and logs errors.
         /// </remarks>
-        public async Task<bool> QueryCmsApiForBroadBandByProduct(int quoteRequestLocationProductId, string quoteCurrencyType, bool isUpdateQuote = false)
+        public async Task<bool> QueryCmsApiForBroadBandByProduct(
+            int quoteRequestLocationProductId, 
+            string quoteCurrencyType, 
+            QuoteType quoteType = QuoteType.A3
+        )
         {
             _logger.LogInformation("CMSService:QueryCmsApi LocationID - {0}", quoteRequestLocationProductId.ToString());
 
@@ -314,10 +319,10 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //foreach (int quoteRequestLocationProductId in QuoteRequestLocationProductId)
                 {
-                    if (!isUpdateQuote && !await ValidateCarrierFound(quoteRequestLocationProductId))
+                    if (quoteType != QuoteType.QuoteUpdate && quoteType != QuoteType.OneIntake && !await ValidateCarrierFound(quoteRequestLocationProductId))
                         return false; //continue //validate next product
 
-                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId, isUpdateQuote);
+                    cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId, quoteType);
 
                     if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                     {
@@ -1266,7 +1271,7 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(quoteRequestLocationProductId);
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
-                    if (cmsProductDetailsDtos.Count == 1 && StringHelper.CompareString(cmsProductDetailsDtos[0].ProductCode, "Edgeboot", ComparisonType.Equals))
+                    if (cmsProductDetailsDtos.Count == 1 && StringHelper.CompareString(cmsProductDetailsDtos[0].ProductCode, "Edgeboot", StringHelper.ComparisonType.Equals))
                     {
                         return await QueryCmsApiForEdgeboot(quoteRequestLocationProductId);
                     }
@@ -1774,7 +1779,7 @@ namespace ServiceAvailabilityAPI.Services
             var product_billingType = string.Empty;
             var product_term = string.Empty;
 
-            var isGraniteUnmatchedAccessType = StringHelper.CompareString(accessType, "Granite Unmatched", ComparisonType.Equals);
+            var isGraniteUnmatchedAccessType = StringHelper.CompareString(accessType, "Granite Unmatched", StringHelper.ComparisonType.Equals);
 
             string VPP_ProductDesc = string.Empty;
             try
@@ -1851,10 +1856,10 @@ namespace ServiceAvailabilityAPI.Services
                         CmsApiRequest cmsRequestDataPlan = new CmsApiRequest();
                         CmsApiRequest cmsRequestEquipment = new CmsApiRequest();
 
-                        var isGraniteUmatchedRouter = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
+                        var isGraniteUmatchedRouter = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals) &&
                             isGraniteUnmatchedAccessType;
 
-                        var isGraniteUmatchedTablet = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Tablet", ComparisonType.Equals) &&
+                        var isGraniteUmatchedTablet = StringHelper.CompareString(cmsProductDetailsDto.ProductCodeDesc, "Granite Unmatched Tablet", StringHelper.ComparisonType.Equals) &&
                             isGraniteUnmatchedAccessType;
 
                         #region Apply Request Filter: update from above db resultset
@@ -1960,11 +1965,11 @@ namespace ServiceAvailabilityAPI.Services
                         else if (cmsProductDetailsDto.ProductType.Contains("Equipment", StringComparison.InvariantCultureIgnoreCase)
                             && (cmsProductDetailsDto.ProductDesc.Contains("Smart Phone", StringComparison.InvariantCultureIgnoreCase)
                             || cmsProductDetailsDto.ProductDesc.Contains("Basic Cell Phone", StringComparison.InvariantCultureIgnoreCase))
-                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc,"Router",ComparisonType.Contains)
-                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ",""), "HotSpot", ComparisonType.Contains)
-                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Modem", ComparisonType.Contains)
-                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Tablet", ComparisonType.Contains)
-                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ", ""), "SimCard", ComparisonType.Contains))
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc,"Router",StringHelper.ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ",""), "HotSpot", StringHelper.ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Modem", StringHelper.ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc, "Tablet", StringHelper.ComparisonType.Contains)
+                            || StringHelper.CompareString(cmsProductDetailsDto.ProductDesc.Replace(" ", ""), "SimCard", StringHelper.ComparisonType.Contains))
                         {
                             cmsRequestEquipment.CallerQueryId = cmsProductDetailsDto.PIMResponseId.ToString();
                             cmsRequestEquipment.ProductLayer = cmsProductDetailsDto.ProductType.ToUpper(); //:is Equipment
@@ -2055,7 +2060,7 @@ namespace ServiceAvailabilityAPI.Services
                                                ((string.IsNullOrEmpty(x.BundleProductType) &&
                                                x.DownloadSpeedInKb == item.request.DownloadSpeedInKb &&
                                                x.UploadSpeedInKb == item.request.UploadSpeedInKb) ||
-                                               (StringHelper.CompareString(x.ProductName, "Granite Unmatched Router", ComparisonType.Equals) &&
+                                               (StringHelper.CompareString(x.ProductName, "Granite Unmatched Router", StringHelper.ComparisonType.Equals) &&
                                                 isGraniteUnmatchedAccessType))
                                        ).FirstOrDefault();
 
@@ -2088,7 +2093,7 @@ namespace ServiceAvailabilityAPI.Services
                                         var _lstItems = cmsApiResponseWrapperDataPlan.Data.Where(x => !x.HasErrors && x.CallerQueryId == item.request.CallerQueryId && 
                                         (string.IsNullOrEmpty(x.BundleProductType) && 
                                         x.CostUnit.Equals("GB")) || 
-                                        (StringHelper.CompareString(x.ProductName, "Granite Unmatched Tablet", ComparisonType.Equals) &&
+                                        (StringHelper.CompareString(x.ProductName, "Granite Unmatched Tablet", StringHelper.ComparisonType.Equals) &&
                                          isGraniteUnmatchedAccessType)).ToList();
 
                                         if (item.request.VendorName.Equals("VPP"))

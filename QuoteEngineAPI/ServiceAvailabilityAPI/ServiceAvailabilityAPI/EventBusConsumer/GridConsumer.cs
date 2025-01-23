@@ -21,6 +21,7 @@ using DomainQE.Models;
 using Domain.Model;
 using Elastic.Apm.Api;
 using System.Text;
+using static DomainQE.Models.Shared;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -126,7 +127,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 );
 
                 var isGrid = false;
-                if (resultsBS != null && StringHelper.CompareString(resultsBS.Status, "success", ComparisonType.Equals))
+                if (resultsBS != null && StringHelper.CompareString(resultsBS.Status, "success", StringHelper.ComparisonType.Equals))
                 {
                     foreach (var resultData in resultsBS.Body.results)
                     {

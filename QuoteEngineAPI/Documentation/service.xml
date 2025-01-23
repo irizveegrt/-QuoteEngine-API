@@ -7261,6 +7261,11 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
             <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
         </member>
+        <member name="T:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer">
+            <summary>
+            The consumer for the Epik Wireline Access Quotes
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._logger">
             <summary>
             The logger used for logging events in this class.
@@ -7311,12 +7316,17 @@
             Quote Repository, used for updating status
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer._broadbandRepository">
+            <summary>
+            Broadband repo for DB Actions etc.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Dependencies">
             <summary>
             The dependencies used in this class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Constructor for the Epik Event consumer
             </summary>
@@ -7328,6 +7338,7 @@
             <param name="cmsService">CMS service for Cost</param>
             <param name="carriersService">Carrier Service for Ebonded Carriers</param>
             <param name="quoteRepository">Quote repo for updating quote status</param>
+            <param name="broadbandRepository">The broadband repo</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.EpikEvent})">
             <summary>
@@ -7379,6 +7390,9 @@
             <param name="stateCode">The state code associated with the location for querying the PIM service.</param>
             <param name="isEpikBB">Determing which PIM calls to do</param>
             <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
+            <param name="ipType">Static or Dynamic</param>
+            <param name="ipQuantity">The quantity if Static</param>
+            <param name="companyId">The Company for the quote</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
@@ -7838,6 +7852,106 @@
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer})">
+            <summary>
+            Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
+            </summary>
+            <param name="_logger">An instance of ILogger used to log information, success or error messages.</param>
+            <remarks>
+            This method iterates through the dependencies stored in the Dependencies dictionary, which contains the API name as the key and the base URL as the value.
+            For each dependency, it calls the "hc" health check path using a GET request and evaluates the RestResponse.
+            If the response has a status code of OK (200), it logs a success message, indicating the dependency was successfully awakened.
+            If not, it logs an error message with the respective dependency details.
+            In case of a NullReferenceException or any other unhandled exception, it logs a critical error message with the exception details.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
+            <exception cref="T:System.Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._logger">
+            <summary>
+            The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._config">
+            <summary>
+            The configuration settings for the server.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._sendEndpointProvider">
+            <summary>
+            The provider for sending messages to an endpoint.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._pimService">
+            <summary>
+            The service used to interact with the Product Information Management (PIM) system.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._cmsService">
+            <summary>
+            The service used to interact with the Content Management System (CMS).
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._quoteRepository">
+            <summary>
+            Repository for Quotes, primarily used for Updating Status
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.stopWatch">
+            <summary>
+            A stopwatch for tracking the duration of operations.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.lastCallTimeStamp">
+            <summary>
+            The timestamp of the last call made.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Dependencies">
+            <summary> 
+            A dictionary to store dependencies.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer"/> class.
+            </summary>
+            <param name="config">The configuration settings for the server.</param>
+            <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
+            <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
+            <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
+            <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
+            <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
+            <param name="broadbandRepository">Broadband repository for DB</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.OneIntakeBroadbandEvent})">
+            <summary>
+            Asynchronously consumes the ServiceAvailabilityRequestEvent from the message queue, processes it, and sends a ServiceAvailabilityResponseEvent.
+            </summary>
+            <param name="context">The ConsumeContext containing the ServiceAvailabilityRequestEvent message.</param>
+            <returns>A Task representing the asynchronous operation.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the received context.
+            2. Creates a new ServiceAvailabilityResponseEvent object with the required data from the context.
+            3. Calls the PIM service with the QuoteRequestLocationProductId and Product from the context.
+            4. Sends the ServiceAvailabilityResponseEvent to the ServiceResponseQueue.
+            5. Responds with a MessageAccepted object containing the received message ID.
+            6. Handles NullReferenceException and other exceptions by logging critical errors with appropriate error codes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
+            <summary>
+            Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
+            </summary>
+            <param name="_logger">An ILogger instance for logging information related to EdgebootEventServiceConsumer.</param>
+            <remarks>
+            This function serves to keep the downstream APIs alive and check their health regularly.
+            If the last call timestamp is not set, it calls the health checking API.
+            If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
             <summary>
             Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
             </summary>
@@ -27896,13 +28010,13 @@
             then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForBroadBandByProduct(System.Int32,System.String,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the CMS API for broadband products by a given quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for.</param>
             <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="isUpdateQuote">Boolean flag for when it is a Quote Update Request</param>
+            <param name="quoteType">The Quote Type to determine how to build CMS Details</param>
             <returns>A boolean value indicating whether the query was successful or not.</returns>
             <remarks>
             This function performs the following tasks:
@@ -28480,13 +28594,17 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
             </summary>
-            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection event.</param>
+            <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
+            <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
             <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
             <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
+            <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
+            <param name="companyId">Company string for External Partners</param>
+            <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
             <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
             <remarks>
             This method performs the following steps:
@@ -28497,25 +28615,25 @@
             5. Returns the final PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries for PIM search records for broadband products based on the Connected2FiberResponseDto item and optional market types.
             </summary>
             <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
             <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
-            /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+            <param name="quoteType">The Quote Type ENUM for how to interact with PIM</param>
             <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
             <remarks>
             This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
             It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
             </summary>
             <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
-            <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+            <param name="quoteType">The Quote Type ENUM for the quote</param>
             <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
             <remarks>
             This method performs the following steps:
@@ -28525,7 +28643,7 @@
             4. Modem: Always adds a modem.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
             </summary>
@@ -28534,6 +28652,7 @@
             <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
             <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
             <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
+            <param name="quoteType">The Quote Type ENUM for different PIM interactions</param>
             <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
             <remarks>
             This method performs the following steps:
@@ -28545,7 +28664,7 @@
             6. Update the quote detail status based on the processing result.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the PIM API for broadband products and processes the response for ATT business rules.
             </summary>
@@ -28554,8 +28673,7 @@
             <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
             <param name="connectedResponse">The Connected2Fiber response DTO.</param>
             <param name="_pimSearchList">The list of PIM search objects.</param>
-            <param name="isEpik">Boolean flag to determine how to get MRC when it is Epik Wireline Access</param>
-            <param name="isUpdate">Boolean flag for Update Quote, different logic for selecting MRC</param>
+            <param name="quoteType">The Quote Type ENUM</param>
             <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
             <remarks>
             This method performs the following steps:
@@ -35015,11 +35133,12 @@
             7. Handles various exceptions and updates the status of each product ID accordingly.
             </remarks>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBBMarketType(System.String)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBBMarketType(System.String,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Queries the broadband market types based on the given zip code.
             </summary>
             <param name="zipCode">The zip code to search for broadband market types, with or without a hyphen.</param>
+            <param name="broadbandRepository">Broadband Repo with Sproc call for Get BB Market Type</param>
             <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of MarketTypeDtos objects.</returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindCheapestProduct(System.Int32)">
@@ -35099,6 +35218,13 @@
             <param name="quoteRequestLocationId"></param>
             <param name="quoteRequestLocationProductIds"></param>
             <param name="location"></param>
+            <returns></returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.ProcessBroadbandUpdate(EventBus.Messages.Events.UpdateBroadbandEvent)">
+            <summary>
+            Processes Quote Updates for the Broadband product
+            </summary>
+            <param name="updateEvent">The IDs and Vendors with Speeds requested</param>
             <returns></returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApiForBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">

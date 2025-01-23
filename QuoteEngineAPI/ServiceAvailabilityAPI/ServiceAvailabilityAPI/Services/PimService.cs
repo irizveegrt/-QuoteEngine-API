@@ -1,5 +1,6 @@
 using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Microsoft.SqlServer.Server;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,7 +14,6 @@ using System.Data;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using DomainQE.Models;
 using EventBus.Messages.Events;
 using ServiceAvailabilityAPI.Model;
 using System.Text.RegularExpressions;
@@ -23,6 +23,7 @@ using System.Reflection;
 using ServiceAvailabilityAPI.Models;
 using Elastic.Apm.Api;
 using System.Text;
+using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -296,10 +297,10 @@ namespace ServiceAvailabilityAPI.Services
                         z.productAlias.Equals("Epik Wireline Access", StringComparison.InvariantCultureIgnoreCase)
                     );
                     // If no Tenant Access on Request - Remove all Tenant Access
-                    if (!_pimSearchList.Any(x => StringHelper.CompareString(x.ProductDetail1, "Monthly Service", ComparisonType.Equals) && StringHelper.CompareString(x.ProductCodeDesc, "Tenant Access", ComparisonType.Equals)))
+                    if (!_pimSearchList.Any(x => StringHelper.CompareString(x.ProductDetail1, "Monthly Service", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(x.ProductCodeDesc, "Tenant Access", StringHelper.ComparisonType.Equals)))
                     {
                         pimResponseData.RemoveAll(x => 
-                            StringHelper.CompareString(x.productCodeDesc, "TENANT ACCESS", ComparisonType.Equals)
+                            StringHelper.CompareString(x.productCodeDesc, "TENANT ACCESS", StringHelper.ComparisonType.Equals)
                         );
                     }
 
@@ -374,7 +375,7 @@ namespace ServiceAvailabilityAPI.Services
                         string[] _optionalServicesArray = !string.IsNullOrEmpty(_firstItem.ProductDesc) ? ((string[])((dynamic)_firstItem).ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)) : System.Array.Empty<string>();
                         
                         var productDescArray = _optionalServicesArray.Length > 0 ? _optionalServicesArray[0].Split("||", StringSplitOptions.TrimEntries).ToList() : new List<string>();
-                        isManagedNetworkService = productDescArray.Count > 0 && StringHelper.CompareString(productDescArray[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals);
+                        isManagedNetworkService = productDescArray.Count > 0 && StringHelper.CompareString(productDescArray[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals);
 
                         //US # 123242 - MNS Standalone - MNS Enhanced (edgeboot) - return port rate if >2 other wise zero out charges
                         var ipQuantity = (productDescArray.Count > 1 && int.TryParse(productDescArray[1], out var temp) && temp >= 0) ? temp : 0;
@@ -473,15 +474,15 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData.Where(item =>
                                        !string.IsNullOrEmpty(item.productCodeDesc) &&
-                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
-                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
-                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", StringHelper.ComparisonType.Equals);
+                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", StringHelper.ComparisonType.Equals);
                             
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
                             {
@@ -584,8 +585,8 @@ namespace ServiceAvailabilityAPI.Services
 
             string CheckIfWalmartTenantAccess(string providerName, string graniteVendor)
             {
-                if (StringHelper.CompareString(providerName, "Walmart Tenant Access", ComparisonType.Equals) ||
-                    StringHelper.CompareString(graniteVendor, "Walmart Tenant Access", ComparisonType.Equals))
+                if (StringHelper.CompareString(providerName, "Walmart Tenant Access", StringHelper.ComparisonType.Equals) ||
+                    StringHelper.CompareString(graniteVendor, "Walmart Tenant Access", StringHelper.ComparisonType.Equals))
                     return "Walmart Tenant Access";
                 else
                     return providerName;                
@@ -1064,7 +1065,13 @@ namespace ServiceAvailabilityAPI.Services
         /// <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
-        private List<SqlDataRecord> GetPIMDetailResponseParameter(string quoteBusinessUnit, int quoteRequestLocationProductId, List<PimProduct> pimProducts, GraniteDefaultRateAndCost graniteDefaultRateAndCost, bool HasPartnerResponse = false)
+        private List<SqlDataRecord> GetPIMDetailResponseParameter(
+            string quoteBusinessUnit,
+            int quoteRequestLocationProductId,
+            List<PimProduct> pimProducts,
+            GraniteDefaultRateAndCost graniteDefaultRateAndCost, 
+            bool HasPartnerResponse = false
+        )
         {
             var dataTable = new List<SqlDataRecord>();
 
@@ -1219,9 +1226,13 @@ namespace ServiceAvailabilityAPI.Services
         /// <summary>
         /// Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
         /// </summary>
-        /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the broadband connection event.</param>
+        /// <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
+        /// <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
         /// <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
         /// <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
+        /// <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
+        /// <param name="companyId">Company string for External Partners</param>
+        /// <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
         /// <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1236,8 +1247,9 @@ namespace ServiceAvailabilityAPI.Services
             string quoteCurrencyType,
             int quoteRequestLocationProductId,
             IEnumerable<MarketTypeDtos> marketType = null,
-            bool isEpik = false,
-            string companyId = ""
+            QuoteType quoteType = QuoteType.A3,
+            string companyId = "",
+            BBPimDetails bBPimDetailsByVendor = null
         )
         {
             _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
@@ -1249,10 +1261,23 @@ namespace ServiceAvailabilityAPI.Services
             {
                 //Update status: ProductandPricingPending
                 await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+                List<Connected2FiberResponseDto> _connectFiberResponseList = new List<Connected2FiberResponseDto> ();
 
-                var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+                if (quoteType == QuoteType.A3)
+                {
+                    _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+                }
+                else if (quoteType == QuoteType.OneIntake && bBPimDetailsByVendor != null)
+                {
+                    _connectFiberResponseList = await _broadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(
+                        quoteRequestLocationProductId, 
+                        bBPimDetailsByVendor.vendor, 
+                        bBPimDetailsByVendor.download, 
+                        bBPimDetailsByVendor.upload
+                    );
+                }
 
-                if (isEpik && _connectFiberResponseList.Any(x =>
+                if (quoteType == QuoteType.Epik && _connectFiberResponseList.Any(x =>
                         x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
                         x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
                         x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase))
@@ -1267,10 +1292,10 @@ namespace ServiceAvailabilityAPI.Services
 
                 bool isOnlyGraniteRuralBB = _connectFiberResponseList != null &&
                     _connectFiberResponseList.Count > 0 &&
-                    _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", ComparisonType.Equals));
+                    _connectFiberResponseList.All(x => StringHelper.CompareString(x.GraniteVendor, "Granite Rural Broadband", StringHelper.ComparisonType.Equals));
 
                 #region Granite Unmatched Flow
-                if (!isEpik && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
+                if (quoteType != QuoteType.Epik && quoteType != QuoteType.OneIntake && (isOnlyGraniteRuralBB || _connectFiberResponseList == null || _connectFiberResponseList?.Count == 0))
                 {
                     List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
 
@@ -1303,8 +1328,8 @@ namespace ServiceAvailabilityAPI.Services
                         List<PimProduct> pimResponseData = _pimResponse.data.ToList();
 
                         pimResponseData.RemoveAll(x =>
-                            StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", ComparisonType.Equals) &&
-                            !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", ComparisonType.Equals)
+                            StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals) &&
+                            !StringHelper.CompareString(x.compatibleServiceProviderName, "VERIZON WIRELESS", StringHelper.ComparisonType.Equals)
                         );
 
                         if (pimResponseData.Count > 0)
@@ -1355,7 +1380,7 @@ namespace ServiceAvailabilityAPI.Services
                                 quoteRequestLocationProductId,
                                 dto,
                                 _listPimSearchRecord,
-                                isEpik
+                                quoteType
                             );
                         }
                         else
@@ -1368,7 +1393,7 @@ namespace ServiceAvailabilityAPI.Services
                                 quoteRequestLocationProductId,
                                 dto,
                                 _listPimSearchRecord,
-                                isEpik
+                                quoteType
                             );
                         }
 
@@ -1390,7 +1415,7 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                        if (!isEpik && HelperClass.IsA3OrDev(companyId))
+                        if (quoteType != QuoteType.Epik && Shared.IsA3OrDev(companyId))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                         }
@@ -1418,13 +1443,17 @@ namespace ServiceAvailabilityAPI.Services
         /// </summary>
         /// <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
         /// <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
-        /// /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+        /// <param name="quoteType">The Quote Type ENUM for how to interact with PIM</param>
         /// <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
         /// <remarks>
         /// This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
         /// It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(Connected2FiberResponseDto item, IEnumerable<MarketTypeDtos> marketTypes = null, bool isUpdateQuote = false)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB(
+            Connected2FiberResponseDto item,
+            IEnumerable<MarketTypeDtos> marketTypes = null,
+            QuoteType quoteType = QuoteType.A3
+        )
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1623,7 +1652,7 @@ namespace ServiceAvailabilityAPI.Services
                 // Only Add MNS + Edgeboot Bundles once no matter how many vendors
 
                 //5: Edgeboot bundle
-                if (!isUpdateQuote)
+                if (quoteType != QuoteType.QuoteUpdate)
                 {
                     AddEdgeBoot();
                     AddGdn();
@@ -1740,7 +1769,7 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
         /// </summary>
         /// <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
-        /// <param name="isUpdateQuote">Optional Flag to indicate if the Quote is an Update Quote or Regular Quote</param>
+        /// <param name="quoteType">The Quote Type ENUM for the quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1749,7 +1778,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 3. Installation: Adds an installation if the term is month-to-month or less than 3 years.
         /// 4. Modem: Always adds a modem.
         /// </remarks>
-        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, bool isUpdateQuote = false)
+        public async Task<List<PimSearch>> QueryForBB_GetPIMSearchRecord_BB_ATT(Connected2FiberResponseDto item, QuoteType quoteType = QuoteType.A3)
         {
             List<PimSearch> listPimSearch = new List<PimSearch>();
 
@@ -1840,7 +1869,7 @@ namespace ServiceAvailabilityAPI.Services
                         // ProductAlias = null : Filter in Response
                     });                
 
-                if (!isUpdateQuote && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
+                if (quoteType != QuoteType.QuoteUpdate && item.ProductDesc != null && item.ProductDesc.ToString().Contains("Managed Network Services", StringComparison.InvariantCultureIgnoreCase))
                 {
                     string defaultProductDesc = item.ProductDesc.Replace("(false)", "").Split("||", StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
 
@@ -1874,7 +1903,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //5: Edgeboot bundle
                 #region EdgeBoot Bundle : BB 
-                if (!isUpdateQuote && IsValidMNSService(item.ProductDesc))
+                if (quoteType != QuoteType.QuoteUpdate && IsValidMNSService(item.ProductDesc))
                 {
                     //5. Main Service (Default)
                     listPimSearch.Add(
@@ -1952,6 +1981,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
         /// <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
         /// <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
+        /// <param name="quoteType">The Quote Type ENUM for different PIM interactions</param>
         /// <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1968,8 +1998,7 @@ namespace ServiceAvailabilityAPI.Services
                 int quoteRequestLocationProductID,
                 Connected2FiberResponseDto connectedResponse,
                 List<PimSearch> _pimSearchList,
-                bool isEpik = false,
-                bool isUpdate = false
+                QuoteType quoteType = QuoteType.A3
             )
         {
             PimResponse pimResponse = null;
@@ -1991,7 +2020,7 @@ namespace ServiceAvailabilityAPI.Services
                 //1. Get A4 Speeds, IpQuantity
                 //Connected2FiberResponseDto connectedResponse = _connectFiberResponseList.FirstOrDefault(); //Supposed to be single record like Comcast/ Verizon etc
 
-                if (!isUpdate)
+                if (quoteType != QuoteType.QuoteUpdate && quoteType != QuoteType.OneIntake)
                 {
                     //Rule: Pick the circuit speed from PIM response that is less than or equal to maximum speed offered by the carrier
                     _CarrierMaxDownloadSpeedInKbps = connectedResponse.CarrierMaxDownloadSpeedInKbps != null ? Convert.ToDecimal(connectedResponse.CarrierMaxDownloadSpeedInKbps) : 9999999999;
@@ -2006,7 +2035,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (!isEpik)
+                if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2041,7 +2070,7 @@ namespace ServiceAvailabilityAPI.Services
                     List<PimProduct> _multipleRecords = null;
                     PimProduct _recordFilteredBySpeed = null;
 
-                    if (isEpik)
+                    if (quoteType == QuoteType.Epik)
                     {
                         // Lowest Cost for EPIK
                         var cheapestRecord = pimResponseData.Where(r =>
@@ -2061,13 +2090,13 @@ namespace ServiceAvailabilityAPI.Services
                             );
                         }
                     }
-                    else if (isUpdate)
+                    else if (quoteType == QuoteType.OneIntake || quoteType == QuoteType.QuoteUpdate)
                     {
                         _recordFilteredBySpeed = pimResponseData.Where(r =>
                            !string.IsNullOrEmpty(r.productType) &&
                            r.productType.ToUpper() == "SERVICE" &&
-                           ((StringHelper.CompareString(r.productAlias, "Tenant Broadband Access",ComparisonType.Equals) && StringHelper.CompareString(r.productDetail1,"MONTHLY SERVICE",ComparisonType.Equals)) ||
-                           (!StringHelper.CompareString(r.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(r.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&                             
+                           ((StringHelper.CompareString(r.productAlias, "Tenant Broadband Access",StringHelper.ComparisonType.Equals) && StringHelper.CompareString(r.productDetail1,"MONTHLY SERVICE",StringHelper.ComparisonType.Equals)) ||
+                           (!StringHelper.CompareString(r.productAlias, "Tenant Broadband Access", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(r.productDetail2, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals))) &&                             
                             r.downloadSpeedInKbps == A3DownloadSpeedInKbps &&
                             r.hasErrors == false
                        ).FirstOrDefault();
@@ -2080,8 +2109,8 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
                                 x.productType.ToUpper() == "SERVICE" &&
-                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
-                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals))) &&
+                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals)) ||
+                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals))) &&
                                 (x.pricingId != _recordFilteredBySpeed.pricingId || x.index != _recordFilteredBySpeed.index)
                             );
                         }
@@ -2090,8 +2119,8 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(x =>
                                  !string.IsNullOrEmpty(x.productType) &&
                                 x.productType.ToUpper() == "SERVICE" &&      
-                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", ComparisonType.Equals)) ||
-                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", ComparisonType.Equals)))
+                                ((StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(x.productDetail1, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals)) ||
+                                (!StringHelper.CompareString(x.productAlias, "Tenant Broadband Access", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(x.productDetail2, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals)))
                             );
                         }
                     }
@@ -2102,8 +2131,8 @@ namespace ServiceAvailabilityAPI.Services
                         // Step 1: Identify relevant speeds for "COX"
                         var relevantCoxRecords = pimResponseData
                         .Where(item => 
-                            StringHelper.CompareString(item.vendorName, "COX", ComparisonType.Equals) &&
-                            StringHelper.CompareString(item.frequency, "Monthly", ComparisonType.Equals)
+                            StringHelper.CompareString(item.vendorName, "COX", StringHelper.ComparisonType.Equals) &&
+                            StringHelper.CompareString(item.frequency, "Monthly", StringHelper.ComparisonType.Equals)
                         ).GroupBy(record => record.downloadSpeedInKbps)
                         .Select(group => group.OrderBy(record => record.uploadSpeedInKbps).First())
                         .ToList();
@@ -2111,9 +2140,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         // Step 2: Remove irrelevant speed records for "COX"
                         pimResponseData.RemoveAll(item =>
-                            StringHelper.CompareString(item.vendorName, "COX", ComparisonType.Equals) &&
-                            StringHelper.CompareString(item.frequency, "Monthly", ComparisonType.Equals) &&
-                            !StringHelper.CompareString(item.productDetail2, "IP BLOCK", ComparisonType.Equals) &&
+                            StringHelper.CompareString(item.vendorName, "COX", StringHelper.ComparisonType.Equals) &&
+                            StringHelper.CompareString(item.frequency, "Monthly", StringHelper.ComparisonType.Equals) &&
+                            !StringHelper.CompareString(item.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals) &&
                             !relevantCoxRecords.Contains(item)
                         );
 
@@ -2377,8 +2406,8 @@ namespace ServiceAvailabilityAPI.Services
                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                     var productDescDetails = productDescArray.Length > 0 ? productDescArray[0].Split("||", StringSplitOptions.TrimEntries).ToList() : new List<string>();
-                    isManagedNetworkService = productDescDetails.Count > 0 && (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals) ||
-                                                                               StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", ComparisonType.Equals));
+                    isManagedNetworkService = productDescDetails.Count > 0 && (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals) ||
+                                                                               StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", StringHelper.ComparisonType.Equals));
 
                     // US # 123242
                     // BB + MNS Enhanced   - return port rate if >2 other wise zero out charges
@@ -2386,8 +2415,8 @@ namespace ServiceAvailabilityAPI.Services
                     var ipQuantity = (productDescDetails.Count > 1 && int.TryParse(productDescDetails[1], out var temp) && temp >= 0) ? temp : 0;
                     
                     isRequiredIpQuantity = productDescDetails.Count > 0 &&
-                                           ((StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals) && !(ipQuantity > 2)) ||
-                                            (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", ComparisonType.Equals) && !(ipQuantity > 1)));
+                                           ((StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals) && !(ipQuantity > 2)) ||
+                                            (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", StringHelper.ComparisonType.Equals) && !(ipQuantity > 1)));
 
 
                     var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
@@ -2443,11 +2472,11 @@ namespace ServiceAvailabilityAPI.Services
                     var filteredInstallationRecords = pimResponseData.Where(item =>
                                        !string.IsNullOrEmpty(item.productDetail2) &&
                                        !string.IsNullOrEmpty(item.contractTerm) &&
-                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", ComparisonType.Equals) &&
-                                       (StringHelper.CompareString(item.contractTerm, "3", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "4", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "5", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "MTM", ComparisonType.Contains))).ToList();
+                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", StringHelper.ComparisonType.Equals) &&
+                                       (StringHelper.CompareString(item.contractTerm, "3", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "4", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "5", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "MTM", StringHelper.ComparisonType.Contains))).ToList();
 
                     if (filteredInstallationRecords.Any())
                     {
@@ -2476,15 +2505,15 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData.Where(item =>
                                        !string.IsNullOrEmpty(item.productCodeDesc) &&
-                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
-                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
-                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", StringHelper.ComparisonType.Equals);
+                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", StringHelper.ComparisonType.Equals);
 
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
                             {
@@ -2508,10 +2537,15 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
                    
-
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
-                        GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
+                        GetPIMDetailResponseParameter(
+                            quoteBusinessUnit: quoteBusinessUnit, 
+                            quoteRequestLocationProductID, 
+                            pimResponseData, 
+                            null, 
+                            HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false
+                        )
                     );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
@@ -2551,8 +2585,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
         /// <param name="connectedResponse">The Connected2Fiber response DTO.</param>
         /// <param name="_pimSearchList">The list of PIM search objects.</param>
-        /// <param name="isEpik">Boolean flag to determine how to get MRC when it is Epik Wireline Access</param>
-        /// <param name="isUpdate">Boolean flag for Update Quote, different logic for selecting MRC</param>
+        /// <param name="quoteType">The Quote Type ENUM</param>
         /// <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -2566,8 +2599,7 @@ namespace ServiceAvailabilityAPI.Services
             int quoteRequestLocationProductID,
             Connected2FiberResponseDto connectedResponse,
             List<PimSearch> _pimSearchList,
-            bool isEpik = false,
-            bool isUpdate = false
+            QuoteType quoteType = QuoteType.A3
         )
         {
             PimResponse pimResponse = null;
@@ -2598,7 +2630,7 @@ namespace ServiceAvailabilityAPI.Services
                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
                 ) : string.Empty;
 
-                if (!isEpik)
+                if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload);  //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
@@ -2630,10 +2662,10 @@ namespace ServiceAvailabilityAPI.Services
                     #region RuleNo_BB002 
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias == "Teleworker");
                     pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productAlias) && s.productAlias.Equals("EPIK Wireline Access", StringComparison.InvariantCultureIgnoreCase));
-                    if (!isUpdate) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
+                    if (quoteType != QuoteType.QuoteUpdate && quoteType != QuoteType.OneIntake) pimResponseData.RemoveAll(c => c.productAlias != graniteProductAlias);
 
                     //1. Find Right min speed - MRC
-                    if (isEpik)
+                    if (quoteType == QuoteType.Epik)
                     {
                         // Lowest Cost for EPIK
                         var cheapestRecord = pimResponseData.Where(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.hasErrors == false).OrderBy(x => x.price).FirstOrDefault();
@@ -2643,7 +2675,7 @@ namespace ServiceAvailabilityAPI.Services
                             pimResponseData.RemoveAll(r => !string.IsNullOrEmpty(r.productType) && r.productType.ToUpper() == "SERVICE" && r.productDetail2 == "MONTHLY SERVICE" && r.pricingId != cheapestRecord.pricingId);
                         }
                     }
-                    else if (isUpdate)
+                    else if (quoteType == QuoteType.OneIntake || quoteType == QuoteType.QuoteUpdate)
                     {
                         var monthlyRecord = pimResponseData.Where(r =>
                             !string.IsNullOrEmpty(r.productType) &&
@@ -2825,8 +2857,8 @@ namespace ServiceAvailabilityAPI.Services
                                      .Split("||", StringSplitOptions.TrimEntries).ToList()[0] ?? "";
 
                     var productDescDetails = productDescArray.Length > 0 ? productDescArray[0].Split("||", StringSplitOptions.TrimEntries).ToList() : new List<string>();
-                    isManagedNetworkService = productDescDetails.Count > 0 && (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals) ||
-                                                                               StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", ComparisonType.Equals));
+                    isManagedNetworkService = productDescDetails.Count > 0 && (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals) ||
+                                                                               StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", StringHelper.ComparisonType.Equals));
 
                     // US # 123242
                     // BB + MNS Enhanced   - return port rate if >2 other wise zero out charges
@@ -2834,8 +2866,8 @@ namespace ServiceAvailabilityAPI.Services
                     var ipQuantity = (productDescDetails.Count > 1 && int.TryParse(productDescDetails[1], out var temp) && temp >= 0) ? temp : 0;
                    
                     isRequiredIpQuantity = productDescDetails.Count > 0 &&
-                         ((StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals) && !(ipQuantity > 2)) ||
-                          (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", ComparisonType.Equals) && !(ipQuantity > 1)));
+                         ((StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals) && !(ipQuantity > 2)) ||
+                          (StringHelper.CompareString(productDescDetails[0].Replace(" ", ""), "ManagedNetworkServices-Essentials", StringHelper.ComparisonType.Equals) && !(ipQuantity > 1)));
 
                     var _gdnList = pimResponseData.Where(c => c.productCodeDesc != null && c.productCodeDesc.Equals(service, StringComparison.InvariantCultureIgnoreCase)).ToList();
                     if (_gdnList.Count > 0)
@@ -2891,11 +2923,11 @@ namespace ServiceAvailabilityAPI.Services
                     var filteredInstallationRecords = pimResponseData.Where(item =>
                                        !string.IsNullOrEmpty(item.productDetail2) &&
                                        !string.IsNullOrEmpty(item.contractTerm) &&
-                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", ComparisonType.Equals) &&
-                                       (StringHelper.CompareString(item.contractTerm, "3", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "4", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "5", ComparisonType.Contains) ||
-                                        StringHelper.CompareString(item.contractTerm, "MTM", ComparisonType.Contains))).ToList();
+                                       StringHelper.CompareString(item.productDetail2, "INSTALLATION", StringHelper.ComparisonType.Equals) &&
+                                       (StringHelper.CompareString(item.contractTerm, "3", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "4", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "5", StringHelper.ComparisonType.Contains) ||
+                                        StringHelper.CompareString(item.contractTerm, "MTM", StringHelper.ComparisonType.Contains))).ToList();
 
                     if (filteredInstallationRecords.Any())
                     {
@@ -2924,15 +2956,15 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData.Where(item =>
                                        !string.IsNullOrEmpty(item.productCodeDesc) &&
-                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+                                       StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals) ||
-                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", ComparisonType.Equals);
-                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Equals) ||
+                                                    StringHelper.CompareString(item.productCodeDesc, "edgeboot+", StringHelper.ComparisonType.Equals);
+                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", StringHelper.ComparisonType.Equals);
 
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
                             {
@@ -2958,9 +2990,15 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                                RequestDbId,
-                                GetPIMDetailResponseParameter(quoteBusinessUnit: quoteBusinessUnit, quoteRequestLocationProductID, pimResponseData, null, HasPartnerResponse: isUpdate == false ? true : false)
-                                );
+                        RequestDbId,
+                        GetPIMDetailResponseParameter(
+                            quoteBusinessUnit: quoteBusinessUnit, 
+                            quoteRequestLocationProductID, 
+                            pimResponseData,
+                            null, 
+                            HasPartnerResponse: quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate ? true : false
+                        )
+                    );
 
                     //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
 
@@ -3083,7 +3121,7 @@ namespace ServiceAvailabilityAPI.Services
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 
-            if (StringHelper.CompareString(productAlias, "Grid", ComparisonType.Contains))
+            if (StringHelper.CompareString(productAlias, "Grid", StringHelper.ComparisonType.Contains))
             {
                 monthlyRecord.ProductAlias = productAlias;
             }
@@ -3249,11 +3287,11 @@ namespace ServiceAvailabilityAPI.Services
 
                     static string GetProductAlias(string accessType, string productClass)
                     {
-                        if (StringHelper.CompareString(accessType, "BB", ComparisonType.Equals))
+                        if (StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals))
                             return null;
                         
-                        return StringHelper.CompareString(productClass, "Proper", ComparisonType.Equals) ? "Grid" :
-                               StringHelper.CompareString(productClass, "Expansion", ComparisonType.Contains) ? "Grid Expansion" : "";
+                        return StringHelper.CompareString(productClass, "Proper", StringHelper.ComparisonType.Equals) ? "Grid" :
+                               StringHelper.CompareString(productClass, "Expansion", StringHelper.ComparisonType.Contains) ? "Grid Expansion" : "";
                     }
 
                     //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
@@ -3673,7 +3711,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -3934,7 +3972,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (validMNSService)
                     {
                         pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productGroup) &&
-                                        StringHelper.CompareString(s.productGroup, "Rental", ComparisonType.Equals) && !StringHelper.CompareString(s.productFamily, "Access", ComparisonType.Equals));
+                                        StringHelper.CompareString(s.productGroup, "Rental", StringHelper.ComparisonType.Equals) && !StringHelper.CompareString(s.productFamily, "Access", StringHelper.ComparisonType.Equals));
                     }
 
                     //p.productCodeDesc == product.ProductCodeDesc and always first Default  p.productFamily.ToUpper() == "ACCESS" 
@@ -3975,19 +4013,19 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData.Where(item =>
                               !string.IsNullOrEmpty(item.productDesc) &&
-                              StringHelper.CompareString(item.productDesc, "Managed PDU", ComparisonType.Equals) &&
-                              StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Contains)).ToList();
+                              StringHelper.CompareString(item.productDesc, "Managed PDU", StringHelper.ComparisonType.Equals) &&
+                              StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {
-                        bool isManagedNetworkService = StringHelper.CompareString(product.ProductCodeDesc.Replace(" ", ""), "ManagedNetworkServices-Enhanced", ComparisonType.Equals);
+                        bool isManagedNetworkService = StringHelper.CompareString(product.ProductCodeDesc.Replace(" ", ""), "ManagedNetworkServices-Enhanced", StringHelper.ComparisonType.Equals);
                         //US # 123242 - MNS Standalone - MNS Enhanced (edgeboot) - return port rate if >2 other wise zero out charges
                         bool isRequiredIpQuantity = !(ipQuantity > 2);
 
                         foreach (var item in edgebootRecords)
                         {
-                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", ComparisonType.Equals);
-                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", ComparisonType.Equals);
+                            bool isEdgebootRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Equals);
+                            bool isEdgebootPortRecord = StringHelper.CompareString(item.productCodeDesc, "edgeboot Port", StringHelper.ComparisonType.Equals);
                             
                             if (isEdgebootRecord || (isEdgebootPortRecord && isManagedNetworkService && isRequiredIpQuantity))
                             {
@@ -4010,19 +4048,19 @@ namespace ServiceAvailabilityAPI.Services
                     #endregion
 
                     // Remove all records other than edgeboot record - For MNS Opt out scenario
-                    if (StringHelper.CompareString(product.ProductCodeDesc, "Managed Network Services", ComparisonType.Contains) && 
-                        StringHelper.CompareString(product.ProductCodeDesc, "false", ComparisonType.Contains))
+                    if (StringHelper.CompareString(product.ProductCodeDesc, "Managed Network Services", StringHelper.ComparisonType.Contains) && 
+                        StringHelper.CompareString(product.ProductCodeDesc, "false", StringHelper.ComparisonType.Contains))
                     {
                         pimResponseData.RemoveAll(s => !string.IsNullOrEmpty(s.productGroup) &&
-                                       StringHelper.CompareString(s.productGroup, "Rental", ComparisonType.Equals));
-                        pimResponseData.RemoveAll(s => !StringHelper.CompareString(s.productCodeDesc, "edgeboot", ComparisonType.Equals));
+                                       StringHelper.CompareString(s.productGroup, "Rental", StringHelper.ComparisonType.Equals));
+                        pimResponseData.RemoveAll(s => !StringHelper.CompareString(s.productCodeDesc, "edgeboot", StringHelper.ComparisonType.Equals));
                     }
 
                     #region Update externalQuoteId for each related edgeboot record
 
                     if (validMNSService)
                     {
-                        var validExternalQuoteIdRecordsByFamily = pimResponseData.Where(product => StringHelper.CompareString(product.productDesc, "MANAGED PDU", ComparisonType.Equals) &&
+                        var validExternalQuoteIdRecordsByFamily = pimResponseData.Where(product => StringHelper.CompareString(product.productDesc, "MANAGED PDU", StringHelper.ComparisonType.Equals) &&
                                                                !string.IsNullOrEmpty(product.externalQuoteLocationProductID))
                                                                .GroupBy(product => product.productFamily);
 
@@ -4032,7 +4070,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             // Update all products in the same family with the found externalQuoteID
                             foreach (var record in pimResponseData.Where(p => p.productFamily == externalQuoteIdRecord.Key &&
-                                                                              StringHelper.CompareString(p.productDesc, "MANAGED PDU", ComparisonType.Equals) &&
+                                                                              StringHelper.CompareString(p.productDesc, "MANAGED PDU", StringHelper.ComparisonType.Equals) &&
                                                                               string.IsNullOrEmpty(p.externalQuoteLocationProductID)))
                             {
                                 record.externalQuoteLocationProductID = externalQuoteIdToUpdate;
@@ -4050,7 +4088,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.Count > 0 && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.Count > 0 && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -4210,7 +4248,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -4811,7 +4849,7 @@ namespace ServiceAvailabilityAPI.Services
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
                     //cms invocation
-                    if (HelperClass.IsA3OrDev(companyId))
+                    if (Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -5095,7 +5133,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -5892,7 +5930,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -6844,7 +6882,7 @@ namespace ServiceAvailabilityAPI.Services
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
                     //continue CMS invocation:
-                    if (pimResponseData.FirstOrDefault().hasErrors == false && HelperClass.IsA3OrDev(companyId))
+                    if (pimResponseData.FirstOrDefault().hasErrors == false && Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -7428,8 +7466,8 @@ namespace ServiceAvailabilityAPI.Services
                         {
                             // Find by exact speed first
                             var exactSpeedRecord = wirelessBBPrequalDetails.Where(s => 
-                                StringHelper.CompareString(downloadSpeed, s.GraniteSpeed, ComparisonType.Equals) && 
-                                StringHelper.CompareString(uploadSpeed, s.GraniteSpeed, ComparisonType.Equals)
+                                StringHelper.CompareString(downloadSpeed, s.GraniteSpeed, StringHelper.ComparisonType.Equals) && 
+                                StringHelper.CompareString(uploadSpeed, s.GraniteSpeed, StringHelper.ComparisonType.Equals)
                             ).FirstOrDefault();
 
                             if (exactSpeedRecord != null)
@@ -7483,7 +7521,7 @@ namespace ServiceAvailabilityAPI.Services
                     bool prequalCheck = false;
                     if (product.MobilityPlan != null)
                     {
-                        /*if (StringHelper.CompareString(product.SimCarrierName, "Verizon", ComparisonType.Contains))
+                        /*if (StringHelper.CompareString(product.SimCarrierName, "Verizon", StringHelper.ComparisonType.Contains))
                         {
                             prequalCheck = true;
                         }*/
@@ -7492,7 +7530,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     if (product.SecondarySIM != null)
                     {
-                        /*if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", ComparisonType.Contains))
+                        /*if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", StringHelper.ComparisonType.Contains))
                         {
                             prequalCheck = true;
                         }*/
@@ -7645,7 +7683,7 @@ namespace ServiceAvailabilityAPI.Services
                                         p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId
                                         ).Where(s => 
                                             s.compatibleServiceProviderName.ToUpper() == _simCarrierSelected[i].compatibleServiceProviderName.ToUpper() &&
-                                            (!StringHelper.CompareString(_simCarrierSelected[i], "ATT", ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", ComparisonType.Contains))
+                                            (!StringHelper.CompareString(_simCarrierSelected[i], "ATT", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", StringHelper.ComparisonType.Contains))
                                         ).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
@@ -7767,7 +7805,7 @@ namespace ServiceAvailabilityAPI.Services
                                     p.callerQueryId == _DataPlansGroupList[i].FirstOrDefault().callerQueryId
                                 ).Where(s => 
                                     s.compatibleServiceProviderName.ToUpper() == _simCarrierVendorList[i].ToString() &&
-                                    (!StringHelper.CompareString(_simCarrierVendorList[i], "ATT", ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", ComparisonType.Contains) )
+                                    (!StringHelper.CompareString(_simCarrierVendorList[i], "ATT", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(s.productCodeDesc, "POD19", StringHelper.ComparisonType.Contains) )
                                 ).FirstOrDefault();
 
                                 if (DataPlanGroupInd != null)
@@ -7859,7 +7897,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    if (HelperClass.IsA3OrDev(companyId))
+                    if (Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }
@@ -8367,7 +8405,7 @@ namespace ServiceAvailabilityAPI.Services
                         //Update status : QuoteDetailStatus.CompletedPIM commented for CMS : CMS Call to made
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
 
-                        if (HelperClass.IsA3OrDev(companyId))
+                        if (Shared.IsA3OrDev(companyId))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                         }
@@ -8788,7 +8826,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //Update status
                     await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.CompletedPIM.ToString());
-                    if (HelperClass.IsA3OrDev(companyId))
+                    if (Shared.IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
                     }                    
@@ -8855,8 +8893,8 @@ namespace ServiceAvailabilityAPI.Services
 
             // Check if cleanedMainString contains valid target strings without the false variants
             
-            bool isValid = (StringHelper.CompareString(cleanedMainString, essential, ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, essentialFalse, ComparisonType.Contains)) ||
-                           (StringHelper.CompareString(cleanedMainString, enhanced, ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, enhancedFalse, ComparisonType.Contains));
+            bool isValid = (StringHelper.CompareString(cleanedMainString, essential, StringHelper.ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, essentialFalse, StringHelper.ComparisonType.Contains)) ||
+                           (StringHelper.CompareString(cleanedMainString, enhanced, StringHelper.ComparisonType.Contains) && !StringHelper.CompareString(cleanedMainString, enhancedFalse, StringHelper.ComparisonType.Contains));
 
             return isValid;
         }
@@ -8926,12 +8964,12 @@ namespace ServiceAvailabilityAPI.Services
                     ProductDetail1 = "MANAGED SERVICES",
                     ProductCode = "STARLINK-001",
                     ProductCodeDesc = "Managed Starlink",
-                    ServiceLevelTier = StringHelper.CompareString(product.MobilityPlan.Replace(" ", ""), "Starlink-500GB", ComparisonType.Equals) ? "Primary" : "Backup",
+                    ServiceLevelTier = StringHelper.CompareString(product.MobilityPlan.Replace(" ", ""), "Starlink-500GB", StringHelper.ComparisonType.Equals) ? "Primary" : "Backup",
                     ContractTerm = _term
                 });
 
                 // Additional Data Plan.
-                if (!StringHelper.CompareString(product.SecondarySIM, "Starlink - None", ComparisonType.Equals))
+                if (!StringHelper.CompareString(product.SecondarySIM, "Starlink - None", StringHelper.ComparisonType.Equals))
                 {
                     additionalDataPlanInGB = (int.TryParse(new string(product.SecondarySIM.Split('-')[1].Trim().TakeWhile(char.IsDigit).ToArray()), out int result) ? result : 0);
 
@@ -8977,7 +9015,7 @@ namespace ServiceAvailabilityAPI.Services
                              ProductGroup = "PURCHASED",
                              AccessType = "N/A",
                              ProductDetail1 = "DEVICE",
-                             ProductCode = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", ComparisonType.Equals) ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
+                             ProductCode = StringHelper.CompareString(product.ProductDesc, "Enterprise Kit", StringHelper.ComparisonType.Equals) ? "STARLINK-ENT-BUNDLE" : "STARLINK-HPERF-BUNDLE"
                          });
 
                 #endregion
@@ -9000,9 +9038,9 @@ namespace ServiceAvailabilityAPI.Services
                     #region Zero out charges of Edgeboot records. 
 
                     var edgebootRecords = pimResponseData.Where(item =>
-                                       StringHelper.CompareString(item.productDetail1, "DEVICE", ComparisonType.Equals) &&
-                                       StringHelper.CompareString(item.productDesc, "ROUTER", ComparisonType.Equals) &&
-                                       StringHelper.CompareString(item.productCodeDesc, "edgebootPro Bundle", ComparisonType.Contains)).ToList();
+                                       StringHelper.CompareString(item.productDetail1, "DEVICE", StringHelper.ComparisonType.Equals) &&
+                                       StringHelper.CompareString(item.productDesc, "ROUTER", StringHelper.ComparisonType.Equals) &&
+                                       StringHelper.CompareString(item.productCodeDesc, "edgebootPro Bundle", StringHelper.ComparisonType.Contains)).ToList();
 
                     if (edgebootRecords.Any())
                     {

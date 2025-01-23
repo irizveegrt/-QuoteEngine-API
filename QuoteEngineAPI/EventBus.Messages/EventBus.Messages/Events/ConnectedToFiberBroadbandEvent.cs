@@ -5,6 +5,33 @@ using System.Collections.Generic;
 namespace EventBus.Messages.Events
 {
     /// <summary>
+    /// Override for the basic Broadband Event for OneIntake quotes
+    /// </summary>
+    public class OneIntakeBroadbandEvent : ConnectedToFiberBroadbandEvent
+    {
+        /// <summary>
+        /// Represents the BB Circuit details
+        /// </summary>
+        public List<OneIntakeNetworkIntelligenceApiV6Location> Locations { get; set; } = new();
+
+        /// <summary>
+        /// The specific BB Location information for OneIntake locations
+        /// </summary>
+        public class OneIntakeNetworkIntelligenceApiV6Location : NetworkIntelligenceApiV6Location
+        {
+            /// <summary>
+            /// The vendor the OneIntake requested
+            /// </summary>
+            public string vendor { get; set; }
+
+            /// <summary>
+            /// The Quote Request Location Product ID
+            /// </summary>
+            public int QuoteRequestLocationProductId { get; set; }
+        }
+    }
+
+    /// <summary>
     /// The ConnectedToFiberBroadbandEvent class represents an event that occurs when a connection to fiber broadband is established.
     /// This class inherits from the IntegrationBaseEvent class and implements the IBBRequest interface.
     /// </summary>

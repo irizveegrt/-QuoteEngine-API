@@ -16,6 +16,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -161,7 +162,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     : await _pimService.QueryPIMApiForVoip_Standalones(context.Message.QuoteRequestLocationProductId, context.Message.Product);
 
                     //CMS INVOCATION
-                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                    if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                     {
                         var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForAllVOIPs(context.Message.QuoteRequestLocationProductId, true);
                     }

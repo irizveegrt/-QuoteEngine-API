@@ -590,7 +590,13 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
 			var dataTableLocation = new List<SqlDataRecord>();
 			var dataTableProduct = new List<SqlDataRecord>();
-			GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
+
+            if (!Shared.IsA3OrDev(newQuote.CompanyID) && newQuote.OneIntake == true)
+            {
+                newQuote.OneIntake = false;
+            }
+
+            GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
 
 			var p = new DynamicParameters();
 			p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
@@ -608,7 +614,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
 
-			p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add("@OneIntake", value: newQuote.OneIntake, dbType: DbType.Boolean, direction: ParameterDirection.Input);
+
+            p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
 			p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
 
 			p.Add("@UserEmail", value: newQuote.UserEmail, dbType: DbType.String, direction: ParameterDirection.Input);
@@ -760,6 +768,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
             decimal uploadSpeedInMBPS;
 
             int counter = 0;
+
             SqlMetaData[] metaDataLocation =
             {
                 new SqlMetaData("QuoteLocationID", SqlDbType.Int),
@@ -923,7 +932,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     recordP.SetValue(4, product.productType);
                     recordP.SetValue(5, !isBBGrid ? product.accessType : "BB");
                     recordP.SetValue(6, product.accessType2);
-
 
                     recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
                     recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
@@ -1242,6 +1250,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 						QuoteRequestID = item.QuoteRequestID,
 						QuoteRequestStatus = item.QuoteRequestStatus,
                         CompanyID = item.CompanyID,
+                        OneIntake = item.OneIntake,
                         QuoteBusinessUnit = item.QuoteBusinessUnit,
                         QuoteCurrencyType = item.CurrencyType,
 

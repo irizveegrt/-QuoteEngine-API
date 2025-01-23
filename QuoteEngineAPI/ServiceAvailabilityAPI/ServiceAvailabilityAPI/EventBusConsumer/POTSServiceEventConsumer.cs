@@ -1,5 +1,6 @@
 ﻿using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
@@ -210,7 +211,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                         //CMS POTS
                         // CMS API invocation :
-                        if (returnEventData != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                        if (returnEventData != null && Shared.IsA3OrDev(context.Message.CompanyID))
                         {
                             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForPOTS(returnEventData, context.Message.QuoteCurrencyType, true);
                         }

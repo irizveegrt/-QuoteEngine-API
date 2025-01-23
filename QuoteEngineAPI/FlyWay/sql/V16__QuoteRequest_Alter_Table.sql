@@ -1,0 +1,94 @@
+
+PRINT 'Checking if QuoteRequest table exists'
+
+IF (EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.TABLES 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST')
+	AND NOT EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.COLUMNS 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST'
+		AND UPPER(COLUMN_NAME) = 'ONEINTAKE')
+	)
+	BEGIN
+		PRINT 'Altering Quote Request Table'
+		ALTER TABLE Quote.QuoteRequest
+		ADD OneIntake BIT NOT NULL DEFAULT 0;
+		PRINT 'Quote Request Table Altered'
+	END
+ELSE
+	BEGIN
+		PRINT 'Quote Request Table does not exist or Column already exists'
+	END
+
+PRINT '--------------------------------------------------------------------------------'
+PRINT 'Checking if QuoteRequest_Archive table exists'
+
+IF (EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.TABLES 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_ARCHIVE')
+	AND NOT EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.COLUMNS 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_ARCHIVE'
+		AND UPPER(COLUMN_NAME) = 'ONEINTAKE')
+	)
+	BEGIN
+		PRINT 'Altering Quote Request Archive Table'
+		ALTER TABLE Quote.QuoteRequest_Archive
+		ADD OneIntake BIT NOT NULL DEFAULT 0;
+		PRINT 'Quote Request Table Archive Altered'
+	END
+ELSE
+	BEGIN
+		PRINT 'Quote Request Table Archive does not exist or Column already exists'
+	END
+
+PRINT '--------------------------------------------------------------------------------'
+IF (@@SERVERNAME = 'UATSQLQUOTING' AND
+    EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.TABLES 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_BKUP_01DEC23')
+	AND NOT EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.COLUMNS 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_BKUP_01DEC23'
+		AND UPPER(COLUMN_NAME) = 'ONEINTAKE')
+	)
+	BEGIN
+		PRINT 'Altering Quote Request BKUP_01DEC23 Table'
+		ALTER TABLE Quote.QuoteRequest_bkup_01DEC23
+		ADD OneIntake BIT NOT NULL DEFAULT 0;
+		PRINT 'Quote Request Table BKUP_01DEC23 Altered'
+	END
+
+PRINT '--------------------------------------------------------------------------------'
+IF (@@SERVERNAME = 'PRODSQLQUOTING' AND
+    EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.TABLES 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_BKUP_02DEC23')
+	AND NOT EXISTS(
+		SELECT * 
+		FROM INFORMATION_SCHEMA.COLUMNS 
+		WHERE UPPER(TABLE_SCHEMA) = 'QUOTE'
+		AND UPPER(TABLE_NAME) = 'QUOTEREQUEST_BKUP_02DEC23'
+		AND UPPER(COLUMN_NAME) = 'ONEINTAKE')
+	)
+	BEGIN
+		PRINT 'Altering Quote Request BKUP_02DEC23 Table'
+		ALTER TABLE Quote.QuoteRequest_bkup_02DEC23
+		ADD OneIntake BIT NOT NULL DEFAULT 0;
+		PRINT 'Quote Request Table BKUP_02DEC23 Altered'
+	END
+

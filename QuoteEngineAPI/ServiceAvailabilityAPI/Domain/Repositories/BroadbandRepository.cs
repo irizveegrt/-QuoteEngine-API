@@ -14,6 +14,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using static DomainQE.Models.Shared;
 using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
 using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
 using NITelco = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseTelco;
@@ -337,7 +338,15 @@ namespace ServiceAvailabilityAPI.Repositories
 			return dtos;
 		}
 
-        public async Task<List<Connected2FiberResponseDto>> GetBroadbandUpdateQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
+        /// <summary>
+        /// Gets the PIM Request Information for a specific vendor and speeds
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID</param>
+        /// <param name="vendor">The Vendor, IE: Comcast</param>
+        /// <param name="downloadSpeed">The download speed</param>
+        /// <param name="uploadSpeed">The Upload speed</param>
+        /// <returns>List of PIM Request details by Vendor and Speed</returns>
+        public async Task<List<Connected2FiberResponseDto>> GetBroadbandPIMQuoteDetailsByVendor(int quoteRequestLocationProductId, string vendor, GraniteSpeedAndUnit downloadSpeed, GraniteSpeedAndUnit uploadSpeed)
         {
             var dtos = new List<Connected2FiberResponseDto>();
             try
@@ -413,6 +422,7 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
 		/// </summary>
 		/// <param name="quoteRequestLocationProductId">The ID of the quote request location product to fetch the CMS product details for.</param>
+        /// <param name="quoteType">The Quote Type to help build the CMS Details</param>
 		/// <returns>A Task that represents the asynchronous operation, containing a list of CmsProductDetailsDto objects.</returns>
 		/// <exception cref="NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
 		/// <exception cref="Exception">Thrown when there is an error while processing the data, or when the ErrInfo output parameter from the stored procedure is not empty.</exception>
@@ -423,16 +433,26 @@ namespace ServiceAvailabilityAPI.Repositories
 		/// The method reads the data from the SqlDataReader and maps it to a list of CmsProductDetailsDto objects.
 		/// If the list is empty and the ErrInfo output parameter is not empty, an exception is thrown with the ErrInfo value as the message.
 		/// </remarks>
-		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, bool isUpdateQuote = false)
+		public async Task<List<CmsProductDetailsDto>> GetCmsProductDetails(int quoteRequestLocationProductId, QuoteType quoteType = QuoteType.A3)
 		{
 			var dtos = new List<CmsProductDetailsDto>();
 			try
 			{
 				using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
 				{
-					await sqlConnection.OpenAsync();
+                    string sprocName = "";
 
-					using (SqlCommand sqlCommand = new SqlCommand(!isUpdateQuote ? "[InternalService].[GetCMSDetailsByLocationProduct]" : "[InternalService].[GetCMSDetailsForUpdateQuote]", sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
+                    if (quoteType != QuoteType.OneIntake && quoteType != QuoteType.QuoteUpdate)
+                    {
+                        sprocName = "[InternalService].[GetCMSDetailsByLocationProduct]";
+                    }
+                    else
+                    {
+                        sprocName = "[InternalService].[GetCMSDetailsForUpdateQuote]";
+                    }
+
+                    await sqlConnection.OpenAsync();                 
+					using (SqlCommand sqlCommand = new SqlCommand(sprocName, sqlConnection) { CommandType = CommandType.StoredProcedure, CommandTimeout = 600 })
 					{
 						sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
 						sqlCommand.Parameters.Add(new SqlParameter("QuoteLocationProductID", quoteRequestLocationProductId));
@@ -941,8 +961,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
-                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
-                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", ComparisonType.Equals)))
+                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", StringHelper.ComparisonType.Equals)) ||
+                                        (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", StringHelper.ComparisonType.Equals)))
                                        ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
                 row["NPA"] = bsResult.npa;
@@ -995,7 +1015,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
                 ).FirstOrDefault();*/
 
-                if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", ComparisonType.Equals))
+                if (productType.Contains("GRID") && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && StringHelper.CompareString(bsResult.customField.locationstype, "Expansion", StringHelper.ComparisonType.Equals))
                 {
                     foundProduct = providerMapping.Where(p =>
                     p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
@@ -1010,8 +1030,8 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", ComparisonType.Equals) &&
-                    StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", ComparisonType.Contains))
+                if (StringHelper.CompareString(foundProduct?.ProviderName, "Metronet", StringHelper.ComparisonType.Equals) &&
+                    StringHelper.CompareString(bsResult?.customPricingZone, "Pricing Tier", StringHelper.ComparisonType.Contains))
                 {
                     int tierLevel = 0;
                     string[] tierSplit = bsResult.customPricingZone.Split(" ", StringSplitOptions.TrimEntries);
